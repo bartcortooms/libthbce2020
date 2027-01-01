@@ -23,6 +23,7 @@ const own: Own = {
   wet: 'one',
   recharge: 'any',
   heatedFloors: 'slab',
+  buffer: 'none',
   frontBeside: 'open',
   rightBeside: 'open',
   backBeside: 'open',

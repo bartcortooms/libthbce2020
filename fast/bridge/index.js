@@ -9,13 +9,13 @@ import { cepOf, hourColumnsCep, numbersOfCep, preparedCep, rulesOfCep } from './
 import { cepOfBuilding, hourColumnsCepBuilding, hourColumnsCepGroup, isCepBuilding, numbersOfCepBuilding, rulesOfCepBuilding, withDh } from './cep-building.js'
 import { hourColumnsDh, isDhBuilding, numbersOfDh, numbersOfDhBuilding, preparedDh, rulesOfDh, rulesOfDhBuilding } from './dh.js'
 import { plantIn } from './common-plant.js'
-import { cepOfGroups, cepOfZones, dhOfGroups, oneZone, sharedZones, twoZones } from './groups.js'
+import { cepOfBuildings, cepOfGroups, cepOfZones, dhOfGroups, oneZone, sharedBuildings, sharedZones, twoZones } from './groups.js'
 import { cepOfOffices, dhOfOffices, officesOfZone } from './office-groups.js'
 import { isBuilding, numbersOf, preparedBbio, rulesOf, rulesOfBuilding, weatherOf } from './layout.js'
 import { Refused, refusals } from './refusal.js'
 import { READINGS } from './rules.js'
 export { Refused, refusals }
-export { supported, supportedCep, supportedDh, unsupported } from './rules.js'
+export { nameInEngine, supported, supportedCep, supportedDh, unsupported } from './rules.js'
 export { cepOf, hourColumnsCep, hourColumnsCepBuilding, hourColumnsCepGroup, numbersOfCep, preparedCep, rulesOfCep }
 export { hourColumnsDh, numbersOfDh, preparedDh, rulesOfDh }
 export { numbersOf, preparedBbio, rulesOf, weatherOf }
@@ -158,9 +158,10 @@ export async function fastBbio(wasm) {
     return cepOfBuilding(prepared, dh, calculateCepBuilding(study.climate, rules, numbers, options), options?.hours, shared.zones[0].homes[0])
   }
   /** Several groups or zones: `zonesOf` puts them in the order of the building. */
-  const together = (indicator, zonesOf, calculate) => (given, options) => {
+  const together = (indicator, zonesOf, calculate) => ofShared((given, options) => sharedZones(zonesOf(given, options), indicator), calculate)
+  const ofShared = (sharedOf, calculate) => (given, options) => {
     try {
-      return calculate(accepted(() => sharedZones(zonesOf(given, options), indicator)))
+      return calculate(accepted(() => sharedOf(given, options)))
     } catch (error) {
       if (error instanceof Refused || MISTAKES.some(kind => error instanceof kind)) throw error
       throw new Refused('STOPPED', error.message)
@@ -201,6 +202,13 @@ export async function fastBbio(wasm) {
     const dhs = dhOfEach(shared), { climate } = shared.studies[0], { rules, numbers } = cepOfGroups(shared, timetables, dhs, climate)
     return cepOfZones(shared, dhs, calculateCepBuilding(climate, rules, numbers))
   }
+  const ofBuildings = {
+    dh: shared => { const { zones } = dhTogether(shared); return { buildings: [...new Set(shared.buildings)].map(b => ({ zones: zones.filter((_, z) => shared.buildings[z] === b) })) } },
+    cep: shared => {
+      const dhs = dhOfEach(shared), { climate } = shared.studies[0], { rules, numbers } = cepOfGroups(shared, timetables, dhs, climate)
+      return cepOfBuildings(shared, dhs, calculateCepBuilding(climate, rules, numbers))
+    }
+  }
   const ofOneZone = calculate => shared => { const { zones: [{ groups }], ...whole } = calculate(shared); return { ...whole, groups } }
   return {
     calculate,
@@ -210,6 +218,9 @@ export async function fastBbio(wasm) {
     /** The same for the two zones of a building of flats, as `simulateZones` and `simulateZonesOfGroups`: for each zone its study, or `{ groups, hall }`. */
     dhZones: together('dh', twoZones, dhTogether),
     cepZones: together('cep', twoZones, cepTogether),
+    /** The same for each of several buildings that share a plant or electric heaters, as `simulateBuildings`: for each building the studies of its one or two zones. */
+    dhBuildings: ofShared(buildings => sharedBuildings(buildings, 'dh'), ofBuildings.dh),
+    cepBuildings: ofShared(buildings => sharedBuildings(buildings, 'cep'), ofBuildings.cep),
     calculateDh,
     calculateCep,
     /** Cep and Cep,nr in kWh of primary energy for each m². The DH of the study is a part of them.

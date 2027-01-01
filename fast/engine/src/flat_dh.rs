@@ -126,6 +126,7 @@ impl Place {
             fans: &h.fans,
             local: &[],
             coil: Coil::REFRIGERANT,
+            coolers: &[],
             limits: Some(Limits { theta_iifr_plus: t.theta_iifr[0], correction: 0.0, home: true }),
             storage: Some(Storage::of(h.slow[0], h.slow[1], h.slow[2], h.slow[3])),
             omega_first: None,

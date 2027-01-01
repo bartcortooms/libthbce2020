@@ -1,5 +1,6 @@
 //! Hot water and heating of a house as numbers, for `flat_dh.rs`. `../bridge/plant.js` writes them, in the same order.
 
+use crate::computers::Computers;
 use crate::solar::plane;
 use crate::solar_water::{Collectors, SolarTankData, SolarWater};
 use crate::fans::{FanControl, FanUse, Fans, Proven};
@@ -8,7 +9,7 @@ use crate::emitters::{CoolingClock, Programmer};
 use crate::gas_water::GasHeater;
 use crate::flat::{Reader, R};
 use crate::air::Inlets;
-use crate::boiler::{Boiler, Flue};
+use crate::boiler::{Boiler, Flue, Fuel, Loading};
 use crate::calendar::HOURS;
 use crate::cooled_floor::{CooledFloor, CooledFloorData, FloorPump};
 use crate::ground::{Ground, GroundPipes, GroundPump};
@@ -50,7 +51,7 @@ pub(crate) fn limits(r: &mut Reader, cools: bool) -> R<UseLimits> {
 pub(crate) fn table(r: &mut Reader, m: Machine) -> R<Table> {
     let n = match m {
         Machine::HotWater | Machine::HotWaterFromProbes => 35,
-        Machine::HotWaterFromStaleAir => 42,
+        Machine::HotWaterFromStaleAir | Machine::HotWaterFromExtractedAir => 42,
         Machine::HotWaterFromSoil | Machine::HotWaterFromGroundWater => 28,
         Machine::HeatingFromSoil | Machine::HeatingFromGroundWater | Machine::CoolingAir | Machine::CoolingToGroundWater => 20,
         _ => 25,
@@ -70,7 +71,16 @@ fn hours(r: &mut Reader) -> R<TankHours> {
     Ok([TankHours::Permanent, TankHours::Night, TankHours::Day][r.index(2)?])
 }
 
-/// A tank, and an electric element in it beside its heater, if there is one.
+/// A tank of hot water: litres, W/K, its hours (0 always, 1 at night, 2 by day), hysteresis in K, zone of the sensor from 1 to 4, highest temperature, setpoint
+/// and the temperature that the water must have when it leaves, °C. Then its second heater:
+/// - 0, none;
+/// - 1, an electric element in it: hours, hysteresis, zone of its sensor and zone of its heat from 1 to 4, W. `Type_prod_stockage` 1 (p. 1155). It warms the upper half (`f_aux` 0.5), so its zone is 3 unless the project says otherwise;
+/// - 2, a boiler with an exchanger in it: hours, hysteresis, zone of its sensor, lowest zone of the exchanger, its height as a part of the tank, and W/K (6 for each litre is the default);
+/// - 3, an electric element in a second tank, from which the hot water leaves (`Type_prod_stockage` 2, `two-tanks-in-series`, p. 1161). First that tank: litres, W/K, highest temperature and setpoint, °C. Then the numbers of 1, with zones of that tank;
+/// - 4, a boiler in a second tank: that tank as in 3, then the numbers of 2, with the litres of that tank for the default.
+///
+/// The second tank stands where the first one does. The boiler of 2 and 4 is the one behind the heat pump that warms the first tank: backup 2 or 3 in `heaters`, or a heater
+/// of a generation in `flat_building_cep.rs`, which start one after the other. Behind a heat pump for hot water alone it may be any boiler, see `heaters`. It gives the tank what the heat pump could not in the same hour, and then the rooms.
 pub(crate) fn tank(r: &mut Reader) -> R<Tank> {
     let [litres, ua] = r.list()?;
     let when = hours(r)?;
@@ -78,16 +88,42 @@ pub(crate) fn tank(r: &mut Reader) -> R<Tank> {
     let sensor = r.index(4)?;
     let [theta_max, setpoint, departure] = r.list()?;
     let tank = Tank::new(&TankData { litres, insulation: Insulation::Certified(ua), row: TankRow::Other, hours: when, hysteresis, sensor, theta_max, setpoint, departure })?;
-    if !r.flag()? {
+    let kind = r.index(4)?;
+    if kind == 0 {
         return Ok(tank);
     }
-    tank.with_element(Element { hours: hours(r)?, hysteresis: r.num()?, sensor: r.index(4)?, zone: r.index(4)?, power: r.num()? })
+    let second = if kind > 2 {
+        let [litres, ua, theta_max, setpoint] = r.list()?;
+        Some(TankData { litres, insulation: Insulation::Certified(ua), theta_max, setpoint, sensor: 1, ..tank.data })
+    } else {
+        None
+    };
+    let (hours, hysteresis, sensor, zone) = (hours(r)?, r.num()?, r.index(4)?, r.index(4)?);
+    let (power, exchanger) = if kind % 2 == 1 { (r.num()?, None) } else { (f64::INFINITY, Some(Exchanger { zone, height: r.num()?, ua: Some(r.num()?) })) };
+    let element = Element { hours, hysteresis, sensor, zone, power };
+    let tank = match second {
+        Some(d) => tank.with_second(Tank::new(&d)?.with_element(element)?)?,
+        None => tank.with_element(element)?,
+    };
+    exchanger.map_or(Ok(tank.clone()), |x| tank.with_boiler(x))
 }
 
 pub(crate) fn place(r: &mut Reader) -> R<Place> {
     let inside = r.flag()?;
     let b = r.num()?;
     Ok(if inside { Place::Inside } else { Place::Outside(b) })
+}
+
+/// A wood boiler (`combustion-boiler` and `boiler-performance`, pp. 694 to 709): 0 logs, 1 pellets, 2 wood chips; how it is loaded, `Alim_Chaudière_Bois` (p. 696), 0 by hand with a natural draught, 1 by hand with a fan,
+/// 2 by itself with a natural draught, 3 by itself with a fan. Then the eight numbers of a gas boiler: kW at full load and at 30 %, efficiencies at both in percent of the higher heating value (a value on the lower one divided by 1.08), and after the
+/// reduction for its proof; W lost at rest with water 30 K above the air; W of electricity at rest, at full and at part load. Each but the first may be -1, for the default: 0.3 of the power, and Tables 118 and 119 (p. 701).
+/// Then the flue: 0 no fan, 1 a fan, exactly with the loadings 1 and 3, 2 a damper.
+/// It works with water of 70 °C or more. Its wood stands in the answer where `flat_building_cep.rs` says it, and in that of `flat_cep.rs` in the places of the gas, as the wood of a stove does.
+pub(crate) fn wood_boiler(r: &mut Reader) -> R<Boiler> {
+    let fuel = [Fuel::Logs, Fuel::Pellets, Fuel::Chips][r.index(2)?];
+    let loading = [Loading::ByHand, Loading::ByHandWithFan, Loading::ByItself, Loading::ByItselfWithFan][r.index(3)?];
+    let of = r.list()?;
+    Boiler::of_wood(fuel, loading, of, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])
 }
 
 /// The pipes of the heating, and the outdoor temperature of the coldest day for their water.
@@ -227,21 +263,31 @@ fn solar_water(r: &mut Reader) -> R<SolarWater> {
 
 /// Components `emitter-shares-with-a-stove` and `emitter-shares-with-an-air-unit`: the shares of a stove or of a heat pump that blows warm air,
 /// and of the electric heaters beside it. Each is a generation of its own (reading own-generation), so what one cannot give no other one does.
+///
+/// The list, each with its share of the heat and its kind: 0 electric heaters and W; 1 a stove: W, Wh of wood for each Wh of heat, W of its fan; 2 a heat pump that blows warm air, `pump_use`; 3 electric radiators with computers in them, sheet 16.14 (pp. 1663 to 1670):
+/// the number of them, and of one `Pw_max_Qrad_pc`, W with everything on, also the element; `Pw_max_CM_pc`, W of its computers at full load without their supply; `Pw_Qrad_veille`, W at rest; and `eta_alim`, the efficiency of that supply, a part of 1.
+/// They may be the only kind, with the share 1. Their emitter goes with the others of the group: a convection of `radiant-on-wall`, class B3 in space, no fan, and by default that of a radiator without proof in time (p. 1667).
 fn heaters_with_shares(r: &mut Reader) -> R<(Vec<f64>, Vec<HeatingSystem>)> {
     let mut shares = Vec::new();
     let mut systems = Vec::new();
     for k in 0..r.index(9)? {
         let share = r.num()?;
-        let source = match r.index(2)? {
+        let source = match r.index(3)? {
             0 => HeatSource::Joule(r.num()?),
             1 => HeatSource::Stove { power: r.num()?, wood: r.num()?, fan: r.num()? },
-            _ => HeatSource::Pump(pump_use(r, Machine::HeatingAir)?),
+            2 => HeatSource::Pump(pump_use(r, Machine::HeatingAir)?),
+            _ => {
+                let [number, full, computing, rest, supply] = r.list()?;
+                let c = Computers { number, full, computing, rest, supply };
+                c.check()?;
+                HeatSource::Computers(c)
+            }
         };
         if !(share > 0.0 && !matches!(source, HeatSource::Joule(power) | HeatSource::Stove { power, .. } if !(power > 0.0))) {
             return Err("flat: each of several heaters needs a share and a power".into());
         }
         shares.push(share);
-        systems.push(HeatingSystem { backup: None, emitters: vec![k], nets: Vec::new(), constant: None, source });
+        systems.push(HeatingSystem { backup: None, then_boiler: false, emitters: vec![k], nets: Vec::new(), constant: None, source });
     }
     if !((shares.iter().sum::<f64>() - 1.0).abs() < 1e-9) {
         return Err("flat: the shares of the heaters are not 1 together".into());
@@ -263,13 +309,24 @@ pub(crate) fn equipment(rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equi
 /// - 5, if the first of the heaters is such a machine (2 in its list) and all others are electric (0). The first heater makes the hot water;
 /// - 0, in the summer comfort only. Nothing of the heating is asked there, and the air around the tank follows the heating season all the same (p. 670).
 ///
+/// Behind the machine of kind 1 for the rooms stands its backup: 0 nothing, 1 electric heaters and W, 2 a boiler with the same numbers as heating of kind 2 behind its pipes: eight for the
+/// boiler, its flue and its place, or 3 a wood boiler, `wood_boiler` and its place. That boiler gives the rooms what the machine could not, in the same hour (pp. 678 to 681), and may be the second heater of the tank, see `tank`.
+///
+/// Heating of kind 6 is a wood boiler on the water of the heating: the same numbers as kind 2, with those of `wood_boiler` in the place of the eight and the flue.
+///
+/// Kind 3 of the hot water is the boiler of the rooms that warms it while it is drawn, and kind 7 a tank that this boiler warms: the tank, and its exchanger (lowest zone from 1, height as a part of the tank, W/K).
+/// That boiler is the heating of kind 2 or 6, or the one behind the heat pump of kind 1, backup 2 or 3: then it makes the hot water alone, first in the hour, and the heat pump has no part in it, as in a hybrid of the kinds 1 and 2 on p. 1431.
+///
+/// Kind 1 of the hot water, a heat pump for hot water alone, may have a boiler as the second heater of its tank, 2 or 4 of `tank` (pp. 678, 679 and 1161). It is the boiler of the rooms, if there is one: 2 or 6, or the backup 2 or 3 of kind 1.
+/// Without one the numbers of a boiler for this alone stand at the very end, behind the heating: flag wood, the eight numbers and the flue of a gas boiler or those of `wood_boiler`, and its place.
+///
 /// The power at rest is that of the machine for heating, for all its uses (p. 808). What cools comes after the equipment, as with kind 1. Its flag `reversible` says that it is this machine.
 pub(crate) fn heaters(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equipment> {
     let ground = ground(r)?;
     let [litres, litres_gross, theta, inside, outside, b] = r.list()?;
     let taps = TapLosses::of(theta, inside, outside, b);
     let water_place = place(r)?;
-    let kind = r.index(6)?;
+    let kind = r.index(7)?;
     // A boiler or an electric heater that warms the water while it is drawn has no tank.
     let water = if kind == 3 {
         WaterSource::BoilerDirect { theta: r.num()? }
@@ -280,15 +337,20 @@ pub(crate) fn heaters(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equip
         WaterSource::Gas(GasHeater::of(of, r.flag()?, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])?)
     } else if kind == 6 {
         WaterSource::Solar(solar_water(r)?)
+    } else if kind == 7 {
+        let (tank, exchanger) = (tank(r)?, Exchanger { zone: r.index(4)?, height: r.num()?, ua: Some(r.num()?) });
+        exchanger.check()?;
+        WaterSource::BoilerTank { tank, exchanger }
     } else {
         water_of_a_tank(r, kind, ground.as_ref())?
     };
     // The heating: heaters whose energy does not count, a heat pump on the water of the heating, a boiler on it, electric heaters, or a
     // heat pump that blows warm air. A stove or such a heat pump may heat a part of the house, and electric heaters of their own the rest.
-    let source = r.index(5)?;
-    let mut system = HeatingSystem { backup: None, emitters: vec![0], nets: Vec::new(), constant: None, source: HeatSource::Joule(f64::INFINITY) };
+    let source = r.index(6)?;
+    let mut system = HeatingSystem { backup: None, then_boiler: false, emitters: vec![0], nets: Vec::new(), constant: None, source: HeatSource::Joule(f64::INFINITY) };
+    let mut burns_wood = source == 6;
     let (mut boiler, mut boiler_power, mut boiler_place, mut coldest) = (None, 0.0, Place::Inside, None);
-    if source == 1 || source == 2 {
+    if source == 1 || source == 2 || source == 6 {
         let (net, cold) = network(r)?;
         coldest = Some(cold);
         system.nets.push((net, vec![0]));
@@ -298,13 +360,19 @@ pub(crate) fn heaters(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equip
     }
     if source == 1 {
         system.source = HeatSource::Pump(pump_use(r, on_the_ground(ground.as_ref(), [Machine::HeatingWater, Machine::HeatingFromProbes, Machine::HeatingFromSoil]))?);
-        system.backup = if r.flag()? { Some(r.num()?) } else { None };
-    } else if source == 2 {
-        let of: [f64; 8] = r.list()?;
-        boiler = Some(Boiler::of(of, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])?);
-        boiler_power = 1000.0 * of[0];
+        let backup = r.index(3)?;
+        system.backup = if backup == 1 { Some(r.num()?) } else { None };
+        system.then_boiler = backup > 1;
+        burns_wood = backup == 3;
+    }
+    if source == 2 || source == 6 || system.then_boiler {
+        let b = if burns_wood { wood_boiler(r)? } else { Boiler::of(r.list()?, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])? };
+        boiler_power = b.power();
+        boiler = Some(b);
         boiler_place = place(r)?;
-        system.source = HeatSource::Boiler;
+        if !system.then_boiler {
+            system.source = HeatSource::Boiler;
+        }
     } else if source == 3 {
         system.source = HeatSource::Joule(r.num()?);
     } else if source == 4 {
@@ -328,7 +396,19 @@ pub(crate) fn heaters(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equip
             return Err("flat: the hot water needs the heat pump of the heating: on its water, on the air of the rooms, or on that air as the first heater with only electric ones beside it. On the ground it needs the first".into());
         }
     }
-    if kind == 3 && source != 2 {
+    if let WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::BoilerTank { tank, .. } = &water {
+        if tank.backup_asks().is_some() && !(kind == 2 && systems[0].then_boiler || kind == 1) {
+            return Err("flat: a tank whose second heater is a boiler needs the heat pump of the heating as its first, with that boiler behind it, or a heat pump for hot water alone".into());
+        }
+        if kind == 1 && tank.backup_asks().is_some() && boiler.is_none() {
+            // No boiler heats the rooms.
+            let b = if r.flag()? { wood_boiler(r)? } else { Boiler::of(r.list()?, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])? };
+            boiler_power = b.power();
+            boiler = Some(b);
+            boiler_place = place(r)?;
+        }
+    }
+    if matches!(kind, 3 | 7) && boiler.is_none() {
         return Err("flat: the hot water needs the boiler of the heating".into());
     }
     Ok(Equipment {

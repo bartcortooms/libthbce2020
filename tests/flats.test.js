@@ -202,7 +202,7 @@ describe('sun on the walls of flats in summer', () => {
     expect(winter.detail.calculationBasis).toMatchObject({ kind: 'OWN_HYPOTHESES', profile })
     expect(winter.value).toBeCloseTo(equal.value, 9)
     expect(published.value).toBeGreaterThan(winter.value)
-    const every = await dh(withComfortProfile(study, profile + '+bridge-sun+vent-air+tank-room'))
+    const every = await dh(withComfortProfile(study, profile + '+bridge-sun+tank-room'))
     expect(every).toMatchObject({ status: 'execution_error' })
   }, 60000)
 })

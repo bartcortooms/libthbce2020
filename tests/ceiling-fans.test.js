@@ -346,8 +346,8 @@ describe('the closest calculation to official results', () => {
     const windowsOnly = withComfortProfile(study, 'hypotheses:opaque-sun+bridge-sun+windows')
     const [before, closest] = await Promise.all([windowsOnly, closestToOfficialResults(study)].map(run))
     expect(closest.dh.detail.calculationBasis.rules.map(rule => rule.id)).toEqual(
-      ['OPAQUE_WINTER_FACTOR', 'WINDOW_FACTORS_BY_SEASON', 'WINDOWS_ON_RETURN', 'NO_HORIZON_ON_WALLS', 'SHUTTER_DAY_ENDS_AT_21_UTC', 'BRIDGE_HORIZONTAL_SUN', 'AIR_BETWEEN_STOREYS', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'BLIND_KEEPS_U_VALUE', 'BLIND_AS_IN_BBIO', 'ASSUMED_SHUTTER_LIMITS', 'WINDOWS_AT_SETPOINT', 'WINDOWS_FOLLOW_NIGHT', 'WINDOWS_IN_HEATING_SEASON', 'HOUSE_HEIGHT_AS_ENTERED', 'WINDOWS_TO_UNHEATED_SPACES', 'WIND_SECTOR_LIMIT', 'ROOF_WINDOWS_IN_WIND_SECTORS', 'LAMPS_WARM_NEXT_HOUR', 'SEASON_AT_8_UTC', 'SLOW_STORAGE_STANDS_STILL', 'FANS_AT_SETPOINT'])
-    expect(closest.bbio.detail.comparison.rules.map(rule => rule.id)).toEqual(['WINDOWS_ALL_YEAR', 'WINDOWS_ON_RETURN', 'NO_HORIZON_ON_WALLS', 'BRIDGE_HORIZONTAL_SUN', 'AIR_BETWEEN_STOREYS', 'ROOF_BY_SLOPE', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'BLIND_KEEPS_U_VALUE', 'ASSUMED_SHUTTER_LIMITS', 'COOLING_START_THRESHOLD', 'HOUSE_HEIGHT_AS_ENTERED', 'WINDOWS_TO_UNHEATED_SPACES', 'WIND_SECTOR_LIMIT', 'ROOF_WINDOWS_IN_WIND_SECTORS', 'LAMPS_WARM_NEXT_HOUR', 'WINDOWS_WITH_BOTH_SEASONS', 'SEASON_AT_8_UTC'])
+      ['OPAQUE_WINTER_FACTOR', 'WINDOW_FACTORS_BY_SEASON', 'WINDOWS_ON_RETURN', 'NO_HORIZON_ON_WALLS', 'SHUTTER_DAY_ENDS_AT_21_UTC', 'BRIDGE_HORIZONTAL_SUN', 'DOUBLE_FLOW_AIR_MASS', 'AIR_DENSITY_WITHOUT_HUMIDITY', 'AIR_BETWEEN_STOREYS', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'BLIND_KEEPS_U_VALUE', 'BLIND_AS_IN_BBIO', 'ASSUMED_SHUTTER_LIMITS', 'WINDOWS_AT_SETPOINT', 'WINDOWS_FOLLOW_NIGHT', 'WINDOWS_IN_HEATING_SEASON', 'HOUSE_HEIGHT_AS_ENTERED', 'WINDOWS_TO_UNHEATED_SPACES', 'WIND_SECTOR_LIMIT', 'ROOF_WINDOWS_IN_WIND_SECTORS', 'LAMPS_WARM_NEXT_HOUR', 'SEASON_AT_8_UTC', 'NO_ASSUMED_HOT_WATER', 'SLOW_STORAGE_STANDS_STILL', 'FANS_AT_SETPOINT'])
+    expect(closest.bbio.detail.comparison.rules.map(rule => rule.id)).toEqual(['WINDOWS_ALL_YEAR', 'WINDOWS_ON_RETURN', 'NO_HORIZON_ON_WALLS', 'BRIDGE_HORIZONTAL_SUN', 'AIR_DENSITY_WITHOUT_HUMIDITY', 'AIR_BETWEEN_STOREYS', 'ROOF_BY_SLOPE', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'BLIND_KEEPS_U_VALUE', 'ASSUMED_SHUTTER_LIMITS', 'COOLING_START_THRESHOLD', 'HEATING_START_SUM', 'HOUSE_HEIGHT_AS_ENTERED', 'WINDOWS_TO_UNHEATED_SPACES', 'WIND_SECTOR_LIMIT', 'ROOF_WINDOWS_IN_WIND_SECTORS', 'LAMPS_WARM_NEXT_HOUR', 'WINDOWS_WITH_BOTH_SEASONS', 'SEASON_AT_8_UTC'])
     // Eq. 1646 with a setpoint of 26 °C: a fan that was off starts at 27 °C, and with the published rule 1 °C above the limit of the day.
     const on = report => report.hours.comfort.map(hour => hour.correctedComfortC > hour.rawComfortC + 1e-6)
     const starts = report => on(report).filter((now, i, all) => now && !all[i - 1])
@@ -382,9 +382,9 @@ describe('the closest calculation to official results', () => {
     else expect(closest).toBe(published)
   }, 60000)
 
-  it('changes nothing for a house without fans beside the rules for sun, windows, lamps and seasons', async () => {
+  it('changes nothing for a house without fans beside the rules for sun, air, windows, lamps and seasons', async () => {
     const study = prepared(exampleHouse('electric'))
-    const [before, closest] = await Promise.all([withComfortProfile(study, 'hypotheses:opaque-sun+bridge-sun+windows+window-sun+lamps-next-hour+season-hour'), closestToOfficialResults(study)]
+    const [before, closest] = await Promise.all([withComfortProfile(study, 'hypotheses:opaque-sun+bridge-sun+air-density+windows+window-sun+lamps-next-hour+season-hour'), closestToOfficialResults(study)]
       .map(each => simulate(each, { indicators: ['dh'] })))
     expect(closest.dh.value).toBe(before.dh.value)
   }, 60000)
@@ -392,6 +392,6 @@ describe('the closest calculation to official results', () => {
   it('changes the Bbio alone where there is no equipment', async () => {
     const report = await simulate(closestToOfficialResults(prepared(exampleShell())), { indicators: ['bbio'] })
     expect(bbioProfileOf(report)).toBe('closest')
-    expect(report.bbio.detail.comparison.rules.map(({ id }) => id)).toEqual(['WINDOWS_ALL_YEAR', 'WINDOWS_ON_RETURN', 'NO_HORIZON_ON_WALLS', 'BRIDGE_HORIZONTAL_SUN', 'AIR_BETWEEN_STOREYS', 'ROOF_BY_SLOPE', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'BLIND_KEEPS_U_VALUE', 'ASSUMED_SHUTTER_LIMITS', 'COOLING_START_THRESHOLD', 'HOUSE_HEIGHT_AS_ENTERED', 'WINDOWS_TO_UNHEATED_SPACES', 'WIND_SECTOR_LIMIT', 'ROOF_WINDOWS_IN_WIND_SECTORS', 'LAMPS_WARM_NEXT_HOUR', 'WINDOWS_WITH_BOTH_SEASONS', 'SEASON_AT_8_UTC'])
+    expect(report.bbio.detail.comparison.rules.map(({ id }) => id)).toEqual(['WINDOWS_ALL_YEAR', 'WINDOWS_ON_RETURN', 'NO_HORIZON_ON_WALLS', 'BRIDGE_HORIZONTAL_SUN', 'AIR_DENSITY_WITHOUT_HUMIDITY', 'AIR_BETWEEN_STOREYS', 'ROOF_BY_SLOPE', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'BLIND_KEEPS_U_VALUE', 'ASSUMED_SHUTTER_LIMITS', 'COOLING_START_THRESHOLD', 'HEATING_START_SUM', 'HOUSE_HEIGHT_AS_ENTERED', 'WINDOWS_TO_UNHEATED_SPACES', 'WIND_SECTOR_LIMIT', 'ROOF_WINDOWS_IN_WIND_SECTORS', 'LAMPS_WARM_NEXT_HOUR', 'WINDOWS_WITH_BOTH_SEASONS', 'SEASON_AT_8_UTC'])
   })
 })

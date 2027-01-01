@@ -6,10 +6,10 @@ import * as lib from './library.js'
 import { contextOf, fields, panelsOf, preparedCep, programmerOf, rulesHere, rulesOfCep, standbyOf, startOf } from './cep.js'
 import { BUILDING_VERSION, checkDeclarations, groupOf, preparedDh, rulesOfDh, rulesOfDhBuilding, slowOf, zoneBefore } from './dh.js'
 import { CLIMATES, electricityOfFlats, parksOf, rulesOfCepBuilding, sharedUsesOf, VERSION, withElectricity } from './cep-building.js'
-import { behindPlant, cooledBy, coolerOf, generationsOf, plantIn, plantInSummer } from './common-plant.js'
+import { behindPlant, cooledBy, coolerOf, generationsOf, heatOfCoils, plantIn, plantInSummer, WIRES } from './common-plant.js'
 import { fansOf } from './fans.js'
-import { blindsIn, complete, hasNormalWind, inletsOf, list, namesOf, openedBays, peopleOf, raw } from './layout.js'
-import { besideOf, coolingOf, emitterOf, heatersOf, waterHeaterOf } from './plant.js'
+import { blindsIn, complete, hasNormalWind, inletsOf, list, namesOf, openedBays, peopleOf, raw, spacesOf } from './layout.js'
+import { besideOf, burnsWood, coolingOf, emitterOf, heatersOf, waterHeaterOf } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { systemsOfFlats } from './systems.js'
 import { timetablesOf } from './timetables.js'
@@ -36,7 +36,15 @@ export function sharedZones(zones, indicator = 'dh') {
   if (indicator === 'cep') refuse(air, 'EQUIPMENT', 'machines for the air of several groups')
   // Those on one plant have its season.
   const electric = indicator === 'cep' ? electricSets(seasons, plants) : []
-  const plans = lib.startZones(zones, indicator)
+  return placed(zones, { plants, electric }, lib.startZones(zones, indicator))
+}
+/** The same for several buildings on one plant or on common electric heaters, `buildings` with the building of each zone. */
+export function sharedBuildings(given, indicator) {
+  const { zones, seasons, plants, panels, buildings } = lib.sharedInBuildings(given)
+  return { ...placed(zones, { plants, electric: indicator === 'cep' ? electricSets(seasons, plants) : [] }, lib.startZones(zones, indicator, { plants, panels, buildings })), buildings }
+}
+function placed(zones, { plants, electric }, plans) {
+  const studies = zones.flatMap(zone => zone.studies)
   let next = 0
   // A plant of one group alone is one too.
   const sets = [...plants, ...studies.flatMap((_, i) => plants.some(own => own.includes(i)) ? [] : [[i]])]
@@ -55,7 +63,6 @@ function onlyTimetable(prepared, moving, timetables) {
 /** Each group with its whole rooms, its place in the zone and `at`, the one in the building. */
 const partsOf = (prepared, { homes, adultsPerM2, places }, given) => prepared.map((one, place) => {
   const own = { place, homes: homes[place] }, building = grown(one.building, own.homes), [zone] = building.zones, [group] = zone.groups, { inlets, ...rooms } = given(one)
-  refuse(building.solarizedBuffers?.length > 0, 'SOLARIZED_BUFFER', 'beside several groups')
   return { ...one, own, at: { place: places[place], homes: own.homes }, whole: building, meanGroup: one.building.zones[0].groups[0], zone,
     ...groupOf(building, { ...rooms, inlets: inletsOfAll(inlets, group.id, own.homes), people: adultsPerM2 === undefined ? own.homes * peopleOf(one.building.zones[0]) : adultsPerM2 * raw(group.area) }) }
 })
@@ -65,12 +72,10 @@ function preparedZones({ zones }, prepare, rulesOf) {
   refuse(others.some(other => JSON.stringify(other) !== JSON.stringify(rules)), 'RULE', 'groups with other rules')
   return { all, rules }
 }
-/** What `list` gives for each common plant, from the first group behind it. Its pipes serve all homes on the plant, or each group has its own. */
-const plantsOf = (parts, sets, declaredOf, list) => sets.flatMap(places => {
-  const own = places.map(place => parts[place]), [first] = own, plant = plantIn(declaredOf(first)), homes = sum(own.map(({ at }) => at.homes))
-  if (!plant) return []
-  for (const network of [plant.hydraulic.intergroup, plant.secondary?.primaryNetwork]) refuse(network?.homes !== undefined && network.homes !== homes, 'EQUIPMENT', 'pipes for a part of the homes on a common plant')
-  return [list(declaredOf(first), places, first)]
+/** What `list` gives for each common plant, from the groups behind it and the first of them. `buildings`: that of each, where there are several. */
+const plantsOf = (parts, { sets, buildings }, declaredOf, list) => sets.flatMap(places => {
+  const members = places.map(place => ({ declared: declaredOf(parts[place]), place, homes: parts[place].at.homes, building: buildings?.[place] }))
+  return plantIn(members[0].declared) ? [list(members, parts[places[0]])] : []
 })
 /** A zone up to its groups, the groups, and the systems for its air. */
 const zoneNumbers = ({ prepared: [{ building }], air }, floorAboveGround, timetables, groups, systems) => [...zoneBefore(building, { timetables, floorAboveGround, air, groups: groups.length }).slice(1), ...groups.flat(), ...list(systems)]
@@ -91,12 +96,12 @@ export function dhOfGroups(shared, timetables) {
     })
     return zoneNumbers(zone, parts[0].declarations.floorAboveGround, onlyTimetable(zone.prepared, false, timetables), groups, parts.flatMap(({ declarations, own }) => systemsOfFlats(declarations.system, own)))
   })
-  const plants = plantsOf(every, shared.sets, ({ declarations }) => declarations, (declared, places, { meanGroup }) => plantInSummer(declared, places, { group: meanGroup })), of = name => plants.flatMap(plant => plant[name]), generations = of('generations')
-  return { rules, numbers: complete([BUILDING_VERSION, ...list(zones), ...list(of('heating')), ...list(of('water')), 0, ...(beside.length || generations.length ? [0, 0, ...list(beside), ...(generations.length ? list(generations) : [])] : [])]) }
+  const plants = plantsOf(every, shared, ({ declarations }) => declarations, (members, { meanGroup }) => plantInSummer(members, { group: meanGroup })), of = name => plants.flatMap(plant => plant[name]), generations = [...of('generations'), ...heatOfCoils(every.map(({ declarations }) => declarations.system))]
+  // The last list is that of the sources of heat, which no home has here.
+  const buildings = shared.buildings ? [list(generations), 0, ...list(shared.buildings), generations.map(() => 0)].flat() : generations.length ? list(generations) : [], spaces = spacesOf(...every.map(({ whole }) => whole))
+  return { rules, numbers: complete([BUILDING_VERSION, ...list(zones), ...list(of('heating')), ...list(of('water')), 0, ...(beside.length || buildings.length || spaces.length ? [0, ...list(spaces), ...list(beside), ...buildings] : [])]) }
 }
 
-/** Electric heaters have no pipes, but behind a generation the engine wants them: without length or pump they lose nothing. */
-const WIRES = [0, 0, 0, 40, 30, 10, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1]
 /** Common electric heaters as a generation that always runs for all its groups. It has the power of all, and the library that of each group (AMB-233). */
 function electricGeneration(parts, places) {
   const watts = sum(places.map(place => {
@@ -122,9 +127,22 @@ function liftsOfZones(all) {
   return list([...new Map(lifts.flatMap(own => [[JSON.stringify(own), own]])).values()].flat())
 }
 
+/** The car parks and the solar panels, which every zone of a building names in the same words. `ownOf`: which of several buildings, `of` for each zone, has what. */
+function commonOfBuildings(all, every, { of = all.map(() => 0), rules, climate }) {
+  const buildings = [...new Set(of)].map(b => {
+    const zones = of.flatMap((own, z) => own === b ? [z] : []), { thc: { installedUses, photovoltaic } } = all[zones[0]].prepared[0]
+    const area = sum(zones.flatMap(z => all[z].places).map(place => every[place].whole.regulatoryReferenceSurface.value))
+    return { zones, parks: parksOf(installedUses.carParks, area, rules.has('CAR_PARK_DETECTED_ALL_DAY')), panels: panelsOf(photovoltaic && { ...photovoltaic, homes: 1 }, climate, rules) }
+  })
+  const parks = buildings.flatMap(own => own.parks)
+  if (buildings.length === 1) return { parks, panels: buildings[0].panels }
+  // The plant of several buildings stands outside them, so it does not matter in which one it is. The panels on the plot of all are none.
+  return { parks, panels: [0], ownOf: generations => [...list(of), ...generations.map(() => 0), ...buildings.flatMap(({ zones, parks: { length } }) => Array.from({ length }, () => list(zones)).flat()), ...buildings.flatMap(own => own.panels)] }
+}
+
 /** Every number of the zones for the Cep with the DH of each group, and their rules. */
 export function cepOfGroups(shared, timetables, dhs, climate) {
-  const { all, rules: ids } = preparedZones(shared, preparedCep, one => [...rulesOfCep(one), ...rulesOfCepBuilding(one)]), [first] = all[0].prepared, { building, thc: { installedUses, photovoltaic } } = first, rules = rulesHere(first)
+  const { all, rules: ids } = preparedZones(shared, preparedCep, one => [...rulesOfCep(one), ...rulesOfCepBuilding(one)]), [first] = all[0].prepared, { building } = first, rules = rulesHere(first)
   const lifts = liftsOfZones(all), every = [], beside = []
   const zones = all.map(zone => {
     const parts = partsOf(zone.prepared, zone, ({ thc }) => ({ opens: openedBays(thc.bayOpenings), blinds: blindsIn('cep'), inlets: thc.airInlets, start: startOf(thc.initialCheckpoint).rooms }))
@@ -143,16 +161,17 @@ export function cepOfGroups(shared, timetables, dhs, climate) {
     return zoneNumbers(zone, parts[0].thc.floorAboveGround, onlyTimetable(zone.prepared, true, timetables), groups, systems)
   })
   const generations = [], coolers = []
-  plantsOf(every, shared.sets, ({ thc }) => thc, (declared, places, part) => {
+  plantsOf(every, shared, ({ thc }) => thc, (members, part) => {
     const context = { ...contextOf(part, rules, part.meanGroup), standby: standbyOf(rules) }
-    if (coolsFloors(declared)) coolers.push(coolerOf(declared, places, context, { place: generations.length, at: coolers.length }))
-    generations.push(...generationsOf(declared, places, context))
+    const [{ declared }] = members
+    if (coolsFloors(declared)) coolers.push(coolerOf(declared, members.map(({ place }) => place), context, { place: generations.length, at: coolers.length }))
+    generations.push(...generationsOf(members, context))
   })
-  generations.push(...shared.electric.map(places => electricGeneration(every, places)))
-  const area = sum(every.map(({ whole }) => whole.regulatoryReferenceSurface.value))
+  generations.push(...shared.electric.map(places => electricGeneration(every, places)), ...heatOfCoils(every.map(({ thc }) => thc.system)))
+  const { parks, panels, ownOf } = commonOfBuildings(all, every, { of: shared.buildings, rules, climate }), spaces = spacesOf(...every.map(({ whole }) => whole))
   return { rules: ids,
-    numbers: complete([VERSION, ...list(zones), ...list(generations), ...list(coolers.map(({ machine }) => machine)), ...lifts, ...parksOf(installedUses.carParks, area, rules.has('CAR_PARK_DETECTED_ALL_DAY')), ...panelsOf(photovoltaic && { ...photovoltaic, homes: 1 }, climate, rules), CLIMATES.indexOf(building.location.climateZone),
-      ...dhs.flatMap(dh => [dh, 1250]), 0, 0, ...list(coolers.map(({ rooms }) => rooms)), 0, ...(beside.length ? [0, 0, ...list(beside)] : [])]) }
+    numbers: complete([VERSION, ...list(zones), ...list(generations), ...list(coolers.map(({ machine }) => machine)), ...lifts, ...list(parks), ...panels, CLIMATES.indexOf(building.location.climateZone),
+      ...dhs.flatMap(dh => [dh, 1250]), 0, 0, ...list(coolers.map(({ rooms }) => rooms)), 0, ...(beside.length || spaces.length || ownOf ? [0, ...list(spaces), ...list(beside)] : []), ...(ownOf ? ownOf(generations) : [])]) }
 }
 /** The Cep of all zones together, from the answer of the engine, and what is known of each group in the order in which they were given. */
 export function cepOfZones({ zones }, dhs, answer) {
@@ -164,3 +183,13 @@ export function cepOfZones({ zones }, dhs, answer) {
   }
   return { cep, cepNr, areaM2, zones: zones.map(zone => ({ groups: groupsOf(zone) })) }
 }
+/** The same for each of several buildings. Its numbers stand at the end of the answer, before those for wood in hot water, which are there only with a wood boiler. */
+export function cepOfBuildings(shared, dhs, answer) {
+  const { zones } = cepOfZones(shared, dhs, answer), count = zones.length && Math.max(...shared.buildings) + 1
+  const [{ studies: [first], plans: [plan] }] = shared.zones, wood = burnsWood(preparedCep(first, plan).thc.sharedGasHeatingInstallation) ? 1 + count : 0, at = answer.length - wood - NUMBERS_OF_A_BUILDING * count
+  return { buildings: Array.from({ length: count }, (_, b) => {
+    const [cep, cepNr, areaM2] = answer.subarray(at + NUMBERS_OF_A_BUILDING * b)
+    return { cep, cepNr, areaM2, zones: zones.filter((_, z) => shared.buildings[z] === b) }
+  }) }
+}
+const NUMBERS_OF_A_BUILDING = 28

@@ -36,23 +36,23 @@ describe('the register of differences with official results', () => {
     expect(rulesOfProfile('cep', 'hypotheses:cold-water-in-tank+no-hall-light+air-between-storeys+hot-water-time-per-machine')).toEqual(cep)
     expect(rulesOfProfile('dh', 'hypotheses:opaque-sun+bridge-sun+windows+fans')).toEqual(
       ['OPAQUE_WINTER_FACTOR', 'BRIDGE_HORIZONTAL_SUN', 'WINDOWS_AT_SETPOINT', 'WINDOWS_FOLLOW_NIGHT', 'FANS_AT_SETPOINT'])
-    expect(rulesOfProfile('dh', 'hypotheses:opaque-sun+bridge-sun+vent-air+tank-room')).toEqual(
-      ['OPAQUE_WINTER_FACTOR', 'BRIDGE_HORIZONTAL_SUN', 'DOUBLE_FLOW_AIR_MASS', 'EXTRACT_AIR_DENSITY', 'TANK_ROOM_20C'])
+    // vent-air of versions before 0.25.0 had a rule for the extracted air that did not hold (AMB-628).
+    expect(rulesOfProfile('dh', 'hypotheses:vent-air')).toBeUndefined()
   })
 
   it('takes any words of a calculation in any order, and no other name', () => {
     expect(rulesOfProfile('dh', 'hypotheses:fans+opaque-sun')).toEqual(['OPAQUE_WINTER_FACTOR', 'FANS_AT_SETPOINT'])
     for (const name of ['published', 'hypotheses:', 'hypotheses:fans+fans', 'hypotheses:fans+', 'fans', 'hypotheses:no-hall-light', 'constructor', undefined, 3])
       expect(rulesOfProfile('dh', name), String(name)).toBeUndefined()
-    expect(profileWords('bbio')).toEqual(['windows-all-year', 'windows-on-return', 'no-horizon-on-walls', 'bridge-sun', 'air-between-storeys', 'roof-by-slope', 'room-daylight', 'meeting-room-light', 'blind-u-value', 'shutter-limits', 'cooling-start', 'opening-height', 'buffer-windows', 'wind-sector-limit', 'roof-windows-in-wind', 'lamps-next-hour', 'windows-both-seasons', 'season-hour'])
+    expect(profileWords('bbio')).toEqual(['windows-all-year', 'windows-on-return', 'no-horizon-on-walls', 'bridge-sun', 'air-density', 'air-between-storeys', 'roof-by-slope', 'room-daylight', 'meeting-room-light', 'blind-u-value', 'shutter-limits', 'cooling-start', 'heating-start', 'opening-height', 'buffer-windows', 'wind-sector-limit', 'roof-windows-in-wind', 'lamps-next-hour', 'windows-both-seasons', 'season-hour'])
   })
 
   it('gives the same result by the short name and by the words', async () => {
     const house = exampleHouse('electric'), study = compile(house, teachingClimate(siteOf(house)))
     const run = async (change, profile, key) => (await simulate(change(study, profile), { indicators: [key] }))[key].value
     const [bbio, sameBbio, dh, sameDh] = await Promise.all([
-      run(withBbioProfile, 'closest', 'bbio'), run(withBbioProfile, 'hypotheses:air-between-storeys+windows-all-year+windows-on-return+roof-by-slope+cooling-start+bridge-sun+opening-height+buffer-windows+lamps-next-hour+season-hour', 'bbio'),
-      run(withComfortProfile, 'closest', 'dh'), run(withComfortProfile, 'hypotheses:opaque-sun+bridge-sun+windows+fans+window-sun+lamps-next-hour+season-hour', 'dh')
+      run(withBbioProfile, 'closest', 'bbio'), run(withBbioProfile, 'hypotheses:air-between-storeys+windows-all-year+windows-on-return+roof-by-slope+cooling-start+heating-start+air-density+bridge-sun+opening-height+buffer-windows+lamps-next-hour+season-hour', 'bbio'),
+      run(withComfortProfile, 'closest', 'dh'), run(withComfortProfile, 'hypotheses:opaque-sun+bridge-sun+air-density+windows+fans+window-sun+lamps-next-hour+season-hour', 'dh')
     ])
     expect([sameBbio, sameDh]).toEqual([bbio, dh])
   }, 60000)

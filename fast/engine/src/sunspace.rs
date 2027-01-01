@@ -60,6 +60,8 @@ pub struct Sunspace {
     pub wind_limit: f64,
     pub night_share: f64,
     pub sides: Vec<Side>,
+    /// The groups whose air inlets take the air of the space, each behind one space at most.
+    pub inlets: Vec<usize>,
 }
 
 /// The factors of an hour for what stands behind the space.
@@ -206,8 +208,8 @@ impl Sunspace {
         (Reduced { walls, windows: if through > 0.0 { 1.0 } else { walls }, sun: 0.9 * (s_we / area), light: 0.9 * (t_le / area) }, through)
     }
 
-    /// Number 3 of a building in `flat_building.rs`. `ranges`: the groups of each zone. `taken`: the windows of each group that stand behind another space.
-    fn read(r: &mut Reader, zones: &[&ZonePart], ranges: &[Range<usize>], taken: &mut [Vec<bool>]) -> R<Sunspace> {
+    /// Number 3 of a building in `flat_building.rs`. `taken`: the windows of each group that stand behind another space.
+    fn read(r: &mut Reader, zones: &[&ZonePart], taken: &mut [Vec<bool>]) -> R<Sunspace> {
         fn e<T>(t: &str) -> R<T> {
             Err(format!("building: a sunspace {t}"))
         }
@@ -227,7 +229,8 @@ impl Sunspace {
             return e("without outer walls, or with values that are not possible (Table 19)");
         }
         let [floor, u_floor, base, httf] = r.list()?;
-        let blinds = [Blinds::None, Blinds::Inside, Blinds::Outside][r.index(2)?];
+        let blinds = r.index(5)?;
+        let (blinds, with_inlets) = ([Blinds::None, Blinds::Inside, Blinds::Outside][blinds % 3], blinds > 2);
         let [wind_limit, night_share] = r.list()?;
         if [floor, u_floor, base, httf, wind_limit].iter().any(|x| *x < 0.0) || !share(&night_share) {
             return e("with a floor, an air flow or a limit that is not possible (Tables 14 and 19)");
@@ -264,13 +267,11 @@ impl Sunspace {
         if !(sides.iter().map(|s| s.h + s.h_windows).sum::<f64>() > 0.0) {
             return e("that touches no wall and no window of a group (p. 118)");
         }
-        let Some(zone) = ranges.iter().position(|z| sides.iter().all(|s| z.contains(&s.group))) else {
-            return e("between two zones, which this program does not calculate");
-        };
-        if zones[zone].exchange == crate::year::Exchange::None {
-            return e("beside groups that each have an air balance of their own: number 3 of the zone is 0");
+        let inlets = if with_inlets { r.many(all.len(), |r| r.index(all.len() - 1))? } else { Vec::new() };
+        if inlets.iter().enumerate().any(|(n, k)| inlets[..n].contains(k) || !sides.iter().any(|s| s.group == *k)) {
+            return e("that gives its air to a group that it does not touch, or twice");
         }
-        Ok(Sunspace { faces, floor, u_floor, base, httf, blinds, wind_limit, night_share, sides })
+        Ok(Sunspace { faces, floor, u_floor, base, httf, blinds, wind_limit, night_share, sides, inlets })
     }
 }
 
@@ -279,25 +280,17 @@ pub(crate) fn read(r: &mut Reader, mut zones: Vec<&mut ZonePart>) -> R<Vec<Sunsp
     if r.at >= r.v.len() {
         return Ok(Vec::new());
     }
-    let ranges = ranges(zones.iter().map(|z| z.groups.len()));
     let mut taken: Vec<Vec<bool>> = zones.iter().flat_map(|z| &z.groups).map(|g| vec![false; g.flat.windows.len()]).collect();
     let known: Vec<&ZonePart> = zones.iter().map(|z| &**z).collect();
-    let all = r.many(1000, |r| Sunspace::read(r, &known, &ranges, &mut taken))?;
+    let all = r.many(1000, |r| Sunspace::read(r, &known, &mut taken))?;
+    let breathing: Vec<usize> = all.iter().flat_map(|s| s.inlets.iter().copied()).collect();
+    if breathing.iter().enumerate().any(|(n, k)| breathing[..n].contains(k)) {
+        return Err("building: a sunspace that gives its air to a group whose inlets take that of another one (the text has one temperature for all inlets of a group)".into());
+    }
     for (g, taken) in zones.iter_mut().flat_map(|z| &mut z.groups).zip(taken) {
         g.flat.windows.iter_mut().zip(taken).for_each(|(w, behind)| w.behind = behind);
     }
     Ok(all)
-}
-
-/// The groups of each zone, counted through the building.
-fn ranges(sizes: impl Iterator<Item = usize>) -> Vec<Range<usize>> {
-    let mut from = 0;
-    sizes
-        .map(|n| {
-            from += n;
-            from - n..from
-        })
-        .collect()
 }
 
 /// A sunspace with its sun, ready before the first hour.
@@ -315,7 +308,7 @@ impl<'a> Lit<'a> {
         Lit { space, suns, behind }
     }
 
-    /// Whether it stands before these groups, all of one zone.
+    /// Whether it stands before these groups.
     pub fn before(&self, groups: &Range<usize>) -> bool {
         groups.contains(&self.space.sides[0].group)
     }
@@ -330,6 +323,9 @@ impl<'a> Lit<'a> {
         let (b, _) = self.space.balance(s, &o, self.suns.iter().map(|x| x[i].d + x[i].f + x[i].r), inside, open);
         for (x, sun) in sides.iter().zip(&self.behind) {
             gs[x.group - first].stands_behind(b, x.h, sun[i], &x.windows);
+        }
+        for k in &self.space.inlets {
+            gs[*k - first].breathes_from(s.theta);
         }
     }
 }

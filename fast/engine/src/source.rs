@@ -1,10 +1,15 @@
 //! What stands under heat pumps that several groups share: the ground around probes, ground water with or without an exchanger, or soil with pipes for the refrigerant.
+//! Also the air that the ventilation draws out of their rooms: `heat-pump-air-source` (p. 919) with `extract-fan` (pp. 406 to 408), and `heat-pump-extract-air-limit` (p. 929).
 //! Components `ground-temperature-of-the-month` (p. 920), `heat-pump-ground-water-exchanger` (pp. 919 to 922), `heat-pump-water-source` (pp. 919 to 926), `heat-pump-soil-source` (pp. 933 and 934),
 //! `heat-pump-source-pumps` (pp. 926 to 928) and `source-electricity-by-use` (p. 687). `ground.rs` has the ground below the heat pump of one home.
 
+use crate::air_systems::AirSystem;
 use crate::flat::{Reader, R};
 use crate::ground::{bath, months, GroundPump};
+use crate::heat_pump::{limited_by_air, Table};
+use crate::room::C_A;
 use crate::rules::*;
+use crate::ventilation::rho_room;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Flows {
@@ -31,6 +36,60 @@ pub enum SourceKind {
     Exchanger(GroundWaterExchanger),
     /// Refrigerant in the soil, with the same number as for probes.
     Soil(f64),
+    /// The air that ventilation systems draw out of the rooms, in `Source::air`.
+    StaleAir,
+}
+
+/// The air of one ventilation system that only draws air out.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Drawn {
+    /// Its place among all systems of the building.
+    pub system: usize,
+    /// m²·K/W around its ducts outside the heated volume, and `b` of the space there.
+    pub r_ducts: f64,
+    pub b: f64,
+    /// W of its fan in an empty and in an occupied hour, and with stronger ventilation.
+    pub fan: [f64; 3],
+}
+
+/// The stale air of several groups under one or several machines.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StaleAirSource {
+    pub of: Vec<Drawn>,
+    /// `R_dim`: equal machines that share the air (Eq. 1453, p. 929), and the lowest temperature to which they may cool it, °C.
+    pub machines: f64,
+    pub lowest: f64,
+    /// kg/s in this hour.
+    mass: f64,
+}
+
+/// What a system draws out in an hour: m³/h out of the rooms and through the fan, and W/K of the ducts, for each group with its air and moisture at the end of the hour before.
+pub type DrawnHour = (f64, f64, f64, f64, f64);
+
+impl StaleAirSource {
+    /// Eqs. 647 to 654 (pp. 407 and 408) for all systems, whose air meets in front of the machines: °C and kg/s. `groups`: what each system draws out of its groups, with its fan in W.
+    /// Without any flow the temperature is the mean of the rooms, and the limit of p. 929 is 0.
+    pub fn hour<I: Iterator<Item = DrawnHour>>(systems: impl Iterator<Item = (Drawn, f64, I)>, theta_e: f64) -> (f64, f64) {
+        let (mut mass, mut sum, mut heat, mut plain, mut n) = (0.0, 0.0, 0.0, 0.0, 0.0);
+        for (d, fan, groups) in systems {
+            let before = mass;
+            for (spec, cond, h, theta_i, omega) in groups {
+                plain += theta_i;
+                n += 1.0;
+                if cond > 0.0 {
+                    let m = rho_room(theta_i, omega) * cond;
+                    let around = (1.0 - d.b) * theta_i + d.b * theta_e;
+                    let mixed = (spec * theta_i + (cond - spec) * around) / cond;
+                    sum += m * (mixed - (mixed - around) * (1.0 - (-3600.0 * h / (C_A * m)).exp()));
+                    mass += m;
+                }
+            }
+            if mass > before {
+                heat += 3600.0 * 0.8 * fan / C_A;
+            }
+        }
+        if mass > 0.0 { ((sum + heat) / mass, mass / 3600.0) } else { (plain / n, 0.0) }
+    }
 }
 
 /// What one machine did in an hour.
@@ -94,6 +153,8 @@ pub struct Source {
     /// The temperature with which the tables of the machines are read in this hour.
     pub theta: f64,
     pub loads: Vec<Load>,
+    /// Only for `SourceKind::StaleAir`.
+    pub air: Option<StaleAirSource>,
 }
 
 const FIRST_DEPARTURE: f64 = 12.0;
@@ -121,13 +182,48 @@ impl Source {
     pub fn new(kind: SourceKind, [coldest, warmest, month]: [f64; 3], [cools, warms]: [f64; 2], control: GroundPump, powers: [f64; 2]) -> R<Source> {
         let fits = match kind {
             SourceKind::Probes(r) | SourceKind::Soil(r) => r.is_finite() && r >= 0.0,
-            SourceKind::GroundWater => true,
+            SourceKind::GroundWater | SourceKind::StaleAir => true,
             SourceKind::Exchanger(e) => [e.ground, e.second, e.heat, e.ua].iter().all(|x| *x > 0.0),
         };
         if !(fits && warmest >= coldest && (1.0..=12.0).contains(&month) && [cools, warms, powers[0], powers[1]].iter().all(|x| *x >= 0.0)) {
             return Err("a source of heat pumps: the temperatures, the pipes, the exchanger or the pumps do not fit".into());
         }
-        Ok(Source { kind, months: months(coldest, warmest, month), cools, warms, control, powers, before: Vec::new(), load: 0.0, departure: FIRST_DEPARTURE, seasons: [false; 2], started: false, theta: 0.0, loads: Vec::new() })
+        Ok(Source { kind, months: months(coldest, warmest, month), cools, warms, control, powers, before: Vec::new(), load: 0.0, departure: FIRST_DEPARTURE, seasons: [false; 2], started: false, theta: 0.0, loads: Vec::new(), air: None })
+    }
+
+    /// Stale air as a source. It has no pumps: what moves the air is the fan of the ventilation.
+    pub fn of_air(of: Vec<Drawn>, machines: f64, lowest: f64) -> R<Source> {
+        if of.is_empty() || !(machines >= 1.0) || of.iter().any(|d| !(d.r_ducts >= 0.0 && d.fan.iter().all(|w| *w >= 0.0))) {
+            return Err("a source of heat pumps: stale air needs a ventilation system, 1 machine or more, and ducts and fans that are not below 0".into());
+        }
+        let air = Some(StaleAirSource { of, machines, lowest, mass: 0.0 });
+        Ok(Source { air, ..Source::new(SourceKind::StaleAir, [0.0, 0.0, 1.0], [0.0; 2], GroundPump::OnDemand, [0.0; 2])? })
+    }
+
+    /// The stale air of this hour, before `begin`. `system`: the first group of a system by its place, the system, and whether it is an occupied hour and one with stronger ventilation. `rooms`: the air and its moisture in each group at the end of the hour before.
+    pub fn breathes<'s>(&mut self, theta_e: f64, rooms: &[(f64, f64)], system: impl Fn(usize) -> (usize, &'s AirSystem, bool, bool)) {
+        let Some(air) = &mut self.air else { return };
+        (self.theta, air.mass) = StaleAirSource::hour(
+            air.of.iter().map(|d| {
+                let (first, s, occupied, extra) = system(d.system);
+                let groups = s.groups.iter().map(move |g| {
+                    let ((spec, cond), (theta_i, omega)) = (g.extract.hour(occupied, extra), rooms[first + g.group]);
+                    (spec, cond, g.extract.conductance(d.r_ducts), theta_i, omega)
+                });
+                (*d, if extra { d.fan[2] } else { d.fan[occupied as usize] }, groups)
+            }),
+            theta_e,
+        );
+    }
+
+    /// Full load of a machine on it, with the limit of its stale air.
+    #[inline]
+    pub fn full_load(&self, table: &Table, aval: f64) -> (f64, f64) {
+        let full = table.full_load(self.theta, aval);
+        match &self.air {
+            Some(a) if table.limited => limited_by_air(full, (self.theta, a.mass / a.machines), a.lowest),
+            _ => full,
+        }
     }
 
     /// What the pumps move on average in an hour with this load, as a part of their nominal flow, and the power for it.
@@ -143,11 +239,14 @@ impl Source {
     /// Begins an hour of a month from 1. `seasons`: those of the generations on it for heating and cooling.
     pub fn begin(&mut self, month: usize, seasons: [bool; 2]) -> R<()> {
         self.loads.clear();
+        if self.air.is_some() {
+            return Ok(());
+        }
         let theta_b = self.months[month - 1];
         let into: f64 = self.before.iter().sum();
         let fluid = match &self.kind {
             SourceKind::Probes(r) | SourceKind::Soil(r) => theta_b + into * r,
-            SourceKind::GroundWater => theta_b,
+            SourceKind::GroundWater | SourceKind::StaleAir => theta_b,
             SourceKind::Exchanger(e) => {
                 // Note on p. 922: 12 °C and no heat of the hour before in the first hour of each season.
                 let first = !self.started || seasons[0] && !self.seasons[0] || seasons[1] && !self.seasons[1];
@@ -173,22 +272,28 @@ impl Source {
 
     /// Ends the hour, with a load of every machine in `loads`, always in the same order. Wh of electricity of the pumps for heating, hot water and cooling.
     pub fn end(&mut self, rules: &Rules) -> [f64; 3] {
+        let mut out = [0.0; 3];
+        self.end_with(rules, |_, wh| out.iter_mut().zip(wh).for_each(|(sum, x)| *sum += x));
+        out
+    }
+
+    /// The same, with the part of each machine to `each`, by its place in `loads`.
+    pub fn end_with(&mut self, rules: &Rules, mut each: impl FnMut(usize, [f64; 3])) {
+        if self.air.is_some() {
+            return;
+        }
         let nominal: f64 = self.loads.iter().map(|l| l.nominal).sum();
         // Eqs. 1441 and 1444 to 1448. In the soil no pump runs (Eq. 1465).
         self.load = self.loads.iter().map(|l| l.all() * l.nominal / nominal).sum();
         let all = if matches!(self.kind, SourceKind::Soil(_)) { 0.0 } else { (self.powers[0] + self.powers[1]) * self.runs(self.load) };
         let before: f64 = self.before.iter().map(|x| x.abs()).sum();
-        let mut out = [0.0; 3];
         for (k, l) in self.loads.iter().enumerate() {
             // Eq. 1452: by the heat of the hour before, or by power if there was none.
             let share = if before > 0.0 { self.before[k].abs() / before } else { l.nominal / nominal };
-            for (sum, part) in out.iter_mut().zip(l.parts(rules.ground_pump == GroundPumpHours::Always)) {
-                *sum += all * share * part;
-            }
+            each(k, l.parts(rules.ground_pump == GroundPumpHours::Always).map(|part| all * share * part));
         }
         self.before.clear();
         self.before.extend(self.loads.iter().map(|l| l.into));
-        out
     }
 
     /// Kind: 1 probes, 2 ground water that goes through the machines, 3 ground water with an exchanger, 4 soil with pipes for the refrigerant.
@@ -196,8 +301,21 @@ impl Source {
     /// With 1 and 4 the resistance `R_b` of a metre, K·m/W, and the length of all pipes, m. With 1 to 3 how much the water cools in a machine that heats and warms in one that cools, K, 5 without better knowledge (p. 923);
     /// its pump: 0 in every hour of the season, 1 on demand, 2 on demand and following the load; and W of that pump.
     /// With 3 also W of the second pump, m³/h of ground water and of the second circuit, kg/m³ and J/(kg·K) of the fluid there, W/K of the exchanger, and how its flows run: 0 against each other, 1 side by side, 2 crossed.
+    ///
+    /// Kind 5, the air that the ventilation draws out of the groups, `heat-pump-air-source` (p. 919) and `extract-fan` (pp. 406 to 408), has other numbers behind it:
+    /// - the list of its ventilation systems, whose air meets in front of the machines. Each has its number, counted through the systems of the whole building, and must only draw air out, without a unit; the thermal resistance around its ducts outside the heated volume, m²·K/W, and `b` of the
+    ///   space there, 1 outdoors; W of its fan in an empty hour, in an occupied hour and with stronger ventilation. For homes the first two are both the mean of the week, `Pvent` of Eq. 641. A fan for several zones is given in each with its part. Its electricity stays where the systems have it. The flows, the leaks and the area of the ducts are those of
+    ///   the system;
+    /// - `R_dim`, how many equal machines share the air (Eq. 1453, p. 929), 1 if one table stands for all of them. With the kind 8 of the hot water, equal tanks with a machine each, it is their number;
+    /// - the lowest temperature to which a machine may cool the air, `T_air_lim`, °C, -99 without one. Only a machine with a table from stale air to hot water (5) has this limit.
+    ///
+    /// Machines of several generations may stand on it, and each gets all the air, as the reading air-for-several-uses says.
     pub(crate) fn read(r: &mut Reader) -> R<Source> {
-        let kind = r.index(4)?;
+        let kind = r.index(5)?;
+        if kind == 5 {
+            let of = r.many(1000, |r| Ok(Drawn { system: r.index(100_000)?, r_ducts: r.num()?, b: r.num()?, fan: r.list()? }))?;
+            return Source::of_air(of, r.index(100_000)? as f64, r.num()?);
+        }
         let year = r.list()?;
         let resistance = if kind == 1 || kind == 4 {
             let [r_b, length] = r.list()?;
@@ -220,16 +338,20 @@ impl Source {
                 let e = GroundWaterExchanger { ground: ground * 1000.0 / 3600.0, second: second * density / 3600.0, heat, ua, flows };
                 Source::new(SourceKind::Exchanger(e), year, steps, control, [power, second_power])
             }
-            _ => Err("a source of heat pumps: its kind is a number from 1 to 4".into()),
+            _ => Err("a source of heat pumps: its kind is a number from 1 to 5".into()),
         }
     }
 
-    /// Whether machines with the tables of a family fit: 1 water in probes, 2 ground water, 3 refrigerant in the soil.
+    /// Whether machines with the tables of a family fit: 1 water in probes, 2 ground water, 3 refrigerant in the soil, and for stale air 4 that of outdoor air, 5 stale air to hot water, 6 that of sheet 16.6.
     pub fn fits(&self, family: usize) -> bool {
+        if self.air.is_some() {
+            return (4..=6).contains(&family);
+        }
         family == match self.kind {
             SourceKind::Probes(_) => 1,
             SourceKind::GroundWater | SourceKind::Exchanger(_) => 2,
             SourceKind::Soil(_) => 3,
+            SourceKind::StaleAir => 4,
         }
     }
 }

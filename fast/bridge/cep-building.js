@@ -2,11 +2,12 @@
 // same order, and from its answer to kWh of primary energy. The rooms are those of `dh.js`, and the start and the panels those of `cep.js`.
 import * as lib from './library.js'
 import { contextOf, fields, panelsOf, profileOf, programmerOf, rulesHere, standbyOf, startOf } from './cep.js'
-import { airedBy, checkOffices, groupOf, lampsOf, requireLeaks, tanksOf, zoneBefore, zoneOfOne } from './dh.js'
+import { airedBy, checkOffices, groupOf, hasNoWater, lampsOf, requireLeaks, tanksOf, zoneBefore, zoneOfOne } from './dh.js'
 import { fansOf } from './fans.js'
 import { circuitsOf, networkOfOffices } from './circuits.js'
 import { blindsIn, checkRooms, complete, hasNormalWind, inletsOf, isPlainHouse, lightOf, list, namesOf, openedBays, raw, rulesOfRooms, spacesOf } from './layout.js'
-import { besideOf, coolingOf, emitterOf, hasBeside, heatersOf, heatingPumpOf, tankOfOffices } from './plant.js'
+import { heatOfCoils } from './common-plant.js'
+import { besideOf, burnsWood, coolingOf, emitterOf, hasBeside, hasCoils, heatersOf, heatingPumpOf, NO_WATER, tankOfOffices } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { systemsOfFlats, systemsOfOffices, waterInUnits } from './systems.js'
 import { timetablesOf, timetablesOfUse } from './timetables.js'
@@ -19,14 +20,13 @@ export const hourColumnsCepBuilding = ['heating', 'cooling', 'hotWater', 'lighti
 export const hourColumnsCepGroup = ['airC', 'operativeC', 'heatingW', 'coolingW', 'heatingAuthorized', 'coolingAuthorized']
 
 /** A house with a part of a car park, or with equipment beside its first, is calculated as a building of its own: the list of a house has no place for it. */
-export const isCepBuilding = ({ building, thc }) => !isPlainHouse(building) || thc?.installedUses.carParks !== undefined || hasBeside(thc)
+export const isCepBuilding = ({ building, thc }) => !isPlainHouse(building) || thc?.installedUses.carParks !== undefined || hasBeside(thc) || hasCoils(thc?.system)
 export const rulesOfCepBuilding = prepared => ['zone-air-balance.origin-of-the-altitudes=from-the-floor', ...rulesOfRooms(prepared.building, namesOf('cep', profileOf(prepared)))]
 
 /** W of an exchanger while the air does not go past it. The fans of a unit are in the unit, and the three powers of one that only draws air out follow it. */
 export const withElectricity = (systems, electricity) => systems.map((system, k) => [...system, ...electricity[k]])
 export function electricityOfFlats(system) {
   if (system.kind !== 'FIXED_RESIDENTIAL_DOUBLE_FLOW') return [system, ...system.otherSystems ?? []].map(({ fans }) => [fans.extractBaseW, fans.extractPeakW, 0])
-  refuse(system.exchanger.frostProtection !== 'NONE', 'VENTILATION', 'a coil against frost')
   return [[system.exchanger.electricalPowerW], ...(system.besideExtraction ? electricityOfFlats(system.besideExtraction) : [])]
 }
 function electricityOfOffices(ventilation, heating) {
@@ -40,11 +40,12 @@ function electricityOfOffices(ventilation, heating) {
 const KINDS = ['GEARED', 'GEARLESS', 'HYDRAULIC', 'OTHER'], LONG = 86400
 /** The engine has the trips of a person of 2026. Before, there were fewer or more (AMB-491), and people count for nothing but their trips. */
 const peopleOnLifts = (people, usage, edition) => people * lib.tripsOf(usage, edition) / lib.tripsOf(usage)
-/** Each lift with the zones that it serves: the place of each, and the most people in it at one moment. */
+const serves = (zones, zone) => zone === undefined || zones.includes(zone)
+/** Each lift with the zones that it serves. `served`: the place of each zone with a lift, the most people in it at one moment, and its name if not every lift serves it. */
 function liftsOf(lifts, served) {
-  const load = lifts.reduce((sum, { loadKg }) => sum + loadKg, 0)
-  return lifts.map(({ kind, loadKg, speedMPerS, travelM, floors, balance, standby }) => [KINDS.indexOf(kind), loadKg, speedMPerS, travelM, floors, ...(balance === 'DEFAULT' ? [0, 0] : [1, balance]),
-    ...(standby === 'DEFAULT' ? [0] : [1, standby.powerW, standby.first?.dropW ?? 0, standby.first?.afterS ?? LONG, standby.second?.dropW ?? 0, standby.second?.afterS ?? LONG]), ...list(served.map(([place, people]) => [place, people, load]))])
+  const load = zone => sum(lifts.map(({ zones, loadKg }) => serves(zones, zone) ? loadKg : 0))
+  return lifts.map(({ zones, kind, loadKg, speedMPerS, travelM, floors, balance, standby }) => [KINDS.indexOf(kind), loadKg, speedMPerS, travelM, floors, ...(balance === 'DEFAULT' ? [0, 0] : [1, balance]),
+    ...(standby === 'DEFAULT' ? [0] : [1, standby.powerW, standby.first?.dropW ?? 0, standby.first?.afterS ?? LONG, standby.second?.dropW ?? 0, standby.second?.afterS ?? LONG]), ...list(served.filter(([, , zone]) => serves(zones, zone)).map(([place, people, zone]) => [place, people, load(zone)]))])
 }
 
 const PARKS = ['OFFICES', 'SHOPS', 'DWELLINGS']
@@ -57,9 +58,9 @@ function fansOfPark({ ventilation, places, position }, share) {
 }
 /** The car parks of the project, each with the part of its power that goes to the group. */
 export function parksOf(installed, referenceM2, detectedAllDay) {
-  if (installed === undefined) return [0]
+  if (installed === undefined) return []
   const share = referenceM2 / installed.projectReferenceAreaM2
-  return list(installed.parks.map(park => {
+  return installed.parks.map(park => {
     const { position, use, places, levels, lighting: { installedPowerW, presenceDetection, whenClosed } } = park, inside = position === 'INTERIOR'
     const given = presenceDetection === 'NONE' ? [[], []] : [presenceDetection.weekdays, presenceDetection.weekend]
     const ranges = detectedAllDay && given.flat().some(([from, to]) => from < to) ? [[[0, 24]], [[0, 24]]] : given
@@ -68,7 +69,7 @@ export function parksOf(installed, referenceM2, detectedAllDay) {
     refuse(use === 'DWELLINGS' && !allDay && ranges.flat().some(([, to]) => to === 24), 'EQUIPMENT', 'a car park with light that reacts to people until midnight')
     const watts = installedPowerW === 'DEFAULT' ? places * (inside ? 75 : 8) : installedPowerW
     return [PARKS.indexOf(use), inside ? 1 : 0, places, levels, share * watts * (allDay ? 0.2 : 1), whenClosed === 'ON' ? 1 : 0, ...(allDay ? [0, 0] : ranges.flatMap(days => list(days.map(([from, to]) => [Math.min(from, 23), Math.min(to, 23)])))), ...fansOfPark(park, share)]
-  }))
+  })
 }
 
 export const CLIMATES = ['H1a', 'H1b', 'H1c', 'H2a', 'H2b', 'H2c', 'H2d', 'H3']
@@ -102,7 +103,7 @@ export function sharedUsesOf({ installedUses, ceilingFan, photovoltaic }, zone, 
   refuse(!placeOfZone && lifts !== undefined && photovoltaic !== undefined && lifts.zones[0].numberOfDwellings !== 1, 'EQUIPMENT', 'solar panels beside the lift of several homes')
   const own = lifts?.zones.find(({ id }) => id === zone.id)
   return { carParks, homes: own?.numberOfDwellings ?? 1, lifts: lifts ? liftsOf(lifts.lifts, lifts.zones.map(({ id, averageDwellingArea, numberOfDwellings }) =>
-    [served.get(id), peopleOnLifts(lib.OccupancyCalculator.calculateNadeq(zone.usage, averageDwellingArea, numberOfDwellings), zone.usage, edition)])) : [] }
+    [served.get(id), peopleOnLifts(lib.OccupancyCalculator.calculateNadeq(zone.usage, averageDwellingArea, numberOfDwellings), zone.usage, edition), id])) : [] }
 }
 
 /** Flats, and a house with a part of a car park: the library calculates their mean home, with the equipment of one. */
@@ -115,9 +116,9 @@ function numbersOfFlats(prepared, climate, timetables) {
   const context = contextOf(prepared, rules, group), equipment = { ...thc, sharedHp: thc.sharedSystem }
   // The numbers of the zone and those of its only group.
   const { rooms } = zoneOfOne(building, { opens: openedBays(thc.bayOpenings), blinds: blindsIn('cep'), timetables: timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction ?? 1, zone.usage === 2, true)), floorAboveGround: thc.floorAboveGround, inlets: inletsOf(thc.airInlets, group.id), start: startOf(thc.initialCheckpoint).rooms })
-  return buildingOf({ building, before: [], highest: [1250], lifts: list(lifts), beside: besideOf(equipment, context), spaces: spacesOf(building),
+  return buildingOf({ building, before: [], highest: [1250], lifts: list(lifts), beside: besideOf(equipment, context), spaces: spacesOf(building), generations: heatOfCoils([system]),
     groups: [{ rooms, emitter: emitterOf(thc), programmer: programmerOf(thc, building.location), equipment: [...heatersOf(equipment, context), ...coolingOf(thc, standbyOf(rules))], fans: fansOf(thc.cooling === undefined ? thc.ceilingFan : 'NONE') }],
-    systems: withElectricity(systemsOfFlats(system), electricityOfFlats(system)), parks: parksOf(carParks, building.regulatoryReferenceSurface.value, rules.has('CAR_PARK_DETECTED_ALL_DAY')), panels: panelsOf(thc.photovoltaic, climate, rules) })
+    systems: withElectricity(systemsOfFlats(system), electricityOfFlats(system)), parks: list(parksOf(carParks, building.regulatoryReferenceSurface.value, rules.has('CAR_PARK_DETECTED_ALL_DAY'))), panels: panelsOf(thc.photovoltaic, climate, rules) })
 }
 
 const IDS = { generatorId: 'machine', generationId: 'rooms', groupId: 'g', indoorUnits: 'NON_DUCTED', outdoorUnit: 'NON_DUCTED', technology: 'OUTDOOR_AIR_TO_RECYCLED_AIR' }
@@ -163,13 +164,13 @@ function officeOf({ building, equipment, edition }, { climate, standby, anyway, 
   checkOffices(equipment)
   if (!anyway) checkRooms(building)
   refuse(edition === 'BEFORE_MAY_2026' && usage === 5 && !zone.isCooled, 'RULE', 'the lump sum for cooling of a secondary school by the edition of 2021')
-  const tanks = tanksOf(hotWater, area, several)
+  const hasNone = hasNoWater(namesOf('cep', profileOf({ equipment })), hotWater), tanks = hasNone ? { count: 1 } : tanksOf(hotWater, area, several)
   const { emitter, heater, cooling, unitFans, onWater: { pipes, cooledBy, ...onWater } = {} } = heatingOfOffices(equipment, area, tanks.count, { standby, location, at }), { humidityKgPerKg } = climate.hour('Th-BC', 0)
   // The library begins with 19 °C in the air, 18 °C in the mass and the moisture of the outdoor air (AMB-391).
   const { rooms } = groupOf(building, { opens: undefined, blinds: blindsIn('cep'), automatic: equipment.automaticWindows, inlets: inletsOf('NONE'), light: lightOf(building, zone, group, lampsOf), start: [19, 18, Math.max(0, humidityKgPerKg)], amongOthers: true })
   return { ...onWater, systems: withElectricity(systemsOfOffices(ventilation, at.place), electricityOfOffices(ventilation, heating)), wet: waterInUnits(ventilation, at.systems), unitFans: unitFans?.length ? [[at.place, ...list(unitFans)]] : [],
     groups: [{ rooms, emitter, programmer: programmerOf({ heatingProgramming: { kind: heating.restart, exteriorBaseTemperature: { kind: 'SOURCE_DEPARTMENT_ALTITUDE' } } }, location), homes: tanks.count,
-      equipment: [0, ...tankOfOffices(tanks, { usage, area }), ...heater, ...cooling], fans: [0], aired: airedBy(ventilation), pipes, cooledBy }] }
+      equipment: [0, ...(hasNone ? NO_WATER : tankOfOffices(tanks, { usage, area })), ...heater, ...cooling], fans: [0], aired: airedBy(ventilation), pipes, cooledBy }] }
 }
 /** Every number of the groups of one zone of offices or teaching, that name the same lifts, car parks and panels. `air` as in `zoneBefore`. */
 export function numbersOfOffices(members, climate, timetables, { air = 0, anyway = false } = {}) {
@@ -181,7 +182,7 @@ export function numbersOfOffices(members, climate, timetables, { air = 0, anyway
     for (const [name, found] of Object.entries(own)) all[name].push(...found)
   })
   return buildingOf({ building, ...all, highest: members.map(({ highest }) => Math.min(highest, 1e9)), before: zoneBefore(building, { timetables: timetables(timetablesOfUse(usage, lifts !== undefined)), floorAboveGround, air, groups: members.length }),
-    lifts: list(lifts === undefined ? [] : liftsOf(lifts, [[0, peopleOnLifts(area * lib.mostPeoplePerM2(usage), usage, edition)]])), parks: parksOf(carParks, area, rules.has('CAR_PARK_DETECTED_ALL_DAY')), panels: panelsOf(photovoltaic, climate, rules) })
+    lifts: list(lifts === undefined ? [] : liftsOf(lifts, [[0, peopleOnLifts(area * lib.mostPeoplePerM2(usage), usage, edition)]])), parks: list(parksOf(carParks, area, rules.has('CAR_PARK_DETECTED_ALL_DAY'))), panels: panelsOf(photovoltaic, climate, rules) })
 }
 
 /** Every number of flats, offices or teaching for the Cep, or a refusal. `withDh` has to follow. `timetables` and `anyway` are those of `numbersOfDhBuilding`. */
@@ -189,6 +190,9 @@ export const numbersOfCepBuilding = (prepared, climate, timetables, options) => 
 
 /** Homes that share the lifts, as the engine gives the electricity of whole lifts. */
 const homesOnLifts = ({ thc, building }) => thc?.installedUses.lifts?.zones.find(({ id }) => id === building.zones[0].id)?.numberOfDwellings ?? 1
+/** Wood for hot water stands behind everything but the hours, and only with a wood boiler. */
+const woodForWater = ({ thc }, answer, hours) => burnsWood(thc?.sharedGasHeatingInstallation)
+  ? { hotWaterWood: answer[answer.length - 1 - (hours ? 8760 * (hourColumnsCepBuilding.length + hourColumnsCepGroup.length) : 0)] } : {}
 /** kWh/m² of final and of primary energy, from the answer of the engine for one group. It has the lump sum for cooling in it. `whole`: the number of homes, if the engine calculated all of them and not their mean home. */
 export function cepOfBuilding(prepared, dh, answer, hours = false, whole = undefined) {
   const { building } = prepared, { altitude } = building.location, cooled = building.zones[0].isCooled === true
@@ -196,7 +200,7 @@ export function cepOfBuilding(prepared, dh, answer, hours = false, whole = undef
   const [cep, cepNr, area] = answer, homes = whole === undefined ? homesOnLifts(prepared) : 1, part = (from, to) => [...answer.subarray(from, to)]
   const [heating, cooling, hotWater, lighting, fans, pumps, allLifts] = part(11, 19), [heatingGas, hotWaterGas, heatingWood, heatingNetwork] = part(19, 23), [coolingLumpSum, production, used] = part(25, 28), lifts = allLifts / homes
   const beyond = lib.ELECTRIC_PRIMARY_FACTOR * (allLifts - lifts), panels = prepared.thc?.photovoltaic ?? prepared.equipment?.photovoltaic
-  const found = { cep: cep - beyond, cepNr: cepNr - beyond, dh, referenceM2: area, bought: { heating, hotWater, lighting, fans, pumps, cooling, lifts, coolingLumpSum, heatingGas, hotWaterGas, heatingWood, ...(heatingNetwork ? { heatingNetwork } : {}) },
+  const found = { cep: cep - beyond, cepNr: cepNr - beyond, dh, referenceM2: area, bought: { heating, hotWater, lighting, fans, pumps, cooling, lifts, coolingLumpSum, heatingGas, hotWaterGas, heatingWood, ...woodForWater(prepared, answer, hours), ...(heatingNetwork ? { heatingNetwork } : {}) },
     ...(panels ? { panels: { production, used } } : {}), ...(answer[34] ? { coldTank: true } : {}) }
   if (!hours) return found
   const width = hourColumnsCepBuilding.length, own = answer.length - 8760 * hourColumnsCepGroup.length, ofBuilding = answer.slice(own - 8760 * width, own)

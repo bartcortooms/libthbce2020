@@ -2,7 +2,7 @@
 //! Everything goes in as numbers, so the layout of `flat_building.rs` is tested too.
 
 mod common;
-use common::{building, joined, list, near, num, read, weather, Numbers};
+use common::{building, joined, list, near, num, read, space_beside, weather, Numbers};
 use thbce::{calendar::HOURS, flat::{self, Desk}, json::Json, rules::Rules, schedule};
 
 const YEAR: &str = "../../spec/year";
@@ -157,6 +157,65 @@ fn a_house_with_a_sunspace() {
     assert_eq!(both[both.len() - 45 - 5..], a[5..]);
 }
 
+/// A sunspace between two zones (§5.4, pp. 104 to 127) takes heat from both in the same hour.
+#[test]
+fn a_sunspace_between_two_zones() {
+    let mut b = block();
+    let one = group(true, &b.parts[0]);
+    let mut two = one.clone();
+    // The same rooms with more losses, W/K.
+    two[7 + 7] *= 1.5;
+    let t = b.timetables;
+    let mut run = |zones: &[Vec<f64>], space: Vec<f64>| b.desk.building(b.place, b.rules, &joined(&[&building(zones), &[1.0], &space]), &[], true).unwrap();
+    let hours = |a: &[f64], n: usize| a[a.len() - n * 8760 * thbce::flat::LOOK..].to_vec();
+    let of = |g: &[f64]| zone(2.0, t, false, &[g.to_vec()]);
+    let sides = [(0, 8.0), (1, 14.0)];
+    let apart = run(&[of(&one), of(&two)], space_beside(1.0, &sides));
+    println!("a sunspace between two zones {:?}", &apart[..5]);
+
+    // Groups with a balance of their own do not see whether they are one zone or two.
+    let together = run(&[zone(2.0, t, false, &[one.clone(), two.clone()])], space_beside(1.0, &sides));
+    for (x, y) in apart[..5].iter().zip(&together) {
+        near(*x, *y, 1e-12);
+    }
+    assert_eq!(hours(&apart, 2), hours(&together, 2));
+    // A zone between them that does not touch the space, and the zones in the other order.
+    let far = run(&[of(&two), of(&one), of(&one)], space_beside(1.0, &[(2, 8.0), (0, 14.0)]));
+    let (x, y, n) = (hours(&apart, 2), hours(&far, 3), 8760 * thbce::flat::LOOK);
+    assert_eq!((&x[..n], &x[n..]), (&y[2 * n..], &y[..n]));
+    let alone = b.desk.building(b.place, b.rules, &building(&[of(&one)]), &[], true).unwrap();
+    assert_eq!(&y[n..2 * n], hours(&alone, 1));
+    assert_ne!(&x[..n], hours(&alone, 1));
+
+    // Between two equal zones, a space of twice the size does what each would have with a space of its own.
+    let mut run = |zones: &[Vec<f64>], space: Vec<f64>| b.desk.building(b.place, b.rules, &joined(&[&building(zones), &[1.0], &space]), &[], false).unwrap();
+    let twins = run(&[of(&one), of(&one)], space_beside(2.0, &[(0, 8.0), (1, 8.0)]));
+    let single = run(&[of(&one)], space_beside(1.0, &[(0, 8.0)]));
+    for (x, y) in twins[..4].iter().zip(&single) {
+        near(*x, *y, 1e-9);
+    }
+}
+
+/// An hour of a space without a floor between two zones, by hand from Eqs. 106 to 129 (pp. 123 to 127): 10 W/K to rooms of 20 °C and 30 W/K to rooms of 16 °C, 5 m² of glass of 2 W/(m²·K), a tenth of 300 W/m² of sun, no air.
+/// The space then holds no heat, so that what comes from the rooms and the sun goes outdoors.
+#[test]
+fn the_heat_of_a_space_between_two_zones() {
+    use thbce::{envelope::View, solar::Masks, sunspace::*};
+    let face = Face { area: 5.0, u: 2.0, sun: [0.1; 2], light: [0.1; 2], opens: 0.0, view: View::new(0.0, 90.0, &Masks::default()) };
+    let space = Sunspace { faces: vec![face], floor: 0.0, u_floor: 0.5, base: 0.0, httf: 2.0, blinds: Blinds::None, wind_limit: 15.0, night_share: 0.0, sides: vec![], inlets: vec![] };
+    let rooms = [(10.0, 20.0), (30.0, 16.0)];
+    let inside = heated_side(rooms.into_iter());
+    assert_eq!(inside, (40.0, 17.0));
+    let mut s = State::default();
+    let o = Outdoors { theta: 2.0, wind: 3.0, hleg_deb: 12, light: 1000.0 };
+    let (r, _) = space.balance(&mut s, &o, [300.0].into_iter(), inside, 0.0);
+    // (0.8 · 150 + 10 · 2 + 40 · 17) / 50
+    near(s.theta, 16.4, 1e-12);
+    near(r.walls, (17.0 - 16.4) / 15.0, 1e-12);
+    let from_rooms: f64 = rooms.iter().map(|(h, theta)| h * (theta - s.theta)).sum();
+    near(from_rooms + 0.8 * 150.0, 10.0 * (s.theta - 2.0), 1e-12);
+}
+
 #[test]
 fn what_is_refused() {
     let mut b = block();
@@ -170,7 +229,7 @@ fn what_is_refused() {
     refused(&building(&[]), "no zone");
     refused(&building(&[zone(2.0, 9, true, &[g.clone()])]), "no such timetables");
     refused(&building(&[zone(2.0, 0, true, &[])]), "at least one group");
-    // A sunspace before a window that opens, before two zones, and before nothing.
+    // A sunspace before a window that opens, twice before one group, and before nothing.
     let two = building(&[zone(2.0, 0, true, &[g.clone()]), zone(2.0, 0, true, &[g.clone()])]);
     let mut spaces = |v: &[f64], sides: &[Vec<f64>], why: &str| {
         let glass = [[10.0, 0.0, 90.0, 1.8, 0.5, 0.1, 0.6, 0.1, 0.0]];
@@ -179,6 +238,6 @@ fn what_is_refused() {
         refused(&joined(&[v, &[1.0], &s, &common::listed(sides)]), why);
     };
     spaces(&good, &[vec![0.0, 5.0, 0.0, 1.0, 0.0]], "opens against the heat");
-    spaces(&two, &[vec![0.0, 5.0, 0.0, 0.0], vec![1.0, 5.0, 0.0, 0.0]], "between two zones");
+    spaces(&two, &[vec![1.0, 5.0, 0.0, 0.0], vec![1.0, 5.0, 0.0, 0.0]], "a group twice");
     spaces(&good, &[], "touches no wall");
 }

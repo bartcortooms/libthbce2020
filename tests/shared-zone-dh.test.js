@@ -11,7 +11,7 @@ const kelvins = celsius => celsius + 273.15
  * C·ΔP^(2/3) m³/h, and ΔP is the same for all leaks of the zone. So a group takes the part C/ΣC of all the air extracted, and the
  * rest of what it extracts comes from the Hall.
  */
-const request = (groupId, leaks, extractFlow, { hour = 1, humidity = 0.01, temperature = 20 } = {}) => ({ comparisonMassFlows: undefined, zone: {
+const request = (groupId, leaks, extractFlow, { hour = 1, humidity = 0.01, temperature = 20 } = {}) => ({ zone: {
   solvePurpose: 'INSTALLED_C_D', zoneId: 'zone', hour, hall: 'fictitious', airInlets: 'none', siteAltitude: 500, floorAboveGround: 3, externalAir: outside, windSpeed: 0,
   groups: [{ previous: { groupId, endHour: hour - 1, air: createInternalAirState(temperature, humidity) }, mechanical: { kind: 'extraction-only', extractFlow },
     geometry: { groupId, zoneId: 'zone', surfaces: { facadeAreaM2: 1, roofAreaM2: 0 }, facadeRatio: 1, roofRatio: 0, pressureCoefficients: { windward: 0, leeward: 0, roof: 0 },

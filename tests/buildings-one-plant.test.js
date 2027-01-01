@@ -1,7 +1,8 @@
 // AMB-256: several buildings of flats on one plant (Annexe III §§8.4, 8.9, 8.17.3 and 9.8.3.2). All values are invented.
 import { beforeAll, describe, expect, it } from 'vitest'
 import { compile, compileDeclaration, declaration, exampleCombi, exampleHouse, simulate, simulateBuildings, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
-import { boilerIn, flatsOf, onHeatNetwork, pumpIn, resize, zonesOnOneHeatPump } from './flats-fixture.js'
+import { loadFast } from '../fast/index.js'
+import { blockOf as aBlockOf, boilerIn, equip, flatsOf, named, onHeatNetwork, pipesFor, zonesOnOneHeatPump } from './flats-fixture.js'
 
 const near = (found, wanted, name, precision = 1e-9) => expect(Math.abs(found - wanted), name).toBeLessThanOrEqual(precision * Math.max(1, Math.abs(wanted)))
 const climate = teachingClimate(siteOf(exampleHouse('air-water')))
@@ -12,39 +13,22 @@ const run = async (buildings, options) => {
   for (const { zones } of result.buildings) for (const { finalEnergy, cep } of zones) expect(finalEnergy ?? cep).toMatchObject({ status: 'computed' })
   return result
 }
+/** The fast calculation has the DH and the Cep of every building. It starts without the heat of a loop from before the first hour, which changes the Cep by less than a thousandth of a kWh. */
+async function sameInFast (buildings, report) {
+  const fast = await loadFast(), studies = buildings.map(zones => zones.map(compiled)), [dh, cep] = [fast.dhBuildings(studies), fast.cepBuildings(studies)]
+  report.buildings.forEach((own, b) => {
+    for (const key of ['cep', 'cepNr', 'areaM2']) near(cep.buildings[b][key], own[key].value ?? own[key], `${key} of building ${b}`, 1e-5)
+    own.zones.forEach((zone, z) => near(dh.buildings[b].zones[z].groups[0].dh, zone.dh.value, `DH of zone ${z} in building ${b}`, 1e-7))
+  })
+}
 const energy = { indicators: ['finalEnergy'], hours: 'all' }
-const pipesFor = homes => ({ kind: 'SHARED_PIPES', homes, heatedLengthM: 100, heatedLinearUWattsPerMK: 0.2, unheatedLengthM: 30, unheatedLinearUWattsPerMK: 0.25,
-  bufferThermalCoefficient: 0.8, pumpControl: 'CONSTANT_SPEED', pumpPowerW: 80 })
-const loopFor = homes => ({ kind: 'LOOP', homes, heatedLength: 60, outsideLength: 10, linearLossWPerMK: 0.2, bufferThermalCoefficient: 0.5, pumpPowerW: 40 })
-/** Outdoors, with one machine and one tank or several, and pipes for so many homes. */
-function equip (pump, { count = 1, behind }) {
-  pump.system.heatPump.heating.identicalMachines = count
-  if (count > 1) pump.system.tanks = count
-  Object.assign(pump.system.storage, { volume: 500, standingLossStatus: 'CERTIFIED', standingLossCoefficient: 2.4, position: { kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: 1 },
-    chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: 0 } })
-  pump.system.secondary.primaryNetwork = loopFor(behind)
-  pump.hydraulic.intergroup = pipesFor(behind)
-}
-/** A building with other names than the rest. */
-const named = (study, name) => JSON.parse(JSON.stringify(study).replaceAll(`"${study.building.id}"`, `"building-${name}"`).replaceAll(`"${study.building.zones[0].id}"`, `"zone-of-${name}"`))
-/** One zone of `count` flats, `size` times as large as the house. */
-function blockOf (count, size, homes, name, change) {
-  const flat = globalThis.structuredClone(house)
-  resize(flat, size)
-  const { area } = flat.building.zones[0].groups[0]
-  pumpIn(flat).system.emitter.groupArea = area
-  flat.installation.house.dh.inertia.area = area
-  const study = flatsOf(flat, count), pump = pumpIn(study)
-  pump.system.homes = homes
-  delete pump.start.thc.connected.storage
-  change(pump, study)
-  return named(study, name)
-}
+const blockOf = (...given) => aBlockOf(house, ...given)
 
 describe('several buildings on one plant', () => {
   it('are one building when all flats are alike', async () => {
     const change = pump => equip(pump, { count: 2, behind: 5 })
-    const [one, two] = [await simulate(compiled(blockOf(5, 1, 5, 'all', change))), await run([[blockOf(2, 1, 5, 'a', change)], [blockOf(3, 1, 5, 'b', change)]])]
+    const buildings = [[blockOf(2, 1, 5, 'a', change)], [blockOf(3, 1, 5, 'b', change)]], [one, two] = [await simulate(compiled(blockOf(5, 1, 5, 'all', change))), await run(buildings)]
+    await sameInFast(buildings, two)
     // Rounding at the windows, as with two zones (AMB-217).
     for (const { zones: [zone], cep, areaM2 } of two.buildings) {
       for (const key of ['dh', 'cep', 'cepNr', 'finalEnergy']) near(zone[key].value, one[key].value, key, key === 'dh' ? 1e-7 : 1e-5)
@@ -91,7 +75,8 @@ describe('several buildings on one plant', () => {
     } }).map((study, z) => JSON.parse(JSON.stringify(study).replaceAll(`"${study.building.id}"`, `"building-${name}"`).replaceAll(`"zone-${z}"`, `"zone-${z}${name}"`)))
     it('have the results of one with its own plant, when both are alike and the plant is twice as large', async () => {
       // Each of the two tanks and machines gets half of what is asked, and every building has pipes of its own.
-      const own = await simulateZones(zonesFor('a', 5, 1).map(compiled)), both = await run([zonesFor('a', 10, 2), zonesFor('b', 10, 2)])
+      const buildings = [zonesFor('a', 10, 2), zonesFor('b', 10, 2)], own = await simulateZones(zonesFor('a', 5, 1).map(compiled)), both = await run(buildings)
+      await sameInFast(buildings, both)
       for (const building of both.buildings) {
         for (const key of ['cep', 'cepNr', 'finalEnergy']) near(building[key].value, own[key].value, key, 1e-6)
         building.zones.forEach((zone, z) => { for (const key of ['dh', 'cep']) near(zone[key].value, own.zones[z][key].value, `${key} of zone ${z}`, 1e-6) })

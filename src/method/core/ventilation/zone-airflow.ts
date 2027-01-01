@@ -13,6 +13,8 @@ import {
   createInternalAirState,
   createBbioInternalAirState,
   createSupplyAirState,
+  densityRuleOf,
+  isZoneAirDensityConvention,
 } from './air-state.js';
 import { BBIO_CALCULATED_WATER_PROVENANCE, bbioCalculatedWater } from '../thermal-model/dh-moisture.js';
 import {
@@ -48,18 +50,6 @@ export interface ZoneAirflowGroup {
   previous: GroupAirEndpoint;
   mechanical: Extract<InfiltrationMechanicalTerms, { kind: 'explicit' | 'extraction-only' }>;
 }
-
-/**
- * Our own hypothesis, for a Th-D comparison only. The caller supplies signed group masses
- * in kg/s, excluding any duct leakage outside the heated volume.
- * The ordinary §5.6 pressure calculation retains Eqs154/156/157.
- */
-export type DhComparisonMassFlows = {
-  readonly kind: 'OWN_HYPOTHESIS:VENT_AIR';
-  readonly groupId: string;
-  readonly supplyKgPerS: number;
-  readonly extractKgPerS: number;
-};
 
 export interface ZoneAirflowInput {
   /** Explicit caller purpose; inlet-only admission is confined to the selected Bbio route. */
@@ -492,29 +482,29 @@ export function requireZoneMoistAir<Role extends HumidityAwareAirRole>(
 ): void {
   const equation = { external: '131', internal: '132', supply: '133' }[role];
   if (!air || air.role !== role || air.sourceEquation !== equation ||
-      air.densityConvention !== 'annex-iii-5.6-humidity-aware-19c') {
+      !isZoneAirDensityConvention(air.densityConvention)) {
     throw new Error(`Zone airflow requires an Eq.${equation} ${role} moist-air state.`);
   }
   if (![air.temperature, air.humidityRatio, air.density].every(Number.isFinite)) {
     throw new Error(`Zone airflow ${role} temperature, humidity and density must be explicitly finite.`);
   }
-  const temperature = celsius(getRawValue(air.temperature));
+  const temperature = celsius(getRawValue(air.temperature)), rule = densityRuleOf(air);
   let checked: HumidityAwareAirState<HumidityAwareAirRole>;
   if (air.humidityRatioProvenance === CONVENTIONAL_SITE_WE_PROVENANCE && role !== 'internal') {
     const humidity = conventionalSiteWe(getRawValue(air.humidityRatio), 'zone airflow');
     checked = role === 'external'
-      ? createConventionalExternalAirState(temperature, humidity)
-      : createConventionalSupplyAirState(temperature, humidity);
+      ? createConventionalExternalAirState(temperature, humidity, rule)
+      : createConventionalSupplyAirState(temperature, humidity, rule);
   } else if (air.humidityRatioProvenance === BBIO_CALCULATED_WATER_PROVENANCE && role === 'internal') {
-    checked = createBbioInternalAirState(temperature, bbioCalculatedWater(getRawValue(air.humidityRatio)));
+    checked = createBbioInternalAirState(temperature, bbioCalculatedWater(getRawValue(air.humidityRatio)), rule);
   } else {
     if (air.humidityRatioProvenance !== 'generic-nonnegative-kg-per-kg') {
       throw new Error(`Unsupported ${role} humidity provenance for zone airflow.`);
     }
     const humidity = kilogramsPerKilogram(getRawValue(air.humidityRatio));
-    checked = role === 'external' ? createExternalAirState(temperature, humidity)
-      : role === 'internal' ? createInternalAirState(temperature, humidity)
-        : createSupplyAirState(temperature, humidity);
+    checked = role === 'external' ? createExternalAirState(temperature, humidity, rule)
+      : role === 'internal' ? createInternalAirState(temperature, humidity, rule)
+        : createSupplyAirState(temperature, humidity, rule);
   }
   if (getRawValue(air.density) !== getRawValue(checked.density)) {
     throw new Error(`Zone airflow Eq.${equation} density disagrees with its temperature/humidity.`);
@@ -764,7 +754,7 @@ function matchesInletHeight(heights: GroupInfiltrationGeometry['heights'] | unde
  * Eqs135–137,151,156/157,161,167–170. A single root preserves nonzero
  * group residuals, whose opposites are the inter-group Hall exchanges.
  */
-export function solveZoneAirflow(input: ZoneAirflowInput, comparison?: DhComparisonMassFlows): ZoneAirflowResult {
+export function solveZoneAirflow(input: ZoneAirflowInput): ZoneAirflowResult {
   if (input.solvePurpose !== 'BBIO' && input.solvePurpose !== 'INSTALLED_C_D') {
     throw new Error('Zone airflow requires an explicit BBIO or INSTALLED_C_D solvePurpose.');
   }
@@ -776,10 +766,6 @@ export function solveZoneAirflow(input: ZoneAirflowInput, comparison?: DhCompari
       !input.hallGroupId.trim() || input.groups.filter(group => group?.geometry?.groupId === input.hallGroupId).length !== 1
     : input.hallGroupId !== undefined) {
     throw new Error('Real-Hall airflow requires exactly one owned Hall group among the complete zone groups; other topologies have no Hall group owner.');
-  }
-  if (comparison !== undefined && (comparison?.kind !== 'OWN_HYPOTHESIS:VENT_AIR' ||
-      input.solvePurpose !== 'INSTALLED_C_D' || input.groups.length !== 1 || input.hall === 'real')) {
-    throw new Error('Th-D airflow comparison requires OWN_HYPOTHESIS:VENT_AIR and one installed group without a real Hall.');
   }
   let resolvedAirInlets = input.airInlets;
   if (resolvedAirInlets !== 'none' && resolvedAirInlets?.kind === 'group-pressure-regulating-exterior') {
@@ -872,23 +858,8 @@ export function solveZoneAirflow(input: ZoneAirflowInput, comparison?: DhCompari
       supply = 0;
     }
     const rhoInt = getRawValue(previous.air.density);
-    let supplyMassFlow: number;
-    let extractMassFlow: number;
-    if (comparison === undefined) {
-      supplyMassFlow = mechanical.kind === 'explicit' ? getRawValue(mechanical.supplyAir.density) * supply / 3600 : 0;
-      extractMassFlow = -rhoInt * extract / 3600;
-    } else {
-      const { groupId, supplyKgPerS, extractKgPerS } = comparison;
-      if (groupId !== geometry.groupId) {
-        throw new Error('Th-D comparison masses must belong to the pressure group.');
-      }
-      if (!Number.isFinite(supplyKgPerS) || supplyKgPerS < 0 || (supplyKgPerS === 0) !== (supply === 0) ||
-          !Number.isFinite(extractKgPerS) || extractKgPerS > 0 || (extractKgPerS === 0) !== (extract === 0)) {
-        throw new Error('Th-D comparison requires finite signed kg/s, positive for supply, negative for extract and zero exactly for zero volume.');
-      }
-      supplyMassFlow = supplyKgPerS;
-      extractMassFlow = extractKgPerS;
-    }
+    const supplyMassFlow = mechanical.kind === 'explicit' ? getRawValue(mechanical.supplyAir.density) * supply / 3600 : 0;
+    const extractMassFlow = -rhoInt * extract / 3600;
     const { coefficients: c, heights: h, pressureCoefficients: cp } = geometry;
     const defects = [
       { id: 'facade-windward-low' as const, height: h.low, cp: cp.windward, coefficient: c.facadeWindwardLow },

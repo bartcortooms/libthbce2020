@@ -5,6 +5,7 @@ import { assumedShutterLimits } from '../../dist/method/core/solar/assumed-shutt
 import { orientationToRepositoryAzimuth } from '../../dist/method/core/solar/orientation-conventions.js'
 import { Orientation, UsageType } from '../../dist/method/core/building/types.js'
 import { resolveDhGroupInertia } from '../../dist/method/core/thermal-model/dh-inertia.js'
+import { hasSummer } from '../../dist/method/core/internal-gains/use-scenarios.js'
 import { isForOffices, type officialDifferences } from '../../dist/method/simulation/official-differences.js'
 import type { CarPark } from '../../dist/method/core/car-park.js'
 import type { BioclimaticDeclaration, StudyDeclaration } from '../../dist/index.js'
@@ -139,8 +140,19 @@ const hasLargerSecondTank = (study: Ruled) =>
       second.volume! <= 2 * (volume as number)
     )
   })
+const storesInOffice = (slow: OfficeEquipment['slowInertia'], group: Zones[number]['groups'][number] | undefined) =>
+  group !== undefined &&
+  resolveDhGroupInertia({
+    ...slow,
+    area: group.area,
+    daily: {
+      inertiaClass: group.inertiaClass,
+      ...(group.customInertia ? { customInertia: group.customInertia } : {})
+    }
+  } as Parameters<typeof resolveDhGroupInertia>[0]).annual.capacityDifference > 0
 /** More heat stored over the year than over two weeks (Annexe III, equations 316 and 332). */
-const storesOverYear = ({ installations }: Ruled) =>
+const storesOverYear = ({ installations, offices = [], building }: Ruled) =>
+  offices.some(({ slowInertia }, at) => storesInOffice(slowInertia, groupsOf(building.zones)[at]?.group)) ||
   installations.some(({ house }) => {
     const { inertia } =
       (house as unknown as { dh?: { inertia?: Parameters<typeof resolveDhGroupInertia>[0] } }).dh ?? {}
@@ -227,7 +239,7 @@ const heightOfFile = ({ building: { zones } }: Ruled) =>
       'The height from the bottom to the top of the open windows is that of the file. In the text it is 1.5 m up to 4 m.'
     )
   )
-/** Every building has lamps. The DH and the Cep of offices and teaching do not take the rule: see rulesFor. */
+/** Every building has lamps. */
 const lampsNextHour = () => [
   L(
     'La chaleur des lampes arrive dans les pièces une heure plus tard. Le texte ne parle d’aucun retard.',
@@ -397,6 +409,47 @@ const startOfCooling =
       )
     )
 
+/** Homes, offices and teaching: the uses in which these two rules were compared. */
+const wasCompared = (zone: Zones[number]) => isOfHomes(zone) || hasSummer(zone.usage)
+const startOfHeating = ({ building }: Ruled) =>
+  rule(
+    building.zones.some(wasCompared),
+    L(
+      'Pour remettre le chauffage en automne ou au printemps, chaque heure compte avec la température de l’heure d’avant. La somme garde ses deux premiers jours. Dans le texte, elle porte sur quatre semaines, et chaque heure compte avec sa propre température.',
+      'To bring the heating back in autumn or in spring, each hour counts with the temperature of the hour before. The sum keeps its first two days. In the text it takes four weeks, and each hour counts with its own temperature.'
+    )
+  )
+
+const densityOfAir = ({ building }: Ruled) =>
+  rule(
+    building.zones.some(wasCompared),
+    L(
+      'Le poids de l’air dehors et dans les pièces dépend de sa seule température. Dans le texte, il dépend aussi de son humidité : l’air humide est un peu plus léger.',
+      'The weight of the air outdoors and in the rooms depends on its temperature alone. In the text it also depends on its humidity: moist air is a little lighter.'
+    )
+  )
+
+/** A unit that blows air in and draws it out, in a home or in offices and teaching. */
+const hasBalancedUnit = (study: Ruled) =>
+  componentsOf(study).some(component => JSON.stringify(component).includes('"FIXED_RESIDENTIAL_DOUBLE_FLOW"')) ||
+  (study.offices ?? []).some(({ ventilation }) => ventilation.unit !== 'NONE')
+const blownAir = (study: Ruled) =>
+  rule(
+    hasBalancedUnit(study),
+    L(
+      'L’air soufflé par la centrale double flux garde le poids que la centrale lui donne. Dans le texte, les pièces le comptent avec un autre poids, un peu plus faible.',
+      'Air that the balanced unit blows in keeps the weight that the unit gives it. In the text the rooms count it with another weight, a little lower.'
+    )
+  )
+const noAssumedWater = ({ offices = [] }: Ruled) =>
+  rule(
+    offices.some(({ hotWater }) => hotWater?.kind === 'NONE_IN_THE_PROJECT'),
+    L(
+      'Le projet n’a pas d’eau chaude, et rien n’est compté pour elle. Le texte suppose de petits ballons électriques, qui chauffent aussi les pièces.',
+      'The project has no hot water, and nothing is counted for it. The text assumes small electric tanks, which also warm the rooms.'
+    )
+  )
+
 type Id = keyof typeof officialDifferences
 /** The sentence of a rule, for a building in which it can change something, or the rule whose sentence says it too. */
 type Said = ((study: Ruled) => readonly string[]) | { readonly saidWith: Id }
@@ -406,6 +459,7 @@ type Said = ((study: Ruled) => readonly string[]) | { readonly saidWith: Id }
  */
 export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>>> = {
   bbio: {
+    AIR_DENSITY_WITHOUT_HUMIDITY: densityOfAir,
     WINDOWS_ALL_YEAR: study =>
       rule(
         hasOpenings(study),
@@ -427,6 +481,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     BRIDGE_HORIZONTAL_SUN: sunOnBridges,
     NO_HORIZON_ON_WALLS: noHorizonOnWalls,
     COOLING_START_THRESHOLD: startOfCooling(isOfHomes),
+    HEATING_START_SUM: startOfHeating,
     ASSUMED_SHUTTER_LIMITS: shutterLimits,
     ROOM_DAYLIGHT_DIVIDED_TWICE: lightOfRooms,
     MEETING_ROOM_AT_500_LUX: meetingRooms,
@@ -447,6 +502,9 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     SEASON_AT_8_UTC: seasonHour
   },
   dh: {
+    AIR_DENSITY_WITHOUT_HUMIDITY: densityOfAir,
+    DOUBLE_FLOW_AIR_MASS: blownAir,
+    NO_ASSUMED_HOT_WATER: noAssumedWater,
     AIR_BETWEEN_STOREYS: betweenStoreys,
     OPAQUE_WINTER_FACTOR: () => [
       L(
@@ -521,7 +579,10 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     SEASON_AT_8_UTC: seasonHour
   },
   cep: {
+    NO_ASSUMED_HOT_WATER: noAssumedWater,
     AIR_BETWEEN_STOREYS: betweenStoreys,
+    AIR_DENSITY_WITHOUT_HUMIDITY: densityOfAir,
+    DOUBLE_FLOW_AIR_MASS: blownAir,
     WINDOWS_FOLLOW_NIGHT: study =>
       rule(
         hasOpenings(study),
@@ -532,6 +593,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
       ),
     BRIDGE_HORIZONTAL_SUN: sunOnBridges,
     COOLING_START_THRESHOLD: startOfCooling(isOfHomes),
+    HEATING_START_SUM: startOfHeating,
     SUMMER_SEASON_WITHOUT_COOLING: study =>
       rule(
         study.building.zones.some(zone => isOfHomes(zone) && !zone.isCooled) && hasShutters(study),

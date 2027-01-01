@@ -2,7 +2,7 @@
 //! calculated with the program of the specification. Everything goes in as numbers, by the layout of `flat_building_dh.rs`.
 
 mod common;
-use common::{air_unit_rooms, air_units, block_boiler, block_generation, home_with_a_boiler, home_with_a_heat_pump, hot_weather, joined, list, listed, near, num, one_machine_for_air_and_water, read, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use common::{a_network_for_each, boilers_for_the_hot_water, air_unit_rooms, air_units, block_boiler, block_generation, home_with, home_with_a_boiler, home_with_a_heat_pump, hot_weather, joined, list, listed, near, num, one_machine_for_air_and_water, read, second_heaters, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
 use thbce::flat_dh::LOOK_DH;
 use thbce::{flat::Desk, flat_building_dh::VERSION, json::Json, pipes::{tap_correction, Bath}, schedule};
 
@@ -202,6 +202,20 @@ fn the_office() {
     compare(&a, d.get("year").unwrap(), &["group"]);
     let checks = d.get("checks").unwrap();
     assert_eq!([a[7], a[9], a[10]], ["hours with a window open", "hours of the unit", "hours with the bypass open"].map(|k| num(checks, k)));
+}
+
+/// The rules about the density of the air in the office with its balanced unit. That about the start of the heating is not for the summer comfort.
+#[test]
+fn rules_for_an_office() {
+    let mut s = site();
+    let t = s.timetables(OFFICE);
+    let v = office(&s, t);
+    let [text, dry, start, supply] = ["", ",AIR_DENSITY_WITHOUT_HUMIDITY", ",HEATING_START_SUM", ",SUPPLY_AIR_DENSITY_AT_20C"].map(|more| {
+        s.rules = s.desk.rules(&format!("specification{more}")).unwrap();
+        s.run(&v)[0]
+    });
+    println!("DH of an office: {text} without moisture {dry} supply {supply}");
+    assert!(start == text && dry != text && supply != text && supply != dry);
 }
 
 /// The unit of `an_office_with_mixed_air`. `cold`: the flag of its cold coil, and what follows it.
@@ -615,6 +629,73 @@ fn house_with(s: &Site, house: &House, emitter: &[f64; 6], own: &[f64], beside: 
     ])
 }
 
+/// A sunspace between two zones in the summer comfort: their order does not matter, and between two equal homes a space of twice the size does what each would have with its own.
+#[test]
+fn a_sunspace_between_two_zones() {
+    let mut s = site();
+    let taps = [0.0, 700.0, 700.0, 53.0, 6.0, 0.0, 1.0, 1.0, 0.0, 4.0, 1.0, 3.0, 9000.0];
+    let v = house_with(&s, &known_house(), &[0.95, 0.5, 0.0, 0.4, 0.0, 1.0], &taps, &[]);
+    let zone = |more: f64| {
+        let mut z = v[2..v.len() - 5].to_vec();
+        // Behind the seven items of the zone and the seven of the group.
+        z[7 + 7 + 7] *= more;
+        z
+    };
+    let mut run = |zones: &[Vec<f64>], sides: &[(usize, f64)], size: f64| s.run(&joined(&[&[VERSION], &listed(zones), &[0.0; 4], &[1.0], &common::space_beside(size, sides)]));
+    let (one, two) = (zone(1.0), zone(1.5));
+    let (a, b) = (run(&[one.clone(), two.clone()], &[(0, 8.0), (1, 14.0)], 1.0), run(&[two, one.clone()], &[(1, 8.0), (0, 14.0)], 1.0));
+    println!("a sunspace between two zones {a:?}");
+    // Behind the highest DH and its group: seven numbers of each group.
+    let of = |a: &[f64], k: usize| a[2 + 7 * k..9 + 7 * k].to_vec();
+    assert_eq!((of(&a, 0), of(&a, 1)), (of(&b, 1), of(&b, 0)));
+    let (twins, single) = (run(&[one.clone(), one.clone()], &[(0, 8.0), (1, 8.0)], 2.0), run(&[one.clone()], &[(0, 8.0)], 1.0));
+    for k in 0..2 {
+        for (x, y) in of(&twins, k).iter().zip(&of(&single, 0)) {
+            near(*x, *y, 1e-9);
+        }
+    }
+    assert_ne!(single, s.run(&joined(&[&[VERSION], &listed(&[one]), &[0.0; 3]])));
+}
+
+/// A sunspace before two flats in one zone on a common generation: each has the DH of one with its own boiler and a space of half the size. Inlets that take its air make the summer warmer.
+#[test]
+fn a_sunspace_before_flats_on_one_generation() {
+    let mut s = site();
+    s.rules = s.desk.rules("specification").unwrap();
+    let home = home_with_a_boiler();
+    let v = house_with(&s, &known_house(), &[0.95, 0.5, 0.0, 0.4, 0.0, 1.0], &home.own, &[]);
+    let own = joined(&[&[1.0, 1.0], &home.own]);
+    let at = v.windows(own.len()).position(|x| x == own).unwrap();
+    let (g, boiler) = (&home.generation, block_boiler());
+    let n = g.len();
+    let two = joined(&[&g[..4], &[2.0, 0.0, 1.0], &g[6..18], &[2.0, 0.0, 1.0], &g[20..n - 11], &[2.0 * boiler[0], 6.0, 2.0], &boiler[1..]]);
+    // The group from behind the number of groups, its heaters, and the fan of the zone, which gets the same terminals for the second.
+    let on_pipes = joined(&[&v[9..at], &[0.0], &home.taps, &[1.0], &home.pipes]);
+    let fan = &v[at + own.len()..v.len() - 5];
+    let head = |n: f64| joined(&[&[VERSION, 1.0], &v[2..8], &[n]]);
+    let mut answers = Vec::new();
+    for inlets in [false, true] {
+        let space = |n: usize| {
+            let all: Vec<f64> = (0..n).map(|k| k as f64).collect();
+            common::space_with_inlets(n as f64, &(0..n).map(|k| (k, 8.0)).collect::<Vec<_>>(), if inlets { &all } else { &[] }, None)
+        };
+        let one = s.run(&joined(&[&v[..v.len() - 5], &[0.0; 4], &[1.0], &space(1)]));
+        // One system for each group.
+        let mut second = fan[1..].to_vec();
+        assert_eq!(second[3..5], [1.0, 0.0]);
+        second[4] = 1.0;
+        let both = s.run(&joined(&[&head(2.0), &on_pipes, &on_pipes, &[2.0], &fan[1..], &second, &[0.0; 4], &[1.0], &space(2), &[0.0], &two]));
+        println!("flats behind a sunspace, inlets {inlets}: {both:?} {one:?}");
+        for k in 0..2 {
+            for (x, y) in both[2 + 7 * k..7 + 7 * k].iter().zip(&one[2..7]) {
+                near(*x, *y, 1e-9);
+            }
+        }
+        answers.push(one[2]);
+    }
+    assert!(answers[1] > answers[0] + 1.0);
+}
+
 /// The same heaters in one home and as a generation of the building give the same DH: a heat pump with a tank, a boiler that warms the water while it is drawn, and a tank with an element
 /// beside electric radiators, which stay in the group. All stand inside. The first also with what the tank loses before the first hour.
 #[test]
@@ -631,7 +712,10 @@ fn one_home_on_a_shared_generation() {
         joined(&[&[1.0, 1.0], &taps, &[4.0, 1.0], &radiators]),
         joined(&[&[1.0, 1.0, 0.0, 0.0, 1.0, 1.0, 0.0], &[0.0; 8], &[0.0], &tank, &[0.0, 0.0]]),
     );
-    for (name, rules, (own, group, generation)) in [("heat pump", "", behind_pipes(home_with_a_heat_pump())), ("boiler", "specification", behind_pipes(home_with_a_boiler())), ("tank", "specification", electric)] {
+    // The last one follows the specification: with the published rules a rounding of 1e-9 Wh between the two ways opens a window in another hour in June.
+    let [_, in_the_tank, second_tank, behind_it] = second_heaters().map(|(tank, backup)| behind_pipes(home_with(tank, &backup, |_| ())));
+    let [behind_it_all, behind_a_heater] = boilers_for_the_hot_water().map(behind_pipes);
+    for (name, rules, (own, group, generation)) in [("boiler that warms the tank", "specification", behind_it_all), ("boiler behind a water heater", "specification", behind_a_heater), ("boiler in the tank", "", in_the_tank), ("second tank", "", second_tank), ("second tank with a boiler", "specification", behind_it), ("heat pump", "", behind_pipes(home_with_a_heat_pump())), ("boiler", "specification", behind_pipes(home_with_a_boiler())), ("tank", "specification", electric)] {
         s.rules = s.desk.rules(rules).unwrap();
         let v = house_with(&s, &known_house(), &emitter, &own, &[]);
         let own = joined(&[&[1.0, 1.0], &own]);
@@ -650,6 +734,66 @@ fn one_home_on_a_shared_generation() {
         assert_eq!(b[7..12], a[7..12]);
         assert!(b[0] > c[0] + 1.0 && c[0] > 100.0);
     }
+}
+
+/// Half of the home has a heat pump and the other half a gas boiler: as its own equipment, and as two generations, of which one heats a part of the group. Then the share of losses of `energy.rs`.
+#[test]
+fn a_group_on_two_generations() {
+    let mut s = site();
+    s.rules = s.desk.rules("specification").unwrap();
+    let emitter = [0.95, 0.5, 0.0, 0.4, 0.0, 1.0];
+    let (pump, mut boiler) = (home_with_a_heat_pump(), home_with_a_boiler());
+    let v = house_with(&s, &known_house(), &emitter, &pump.own, &joined(&[&[1.0, 0.0, 0.5, 1.0], &boiler.own]));
+    let own = joined(&[&[1.0, 1.0], &pump.own]);
+    let at = v.windows(own.len()).position(|x| x == own).unwrap();
+    let mut shared = v[..v.len() - 4 - boiler.own.len()].to_vec();
+    shared.splice(at..at + own.len(), joined(&[&[4.0, 1.0, 0.5], &boiler.pipes, &[1.0], &boiler.taps, &[0.0], &pump.taps, &[1.0], &pump.pipes]));
+    (boiler.generation[5], boiler.generation[19]) = (1.0, 1.0);
+    shared.extend(joined(&[&[0.0, 2.0], &pump.generation[1..], &boiler.generation[1..]]));
+    let (a, b) = (s.run(&v), s.run(&shared));
+    println!("two kinds in a group: {a:?} {b:?}");
+    near(b[0], a[0], 1e-9);
+    assert_eq!(b[3..6], a[3..6]);
+
+    let tank = [0.0, 700.0, 700.0, 53.0, 6.0, 0.0, 1.0, 1.0, 1.0, 0.0, 300.0, 2.0, 0.0, 5.0, 1.0, 80.0, 55.0, 53.0, 0.0, 3000.0];
+    let v = house_with(&s, &known_house(), &emitter, &joined(&[&tank, &[3.0, 9000.0]]), &joined(&[&[1.0, 0.0, 0.0, 1.0], &tank, &[0.0]]));
+    let with = |first: f64, other: f64| joined(&[&v, &[0.0; 3], &[2.0, 0.0, 0.0, first, 0.0, 1.0, other]]);
+    let [plain, moved, none] = [v.clone(), with(2.0, 0.0), with(0.0, 0.0)].map(|v| s.run(&v)[0]);
+    println!("losses of two tanks: {plain} {moved}, without them {none}");
+    near(moved, plain, 1e-9);
+    assert!(none < plain - 1.0);
+}
+
+/// The same with a water heater on the stale air of the home: its seven numbers of the air are then a source of the building, with the system of the ventilation and its fan.
+#[test]
+fn hot_water_from_the_stale_air_by_a_generation() {
+    let mut s = site();
+    let (_, first, _) = two_kinds_of_water_heater();
+    let radiators = [3.0, 9000.0];
+    let own = joined(&[&first[..121], &radiators]);
+    let v = house_with(&s, &known_house(), &[0.95, 0.5, 0.0, 0.4, 0.0, 1.0], &own, &[]);
+    let whole = joined(&[&[1.0, 1.0], &own]);
+    let at = v.windows(whole.len()).position(|x| x == whole).unwrap();
+    let air = &first[23..30];
+    let mut shared = v.clone();
+    shared.splice(at..at + whole.len(), joined(&[&[1.0, 1.0], &first[..9], &[4.0, 1.0], &radiators]));
+    let generation = joined(&[&[1.0, 1.0, 0.0, 0.0, 1.0, 1.0], &[0.0; 9], &[7.0, 0.0, 5.0, 500.0], &first[10..22], &first[30..121], &[0.0, 0.0]]);
+    let source = [1.0, 5.0, 1.0, 0.0, air[4], air[5], air[3], air[3], 0.0, 1.0, air[6]];
+    let with = |generation: &[f64]| joined(&[&shared, &[0.0], generation, &source]);
+    let (a, b) = (s.run(&v), s.run(&with(&generation)));
+    println!("hot water from stale air: {a:?} {b:?}");
+    near(b[0], a[0], 1e-9);
+    // One exchanger beside the tank loses no heat, and the tank stands at other temperatures. A module in the home gives half of its losses to the rooms, and outside nothing.
+    let pipes = |p: &[f64], more: &[f64]| joined(&[&generation[..7], p, more, &generation[15..]]);
+    let plate = s.run(&with(&pipes(&[0.0; 8], &[10.0, 35.0, 1.0, 0.0, 0.0, 0.3, 40.0, 0.0, 0.0])))[0];
+    let mut module = |place: [f64; 2]| {
+        let p = joined(&[&[4.0], &place, &[1.0, 54.0, 0.0, 0.0, 9000.0, 1.0, 0.01, 45.0, 0.0, 1.0, 0.24, 1.4, 0.0, 2.0, 2.0], &[0.0; 13]]);
+        s.run(&with(&pipes(&p, &[])))[0]
+    };
+    let (inside, outside) = (module([1.0, 0.0]), module([0.0, 1.0]));
+    println!("behind an exchanger: {plate}, in modules {inside} {outside}");
+    near(plate, b[0], 0.02 * b[0]);
+    assert!(inside > outside + 1.0);
 }
 
 /// The boiler, the tank, the pipes and the loop of the block of flats as a generation. Outside the heated volume it gives what the pipes alone give, which is the year of the specification.
@@ -675,6 +819,23 @@ fn the_block_with_its_boiler() {
     }
 }
 
+/// The loop of the block in two, one for each group with its part of the metres by floor: the same as one loop for both, whose losses go by floor. With all metres for the first that group is warmer and the other cooler.
+#[test]
+fn a_loop_for_each_group() {
+    let mut s = site();
+    let t = s.timetables(BLOCK);
+    let groups = [block_group(&s, 0, &[]), block_group(&s, 1, &[])];
+    let common = block(t, &groups, &[block_fan()], &joined(&[&[0.0; 6], &[1.0], &block_generation([0.0, 1.0], &block_boiler())]));
+    let house = read(&format!("{BUILDINGS}/{BLOCK}-house.json"));
+    let [a, b] = [0, 1].map(|i| num(list(&house, "groups")[i].get("house").unwrap(), "A_gr"));
+    let [once, apart, first] = [common.clone(), a_network_for_each(&common, 0.5, a / (a + b)), a_network_for_each(&common, 0.5, 1.0)].map(|v| s.run(&v));
+    println!("a loop for each: {once:?} {apart:?} {first:?}");
+    for k in [2, 9] {
+        near(apart[k], once[k], 1e-3);
+    }
+    assert!(first[2] > once[2] + 1.0 && first[9] < once[9] - 1.0);
+}
+
 /// A tank for two groups from which nobody draws. It loses 10 W/K x (55 - 23) K = 320 W, and each group gets that by its floor. A loop of 1 W/(m K) for one group alone, with water of
 /// 53 °C that comes back at 48 °C, loses 30.5 W for each metre in rooms of 20 °C. So as many metres as 320 W times its part of the floor give each group the same.
 /// The tank is so large that it stays within 0.0003 K of 55 °C.
@@ -692,8 +853,16 @@ fn a_tank_for_two_groups() {
     let house = read(&format!("{BUILDINGS}/{BLOCK}-house.json"));
     let areas = [0, 1].map(|i| num(list(&house, "groups")[i].get("house").unwrap(), "A_gr"));
     let heating = &BLOCK_PIPES[..9];
+    // Two tanks in a row that lose the same together give each group as much.
+    let known = [1e6, 10.0, 0.0, 0.0, 1.0, 90.0, 55.0, 53.0, 0.0];
+    let two = [6e5, 6.0, 0.0, 0.0, 1.0, 90.0, 55.0, 53.0, 3.0, 4e5, 4.0, 90.0, 55.0, 0.0, 0.0, 1.0, 1.0, 1e7];
     let tank = [1.0, 1.0, 0.0, 0.0, 1.0, 2.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1e6, 10.0, 0.0, 0.0, 1.0, 90.0, 55.0, 53.0, 0.0, 1e7, 0.0, 0.0];
     let shared = s.run(&block(t, &groups, &[], &joined(&[heating, &[0.0; 5], &tank])));
+    let at = tank.windows(9).position(|x| x == known).unwrap();
+    let in_a_row = s.run(&block(t, &groups, &[], &joined(&[heating, &[0.0; 5], &tank[..at], &two, &tank[at + 9..]])));
+    for (a, b) in in_a_row.iter().zip(&shared) {
+        near(*a, *b, 1e-6);
+    }
     let metres = areas.map(|a| 320.0 * a / (areas[0] + areas[1]) / 30.5);
     let mut loops = |metres: [f64; 2]| s.run(&block(t, &groups, &[], &joined(&[heating, &[2.0, 1.0, 0.0, 0.0, 1.0, metres[0], 1.0, 1.0, 0.0, 1.0, metres[1], 0.0]])));
     let (by_hand, none) = (loops(metres), loops([0.0; 2]));
@@ -705,6 +874,13 @@ fn a_tank_for_two_groups() {
     // kWh of the year, from 50 °C in the first hour.
     near(shared[shared.len() - 2], 320.0 * 8.76, 0.1);
     assert_ne!(areas[0], areas[1]);
+    // The same with a building for each group, a zone each (11 of the layout). The tank stands in the first, so that one gets all of its 320 W and the other nothing (Eqs. 988 and 989).
+    let apart = |s: &mut Site, more: &[f64]| s.run(&joined(&[&[VERSION, 2.0], &[2.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups[..1]), &[0.0], &[2.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups[1..]), &[0.0], more]));
+    let in_the_first = apart(&mut s, &joined(&[heating, &[0.0; 5], &tank, &[0.0, 2.0, 0.0, 1.0, 0.0]]));
+    let by_hand = apart(&mut s, &joined(&[heating, &[2.0, 1.0, 0.0, 0.0, 1.0, 320.0 / 30.5, 1.0, 1.0, 0.0, 1.0, 0.0, 0.0]]));
+    near(in_the_first[2], by_hand[2], 1e-4);
+    near(in_the_first[9], by_hand[9], 1e-9);
+    assert_eq!(in_the_first[10..16], by_hand[10..16]);
 }
 
 /// Two kinds of water heater on the stale air of one home with split units (`other-summers.json`). Three equal ones of the second kind serve four of its six small dwellings.
@@ -808,8 +984,8 @@ fn what_is_refused() {
         assert!(e.contains(why), "{e}");
     };
     refused(&good[..good.len() - 1], "too short");
-    // The five lists that may be left out, empty, and one number more.
-    refused(&[good.clone(), vec![0.0; 6]].concat(), "in place of");
+    // The seven lists that may be left out, empty, and one number more.
+    refused(&[good.clone(), vec![0.0; 8]].concat(), "in place of");
     let at = good.len() - 3 - units.len();
     let with = |unit: &[f64], pipes: &[f64]| joined(&[&good[..at], unit, pipes]);
     refused(&with(&work_unit([0.0; 2], [0.0; 2], &[1.0, 25.0, 6.0, 24.0, 21.0, 2.0, 10.0, 22.0, 6.0, 24.0, 21.0, 2.0, 10.0]), &[0.0; 3]), "Table 75");

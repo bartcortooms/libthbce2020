@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { compileDeclaration, importRseeEnergy, importRseeGroups, simulate, simulateGroups, siteOf, teachingClimate } from 'libthbce2020'
+import { cooledWith } from '../dist/common-plant.js'
 import { assessAirToAirCoolingDeclaration } from '../dist/method/core/generation/air-to-air-cooling.js'
 import { calculateAirToAirGroupHour, prepareAirToAirGroup } from '../dist/method/core/generation/air-to-air-group.js'
 import { askedOfAirGenerations, calculateAirGenerationsHour, prepareAirGenerations, startOfAirGenerations } from '../dist/method/core/generation/air-to-air-generations.js'
@@ -193,6 +194,15 @@ describe('two groups of a study file on the same machines', () => {
     expect(one.heating).toEqual(two.heating)
     for (const { approximated } of zone.energy) expect(codes(approximated)).toEqual(expect.arrayContaining(['AIR_GENERATIONS', 'INDOOR_FANS_MODULATED']))
     expect(one.indoorFans).toMatchObject({ highSpeedW: 60, modulatedCoils: [{ share: expect.closeTo(0.6, 12), lowSpeedM3PerHour: 800 }, { share: expect.closeTo(0.4, 12), lowSpeedM3PerHour: 400 }] })
+  })
+
+  it('share the season of the cooling where the machine cools both (Eqs. 839 and 840)', () => {
+    const both = zone.energy.map(({ declaration }) => declaration), edited = JSON.parse(JSON.stringify(both))
+    expect(cooledWith(both, [[1], [0]])).toEqual([[1], [0]])
+    // Without a permanent connection they share no season at all. A group that is not cooled neither gives a season nor gets one (`i_clim`).
+    expect(cooledWith(both, [[], []])).toEqual([[], []])
+    edited[1].building.zones[0].isCooled = false
+    expect(cooledWith(edited, [[1], [0]])).toEqual([[], []])
   })
 
   describe('in a year', () => {

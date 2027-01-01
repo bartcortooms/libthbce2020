@@ -12,9 +12,11 @@ export const supported = {
   BRIDGE_HORIZONTAL_SUN: 'engine',
   NO_HORIZON_ON_WALLS: 'engine',
   AIR_BETWEEN_STOREYS: 'engine',
+  AIR_DENSITY_WITHOUT_HUMIDITY: 'engine',
   ROOF_BY_SLOPE: 'engine',
   ASSUMED_SHUTTER_LIMITS: 'engine',
   COOLING_START_THRESHOLD: 'engine',
+  HEATING_START_SUM: 'engine',
   HOUSE_HEIGHT_AS_ENTERED: 'engine',
   WINDOWS_TO_UNHEATED_SPACES: 'engine',
   WIND_SECTOR_LIMIT: 'engine',
@@ -25,6 +27,9 @@ export const supported = {
   MEETING_ROOM_AT_500_LUX: 'bridge',
   BLIND_KEEPS_U_VALUE: 'bridge'
 }
+
+/** The engine has one rule of the library under another name. */
+export const nameInEngine = id => id === 'DOUBLE_FLOW_AIR_MASS' ? 'SUPPLY_AIR_DENSITY_AT_20C' : id
 
 /** Known, for the DH. */
 export const supportedDh = {
@@ -38,6 +43,9 @@ export const supportedDh = {
   WINDOWS_FOLLOW_NIGHT: 'engine',
   WINDOWS_IN_HEATING_SEASON: 'engine',
   AIR_BETWEEN_STOREYS: 'engine',
+  AIR_DENSITY_WITHOUT_HUMIDITY: 'engine',
+  DOUBLE_FLOW_AIR_MASS: 'engine',
+  NO_ASSUMED_HOT_WATER: 'bridge',
   ROOF_BY_SLOPE: 'engine',
   ASSUMED_SHUTTER_LIMITS: 'engine',
   HOUSE_HEIGHT_AS_ENTERED: 'engine',
@@ -62,6 +70,9 @@ export const supportedCep = {
   NO_HORIZON_ON_WALLS: 'engine',
   BRIDGE_HORIZONTAL_SUN: 'engine',
   AIR_BETWEEN_STOREYS: 'engine',
+  AIR_DENSITY_WITHOUT_HUMIDITY: 'engine',
+  DOUBLE_FLOW_AIR_MASS: 'engine',
+  NO_ASSUMED_HOT_WATER: 'bridge',
   ROOF_BY_SLOPE: 'engine',
   ASSUMED_SHUTTER_LIMITS: 'engine',
   HOUSE_HEIGHT_AS_ENTERED: 'engine',
@@ -70,6 +81,7 @@ export const supportedCep = {
   ROOF_WINDOWS_IN_WIND_SECTORS: 'engine',
   LAMPS_WARM_NEXT_HOUR: 'engine',
   COOLING_START_THRESHOLD: 'engine',
+  HEATING_START_SUM: 'engine',
   SUMMER_SEASON_WITHOUT_COOLING: 'engine',
   SEASON_AT_8_UTC: 'engine',
   EQUIPMENT_FOLLOWS_AT_ONCE: 'engine',
@@ -83,12 +95,12 @@ export const supportedCep = {
   ROOM_DAYLIGHT_DIVIDED_TWICE: 'bridge',
   MEETING_ROOM_AT_500_LUX: 'bridge',
   NO_HALL_LIGHT: 'engine',
-  TANK_REFILLED_COLD: 'changes nothing: hot water that runs round is refused (EQUIPMENT)',
-  HOT_WATER_TIME_PER_MACHINE: 'bridge',
+  TANK_REFILLED_COLD: 'engine',
+  HOT_WATER_TIME_PER_MACHINE: 'engine',
   CAR_PARK_DETECTED_ALL_DAY: 'bridge',
   GAS_HEATER_WITHOUT_DEFAULT_LOSS: 'bridge',
-  WOOD_BOILER_LOSS_OF_2012: 'changes nothing: a wood boiler is refused (EQUIPMENT)',
-  DRAW_BY_THE_SECOND_TANK: 'changes nothing: a second tank is refused (EQUIPMENT)'
+  WOOD_BOILER_LOSS_OF_2012: 'engine',
+  DRAW_BY_THE_SECOND_TANK: 'engine'
 }
 const dh = 'only in DH'
 const cep = 'only in Cep', year = 'only in DH and Cep'
@@ -96,7 +108,7 @@ const cep = 'only in Cep', year = 'only in DH and Cep'
 export const unsupported = {
   OPAQUE_WINTER_FACTOR: dh, WINDOW_FACTORS_BY_SEASON: dh, SHUTTER_DAY_ENDS_AT_21_UTC: dh, BLIND_AS_IN_BBIO: dh, WINDOWS_AT_SETPOINT: dh,
   WINDOWS_FOLLOW_NIGHT: year, WINDOWS_IN_HEATING_SEASON: year, FANS_AT_SETPOINT: dh, SLOW_STORAGE_STANDS_STILL: dh,
-  TANK_REFILLED_COLD: cep, NO_HALL_LIGHT: cep, DOUBLE_FLOW_AIR_MASS: dh, EXTRACT_AIR_DENSITY: dh, TANK_ROOM_20C: cep,
+  TANK_REFILLED_COLD: cep, NO_HALL_LIGHT: cep, DOUBLE_FLOW_AIR_MASS: year, NO_ASSUMED_HOT_WATER: year, TANK_ROOM_20C: cep,
   HOT_WATER_TIME_PER_MACHINE: cep, CAR_PARK_DETECTED_ALL_DAY: cep, SMALL_HEAT_PUMP_IN_FROST: cep, GAS_HEATER_WITHOUT_DEFAULT_LOSS: cep, HOT_WATER_AT_FULL_LOAD: cep,
   EQUIPMENT_FOLLOWS_AT_ONCE: cep, SUMMER_SEASON_WITHOUT_COOLING: cep, STANDBY_OF_COOLING_MODE: cep, INVERTER_CURVE_POINTS: cep, PANEL_TILT_AS_RADIANS: cep, WOOD_BOILER_LOSS_OF_2012: cep, BOILER_ELECTRICITY_ON_ONE_LINE: cep, DRAW_BY_THE_SECOND_TANK: cep
 }

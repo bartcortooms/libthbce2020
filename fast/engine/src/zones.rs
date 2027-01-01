@@ -32,7 +32,7 @@ pub(crate) struct Walk<'a> {
     pub moved: Vec<Moved>,
     guess: Vec<f64>,
     before: Vec<Before>,
-    states: Vec<(&'a AirBalance, f64, f64, f64)>,
+    states: Vec<GroupAir<'a>>,
     flows: Vec<AirFlows>,
     hall: Vec<f64>,
     after: Vec<After>,
@@ -62,9 +62,9 @@ impl<'a> Walk<'a> {
                 gs[k].begin(i);
                 let (theta_i, omega) = gs[k].air();
                 plants[k].air(i, theta_i, omega, gs[k].may_heat());
-                before.push(Before { theta_i, omega, operative: gs[k].operative(), cooling_season: gs[k].cooling_season(), cooled: gs[k].cooled(), cools: gs[k].may_cool(), restarts: plants[k].starts_again(i, gs[k].may_heat(), gs[k].may_cool()) });
+                before.push(Before { theta_i, omega, operative: gs[k].operative(), cooling_season: gs[k].cooling_season(), cooled: gs[k].cooled(), cools: gs[k].may_cool(), restarts: plants[k].starts_again(i, gs[k].may_heat(), gs[k].may_cool()), dry: dry_air(rules) });
                 let through = x.aired[k][(slot.i_vent > 0.0) as usize];
-                moved[k] = Moved { q_aeration: if through > 0.0 { aired(through, air) } else { 0.0 }, ..Default::default() };
+                moved[k] = Moved { q_aeration: if through > 0.0 { aired(dry_air(rules), through, air) } else { 0.0 }, ..Default::default() };
             }
             // The ventilation of the project. A unit has its heating season if one of its groups has: `season-of-a-network`.
             for s in &mut systems[z] {
@@ -73,7 +73,7 @@ impl<'a> Walk<'a> {
                 place += 1;
             }
             states.clear();
-            states.extend(range.clone().map(|k| (&x.rooms[k].balance, before[k - range.start].theta_i, before[k - range.start].omega, moved[k].q_souffle + moved[k].q_repris)));
+            states.extend(range.clone().map(|k| (&x.rooms[k].balance, before[k - range.start].theta_i, before[k - range.start].omega, moved[k].q_souffle + moved[k].q_repris, gs[k].air_at_the_inlets())));
             if x.exchange[z] != Exchange::None {
                 zone_air_balance(states, air.t_e, air.we, air.wind, guess[range.start], flows, hall);
                 guess[range.start] = flows[0].p_ib;
@@ -81,7 +81,7 @@ impl<'a> Walk<'a> {
                 flows.clear();
                 hall.clear();
                 for (s, guess) in states.iter().zip(&mut guess[range.clone()]) {
-                    let f = s.0.solve(air.t_e, air.we, air.wind, s.1, s.2, s.3, *guess);
+                    let f = s.0.solve_behind(s.4, air.t_e, air.we, air.wind, s.1, s.2, s.3, *guess);
                     *guess = f.p_ib;
                     flows.push(f);
                     hall.push(0.0);

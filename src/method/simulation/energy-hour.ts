@@ -1,6 +1,7 @@
 import type { CoolingWaterHour } from './cooling-with-water.js';
 import type { ZoneOnPlant } from '../core/thermal-model/zones-on-one-plant.js';
 import type { ZoneOnPanels } from './photovoltaic-self-consumption.js';
+import type { HeatingBufferHour } from '../core/thermal-model/heating-buffer-tank.js';
 import type { ExchangeWithGroups } from './shared-zone-dh.js';
 import type { SharedGenerationSeason } from './thc-hourly-controls.js';
 import type { HotWaterLoopHour } from '../core/thermal-model/hot-water-loop.js';
@@ -125,6 +126,8 @@ export interface EnergyHour {
   readonly sharedHeatingPipes?: SharedHeatingPipesHour;
   /** Absent with instantaneous domestic hot water. */
   readonly storage?: StorageHour;
+  /** Only with a buffer tank for heating (AMB-632), between the heat pump and `services.heating`. */
+  readonly bufferTank?: HeatingBufferHour;
   /** Dedicated gas heater. Gas and auxiliary electricity are already in the carrier accounts. */
   readonly gasWaterHeater?: GasWaterHeaterHour;
   /** Actual space-heating operation of an installed heat pump that heats water, before backup. */
@@ -317,6 +320,7 @@ const withoutGas = ({ networkHeat, wood, sharedWood }: ResidentialThCHour): Pick
   ...(wood === undefined ? {} : { woodWh: { ...wood.consumed } }),
   ...(sharedWood === undefined ? {} : { woodWh: { ...sharedWood.consumed } }),
 });
+const withBufferTank = ({ bufferTank }: ResidentialThCHour): Pick<EnergyHour, 'bufferTank'> => bufferTank === undefined ? {} : { bufferTank: { ...bufferTank } };
 /** Called after both period ledgers have used the original hour. A sink receives only new objects and scalars. */
 export function recordEnergyHour(
   trace: EnergyTrace | undefined,
@@ -367,6 +371,7 @@ export function recordEnergyHour(
     ...loopOf(row),
     ...(storage === undefined ? {} : { storage }),
     ...(airWater === undefined ? {} : { airWater }),
+    ...withBufferTank(row),
     ...(row.coolingWater === undefined ? {} : { coolingWater: { ...row.coolingWater } }),
     ...groundOf(executedStorage),
     ...(row.electricEmitter === undefined ? {} : { electricEmitter: { freshWh: row.electricEmitter.fresh,

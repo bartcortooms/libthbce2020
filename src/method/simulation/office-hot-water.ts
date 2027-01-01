@@ -65,6 +65,8 @@ export interface OfficeElectricTanks {
   readonly needAreaM2?: number;
 }
 export type OfficeHotWater = AssumedOfficeHotWater | OfficeElectricTanks | OfficeMachineTank;
+/** The project has no hot water, so the text assumes some (AMB-397). Our hypothesis NO_ASSUMED_HOT_WATER leaves it out. */
+export const isAssumed = ({ kind }: OfficeHotWater): boolean => kind === 'NONE_IN_THE_PROJECT';
 
 /** ✅ §9.24.3 (p. 1294): one tank up to 750 m², above it one for every slice of 750 m² that begins on a storey. */
 const SLICE_M2 = 750;
@@ -135,6 +137,13 @@ function tanksOf(declared: AssumedOfficeHotWater | OfficeElectricTanks, areaM2: 
   const zoneAreaM2 = among?.zoneAreaM2 ?? areaM2;
   return { ...assumedOfficeTanks(zoneAreaM2, declared.storeyAreasM2), ...(zoneAreaM2 > areaM2 && { sharedAs: 'assumed' }) };
 }
+
+/** NO_ASSUMED_HOT_WATER (AMB-397): without the hot water that the text assumes, an hour uses nothing and warms nothing. */
+const NO_HOT_WATER = { atTapsWh: 0, drawnFromTanksWh: 0, notServedWh: 0, pipeLossWh: 0, tankLossWh: 0, electricityWh: 0, givenWh: 0, hotWaterTime: 0 } as const;
+const warmsNothing = (state: OfficeHotWaterState): OfficeHotWaterState => ({ ...state, recovered: { convective: watts(0), radiative: watts(0) } });
+/** What becomes of the tanks and of each hour of them when a rule leaves out those that the text assumes. */
+export const leaveOutAssumed = (asks: boolean, hotWater: OfficeHotWater): { state(state: OfficeHotWaterState): OfficeHotWaterState; hour(hour: OfficeHotWaterHour): OfficeHotWaterHour } => asks && isAssumed(hotWater)
+  ? { state: warmsNothing, hour: ({ next }) => ({ ...NO_HOT_WATER, next: warmsNothing(next) }) } : { state: state => state, hour: hour => hour };
 
 /** The hot water of an hour, when the air of the rooms is known. Common tanks wait for what the other groups draw from them (AMB-492). */
 export function* hotWaterHour({ shared, advance }: PreparedOfficeHotWater, endHour: number, climate: WeatherData, air: { readonly mean: Kelvin; readonly end: Kelvin }, previous: OfficeHotWaterState, rooms: RoomSeasons):

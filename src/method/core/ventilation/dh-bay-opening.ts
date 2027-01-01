@@ -152,15 +152,15 @@ function requireThCCoolingSeason(input: ResidentialOpeningHour, actualCooled: bo
 const noOwnBays = (groupId: string): Exclude<DhBayOpeningsDeclaration, 'NONE'> => ({ kind: 'MANUAL_UNPROTECTED', groupId, bayIds: [], hygienicWindowAeration: 'NONE' });
 
 /** Eqs. 246 and 247 for the windows with an automatic control, each with a memory of its own. They start the year shut. */
-function automaticWindows(windows: readonly (string | AutomaticWindow)[], usage: UsageWithBlinds) {
+function automaticWindows(windows: readonly (string | AutomaticWindow)[], usage: UsageWithBlinds, everybodyInHeatingSeason: boolean) {
   const ratios = new Map(windows.map(window => [typeof window === 'string' ? window : window.id, 0])), withSettings = new Map(windows.flatMap(window => typeof window === 'string' ? [] : [[window.id, window]]));
-  const reachableShare = figure34UsageParameters(usage).pocc;
+  const { pocc } = figure34UsageParameters(usage);
   return (bay: PreparedBay, input: ResidentialOpeningHour, control: DhBayOpeningControlResult): DhBayOpeningControlResult => {
     const previousRatio = ratios.get(bay.bayId);
     if (previousRatio === undefined) return control;
     const own = withSettings.get(bay.bayId);
     if (own && !input.controlSeason) throw new Error('A window with settings of its own needs the season of the hour.');
-    const { ratio, opening } = automaticBayOpening({ ...(own && input.controlSeason && { settings: own[input.controlSeason] }), previousRatio, reachableShare, occupied: input.occupied, isHeatingSeasonWithoutCooling: input.isHeatingSeasonWithoutCooling,
+    const { ratio, opening } = automaticBayOpening({ ...(own && input.controlSeason && { settings: own[input.controlSeason] }), previousRatio, reachableShare: everybodyInHeatingSeason && input.isHeatingSeasonWithoutCooling ? 1 : pocc, occupied: input.occupied, isHeatingSeasonWithoutCooling: input.isHeatingSeasonWithoutCooling,
       operativeC: kelvinToCelsius(input.previousOperative.temperature), outdoorC: kelvinToCelsius(input.outdoorTemperature),
       occupiedCoolingSetpointC: kelvinToCelsius(input.occupiedCoolingSetpoint), byHand: control.requestedRatioInterval.lower });
     ratios.set(bay.bayId, ratio);
@@ -288,7 +288,7 @@ function prepareResidentialBayOpenings(building: Building, authored: DhBayOpenin
       return Object.freeze({ ...entry, interval: Object.freeze({ ...entry.interval }) });
     }));
   }
-  const byControl = automaticWindows(automatic, zone.usage as UsageWithBlinds);
+  const byControl = automaticWindows(automatic, zone.usage as UsageWithBlinds, hypotheses?.heatingSeason === true);
   const initialMemory = Object.freeze({
     provenance: declaration.initialTemperatureOnlyRatios === undefined
       ? 'unresolved-initial-memory' as const : 'caller-authored-initial-memory' as const,

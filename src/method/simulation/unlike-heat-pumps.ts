@@ -13,6 +13,7 @@ import type { DhSingleHydronicRadiatorEmitterInput, DhWaterGroupEmitterInput } f
 import { calculateSharedHpGroupHydraulicHour, requireSharedHpHydronicPairing, resolveSiteHeatingCircuit, type SharedHpGroupHydraulicCircuit, type SharedHpGroupHydraulicCircuitDeclaration } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import { celsius, kelvin, kelvinToCelsius, wattHours, watts, type Celsius, type Kelvin, type WattHours } from '../utils/units.js';
 import { recoveredFromBoiler } from './boiler-behind-heat-pump.js';
+import { recoveredFromBufferTank } from '../core/thermal-model/heating-buffer-tank.js';
 import { tankOfHome } from './homes-on-heat-pump.js';
 import { prepareResidentialSharedHpStorageHour, recoveredFromColdPipes, type ResidentialSharedHpStorageCheckpoint, type ResidentialSharedHpStorageHourInput,
   type ResidentialSharedHpStorageSystem, type SharedHpHeatingDemand, type SharedHpHypotheses } from './residential-shared-hp-storage-hour.js';
@@ -84,7 +85,7 @@ const addedHeat = (parts: readonly Heat[]): DhRecoveredWaterHeat => ({ convectiv
 
 /** What the tank, the pipes and the second heaters of one sort give the rooms in the next hour. */
 const fromStorage = (checkpoint: ResidentialSharedHpStorageCheckpoint): readonly Heat[] =>
-  [tankOfHome(checkpoint).recoveredForNextHour, checkpoint.secondaryRecoveredForNextHour, recoveredFromColdPipes(checkpoint), recoveredFromBoiler(checkpoint)];
+  [tankOfHome(checkpoint).recoveredForNextHour, checkpoint.secondaryRecoveredForNextHour, recoveredFromColdPipes(checkpoint), recoveredFromBoiler(checkpoint), recoveredFromBufferTank(checkpoint)];
 /** What the tanks, pipes and circuits of the other sorts give the rooms in the next hour. Nothing where all homes are alike. */
 export const recoveredFromOtherPumps = ({ others = [] }: ResidentialSharedHpStorageCheckpoint): DhRecoveredWaterHeat =>
   addedHeat(others.flatMap(({ storage, hydraulic }) => [...fromStorage(storage), hydraulic.recoveredHydraulicHeat]));

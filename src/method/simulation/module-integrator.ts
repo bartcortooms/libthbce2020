@@ -5,7 +5,7 @@ import { requireCollectiveDwellingAreaFraction } from '../core/internal-gains/co
 import type { EngineeringAssumptionReport, NodeTemperatures, SimulationResults } from './types.js';
 import type { BbioBayHour } from './bbio-hour.js';
 import { bufferWindowsOf, openingHypotheses } from '../core/ventilation/opening-hypotheses.js';
-import { usesBbioRule, type BbioComparisonProfile } from './bbio-comparison.js';
+import { bbioAirDensity, usesBbioRule, type BbioComparisonProfile } from './bbio-comparison.js';
 import { usesEnergyRule, type EnergyComparisonProfile } from './energy-comparison.js';
 import { shutterTemperatures } from '../core/solar/assumed-shutter-limits.js';
 import { resolveDhCalculationBasis, usesDhRule, calculateDhOpaqueSolarGainForBasis,
@@ -3025,7 +3025,7 @@ export class ModuleIntegrator {
 
         // REQ-020: humidityRatio is already in kg/kg. Input conversion
         // from we0 in g/kg occurs once, before the thermal step.
-        const externalAir = createWeatherExternalAirState(weather);
+        const externalAir = createWeatherExternalAirState(weather, bbioAirDensity(this.bbioProfile, zone.usage));
 
         // ------------------------------------------------------------------
         // REQ-023: Annexe III §5.6 leakage balance (Eqs. 135–137, 151, 161,

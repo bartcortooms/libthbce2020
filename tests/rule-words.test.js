@@ -60,11 +60,14 @@ it('has no word of homes for offices, in either language', () => {
   }
 })
 
-it('names the start of cooling for homes only, because no other building has that rule', () => {
+it('names the start of cooling for homes only, and the start of heating and the density of the air for offices too', () => {
   const study = ruled(built(exampleHouse('electric'))), { building } = study
   const other = { ...study, building: { ...building, zones: building.zones.map(zone => ({ ...zone, usage: UsageType.OFFICE })) } }
-  expect(namedIn('bbio', study)).toContain('COOLING_START_THRESHOLD')
-  expect(namedIn('bbio', other)).not.toContain('COOLING_START_THRESHOLD')
+  for (const rule of ['COOLING_START_THRESHOLD', 'HEATING_START_SUM', 'AIR_DENSITY_WITHOUT_HUMIDITY']) {
+    expect(namedIn('bbio', study)).toContain(rule)
+    if (rule === 'COOLING_START_THRESHOLD') expect(namedIn('bbio', other)).not.toContain(rule)
+    else expect(namedIn('bbio', other)).toContain(rule)
+  }
 })
 
 it('names the walls without a horizon for a horizon only, and not for trees, which still shade them', () => {

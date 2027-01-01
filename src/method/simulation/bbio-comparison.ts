@@ -1,3 +1,7 @@
+import { UsageType } from '../core/building/types.js';
+import { hasSummer } from '../core/internal-gains/use-scenarios.js';
+import type { HeatingStartRule } from '../core/seasonal/season-authorization-thb.js';
+import type { AirDensityRule } from '../core/ventilation/air-state.js';
 import { describeRules, rulesOfProfile, unknownProfile, type ComparisonProfile, type DifferenceOf, type Hypothesis } from './official-differences.js';
 
 /** One rule of ours for Bbio: see the register in official-differences.ts. */
@@ -5,6 +9,15 @@ export type BbioHypothesis = Hypothesis<DifferenceOf<'bbio'>>;
 /** A comparison has the same physical declarations and weather as the published run. */
 export type BbioComparisonProfile = ComparisonProfile;
 export type BbioProfile = 'published' | BbioComparisonProfile;
+
+/** The uses in which two rules were compared with official results: homes, offices and teaching. Other uses keep the text. */
+const wasCompared = (usage: UsageType) => usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING || hasSummer(usage);
+/** The density of the air in this profile (AMB-626). */
+export const bbioAirDensity = (profile: BbioComparisonProfile | undefined, usage: UsageType): AirDensityRule | undefined =>
+  usesBbioRule(profile, 'AIR_DENSITY_WITHOUT_HUMIDITY') && wasCompared(usage) ? 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY' : undefined;
+/** The sum that starts the heating in this profile (AMB-625). */
+export const bbioHeatingStart = (profile: BbioComparisonProfile | undefined, usage: UsageType): HeatingStartRule | undefined =>
+  usesBbioRule(profile, 'HEATING_START_SUM') && wasCompared(usage) ? 'OWN_HYPOTHESIS:HEATING_START' : undefined;
 
 /** What a comparison reports beside its result. A published run has none. */
 export interface BbioComparisonBasis {

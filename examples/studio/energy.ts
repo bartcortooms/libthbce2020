@@ -65,6 +65,8 @@ export interface Flows {
   spent: number
   bought: number
   pipes: number
+  /** What the buffer tank of the heating loses. It is no part of `pipes`. */
+  buffer: number
   tank: number
   pv?: Panels
   /** What a common plant uses for the other buildings that it serves, and gives them. It is no part of this Cep. */
@@ -135,7 +137,8 @@ function assemble(read: Read, hourly: boolean, { onGround, onHouseAir, pumps, co
   } as Flows
   out.bought = out.sources.grid + out.sources.gas + out.sources.wood + out.sources.network
   // Over a year, the heat made and not used is lost. Within an hour the tank and the pipes may keep it for later.
-  out.pipes = hourly ? 0 : Math.max(0, given - useful - freshAir)
+  out.buffer = hourly ? 0 : Math.max(0, read('buffer'))
+  out.pipes = hourly ? 0 : Math.max(0, given - out.buffer - useful - freshAir)
   out.tank = hourly ? 0 : Math.max(0, water - drawn)
   return out
 }

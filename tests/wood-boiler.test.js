@@ -1,6 +1,7 @@
 // AMB-280: a block of flats on wood boilers, by hand (Annexe III §8.19, type 400, and Table 333).
 import { beforeAll, describe, expect, it } from 'vitest'
 import { compile, compileDeclaration, declaration, exampleCombi, simulate, simulateZones, siteOf, teachingClimate, withEnergyProfile } from 'libthbce2020'
+import { loadFast } from '../fast/index.js'
 import { prepareWoodBoiler, woodBoilersHour } from '../dist/method/core/generation/wood-boiler.js'
 import { flatsOf, onWood, zonesOnOneBoiler } from './flats-fixture.js'
 import { tankByHand } from './tank-by-hand.js'
@@ -16,13 +17,14 @@ const flats = (change = () => {}) => compileDeclaration(onWood(flatsOf(house(), 
 }), climate)
 
 describe('four flats with a tank behind two wood boilers', () => {
-  let report
+  let report, study
   beforeAll(async () => {
-    report = await simulate(flats(({ installation }) => {
+    study = flats(({ installation }) => {
       delete installation.ecsOperatingWaterC
       delete installation.ecsOperatingWaterSource
       installation.tank = tank
-    }), { hours: 'all' })
+    })
+    report = await simulate(study, { hours: 'all' })
     expect([report.dh.status, report.cep.status, report.cepNr.status]).toEqual(['computed', 'computed', 'computed'])
   }, 60000)
 
@@ -59,6 +61,17 @@ describe('four flats with a tank behind two wood boilers', () => {
     near(hour('OWN_HYPOTHESIS:HOT_WATER_AT_FULL_LOAD'), 2000 / 0.84 / 1.08 + (1 - 2000 / 20000) * atRest, 'full load and rest')
     near(hour(), (2000 + atRest + 2000 / 6000 * (lossAt(6) - atRest)) / 1.08, 'as printed')
   })
+
+  it('has the same DH and Cep in the fast calculation, also with the default loss of several boilers in the closest one', async () => {
+    const fast = await loadFast(), cep = fast.cep(study), wood = report.hours.energy.reduce((sum, { woodWh }) => sum + woodWh.ecs, 0) / (report.cep.detail.referenceSurface.value * 1000)
+    near(fast.dh(study).dh, report.dh.value, 'DH')
+    // The engine has heat from the tank inside before the first hour, and the library has not (AMB-316).
+    near(cep.cep, report.cep.value, 'Cep', 3e-6)
+    near(cep.cepNr, report.cepNr.value, 'Cep,nr', 3e-6)
+    near(cep.bought.hotWaterWood, wood, 'wood for hot water', 3e-6)
+    const byDefault = withEnergyProfile(flats(({ installation }) => { installation.generator.standbyLoss = { status: 'SOURCE_DEFAULT', source: 'test' } }), 'closest')
+    near(fast.cep(byDefault).cep, (await simulate(byDefault, { indicators: ['cep'] })).cep.value, 'closest Cep with the default loss', 3e-4)
+  }, 60000)
 
   it('counts wood once in Cep and not in Cep,nr', () => {
     const { annual } = report.finalEnergy.detail, area = report.cep.detail.referenceSurface.value * 1000, wood = report.hours.energy.reduce((sum, { woodWh }) => sum + woodWh.heating + woodWh.ecs, 0)
@@ -108,12 +121,16 @@ describe('the default loss at rest', () => {
     for (const hypothesis of [undefined, rule]) near(atRest(boiler(own, hypothesis), 10), 190 * 2 ** 1.25, 'declared')
   })
 
-  it('changes the closest Cep and leaves DH alone', async () => {
-    const study = flats(({ installation }) => { installation.generator.standbyLoss = { status: 'SOURCE_DEFAULT', source: 'test' } })
+  it('changes the closest Cep and leaves DH alone, also in the fast calculation', async () => {
+    const study = flats(({ installation }) => { Object.assign(installation.generator, { count: 1, standbyLoss: { status: 'SOURCE_DEFAULT', source: 'test' } }) })
     const [published, compared, declared, same] = await Promise.all([study, withEnergyProfile(study, 'hypotheses:wood-boiler-loss'), flats(), withEnergyProfile(flats(), 'hypotheses:wood-boiler-loss')].map(each => simulate(each, { indicators: ['dh', 'cep'] })))
     expect(compared.cep.value).toBeLessThan(published.cep.value - 1)
     expect(compared.dh.value).toBe(published.dh.value)
     expect(same.cep.value).toBe(declared.cep.value)
+    // Walls that are better by a part in 10¹² move this Cep by 0.02 in the library itself (AMB-217).
+    const fast = await loadFast()
+    near(fast.cep(study).cep, published.cep.value, 'the published Cep of the fast calculation', 3e-4)
+    near(fast.cep(withEnergyProfile(study, 'hypotheses:wood-boiler-loss')).cep, compared.cep.value, 'its closest Cep', 3e-4)
   }, 120000)
 })
 

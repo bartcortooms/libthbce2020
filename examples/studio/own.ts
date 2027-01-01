@@ -116,6 +116,11 @@ export interface Answers extends GroundAnswers, MachineAnswers, ExchangerAnswers
   recharge: Recharge
   /** Where the heated floor of a house with an upper floor is. Asked only with such heating. */
   heatedFloors: 'slab' | 'both'
+  /** Whether a tank stands between the heat pump and the heating, and where: see buffer.ts. */
+  buffer: 'none' | 'inside' | 'outside'
+  bufferLitres: number
+  /** The temperature at which it is kept, in °C. 0 while nobody has said it: the page then goes by the heating. */
+  bufferC: number
   /** The windows of a side, in m². */
   frontGlass: number
   rightGlass: number
@@ -191,6 +196,8 @@ export const limits: Record<NumberAnswer, readonly [min: number, max: number, st
   baths: [1, 40, 0.5],
   apart: [0, 380, 0.5],
   cold: [100, 9900, 10],
+  bufferLitres: [20, 1000, 5],
+  bufferC: [35, 60, 1],
   frontGlass: [0, 60, 0.5],
   rightGlass: [0, 60, 0.5],
   backGlass: [0, 60, 0.5],
@@ -246,7 +253,10 @@ export const words: { readonly [Key in WordAnswer]: readonly Answers[Key][] } = 
   ],
   recharge: ['any', 'night', 'day'],
   heatedFloors: ['slab', 'both'],
+  buffer: ['none', 'inside', 'outside'],
   exchanger: ['declared', 'certified'],
+  airProof: ['declared', 'certified'],
+  splitProof: ['declared', 'certified'],
   frontBeside: besides,
   rightBeside: besides,
   backBeside: besides,
@@ -543,7 +553,10 @@ const always = {
   ceiling: 2.5,
   recharge: 'any',
   // The usual house has radiators upstairs. Descriptions from before this question hold no answer, and keep their results.
-  heatedFloors: 'slab'
+  heatedFloors: 'slab',
+  // The same: nobody who described a house before said that it has one.
+  buffer: 'none',
+  bufferLitres: 200
 } as const
 /** Every answer: the ones given, and what is assumed of the others. What cannot stand beside another answer gives way. */
 export const settle = (own: Own): Answers => settled(own).answers
@@ -584,7 +597,10 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
     // Between two neighbours the windows of a whole house stand in front and at the back.
     share = (name: SideName) => glazed[name] / total(free.map(side => glazed[side])),
     given = (name: SideName) => own[`${name}Glass`] ?? half((area * 18 * share(name)) / 76)
-  const { place, altitude, noise, roof, ends, ceiling, recharge, heatedFloors } = { ...always, ...own },
+  const { place, altitude, noise, roof, ends, ceiling, recharge, heatedFloors, buffer, bufferLitres } = {
+      ...always,
+      ...own
+    },
     answers: Answers = {
       ...plan,
       ...groundValues(own),
@@ -606,6 +622,9 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
       wet,
       recharge,
       heatedFloors,
+      buffer,
+      bufferLitres,
+      bufferC: own.bufferC ?? 0,
       frontGlass: 0,
       rightGlass: 0,
       backGlass: 0,

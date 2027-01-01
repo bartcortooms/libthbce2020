@@ -3,7 +3,7 @@
 import { changesBetween } from './changes.ts'
 import type { Change } from './changes.ts'
 import { bothEnds, endsFor } from './ends.ts'
-import { asOne, digits, mains, names } from './figures.ts'
+import { asOne, digits, incomparable, mains, names } from './figures.ts'
 import { fixed, L } from './i18n.ts'
 import { direction } from './lessons.ts'
 import { isEstimate } from './own-form.ts'
@@ -104,7 +104,7 @@ export interface Winner {
 const least = (all: Standing[], fig: Judged): Winner | undefined => {
   const having = all.filter(({ figures }) => figures.values[fig] !== undefined),
     [house] = having
-  if (having.length < all.length || !house) return
+  if (having.length < all.length || !house || incomparable(fig, ...having.map(({ figures }) => figures))) return
   const best = having.reduce((a, b) => (b.figures.values[fig]! < a.figures.values[fig]! ? b : a)),
     low = best.figures.values[fig]!
   return { fig, best, house, near: having.filter(({ figures }) => !direction(low, figures.values[fig]!)) }
@@ -118,13 +118,18 @@ export interface Price {
   to: number
 }
 export interface Conclusion {
-  /** All are about the same, one is best or as good as any on every figure, the house is, or it depends on the figure. */
-  kind: 'same' | 'one' | 'house' | 'depends'
+  /**
+   * All are about the same, one is best or as good as any on every figure, the house is, or it depends on the figure.
+   * `part`: one of them has a Cep that is counted too low, so only the other figures are compared.
+   */
+  kind: 'same' | 'one' | 'house' | 'depends' | 'part'
   one?: Column | undefined
   winners: Winner[]
   prices: Price[]
   /** Those above a ceiling that the house itself keeps under. */
   passed: Passed[]
+  /** Those whose Cep is counted too low. */
+  tooLow: Column[]
 }
 export interface Passed {
   column: Column
@@ -155,8 +160,10 @@ export function concluded(columns: readonly Column[]): Conclusion | undefined {
   const judged: Judged[] = [...mains, ...(all.every(({ figures }) => isJoint(figures)) ? [] : (['cepNr'] as const))],
     winners = judged.flatMap(fig => least(all, fig) ?? []),
     moving = winners.filter(({ near }) => near.length < all.length)
+  const tooLow = all.filter(({ figures }) => figures.tooLow).map(({ column }) => column),
+    shared = { passed: above(all), tooLow }
   if (!winners.length) return
-  if (!moving.length) return { kind: 'same', winners: [], prices: [], passed: above(all) }
+  if (!moving.length) return { kind: tooLow.length ? 'part' : 'same', winners: [], prices: [], ...shared }
   const always = all.filter(item => moving.every(({ near }) => near.includes(item))),
     house = always.find(isHouse),
     leaders = new Set(moving.filter(({ near }) => !near.some(isHouse)).map(({ best }) => best)),
@@ -167,11 +174,11 @@ export function concluded(columns: readonly Column[]): Conclusion | undefined {
       })
     )
   return {
-    kind: house ? 'house' : always.length ? 'one' : 'depends',
-    one: house ? undefined : always[0]?.column,
+    kind: tooLow.length ? 'part' : house ? 'house' : always.length ? 'one' : 'depends',
+    one: house || tooLow.length ? undefined : always[0]?.column,
     winners: moving,
     prices,
-    passed: above(all)
+    ...shared
   }
 }
 /** From one value to the other with its unit, as the tabs write them. */
