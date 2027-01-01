@@ -503,8 +503,8 @@ describe('The files', () => {
         expect(await page.locator('.twoBar > b').allInnerTexts()).toEqual([expect.stringMatching(/^[\d,]+$/)])
         expect(await page.locator('.homes').innerText()).toMatch(
           {
-            fr: /heures où il y a du monde\..*cinq études de bureaux/,
-            en: /hours with people.*five studies of offices/
+            fr: /les heures où il y a du monde\..*cinq études de bureaux/,
+            en: /Only the hours with people.*five studies of offices/
           }[language]
         )
         // At night the limit of homes is 26 °C, and 350 is a threshold of homes.

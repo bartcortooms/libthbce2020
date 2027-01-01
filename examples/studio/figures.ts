@@ -1,4 +1,5 @@
 // The figures the regulation judges, named once for the whole page, and where they are read in a report.
+import { hasComputers, useWords } from './use-words.ts'
 import { distancesToMaxima, type EarlyReport, type Indicator, type Report } from '../../dist/index.js'
 import { L, n } from './i18n.ts'
 import type { AnnualReport, AnyFigure, Entry, Figure, Figures, Judged, Nearest, Run, RunOf } from './types.ts'
@@ -51,15 +52,17 @@ export const names = () => {
   }
 }
 
-/** What each figure judges, for who has never heard of it: what it looks at, then what it leaves out where there is room. */
-export const judges = (offices = false): Record<Judged, [what: string, but: string]> => ({
+/** What each figure judges, for who has never heard of it: what it looks at, then what it leaves out where there is room. `house` is a declaration without homes. */
+export const judges = (house?: unknown): Record<Judged, [what: string, but: string]> => ({
   bbio: [L('juge murs et fenêtres', 'judges walls and windows'), L(', pas les appareils', ', not equipment')],
   dh: [L('juge la chaleur en trop', 'judges the excess heat'), L(', sans climatisation', ', without cooling')],
   cep: [
     L('juge l’énergie consommée', 'judges the energy used'),
-    offices
-      ? L(', hors ordinateurs et autres appareils', ', not computers and other appliances')
-      : L(', hors électroménager', ', not appliances')
+    house === undefined
+      ? L(', hors électroménager', ', not appliances')
+      : hasComputers(house)
+        ? L(', hors ordinateurs et autres appareils', ', not computers and other appliances')
+        : L(`, hors appareils ${useWords(house)!.of}`, `, not the appliances ${useWords(house)!.of}`)
   ],
   cepNr: [L('juge l’énergie', 'judges the energy'), L(' non renouvelable', ' that is not renewable')]
 })
