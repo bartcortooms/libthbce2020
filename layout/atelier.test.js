@@ -268,6 +268,16 @@ describe('The page draws everything', () => {
           await zoomTo(page, zoom)
           await sound(page, [figure, zoom].join(', '))
         }
+        if (figure !== 'bbio') continue
+        // On paper the model has to be a layer of its own, or Chromium wipes the heat flows under it. The PDF itself does not tell.
+        await zoomTo(page, zooms[language][0])
+        await page.emulateMedia({ media: 'print' })
+        const opacities = () =>
+          page.evaluate(() =>
+            [...document.querySelectorAll('canvas.model')].map(model => getComputedStyle(model).opacity)
+          )
+        await expect.poll(opacities).toEqual(['0.999', '0.999'])
+        await page.emulateMedia({ media: null })
       }
       if (isPhone(size[0])) await openSettings(page)
       expect(await page.locator('.lever').count()).toBeGreaterThan(10)
