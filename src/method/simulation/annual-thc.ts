@@ -809,7 +809,7 @@ function prepareCommonPartsLight({ installedUses, building, comparisonProfile }:
   return (iteration: number) => commonPartsLight(area, iteration);
 }
 /** §10.1: the home's share of the lifts of its building, or none. */
-function prepareHomeLifts({ installedUses, building, edition }: (DirectFamilyThCAnnualInput | ResidentialSharedThCAnnualInput) & OfPermit, flatsOfZone?: FlatsOfZone) {
+function prepareHomeLifts({ installedUses, building, edition, comparisonProfile }: (DirectFamilyThCAnnualInput | ResidentialSharedThCAnnualInput) & OfPermit, flatsOfZone?: FlatsOfZone) {
   const { lifts, occupantMobility } = installedUses, zone = building.zones[0]!, flats = flatsOfZone ?? zone.dwellingInfo;
   requireInput(occupantMobility === (lifts === undefined ? 'NONE' : 'LIFTS'), ['installedUses.occupantMobility', 'installedUses.lifts'],
     'Th-C mobility selection requires exactly the declared lifts. Escalators are not calculated.');
@@ -819,7 +819,7 @@ function prepareHomeLifts({ installedUses, building, edition }: (DirectFamilyThC
   // Equal but for rounding: the area can be a mean over groups.
   requireInput(area === undefined || Math.abs(area - (flats?.averageDwellingArea ?? Number.NaN)) <= 1e-9 * area, ['installedUses.lifts.zones', 'building.zones[0].dwellingInfo.averageDwellingArea'],
     'The mean area of the flats is the same in the lifts and in the zone.');
-  try { return prepareLifts(own, zone.id, edition); }
+  try { return prepareLifts(own, zone.id, edition, usesEnergyRule(comparisonProfile, 'LIFT_TRIPS') ? 'OWN_HYPOTHESIS:LIFT_TRIPS' : undefined); }
   catch (error) {
     if (error instanceof LiftDeclarationError) throw new ResidentialThCAnnualInputError([`installedUses.lifts${error.inputPath}`], error.message);
     throw error;

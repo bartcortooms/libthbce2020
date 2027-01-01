@@ -487,8 +487,11 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-634 | A two-week class that stores less than the daily one | [Heat balance, people and heat storage](heat-balance.md#heat-storage) |
 | AMB-635 | A heated floor and radiators on two circuits | [Radiators, electric heaters and heating pipes](emitters.md#radiators-beside-electric-heaters) |
 | AMB-636 | Air inlets behind a sunspace | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
+| AMB-638 | Where the heat of a gas boiler in the home goes, closest to official results | [Boilers and stoves of a home](boilers.md#gas-boilers) |
+| AMB-639 | Efficiency of a gas boiler in use, closest to official results | [Boilers and stoves of a home](boilers.md#gas-boilers) |
 | AMB-640 | A window can have a second protection, a screen inside that only takes away glare … | [Shutters and blinds](shutters.md#screens-against-glare) |
-| AMB-646 | DH and Cep of school canteens | [Teaching](teaching.md#dh-and-cep-of-school-canteens) |
+| AMB-641 | How far and how often a lift moves, closest to official results | [Flats, rows of houses, shared areas and lifts](flats.md#lifts) |
 | AMB-642 | Equipment of a school canteen in a study file | [Teaching](teaching.md#dh-and-cep-of-school-canteens) |
 | AMB-643 | DH and Cep of sports halls | [Sports halls](sports-halls.md#dh-and-cep-of-sports-halls) |
 | AMB-644 | Equipment of a sports hall in a study file | [Sports halls](sports-halls.md#sports-halls-and-canteens-in-a-study-file) |
+| AMB-646 | DH and Cep of school canteens | [Teaching](teaching.md#dh-and-cep-of-school-canteens) |

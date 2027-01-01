@@ -555,7 +555,7 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
         () =>
           useWords(run.house)
             ? useWords(run.house)!.appliances
-              ? p(useWords(run.house)!.appliances)
+              ? h('p', useWords(run.house)!.appliances)
               : p(
                   'Ordinateurs, imprimantes et le reste ne sont comptés ni ici ni dans le Cep. Leur chaleur, elle, l’est : elle entre dans les occupants et appareils du Bbio.',
                   'Computers, printers and the rest are counted neither here nor in Cep. Their heat is: it is part of the people and appliances of Bbio.'

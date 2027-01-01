@@ -80,6 +80,7 @@ const ordinary = {
     [...Object.values({ ...carry, ...pelletHeating, ...manualLogHeating, ...electricHeaters }).map(({ remainingEnergy }) => remainingEnergy), ...Object.values(undersizedHours ?? {}), heating?.generationCarry, tank?.unservedDrawCarry].every(isZero),
   'the tank': ({ state }, _, tank) => tank === undefined || tank?.temperatures.every(kelvin => is(kelvin, 50)) === true && !tank.previousDrawOccurred && !state.previousWaterDraw &&
     (tank.olderBackupSensorTemperature === undefined || is(tank.olderBackupSensorTemperature, 50)),
+  'the buffer tank': (_, __, ___, { buffer } = {}) => buffer === undefined || ([...buffer.temperatures, buffer.olderSensorTemperature].every(kelvin => is(kelvin, 50)) && buffer.lastFlow === undefined && isZero(buffer.owedHours)),
   // Before the season nothing cools, and 100 °C is the setpoint without a restart.
   'the cooling': ({ state: { cooling } }) => cooling === undefined || (isZero(cooling.carry.remainingEnergy) && isZero(cooling.undersizedHours) && !cooling.effective.authorized && cooling.restartTarget === 100 && isZero(cooling.indoorFanHeat)),
   'the ground': (_, __, ___, storage) => isZero(storage?.ground?.heatIntoGroundWh) && isZero(storage?.ground?.cooling?.pipesWh),
@@ -96,7 +97,7 @@ export function startOf(checkpoint) {
   const tank = storage?.tank ?? state.directJouleTank?.tank ?? state.thermodynamicWaterHeater
   for (const [what, holds] of Object.entries(ordinary)) refuse(!holds(checkpoint, heating, tank, storage), 'START', what)
   // A heat pump with a tank may leave the start of the tank to the library, which works it out as the engine does.
-  const given = [connected ? tank?.recoveredForNextHour : state.recoveredWaterHeat, storage?.secondaryRecoveredForNextHour, heating?.recoveredHydraulicHeat, (gasHeating ?? sharedGasHeating ?? standaloneGasHotWater)?.recoveredGenerationHeat]
+  const given = [connected ? tank?.recoveredForNextHour : state.recoveredWaterHeat, storage?.buffer?.recoveredForNextHour, storage?.secondaryRecoveredForNextHour, heating?.recoveredHydraulicHeat, (gasHeating ?? sharedGasHeating ?? standaloneGasHotWater)?.recoveredGenerationHeat]
   const sum = way => given.reduce((total, heat) => total + (heat?.[way] ?? 0), 0)
   return { rooms: [thermal.air - KELVIN, thermal.mass - KELVIN, state.humidity], heat: [connected && !tank ? 1 : 0, sum('convective'), sum('radiative'), heating?.operatingWaterC ?? 20] }
 }

@@ -161,11 +161,11 @@ describe('offices and schools on a heat network agree with the library', () => {
 })
 
 describe('a rule of the Cep by itself', () => {
-  // Houses in which the rule makes a difference. 24 has panels and a heat pump water heater, and 17 a boiler that makes the hot water. In 134 the summer season begins while the heating runs, and in 5 the cooling season.
-  const houses = { WINDOWS_ON_RETURN: 23, WINDOWS_IN_HEATING_SEASON: 23, ROOF_BY_SLOPE: 25, SMALL_HEAT_PUMP_IN_FROST: 25, HOUSE_HEIGHT_AS_ENTERED: 5, WINDOWS_TO_UNHEATED_SPACES: 5, ASSUMED_SHUTTER_LIMITS: 41, HOT_WATER_AT_FULL_LOAD: 17, BOILER_ELECTRICITY_ON_ONE_LINE: 17, GAS_HEATER_WITHOUT_DEFAULT_LOSS: 2, HOT_WATER_TIME_PER_MACHINE: 25, WIND_SECTOR_LIMIT: 7, ROOF_WINDOWS_IN_WIND_SECTORS: 50, SEASON_AT_8_UTC: 35, SUMMER_SEASON_WITHOUT_COOLING: 134, WINDOWS_WITH_BOTH_SEASONS: 5, HEATING_START_SUM: 15, DOUBLE_FLOW_AIR_MASS: 3 }
-  const kinds = { 'cooling-standby': 'cooled', 'cooling-start': 'cooled', 'windows-both-seasons': 'cooled', 'hot-water-at-full-load': 'pumps', 'boiler-electricity': 'pumps', 'no-gas-default-loss': 'heater', 'hot-water-time-per-machine': 'several' }
-  // These change nothing in a house. `npm run fast:compare-cep-buildings` has the first five, in flats and offices. The others are about the common plant of flats.
-  const ofBuildings = ['NO_ASSUMED_HOT_WATER', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'NO_HALL_LIGHT', 'CAR_PARK_DETECTED_ALL_DAY',
+  // Houses in which the rule makes a difference. 24 has panels and a heat pump water heater, and 17 a boiler that makes the hot water, which stands among the rooms in 47. In 134 the summer season begins while the heating runs, and in 5 the cooling season.
+  const houses = { WINDOWS_ON_RETURN: 23, WINDOWS_IN_HEATING_SEASON: 23, ROOF_BY_SLOPE: 25, SMALL_HEAT_PUMP_IN_FROST: 25, HOUSE_HEIGHT_AS_ENTERED: 5, WINDOWS_TO_UNHEATED_SPACES: 5, ASSUMED_SHUTTER_LIMITS: 41, HOT_WATER_AT_FULL_LOAD: 17, BOILER_HEAT_BY_SERVICE: 47, BOILER_EFFICIENCY_IN_USE: 17, BOILER_ELECTRICITY_ON_ONE_LINE: 17, GAS_HEATER_WITHOUT_DEFAULT_LOSS: 2, HOT_WATER_TIME_PER_MACHINE: 25, WIND_SECTOR_LIMIT: 7, ROOF_WINDOWS_IN_WIND_SECTORS: 50, SEASON_AT_8_UTC: 35, SUMMER_SEASON_WITHOUT_COOLING: 134, WINDOWS_WITH_BOTH_SEASONS: 5, HEATING_START_SUM: 15, DOUBLE_FLOW_AIR_MASS: 3 }
+  const kinds = { 'cooling-standby': 'cooled', 'cooling-start': 'cooled', 'windows-both-seasons': 'cooled', 'hot-water-at-full-load': 'pumps', 'boiler-heat': 'pumps', 'boiler-efficiency': 'pumps', 'boiler-electricity': 'pumps', 'no-gas-default-loss': 'heater', 'hot-water-time-per-machine': 'several' }
+  // These change nothing in a house. `npm run fast:compare-cep-buildings` has the first six, in flats and offices. The others are about the common plant of flats.
+  const ofBuildings = ['NO_ASSUMED_HOT_WATER', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'NO_HALL_LIGHT', 'CAR_PARK_DETECTED_ALL_DAY', 'LIFT_TRIPS',
     'TANK_REFILLED_COLD', 'WOOD_BOILER_LOSS_OF_2012', 'DRAW_BY_THE_SECOND_TANK']
   const words = new Set(Object.keys(supportedCep).filter(id => ['engine', 'bridge'].includes(supportedCep[id]) && !ofBuildings.includes(id)).map(id => officialDifferences[id].words.cep))
   for (const word of words) it(word, async () => {
@@ -221,11 +221,15 @@ it('the entry libthbce2020/fast gives the Cep of the report', async () => {
 })
 
 // A house gives the engine the heat that its tank lost before the first hour. For flats and offices the engine works it out, so a difference in it stands in the first hour.
-// The offices above have such a tank too. The lift follows the movement of people, also when the light of the halls is left out.
-it('two flats with an electric tank and a lift agree with the library from the first hour, closest to official results', async () => {
+// The offices above have such a tank too. The lifts are those of lifts.test.js. They follow the movement of people, also when the light of the halls is left out.
+it('two flats with an electric tank and three lifts agree with the library from the first hour, closest to official results', async () => {
   const flats = groupDeclaration('flats', 2, house => { Object.assign(house.ventilation.extract, { baseFlowM3PerHour: 180, peakFlowM3PerHour: 180 }) }), [{ id, dwellingInfo }] = flats.building.zones
   Object.assign(flats.installation.house.thc.installedUses, { occupantMobility: 'LIFTS', lifts: { zones: [{ id, numberOfDwellings: 2, averageDwellingArea: dwellingInfo.averageDwellingArea }],
-    lifts: [{ id: 'lift', kind: 'HYDRAULIC', zones: [id], loadKg: 1000, speedMPerS: 1, travelM: 12, floors: 4, balance: 'DEFAULT', standby: 'DEFAULT' }] } })
+    lifts: [
+      { kind: 'GEARED', loadKg: 630, speedMPerS: 1, travelM: 15, floors: 5, balance: 0.5, standby: { powerW: 100, first: { dropW: 40, afterS: 120 }, second: { dropW: 30, afterS: 600 } } },
+      { kind: 'GEARLESS', loadKg: 1000, speedMPerS: 1.6, travelM: 27, floors: 9, balance: 0.5, standby: 'DEFAULT' },
+      { kind: 'HYDRAULIC', loadKg: 450, speedMPerS: 0.6, travelM: 8.4, floors: 3, balance: 'DEFAULT', standby: { powerW: 60 } }
+    ].map((lift, i) => ({ id: 'lift-' + i, zones: [id], ...lift })) } })
   const found = await compareCepBuilding(withEnergyProfile(compileDeclaration(flats, climateOfGroups), 'closest'), 1e-6)
   expect(found.library ?? found.reason).toBeUndefined()
   expect(found.result).toBeLessThan(1e-6)

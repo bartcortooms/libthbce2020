@@ -1,4 +1,4 @@
-import { type BoilerElectricityOnOneLine } from '../core/generation/natural-gas-condensing-boiler.js';
+import { type BoilerElectricityOnOneLine, type BoilerRules } from '../core/generation/natural-gas-condensing-boiler.js';
 import type { HotWaterAtFullLoad } from '../core/generation/shared-natural-gas-condensing-boiler.js';
 import type { DrawByTheSecondTank } from '../core/thermal-model/two-tanks.js';
 import { emitterClassFits, type HeatingEmitterTypologyContext } from '../core/generation/heating-emitter-typology.js';
@@ -146,6 +146,7 @@ export interface SharedHpHypotheses {
   readonly frost?: SmallHeatPumpInFrost | undefined;
   readonly oneLine?: BoilerElectricityOnOneLine | undefined;
   readonly fullLoad?: HotWaterAtFullLoad | undefined;
+  readonly boilerRules?: BoilerRules | undefined;
   readonly secondTankDraw?: DrawByTheSecondTank | undefined;
 }
 
@@ -171,7 +172,7 @@ function onExtractedAir({ machine, mixture, extractedAir }: OnExtractedAir, air:
 
 /** One prepared installed assembly; a heating backup only when declared (REQ-093); REQ-094 integrated tank backup when declared. */
 export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedHpStorageSystem, context?: EcsHeatedLengthContext, heatingContext?: HeatingEmitterTypologyContext,
-  { refilledCold, timePerMachine = false, frost, oneLine, fullLoad, secondTankDraw }: SharedHpHypotheses = {},
+  { refilledCold, timePerMachine = false, frost, oneLine, fullLoad, boilerRules, secondTankDraw }: SharedHpHypotheses = {},
   /** Only for one of several sorts in a group: the places of the outlets on it. */ servesOutlets?: readonly number[]) {
   if (!system || system.kind !== 'SINGLE_GROUP_SHARED_HP_WITH_INDIRECT_ECS_STORAGE') {
     throw new Error('Shared HP storage requires one explicitly declared indirect ECS assembly.');
@@ -181,7 +182,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     throw new Error('REQ-094 tank ECS backup and REQ-093 heating backup require distinct generator identities; Joule generators are not mixed-service.');
   }
   const storage = prepareIndirectHpStorage(system.storage, secondTankDraw), shared = prepareHomesOnHeatPump(system, servesOutlets !== undefined), { homes, tanks } = shared ?? { homes: 1, tanks: 1 };
-  const boiler = prepareBoilerBehindHeatPump(system, tanks, { oneLine, fullLoad });
+  const boiler = prepareBoilerBehindHeatPump(system, tanks, { oneLine, fullLoad, boiler: boilerRules });
   const buffer = prepareBufferTankOf(system, heatingContext?.hydraulic);
   const pump = prepareSharedHeatPump(system.heatPump, heatingContext, frost), { machine: heatPump, ground, cooling, typology } = pump;
   // Each of the equal tanks has its own machines, so only those count together.
@@ -306,11 +307,11 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
       watts(uncorrectedEcsPoint.availableFullLoadPowerPerMachine / tanks), uncorrectedEcsPoint.identicalMachines);
     // AMB-632: a buffer tank asks in the place of the rooms, at any time of the year, and at its own temperature.
     if (buffer !== undefined && beside !== undefined) throw new Error('A buffer tank for heating is calculated for the heat pump of one house.');
-    const buffered = buffer?.plan({ endHour: input.endHour, previous: bufferBefore(input.previous), ambient, requestWh: asked.heatingWh, water: waterOfCircuit(input.heatingDemand) });
+    const buffered = buffer?.plan({ endHour: input.endHour, previous: bufferBefore(input.previous), ambient, requestWh: asked.heatingWh, inSeason: plantHeats, water: waterOfCircuit(input.heatingDemand) });
     const machineHeats = plantHeats || (buffered?.chargeRequestWh ?? 0) > 0;
     const wholeMachine = calculateSharedAirWaterHeatPumpHour(atWork, {
       generatorId: storage.generatorId, generationId: storage.generationId, groupId: storage.groupId,
-      endHour: input.endHour, outdoorAirC: upstreamC, ecsOnly: !machineHeats, ...hotWaterTime,
+      endHour: input.endHour, outdoorAirC: upstreamC, ecsOnly: !machineHeats, ...(machineHeats && !plantHeats ? { outsideHeatingSeason: true as const } : {}), ...hotWaterTime,
       ecs: { generatorId: storage.generatorId, generationId: storage.generationId, groupId: storage.groupId,
         service: 'ECS', storageAssemblyId: storage.assemblyId,
         requestedEnergyIncludingCarry: wattHours(plan.currentControllerChargeRequest * tanks),

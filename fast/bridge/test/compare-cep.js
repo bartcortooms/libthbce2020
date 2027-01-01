@@ -1,4 +1,4 @@
-// The fast Cep beside the library, in the result and in every hour. Usage: node compare-cep.js [first seed] [number of houses] [more: pumps, instant, backup, cooled, several, fans, stove, heater, high, together]
+// The fast Cep beside the library, in the result and in every hour. Usage: node compare-cep.js [first seed] [number of houses] [more: pumps, instant, backup, cooled, several, fans, stove, heater, high, together, buffer, circuits]
 import { hourColumnsCep, preparedCep } from '../index.js'
 import { prepareThermodynamicWaterHeaterHour } from '../../../dist/method/simulation/thermodynamic-water-heater-tank-hour.js'
 import { T, fast } from './compare.js'

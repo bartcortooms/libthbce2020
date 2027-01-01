@@ -286,6 +286,17 @@ export const officialDifferences = {
     evidence: 'It fits exactly where we compared it, for two machines. Two other buildings with gas boilers behind the machines come much closer to their files.',
     effect: 'None: it is electric. With several machines the heat pumps heat less and the backup more'
   },
+  LIFT_TRIPS: {
+    subject: 'How far and how often a lift moves, Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'A mean trip has 1.1 × (N + 1) / 2N of the height of the lift, with N floors above the lowest stop. People in flats make 1,582.4 trips a year, whatever the date of the permit.',
+    published: 'A mean trip has 1.1 × (N + 1) / (N + 2) of the height. In flats with a permit from before May 2026 people make 1,600 trips.',
+    source: 'Annexe III §10.1, equation 2286 and table 310, pp. 1300 and 1305',
+    appliesTo: 'Lifts. With two floors above the lowest stop the trip stays the same',
+    words: { cep: 'lift-trips' }, closest: ['cep'], offices: ['cep'], confidence: 'HIGH',
+    evidence: 'It fits every hour that we compared, in one building of flats. Of 24 results of flats with a lift, 17 then have the electricity of the file after rounding, against 9 before. Above nine floors the text makes a mean trip longer than the height of the lift. The two studies of offices and teaching with a lift have two floors, where nothing changes.',
+    effect: 'None: it has no lift. In flats with a lift the Cep is up to 0.5 % lower with it'
+  },
   CAR_PARK_DETECTED_ALL_DAY: {
     subject: 'Presence detection in a car park, Cep',
     status: 'OWN_HYPOTHESIS',
@@ -474,13 +485,13 @@ export const officialDifferences = {
     effect: 'None: it is electric. Our example with such a heater would have a Cep about a tenth lower'
   },
   HOT_WATER_AT_FULL_LOAD: {
-    subject: 'Gas or wood boiler that makes hot water outside the heating season, Cep',
+    subject: 'Gas or wood boiler that makes hot water outside the heating season, DH and Cep',
     status: 'OWN_HYPOTHESIS',
     changes: 'The boiler works at full load for the part of the hour that the hot water needs, and rests for the other part. That is what it does in the heating season. What it loses at rest counts as fuel as it is, as in an hour without work.',
     published: 'It works on and off at part load, where it loses less heat, unless the hot water asks for more than that. The losses of an hour of work are divided by the ratio of the two heating values, 1.11 for gas and 1.08 for wood.',
     source: 'Annexe III §8.19.3.3, equations 1090 and 1092 to 1098',
-    appliesTo: 'Gas and wood boilers that make hot water, also behind a heat pump',
-    words: { cep: 'hot-water-at-full-load' }, closest: ['cep'], confidence: 'MEDIUM',
+    appliesTo: 'Gas and wood boilers that make hot water, also behind a heat pump. In DH not behind a heat pump',
+    words: { dh: 'hot-water-at-full-load', cep: 'hot-water-at-full-load' }, closest: ['dh', 'cep'], confidence: 'MEDIUM',
     evidence: 'In three blocks of flats with a boiler in each home it closes a gap of 3 to 4 % in the gas of the summer months, and changes nothing in winter, which fitted already. One was calculated in full. For the other two we compared summer with winter. In rset-p, with wood boilers, 23 of the 24 months of hot water then round to the figures of the file. Behind a heat pump the change is too small for a file to show.',
     effect: 'None: it is electric. With a boiler, 2 to 5 % more fuel for hot water'
   },
@@ -505,6 +516,28 @@ export const officialDifferences = {
     words: { cep: 'boiler-electricity' }, closest: ['cep'], confidence: 'MEDIUM',
     evidence: 'Two studies whose files show it. rset-p, with wood boilers, is where we found it. rset-k, with a gas boiler in each home, had no part in that. With one line the electricity for heating and hot water rounds to the figures of the files in all four buildings. With three other readings it does not. The equation is that of the other combustion heaters (1137), and of the method of 2012 for these.',
     effect: 'None: it is electric. With a gas boiler, up to 0.2 % less in the studies compared'
+  },
+  BOILER_HEAT_BY_SERVICE: {
+    subject: 'Where the heat of a gas boiler in the home goes, DH and Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'Only what the boiler loses while it heats the rooms counts for 30 %. What it loses for hot water counts for the share of a boiler at rest: 50, 75 or 100 %, by its fan and its damper. So hot water warms the rooms more, in summer too.',
+    published: 'In every hour in which the boiler works, 30 % of all its losses warms the air around it. The share of a boiler at rest holds only in an hour without work.',
+    source: 'Annexe III §8.19.3.4, equation 1118 and tables 121 and 122, p. 708',
+    appliesTo: 'Condensing gas boilers that make hot water and stand in the heated rooms. In DH not behind a heat pump',
+    words: { dh: 'boiler-heat', cep: 'boiler-heat' }, closest: ['dh', 'cep'], confidence: 'HIGH',
+    evidence: 'With the next rule it fits every hour that we compared, in two buildings. By the text less than half of this heat arrives in an hour with hot water alone. Both have a boiler with a fan. In three studies of flats with a boiler in each home the two rules bring the DH and the Cep of all four buildings closer. For two of these studies we had written down that the DH would rise before we looked. The third was kept until the rules were fixed. The gas for heating was 1 to 2 % too high there, and rounds to the figure of the file now, or is 0.1 kWh/m² from it.',
+    effect: 'None: it is electric. Alone it lowers the Cep of the four buildings by 0.1 to 0.5 %, and raises the DH of three by 1.3 to 1.8 %'
+  },
+  BOILER_EFFICIENCY_IN_USE: {
+    subject: 'Efficiency of a gas boiler in use, DH and Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The efficiency changes by 0.2 points a degree on the lower heating value, and the power at part load stays as entered. Above part load the efficiency follows a straight line with the heat that the boiler gives. The loss at rest is divided by the efficiency at full load. Water may be as cool as the maker states.',
+    published: 'The 0.2 points are on the higher heating value, and the power at part load changes with them. Above part load the losses follow a straight line, not the efficiency. The loss at rest stays as entered, and the water has at least 30 °C.',
+    source: 'Annexe III §8.19.3.1 to §8.19.3.3, equations 1078 to 1080, 1086 to 1088, 1092 and 1095, pp. 699 to 706',
+    appliesTo: 'Condensing gas boilers. In DH not behind a heat pump',
+    words: { dh: 'boiler-efficiency', cep: 'boiler-efficiency' }, closest: ['dh', 'cep'], confidence: 'MEDIUM',
+    evidence: 'Up to part load it fits the gas in every hour that we compared, in two buildings, and by the text it fits none. Above part load we saw 44 hours, in two other buildings. They fit to within 0.1 % of the gas, and those at full load best. Water below 30 °C was there in one building only. We expected less gas and found 0.1 % more in the blocks of flats with a boiler in each home.',
+    effect: 'None: it is electric. Alone it changes the Cep of ten buildings with such a boiler by −0.3 to +0.2 %'
   },
   WOOD_BOILER_LOSS_OF_2012: {
     subject: 'Wood boiler with an unknown loss at rest, Cep',

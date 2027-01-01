@@ -69,6 +69,11 @@ const TRIPS_BEFORE_2026: Partial<Record<UsageType, number>> = { [UsageType.COLLE
 export const tripsOf = (usage: keyof typeof TRIPS_OF_USE, edition?: AnnexEdition): number => (edition === 'BEFORE_MAY_2026' ? TRIPS_BEFORE_2026[usage] : undefined) ?? TRIPS_OF_USE[usage]
 export const TRIPS_IN_OFFICES = TRIPS_OF_USE[UsageType.OFFICE]
 
+/** Our hypothesis LIFT_TRIPS (AMB-641), for a comparison with official results: how far a lift moves, and how often in flats. */
+export type LiftTrips = 'OWN_HYPOTHESIS:LIFT_TRIPS'
+/** Ch of Eq. 2286: the height of a mean trip as a share of the whole. With our hypothesis it is that of trips between the lowest stop and any of the floors above it, each as often. */
+export const meanTripShare = (floors: number, rule?: LiftTrips) => (floors + 1) / (rule === undefined ? floors + 2 : 2 * floors) * meanTrip
+
 /** Table 312, p. 1302. */
 const accelerationOf = (speed: number) => speed <= 1 ? 0.5 : speed <= 2 ? 0.8 : 1.2
 /** Table 315, p. 1303: the light of the cabin in W. */
@@ -97,9 +102,9 @@ function standbyOf({ standby, floors, loadKg }: Lift) {
 }
 
 /** The electricity of one lift in a year, in motion and standing still, in Wh, for this number of trips of one person (Eqs. 2283 to 2303). `nightsS` is Timmob,n of Eq. 2296. */
-export function liftYear(lift: Lift, personTrips: number, nightsS = nightS) {
+export function liftYear(lift: Lift, personTrips: number, nightsS = nightS, rule?: LiftTrips) {
   const { loadKg, speedMPerS, travelM, floors } = lift, { powerW, steps } = standbyOf(lift)
-  const starts = personTrips * person / (loadKg * meanLoad), tripShare = (floors + 1) / (floors + 2) * meanTrip
+  const starts = personTrips * person / (loadKg * meanLoad), tripShare = meanTripShare(floors, rule)
   const movingS = (tripShare * travelM / speedMPerS + speedMPerS / accelerationOf(speedMPerS)) * starts, stillS = hoursInYear * secondsInHour - movingS
   // AMB-203: a night is not longer than the whole standstill.
   const night = Math.min(stillS, nightsS), day = stillS - night
@@ -151,14 +156,14 @@ function byHour({ movingWh, stillWh, movingHoursPerDay }: ReturnType<typeof lift
 }
 
 /** The lifts of one zone of offices or teaching, hour by hour (AMB-421). `people` are the most at one moment (Eq. 2280), `movementAt` is Uk, and `trips` those of one person in a year. The lifts serve no other zone. */
-export function prepareOfficeLifts(lifts: readonly Lift[], people: number, movementAt: (iteration: number) => number, trips: number = TRIPS_IN_OFFICES) {
+export function prepareOfficeLifts(lifts: readonly Lift[], people: number, movementAt: (iteration: number) => number, trips: number = TRIPS_IN_OFFICES, rule?: LiftTrips) {
   requireValue(Array.isArray(lifts) && lifts.length > 0, '.lifts', 'Describe at least one lift.')
   const [zone] = lifts[0]!.zones ?? []
   lifts.forEach((lift, index) => { checkLift(lift, new Set(zone === undefined ? [] : [zone]), `.lifts[${index}]`) })
   const load = lifts.reduce((sum, { loadKg }) => sum + loadKg, 0), ofYear = Array.from({ length: hoursInYear }, (_, i) => movementAt(i)).reduce((sum, value) => sum + value, 0)
   let movingWh = 0, stillWh = 0
   for (const lift of lifts) {
-    const part = lift.loadKg / load, year = liftYear(lift, part * trips * people, OFFICE_LIFT_NIGHT_S)
+    const part = lift.loadKg / load, year = liftYear(lift, part * trips * people, OFFICE_LIFT_NIGHT_S, rule)
     requireValue(year.movingHoursPerDay < 24, '.lifts', 'The people of this building need more trips than the lifts can make in a year.')
     const hours = byHour(year)
     movingWh += hours.movingWh
@@ -168,8 +173,8 @@ export function prepareOfficeLifts(lifts: readonly Lift[], people: number, movem
 }
 
 /** The lifts for one home of a zone, hour by hour (Eqs. 2279 to 2310). `edition` sets the trips, and without it they are those of 2026. */
-export function prepareLifts({ zones, lifts }: LiftInstallation, zoneId: string, edition?: AnnexEdition) {
-  const tripsPerPerson = tripsOf(UsageType.COLLECTIVE_HOUSING, edition)
+export function prepareLifts({ zones, lifts }: LiftInstallation, zoneId: string, edition?: AnnexEdition, rule?: LiftTrips) {
+  const tripsPerPerson = tripsOf(UsageType.COLLECTIVE_HOUSING, rule === undefined ? edition : undefined)
   requireValue(Array.isArray(zones) && new Set(zones.map((zone: LiftZone) => zone?.id)).size === zones.length, '.zones', 'Describe each zone with a lift once.')
   zones.forEach((zone: LiftZone, index) => requireValue(Number.isInteger(zone?.numberOfDwellings) && zone.numberOfDwellings > 0 && positive(zone.averageDwellingArea),
     `.zones[${index}]`, 'Give the number of flats and their mean area, as in the dwellingInfo of the zone.'))
@@ -187,7 +192,7 @@ export function prepareLifts({ zones, lifts }: LiftInstallation, zoneId: string,
   let movingWh = 0, stillWh = 0
   for (const lift of lifts as readonly Lift[]) {
     if (!lift.zones.includes(zoneId)) continue
-    const year = liftYear(lift, lift.zones.reduce((sum, id) => sum + lift.loadKg / loadOf(id) * tripsPerPerson * people.get(id)!, 0))
+    const year = liftYear(lift, lift.zones.reduce((sum, id) => sum + lift.loadKg / loadOf(id) * tripsPerPerson * people.get(id)!, 0), nightS, rule)
     requireValue(year.movingHoursPerDay < 24, '.lifts', 'The people of these zones need more trips than the lift can make in a year.')
     // Eq. 2309, for one home.
     const share = loadOf(zoneId) / lift.zones.reduce((sum, id) => sum + loadOf(id), 0) / own.numberOfDwellings

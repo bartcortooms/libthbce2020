@@ -298,7 +298,6 @@ fn run_boiler(rules: &Rules, b: &Boiler, e: &Equipment, state: &mut BoilerState,
         theta_amb: e.boiler_place.air(season, false, theta_e),
         aut_ch: season,
         inside: e.boiler_place.is_inside(),
-        full_load: rules.summer_boiler == SummerBoiler::Closest,
         one_line: rules.boiler_electricity == BoilerElectricity::Closest,
         loss_at_70: rules.wood_loss == WoodLoss::At70Degrees,
     };
@@ -316,7 +315,9 @@ fn run_boiler(rules: &Rules, b: &Boiler, e: &Equipment, state: &mut BoilerState,
 }
 
 impl<'a> HousePlant<'a> {
-    pub fn new(rules: &'a Rules, calc: Calc, hours: &'a [Hour], schedule: &'a Schedule, climate: &'a Climate, e: &'a mut Equipment) -> Self {
+    /// `homes`: it serves homes, the uses 1 and 2. Some rules for boilers hold only there.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(rules: &'a Rules, calc: Calc, homes: bool, hours: &'a [Hour], schedule: &'a Schedule, climate: &'a Climate, e: &'a mut Equipment) -> Self {
         let (n, water) = (e.systems.len(), e.first.map_or(50.0, |f| f.1[2]));
         if calc == Calc::ThC {
             if rules.draw_steps == DrawSteps::Closest {
@@ -324,10 +325,9 @@ impl<'a> HousePlant<'a> {
                     tank.in_steps_of_the_second();
                 }
             }
-            if rules.wood_boiler_loss == WoodBoilerLoss::Closest {
-                e.boiler = e.boiler.map(Boiler::with_the_loss_of_2012);
-            }
         }
+        let behind_a_pump = e.systems.iter().any(|s| s.then_boiler) || matches!(&e.water, WaterSource::HeatingPump { tank, .. } | WaterSource::Pump { tank, .. } if tank.backup_asks().is_some());
+        e.boiler = e.boiler.map(|b| b.with_rules(rules, calc, homes, behind_a_pump));
         HousePlant {
             rules, calc, hours, schedule, climate, e,
             months: Default::default(),
@@ -485,7 +485,7 @@ impl Plant for HousePlant<'_> {
         let taps_at = e.taps.theta;
         // The cooling season of the heat pump that heats the rooms, if it also cools them.
         let cold_season = a.aut_fr_eff && e.cooling.as_ref().is_some_and(|c| c.reversible);
-        // Its service for the rooms: with a buffer tank all year, and then its power at rest counts there.
+        // Its service for the rooms: with a buffer tank all year.
         let serves = season || e.buffer.is_some() && Buffer::in_service(rules, season);
         if let WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::BoilerTank { tank, .. } = &mut e.water {
             // The generation for hot water alone has no season (YEAR.md).
@@ -502,6 +502,8 @@ impl Plant for HousePlant<'_> {
 
         // The heaters for hot water that do not heat the rooms, and the heat pump that makes hot water first.
         let mut free = 1.0;
+        // A heat pump for several services counts its power at rest once, by the season and also while it keeps a buffer tank warm (p. 819): outside the heating season with the cooling if that is in season, and otherwise with the hot water.
+        let mut rests_elsewhere = false;
         // The upstream temperature of the heat pump that heats the rooms.
         let from = if let Some(g) = &e.ground { g.source(h.imois as usize)? } else { theta_e };
         let mut load = GroundLoad::default();
@@ -535,7 +537,8 @@ impl Plant for HousePlant<'_> {
                 };
                 let t = tank.at_exchanger(exchanger.zone, exchanger.height);
                 let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, table.full_load(from, t).1, tank.data.litres) } else { t };
-                let m = hot_water_first(w_aux, limits, table.full_load(from, aval), from, aval, tank_heat, serves || cold_season && rules.water_alone == WaterAlone::NeitherSeason);
+                rests_elsewhere = !(season || cold_season && rules.water_alone == WaterAlone::NeitherSeason);
+                let m = hot_water_first(w_aux, limits, table.full_load(from, aval), from, aval, tank_heat, !rests_elsewhere);
                 month.ecs[0] += m.q_cons + duct_fan * m.tau;
                 free = (1.0 - m.tau * *counted).max(0.0);
                 load = GroundLoad { water: m.tau, taken: m.taken, ..load };
@@ -584,8 +587,9 @@ impl Plant for HousePlant<'_> {
                 fou = m.q_fou;
                 // On a day with both seasons the power at rest of a machine for both counts as heating (reading rest-of-a-reversible-machine).
                 let idle = if rules.reversible_rest == ReversibleRest::ByDemand { ar == 0.0 } else { fou == 0.0 };
-                if !(c.reversible && serves && idle) {
+                if !(c.reversible && season && idle) {
                     month.fr += m.q_cons;
+                    rests_elsewhere |= c.reversible && !season;
                 }
                 cools = c.reversible && ar > 0.0;
                 rests = fou == 0.0 && rules.reversible_rest == ReversibleRest::ByHeat;
@@ -679,7 +683,7 @@ impl Plant for HousePlant<'_> {
                     month.ch[0] += fou / power * fan;
                 }
                 HeatSource::Pump(machine) if cools && k == 0 => {
-                    if service && rests && !(buffered && left_out) {
+                    if service && rests && !rests_elsewhere && !(buffered && left_out) {
                         // Asked for cold that it cannot give, it only rests, in what the hot water left of the hour (Eqs. 1325 and 1326, p. 819). It gives nothing, so RestBesideWater does not matter.
                         month.ch[0] += machine.part.w_aux * free;
                     }
@@ -689,7 +693,7 @@ impl Plant for HousePlant<'_> {
                         let m = in_an_hour(rules, &machine.part, &machine.limits, machine.table.full_load(from, aval), from, aval, req, service, free)?;
                         load = GroundLoad { free, heating: m.tau, taken: load.taken + m.taken, ..load };
                         fou = m.q_fou;
-                        month.ch[0] += m.q_cons + machine.duct_fan * m.tau * free;
+                        month.ch[0] += if rests_elsewhere && k == 0 { m.run } else { m.q_cons } + machine.duct_fan * m.tau * free;
                     }
                 }
                 HeatSource::Boiler => {

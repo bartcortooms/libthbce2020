@@ -705,6 +705,39 @@ impl Rooms {
     }
 }
 
+/// The rules for the boiler of a home, each alone and then together, over a year: the same as equipment of the home and as a generation. The flue 4 is the fan with the lowest temperature of the water behind it: 30 °C is what holds without it, and cooler water saves gas.
+#[test]
+fn a_gas_boiler_with_the_rules_closest_to_official_results() {
+    let mut s = conventional();
+    let rooms = Rooms::of(&s);
+    let home = home_with_a_boiler();
+    let lowest = |at: f64| {
+        let mut with = home_with_a_boiler();
+        for list in [&mut with.own, &mut with.generation] {
+            let boiler = list.windows(7).position(|x| x == &block_boiler()[2..9]).unwrap();
+            list.splice(boiler + 8..boiler + 9, [4.0, at]);
+        }
+        with
+    };
+    let mut years = Vec::new();
+    for rule in ["", ",BOILER_HEAT_BY_SERVICE=closest", ",BOILER_EFFICIENCY_IN_USE=closest", ",BOILER_HEAT_BY_SERVICE=closest,BOILER_EFFICIENCY_IN_USE=closest"] {
+        s.rules = s.desk.rules(&format!("specification{rule}")).unwrap();
+        for with in [&home, &lowest(30.0), &lowest(20.0)] {
+            let (own, shared) = (rooms.own(&mut s, &with.own), rooms.shared(&mut s, with));
+            println!("boiler{rule}: {:?}", &own[..11]);
+            for (a, b) in own[..28].iter().zip(&shared) {
+                near(*a, *b, 1e-9);
+            }
+            years.push(own);
+        }
+        let [none, same, cool] = &years[years.len() - 3..] else { unreachable!() };
+        assert_eq!(none, same);
+        assert!(if rule.contains("IN_USE") { cool[0] < none[0] } else { cool == none });
+    }
+    // What the boiler loses for hot water in the hours that also heat counts for 0.75 of it and not for 0.3, which saves gas.
+    assert!(years[3][0] < years[0][0] && years[6][0] != years[0][0] && years[9][0] < years[6][0]);
+}
+
 /// The year of each second heater is the same as equipment of the home and as a generation.
 #[test]
 fn a_second_heater_in_two_ways() {
@@ -822,8 +855,9 @@ fn a_buffer_tank_beside_one_for_hot_water() {
     for (a, b) in own[..28].iter().zip(&shared) {
         near(*a, *b, 1e-9);
     }
-    // Warmer water for the heat pump, the losses of a second tank, and a heat pump in service for the rooms all year, whose 15 W at rest then count with the heating and not with the hot water.
-    assert!(own[3] > without[3] + 0.5 && own[5] < without[5] && without[5] - own[5] < 15.0 * 8.76 / 120.0);
+    // Warmer water for the heat pump and the losses of a second tank. The heat pump is in service for the rooms all year, but its 15 W at rest count with the hot water outside the heating season (p. 819), as without the buffer tank.
+    assert!(own[3] > without[3] + 0.5);
+    near(own[5], without[5], 0.02);
     // The other reading switches the buffer tank off outside the heating season. Then the hot water is as without it.
     s.rules = s.desk.rules("specification,tank-thermostat.days-without-hot-water=switched-off").unwrap();
     let (off, shared) = (rooms.own(&mut s, &with.own), rooms.shared(&mut s, &with));
@@ -833,6 +867,45 @@ fn a_buffer_tank_beside_one_for_hot_water() {
     }
     assert!(without[3] < off[3] && off[3] < own[3]);
     near(off[5], without[5], 0.02);
+}
+
+/// A heat pump that heats, cools and makes hot water, before a buffer tank that it keeps warm all year: as equipment of the home and as a generation.
+/// Its power at rest counts once, by the season (p. 819): in the cooling season alone with the cooling, and without any season with the hot water. Hours without a demand for cold and without hot water show it alone.
+#[test]
+fn a_buffer_tank_of_a_machine_that_also_cools() {
+    let mut s = site();
+    let plain = home_with_a_heat_pump();
+    let mut cold = split_unit()[1].clone();
+    // As the machine for heating, by the table of `heat_pump(2)`.
+    let machine = heat_pump(2).0;
+    let (n, m) = (cold.len(), machine.len());
+    let at_rest = machine[m - 7];
+    cold[n - 7] = at_rest;
+    let own = common::home_with_a_buffer(&plain, &[(1.0, plain.pipes.clone())], Some(&common::BUFFER)).own;
+    let emitter = [0.95, 0.5, 0.0, 0.4, 0.0, 1.0];
+    let own = house_with(&s, "../../spec/year/house.json", HOUSE, [0.3, 2.0], known_air(), &emitter, &joined(&[&[1.0], &own, &SPLIT_COLD, &cold]), &[0.0]);
+    let mut shared = reversible(&s, &joined(&[&[2.0], &heat_pump(3).0]), &of_the_tank(&performance_table(Machine::HotWater, &Known::Declared { cop: 2.7, pabs: 1.6 }).unwrap()), 2.0, &joined(&[&[0.0], &that_cools()]), &[]);
+    let start = joined(&[&[1.0, 1.0, 0.0, 1.0, 1.0, 0.0], &NO_SHARED_PIPES]);
+    let at = shared.windows(start.len()).position(|x| x == start).unwrap();
+    shared[at + 3] = 2.0;
+    shared.splice(at + 4..at + 4, common::BUFFER);
+    let warm = heat_pump(3).0;
+    for (name, v, at_rest) in [("its own", own, at_rest), ("a generation", shared, warm[warm.len() - 7])] {
+        let a = s.desk.building_cep(s.place, s.rules, &v, &[], true).unwrap();
+        let hours = &a[a.len() - 8760 * (16 + 6)..];
+        let (building, group) = hours.split_at(8760 * 16);
+        let mut seen = [0; 2];
+        for (x, g) in building.chunks(16).zip(group.chunks(6)) {
+            // No heating season. `x`: heating, cooling and hot water. The hours in which the buffer tank is warmed count its compressor alone.
+            let cools = g[5] == 1.0;
+            if g[4] == 0.0 && x[0] == 0.0 && g[3] == 0.0 && (!cools && x[1] == 0.0 && x[2] < 20.0 || cools && x[2] == 0.0) {
+                near(if cools { x[1] } else { x[2] }, at_rest, 1e-9);
+                seen[cools as usize] += 1;
+            }
+        }
+        println!("buffer tank of a machine that also cools, {name}: {:?}, hours at rest {seen:?}", &a[..11]);
+        assert!(seen[0] > 100 && seen[1] > 100);
+    }
 }
 
 /// A heated floor and radiators in one home, each on a circuit of its own (pp. 519 to 524, 597, 598 and 656), on one heat pump that also warms a tank for hot water, without and with a buffer tank before both.
@@ -2669,6 +2742,10 @@ fn office_with_air_units(second: bool, water: bool) {
     let a = s.run(&v);
     println!("office with air units: {a:?}");
     timed("office with air units", || drop(s.run(&v)));
+    // The rules for the boilers of homes leave an office alone.
+    let text = std::mem::replace(&mut s.rules, s.desk.rules("specification,BOILER_HEAT_BY_SERVICE=closest,BOILER_EFFICIENCY_IN_USE=closest").unwrap());
+    assert_eq!(s.run(&v), a);
+    s.rules = text;
     let j = if second || water { read("tests/other-energy.json") } else { read(&format!("{BUILDINGS}/{AIR_UNITS}.json")) };
     let d = if second || water { j.get("buildings").unwrap().get(if water { "office-with-water-in-its-air" } else { "office-with-a-second-air-unit" }).unwrap() } else { j.get("calculations").unwrap().get("Th-C").unwrap() };
     let year = d.get("year").unwrap().get("cep-of-a-building@building").unwrap();

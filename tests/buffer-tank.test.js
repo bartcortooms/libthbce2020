@@ -32,10 +32,10 @@ describe('warm water that enters a tank through its pipes', () => {
 describe('one hour of a buffer tank, by hand', () => {
   const water = { departureC: 35, returnC: 30 }
   // The hour before, the sensor lost 1 W: Eq. 1814 asks for a loss before a tank at its set temperature may be heated.
-  const hourOf = (tank, requestWh, from = 40, supply = asked => asked) => {
+  const hourOf = (tank, requestWh, from = 40, inSeason = true) => {
     const prepared = prepareHeatingBufferTank(tank, 35), previous = { ...prepared.initialState(293.15), temperatures: kelvins([from, from, from, from]), olderSensorTemperature: from + zero, previousSensorLoss: 1 }
-    const plan = prepared.plan({ endHour: 1, previous, ambient: 293.15, requestWh, water })
-    return prepared.finish(plan, supply(plan.chargeRequestWh), false)
+    const plan = prepared.plan({ endHour: 1, previous, ambient: 293.15, requestWh, inSeason, water })
+    return prepared.finish(plan, plan.chargeRequestWh, false)
   }
   const tight = { standingLossStatus: 'CERTIFIED', standingLossCoefficient: 0 }
 
@@ -55,6 +55,11 @@ describe('one hour of a buffer tank, by hand', () => {
     const { hour } = hourOf(inTheCircuit(40, { ...tight, volume: 100 }), 1500)
     expect(hour.deliveredWh).toBeCloseTo(1163, 6)
     expect(hour.owedWh).toBeCloseTo(337, 6)
+  })
+
+  it('gives nothing outside the heating season, and keeps what it owes', () => {
+    const { hour } = hourOf(inTheCircuit(40, tight), 1000, 40, false)
+    expect(hour).toMatchObject({ drawnLitres: 0, deliveredWh: 0, owedWh: 1000 })
   })
 
   it('gives nothing at the departure temperature of the circuit, and loses heat to the air around it', () => {
@@ -111,8 +116,9 @@ describe('a year with a buffer tank', () => {
     expect(none.assumptions.some(({ source }) => source === 'AMB-632')).toBe(false)
   })
 
-  it('warns when a small and cool tank keeps the rooms waiting', async () => {
-    const small = await yearOf(withTank(exampleHouse('air-water'), 45, { volume: 100 })), { annual } = small.finalEnergy.detail
+  it('warns when a tank that is heated only at night keeps the rooms waiting', async () => {
+    const house = withTank(exampleHouse('air-water'), 50, { volume: 500, controller: { ...controller, programming: 'NIGHT_ONLY' } })
+    const small = await yearOf(house), { annual } = small.finalEnergy.detail
     expect(kWh(annual.bufferTank.mostOwed)).toBeGreaterThan(100)
     // Hour by hour. The count starts again when the heating restarts (Eq. 1059), which is the only other way to zero.
     let longest = 0, now = 0
@@ -122,6 +128,16 @@ describe('a year with a buffer tank', () => {
     expect(floor.finalEnergy.detail.annual.bufferTank.longestOwed).toBeLessThanOrEqual(72)
     expect(small.diagnostics.messages.some(({ message }) => message.includes('The buffer tank left the heating short'))).toBe(true)
     expect(floor.diagnostics.messages).toEqual([])
+    // P. 677: outside the heating season nothing is made for the rooms. What they are owed waits, and the tank stays warm.
+    const summer = small.hours.energy.filter(({ heatingAuthorized }) => !heatingAuthorized).map(({ bufferTank: tank }) => tank)
+    expect(summer.length).toBeGreaterThan(4000)
+    expect(summer[0].owedWh).toBeGreaterThan(100000)
+    expect(summer.every(({ deliveredWh, owedWh }) => deliveredWh === 0 && owedWh === summer[0].owedWh)).toBe(true)
+    expect(summer.some(({ suppliedWh }) => suppliedWh > 0)).toBe(true)
+    // The fast calculation was written from the specification alone. With heat drawn from the tank in summer, a house like this differed by more than 10 kWh/m².
+    const fast = await loadFast(), study = compile(house, climateOf(house))
+    expect(Math.abs(fast.cep(study).cep - small.cep.value)).toBeLessThan(0.02)
+    expect(fast.dh(study).dh).toBeCloseTo(small.dh.value, 4)
   }, 60000)
 
   it('also stands behind a heat pump on extracted air', async () => {
@@ -131,9 +147,14 @@ describe('a year with a buffer tank', () => {
     for (const { bufferTank: tank } of report.hours.energy) expect(Math.abs(tank.residualWh)).toBeLessThan(1e-6)
   }, 60000)
 
-  it('is refused by the fast calculation, with its name', async () => {
-    const fast = await loadFast(), house = withTank(exampleGroundCooling(), 40), study = compile(house, climateOf(house))
-    for (const answer of [fast.cep(study), fast.dh(study)]) expect(JSON.stringify(answer)).toMatch(/a buffer tank for heating/)
+  it('has the same result in the fast calculation', async () => {
+    const fast = await loadFast(), house = withTank(exampleGroundCooling(), 40), study = compile(house, climateOf(house)), cep = fast.cep(study)
+    expect(fast.dh(study).dh).toBeCloseTo(floor.dh.value, 5)
+    expect(cep.cep).toBeCloseTo(floor.cep.value, 2)
+    // P. 819: outside the heating season the power at rest counts once and with the hot water, also while the machine warms the tank.
+    const { heating, ecs } = floor.cep.detail.regulatoryFinal.byCarrier.electricity.importedByPost
+    expect(cep.bought.heating).toBeCloseTo(heating, 3)
+    expect(cep.bought.hotWater).toBeCloseTo(ecs, 3)
   })
 })
 
