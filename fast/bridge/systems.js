@@ -93,9 +93,9 @@ function waterIn({ humidifier, evaporativeCooling: water }, place) {
 const electricityOf = ({ served, side }) => served ? [served[0][1].exchanger === 'NONE' ? 0 : served[0][1].exchanger.electricalPowerW] : [side.fan.whenEmptyW, side.fan.inUseW, side.fan.extraW ?? 0]
 /**
  * The units and extractions of one zone of offices or teaching, from the ventilation of each of its groups. A unit that several of them name (`sharedAs`) is there once. A cold coil works in the Cep alone (`inCep`).
- * `units`: for each group the places of its units among `systems`. `wet`: the units with water in their air. `onWater`: for each group its units as the pipes with warm water name them, and `electric` those with an electric coil as its wires do (`servedBy`). `electricity`: what follows each system in the Cep.
+ * `units`: for each group the places of its units among `systems`. `wet`: the units with water in their air. `onWater`: for each group its units as the pipes with warm water name them, and `electric` those with an electric coil as its wires do (`servedBy`). `electricity`: what follows each system in the Cep. `before`: the systems of the zones before this one, because pipes count them through the building.
  */
-export function systemsOfOffices(ventilations, { inCep = false } = {}) {
+export function systemsOfOffices(ventilations, { inCep = false, before = 0 } = {}) {
   const found = [], named = new Map()
   const units = ventilations.map((ventilation, place) => {
     const own = lib.unitsOf(ventilation).map(unit => {
@@ -107,7 +107,7 @@ export function systemsOfOffices(ventilations, { inCep = false } = {}) {
     found.push(...ventilation.extractOnly.map(side => ({ side, place })))
     return own
   })
-  return { units, systems: found.map(({ served, side, place }) => served ? unitOf(served, { inCep }) : [0, 0, 0, 1, place, ...sideOf(side)]), electricity: found.map(electricityOf),
-    onWater: units.map(own => own.map(k => servedBy(false, found[k].served[0][1], k))), electric: found.flatMap(({ served }, k) => served ? servedBy(true, served[0][1], k) ?? [] : []),
-    wet: found.flatMap(({ served }, k) => served ? waterIn(served[0][1], k) : []) }
+  return { units: units.map(own => own.map(k => before + k)), systems: found.map(({ served, side, place }) => served ? unitOf(served, { inCep }) : [0, 0, 0, 1, place, ...sideOf(side)]), electricity: found.map(electricityOf),
+    onWater: units.map(own => own.map(k => servedBy(false, found[k].served[0][1], before + k))), electric: found.flatMap(({ served }, k) => served ? servedBy(true, served[0][1], before + k) ?? [] : []),
+    wet: found.flatMap(({ served }, k) => served ? waterIn(served[0][1], before + k) : []) }
 }

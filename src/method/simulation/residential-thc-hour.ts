@@ -1767,7 +1767,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       const meanAirC = kelvinToCelsius(heating.meanTemperatures.air);
       if (reversible !== undefined && (cooledOpening === undefined || groupCooling === undefined)) throw new Error('Th-C reversible hour requires its cooled group.');
       const dryingOfAir = indoorFans === undefined || dried === undefined ? undefined : dryingOfGenerations(indoorFans, dried.ofRooms);
-      const askedOfAir = airGenerations === undefined || fanNeeds === undefined ? [] : askedOfAirGenerations(airGenerations, state.airGenerations!, { homes: airMachines?.homes ?? 1, areaM2: group.area * (airMachines?.homes ?? 1),
+      const askedOfAir = airGenerations === undefined || fanNeeds === undefined ? [] : askedOfAirGenerations(airGenerations, state.airGenerations!, { homes: airMachines?.homes ?? 1, areaM2: group.area * (airMachines?.homes ?? 1), heatedPart: unitHeaters?.unitPart ?? 1,
         airC: meanAirC, fresh: { heating: asked.heating, cooling: fanNeeds.cold + (dryingOfAir === undefined ? dried?.dryingEnergy ?? 0 : 0) }, ...(dryingOfAir === undefined ? {} : { drying: dryingOfAir }), authorized: { heating: fanNeeds.heatingAuthorized, cooling: fanNeeds.coolingAuthorized } });
       // AMB-271: all groups of the zone ask in the same hour, also one whose units share no generation.
       const othersOfAir = airMachines === undefined ? [] : yield* askAirGenerations(askedOfAir, heating.finalState.air);

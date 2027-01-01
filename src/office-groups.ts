@@ -10,7 +10,8 @@ import { yearsTogether } from './years-together.js'
 import { assumedOfficeTanks, type OfficeElectricTanks } from './method/simulation/office-hot-water.js'
 import type { OfficeHeating } from './method/simulation/office-heating.js'
 import { sharedHeatersOf } from './method/simulation/shared-heaters-of-offices.js'
-import type { PlaceOnPlant, SharedByUses } from './uses-on-one-plant.js'
+import { networksIn, type PlaceOnPlant, type SharedByUses } from './uses-on-one-plant.js'
+import { idleSharesOf } from './method/core/thermal-model/zones-on-one-plant.js'
 import type { OnCommonPlant } from './method/simulation/office-common-plant.js'
 import type { AmongGroups } from './method/simulation/shared-plant-of-offices.js'
 import { unitsOf, type OfficeBalancedUnit } from './method/core/ventilation/office-ventilation.js'
@@ -104,9 +105,9 @@ function checkConsumption(declared: readonly BioclimaticDeclaration[]) {
 }
 
 /** The place of a group on a plant that other uses have too, as if it were one home in a building of its own. */
-function onPlantOf({ machines, areaM2, season }: PlaceOnPlant, area: number): OnCommonPlant {
+function onPlantOf({ machines, areaM2, networks, season }: PlaceOnPlant, study: BioclimaticDeclaration, area: number): OnCommonPlant {
   const own = season()
-  return { machines, zone: { homes: 1, homesTogether: 1, areaShare: area / areaM2, withUses: true }, ...(own && { season: own }) }
+  return { machines, zone: { homes: 1, homesTogether: 1, areaShare: area / areaM2, idle: idleSharesOf(networksIn(study, area), networks), withUses: true }, ...(own && { season: own }) }
 }
 
 /** What each group shares with the others (AMB-492 and AMB-493). A group alone shares nothing. */
@@ -117,7 +118,7 @@ function sharedBy(declared: readonly BioclimaticDeclaration[], withPanels: boole
   const on = (names: readonly (string | undefined)[], i: number) => names[i] === undefined ? areas[i]! : sum(k => names[k] === names[i])
   const tanks = declared.map(study => study.officeEquipment?.hotWater?.kind === 'NONE_IN_THE_PROJECT' ? 'assumed' : nameOfTanks(study)), heaters = declared.map(nameOfHeaters), uses = declared.map((): number[] => [])
   ofUses?.own.push(...uses)
-  return declared.map((_, i) => ({ zoneAreaM2: sum(() => true), onTanksM2: on(tanks, i), onHeatersM2: heaters[i] === undefined ? areas[i]! : areas.reduce((total, area, k) => heaters[k] === heaters[i] ? total + area * heatersOf(declared[k]!)!.part : total, 0), ...(withPanels && { panels: { own: uses[i]!, others: [...uses.filter((_uses, k) => k !== i), ...(ofUses ? [ofUses.others] : [])], areaM2: ofUses?.areaM2 ?? sum(() => true) } }), ...(plant && { plant: onPlantOf(plant, areas[i]!) }) }))
+  return declared.map((_, i) => ({ zoneAreaM2: sum(() => true), onTanksM2: on(tanks, i), onHeatersM2: heaters[i] === undefined ? areas[i]! : areas.reduce((total, area, k) => heaters[k] === heaters[i] ? total + area * heatersOf(declared[k]!)!.part : total, 0), ...(withPanels && { panels: { own: uses[i]!, others: [...uses.filter((_uses, k) => k !== i), ...(ofUses ? [ofUses.others] : [])], areaM2: ofUses?.areaM2 ?? sum(() => true) } }), ...(plant && { plant: onPlantOf(plant, declared[i]!, areas[i]!) }) }))
 }
 
 /** @internal The declarations of the groups of a zone of offices, once all is checked that they have to say together. */
@@ -130,9 +131,9 @@ export function checkedOffices(studies: readonly Study[], { hall, houses }: Pick
 }
 
 const alongside = <R extends { readonly endAir: Kelvin }>(ids: readonly string[], years: readonly GroupYear<R>[]) => years.map((year, i) => ({ groupId: ids[i]!, homes: 1, year, endAir: ({ endAir }: R) => endAir, within: <T>(body: () => T) => body() }))
-/** @internal Begins the years of all groups of a zone for one figure and stops after the first hour, as `startYear` does for one study. The Cep needs the DH too, for the lump sum for cooling. */
-export function startOffices(studies: readonly Study[], options: Pick<GroupsOptions, 'hall' | 'houses'>, indicator: 'dh' | 'cep'): void {
-  const declared = checkedOffices(studies, options, indicator === 'cep'), among = sharedBy(declared, false), ids = declared.map(study => groupOf(study).id)
+/** @internal Begins the years of all groups of a zone for one figure and stops after the first hour, as `startYear` does for one study. The Cep needs the DH too, for the lump sum for cooling. `beyond`: as in `simulateOfficeGroups`. */
+export function startOffices(studies: readonly Study[], options: Pick<GroupsOptions, 'hall' | 'houses'>, indicator: 'dh' | 'cep', beyond?: SharedByUses): void {
+  const declared = checkedOffices(studies, options, indicator === 'cep'), among = sharedBy(declared, false, beyond), ids = declared.map(study => groupOf(study).id)
   const members = studies.map((study, i) => {
     const state = planOf(study)
     if (state.kind !== 'bioclimatic' || state.office === undefined) throw new Error('A study without equipment has no DH and no Cep.')

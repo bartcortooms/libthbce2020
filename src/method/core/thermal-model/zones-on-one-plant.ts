@@ -45,6 +45,16 @@ export interface ZoneOnPlantHour {
   readonly air?: readonly AirGenerationAsked[];
   readonly cold?: readonly ZoneOnCoolingPipes[];
 }
+/** m² that the networks of a zone or group serve: those for the rooms and the fresh air, and those for hot water. */
+export interface FloorOfNetworks { readonly heatingM2: number; readonly hotWaterM2: number }
+/** The part of each service in the networks of all on the plant. */
+export interface IdleShares { readonly heating: number; readonly hotWater: number }
+export const floorTogether = (all: readonly FloorOfNetworks[]): FloorOfNetworks =>
+  ({ heatingM2: all.reduce((sum, { heatingM2 }) => sum + heatingM2, 0), hotWaterM2: all.reduce((sum, { hotWaterM2 }) => sum + hotWaterM2, 0) });
+/** ✅ Eqs. 990 and 992 (pp. 666 and 667): a network has its part of the floor area of all networks with this service. Who has none has no part. */
+export const idleSharesOf = (own: FloorOfNetworks, all: FloorOfNetworks): IdleShares =>
+  ({ heating: own.heatingM2 > 0 ? own.heatingM2 / all.heatingM2 : 0, hotWater: own.hotWaterM2 > 0 ? own.hotWaterM2 / all.hotWaterM2 : 0 });
+
 /** A zone beside the other. */
 export interface ZoneOnPlant {
   readonly homes: number;
@@ -54,6 +64,8 @@ export interface ZoneOnPlant {
   readonly areaShare: number;
   /** Where the plant also serves other buildings: the homes of both zones of this one, and the part of this zone in their floor area. */
   readonly inBuilding?: { readonly homes: number; readonly areaShare: number };
+  /** What this zone carries of the energy of the plant in an hour in which nobody asks. Without it, `areaShare`. */
+  readonly idle?: IdleShares;
   /** The plant also serves other uses, such as offices below flats. Each has pipes of its own, so `inBuilding` are the homes alone. */
   readonly withUses?: true;
 }
@@ -125,6 +137,9 @@ export function* askTogether<Asked>(zone: ZoneOnPlant, carry: OthersCarry | unde
 export function* askAirGenerations(air: readonly AirGenerationAsked[], airK: number): Generator<PlantRequest, readonly AirGenerationAsked[], unknown> {
   return ((yield { asked: { ...AT_REST, air }, airK }) as OthersOnPlantHour).all.air ?? [];
 }
+
+/** The idle shares of a zone on a plant (Eqs. 996 and 998, pp. 668 and 669). */
+export const idleOf = ({ idle, areaShare }: ZoneOnPlant): IdleShares => idle ?? { heating: areaShare, hotWater: areaShare };
 
 /** Eqs. 893, 996 and 1739: the part of this zone in the heat that both ask for. If neither asks, its part of the floor area. */
 export const demandShare = (ownWh: number, otherWh: number, areaShare: number): number => ownWh + otherWh > 0 ? ownWh / (ownWh + otherWh) : areaShare;

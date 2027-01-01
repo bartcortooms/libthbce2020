@@ -1,11 +1,12 @@
 import { simulateBeside, version, type SimulationOptions } from './simulate.js'
 import { declaration, planOf, type Study } from './study.js'
-import { check, checkPlant, checkSettle, cooledWith, generationsOf, haveOnePlant, isPlantKind, same, ZONES, type SettleOption } from './common-plant.js'
+import { check, checkPlant, checkSettle, cooledWith, generationsOf, haveOnePlant, isPlantKind, networksOfHomes, same, ZONES, type SettleOption } from './common-plant.js'
 import { seasonsTogether, yearsTogether, type BesideOthers } from './years-together.js'
 import { spacesBeside, type SpacesBeside } from './shared-spaces.js'
 import type { StudyDeclaration } from './house.js'
 import type { Indicator, Measure, Report } from './report.js'
 import type { SharedGenerationSeason } from './method/simulation/thc-hourly-controls.js'
+import { floorTogether, idleSharesOf } from './method/core/thermal-model/zones-on-one-plant.js'
 import { runZonesTogether } from './method/simulation/shared-zone-dh.js'
 import type { ZoneOnPanels } from './method/simulation/photovoltaic-self-consumption.js'
 
@@ -166,14 +167,14 @@ export interface SideBySide {
  */
 export async function yearsSideBySide({ studies, declarations, seasons, panels, plant, spaces, partners, buildings }: SideBySide, options: SimulationOptions) {
   const homes = declarations.map(flatsOf), areas = declarations.map(areaOf), uses: (readonly number[])[] = studies.map(() => []), ids = declarations.map(({ building }) => building.zones[0]!.id)
-  const homesTogether = total(homes), area = total(areas), usesBeside = (i: number) => partners[i] === undefined ? [] : uses[partners[i]]!
+  const networks = declarations.map((study, i) => networksOfHomes(study, areas[i]!)), homesTogether = total(homes), area = total(areas), usesBeside = (i: number) => partners[i] === undefined ? [] : uses[partners[i]]!
   const inBuilding = (i: number) => {
     const partner = partners[i]
     return buildings === undefined || partner === undefined ? {} : { inBuilding: { homes: homes[i]! + homes[partner]!, areaShare: areas[i]! / (areas[i]! + areas[partner]!) } }
   }
   const year = async ({ onProgress, ...asked }: SimulationOptions) => {
     const season = seasonsTogether(seasons, cooledWith(declarations, seasons)), besides = studies.map((_, i): BesideOthers =>
-      ({ ...season.of(i), ...panels(i, usesBeside(i)), ...(spaces[i] && { spaces: spaces[i] }), ...(plant && { plant: { homes: homes[i]!, homesTogether, areaShare: areas[i]! / area, ...inBuilding(i) } }) }))
+      ({ ...season.of(i), ...panels(i, usesBeside(i)), ...(spaces[i] && { spaces: spaces[i] }), ...(plant && { plant: { homes: homes[i]!, homesTogether, areaShare: areas[i]! / area, idle: idleSharesOf(networks[i]!, floorTogether(networks)), ...inBuilding(i) } }) }))
     const zones = await yearsTogether(studies, asked, { word: buildings ? 'building' : 'zone', ids, homes, ...(buildings && { buildings }), run: runZonesTogether, groupOf: () => ({}), beside: i => besides[i]!, progressOf: i => progressOf(i, onProgress) })
     besides.forEach((beside, i) => { uses[i] = beside.panels?.own ?? [] })
     return { zones, own: season.own }
