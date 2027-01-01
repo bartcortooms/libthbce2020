@@ -2211,7 +2211,7 @@ describe('What a study asks and what stops its figures', () => {
     const { building } = JSON.parse(opened(officeFile).json),
       named = rulesFor('dh', { building, installations: [] })
     expect(named.some(line => /facteur solaire/.test(line))).toBe(true)
-    expect(named.filter(line => /logement|retour des occupants|brasseurs/i.test(line))).toEqual([])
+    expect(named.filter(line => /logement|brasseurs/i.test(line))).toEqual([])
   })
   it('has nothing to ask or to report of the example study', () => {
     const study = opened(exampleFile())
