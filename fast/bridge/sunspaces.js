@@ -3,20 +3,16 @@ import * as lib from './library.js'
 import { list, raw } from './layout.js'
 import { refuse } from './refusal.js'
 
-const FIELDS = new Set('id floorAreaM2 floorUValueWPerM2K planes linkedGroupIds interfaceIds protection stackHeightM baseAirflow nightEligibleOpeningFraction startupByMode'.split(' '))
+const FIELDS = new Set('id floorAreaM2 floorUValueWPerM2K planes linkedGroupIds interfaceIds protection stackHeightM baseAirflow nightEligibleOpeningFraction startupByMode beside'.split(' '))
 const PLACES = ['NONE', 'INTERIOR', 'EXTERIOR']
 
 /** The surfaces that stand before a glazed space, by their id. */
 export const behindGlass = ({ solarizedBuffers = [] }) => new Set(solarizedBuffers.flatMap(({ interfaceIds = [] }) => interfaceIds))
-/** Whether a zone has a group beside such a space. The engine then takes it as groups that share their air, also when there is only one. */
-export const hasSunspace = ({ solarizedBuffers = [] }, { groups }) => solarizedBuffers.some(({ linkedGroupIds = [] }) => groups.some(({ id }) => linkedGroupIds.includes(id)))
-
-export function checkSunspaces({ solarizedBuffers = [], envelope, zones }) {
+export function checkSunspaces({ solarizedBuffers = [], envelope }) {
   const behind = behindGlass({ solarizedBuffers })
   for (const space of solarizedBuffers) {
     refuse(!space.planes || !space.startupByMode, 'SOLARIZED_BUFFER', 'not described')
-    for (const name of Object.keys(space)) refuse(!FIELDS.has(name), name === 'beside' ? 'SOLARIZED_BUFFER' : 'UNKNOWN_FIELD', 'sunspace ' + name)
-    refuse(!zones.some(({ groups }) => space.linkedGroupIds.every(id => groups.some(group => group.id === id))), 'SOLARIZED_BUFFER', 'between two zones')
+    for (const name of Object.keys(space)) refuse(!FIELDS.has(name), 'UNKNOWN_FIELD', 'sunspace ' + name)
     refuse(Object.values(space.startupByMode).some(start => start.previousProtectionRatio !== 0 || start.previousRequestedOpeningRatio !== 0), 'START', 'sunspace')
   }
   // The library gives such a box the hour of its window, and the engine has one figure for all boxes of a group.
@@ -32,19 +28,28 @@ export function envelopeWithout(building) {
     ? { ...bridge, radiation: { ...bridge.radiation, exposure: { kind: 'SOLARIZED_BUFFER', bufferId: 'space', bSolar: 1 } } } : bridge) }
 }
 
-/** `facets`: the sun on the walls and bridges with these ids, `conducts` their W/K in one group. Both come from `layout.js`. */
-export function sunspacesOf(building, { newMasks, facets, conducts }) {
-  const envelope = envelopeWithout(building), groups = building.zones.flatMap(zone => zone.groups.map(({ id }) => id))
-  return (building.solarizedBuffers ?? []).map(space => {
-    const masks = newMasks(), ids = new Set(space.interfaceIds)
+/**
+ * Every glazed space of these studies once. A space between the groups of several stands whole in each, with only its own surfaces around it (AMB-371), and takes the heat of all.
+ * `facets`: the sun on the walls and bridges with these ids, `conducts` their W/K in one group. Both come from `layout.js`.
+ */
+export function sunspacesOf(buildings, { newMasks, facets, conducts }) {
+  const groups = buildings.flatMap(building => building.zones.flatMap(zone => zone.groups.map(({ id }) => ({ id, building, envelope: undefined }))))
+  for (const building of buildings) {
+    const envelope = envelopeWithout(building)
+    for (const group of groups) if (group.building === building) group.envelope = envelope
+  }
+  const spaces = new Map(buildings.flatMap(({ solarizedBuffers = [] }) => solarizedBuffers.map(space => [space.id, space])))
+  return [...spaces.values()].map(space => {
+    const masks = newMasks()
     const faces = space.planes.map(({ id, areaM2, azimuthDegrees, inclinationDegrees, uValueWPerM2K, solarUnprotected, solarProtected, lightUnprotected, lightProtected, maximumOpeningRatio, environment: { revealNearMask, baySolar } }) =>
       // Annexe III counts directions clockwise from the south.
       [areaM2, (azimuthDegrees + 180) % 360, inclinationDegrees, uValueWPerM2K, solarUnprotected, solarProtected, lightUnprotected, lightProtected, maximumOpeningRatio,
         masks.add({ reveal: revealNearMask, near: baySolar.nearMasks, azimuthal: baySolar.azimuthalMasks, where: 'Sunspace ' + id })])
-    const sides = space.linkedGroupIds.map(id => {
-      const windows = building.envelope.windows.filter(({ groupId }) => groupId === id)
-      return [groups.indexOf(id), conducts(envelope, id, ids), ...list(facets(envelope, id, ids, masks).map(({ row: [sun, , ...place], summer }) => [sun, summer()[0], ...place])),
-        ...list(windows.flatMap((window, k) => ids.has(window.id) ? [[k]] : []))]
+    const sides = groups.flatMap(({ id, building, envelope }, place) => {
+      if (!space.linkedGroupIds.includes(id)) return []
+      const ids = new Set(building.solarizedBuffers.find(own => own.id === space.id).interfaceIds), windows = building.envelope.windows.filter(({ groupId }) => groupId === id)
+      return [[place, conducts(building, envelope, id, ids), ...list(facets(envelope, id, ids, masks).map(({ row: [sun, , ...where], summer }) => [sun, summer()[0], ...where])),
+        ...list(windows.flatMap((window, k) => ids.has(window.id) ? [[k]] : []))]]
     })
     const { protection, baseAirflow, floorAreaM2 } = space
     return [...list(masks.blocks), ...list(faces), floorAreaM2, space.floorUValueWPerM2K, baseAirflow.kind === 'DECLARED' ? baseAirflow.cubicMetersPerHour : floorAreaM2, raw(space.stackHeightM),

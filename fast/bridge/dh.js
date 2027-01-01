@@ -1,11 +1,11 @@
 // The DH, the degree hours of discomfort in summer: from a prepared study to the list of numbers that `engine/src/flat_dh.rs` reads, in the same order.
 import * as lib from './library.js'
+import { heatOfCoils } from './common-plant.js'
 import { fansOf } from './fans.js'
 import { blindsIn, checkBuilding, checkRooms, complete, hasNormalWind, inletsOf, isPlainHouse, leaksOf, lightOf, list, namesOf, openedBays, partOf, peopleOf, raw, roomsOf, rulesOfProfile, rulesOfRooms, spacesOf } from './layout.js'
-import { besideOf, emitterOf, equipmentOf, hasBeside, heatersOf, tankOfOffices } from './plant.js'
+import { besideOf, emitterOf, equipmentOf, hasBeside, hasCoils, heatersOf, tankOfOffices } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { supportedDh } from './rules.js'
-import { hasSunspace } from './sunspaces.js'
 import { timetablesOf, timetablesOfUse } from './timetables.js'
 import { systemsOfFlats, systemsOfOffices, waterInUnits } from './systems.js'
 
@@ -65,7 +65,7 @@ export const BUILDING_VERSION = 2
 /** The library starts offices with 19 °C in the air and 18 °C in the mass, and everything else in a steady state (AMB-039 and AMB-391). */
 export const rulesOfDhBuilding = ({ building, declarations, equipment }) => ['zone-air-balance.origin-of-the-altitudes=from-the-floor',
   ...(declarations ? [] : ['group-heat-balance.start-of-the-summer-year=19-degrees-and-18-in-the-mass', ...rulesOfRooms(building, namesOf('dh', profileOf({ equipment })))])]
-export const isDhBuilding = ({ building, declarations }) => !isPlainHouse(building) || hasBeside(declarations)
+export const isDhBuilding = ({ building, declarations }) => !isPlainHouse(building) || hasBeside(declarations) || hasCoils(declarations?.system)
 
 /** Whether outdoor air leaks into the only group of this building. */
 const hasLeaks = building => leaksOf(building, building.zones[0], building.zones[0].groups[0]).any
@@ -87,11 +87,11 @@ export const zoneBefore = ({ zones: [zone], location }, { timetables, floorAbove
 export function zoneOfOne(building, { timetables, floorAboveGround, ...given }) {
   refuse(building.zones.length !== 1 || building.zones[0].groups.length !== 1, 'SEVERAL_ZONES')
   const { rooms, solar } = groupOf(building, given)
-  return { rooms: [...zoneBefore(building, { timetables, floorAboveGround, air: hasSunspace(building, building.zones[0]) ? 1 : 0, groups: 1 }), ...rooms], solar }
+  return { rooms: [...zoneBefore(building, { timetables, floorAboveGround, air: 0, groups: 1 }), ...rooms], solar }
 }
-const inSummer = (building, { summer, systems, beside = [], ...rooms }) => {
+const inSummer = (building, { summer, systems, beside = [], generations = [], ...rooms }) => {
   const { rooms: numbers, solar } = zoneOfOne(building, rooms), spaces = spacesOf(building)
-  return complete([BUILDING_VERSION, ...numbers, ...solar(), ...summer, ...list(systems), 0, 0, 0, ...(beside.length || spaces.length ? [0, ...list(spaces), ...list(beside)] : [])])
+  return complete([BUILDING_VERSION, ...numbers, ...solar(), ...summer, ...list(systems), 0, 0, 0, ...(beside.length || spaces.length || generations.length ? [0, ...list(spaces), ...list(beside), ...list(generations)] : [])])
 }
 
 /** Flats, and a house whose equipment needs the list of a building: the library divides a group by its number of homes, and calculates that mean home with the equipment of one. */
@@ -101,7 +101,7 @@ function numbersOfFlats({ building, declarations }, timetables) {
   const context = { group, usage: zone.usage, location: building.location, siteAltitude, coolTankRoom: namesOf('dh', declarations.comfortProfile).includes('TANK_ROOM_20C') }
   return inSummer(building, { opens: openedBays(bayOpenings), blinds: blindsIn('dh', namesOf('dh', declarations.comfortProfile)), timetables: timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction ?? 1, zone.usage === 2)), floorAboveGround, inlets: inletsOf(airInlets, group.id),
     summer: [...slowOf(inertia), ...emitterOf(declarations), ...fansOf(comfortEnhancement), 1, 1, ...heatersOf(declarations, context)],
-    systems: systemsOfFlats(system), beside: besideOf(declarations, context) })
+    systems: systemsOfFlats(system), beside: besideOf(declarations, context), generations: heatOfCoils([system]) })
 }
 
 /** What offices and teaching declare, but for what each figure reads by itself. */

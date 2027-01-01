@@ -1,4 +1,7 @@
-/** REQ-061: exterior-inlet characteristics and Eqs147–149 owner allocation, §5.6.3.2. */
+/**
+ * REQ-061: exterior-inlet characteristics and Eqs147–149 owner allocation, §5.6.3.2.
+ * AMB-636: inlets behind a sunspace let in outdoor air too (p. 159).
+ */
 import type { CubicMetersPerHour, Length } from '../../utils/units.js';
 import { type FixedExteriorAirInlets, calculateFixedExteriorInletFlow, hasResidentialExteriorInletContext, isInletUsage,
   validateFixedExteriorAirInlets } from './fixed-exterior-inlet.js';

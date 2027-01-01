@@ -33,7 +33,7 @@ import { isSupportedShutter, isSupportedVenetian } from '../core/solar/shutter-s
 import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { saisonGpmFromSeasonType, type AutoGpmThermalState } from '../core/solar/gpm-control.js';
 import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem } from '../core/ventilation/dh-single-flow.js';
-import { hasNoAirInlets } from '../core/ventilation/dh-double-flow.js';
+import { hasNoAirInlets, heatOfCoils } from '../core/ventilation/dh-double-flow.js';
 import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, requirePreviousSupply, type DhInstalledVentilation, type PreviousSupply } from '../core/ventilation/dh-supply-flow.js';
 import { createBbioInternalAirState, createWeatherExternalAirState, densityWithVapour } from '../core/ventilation/air-state.js';
 import { prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
@@ -1847,7 +1847,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       // §4.6.3.1.3: fresh authorized heating needs including the source-zero fictitious distribution loss.
       // Backlog and capacity-limited electricity are never the history operand.
       season.append({ iteration, occupied: control.occupied, thetaOpZeroPowerC: heating.behaviorLine.thetaSd0,
-        qSysChWh: groupHeatingNeed,
+        qSysChWh: groupHeatingNeed + heatOfCoils(ventilation),
         // REQ-089 §4.6.3.2.4: MG_bfr on the fresh effective Q_req_gen_fr(h) (`closeCooledGroupHour`).
         ...(cooledClosing === undefined ? {} : { qReqGenFrWh: cooledClosing.qReqGenFrWh }) });
       integrator.commitSolarizedBufferHour(iteration);

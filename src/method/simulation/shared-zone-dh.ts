@@ -85,10 +85,13 @@ export function yearAlone<R>(year: GroupYear<R>): R {
   return step.value;
 }
 
-/** Its first hour alone, with all that is checked before it. The rest of the year is not calculated. */
-export function firstHourAlone(year: GroupYear<unknown>): void {
+/** Its first hour alone, with all that is checked before it. The rest of the year is not calculated. `beside`: the groups of other studies around its sunlit spaces, which all begin as this one does. */
+export function firstHourAlone(year: GroupYear<unknown>, beside: readonly string[] = []): void {
   let step = year.next();
-  if (step.done !== true && 'season' in step.value) step = year.next(undefined);
+  while (step.done !== true && ('season' in step.value || 'besideSpace' in step.value)) {
+    const { value } = step;
+    step = year.next('besideSpace' in value ? beside.map(groupId => ({ ...value.besideSpace, groupId })) : undefined);
+  }
   if (step.done !== true) year.next(balanceAlone(requireAir(step)));
   year.return(undefined);
 }

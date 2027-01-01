@@ -1,3 +1,4 @@
+import { heatOfCoils } from '../core/ventilation/dh-double-flow.js';
 import { countUndersizedHours, undersizingOf } from '../core/generation/undersized-hours.js';
 import { requireHourlyColdWaterTemperature } from '../core/climate/weather-source-boundary.js';
 import { homeUsage, isOneHome } from '../core/building/one-home.js';
@@ -595,7 +596,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         ...(cooledClosing === undefined ? {} : { cooling: cooledClosing.state }) };
       // ✅ §4.6.3.1.3/§13.4.3.1.2: the source history is fresh generation-entry thermal need.
       season.append({ iteration, occupied: control.occupied, thetaOpZeroPowerC: heating.behaviorLine.thetaSd0,
-        qSysChWh: connected.heatingDemand.seasonFreshHeatingNeed,
+        qSysChWh: connected.heatingDemand.seasonFreshHeatingNeed + heatOfCoils(ventilation),
         // REQ-089 §4.6.3.2.4: MG_bfr on the fresh effective Q_req_gen_fr(h) (`closeCooledGroupHour`).
         ...(cooledClosing === undefined ? {} : { qReqGenFrWh: cooledClosing.qReqGenFrWh }) });
       // REQ101: trials and failed physics/season booking never advance the buffer clock.

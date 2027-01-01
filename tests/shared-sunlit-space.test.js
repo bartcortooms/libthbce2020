@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { compileDeclaration, importRsee, inspectRsee, importRseeEnergy, importRseeGroups, importRseeZones, simulate, simulateGroups, simulateZones, simulateZonesOfGroups, siteOf, teachingClimate } from 'libthbce2020'
 import { calculateSolarizedBufferHour, prepareSolarizedBuffer, sourceSolarizedBufferStart } from '../dist/method/core/building/solarized-buffer.js'
 import { spacesBeside } from '../dist/shared-spaces.js'
+import { loadFast } from '../fast/index.js'
 import { maker } from '../examples/studio/energy.ts'
 import { figuresOfRun } from '../examples/studio/figures.ts'
 import { readHouse } from '../examples/studio/study-read.ts'
@@ -98,6 +99,12 @@ describe('a sunlit space that touches both zones', () => {
       declarations = zonesIn(besideHall(joined(flats(2), still(poor(flats(3)))))).map(({ declaration }) => declaration)
       differing = await run(declarations)
     }, 120000)
+
+    it('is that of the fast calculation', async () => {
+      const fast = await loadFast(), zones = compiled(declarations), { zones: found } = fast.dhZones(zones)
+      for (const [i, { groups: [{ dh }] }] of found.entries()) near(dh, differing.zones[i].dh.value, 'dh', 1e-3)
+      near(fast.cepZones(zones).cep, differing.cep.value, 'cep', 1e-4)
+    })
 
     let known
     /** Homes that are alike in both zones, calculated once. */
