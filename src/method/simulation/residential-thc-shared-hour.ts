@@ -52,7 +52,7 @@ import { assessAirToAirCoolingDeclaration, calculateAirToAirCoolingHour, prepare
   type AirToAirCoolingGenerator } from '../core/generation/air-to-air-cooling.js';
 import { nonDuctedAirServedAreaSumIssue } from '../core/thermal-model/dh-heating-emission.js';
 import type { ThCSingleAirCoolingEmitterInput } from '../core/thermal-model/thc-cooling-emission.js';
-import { assessResidentialCooledCheckpoint, assessThCCooledGroupBlock, closeCooledGroupHour, openCooledGroupHour, thcBayInCoolingSeason, thcBayHeatingSeasonWithoutCooling,
+import { assessResidentialCooledCheckpoint, assessThCCooledGroupBlock, closeCooledGroupHour, groupRestarts, openCooledGroupHour, thcBayInCoolingSeason, thcBayHeatingSeasonWithoutCooling,
   ThCCooledGroupDeclarationError, type ResidentialThCCoolingState, type ThCCooledGroupDeclaration } from './residential-thc-hour.js';
 
 import { prepareAirOfHeatPump } from './water-heaters-hour.js';
@@ -464,6 +464,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
       const relaunch = calculateThCHeatingRelaunch({ endHour: hour, programming,
         effectiveHeatingAuthorized: effectiveHeating.authorized, outdoorTemperature: climate.temperature,
         previous: { endHour: state.endHour, target: state.restartHeatingTarget }, scenarioLookahead: request.heatingScenarioLookahead });
+      const restarting = groupRestarts(relaunch, cooledOpening);
       const priorOperativeC = kelvinToCelsius(state.operativeTemperature);
       const folded = state.shutterHistory.currentMaximumC === 'EMPTY' ? priorOperativeC
         : celsius(Math.max(state.shutterHistory.currentMaximumC, priorOperativeC));
@@ -553,7 +554,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
           ...(cooledOpening === undefined ? {} : { cooling: cooledOpening.thermal }) },
         emitter: input.emitter, hydraulic, generationControl: input.generationControl,
         radiativeRecoveryRouting: { glazingAreaM2: solar.glazingArea, eq361SurfaceLossFactor: routing.eq361SurfaceLossFactor },
-        outdoorAirC: climate.temperature, unheatedBufferFactor: input.unheatedBufferFactor, relaunch: relaunch.active } } as const;
+        outdoorAirC: climate.temperature, unheatedBufferFactor: input.unheatedBufferFactor, relaunch: restarting } } as const;
       const together = plant === undefined ? undefined : yield* askTogether<ReturnType<typeof prepared.ask>>(plant, state.connected.storage.othersCarry,
         (beside, before) => prepared.ask({ ...asking, beside }, before), ({ demand, water }) => ({ airK: demand.heating.finalState.air, asked: zoneOnPlantHour({ network: demand.network,
           designMeanC: input.generationControl.distributionMaximumC, heatingAuthorized: effectiveHeating.authorized, drawnWh: water.demand.energyDemand, water: water.secondary }, plant.homes) }));
@@ -582,7 +583,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
               indoorAirC: kelvinToCelsius(heating.meanTemperatures.air) }).cooling, diagnostics: {} }) });
       if ((cooledClosing === undefined) !== (cooledInput === undefined)) throw new Error('Shared Th-C cooled group lost its cooling generation.');
       // AMB-164: one generation, so one count. Its hot water goes through a tank, which is judged apart.
-      const undersizedHours = countUndersizedHours(state.undersizedHours.heating, [connected.service.heatingCarry], relaunch.active);
+      const undersizedHours = countUndersizedHours(state.undersizedHours.heating, [connected.service.heatingCarry], restarting);
       const successor: ResidentialSharedThCState = { ...state, endHour: hour, thermal: heating.finalState,
         ...('nextSupply' in ventilation ? { previousSupply: ventilation.nextSupply } : {}),
         connected: connected.checkpoint, humidity: moisture.endpoint.humidity,

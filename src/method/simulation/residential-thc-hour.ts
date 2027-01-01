@@ -731,6 +731,10 @@ export function openCooledGroupHour(input: {
   return { effectiveCooling, relaunch, thermal };
 }
 
+/** ✅ Eq. 848 (p. 561): a group has one mark for a restart, of its heating or of its cooling. Its pipes, fans and heaters all get this one (Eqs. 812, 852, 888, 1005 and 1006). */
+export const groupRestarts = (heating: { readonly active: boolean }, cooled: { readonly relaunch: { readonly active: boolean } } | undefined): boolean =>
+  heating.active || cooled?.relaunch.active === true;
+
 /**
  * REQ-089: compute cooling generation and advance the controls after the thermal step.
  * - The kernel receives the effective pair (Aut_ch,eff, Aut_fr,eff) through Tableau 11.
@@ -1530,6 +1534,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       const relaunch = calculateThCHeatingRelaunch({ endHour: hour, programming,
         effectiveHeatingAuthorized: effectiveHeating.authorized, outdoorTemperature: climate.temperature,
         previous: { endHour: state.endHour, target: state.restartHeatingTarget }, scenarioLookahead: request.heatingScenarioLookahead });
+      const restarting = groupRestarts(relaunch, cooledOpening);
       const priorOperativeC = kelvinToCelsius(state.operativeTemperature);
       const folded = state.shutterHistory.currentMaximumC === 'EMPTY' ? priorOperativeC
         : celsius(Math.max(state.shutterHistory.currentMaximumC, priorOperativeC));
@@ -1614,7 +1619,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         generationControl: radiatorInstallation === undefined ? hydraulicInput!.heatingInstallation.generationControl : radiatorInstallation.generationControl,
         previous: { ...state.heatingHydraulic!, generationCarry: state.carry.heating.remainingEnergy },
         outdoorAirC: climate.temperature, unheatedBufferFactor: radiatorInstallation === undefined ? hydraulicInput!.heatingInstallation.unheatedBufferFactor : radiatorInstallation.unheatedBufferFactor,
-        relaunch: relaunch.active, beside, radiativeRecoveryRouting: { glazingAreaM2: solar.glazingArea, eq361SurfaceLossFactor: routing.eq361SurfaceLossFactor } }, known);
+        relaunch: restarting, beside, radiativeRecoveryRouting: { glazingAreaM2: solar.glazingArea, eq361SurfaceLossFactor: routing.eq361SurfaceLossFactor } }, known);
       const drawAtTaps = () => ecsDemand.evaluate({ groupId: group.id, emitterId: input.ecsEmitter.emitterId, endHour: hour,
         coldWaterBasis: 'SITE_CORRECTED', coldWater: { endHour: hour, temperature: coldWaterTemperature } });
       const pipesBeside = (beside: PlantBeside | undefined, meanAirTemperature: HydraulicDemand['heating']['meanTemperatures']['air'], drawnWh: number) => instantaneousPipes!(
@@ -1624,7 +1629,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       const homesHere = plant?.homes ?? hydraulicInput?.heatingInstallation.homes ?? 1; // Of this zone.
       const coldOf = (rooms: HydraulicDemand['heating']) => coolsWater === undefined || cooledOpening === undefined || !('cooling' in rooms) || rooms.cooling === undefined ? undefined
         : coolingOfHome(coolsWater, homesHere, { demandWh: rooms.cooling.emitterEnergyRequest, roomAirC: kelvinToCelsius(rooms.meanTemperatures.air), outdoorAirC: climate.temperature,
-          bufferFactor: hydraulicInput!.heatingInstallation.unheatedBufferFactor, restarting: cooledOpening.relaunch.active, authorized: cooledOpening.effectiveCooling.authorized });
+          bufferFactor: hydraulicInput!.heatingInstallation.unheatedBufferFactor, restarting, authorized: cooledOpening.effectiveCooling.authorized });
       const together = plant === undefined || (radiatorInstallation === undefined && !ofRoomsOnly) ? undefined : yield* askTogether<{ readonly demand: HydraulicDemand; readonly drawnWh: number; readonly water: Pick<ReturnType<typeof pipesBeside>, 'pipeLoss' | 'loop'> }>(plant, ofRoomsOnly ? state.othersCarry : state.sharedGasHeating?.othersCarry,
         (beside, before) => {
           const demand = demandBeside(beside, before?.demand.heating)!;
@@ -1649,7 +1654,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         dehumidification: 'NONE' };
       const fanNeeds = cooledOpening === undefined || groupCooling === undefined ? undefined
         : { areaM2: group.area, heatingAuthorized: effectiveHeating.authorized, coolingAuthorized: cooledOpening.effectiveCooling.authorized,
-          restarting: relaunch.active || cooledOpening.relaunch.active, heat: heating.emitterEnergyRequest, cold: groupCooling.emitterEnergyRequest };
+          restarting, heat: heating.emitterEnergyRequest, cold: groupCooling.emitterEnergyRequest };
       const dried = indoorFans === undefined || fanNeeds === undefined ? undefined
         : calculateDryingOfRooms(waterOfHour, coilsOfHour(indoorFans, fanNeeds, kelvinToCelsius(heating.meanTemperatures.air), densityWithVapour(previousAir)));
       const moisture = dried ?? calculateDhMoistureHour(waterOfHour);
@@ -1680,7 +1685,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         : heatingPumpOfHomesHour({ pump: waterHeatPump, backup: heatingBackup, homes: hydraulicInput!.heatingInstallation.homes ?? 1 }, { generatorId: waterHeatPump.generatorId,
           generationId: waterHeatPump.generationId, groupId: group.id, service: 'HEATING', endHour: hour, freshWh: hydraulicDemand.network.generationFreshRequest,
           requestedEnergyIncludingCarry: hydraulicDemand.requestedHeatingIncludingCarry, outdoorAirC: climate.temperature,
-          operatingWaterC: hydraulicDemand.temperature.operatingWaterC, availableFraction: 1, authorized: plantHeats, restarting: relaunch.active || beside?.other.relaunch === true }, beside,
+          operatingWaterC: hydraulicDemand.temperature.operatingWaterC, availableFraction: 1, authorized: plantHeats, restarting: restarting || beside?.other.relaunch === true }, beside,
           coldOfPlant === undefined ? undefined : { machine: waterCooler!, asked: coldOfPlant });
       const waterGeneration = waterPlantHour === undefined ? undefined : { ...waterPlantHour.generation, authorized: effectiveHeating.authorized };
       const backupHour = waterPlantHour?.backup;
@@ -1702,7 +1707,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         heating: { requestedEnergyIncludingCarry: hydraulicDemand.requestedHeatingIncludingCarry, waterTemperatureC: hydraulicDemand.temperature.operatingWaterC },
         hotWaterCarryWh: state.carry.ecs.remainingEnergy, coldC: celsius(coldWaterTemperature), departureC: sharedGasInput!.domesticHotWater.distributionTemperature,
         ...airOfTankPump(previousAir, climate.temperature),
-      }, { rooms: { requestWh: heating.emitterEnergyRequest, meanAir: heating.meanTemperatures.air }, outdoorC: climate.temperature, restarting: relaunch.active }, state.sharedGasHeating!, beside);
+      }, { rooms: { requestWh: heating.emitterEnergyRequest, meanAir: heating.meanTemperatures.air }, outdoorC: climate.temperature, restarting }, state.sharedGasHeating!, beside);
       const otherHomes = sharedGasStep?.others; // AMB-372: they ask their own generations, and count in the group.
       const groupHeatingNeed = wattHours(fresh.heating + (otherHomes?.heating.freshDemand ?? 0));
 
@@ -1715,10 +1720,10 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
 
       const pelletHeating = pelletPrepared === undefined ? undefined : calculatePelletComplementaryHeatingHour(pelletPrepared, {
         endHour: hour, mode: 'TH_C', freshGroupRequest: fresh.heating, heatingAuthorized: effectiveHeating.authorized,
-        groupRestartActive: relaunch.active, previous: state.pelletHeating! });
+        groupRestartActive: restarting, previous: state.pelletHeating! });
       const manualLogHeating = manualLogPrepared === undefined ? undefined : calculateManualLogComplementaryHeatingHour(manualLogPrepared, {
         endHour: hour, mode: 'TH_C', freshGroupRequest: fresh.heating, heatingAuthorized: effectiveHeating.authorized,
-        groupRestartActive: relaunch.active, previous: state.manualLogHeating! });
+        groupRestartActive: restarting, previous: state.manualLogHeating! });
       // AMB-115: each electric heater beside the air unit is asked for its share and keeps its own shortfall.
       const heatersHour = unitHeaters?.advance({ endHour: hour, freshRequest: fresh.heating, authorized: effectiveHeating.authorized }, state.electricHeaters!);
       const asked = unitHeaters === undefined ? fresh : { ...fresh, heating: unitHeaters.unitRequest(fresh.heating) };
@@ -1786,7 +1791,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         if (generators.heating.kind !== 'DIRECT_JOULE' || !towelGenerator || !state.towelHeating) throw new Error('Paired Joule lost its explicit installed generators/predecessors.');
         pairedJouleHeating = calculatePairedJouleTowelGenerationHour({ emitter: pairedEmitter,
           generators: { ordinary: generators.heating, towel: towelGenerator }, endHour: hour,
-          freshGroupRequest: fresh.heating, effectiveHeatingAuthorized: effectiveHeating.authorized, groupRestartActive: relaunch.active,
+          freshGroupRequest: fresh.heating, effectiveHeatingAuthorized: effectiveHeating.authorized, groupRestartActive: restarting,
           previous: { ordinary: { generatorId: state.carry.heating.generatorId,
             generationId: state.carry.heating.generationId, remainingEnergy: state.carry.heating.remainingEnergy,
             undersizedHours: state.undersizedHours.heating }, towel: state.towelHeating } });
@@ -1801,9 +1806,9 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
         ...(service === 'heating' && 'withComputers' in generation.heating ? { withComputers: generation.heating.withComputers.remaining } : {}) });
       // AMB-164: one count for each generation. Hot water that a tank did not deliver is judged apart.
       const unmetHeating = carry('heating').remainingEnergy, unmetWater = tankHour === undefined && sharedGasStep?.storage === undefined ? carry('ecs').remainingEnergy : 0;
-      const commonCount = countUndersizedHours(state.undersizedHours.heating, [unmetHeating, unmetWater, otherHomes?.heating.remainingEnergy ?? 0], relaunch.active);
+      const commonCount = countUndersizedHours(state.undersizedHours.heating, [unmetHeating, unmetWater, otherHomes?.heating.remainingEnergy ?? 0], restarting);
       const undersizedHours = sharedGasInput !== undefined ? { heating: commonCount, ecs: commonCount }
-        : { heating: countUndersizedHours(state.undersizedHours.heating, [unmetHeating], relaunch.active),
+        : { heating: countUndersizedHours(state.undersizedHours.heating, [unmetHeating], restarting),
           ecs: countUndersizedHours(state.undersizedHours.ecs, [unmetWater], false) };
       // REQ-083: the air/air ledger is selected by the prepared generator, not by result shape;
       // the `in` test only narrows the type and an absent ledger is an invariant breach.

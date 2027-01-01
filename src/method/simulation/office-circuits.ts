@@ -215,7 +215,7 @@ export function prepareFans(units: readonly UnitWithFans[], areaM2: number) {
     const cold = wattHours(cooling?.askedWh ?? 0);
     speeds = units.map(({ fans, heating, cooling: cooled }, i) => {
       if (fans === undefined) return 'STOPPED';
-      const needs = { areaM2, heat: wattHours(heatWh), cold, heatingAuthorized: authorized && heating !== undefined, coolingAuthorized: cooling?.authorized === true && cooled !== undefined, restarting: restarting || cooling?.restarting === true };
+      const needs = { areaM2, heat: wattHours(heatWh), cold, heatingAuthorized: authorized && heating !== undefined, coolingAuthorized: cooling?.authorized === true && cooled !== undefined, restarting };
       return fans.control === 'BY_HAND' ? fanSpeedByHand(needs, arriving, speeds[i]!) : indoorFanSpeed({ ...fans, control: fans.control }, needs);
     });
     const read = (i: number, which: 0 | 1) => { const name = speedNames[speeds[i]!][which]; return name === undefined ? 0 : units[i]!.fans?.[name] ?? 0; };
@@ -255,7 +255,7 @@ export function prepareCircuitsForRooms(declared: OfficeAirWaterCircuits, { id: 
       return { heat, freshHeat, cold: NO_COLD };
     }
     const running = cold.filter(one => one.on), networkC = running.length ? Math.min(...running.map(one => one.waterC)) : AROUND_COLD_C;
-    coldWaterC = coolingWaterTemperature({ freshWh: freshCold, carryWh: left.cold, restarting: asked?.restarting === true, on: running.length > 0, networkC, designC: coldSide.designC, previousC: coldWaterC });
+    coldWaterC = coolingWaterTemperature({ freshWh: freshCold, carryWh: left.cold, restarting, on: running.length > 0, networkC, designC: coldSide.designC, previousC: coldWaterC });
     const both = reversibleWaterHour(reversible, { endHour, seasonType: thcEffectiveSeasonType(authorized, asked?.authorized === true), outdoorAirC: outdoorC, heatingWh, heatingWaterC, coolingWh: wattHours(freshCold + left.cold), coolingWaterC: coldWaterC });
     left = { heat: both.heating.remainingEnergy, cold: both.cooling.remainingEnergy };
     return { heat: both.heating, freshHeat, cold: { suppliedWh: both.cooling.suppliedEnergy, consumedWh: both.cooling.consumedEnergy, freshWh: freshCold } };

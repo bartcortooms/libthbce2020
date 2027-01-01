@@ -69,6 +69,8 @@ export interface BoilerHourBehindHeatPump {
   readonly ambient: Kelvin;
   /** Whether the plant may heat rooms in this hour. */
   readonly heatingEnabled: boolean;
+  /** While the heating restarts the boiler does nothing for the rooms: no heat, and no gas, electricity or losses at rest (p. 670, AMB-081). */
+  readonly restarting: boolean;
   /** What the heat pump left for the rooms of all homes, and the water for them. */
   readonly heatingLeftWh: number;
   readonly heatingWaterC: Celsius;
@@ -86,13 +88,13 @@ export function prepareBoilerBehindHeatPump(system: DeclaredPlant, tanks: number
     return Object.freeze({ boiler: Object.freeze({ ...owner, endHour: 0, ecs: rested, heating: rested }), recoveredForNextHour: Object.freeze({ convective: watts(0), radiative: watts(0) }) });
   };
   /** The boiler works once in the hour, when the thermostat of the tank has asked for its heat. */
-  const hour = ({ endHour, previous, ambient, heatingEnabled, heatingLeftWh, heatingWaterC }: BoilerHourBehindHeatPump) => {
+  const hour = ({ endHour, previous, ambient, heatingEnabled, restarting, heatingLeftWh, heatingWaterC }: BoilerHourBehindHeatPump) => {
     if (previous === undefined) throw new Error('The boiler behind the heat pump needs its state of the hour before.');
     let whole: ReturnType<typeof calculateSharedBoilersHour> | undefined;
     const heatOfTank: TankBackupHeat = ({ requestedWh, waterC }) => {
       whole = calculateSharedBoilersHour(boiler, { ...owner, endHour, heatingEnabled, ecsEnabled: true, ambientTemperatureC: kelvinToCelsius(ambient), previous: previous.boiler,
         ecs: { requestedEnergyIncludingCarry: wattHours(requestedWh * tanks), waterTemperatureC: waterC(powerForTank) },
-        heating: { requestedEnergyIncludingCarry: wattHours(heatingLeftWh), waterTemperatureC: heatingWaterC } });
+        heating: { requestedEnergyIncludingCarry: wattHours(restarting ? 0 : heatingLeftWh), waterTemperatureC: heatingWaterC } }, restarting);
       // Dividing by the number of tanks may not leave a tank a rounding short of what it asked.
       return { suppliedWh: whole.ecs.remainingEnergy > 0 ? Math.min(whole.ecs.suppliedEnergy / tanks, requestedWh) : requestedWh, electricityWh: whole.ecs.auxiliaryEnergy / tanks };
     };

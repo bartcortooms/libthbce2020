@@ -12,6 +12,7 @@ import type { Insulated } from './insulation.ts'
 import { zones, climates, cityOf, stationOf, figuresOf } from './weather.ts'
 import { controlRange, facts, placeName, siteOf } from './own.ts'
 import { closedBehind } from './glazing.ts'
+import { panesOf } from './pane-words.ts'
 import { isDeclaration, isDescribed } from './house-kind.ts'
 import { mark, rules } from './rules.ts'
 import type { Example, Inputs, NumberSetting, Patch, Rules, Setting, WeatherFiles } from './types.ts'
@@ -112,6 +113,9 @@ const byResistance = (key: Insulated, min: number, max: number, label: string): 
   label,
   { name: 'r', read: u => resistanceOf(key, u), write: r => transmittanceOf(key, r) }
 ]
+/** With other kinds of glazing on the plan, theirs follow from their own Uw. */
+const closedName = (inputs: Inputs) =>
+  L('Uw volet fermé', 'Uw shutter closed') + (panesOf(inputs) ? L(', vitrage A', ', glazing A') : '')
 /** The exact values a setting accepts. */
 export function exacts(key: Offered, inputs: Inputs): Exact[] {
   const attic = inputs.example === 'attic'
@@ -124,9 +128,11 @@ export function exacts(key: Offered, inputs: Inputs): Exact[] {
         byRange('roof', attic ? L('U du plafond', 'Ceiling U') : L('U du toit', 'Roof U'))
       ]
     case 'glass':
-      return [byRange('glass', L('Uw de la fenêtre', 'Window Uw'))]
+      return [
+        byRange('glass', panesOf(inputs) ? L('Uw du vitrage A', 'Uw of glazing A') : L('Uw de la fenêtre', 'Window Uw'))
+      ]
     case 'shutters':
-      return inputs.shutters ? [byRange('protectedU', L('Uw volet fermé', 'Uw shutter closed'))] : []
+      return inputs.shutters ? [byRange('protectedU', closedName(inputs))] : []
     case 'q4':
       return [byRange('q4', 'Q4Pa-surf')]
     case 'slab':
@@ -228,7 +234,7 @@ const inWords: Record<Exclude<Offered, EquipmentKey>, (inputs: Inputs) => Words>
       !shutters
         ? L('fenêtres sans protection', 'windows without protection')
         : shutters === true || shutters === 'motor'
-          ? L('Uw volet fermé = ', 'Uw shutter closed = ') + inFull(protectedU, 2) + U
+          ? closedName(inputs) + ' = ' + inFull(protectedU, 2) + U
           : L(
               `calculés deux fois : fermés souvent ${end(often)} et rarement ${end(seldom)}`,
               `calculated twice: closed often ${end(often)} and seldom ${end(seldom)}`

@@ -1,6 +1,7 @@
 // The heat balance around the model of the house: what comes in on the left, what leaves on the right, and through the
 // roof and the floor where these are. Every band is on one scale. The needs that Bbio counts are strong, everything the
 // house does by itself is pale. The bands lie under the model and the words over it.
+import { isShaped } from '../../dist/index.js'
 import { h, s, tooltip } from './dom.ts'
 import { L, n, signed } from './i18n.ts'
 import { monthsIn, pathNames } from './budget.ts'
@@ -240,6 +241,16 @@ export function flowPicture({
       acts('bridges') ? h('div.muted', L('Cliquez pour changer', 'Click to change')) : null
     )
   }
+  /** The Uw of the window behind this part, or the one that all of them have. */
+  function glassHere(id: string) {
+    const [, index] = /^window:(\d+)$/.exec(id) ?? [],
+      { house } = run
+    if (!isShaped(house)) return run.inputs.glass
+    const { shape, envelope } = house,
+      lying = shape.roof.kind === 'HEATED_GABLE' ? (shape.roof.windows ?? []) : [],
+      type = [...shape.levels.flatMap(({ openings }) => openings), ...lying][Number(index ?? NaN)]?.typeId
+    return type === undefined ? undefined : envelope.windowTypes[type]?.uValue
+  }
   /** What is known of a part of the house, beside the pointer. */
   function partWords(id: string) {
     if (id.startsWith('bridge:')) return seamWords(id.slice(7) as Seam)
@@ -251,7 +262,7 @@ export function flowPicture({
       lowU = source === 'roof:low' ? describedBy(run.inputs).plan?.lower?.u : undefined,
       u =
         ['wall', 'glass', 'roof'].includes(setting!) && canPick(setting)
-          ? (lowU ?? (run.inputs[setting!] as number))
+          ? (lowU ?? (setting === 'glass' ? glassHere(source) : (run.inputs[setting!] as number)))
           : undefined
     return h(
       'div',

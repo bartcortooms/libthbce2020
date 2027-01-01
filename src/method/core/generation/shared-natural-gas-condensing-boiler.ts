@@ -154,9 +154,11 @@ function serviceRequest(value: unknown, path: string) {
  * and fuel at rest AMB-070.
  * Total activity determines ambient heat. The caller applies §11.1 recovery
  * and injects it at the next hour.
+ * `heatingLeftOut`: the last heater of a cascade while the heating restarts. Nothing of its heating counts, also not what it burns at rest
+ * in the time that hot water leaves (p. 670, AMB-081). Hot water stays as it is.
  */
 export function calculateSharedNaturalGasCondensingBoilerHour(system: PreparedSharedNaturalGasCondensingBoiler,
-  value: SharedNaturalGasCondensingBoilerHourRequest) {
+  value: SharedNaturalGasCondensingBoilerHourRequest, heatingLeftOut = false) {
   if (!preparedObjects.has(system)) fail('boiler', 'Require the original prepared immutable shared boiler.');
   const input = record(value, 'request');
   keys(input, ['generatorId', 'generationId', 'groupId', 'endHour', 'heatingEnabled', 'ecsEnabled',
@@ -174,6 +176,7 @@ export function calculateSharedNaturalGasCondensingBoilerHour(system: PreparedSh
   const priorHeating = serviceState(system, previous.heating, 'request.previous.heating');
   if (priorEcs.runtimeRatio + priorHeating.runtimeRatio > 1 + RUNTIME_ROUNDOFF) fail('request.previous', 'Prior services cannot exceed the single boiler runtime.');
   const ecsInput = serviceRequest(input.ecs, 'request.ecs'), heatingInput = serviceRequest(input.heating, 'request.heating');
+  if (heatingLeftOut && heatingInput.requestedEnergy > 0) fail('request.heating', 'A boiler that is left out of the heating is asked for no heat.');
   const ambient = temperature(input.ambientTemperatureC, 'request.ambientTemperatureC');
   function standby(water: number): number {
     if (system.standbyLossAsKept) return system.standbyLoss;
@@ -246,7 +249,7 @@ export function calculateSharedNaturalGasCondensingBoilerHour(system: PreparedSh
     if (priorHeating.suppliedEnergy > 0) return availableHeatingFraction * standby(priorHeating.waterTemperatureC);
     if (priorEcs.suppliedEnergy > 0) return priorEcs.runtimeRatio * standby(priorEcs.waterTemperatureC);
     return 0;
-  }, true, input.heatingEnabled);
+  }, !heatingLeftOut, input.heatingEnabled);
   const suppliedEnergy = wattHours(nonnegative(ecs.suppliedEnergy + heating.suppliedEnergy, 'boiler.hour.suppliedEnergy'));
   const thermalLossEnergy = wattHours(number(ecs.thermalLossEnergy + heating.thermalLossEnergy, 'boiler.hour.thermalLossEnergy'));
   const gasEnergy = wattHours(nonnegative(ecs.gasEnergy + heating.gasEnergy, 'boiler.hour.gasEnergy'));
@@ -291,10 +294,10 @@ export function partOfBoilerHour(whole: BoilerHour, parts: BoilerParts): BoilerH
  * AMB-222: one hour of all equal boilers. Each gets the same part of both requests (Eqs. 1081 and 1099) and does the same, so the results are
  * those of one times their number (p. 708). What is left over is the request less the heat of all, not `Rdim` times what one leaves.
  */
-export function calculateSharedBoilersHour(system: PreparedSharedNaturalGasCondensingBoiler, request: SharedNaturalGasCondensingBoilerHourRequest): BoilerHour {
+export function calculateSharedBoilersHour(system: PreparedSharedNaturalGasCondensingBoiler, request: SharedNaturalGasCondensingBoilerHourRequest, heatingLeftOut = false): BoilerHour {
   const { count } = system.declaration;
-  if (count === 1) return calculateSharedNaturalGasCondensingBoilerHour(system, request);
+  if (count === 1) return calculateSharedNaturalGasCondensingBoilerHour(system, request, heatingLeftOut);
   const each = ({ requestedEnergyIncludingCarry, waterTemperatureC }: SharedBoilerServiceRequest): SharedBoilerServiceRequest =>
     ({ requestedEnergyIncludingCarry: wattHours(requestedEnergyIncludingCarry / count), waterTemperatureC });
-  return partOfBoilerHour(calculateSharedNaturalGasCondensingBoilerHour(system, { ...request, ecs: each(request.ecs), heating: each(request.heating) }), { heating: count, ecs: count, area: count });
+  return partOfBoilerHour(calculateSharedNaturalGasCondensingBoilerHour(system, { ...request, ecs: each(request.ecs), heating: each(request.heating) }, heatingLeftOut), { heating: count, ecs: count, area: count });
 }
