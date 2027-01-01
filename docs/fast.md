@@ -76,7 +76,7 @@ It refuses a study before it calculates anything, except for `ALTITUDE` and `STO
 | --- | --- |
 | `NOT_PREPARED` | The library has not prepared the indicator. `study.preflight.bbio`, `.dh` or `.cep` says why |
 | `NO_WEATHER` | The climate has no typical year (Th-BC), or none for the DH (Th-D), or no cold water for the Cep |
-| `RULE` | The profile has a rule that this calculation does not know, or the library reads the text in a way that this calculation does not have about [some rooms or a cold coil](#offices-teaching-canteens-and-sports-halls) |
+| `RULE` | The profile has a rule that this calculation does not know, or the library reads the text in a way that this calculation does not have about [some rooms](#offices-teaching-canteens-and-sports-halls) |
 | `SEVERAL_ZONES` | DH and Cep: the building has more than one zone or thermal group. The groups of one zone go to `dhGroups` and `cepGroups`, one study for each, and two zones of homes to `dhZones` and `cepZones`. Several buildings go to `dhBuildings` and `cepBuildings` |
 | `NOT_A_HOUSE` | The use is none that the library has for this indicator |
 | `SHARED_AIR` | The groups of a zone share their air in a way that it does not know |
@@ -158,15 +158,13 @@ The tank of a machine that also heats the rooms is refused.
 The Cep knows the same ventilation, lamps and hot water, and besides:
 
 - **Heating** by electric heaters or by equal air-to-air machines with one indoor unit or several, which may also cool. The fans of these units may be declared by their power, for all units or for none, and with the air that they move, so that their coils follow the need for cold (AMB-270).
-- **Machines on outdoor air whose water** warms, and may cool, fan coils of one kind, or warms a floor. Each water has one circuit and may have pipes that lie outside the rooms or are shared. The machines may also warm the fresh air of a ventilation unit, against frost or to a set temperature, through pipes and a pump of its own.
+- **Machines on outdoor air whose water** warms, and may cool, fan coils of one kind, or warms a floor. Each water has one circuit and may have pipes that lie outside the rooms or are shared. The machines may also warm the fresh air of a ventilation unit, against frost or to a set temperature, and cool it in the Cep, through pipes and a pump of their own.
 - **A heat network** that warms radiators through pipes and pumps, and the coil that warms the fresh air of a ventilation unit. In 22 invented offices and schools the Cep is within 1e-8 kWh/m².
 - **Lifts and car parks** of the project, and solar panels.
 
 Emitters of several kinds behind machines that heat water, machines that only cool, and the tank of a machine that also heats the rooms are refused.
 
 **Several groups of one zone** of offices or teaching: `fast.dhGroups(studies)` and `fast.cepGroups(studies)` take them as `simulateGroups` does, with one of them as the hall or without, and all four uses that have a DH (3, 4, 5 and 7) go the same way. Each group has the ventilation, the heaters or machines and the tanks of its own, and some may be cooled and others not. Several groups can also have one ventilation unit together, one set of electric heaters, also beside a machine that heats and cools one of them, or one or more equal electric tanks (`sharedAs`, AMB-486 and AMB-492). They can also have the tanks that the text assumes for a zone without hot water. A group in the middle of the building, without a wall outside, is taken too, if air leaks into another. Lifts, car parks and solar panels are those of the zone. A common ventilation unit with a coil is refused (`VENTILATION`). In 47 invented zones of two to four groups, with both sets of rules, each DH is within 1e-9 °C·h. The Cep of the 44 that it does not refuse is within 1e-11 kWh/m². In 60 other zones, each with something in common, the DH is within 3e-8 °C·h, and in one zone within 3e-5, where the library moves as much by itself when a wall gets larger by one part in 10¹². The Cep of the 56 that it does not refuse is within 1e-7 kWh/m².
-
-A ventilation unit whose coil cools the fresh air of offices is refused in the Cep (`RULE`). Its water and that for the rooms have two temperatures. The library gives the machine the lower one (AMB-423), and this calculation the higher one, as equation 1011 prints.
 
 Two things of the library are missing here for a permit before May 2026, and a study that needs one is refused with `RULE`: **the rest room of a primary school**, in the DH and the Cep, and the lump sum for cooling of a secondary school of that time that has no cooling (AMB-491).
 

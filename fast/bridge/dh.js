@@ -1,6 +1,6 @@
 // The DH, the degree hours of discomfort in summer: from a prepared study to the list of numbers that `engine/src/flat_dh.rs` reads, in the same order.
 import * as lib from './library.js'
-import { heatOfCoils } from './common-plant.js'
+import { heaterOfCoils, heatOfCoils } from './common-plant.js'
 import { fansOf } from './fans.js'
 import { blindsIn, checkBuilding, checkRooms, complete, hasNormalWind, inletsOf, isPlainHouse, leaksOf, lightOf, list, namesOf, openedBays, partOf, peopleOf, raw, roomsOf, rulesOfProfile, rulesOfRooms, spacesOf } from './layout.js'
 import { besideOf, emitterOf, equipmentOf, hasBeside, hasCoils, heatersOf, tankOfOffices } from './plant.js'
@@ -152,11 +152,13 @@ function officeInSummer({ building, equipment }, { place, anyway, zoneArea }) {
 }
 /** Every number of the groups of one zone of offices or teaching. `air` as in `zoneBefore`. */
 export function officesInSummer(members, timetables, { air = 0, anyway = false } = {}) {
-  const [{ building, equipment }] = members, zoneArea = areaOfAll(members), { systems, wet } = systemsOfOffices(members.map(one => one.equipment.ventilation))
+  const [{ building, equipment }] = members, zoneArea = areaOfAll(members), { systems, wet, warmed } = systemsOfOffices(members.map(one => one.equipment.ventilation))
   requireLeaks(members.map(one => one.building))
-  const groups = members.map((one, place) => officeInSummer(one, { place, anyway, zoneArea })), tanks = gather(groups.flatMap(({ common }) => common)).map(commonTank)
+  const groups = members.map((one, place) => officeInSummer(one, { place, anyway, zoneArea }))
+  // What the coils ask for counts for the season of the heating, whatever warms their water.
+  const generations = [...gather(groups.flatMap(({ common }) => common)).map(commonTank), ...warmed.map(heaterOfCoils)]
   return complete([BUILDING_VERSION, ...zoneBefore(building, { timetables: timetables(timetablesOfUse(building.zones[0].usage)), floorAboveGround: equipment.floorAboveGround, air, groups: members.length }), ...groups.flatMap(({ numbers }) => numbers), ...list(systems), 0, 0, 0,
-    ...(wet.length || tanks.length ? [...list(wet), 0, 0, ...(tanks.length ? list(tanks) : [])] : [])])
+    ...(wet.length || generations.length ? [...list(wet), 0, 0, ...(generations.length ? list(generations) : [])] : [])])
 }
 
 /** Every number of flats, offices or teaching for the DH, or a refusal. `timetables` is that of `numbersOf`. `anyway` is for a comparison: the engine calculates by its own reading in place of a refusal by `checkRooms`. */

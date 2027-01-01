@@ -82,7 +82,7 @@ const waterIn = ({ evaporativeCooling: water }, place) => water === 'NONE' ? [] 
 const electricityOf = ({ served, side }) => served ? [served[0][1].exchanger === 'NONE' ? 0 : served[0][1].exchanger.electricalPowerW] : [side.fan.whenEmptyW, side.fan.inUseW, side.fan.extraW ?? 0]
 /**
  * The units and extractions of one zone of offices or teaching, from the ventilation of each of its groups. A unit that several of them name (`sharedAs`) is there once. A cold coil works in the Cep alone (`inCep`).
- * `units`: for each group the places of its units among `systems`. `wet`: the units with water in their air. `electricity`: what follows each system in the Cep.
+ * `units`: for each group the places of its units among `systems`. `wet`: the units with water in their air. `warmed`: those with a coil that warms the fresh air. `electricity`: what follows each system in the Cep.
  */
 export function systemsOfOffices(ventilations, { inCep = false } = {}) {
   const found = [], named = new Map()
@@ -97,5 +97,6 @@ export function systemsOfOffices(ventilations, { inCep = false } = {}) {
     return own
   })
   return { units, systems: found.map(({ served, side, place }) => served ? unitOf(served, { inCep }) : [0, 0, 0, 1, place, ...sideOf(side)]), electricity: found.map(electricityOf),
+    warmed: found.flatMap(({ served }, k) => served && (served[0][1].preheating ?? served[0][1].frostProtection) ? [k] : []),
     wet: found.flatMap(({ served }, k) => served ? waterIn(served[0][1], k) : []) }
 }

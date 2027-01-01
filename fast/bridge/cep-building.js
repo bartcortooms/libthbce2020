@@ -177,8 +177,6 @@ function officeOf({ building, equipment, edition }, { climate, standby, anyway, 
   checkOffices(equipment)
   checkUnits(equipment)
   if (!anyway) checkRooms(building)
-  // The library takes the coldest of them (AMB-423), and the engine the warmest, as Eq. 1011 (p. 672) prints.
-  refuse(!anyway && heating.airUnit?.cold !== undefined, 'RULE', 'water for a cold coil in the ventilation beside that for the rooms')
   refuse(edition === 'BEFORE_MAY_2026' && usage === 5 && !zone.isCooled, 'RULE', 'the lump sum for cooling of a secondary school by the edition of 2021')
   // A group without hot water has the numbers of none, as one whose water comes from common tanks.
   const tanks = hasNoWater(namesOf('cep', profileOf({ equipment })), hotWater) ? undefined : tanksOf(hotWater, area, zoneArea), water = tanks && tankOfOffices(tanks, { usage, area })

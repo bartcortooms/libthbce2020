@@ -564,6 +564,12 @@ function suppliedBy(units: readonly UnitHour[], into: BlownInto) {
 /** The balanced units of a group, the first one first. */
 export const unitsOf = ({ unit, otherUnits = [] }: Pick<OfficeVentilation, 'unit' | 'otherUnits'>): readonly OfficeBalancedUnit[] => unit === 'NONE' ? [] : [unit, ...otherUnits];
 
+/**
+ * ✅ What the coils of the units that warm the fresh air ask for in an hour, Wh, the part of this group. It counts in the need that decides on its heating season, with that of
+ * the rooms: Eqs. 999, 1002 and 2499 (pp. 669 and 1389) add all networks between groups, and p. 656 has those to a ventilation unit among them. AMB-412.
+ */
+export const warmthOfCoils = ({ units }: Pick<OfficeVentilationResult, 'units'>): number => units.reduce((sum, { preheatingW, frostW }) => sum + (preheatingW + frostW), 0);
+
 /** Whether water warms or cools the air in this unit. */
 export const hasCoil = ({ preheating, frostProtection, precooling }: OfficeBalancedUnit) => (preheating ?? frostProtection ?? precooling) !== undefined;
 
