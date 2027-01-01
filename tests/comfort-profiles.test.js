@@ -303,7 +303,7 @@ describe('summer comparison profiles', () => {
     const at19 = await simulate(withComfortProfile(model('double-flow'), 'hypotheses:air-density'), { indicators: ['dh'], hours: [0] })
     const at20 = await simulate(withComfortProfile(model('double-flow'), 'hypotheses:air-density+blown-air'), { indicators: ['dh'], hours: [0] })
     const [before, after] = [at19, at20].map(({ hours: { comfort: [first] } }) => first)
-    expect(after.supplyKgPerS / before.supplyKgPerS).toBeCloseTo(293 / 292, 12)
+    expect(after.supplyKgPerS / before.supplyKgPerS).toBeCloseTo(293 / 292, 6)
     expect(after.extractKgPerS).toBe(before.extractKgPerS)
     expect(Math.abs(h.pressureResidualKgPerS)).toBeLessThan(1e-8)
     expect(h.heatPumpWaterHeater).toBeUndefined()

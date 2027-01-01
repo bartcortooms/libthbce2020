@@ -1,6 +1,7 @@
 /**
  * AMB-632. A tank with water of the heating circuit between a heat pump and the rooms (Annexe III §9.9 and §9.14, service 1).
  * The heat pump keeps the tank at its set temperature. The circuit takes its warm water from the top and gives it back at the bottom.
+ * AMB-633: the cold from the ground goes past it to the floor, because such a tank never serves cooling.
  */
 import { celsius, celsiusToKelvin, kelvinToCelsius, kelvin, watts, wattHours, type Celsius, type Kelvin, type Watts } from '../../utils/units.js';
 import { scenarioTime } from '../calendar/conventional-calendar.js';
@@ -35,7 +36,7 @@ export type HeatingBufferTank = StandingLossDeclaration & {
 
 export interface HeatingBufferState {
   readonly temperatures: DhStorageTemperatures;
-  /** At the sensor, an hour before the last one, and what that zone lost then (Eqs. 1813 and 1814). */
+  /** At the sensor of the thermostat, an hour before the last one (Eq. 1813), and the loss of that zone then (Eq. 1814). */
   readonly olderSensorTemperature: Kelvin;
   readonly previousSensorLoss: Watts;
   /** The water of the circuit when it last flowed. Undefined before that. */
@@ -130,7 +131,7 @@ export function prepareHeatingBufferTank(tank: HeatingBufferTank, highestDepartu
     const lastFlow = water ?? previous.lastFlow, before = previous.temperatures, losses = before.map(t => zoneUa * (t - ambient)), lossWh = losses.reduce((a, b) => a + b, 0);
     const drawn = drawForTheRooms(before, requestWh, lastFlow, zoneLitres, maximum);
     const atSensor = before[sensor]!, band = setpoint - hysteresisK;
-    // ✅ Eqs. 1813 and 1814, pp. 1109 and 1110.
+    // ✅ The thermostat: a draw or the hysteresis (Eq. 1813, p. 1110), and not above the set temperature by more than the loss of an hour (Eq. 1814, p. 1110).
     const calls = drawn.litres > 0 || atSensor < band || (atSensor < setpoint && previous.olderSensorTemperature < atSensor);
     const active = programmingAllows(programming, scenarioTime(endHour - 1).hourOfDay) && calls && atSensor < setpoint + previous.previousSensorLoss / zoneCapacity;
     const chargeWh = active ? Math.max(0, zoneCapacity * drawn.temperatures.reduce((sum, t) => sum + setpoint - t, 0) + lossWh) : 0; // Eq. 1815
