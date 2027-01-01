@@ -1523,6 +1523,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       const climate = input.weather.data.getHour(iteration);
       const coldWaterTemperature = requireHourlyColdWaterTemperature(climate, 'Th-C ECS');
       const control = residentialThCScenario(iteration);
+      if (sharedSeason !== undefined) yield { season: { airK: state.thermal.air } };
       const ownSeason = season.getAuthorization();
       const effectiveHeating = season.effectiveForNextHour();
       // REQ-089: the cooled group's Eq841 Aut_fr,eff, Eq847 relaunch and Eq800 cooling member (one helper for both engines).

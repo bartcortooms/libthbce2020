@@ -51,13 +51,13 @@ export type ThCGroupCooling = 'UNCOOLED' | 'COOLED';
  * identity. Mixed connection values are unsupported, including an ECS-only permanent owner.
  */
 /**
- * AMB-206: what a zone knows of the other zones on one generation which is always connected to its networks (§8.4 Eqs. 839 and 840), by UTC day.
+ * AMB-206: what a zone knows of the other zones on one generation which is always connected to its networks (§8.4 Eqs. 839 and 840), by hour of the year from 0.
  * Heating is then in season for all of them as long as it is for one.
  */
 export interface SharedGenerationSeason {
-  /** Whether another zone or group is in its own heating season on that day. */
-  readonly others: (day: number) => boolean;
-  /** Receives the own heating season of this one. A day is there before the last hour of the day before it, because its season is decided at 9 h (AMB-207). */
+  /** Whether another zone or group is in its own heating season in that hour. All years that run side by side wait for each other at the start of an hour. */
+  readonly others: (iteration: number) => boolean;
+  /** Receives the own heating season of this one, each hour before it starts. */
   readonly own: boolean[];
 }
 /** Our own hypothesis, for a comparison only: the equipment follows its group in the hour in which the season changes, as in the Bbio. */
@@ -75,6 +75,7 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
     if (cooling !== 'UNCOOLED' && cooling !== 'COOLED') throw new Error('Th-C season requires an explicit UNCOOLED or COOLED group (i_clim).');
     this.cooling = cooling;
     if (!Array.isArray(history) || history.length !== endHour) throw new Error('Th-C season checkpoint must contain every completed hour.');
+    this.tellSeason();
     for (const record of history) this.append(record);
   }
   protected override requiresSequentialHours() { return true; }
@@ -86,8 +87,7 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
   effectiveForNextHour(): { utcDay: number; authorized: boolean } {
     const iteration = this.history.length;
     const dayIndex = Math.floor(iteration / 24);
-    // Under the hypothesis the own season counts at once. That of another zone still arrives at the start of a day.
-    const authorized = this.changesNow(iteration) ? this.getAuthorization().heatingAuthorized || this.shared?.others(dayIndex) === true : this.effectiveByUtcDay[dayIndex];
+    const authorized = this.changesNow(iteration) ? this.getAuthorization().heatingAuthorized || this.shared?.others(iteration) === true : this.effectiveByUtcDay[dayIndex];
     if (typeof authorized !== 'boolean') throw new Error('Th-C effective-season daily history is incomplete.');
     return { utcDay: dayIndex + 1, authorized };
   }
@@ -107,16 +107,17 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
   /** Eq. 78 asks every day whether the heating was off the day before. Others on the same generation can make it run again, and then the test and its sum begin afresh after the next stop. */
   protected override springRestartFirstTestDay(ownStopDay: number, day: number): number | undefined {
     // The equipment follows at the next UTC day (AMB-207), so on the day of its own stop the group is still heated. Under the hypothesis it is not, unless another one is.
-    // The season that another one begins at 9 h is in `others` for the next day. Under the hypothesis its equipment runs from that hour, so the day counts as heated.
-    const atOnce = this.hypothesis !== undefined, heatedByOthers = (at: number) => atOnce && this.shared?.others(at) === true;
+    // The season that another one begins at 9 h still holds when the next day starts. Under the hypothesis its equipment runs from that hour, so the day counts as heated.
+    const atOnce = this.hypothesis !== undefined, heatedByOthers = (at: number) => atOnce && this.shared?.others(24 * at) === true;
     let firstOff = atOnce && !heatedByOthers(ownStopDay - 1) && !heatedByOthers(ownStopDay) ? ownStopDay : ownStopDay + 1;
     for (let past = ownStopDay + 1; past < day; past++) if (this.effectiveByUtcDay[past - 1] || heatedByOthers(past)) firstOff = past + 1;
     // AMB-054: the first complete day from 9 h to 9 h without heating.
     return firstOff < day ? firstOff + 1 : undefined;
   }
-  /** Tells the others the own season of the day that starts at `iteration`, if a day does: once an hour early, because their next hour may begin before ours, and once at its start. */
-  private tellSeason(iteration: number): void {
-    if (this.shared !== undefined && iteration % 24 === 0 && iteration < 8760) this.shared.own[iteration / 24] = this.getAuthorization().heatingAuthorized;
+  /** Tells the others the own season of the hour that comes. */
+  private tellSeason(): void {
+    const iteration = this.history.length;
+    if (this.shared !== undefined && iteration < 8760) this.shared.own[iteration] = this.getAuthorization().heatingAuthorized;
   }
   append(record: ThCCompletedSeasonHour) {
     if (!record || record.iteration !== this.history.length ||
@@ -142,14 +143,13 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
       throw new Error('Th-C uncooled season history cannot carry a cooling need (i_clim = 0).');
     }
     if (record.iteration % 24 === 0) {
-      this.tellSeason(record.iteration);
       this.effectiveByUtcDay.push(this.effectiveForNextHour().authorized);
       if (this.cooling === 'COOLED') this.effectiveCoolingByUtcDay.push(this.getAuthorization().coolingAuthorized);
     }
     const { qReqGenFrWh: _cooling, ...heatingRecord } = record;
     super.pushHour({ ...heatingRecord, qSysFrWh });
     this.history.push({ ...record });
-    this.tellSeason(record.iteration + 2);
+    this.tellSeason();
   }
   checkpoint(): readonly ThCCompletedSeasonHour[] { return this.history.map(record => ({ ...record })); }
 }
