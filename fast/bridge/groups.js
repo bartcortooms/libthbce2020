@@ -105,8 +105,8 @@ export function dhOfGroups(shared, timetables) {
   return { rules, numbers: complete([BUILDING_VERSION, ...list(zones), ...list(of('heating')), ...list(of('water')), 0, ...(beside.length || buildings.length ? [0, 0, ...list(beside), ...buildings] : [])]) }
 }
 
-/** Electric heaters have no pipes, but behind a generation the engine wants them: without length or pump they lose nothing. */
-const WIRES = [0, 0, 0, 40, 30, 10, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1]
+/** Electric heaters have no pipes, but behind a generation the engine wants them: without length or pump they lose nothing. The flow is large enough for any heaters. */
+const WIRES = [0, 0, 0, 40, 30, 10, 0, 1, 0, 1e5, 0, 0, 0, 0, 0, 0, 1]
 /** Common electric heaters as a generation that always runs for all its groups. It has the power of all, and the library that of each group (AMB-233). */
 function electricGeneration(parts, places) {
   const watts = sum(places.map(place => {
