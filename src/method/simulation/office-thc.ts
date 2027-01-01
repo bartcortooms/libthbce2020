@@ -27,7 +27,7 @@ import { ModuleIntegrator } from './module-integrator.js';
 import { startOfRooms, type OfficeEquipment } from './office-dh.js';
 import { boilersOf, NO_HEAT, prepareOfficeHeating, type OfficeHeating, type OfficeHeatingHour, type OfficeHeatingNeed, type PreparedOfficeHeating } from './office-heating.js';
 import { canBeCommon, prepareOnCommonPlant, type CommonHeating, type HourOnPlant } from './office-common-plant.js';
-import { hotWaterHour, leaveOutAssumed, prepareOfficeHotWater, type OfficeHotWaterHour, type OfficeHotWaterState } from './office-hot-water.js';
+import { hotWaterHour, leaveOutAssumed, makersOfHotWater, prepareOfficeHotWater, type OfficeHotWaterHour, type OfficeHotWaterState } from './office-hot-water.js';
 import { liftsOfGroup } from './office-lifts.js';
 import type { CircuitsOfUnit, OfficeSuppliedAir } from './office-circuits.js';
 import { askOfHeaters, type AmongGroups, type PlantOfOfficesRequest } from './shared-plant-of-offices.js';
@@ -83,7 +83,7 @@ export function requireOfficeEnergy(actual: Building, { heating, hotWater, venti
   const cooling = 'cooling' in heating ? heating.cooling : undefined, cooled = actual.zones[0].isCooled;
   if (cooled && cooling === undefined) throw new Error("The Cep of cooled offices is calculated only for machines of the kind 'AIR_TO_WATER', 'AIR_TO_WATER_CIRCUITS' or 'REVERSIBLE_AIR_TO_AIR' with their cooling: give officeEquipment.heating.cooling.");
   if (!cooled && cooling !== undefined) throw new Error('officeEquipment.heating.cooling cools the offices, but the building says that they are not cooled (isCooled).');
-  if ((heating.kind === 'AIR_TO_WATER') !== (hotWater.kind === 'TANK_OF_THE_MACHINE')) throw new Error("A machine of the kind 'AIR_TO_WATER' also makes the hot water, and no other does: give officeEquipment.hotWater of the kind 'TANK_OF_THE_MACHINE' beside it.");
+  if ((makersOfHotWater(heating) !== undefined) !== (hotWater.kind === 'TANK_OF_THE_MACHINE')) throw new Error("A machine of the kind 'AIR_TO_WATER', or one with machine.hotWater, also makes the hot water, and no other does: give officeEquipment.hotWater of the kind 'TANK_OF_THE_MACHINE' beside it.");
   const withCoils = requireCircuitsOfUnits(ventilation, heating), [unit] = withCoils;
   if (unit?.sharedAs !== undefined && unit.recirculation?.coils !== undefined) throw new Error('The Cep is not calculated when a ventilation unit that several groups share heats or cools the rooms with its air. Its pipes carry the heat for all of its groups (AMB-658).');
   requireSuppliedAir(unit, heating);
@@ -161,6 +161,7 @@ function prepareServices({ heating, heatingEmitter: emitter, hotWater, energyPro
   const boilers = common ? undefined : boilersOf(heating, group.id, generatorRulesOf(takes));
   const heaters: PreparedOfficeHeating = common?.heaters ?? prepareOfficeHeating(heating!, emitter, group, site, among, takes('STANDBY_OF_COOLING_MODE') ? 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE' : undefined, boilers);
   const water = common?.makesHotWater ? undefined : prepareOfficeHotWater(hotWater!, group, 'TH_C', heating, usage, among, takes('TANK_ROOM_20C'), boilers);
+  const timesCounted = takes('HOT_WATER_TIME_PER_MACHINE') ? makersOfHotWater(heating)?.machine.identicalMachines ?? 1 : 1;
   return { heaters, sharedSeason: among?.plant?.season,
     start: (firstHour: WeatherData) => water ? leftOut.state(water.start(firstHour)) : common!.start(firstHour),
     *hour(now: Pick<HourOnPlant, 'climate' | 'air'> & { readonly water: OfficeHotWaterState }, need: NeedOfRooms): Generator<PlantOfOfficesRequest | PlantRequest, { readonly drawn: OfficeHotWaterHour; readonly heat: OfficeHeatingHour }, unknown> {
@@ -170,7 +171,7 @@ function prepareServices({ heating, heatingEmitter: emitter, hotWater, energyPro
         return { heat, drawn: apart ?? drawn! };
       }
       const all = yield* askOfHeaters(heaters, { askedWh, on: authorized }, now.air.end);
-      return { drawn: apart!, heat: heaters.advance({ ...need, hotWaterTime: apart!.hotWaterTime, ...all }) };
+      return { drawn: apart!, heat: heaters.advance({ ...need, hotWaterTime: Math.min(1, timesCounted * apart!.hotWaterTime), ...all }) };
     } };
 }
 

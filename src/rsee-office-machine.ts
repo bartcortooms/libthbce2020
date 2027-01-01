@@ -14,13 +14,15 @@ import { generationsBehindTaps, tankValues } from './rsee-tanks.js'
 import type { XmlNode } from './rsee-xml.js'
 
 export interface OfficeMachine { readonly heating: OfficeAirWaterMachine, readonly heatingEmitter: OfficeHeatedFloor, readonly hotWater: OfficeMachineTank }
-interface Plant { readonly generation: XmlNode, readonly machine: XmlNode, readonly tank: XmlNode, readonly floor: XmlNode, readonly cooled: boolean }
+/** A generation with its one tank and the machine that warms it. */
+export interface PlantWithTank { readonly generation: XmlNode, readonly machine: XmlNode, readonly tank: XmlNode }
+interface Plant extends PlantWithTank { readonly floor: XmlNode, readonly cooled: boolean }
 const reversible = 'Source_Ballon_Base_Thermodynamique_Elec_TripleService'
 
-/** Whether it heats rooms and a tank, and can cool if it has to. */
+/** Whether it heats rooms and a tank, and can cool if it has to. `Rdim` counts the same machines. */
 function isTheMachine(records: Records, machine: XmlNode, cooled: boolean) {
   const cools = machine.name === reversible && records.number(machine, 'Sys_Thermo_ts') === 1, heats = machine.name === sharedPump && records.number(machine, 'Sys_Thermo_ds') === 1
-  return (cools || (heats && !cooled)) && records.number(machine, 'Rdim') === 1
+  return (cools || (heats && !cooled)) && positive(records.number(machine, 'Rdim')) && Number.isInteger(records.number(machine, 'Rdim'))
 }
 const isPlain = (records: Records, tank: XmlNode) => records.number(tank, 'nb_assembl') === 1 && records.number(tank, 'Id_Fou_Sto') === 3 &&
   records.off(tank, 'Type_accumulateur_ECS', 'Is_Retour_Boucle_Separe', 'qv_prim_ECS', 'Pw_circ_prim_ECS', 'Pw_circ_prim_RB')
@@ -30,13 +32,19 @@ function isOnOutdoorAir(records: Records, generation: XmlNode, machine: XmlNode)
   return !others.length && link !== undefined && records.number(air, 'Index') === link && records.number(air, 'Id_Fl_Amont') === 2 && records.number(air, 'Source_Amont_Air') === 1 && records.off(air, 'Pvent_Gaine')
 }
 
-/** The one machine, with nothing beside it but the electric element of its tank. */
+/** The tank and the machine of a generation that has nothing else but the electric element of the tank. */
+export function plantWithTank(records: Records, generation: XmlNode, cooled: boolean): PlantWithTank | undefined {
+  const [tank, ...tanks] = tanksOf(records, generation), sources = records.child(tank, 'Source_Ballon_Base_Collection')?.children ?? [], [machine] = sources
+  if (!tank || tanks.length || sources.length !== 1 || !machine || records.any(generation, 'Generateur_Collection')) return undefined
+  return isTheMachine(records, machine, cooled) && isPlain(records, tank) && isOnOutdoorAir(records, generation, machine) && records.number(generation, 'Type_Gestion_Chaud_Gen') === 2 ? { generation, machine, tank } : undefined
+}
+
+/** One machine for everything in the building. */
 function plantOf(records: Records): Plant | undefined {
   const all = records.list(records.input, 'Generation_Collection', 'Generation').filter(item => records.any(item, 'Generateur_Collection', 'Production_Stockage_ECS_Collection')), [generation] = all
-  const [tank, ...tanks] = tanksOf(records, generation), sources = records.child(tank, 'Source_Ballon_Base_Collection')?.children ?? [], [machine] = sources
   const [floor, ...emitters] = records.list(records.group, 'Emetteur_Collection', 'Emetteur'), cooled = !records.off(records.group, 'Is_Climatise')
-  if (all.length !== 1 || !generation || !tank || tanks.length || sources.length !== 1 || !machine || !floor || emitters.length || records.any(generation, 'Generateur_Collection')) return undefined
-  return isTheMachine(records, machine, cooled) && isPlain(records, tank) && isOnOutdoorAir(records, generation, machine) && records.number(generation, 'Type_Gestion_Chaud_Gen') === 2 ? { generation, machine, tank, floor, cooled } : undefined
+  const found = all.length === 1 && generation && floor && !emitters.length ? plantWithTank(records, generation, cooled) : undefined
+  return found && floor && records.number(found.machine, 'Rdim') === 1 ? { ...found, floor, cooled } : undefined
 }
 
 /** AMB-416: a floor for the whole area (row 3 of Tableau 85 and row 5 of Tableau 86, whose shares hold whatever the file writes). */
@@ -50,7 +58,7 @@ function floorOf(records: Records, { floor, cooled }: Plant): OfficeHeatedFloor 
 
 const lists = ['Performance_Fr', 'Pabs_Fr', 'COR_Fr'] as const, choices = ['Theta_Aval_Air_Eau_Fr', 'Theta_Amont_Air_Eau_Fr'] as const
 /** AMB-418: the machine with the choice of temperatures that its cells have, when the choice that the file writes has cells without values. */
-function withFilledCells(records: Records, machine: XmlNode, note: NoteOfPlant): XmlNode {
+export function withFilledCells(records: Records, machine: XmlNode, note: NoteOfPlant): XmlNode {
   const cell = tables(records, machine, '_Fr', [5, 5], lists[0]), all = [0, 1, 2, 3, 4], { downstream, upstream } = modes.coolingWater.matrix.selections!
   const complete = (rows: readonly number[] = [], columns: readonly number[] = []) => rows.length > 0 && columns.length > 0 && rows.every(row => columns.every(column => cell(row, column)))
   const [aval, amont] = choices.map(name => (records.number(machine, name) ?? 0) - 1) as [number, number]
@@ -73,15 +81,15 @@ function coolingOf(reading: Reading, { generation, machine, floor }: Plant, note
     machine: { nominalCoolingPowerW: mode.power, performance: { ...performance, ...(meanWaterTemperaturesC ? { meanWaterTemperaturesC } : {}) }, ...auxiliariesOfCooling(reading, machine), ...mode.block } } as unknown as OfficeFloorCooling
 }
 
-function machineOf(reading: Reading, machine: XmlNode): OfficeAirWaterMachine['machine'] | undefined {
+export function machineOf(reading: Reading, machine: XmlNode): OfficeAirWaterMachine['machine'] | undefined {
   const { records } = reading, heating = heatingPerformance(records, machine), performance = waterPerformance(records, machine), idleRatio = auxiliariesOf(reading, machine, '_Ch')
   const compressor = compressorIn(records, machine, '_Ch', 'Statut_Fonct_Part_Ch'), limits = limitsOf(records, machine, '_Ch'), waterLimits = limitsOf(records, machine, '_Ecs')
-  if (!heating || !performance || !idleRatio || !compressor || ![1, 3].includes(compressor.emitterTypology) || !limits || !waterLimits) return undefined
+  if (!heating || !performance || !idleRatio || !compressor || !limits || !waterLimits) return undefined
   return { idleRatio, compressor, limits, ...heating, hotWater: { limits: waterLimits, performance } } as unknown as OfficeAirWaterMachine['machine']
 }
 
 /** AMB-417: the tank with its element, and the taps behind it. */
-function tankOf(reading: Reading, { generation, tank }: Plant): OfficeMachineTank | undefined {
+export function tankOf(reading: Reading, { generation, tank }: PlantWithTank): OfficeMachineTank | undefined {
   const { records } = reading, [emitter, ...others] = records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS'), [behind] = generationsBehindTaps({ records }), walls = tankValues({ records }, tank)
   const taps = emitter && !others.length && behind !== undefined && behind === records.number(generation, 'Index') ? tapsOf(records, emitter) : undefined, control = tankControlOf(reading, tank, 'office')
   if (!taps || !control || !walls?.standingLossCoefficient || ![0, 1].includes(records.number(tank, 'Type_prod_stockage') ?? -1)) return undefined
@@ -113,7 +121,7 @@ export function officeMachineOf(records: Records, restart: OfficeAirWaterMachine
   const { reading, tell } = readingOfPlant(records), plant = plantOf(records), heatingEmitter = plant && floorOf(records, plant)
   if (!plant || !heatingEmitter || !restart) return undefined
   const machine = machineOf(reading, plant.machine), hotWater = tankOf(reading, plant), cooling = plant.cooled ? coolingOf(reading, plant, note) : 'NONE', place = placeOf(reading, plant.generation)
-  if (!machine || !hotWater || !cooling || !place) return undefined
+  if (!machine || ![1, 3].includes(machine.compressor.emitterTypology) || !hotWater || !cooling || !place) return undefined
   const floor = warmCircuitOf(reading, plant, place, cooling !== 'NONE' && cooling.circuit.unheatedLengthM > 0)
   if (!floor) return undefined
   tell(note)

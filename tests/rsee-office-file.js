@@ -127,3 +127,12 @@ export const airPipes = [['</Distribution_Intergroupe_Chaud_Collection>', '<Dist
 /** The same file with what a study found for the year: Cep and Cep,nr with their ceilings, and DH. */
 export const withYear = (text, values = {}) => change(text, ['</Sortie_Projet>', `<Sortie_Batiment_C_Collection><Sortie_Batiment_C><Index>1</Index>${
   leaves({ O_Cep_annuel: 70, O_Cep_Max: 90, O_Cep_nr_annuel: 65, O_Cep_nr_Max: 80, ...values })}</Sortie_Batiment_C></Sortie_Batiment_C_Collection></Sortie_Projet>`])
+
+const outdoorAir = '<Source_Amont_Collection><Source_Amont><Index>1</Index><Id_Fl_Amont>2</Id_Fl_Amont><Source_Amont_Air>1</Source_Amont_Air></Source_Amont></Source_Amont_Collection>'
+const heatsAlone = reversible.replace(/<(\w+_Fr|EER)>[^<]*<\/\1>/g, '').replace('<Typo_Emetteur_Ch>3<', '<Typo_Emetteur_Ch>2<')
+/** They have two machines on outdoor air for radiators and the coil of the unit, and no cooling (AMB-676). */
+export const radiatorOffice = (...pairs) => networkOffice([`<Generateur_Collection>${substation}</Generateur_Collection>`, `<Generateur_Collection>${heatsAlone}</Generateur_Collection>${outdoorAir}`], ['<Is_Rafnoc>4<', '<Is_Rafnoc>0<'], ...pairs)
+const heatsTwice = forAll.replace(/<(\w+_Fr)>[^<]*<\/\1>/g, '').replaceAll('TripleService', 'DoubleService').replaceAll('Sys_Thermo_ts', 'Sys_Thermo_ds').replace('<Typo_Emetteur_Ch>3<', '<Typo_Emetteur_Ch>2<').replace('<Rdim>1<', '<Rdim>2<')
+/** The same machines also warm a tank. */
+export const radiatorsAndTank = (...pairs) => radiatorOffice([`<Generateur_Collection>${heatsAlone}</Generateur_Collection>`, tankOfIt.replace(forAll, heatsTwice)], ['<Emetteur_Collection>', tapsOfIt + '<Emetteur_Collection>'],
+  ['</Distribution_Intergroupe_Chaud_Collection>', '</Distribution_Intergroupe_Chaud_Collection><Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_ECS><Index>7</Index><Type_Reseau_Intergroupe_ECS>0</Type_Reseau_Intergroupe_ECS><Id_Gen>5</Id_Gen></Distribution_Intergroupe_ECS></Distribution_Intergroupe_ECS_Collection>'], ...pairs)

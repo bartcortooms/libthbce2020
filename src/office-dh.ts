@@ -175,13 +175,16 @@ function requireEmitterKeys(emitter: OfficeRoomEmitter, path: string) {
   } else if (emitter?.kind === 'HEATED_FLOOR') {
     requireKeys(emitter, ['kind', 'servedAreaRatio', 'ceilingBand', 'temporalControl', 'backLossFraction', 'circuit', 'commonPipes'], path)
     requireKeys(emitter.circuit, [...circuit, 'pipes'], path + '.circuit')
+  } else if (emitter?.kind === 'RADIATORS') {
+    requireKeys(emitter, ['kind', 'servedAreaRatio', 'convectionCategory', 'convectiveShare', 'spatialClass', 'ceilingBand', 'temporalControl', 'circuit', 'commonPipes'], path)
+    requireKeys(emitter.circuit, [...circuit, 'pipes'], path + '.circuit')
   } else if (emitter?.kind === 'ELECTRIC') {
     requireKeys(emitter, ['kind', 'servedAreaRatio', 'nominalPowerW', 'convectionCategory', 'convectiveShare', 'spatialClass', 'ceilingBand', 'temporalControl'], path)
   } else if (emitter?.kind === 'SUPPLIED_AIR') {
     requireKeys(emitter, ['kind', 'ceilingBand', 'heating', 'cooling'], path)
     if (emitter.heating !== undefined) requireKeys(emitter.heating, ['servedAreaRatio', 'spatialClass', 'temporalControl'], path + '.heating')
     if (emitter.cooling !== undefined) requireKeys(emitter.cooling, ['servedAreaRatio', 'temporalControl'], path + '.cooling')
-  } else invalid(path + '.kind', "An emitter is a 'FAN_COIL', a 'HEATED_FLOOR', 'ELECTRIC' or 'SUPPLIED_AIR'.")
+  } else invalid(path + '.kind', "An emitter is a 'FAN_COIL', a 'HEATED_FLOOR', 'RADIATORS', 'ELECTRIC' or 'SUPPLIED_AIR'.")
 }
 
 /** The declared circuits of the ventilation units with the path of each. */
@@ -191,8 +194,8 @@ function circuitsToUnits<T>({ airUnit, otherAirUnits = [] }: { readonly airUnit?
 }
 
 function requireCircuitKeys(heating: OfficeAirWaterCircuits, path: string) {
-  requireKeys(heating, ['kind', 'restart', 'machine', 'cooling', 'bufferFactor', 'emitters', 'commonPipes', 'airUnit', 'otherAirUnits'], path)
-  requireKeys(heating.machine, ['identicalMachines', 'idleRatio', 'compressor', 'limits', 'performance'], path + '.machine')
+  requireKeys(heating, ['kind', 'restart', 'machine', 'cooling', 'location', 'bufferFactor', 'constantWaterC', 'emitters', 'commonPipes', 'airUnit', 'otherAirUnits'], path)
+  requireKeys(heating.machine, ['identicalMachines', 'idleRatio', 'compressor', 'limits', 'performance', 'hotWater'], path + '.machine')
   if (heating.cooling !== undefined) requireKeys(heating.cooling, ['machine', 'restart'], path + '.cooling')
   if (!Array.isArray(heating.emitters)) invalid(path + '.emitters', 'List the emitters of the rooms.')
   heating.emitters.forEach((emitter, i) => requireEmitterKeys(emitter, `${path}.emitters[${i}]`))
