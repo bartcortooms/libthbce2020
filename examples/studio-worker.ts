@@ -18,8 +18,16 @@ import type { Amounts } from './studio/building-energy.ts'
 import { curvesOf } from './studio/curves.ts'
 import { computed, figuresOf, figuresOfRun, indicators, mains } from './studio/figures.ts'
 import { makeUpOf } from './studio/make-up.ts'
-import { areaOfPart, bbioOfBuilding, besideOf, cepOfBuilding, hasCepBeside, isLeftOpen } from './studio/uses.ts'
-import { isUnderPanels, yearUnderPanels } from './studio/uses-year.ts'
+import {
+  areaOfPart,
+  bbioOfBuilding,
+  besideOf,
+  cepOfBuilding,
+  hasCepBeside,
+  hasCommonPlant,
+  isLeftOpen
+} from './studio/uses.ts'
+import { isUnderPanels, yearOnCommonPlant, yearUnderPanels } from './studio/uses-year.ts'
 import { legal } from './studio/tools.ts'
 import { ceilingsKey } from './studio/ceilings-key.ts'
 import type { FastCalculator } from '../fast/index.js'
@@ -212,6 +220,23 @@ async function addBeside(
   if (figs.includes('bbio')) await addBbioBeside(report, beside, climate, rules)
   return figs.includes('cep') ? addCepBeside(report, house, beside, climate, rules, tell) : {}
 }
+/** The same where one plant serves several uses, with the year of all of them. */
+async function commonYear(
+  house: Declared,
+  climate: Climate,
+  rules: Rules,
+  figs: readonly Figure[],
+  tell?: (progress: Progress) => void
+) {
+  const year = await yearOnCommonPlant(house, climate, rules, {
+      figs,
+      assume: study => assume(study, rules),
+      ...(tell && { days: legalDays, progress: tell })
+    }),
+    { report } = year
+  await addBeside(report, house, climate, rules, figs.includes('bbio') ? ['bbio'] : [])
+  return year
+}
 /** The figures of offices for which their declaration has the equipment. */
 const ofOffices = (house: Declared, rules: Rules): Figure[] =>
   hasOfficeCep(house) && !isLeftOpen(house, rules) ? mains : ['bbio', 'dh']
@@ -234,8 +259,8 @@ async function ceilingsOf(house: Declared, thD: ClimateCsv) {
 }
 /** What the fast calculation knows of a house. What it refuses is left out, and the library calculates it. */
 async function quickOf({ house, thBC, thD, rules }: { house: Declared } & WorkerInput['weather']): Promise<Quick> {
-  // The plant of other buildings, a building in parts and an envelope alone are for the library.
-  if (!thD || thBC.bbioOnly || isInParts(house) || plantOf(house)) return {}
+  // A plant of other buildings or of several uses, a building in parts and an envelope alone are for the library.
+  if (!thD || thBC.bbioOnly || isInParts(house) || plantOf(house) || hasCommonPlant(house)) return {}
   const study = assume(prepare(house, await climateFor(siteOf(house), thBC, thD)), rules)
   fast ??= await loadFast(engine)
   // The Bbio and the Cep of a building with several uses are not those of the part on screen.
@@ -281,6 +306,10 @@ async function probe({ house, fig, parts: madeOf, thBC, thD, rules }: Extract<Or
   const climate = await climateFor(siteOf(house), thBC, thD),
     withParts = (figures: Figures, report: AnnualReport) =>
       madeOf ? { ...figures, makeUp: makeUpOf(report) } : figures
+  if (hasCommonPlant(house)) {
+    const { report, parts } = await commonYear(house, climate, rules, fig ? [fig] : mains)
+    return withParts(figuresOfRun({ report, ...(parts && { parts }) }), report)
+  }
   if (isInParts(house)) {
     const { report, parts } = await yearOfParts(house, climate, {
       figs: fig ? [fig] : mains,
@@ -314,6 +343,22 @@ const send = (run: number, year: Made) =>
     ) as WindowPostMessageOptions
   )
 
+/** The year where one plant serves several uses, with its hours and pictures. */
+async function madeOnCommonPlant(
+  house: Declared,
+  climate: Climate,
+  rules: Rules,
+  tell: (progress: Progress) => void
+): Promise<Made> {
+  const year = await commonYear(house, climate, rules, mains, tell)
+  ;({ hours, summers } = year)
+  return {
+    shell: false,
+    report: year.report,
+    curves: { ...curvesOf(hours!), ...year.curves },
+    ...(year.parts && { parts: year.parts })
+  }
+}
 self.onmessage = async ({ data }: MessageEvent<Order>) => {
   try {
     if (data.type === 'day') {
@@ -353,6 +398,9 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       uses = hasCepBeside(house) ? (besideOf(house)?.length ?? 0) + 1 : 1,
       onProgress = ({ mode, completed, total }: Progress) =>
         tell({ mode, completed: mode === 'thc' ? completed / uses : completed, total })
+    if (hasCommonPlant(house)) {
+      return send(data.run, await madeOnCommonPlant(house, climate, data.rules, tell))
+    }
     if (isInParts(house)) {
       const year = await yearOfParts(house, climate, {
         figs: mains,

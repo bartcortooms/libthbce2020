@@ -168,7 +168,7 @@ async function summersOf(parts: readonly (Study | undefined)[], { days, progress
   return years
 }
 /** What the pictures of DH need of one part. Its Cep stays out: the page gives that of the building. */
-function partYear(year: Report | undefined): PartYear | undefined {
+export function partYear(year: Report | undefined): PartYear | undefined {
   if (!year) return
   const { hours, ...report }: Report = {
       ...year,
@@ -199,7 +199,7 @@ async function addPlant(
   return year?.curves ?? {}
 }
 /** The DH of a building is that of the part with the highest. */
-function addHighest(report: AnnualReport, years: Years = []) {
+export function addHighest(report: AnnualReport, years: Years = []) {
   const top = highest(years.map(year => (computed(year?.dh) ? year.dh.value : undefined)))
   if (top !== undefined) Object.assign(report, { dh: years[top]!.dh })
 }
