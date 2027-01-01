@@ -204,6 +204,20 @@ fn the_office() {
     assert_eq!([a[7], a[9], a[10]], ["hours with a window open", "hours of the unit", "hours with the bypass open"].map(|k| num(checks, k)));
 }
 
+/// The rules about the density of the air in the office with its balanced unit. That about the start of the heating is not for the summer comfort.
+#[test]
+fn rules_for_an_office() {
+    let mut s = site();
+    let t = s.timetables(OFFICE);
+    let v = office(&s, t);
+    let [text, dry, start, supply] = ["", ",AIR_DENSITY_WITHOUT_HUMIDITY", ",HEATING_START_SUM", ",SUPPLY_AIR_DENSITY_AT_20C"].map(|more| {
+        s.rules = s.desk.rules(&format!("specification{more}")).unwrap();
+        s.run(&v)[0]
+    });
+    println!("DH of an office: {text} without moisture {dry} supply {supply}");
+    assert!(start == text && dry != text && supply != text && supply != dry);
+}
+
 /// The unit of `an_office_with_mixed_air`. `cold`: the flag of its cold coil, and what follows it.
 fn mixing_unit(cold: &[f64]) -> Vec<f64> {
     let side = |terminals: [[f64; 3]; 2]| joined(&[&[1.0, 0.0, 0.0], &listed(&terminals.map(|[all, fresh, faster]| vec![all, fresh, 0.0, 1.0, 1.15, faster, 0.0]))]);

@@ -250,7 +250,7 @@ impl Flat {
 impl Flat {
     /// Leaks and inlets of the house. The heights count from the floor of the zone: a common height above the sea only moves the pressure indoors.
     pub(crate) fn balance(&self, rules: &Rules, inlets: Inlets) -> R<AirBalance> {
-        Ok(AirBalance::new(&Rules { altitudes: Altitudes::Floor, ..rules.clone() }, self.leaks(rules, true), inlets, 0.0, 0.0, self.height)?.with_dry_air(dry_air(rules, true)))
+        Ok(AirBalance::new(&Rules { altitudes: Altitudes::Floor, ..rules.clone() }, self.leaks(rules, true), inlets, 0.0, 0.0, self.height)?.with_dry_air(dry_air(rules)))
     }
 
     /// The leaks of these rooms by themselves. `crossed`: air can cross the zone, by `air_crosses`.

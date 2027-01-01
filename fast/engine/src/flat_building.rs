@@ -241,7 +241,7 @@ impl ZonePart {
             }
             let inlets = if inlets { g.inlets } else { none };
             let new = if self.exchange != Exchange::None { AirBalance::of_a_group } else { AirBalance::new };
-            all.push(new(rules, leaks, inlets, self.z, self.h_plancher, g.flat.height)?.with_dry_air(dry_air(rules, self.usage <= 2)));
+            all.push(new(rules, leaks, inlets, self.z, self.h_plancher, g.flat.height)?.with_dry_air(dry_air(rules)));
         }
         Ok(all)
     }

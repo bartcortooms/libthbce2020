@@ -1,7 +1,7 @@
 //! Balanced ventilation of a home, with a heat exchanger: component `balanced-ventilation-of-a-dwelling`, pp. 340 to 386, for one group.
 //! Not here: stronger ventilation against heat.
 
-use crate::air::{density, dry_air};
+use crate::air::{density, dry_air, supply_density};
 use crate::rules::*;
 use crate::year::Moved;
 
@@ -57,8 +57,7 @@ impl Balanced {
 
     /// `aut_ch`: the unit is in its heating season.
     pub fn hour(&mut self, rules: &Rules, theta_e: f64, we: f64, theta_i: f64, omega_i: f64, aut_ch: bool) -> UnitHour {
-        // This unit serves a home.
-        let dry = dry_air(rules, true);
+        let dry = dry_air(rules);
         let [q_supply, q_supply_fan] = self.supply;
         let [q_extract, q_extract_fan] = self.extract;
         let around = (1.0 - self.b_et) * theta_i + self.b_et * theta_e;
@@ -100,7 +99,7 @@ impl Balanced {
         self.rho = rho_dry(t);
         let electricity = self.fan_supply + self.fan_extract + if past { 0.0 } else { self.power };
         let moved = Moved {
-            q_souffle: density(dry, t, we) * q_supply / 3600.0,
+            q_souffle: supply_density(rules, dry, t, we) * q_supply / 3600.0,
             t_souffle: t,
             omega_souffle: we,
             q_repris: density(dry, theta_i, omega_i) * q_extract / 3600.0,

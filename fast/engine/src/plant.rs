@@ -377,7 +377,7 @@ impl Plant for HousePlant<'_> {
             self.fans = moved.electricity;
             return moved;
         }
-        self.rho_q = density(dry_air(self.rules, true), theta_i, omega_i) / 3600.0 * self.e.flows.q_spec;
+        self.rho_q = density(dry_air(self.rules), theta_i, omega_i) / 3600.0 * self.e.flows.q_spec;
         self.fans = self.e.flows.fan;
         Moved { q_repris: self.rho_q, electricity: self.fans, ..Default::default() }
     }

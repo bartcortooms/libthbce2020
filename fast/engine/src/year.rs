@@ -203,7 +203,7 @@ pub struct BbioPlant<'a> {
 impl<'a> BbioPlant<'a> {
     /// The flows of a home, the same in every hour.
     pub fn constant(rules: &Rules, climate: &'a Climate, q_souffle: f64, q_repris: f64) -> Self {
-        BbioPlant { climate, flows: [[q_souffle, q_repris]; 2], schedule: None, dry: dry_air(rules, true) }
+        BbioPlant { climate, flows: [[q_souffle, q_repris]; 2], schedule: None, dry: dry_air(rules) }
     }
 
     /// Those of a use from 3 on, by the hours of its ventilation: `bbio_flows_of_other_uses`, as much in as out.
@@ -491,7 +491,7 @@ impl<'a> Group<'a> {
             topj: 0.0, topj_1: 0.0, storage, fans: AllFans::new(r.fans, r.room.a_gr, r.volume, r.usage.fan_shares, r.usage.sleeps), fan_heat: 0.0, speeds: vec![Speed::Stopped; r.local.len()], occupied: false, lamps_before: 0.0, latents: vec![0.0; r.coolers.len()], passive_season: false,
             season: Season::FIRST, eff: [true; 367], aut_ch_eff: true, aut_fr_eff: false, sums: Sums::default(), past: Vec::with_capacity(400),
             hourly: if by_hours { Past::new() } else { Past::default() }, by_hours, at_once, start_of_cooling: (calc != Calc::ThD && r.usage.homes && rules.cooling_start == CoolingStart::Closest).then(StartOfCooling::default),
-            start_of_heating: (calc != Calc::ThD && r.usage.homes && rules.heating_start == HeatingStart::Closest).then(StartOfHeating::default), today: Day::default(), opened: false, behind: None, theta_an: None, b: Begun::default(), w: Warmed::default(),
+            start_of_heating: (calc != Calc::ThD && rules.heating_start == HeatingStart::Closest).then(StartOfHeating::default), today: Day::default(), opened: false, behind: None, theta_an: None, b: Begun::default(), w: Warmed::default(),
         }
     }
 

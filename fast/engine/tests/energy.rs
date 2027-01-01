@@ -1615,6 +1615,20 @@ fn the_office() {
     compare(&a, year("Th-C").get("year").unwrap(), year("Th-C").get("checks").unwrap());
 }
 
+/// The same rules as in `uses.rs`, in the office with its balanced unit. The unit blows in air of 1.2 · 293 in place of 1.2 · 292 kg·K/m³ and without the factor for its moisture, up to 1 % more kilograms. They come from its exchanger, and as much less enters through the leaks from outdoors, so the heating falls a little.
+#[test]
+fn rules_for_an_office() {
+    let mut s = site();
+    let v = work(&mut s, &read(&format!("{BUILDINGS}/{OFFICE}-house.json")), &office());
+    let [text, dry, start, supply, both] = ["", ",AIR_DENSITY_WITHOUT_HUMIDITY", ",HEATING_START_SUM", ",SUPPLY_AIR_DENSITY_AT_20C", ",SUPPLY_AIR_DENSITY_AT_20C,AIR_DENSITY_WITHOUT_HUMIDITY"].map(|more| {
+        s.rules = s.desk.rules(&format!("specification{more}")).unwrap();
+        s.run(&v)[3]
+    });
+    println!("heating of an office: {text} without moisture {dry} start {start} supply {supply} both {both}");
+    assert!(dry > text && dry < 1.01 * text && start != text);
+    assert!(supply < text && supply > 0.99 * text && both < dry);
+}
+
 /// The floor of the office, which has no sun, behind a space without a floor that is as cold as outdoors, and then behind one that keeps some warmth.
 #[test]
 fn a_space_as_cold_as_outdoors_changes_nothing() {

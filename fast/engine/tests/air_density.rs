@@ -23,7 +23,14 @@ fn the_density() {
     near(density(true, 19.0, 0.01), 1.2, 1e-12);
     near(density(true, 19.0, 0.0), 1.2, 1e-12);
     near(density(false, 19.0, 0.01), 1.2 * FACTOR, 1e-12);
-    assert!(dry_air(&closest(), true) && !dry_air(&closest(), false) && !dry_air(&Rules::default(), true));
+    assert!(dry_air(&closest()) && !dry_air(&Rules::default()));
+    // Air that a unit blows in: 1.2 · 293 = 351.6, and 351.6 / 293 at 20 °C, also if it is moist. By the text it keeps the density of the rooms.
+    let mut r = Rules::default();
+    near(supply_density(&r, false, 19.0, 0.01), 1.2 * FACTOR, 1e-12);
+    near(supply_density(&closest(), true, 19.0, 0.01), 1.2, 1e-12);
+    r.set("SUPPLY_AIR_DENSITY_AT_20C", "closest").unwrap();
+    near(supply_density(&r, false, 20.0, 0.01), 1.2, 1e-12);
+    near(supply_density(&r, true, 27.0, 0.0), 351.6 / 300.0, 1e-12);
     // The Bbio, from -2 °C to 19 °C: half way, 8.5 °C, it blows in 350.4 / 281.5 kg/m³ and draws out 1.2.
     let (t, into, out) = bbio_ventilation(true, -2.0, 0.003, 360.0, 180.0, 19.0, 0.01);
     near(t, 8.5, 1e-12);
