@@ -484,17 +484,23 @@ const waterAtFullLoad = (has: Parts) => (study: Ruled) =>
       'Outside the heating season the boiler makes hot water at full power and then rests. In the text it runs at part load and loses less heat.'
     )
   )
-const heatOfBoiler = (has: Parts) => (study: Ruled) =>
+/** In the DH, `summer` says what it does to the figure: usually more, because that heat comes in warm weeks too. */
+const heatOfBoiler = (has: Parts, summer?: 'IN_SUMMER') => (study: Ruled) =>
   rule(
     has(
       study,
       ({ kind, service, location }) =>
         kind === 'NATURAL_GAS_CONDENSING_BOILER' && service === 'HEATING_AND_ECS' && location === 'HEATED_VOLUME'
     ),
-    L(
-      'Quand la chaudière fait l’eau chaude, une plus grande part de ses pertes réchauffe les pièces. Dans le texte, cette part est la même que pour le chauffage : 30 %.',
-      'When the boiler makes hot water, a larger part of its losses warms the rooms. In the text that part is the same as for the heating: 30 %.'
-    )
+    summer === undefined
+      ? L(
+          'Quand la chaudière fait l’eau chaude, une plus grande part de ses pertes réchauffe les pièces. Dans le texte, cette part est la même que pour le chauffage : 30 %.',
+          'When the boiler makes hot water, a larger part of its losses warms the rooms. In the text that part is the same as for the heating: 30 %.'
+        )
+      : L(
+          'Quand la chaudière fait l’eau chaude, même en été, une plus grande part de ses pertes réchauffe les pièces. Dans le texte, cette part est de 30 %. Le DH est donc le plus souvent plus élevé que sans cette règle.',
+          'When the boiler makes hot water, in summer too, a larger part of its losses warms the rooms. In the text that part is 30 %. So the DH is usually higher than without this rule.'
+        )
   )
 const efficiencyOfBoiler = (has: Parts) => (study: Ruled) =>
   rule(
@@ -634,7 +640,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     ROOF_WINDOWS_IN_WIND_SECTORS: roofWindowsInWind,
     LAMPS_WARM_NEXT_HOUR: lampsNextHour,
     HOT_WATER_AT_FULL_LOAD: waterAtFullLoad(warmsInDh),
-    BOILER_HEAT_BY_SERVICE: heatOfBoiler(warmsInDh),
+    BOILER_HEAT_BY_SERVICE: heatOfBoiler(warmsInDh, 'IN_SUMMER'),
     BOILER_EFFICIENCY_IN_USE: efficiencyOfBoiler(warmsInDh),
     SEASON_AT_8_UTC: seasonHour
   },
