@@ -4,7 +4,7 @@
 use crate::calendar::Hour;
 use crate::climate::Climate;
 use crate::envelope::{heat_on_facets, Facet, View};
-use crate::flat::{masks, Place, Reader, GROUND, R};
+use crate::flat::{facet, masks, Place, Reader, GROUND, R};
 use crate::flat_building::ZonePart;
 use crate::flat_dh::summer_heat;
 use crate::rules::Rules;
@@ -244,7 +244,7 @@ impl Sunspace {
             let facets = r.many(10_000, |r| {
                 let [sun, hot, alpha, beta] = r.list()?;
                 summer.push(hot);
-                Ok(Facet { sun, sky: 0.0, alpha, beta, around: r.flag()?, bridge: r.flag()?, masks: mask(r)? })
+                facet([sun, 0.0, alpha, beta], r, mask)
             })?;
             let own = &all[group].flat.windows;
             let windows = r.many(own.len(), |r| {
@@ -302,10 +302,10 @@ pub(crate) struct Lit<'a> {
 }
 
 impl<'a> Lit<'a> {
-    pub fn new(rules: &Rules, calc: Calc, p: &mut Place, space: &'a Sunspace) -> Self {
+    pub fn new(rules: &Rules, calc: Calc, p: &mut Place, space: &'a Sunspace) -> R<Self> {
         let suns = space.faces.iter().map(|f| p.suns.get(rules, &p.climate, f.view.clone(), GROUND)).collect();
-        let behind = space.sides.iter().map(|s| if calc == Calc::ThD { summer_heat(rules, p, &s.facets, &s.summer) } else { heat_on_facets(rules, &mut p.suns, &p.climate, &s.facets, GROUND) }).collect();
-        Lit { space, suns, behind }
+        let behind = space.sides.iter().map(|s| if calc == Calc::ThD { summer_heat(rules, p, &s.facets, &s.summer) } else { Ok(heat_on_facets(rules, &mut p.suns, &p.climate, &s.facets, GROUND)) }).collect::<R<_>>()?;
+        Ok(Lit { space, suns, behind })
     }
 
     /// Whether it stands before these groups.
