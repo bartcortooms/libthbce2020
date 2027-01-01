@@ -467,6 +467,47 @@ pub fn home_with_a_heat_pump() -> OneHome {
     ]);
     OneHome { own, pipes: HOME_PIPES.to_vec(), taps: HOME_TAPS, generation }
 }
+/// A buffer tank of 200 litres and 1.8 W/K inside, kept at 55 °C with the sensor in the second zone. Its water leaves at the top and comes back at the bottom, and its heat pump is connected by pipes, as in `year/house-buffer.json`.
+pub const BUFFER: [f64; 12] = [200.0, 1.8, 0.0, 2.0, 2.0, 90.0, 55.0, 0.0, 0.0, 4.0, 1.0, 0.0];
+/// A home whose heat pump of the rooms, alone or with the backup of 1 kW, stands before such a tank: `circuits` in the place of its one network, each with its part, and `heaters` as what makes the hot water.
+pub fn home_with_a_buffer(own: &OneHome, circuits: &[(f64, Vec<f64>)], buffer: Option<&[f64]>) -> OneHome {
+    // In the equipment: the kind, the list of circuits, and the tank at the end.
+    let at = own.own.windows(own.pipes.len()).position(|x| x == own.pipes).unwrap();
+    let listed = listed(&circuits.iter().map(|(part, pipes)| joined(&[&[*part], pipes])).collect::<Vec<_>>());
+    let tank = buffer.map_or(vec![0.0], |b| joined(&[&[1.0, 1.0, 0.0], b]));
+    let mut kind = own.own[..at].to_vec();
+    *kind.last_mut().unwrap() = 7.0;
+    let mine = joined(&[&kind, &listed, &own.own[at + own.pipes.len()..], &tank]);
+    // In the generation: behind the 1 for the rooms, and the heaters in turn. The groups of its network are all circuits.
+    let mut generation = own.generation.clone();
+    assert_eq!(generation[3..6], [1.0, 1.0, 0.0]);
+    if let Some(b) = buffer {
+        generation[3] = 2.0;
+        generation.splice(4..4, b.iter().copied());
+    }
+    let groups = 4 + buffer.map_or(0, |b| b.len());
+    generation.splice(groups..groups + 2, joined(&[&[circuits.len() as f64], &(0..circuits.len()).map(|k| k as f64).collect::<Vec<_>>()]));
+    OneHome { own: mine, pipes: own.pipes.clone(), taps: own.taps, generation }
+}
+/// A heated floor and radiators in the home of a heat pump, each on a circuit of its own: `floor` is the part of the heat for the first. Their pipes together lose what those of the one network lose.
+pub fn floor_and_radiators(floor: f64) -> [(f64, Vec<f64>); 2] {
+    // Departure, return and drop at design, °C and K, and m³/h.
+    [(1.0 - floor, [50.0, 42.0, 8.0, 0.6]), (floor, [35.0, 28.0, 7.0, 0.8])].map(|(part, water)| {
+        let mut p = HOME_PIPES.to_vec();
+        p[3..6].copy_from_slice(&water[..3]);
+        p[9] = water[3] * part;
+        p[10..13].iter_mut().for_each(|x| *x *= part);
+        (part, p)
+    })
+}
+/// The group of a home on a generation: its pipes, or the first circuit and behind it, as a part of its heaters, the second one, which has `asked` W for each W to the rooms.
+pub fn group_of_circuits(home: &OneHome, circuits: &[(f64, Vec<f64>)], asked: f64) -> Vec<f64> {
+    match circuits {
+        [(_, one)] => joined(&[&[0.0, 0.0], one, &home.taps]),
+        [(_, first), (part, second)] => joined(&[&[4.0, 1.0, part * asked], second, &[0.0, 0.0, 0.0], first, &home.taps]),
+        _ => panic!(),
+    }
+}
 /// That home with a small and constant flow of `m3h` through its emitters, which comes back at 42 °C: in an hour with much heat its water is warmer than 100 °C.
 pub fn home_with_little_water(m3h: f64) -> OneHome {
     let home = home_with_a_heat_pump();
