@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, importRseeEnergy, simulate, siteOf, teachingClimate } from 'libthbce2020'
 import { calculateThermodynamicWaterHeaterHour, prepareThermodynamicWaterHeaterGenerator } from '../dist/method/core/generation/ecs-only-air-heat-pump.js'
+import { expectSameInFast } from './fast-beside-library.js'
 import { codes, component, leaves, onNetwork, replaced, substationsApart, table } from './rsee-homes.js'
 
 const homes = 12, litres = 800
@@ -53,6 +54,7 @@ describe('a year with heat pumps before a substation', () => {
   it('keeps the tank at 60 °C, lets the heat pumps come first, and counts the pump and all losses', async () => {
     const { declaration } = importRseeEnergy(study()), report = await year(declaration)
     expect([report.dh.status, report.cep.status]).toEqual(['computed', 'computed'])
+    await expectSameInFast(report, declaration)
     let pumps = 0, network = 0, warmest = 0
     for (const { storage, networkHeatWh, electricityWh } of report.hours.energy) {
       // The tank gives and takes no more than it holds.
