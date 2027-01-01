@@ -140,8 +140,8 @@ describe('domestic hot-water demand (AIII §§9.5–9.6, pp. 1046–1056; SCN sh
       Array(4).fill(1.05), Array(5).fill(1.05), [1.05, 1.05, 1.05, 0]]
     const actual = rows.map((row, month) => row.map((_, w) => hour((7 * (rows.slice(0, month).flat().length + w) + 2) * 24 + 12).annualFactor))
     expect(actual).toEqual(rows)
-    // The last 25 hours of the year are in no week (AMB-315).
-    expect(new Set(Array.from({ length: 25 }, (_, i) => hour(8735 + i).annualFactor))).toEqual(new Set([1]))
+    // The last 25 hours of the year come after the 52 weeks and take the first of January (AMB-315).
+    expect(new Set(Array.from({ length: 25 }, (_, i) => hour(8735 + i).annualFactor))).toEqual(new Set([1.05]))
   })
 
   it('needs min(392; 40 A / Nadeq) litres at 40 °C per adult and week (eq. 1686), reduced by fittings (tables 273–275)', () => {

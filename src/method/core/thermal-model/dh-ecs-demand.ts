@@ -123,13 +123,12 @@ const FLAT_WEEKEND_ECS = Object.freeze([0, 0, 0, 0, 0, 0, 0, .028, .029, 0, 0, 0
 const FLAT_ANNUAL_ECS = Object.freeze(ANNUAL_ECS.map((weeks, month) => month === 3 ? Object.freeze([1.05, ...weeks.slice(1)]) : weeks));
 /** @internal The same tables for the fast calculation, which takes each week and month of flats from here. */
 export const FLAT_ECS = { week: [...Array.from({ length: 5 }, () => FLAT_WEEKDAY_ECS), FLAT_WEEKEND_ECS, FLAT_WEEKEND_ECS], year: FLAT_ANNUAL_ECS } as const;
-/** @source ✅ REQ-037 Reading3: §4.1.3.1 52-week vector + §3.1.3.3 legal time; days365/366 no corrector (AMB-315). */
-const TRAILING_DAY_NO_ANNUAL_CORRECTOR = 1;
+/** AMB-315: after the 52 weeks of §4.1.3.1 (p. 56) the count starts again. */
+const FIRST_WEEK = { month: 1, weekOfMonth: 1 } as const;
 function residentialEcsFactors(usage: DhMiEcsDemandEmitter['usage'], day: number, weekday: number, hour: number) {
-  const coordinate = conventionalMonthWeek(day), flat = usage === UsageType.COLLECTIVE_HOUSING;
+  const coordinate = conventionalMonthWeek(day) ?? FIRST_WEEK, flat = usage === UsageType.COLLECTIVE_HOUSING;
   const [annual, weekdays, weekend] = flat ? [FLAT_ANNUAL_ECS, FLAT_WEEKDAY_ECS, FLAT_WEEKEND_ECS] : [ANNUAL_ECS, WEEKDAY_ECS, WEEKEND_ECS];
-  const annualFactor = coordinate === undefined ? TRAILING_DAY_NO_ANNUAL_CORRECTOR
-    : annual[coordinate.month - 1][coordinate.weekOfMonth - 1];
+  const annualFactor = annual[coordinate.month - 1][coordinate.weekOfMonth - 1];
   finite(annualFactor, 'source annual ECS factor');
   return { annualFactor, weeklyFactor: (weekday < 5 ? weekdays : weekend)[hour] };
 }
