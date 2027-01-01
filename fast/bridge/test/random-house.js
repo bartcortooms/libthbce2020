@@ -23,7 +23,7 @@ function azimuthalMasks({ chance, between, one, whole }) {
   const masks = []
   if (chance(0.3)) masks.push({ kind: 'permanent', horizon: horizon(35) })
   if (chance(0.1)) masks.push({ kind: 'permanent', horizon: horizon(60) })
-  if (chance(0.15)) masks.push({ kind: 'deciduous', horizon: horizon(50), ...one([{ vegetationStart: 2161, vegetationEnd: 6553 }, { vegetationStart: 2500, vegetationEnd: 7300 }]) })
+  if (chance(0.15)) masks.push({ kind: 'deciduous', horizon: horizon(50), ...one([{ vegetationStart: 2161, vegetationEnd: 6553 }, { vegetationStart: 2508, vegetationEnd: 7310 }]) })
   return masks
 }
 

@@ -24,7 +24,7 @@ const house = exampleHouse('electric'), climate = teachingClimate(siteOf(house))
 const base = bioclimaticDeclaration(compile(house, climate))
 const randomStudy = async (seed, plants = false) => {
   const { house } = randomHouse(seed, base)
-  if (plants) expect(withPlants(house.building)).toBeGreaterThan(0)
+  if (plants) expect(withPlants(house)).toBeGreaterThan(0)
   return compileBioclimatic(house, await climateOf(house))
 }
 

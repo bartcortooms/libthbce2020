@@ -52,7 +52,7 @@ describe('the fast Cep agrees with the library', () => {
   }
   // A heat pump with its tank, panels and extraction, in a house with plants on its walls; the same with balanced ventilation; a boiler with a heat pump for the water and extraction
   // by humidity; a heat pump that blows warm air, with a heat pump of variable speed for the water, extraction by humidity and panels.
-  for (const [[seed, air, change], profile] of inTurn([[25, 'extract', ({ building }) => expect(withPlants(building)).toBeGreaterThan(0)], [27, 'balanced'], [19, 'humidity'], [24, 'humidity', varies]])) {
+  for (const [[seed, air, change], profile] of inTurn([[25, 'extract', full => expect(withPlants(full)).toBeGreaterThan(0)], [27, 'balanced'], [19, 'humidity'], [24, 'humidity', varies]])) {
     it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, air, undefined, change), profile)))
   }
 })

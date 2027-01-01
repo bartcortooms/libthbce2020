@@ -39,6 +39,28 @@ describe('the leaves of the trees in the file', () => {
   })
 })
 
+describe('the plants on the walls of the file', () => {
+  const planted = (from, to) => home.replaceAll('<Is_Vegetalise>0</Is_Vegetalise><T_Simul_Deb_V>0</T_Simul_Deb_V><T_Simul_Fin_V>0</T_Simul_Fin_V>',
+    `<Is_Vegetalise>1</Is_Vegetalise><T_Simul_Deb_V>${from}</T_Simul_Deb_V><T_Simul_Fin_V>${to}</T_Simul_Fin_V>`)
+  const read = xml => {
+    const { declaration: { building: { envelope } }, report } = importRsee(xml)
+    return { sun: [...envelope.walls, ...envelope.roofs].map(({ declaredEffectiveBoundary: sun }) => sun).filter(sun => sun?.bSolar === 1), notes: report.approximated.filter(({ code }) => code === 'GREEN_SURFACE') }
+  }
+  it('count between their hours, and are written back', () => {
+    const { sun, notes } = read(planted(2161, 6553)), bare = read(home).sun
+    expect(sun.length).toBeGreaterThan(0)
+    // The invented file gives plants the factors of the bare wall.
+    for (const [i, each] of sun.entries()) expect(each).toMatchObject({ factorSource: 'VEGETATED', vegetatedSfC: bare[i].sfC, vegetatedSfE: bare[i].sfE, vegetationStart: 2161, vegetationEnd: 6553 })
+    expect(notes).toEqual([])
+    expect(read(exportRsee(importRsee(planted(2161, 6553)).declaration).xml).sun).toEqual(sun)
+  })
+  it('do not count, with a note, when the file has no season for them', () => {
+    const { sun, notes } = read(planted(0, 0))
+    expect(sun).toEqual(read(home).sun)
+    expect(notes).toEqual([expect.objectContaining({ code: 'GREEN_SURFACE' })])
+  })
+})
+
 describe.each([
   ['a home', home, text => { const { declaration } = importRseeEnergy(text); return compileDeclaration(declaration, teachingClimate(siteOf(declaration))) }],
   ['an office', electricOffice, text => { const { declaration } = importRseeOffice(text); return compileBioclimatic(declaration, teachingClimate(siteOf(declaration))) }]
@@ -78,6 +100,6 @@ it.each(['published', 'closest'])('the fast calculation has the same shade on wi
     for (const figure of ['bbio', 'dh', 'cep']) expect(fast[figure](study)[figure], figure).toBeCloseTo(report[figure].value, 3)
     return report
   }
-  const open = await run([]), shaded = await run([{ kind: 'deciduous', horizon: heights, vegetationStart: 2500, vegetationEnd: 7300 }])
+  const open = await run([]), shaded = await run([{ kind: 'deciduous', horizon: heights, vegetationStart: 2508, vegetationEnd: 7310 }])
   for (const figure of ['bbio', 'dh', 'cep']) expect(shaded[figure].value, figure).not.toBeCloseTo(open[figure].value, 2)
 }, 60000)

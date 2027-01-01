@@ -99,7 +99,7 @@ const closest = await simulate(closestToOfficialResults(study))
 - Each calculation takes it by itself as well: `withBbioProfile(study, 'closest')`, `withComfortProfile` and `withEnergyProfile`. A declaration keeps that word. A later version can know more rules, so its `closest` can give other results. [The words](comfort-comparison.md#the-words) ask for the rules one by one.
 - The [Atelier](studio/page.md#two-calculations) opens with these rules and can be set to the text.
 - It is an estimate, and never proof of compliance.
-- It is made of [the comparison profiles](comfort-comparison.md) and refuses what they refuse, such as vegetated walls.
+- It is made of [the comparison profiles](comfort-comparison.md) and refuses what they refuse.
 
 ## How close it comes
 

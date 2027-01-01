@@ -496,4 +496,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-644 | Equipment of a sports hall in a study file | [Sports halls](sports-halls.md#sports-halls-and-canteens-in-a-study-file) |
 | AMB-645 | What a tank of heating water owes, closest to official results | [Shared boilers and heat networks](shared-boilers.md#heat-networks) |
 | AMB-646 | DH and Cep of school canteens | [Teaching](teaching.md#dh-and-cep-of-school-canteens) |
-| AMB-647 | The season of planted walls and roofs | [Walls, ground and unheated spaces](walls.md#walls-and-what-meets-them) |
+| AMB-657 | The season of plants on walls and of trees | [Walls, ground and unheated spaces](walls.md#walls-and-what-meets-them) |

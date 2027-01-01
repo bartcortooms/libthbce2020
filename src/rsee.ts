@@ -1005,16 +1005,21 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
   // Opaque surfaces: declared U, declared solar factors, orientation and tilt as written.
   const surfaces = childrenOf(child(group, 'Paroi_opaque_Collection'), 'Paroi_Opaque')
   let buffered = 0, opaque = 0
+  /** AMB-657: the solar factors of plants and their season. Without hours that make a season the ordinary factors stay. */
+  const plantsOn = (item: XmlNode, where: string) => {
+    if (choice(item, 'Is_Vegetalise', [0, 1]) !== 1) return { factorSource: 'DECLARED' }
+    const season = leavesOf(ledger, item, ['T_Simul_Deb_V', 'T_Simul_Fin_V'])
+    if (season) return { factorSource: 'VEGETATED', vegetatedSfC: number(item, 'Sfc_Vk', where), vegetatedSfE: number(item, 'Sfe_Vk', where), ...season }
+    approximated.add('GREEN_SURFACE', 'Walls or roofs with plants, for which the file gives no season: carried with their ordinary solar factor all year. The method uses another solar factor while the plants have leaves (Annexe III Eqs. 292–293).', 1)
+    return { factorSource: 'DECLARED' }
+  }
   surfaces.forEach((item, i) => {
     const where = 'Paroi_Opaque[' + (i + 1) + ']'
     if (without(item, 'Ak', where)) return
     opaque++
     const kind = number(item, 'Type_Paroi_Inclk', where), written = number(item, 'Beta', where), beta = kind === 3 ? within(written, 180, 180) : within(written, 0, 90)
     const buffer = bufferOf(item, where)
-    const planted = choice(item, 'Is_Vegetalise', [0, 1]) === 1, season = planted ? leavesOf(ledger, item, ['T_Simul_Deb_V', 'T_Simul_Fin_V']) : undefined
-    if (planted && !season) {
-      approximated.add('GREEN_SURFACE', 'Vegetated walls or roofs without a usable season in the file: carried with their ordinary solar factor all year. The method uses another solar factor while the plants have leaves (Annexe III Eqs. 292–293).', 1)
-    }
+    const plants = plantsOn(item, where)
     const sfC = number(item, 'Sf_ck', where), sfE = number(item, 'Sf_ek', where)
     const behindGlass = buffer?.sunlit, masks = farMasks(item, 'wall, roof or floor', !buffer || behindGlass !== undefined)
     behindGlass?.face(id + '-opaque-' + (i + 1), groupId)
@@ -1025,8 +1030,7 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
         bTherm: buffer.b, bSolar: 0, bVoute: 0, sfC: 0, sfE: 0 }
     } else {
       boundary = { kind: 'DECLARED_EFFECTIVE', azimuthalMasks: masks, nearMasks: [],
-        ...(season ? { factorSource: 'VEGETATED', vegetatedSfC: number(item, 'Sfc_Vk', where), vegetatedSfE: number(item, 'Sfe_Vk', where), ...season } : { factorSource: 'DECLARED' }),
-        bTherm: 1, bSolar: 1, bVoute: behindGlass ? 0 : 1, sfC, sfE }
+        ...plants, bTherm: 1, bSolar: 1, bVoute: behindGlass ? 0 : 1, sfC, sfE }
     }
     const common = { id: id + '-opaque-' + (i + 1), name: 'Opaque surface ' + (i + 1), groupId, area: number(item, 'Ak', where),
       uValue: number(item, 'Uk', where), orientation: orientation(number(item, 'Alpha', where)), declaredEffectiveBoundary: boundary }

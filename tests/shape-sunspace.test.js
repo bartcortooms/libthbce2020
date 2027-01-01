@@ -212,12 +212,11 @@ const figures = async study => {
   return ['bbio', 'dh', 'cep'].map(key => report[key].value ?? JSON.stringify(report[key]))
 }
 
-/** Plants on every wall that takes sunlight, behind the glass too. */
+/** Plants on every second wall that takes sunlight, and on the one behind the glass. */
 function planted(study) {
   const full = declaration(study)
-  expect(withPlants(full.building)).toBeGreaterThan(1)
-  // The Cep follows drawn walls to their colours otherwise. These have finished values.
-  full.cep.thermalInputRoute = { kind: 'FINISHED_VALUES_NOT_CHECKED_2026', appliesToPartId: full.building.id, source }
+  expect(withPlants(full)).toBeGreaterThan(1)
+  expect(full.building.envelope.walls.find(({ declaredEffectiveBoundary: glazed }) => glazed).declaredEffectiveBoundary.factorSource).toBe('VEGETATED')
   return compileDeclaration(full, study.climate)
 }
 

@@ -26,9 +26,9 @@ describe('the fast DH agrees with the library', () => {
   for (const kind of systems) for (const profile of both) it(`${kind}, ${profile}`, () => agree(withComfortProfile(example(kind), profile)))
   // Electric heaters, a heat pump on radiators and on a floor, a gas boiler; an electric tank and a heat pump for the water.
   for (const [i, seed] of [2, 5, 8, 11, 14, 27, 28].entries()) for (const profile of [both[i % 2]]) it(`random house ${seed}, ${profile}`, async () => {
-    // The last one has Venetian blinds of every kind. Two have screens against glare, and one has plants on its walls.
+    // The last one has Venetian blinds of every kind. Two have screens against glare, and one has plants on some walls, which keep their own factors with the rule about walls in the sun.
     const full = randomFull(seed, undefined, seed === 28 ? 'blinds' : '')
-    if (seed === 8) expect(withPlants(full.building)).toBeGreaterThan(0)
+    if (seed === 5) expect(withPlants(full)).toBeGreaterThan(0)
     if (seed === 2 || seed === 28) expect(withScreens(full.building)).toBeGreaterThan(0)
     await agree(withComfortProfile(compileDeclaration(full, await summerAt(full)), profile))
   })

@@ -306,8 +306,7 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
       if (b === 1 && bSolar === 1 && bSky === 1) {
         masks = masksOf(boundary)
         plants = own
-      }
-      else if (bSolar === 0 && bSky === 0) {
+      } else if (bSolar === 0 && bSky === 0) {
         // Annexe III §5.17: a surface to an unheated space receives neither sun nor sky.
         boundary.skip('azimuthalMasks', 'nearMasks')
         buffer = bufferOf(b)
