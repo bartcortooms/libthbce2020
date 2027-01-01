@@ -490,3 +490,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-638 | Where the heat of a gas boiler in the home goes, closest to official results | [Boilers and stoves of a home](boilers.md#gas-boilers) |
 | AMB-639 | Efficiency of a gas boiler in use, closest to official results | [Boilers and stoves of a home](boilers.md#gas-boilers) |
 | AMB-640 | A window can have a second protection, a screen inside that only takes away glare … | [Shutters and blinds](shutters.md#screens-against-glare) |
+| AMB-641 | How far and how often a lift moves, closest to official results | [Flats, rows of houses, shared areas and lifts](flats.md#lifts) |
