@@ -13,7 +13,7 @@ const house = exampleHouse('electric')
 const { xml, report } = exportRsee(bioclimaticDeclaration(compile(house, teachingClimate(siteOf(house)))))
 ```
 
-**It is not a regulatory filing**, and the file says so in its first lines. It holds `RSET/Entree_Projet` only, in the edition 2025.E1 of the engine input. That part is valid by the schema `RSET.xsd` 2025E100, which RE2020 software carries. We have not found the schema on a site of the ministry, so it is not in this repository. Only this library is known to read the file: no RE2020 tool and not the official engine has been tried, and they may ask for the equipment.
+**It is not a regulatory filing**, and the file says so in its first lines. It holds the input of the calculation only (`RSET/Entree_Projet`).
 
 | In the declaration | In the file |
 | --- | --- |
@@ -23,7 +23,7 @@ const { xml, report } = exportRsee(bioclimaticDeclaration(compile(house, teachin
 | Floor on the ground | Its equivalent U, facing down, without sun |
 | Surface facing an unheated space | An unheated space with the same factor b |
 | Department | 1 to 9 without a zero, and Corsica as the format numbers it: 99 for 2A and 100 for 2B |
-| Fields that the schema requires and the Bbio does not use | “None” or “not applicable” where the format has such a value: no equipment, no heat network, no plants on walls. The [list](#fields-that-only-the-schema-asks-for) has the others |
+| Fields that the schema requires and the Bbio does not use | [A neutral value](#fields-that-only-the-schema-asks-for) |
 | Equipment | Left out. Cep, Cep,nr and DH cannot be computed from the file |
 | Results | Left out. In a study file they are those of the official engine |
 | Coordinates, starting state, names, plan, address, permit date | Left out |
@@ -34,21 +34,29 @@ Tests open the exported file again and compare. With the same coordinates and st
 
 In the Atelier, open **Enregistrer · Save**, then **Données et formats techniques · Data and technical formats**, and save **L’enveloppe au format RSEE · The envelope in RSEE format**. The page then lists what the file holds in another form and what it leaves out.
 
+### The edition
+
+The file has the edition **2025.E1**, and is valid by its schema `RSET.xsd` 2025E100. RE2020 software carries that schema. We found it on no site of the ministry, so it is not in this repository.
+
+The edition 2026.E1 is for permits from 1 July 2026. Its schema requires the mean ceiling height of each zone (`HSP_moy`), which the schema of 2025.E1 does not allow, so one file cannot be valid by both. We write 2025.E1 because more programs can read it: those of before the summer of 2026 do not know the newer one, and the list of changes of one program that has the newer one (Pleiades, 2026) speaks of study files from before it. The ceiling height counts for the maximum only, and not for the Bbio.
+
+We have not opened the file in another program. One may still refuse it because it has no equipment.
+
 ### Fields that only the schema asks for
 
-They change nothing in the Bbio. `report.approximated` has a line for each thing that the declaration does not say.
+They change nothing in the Bbio. `report.approximated` has a line for what the declaration does not say.
 
-| Field | Value | Why |
-| --- | --- | --- |
-| `Mode` | 0 | Only the Th-B calculation: the file has no equipment for the others |
-| `Statut_PEF_Projet`, `PEF_bois`, `PEF_rdch` | 0, 1, 1 | The project asks for no factors of its own. 1 is the factor of the decree for wood and for heat networks |
-| `Zone_Ete_Int_Lit` | 1 | More than 10 km from the sea. The declaration does not say it (`SUMMER_ZONE`) |
-| `Nocc` | The adults of the method | Annexe III §4.1.3.6.3.1 has no other number of people |
-| `Qv_inocc_BBIO` | That of the occupied hours | The conventional airflow of a home is constant (§6.1.3) |
-| `Delta_trav_surv` | 1 | Air can cross a house |
-| `Exp_BR_Groupe` | The noisiest class of its bays | |
-| `S_combles` | That of `bbioFiling`, or 0 | The finished attic floor below 1.8 m counts for the maximum only (`FINISHED_ATTIC`) |
-| `Type_Ouvrant` | 0 | The first type for every bay. The ratio that opens is written beside it, and that one counts |
-| `Amq_surf`, `Cmq_surf` | Those of the inertia class | Annexe III §5.21 |
-| Sequential and annual inertia | Class 1 | No more than the daily inertia, because the declaration says nothing of it (`LONG_INERTIA`) |
-| `Uap_*`, `Sw*_ap`, `Tl*_ap` of a bare bay | Those of the open bay | Nothing closes before it |
+| Field | Value |
+| --- | --- |
+| Equipment, heat networks, plants on walls | None |
+| `Mode` | 0: the Bbio only |
+| `PEF_bois`, `PEF_rdch` | 1, the factors of the decree |
+| `Zone_Ete_Int_Lit` | 1, more than 10 km from the sea (`SUMMER_ZONE`) |
+| `Nocc` | The adults of the method (§4.1.3.6.3.1) |
+| `Qv_inocc_BBIO` | The airflow of the occupied hours, as a home has one airflow (§6.1.3) |
+| `Delta_trav_surv` | 1, as air can cross a house |
+| `Exp_BR_Groupe` | The noisiest class of its bays |
+| `S_combles` | That of `bbioFiling`, or 0 (`FINISHED_ATTIC`) |
+| `Type_Ouvrant` | 0, the first type. The ratio that opens is written beside it, and that one counts |
+| Sequential and annual inertia | Class 1, no more than the daily inertia (`LONG_INERTIA`) |
+| `Uap_*`, `Sw*_ap`, `Tl*_ap` of a bare bay | Those of the open bay |
