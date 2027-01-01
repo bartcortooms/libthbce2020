@@ -15,9 +15,17 @@ import { circuit, climate, homesWithFloors, homesWithTank, machineIn, radiators,
 
 const near = (found, wanted, name, precision = 1e-8) => expect(Math.abs(found - wanted), name).toBeLessThanOrEqual(precision * Math.max(1, Math.abs(wanted)))
 const groupsOf = ({ uses }) => uses.map(({ zones: [{ groups: [group] }] }) => group)
-const yearOf = async (of, school) => {
-  const report = await simulateUses(together(of, school), { hours: 'all' }), groups = groupsOf(report)
+/** The calculation in Rust, which was written from the specification alone. */
+async function expectSameInFast(uses, report, within) {
+  const fast = await loadFast(), cep = fast.cepUses(uses)
+  expect(cep.reason).toBeUndefined()
+  report.uses.forEach((use, i) => near(cep.uses[i].cep, use.cep.value, 'the fast Cep of use ' + i, within))
+  groupsOf(fast.dhUses(uses)).forEach(({ dh }, i) => near(dh, groupsOf(report)[i].dh.value, 'the fast DH of use ' + i, 1e-8))
+}
+const yearOf = async (of, school, within = 1e-8) => {
+  const uses = together(of, school), report = await simulateUses(uses, { hours: 'all' }), groups = groupsOf(report)
   expect([...groups.map(({ dh }) => dh), report.cep, report.cepNr].map(({ status, reasons }) => reasons ?? status)).toEqual(Array(4).fill('computed'))
+  await expectSameInFast(uses, report, within)
   return groups[0].hours.energy.map((hour, i) => [hour, groups[1].hours.office[i]])
 }
 
@@ -54,8 +62,9 @@ describe('one house and a school on one heat pump with one tank, always connecte
 })
 
 describe('flats with heated floors and a school with radiators on machines for the rooms alone', () => {
+  // By the text the water heaters of these flats differ a little in the fast calculation, also without the school (docs/fast.md).
   it('have together what the machines give and use for both', async () => {
-    const of = homesWithFloors(), flats = 3, rows = await yearOf(of, rooms(of)), { generator } = machineIn(of)
+    const of = homesWithFloors(), flats = 3, rows = await yearOf(of, rooms(of), 2e-5), { generator } = machineIn(of)
     const pump = prepareAirWaterHeatPump({ ...generator, compressor: { ...generator.compressor, emitterTypology: typeof generator.compressor.emitterTypology === 'number' ? generator.compressor.emitterTypology : 1 } }), { generatorId, generationId, groupId } = pump
     let shared = 0
     for (const [i, [flat, school]] of rows.entries()) {
@@ -99,8 +108,7 @@ describe('a heat pump that is not described alike, or does more', () => {
   it('is refused for each use by itself', async () => {
     const of = homesWithTank(), homes = await simulate(compileDeclaration(of, climate), { indicators: ['dh', 'cep'] }), school = await simulate(compileBioclimatic(rooms(of), climate), { indicators: ['dh', 'cep'] })
     for (const { status, reasons } of [homes.dh, homes.cep, school.dh, school.office.cep]) expect([status, reasons[0].message]).toEqual(['unsupported', expect.stringContaining('simulateUses calculates them together')])
-    // The fast calculation has no such plant yet, and says so.
     const fast = await loadFast()
-    for (const found of [fast.cep(compileDeclaration(of, climate)), fast.cepUses(together(of, rooms(of)))]) expect(found).toMatchObject({ refused: 'EQUIPMENT', reason: expect.stringContaining('of several uses') })
+    for (const found of [fast.cep(compileDeclaration(of, climate)), fast.dh(compileDeclaration(of, climate))]) expect(found).toMatchObject({ refused: 'EQUIPMENT', reason: expect.stringContaining('of several uses') })
   }, 60000)
 })

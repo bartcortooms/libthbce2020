@@ -24,14 +24,8 @@ const networksOf = (circuits, all = []) => [...all.map(pipes => ({ pipes, circui
 /** The engine counts the first circuit of a group as the group itself, and the others behind all groups of the building. Beside the air of a ventilation unit, which is then the group itself, all circuits are others. */
 const numbered = (circuits, { place, next, byUnit }) => circuits.map((one, k) => ({ ...one, number: byUnit ? next + k : k === 0 ? place : next + k - 1 }))
 const groupsOf = ({ circuits }) => list(circuits.map(({ number }) => [number]))
-/** The common pipes of a generation that heats. With several networks the others stand between the pipes of the first and its pump. */
-function commonOfAll([first, ...others], bufferFactor) {
-  if (first === undefined) return [...list([]), ...commonOf()]
-  const ofNetwork = network => [...groupsOf(network), ...commonOf(network.pipes, bufferFactor)]
-  if (others.length === 0) return ofNetwork(first)
-  const own = ofNetwork(first)
-  return [...own.slice(0, -2), 4, ...list(others.map(ofNetwork)), ...own.slice(-2)]
-}
+/** The networks of a generation that heats, as in `numbersOfGeneration`. Where the machines warm the air of a unit alone, one without a group stands for them. */
+const networksInGeneration = (all, bufferFactor) => (all.length ? all : [{ circuits: [] }]).map(({ circuits, pipes }) => { const metres = commonOf(pipes, bufferFactor); return { places: circuits.map(({ number }) => number), metres: metres.slice(0, 5), rest: metres.slice(5) } })
 
 /** The circuits from the plant to the coils of the ventilation units: `warm`, `cold` and the place of the unit among those of the group (AMB-573). */
 export function circuitsToUnits({ heating, ventilation }) {
@@ -57,17 +51,18 @@ function coldOf({ emitters, commonPipes = {}, bufferFactor = 1, cooling }, pump,
 /** What a group on such machines adds to the building, with its tank if they warm one. `size`: as in `oneMachineOf`. `toUnits`: as in `networkOfOffices`. `fanOf`: the fans of an emitter as numbers. `at`: the place of the group, and the places of its ventilation units, also as the pipes with warm water name them (`onWater`), and how many generations, cooling machines and parts of groups stand before its own. */
 export function circuitsOf({ heating, hotWater }, size, { location, standby, fanOf, toUnits, at }) {
   const warming = heating.emitters.filter(warms), byUnit = warming.some(ofUnit)
-  const { emitters, commonPipes = {}, bufferFactor = 1, machine, cooling } = heating, emission = lib.emittersOfCircuits(heating), { ofRequest } = lib.resolveEmittersOfParts(emission), emitter = emitterOf({ emitter: emission }), asked = emitter.at(-1)
+  const { emitters, commonPipes = {}, bufferFactor = 1, machine, cooling, sharedAs, connection } = heating, emission = lib.emittersOfCircuits(heating), { ofRequest } = lib.resolveEmittersOfParts(emission), emitter = emitterOf({ emitter: emission }), asked = emitter.at(-1)
   const circuitOf = ({ pipes = lib.NO_PIPES, ...water }, name) => networkOf(lib.waterCircuitOf(water, 'g', name, pipes, undefined, location), bufferFactor)
   const heaters = warming.map((one, k) => ({ ...(isPartly(one) ? one.heating : one), kind: one.kind, asked: asked * ofRequest[k], name: 'emitter-' + (k + 1) }))
   const circuits = numbered(heaters.filter(({ kind }) => kind !== 'ELECTRIC' && kind !== 'SUPPLIED_AIR').map(({ circuit, commonPipes: link, asked: part, name }) => ({ asked: part, link, pipes: circuitOf(circuit, name) })), { place: at.place, next: at.warmParts, byUnit }), [first, ...others] = byUnit ? [undefined, ...circuits] : circuits
   // For each unit one circuit for the coil that warms the fresh air and the one against frost, and one for the coil that cools the air.
   const toWarm = toUnits.flatMap(({ warm, unit }) => warm ? [[at.onWater[unit], ...circuitOf(warm, 'air-unit')]] : [])
   const { taps, water, pump } = machine.hotWater ? tankOfMachine(hotWater, heating, size) : { pump: { heating: lib.prepareAirWaterHeatPump({ kind: 'AIR_OUTDOOR_WATER_HEATING', ...IDS, service: 'HEATING', ...machine }) } }
-  // The number of machines on the one tank counts only closest to official results (HOT_WATER_TIME_PER_MACHINE).
-  const makes = water ? [1, ...list([[at.place]]), ...NO_LOOP, 9, machine.identicalMachines, 1, ...water] : [0]
+  // The numbers of machines and of tanks count only closest to official results (HOT_WATER_TIME_PER_MACHINE).
+  const makes = water && [9, machine.identicalMachines, hotWater.count ?? 1, ...water]
   // It stands in the space of its pipes or among the rooms, and the temperature of its water follows them or is always the same. All its machines are one heater here, so its part of the nominal power is 1 of 1 W.
-  const generation = [heating.location === 'HEATED_VOLUME' ? 1 : 0, bufferFactor, 1, ...commonOfAll(networksOf(circuits, commonPipes.warm), bufferFactor), 0, ...(heating.constantWaterC === undefined ? [1, 0] : [0, heating.constantWaterC]), ...list(toWarm), ...makes, water ? 1 : 0, 1, 1, 2, ...heatingPumpOf(pump)]
+  const generation = { isCommon: sharedAs !== undefined, place: [heating.location === 'HEATED_VOLUME' ? 1 : 0, bufferFactor], networks: networksInGeneration(networksOf(circuits, commonPipes.warm), bufferFactor), isPermanent: connection === 'PERMANENT',
+    control: heating.constantWaterC === undefined ? [1, 0] : [0, heating.constantWaterC], units: toWarm, loops: water ? [{ places: [at.place], metres: [], rest: NO_LOOP }] : [], source: makes, heaters: [water ? 1 : 0, 1, 1, 2, ...heatingPumpOf(pump)] }
   const coldArea = emitters.filter(cools).reduce((sum, one) => sum + one.cooling.servedAreaRatio, 0)
   const base = { emitter, pipes: first?.pipes ?? [], ...(taps && { taps: tapsBehind(taps, 1) }), byUnit, warmParts: others.map(({ asked: part, pipes }) => [part, ...pipes, 0]), generations: [generation], electric: heaters.filter(({ kind }) => kind === 'ELECTRIC').map(({ asked: part, nominalPowerW }) => [part, nominalPowerW]),
     unitFans: emitters.filter(({ kind }) => kind === 'FAN_COIL').map(one => fanOf(one.fans, cools(one) ? one.cooling.servedAreaRatio / coldArea : 0, warms(one))) }
