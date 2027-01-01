@@ -58,8 +58,6 @@ export interface UnderfloorHydraulicHourInput {
   readonly relaunch: boolean;
   /** AMB-220: the other zone on the same plant. */
   readonly beside?: PlantBeside | undefined;
-  /** AMB-419: a constant flow that a restart asks for more than it can carry leaves warmer than water can be. The hour goes on with what Eq861 gives. */
-  readonly anyDeparture?: true;
   /** AMB-635: the part of `emitterWaterRequest` that radiators on the second circuit ask. */
   readonly ofRadiators?: number;
 }
@@ -496,7 +494,7 @@ export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCir
   const ofBoth = behind?.beside === undefined ? undefined : pipesOfTwoZonesHour(behind.pipes, ofZone, behind.beside, hour.outdoorAirC);
   // Eq. 918: behind one circuit, or equal ones, the water of the shared pipes is as warm as that of the circuit.
   const sharedPipes = ofBoth ?? sharedHeatingPipesHour(intergroup, { lossModulation, effectiveFlowM3PerHour: effectiveFlow,
-    nominalFlowM3PerHour: circuit.nominalFlowM3PerHour, meanWaterC: celsius(meanWaterC), outdoorAirC: hour.outdoorAirC });
+    nominalFlowM3PerHour: circuit.nominalFlowM3PerHour, meanWaterC: meanWaterC as Celsius, outdoorAirC: hour.outdoorAirC });
   const { insideLossWh, outsideLossWh, pumpWh } = sharedPipes ?? { insideLossWh: 0, outsideLossWh: 0, pumpWh: 0 };
   const generationFreshRequest = hour.emitterWaterRequest + heatedPipeLoss + unheatedPipeLoss + insideLossWh + outsideLossWh; // Eqs. 880 and 928
   const recovered = heatedPipeLoss + .6 * .5 * pumpElectricity + RECOVERED_OF_SHARED_PIPES * (ofBoth?.warmingWh ?? insideLossWh);
@@ -506,8 +504,9 @@ export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCir
     intergroupId: circuit.intergroupId, generationId: circuit.generationId,
     relaunch: hour.relaunch, operating: on, requiredFlowM3PerHour: requiredFlow,
     effectiveFlowM3PerHour: effectiveFlow, emitterDropK: emitterDrop,
-    lossModulation, pumpModulation, departureC: hour.anyDeparture ? departure as Celsius : celsius(departure), returnC: celsius(returnC),
-    meanWaterC: celsius(meanWaterC), bufferAirC: celsius(bufferAirC),
+    // AMB-419: a restart can ask a small constant flow for water above 100 °C. The method has no limit in the pipes, so the year goes on.
+    lossModulation, pumpModulation, departureC: departure as Celsius, returnC: returnC as Celsius,
+    meanWaterC: meanWaterC as Celsius, bufferAirC: celsius(bufferAirC),
     emitterWaterRequest: hour.emitterWaterRequest, heatedPipeLoss: wattHours(heatedPipeLoss),
     unheatedPipeLoss: wattHours(unheatedPipeLoss), groupPumpElectricity: wattHours(pumpElectricity),
     /** Of the circuits in the homes and of the shared pipes (Eq. 2505). */
@@ -524,6 +523,6 @@ export function calculateUnderfloorHydraulicHour(circuit: UnderfloorHydraulicCir
     },
     generationFreshRequest: wattHours(generationFreshRequest),
     /** ✅ Table 99, p. 592: at rest the water of a network of the generation is at 20 °C, whatever the rooms are at. */
-    generationNetworkMeanC: ofBoth?.meanWaterC ?? (on ? celsius(meanWaterC) : WATER_AT_REST_C),
+    generationNetworkMeanC: ofBoth?.meanWaterC ?? (on ? meanWaterC as Celsius : WATER_AT_REST_C),
   };
 }

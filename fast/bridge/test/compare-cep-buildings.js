@@ -106,6 +106,9 @@ export function withUnits(seed, part) {
     const highSpeedM3PerHour = other.between(600, 4000)
     Object.assign(unit.fans, { highSpeedM3PerHour, middleSpeedM3PerHour: 0.7 * highSpeedM3PerHour, lowSpeedM3PerHour: 0.4 * highSpeedM3PerHour })
   }
+  // Of two sets one may have its fans in the power of the machine: its coil dries nothing (AMB-064).
+  const last = dice(seed + 21e6)
+  if (sets.length > 1 && last.chance(0.4)) delete last.one(officeEquipment.heating.units).fans
   return declaration
 }
 export const handling = (from, number) => rooms(from, number, seed => randomOffices(seed, withRecirculation))

@@ -73,12 +73,6 @@ export function oneMachineOf({ heating, heatingEmitter, hotWater }, size, { loca
 /** That machine as a generation for the rooms and the taps of the group. The engine wants the heater that warms a tank to be the first of a row (1), also where it is alone. */
 const machineOf = ({ location, bufferFactor = 1 }, place, tank, pump) =>
   [...(location === 'HEATED_VOLUME' ? [1, 0] : [0, bufferFactor]), 1, 1, place, ...commonOf(), 0, 1, 0, 0, 1, 1, place, ...NO_LOOP, ...tank, 1, 1, 1, 2, ...heatingPumpOf(pump)]
-/** That machine in the DH, for its tank. The DH of offices has no heat from the pipes of the heating, so the rooms get theirs through `WIRES`. */
-export function machineInSummer({ heating, hotWater }, size, place) {
-  const { taps, water, pump } = tankOfMachine(hotWater, heating, size)
-  return { own: [0, ...tapsBehind(taps, 1), 1, ...WIRES], common: [], machines: [machineOf(heating, place, water, pump)] }
-}
-
 /** The same for one group whose radiators are on a heat network. `unit`: the place among its own of the ventilation unit whose air the network warms too, or nothing. */
 export function networkOfOffices({ substation, radiators: { pipes = lib.NO_PIPES, ...water }, sharedPipes, airUnit, bufferFactor = 1 }, heatingEmitter, { location, unit, at }) {
   const circuitOf = (circuit, name, own) => networkOf(lib.waterCircuitOf(circuit, 'g', name, own, undefined, location), bufferFactor)
@@ -86,6 +80,19 @@ export function networkOfOffices({ substation, radiators: { pipes = lib.NO_PIPES
   const toUnit = airUnit === undefined ? [] : [[at.units[unit], ...circuitOf(airUnit, 'air-unit', lib.NO_PIPES)]]
   return { emitter: emitterOf({ emitter: lib.emitterOfOffices(heatingEmitter) }), pipes: circuitOf(water, 'radiators', pipes),
     generations: [[substation.location === 'HEATED_VOLUME' ? 1 : 0, bufferFactor, 1, ...list([[at.place]]), ...commonOf(sharedPipes, sharedPipes?.bufferThermalCoefficient), 0, 1, 0, ...list(toUnit), 0, 0, 1, 1, ...substationOf({ ...substation, nominalPower: substation.nominalPowerW })]] }
+}
+
+/** What warms a group with water, in the DH: its pipes and generation as in the Cep, but nothing that cools. `warmed`: the ventilation unit whose air they warm too. Nothing for other heating. */
+export function warmedInSummer({ heating, heatingEmitter, hotWater, ventilation }, size, { location, at }) {
+  const given = { location, at, unit: lib.unitsOf(ventilation).findIndex(lib.hasCoil) }, { airUnit, cooling, ...others } = heating ?? {}
+  void cooling
+  if (heating?.kind === 'AIR_TO_WATER') return oneMachineOf({ heating: others, heatingEmitter, hotWater }, size, given)
+  const ofUnit = heating?.kind === 'HEAT_NETWORK' ? airUnit : airUnit?.warm
+  // The library gives the one circuit to the coils of all units.
+  refuse(ofUnit !== undefined && lib.unitsOf(ventilation).filter(unit => unit.preheating ?? unit.frostProtection).length > 1, 'VENTILATION', 'several units with coils on one circuit of warm water')
+  const warmed = ofUnit === undefined ? [] : [at.units[given.unit]]
+  if (heating?.kind === 'AIR_TO_WATER_CIRCUITS') return { ...circuitsOf({ ...others, airUnit: { warm: airUnit?.warm } }, { ...given, fanOf: () => [] }), warmed }
+  return heating?.kind === 'HEAT_NETWORK' ? { ...networkOfOffices(heating, heatingEmitter, given), warmed } : undefined
 }
 
 /** Electric heaters have no pipes, but behind a generation the engine wants them: without length or pump they lose nothing. So much water runs through them that its temperature says nothing, whatever the rooms ask. */

@@ -72,7 +72,7 @@ export function calculateSharedHpThDUnderfloorDemandHour(input: SharedHpThDUnder
       previous.generationCarry < 0 || input.unheatedBufferFactor < 0 || input.unheatedBufferFactor > 1) {
     throw new Error('Th-D hydraulic recovery/carry must be nonnegative and buffer factor within [0,1].');
   }
-  celsius(previous.operatingWaterC); celsius(input.outdoorAirC);
+  celsius(input.outdoorAirC);
   const requiredHpEmitterTypology = requireSharedHpHydronicPairing(hydronicMember(input.emitter), hydraulic);
   const inertia = resolveDhGroupInertia(thermal.inertia);
   const context = `Th-D shared hydronic group (floor or radiators) ${thermal.groupId}, hour ${thermal.endHour}`;

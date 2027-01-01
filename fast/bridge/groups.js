@@ -5,7 +5,7 @@
 import * as lib from './library.js'
 import { contextOf, fields, panelsOf, preparedCep, programmerOf, rulesHere, rulesOfCep, standbyOf, startOf } from './cep.js'
 import { BUILDING_VERSION, checkDeclarations, groupOf, preparedDh, rulesOfDh, rulesOfDhBuilding, slowOf, zoneBefore } from './dh.js'
-import { CLIMATES, electricityOfFlats, parksOf, rulesOfCepBuilding, sharedUsesOf, VERSION, withElectricity } from './cep-building.js'
+import { CLIMATES, electricityOfFlats, parksOf, rulesOfCepBuilding, sharedUsesOf, VERSION, withElectricity, withoutHotWater } from './cep-building.js'
 import { airMachinesOf, commonAirMachines, hasAirMachines } from './air-machines.js'
 import { behindPlant, cooledBy, coolerOf, generationsOf, heatOfCoils, lossSharesOfGenerations, plantIn, plantInSummer, WIRES } from './common-plant.js'
 import { sourcesOf, ventilationOf } from './extracted-air.js'
@@ -204,19 +204,17 @@ export function cepOfGroups(shared, timetables, dhs, climate) {
 /** The Cep of all zones together, from the answer of the engine, and what is known of each group in the order in which they were given. */
 export function cepOfZones({ zones }, dhs, answer) {
   const [cep, cepNr, areaM2] = answer
-  const groupsOf = ({ studies, plans, places }) => {
-    const { building } = preparedCep(studies[0], plans[0]), { altitude } = building.location, own = places.map(place => dhs[place])
-    refuse(building.zones[0].isCooled !== true && own.some(dh => dh > 350) && (altitude === 400 || altitude === 800), 'ALTITUDE')
-    return own.map((dh, i) => ({ dh, ...(answer[34 + 7 * places[i]] ? { coldTank: true } : {}) }))
-  }
+  const groupsOf = ({ places }) => places.map(place => ({ dh: dhs[place], ...(answer[34 + 7 * place] ? { coldTank: true } : {}) }))
   return { cep, cepNr, areaM2, zones: zones.map(zone => ({ groups: groupsOf(zone) })) }
 }
 /** The same for each of several buildings. Its numbers stand at the end of the answer, before those for wood in hot water, which are there only with a wood boiler. */
 export function cepOfBuildings(shared, dhs, answer) {
   const { zones } = cepOfZones(shared, dhs, answer), count = zones.length && Math.max(...shared.buildings) + 1
-  const [{ studies: [first], plans: [plan] }] = shared.zones, wood = burnsWood(preparedCep(first, plan).thc.sharedGasHeatingInstallation) ? 1 + count : 0, at = answer.length - wood - NUMBERS_OF_A_BUILDING * count
+  const [{ studies: [first], plans: [plan] }] = shared.zones, wood = burnsWood(preparedCep(first, plan).thc.sharedGasHeatingInstallation) ? 1 + count : 0, start = ({ length }) => length - wood - NUMBERS_OF_A_BUILDING * count
+  // The areas of the buildings add up to that of all.
+  const own = withoutHotWater(answer, dhs.length, found => Math.abs(zones.length && Array.from({ length: count }, (_, b) => found[start(found) + NUMBERS_OF_A_BUILDING * b + 2]).reduce((sum, m2) => sum + m2, -found[2])) < 1e-6 * found[2]), at = start(own)
   return { buildings: Array.from({ length: count }, (_, b) => {
-    const [cep, cepNr, areaM2] = answer.subarray(at + NUMBERS_OF_A_BUILDING * b)
+    const [cep, cepNr, areaM2] = own.subarray(at + NUMBERS_OF_A_BUILDING * b)
     return { cep, cepNr, areaM2, zones: zones.filter((_, z) => shared.buildings[z] === b) }
   }) }
 }
