@@ -117,7 +117,8 @@ function waterForUnit(seed, officeEquipment) {
     const warm = more.chance(0.7), frost = unit.exchanger !== 'NONE' && more.chance(0.5), cold = cooling !== undefined && more.chance(0.6)
     if (warm) unit.preheating = { outdoorBelowC: more.one([12, 15]), supplyC: more.one([17, 19]) }
     if (frost) unit.frostProtection = { staleAirAboveC: more.one([1, 5]) }
-    if (cold) unit.precooling = { outdoorAboveC: more.one([22, 24]), supplyC: more.one([16, 18]), coilWaterC: 9.5 }
+    // The text refuses such a coil beside water that evaporates (Eq. 388).
+    if (cold) Object.assign(unit, { precooling: { outdoorAboveC: more.one([22, 24]), supplyC: more.one([16, 18]), coilWaterC: 9.5 }, evaporativeCooling: 'NONE' })
     if (warm || frost || cold) officeEquipment.heating.airUnit = { ...(warm || frost ? { warm: { ...heating.circuit, pipes: around() } } : {}), ...(cold ? { cold: { ...cooling.circuit, ...around() } } : {}) }
   }
 }

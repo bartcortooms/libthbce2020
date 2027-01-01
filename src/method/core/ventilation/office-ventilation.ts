@@ -294,7 +294,9 @@ function meanOf(values: readonly number[], weights: readonly number[]): number {
 }
 const sumOf = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0);
 
-function requireCoils({ exchanger, preheating, frostProtection, precooling }: OfficeBalancedUnit) {
+function requireCoils({ exchanger, preheating, frostProtection, precooling, evaporativeCooling }: OfficeBalancedUnit) {
+  // ✅ Eq. 388, p. 359 (AMB-388).
+  if (precooling !== undefined && evaporativeCooling !== 'NONE') throw new Error('Office ventilation: a unit cannot have both precooling and evaporativeCooling (Annexe III, Eq. 388).');
   if (preheating !== undefined && ![preheating?.outdoorBelowC, preheating?.supplyC].every(Number.isFinite)) throw new Error('Office ventilation: preheating needs outdoorBelowC and supplyC.');
   if (frostProtection !== undefined && (exchanger === 'NONE' || !Number.isFinite(frostProtection?.staleAirAboveC))) throw new Error('Office ventilation: frostProtection needs an exchanger and staleAirAboveC.');
   if (precooling !== undefined && ![precooling?.outdoorAboveC, precooling?.supplyC, precooling?.coilWaterC].every(Number.isFinite)) throw new Error('Office ventilation: precooling needs outdoorAboveC, supplyC and coilWaterC.');

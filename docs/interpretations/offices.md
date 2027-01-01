@@ -52,6 +52,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *The pump* (Eqs. 566 and 567, p. 386). Its electricity follows from the water that the air takes up, in kg/s, as Eq. 486 gives it and Tableau 61 has it. Without evaporation there is none.
   - *Doubt about that unit: high.* The curve looks like the pressure of a pump times a flow, divided by an efficiency, and fits litres per hour better. The page converts nothing, so we keep kg/s. For 10 litres per hour that gives about 5 W, and litres per hour about 7 W.
   - *Before version 0.24.0* the library did not count this electricity, by mistake.
+  - *Beside a coil that cools the fresh air* (Eq. 388, p. 359) the unit is refused, as the text refuses it. Its condition names every evaporative cooling (`Type_HR_Ete` > 0), and so does its message. The sentences on pp. 359 and 383 name only water in the supply air (« humidification directe »), so a unit with water in the stale air may have been meant to be allowed. Until version 0.24.0 such a unit was calculated.
 - **AMB-389 · Windows opened for fresh air** (§6.2.3.2.3 and §5.13, Eqs. 162, 256 and 413). In rooms without a system the declared flow is taken 1.7 times (Cfenb) in the hours of use. When people also open the windows against the heat, the larger of the two flows counts, not their sum.
   - *Why.* Eq. 256 takes the larger one.
   - *Doubt:* small.

@@ -4,7 +4,7 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ## 0.25.0
 
-Thirteen cases change for a declaration that 0.24.0 accepts, the first thirteen below. Six of them change only closest to official results. One kind of study file is read in another way:
+Thirteen cases change for a declaration that 0.24.0 accepts, the first thirteen below. Six of them change only closest to official results. One ventilation unit is now refused, and one kind of study file is read in another way:
 
 ### Calculated results
 
@@ -21,6 +21,7 @@ Thirteen cases change for a declaration that 0.24.0 accepts, the first thirteen 
 - **Evaporative cooling in a ventilation unit for several groups that blows air of the rooms in again,** in offices and teaching. Water evaporates when the groups are warm enough on average. That mean now takes the air of the hour before, as it takes their temperatures, and no longer the air of this hour (AMB-486). In the invented zones where we looked the Cep changes by at most 0.006 kWh/m². DH and a unit for one group do not change.
 - **Offices and teaching with a coil that warms the fresh air,** to a set temperature or against frost, in DH. The heat of the coil now counts when a group decides whether its heating season goes on, as it does in the Cep and in homes (pp. 87, 610, 656 and 1389 of Annexe III). It was left out by mistake. In invented buildings the DH changes by up to 4 °C·h, or 0.4 %, and in our two studies with such a coil by less than 0.007 °C·h. Published and closest to official results. (AMB-412)
 - **Machines that make cold water for fan coils and for the coil of a ventilation unit,** in the Cep of offices. The machine now works at the temperature of the warmest of the circuits that run, as equation 1011 of Annexe III prints (p. 672). It took the coldest, without a recorded reason. In four invented buildings the Cep falls by 0.01 to 0.17 kWh/m², and in the one study by 0.005. Published and closest to official results. (AMB-423)
+- **A ventilation unit with both a coil that cools the fresh air and water that evaporates in the stale air,** in offices and teaching, is now refused, as equation 388 of Annexe III does (p. 359). It was calculated by mistake (AMB-388).
 - **Several groups or zones on one common plant without pipes in between,** such as houses in a row, in a study file. Their heating waters now mix by their flows where they meet, as equations 906, 907 and 918 of Annexe III say (pp. 598 and 602). The import dropped that meeting point, by mistake, and the plant worked at the temperature of the warmest circuit. In the four buildings of the one study that has this the Cep falls by 0.02 to 0.03 kWh/m² (at most 0.06 %). Bbio and DH do not change. (AMB-623)
 
 ### Declarations and interface

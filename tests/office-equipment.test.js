@@ -57,6 +57,7 @@ describe('the balanced unit', () => {
     const [cooled, cool, winter] = [hour(1), hour(2, { previousAir: air(23.9) }), hour(3, { coolingSeason: false })].map(now => machine.advance(now).unit)
     expect([cooled.evaporates, cool.evaporates, winter.evaporates]).toEqual([true, false, false])
     expect(cooled.stale).toBeLessThan(20)
+    expect(() => ventilation(unitOf({ evaporativeCooling: { roomsAboveC: 24 }, precooling: { outdoorAboveC: 24, supplyC: 18, coilWaterC: 10 } }))).toThrow(/Eq. 388/)
     expect([cooled.electricityW > cool.electricityW, winter.electricityW]).toEqual([true, cool.electricityW])
     expect(cooled.supplied).toBeCloseTo(20 + 0.8 * (cooled.stale - 20), 10)
   })
