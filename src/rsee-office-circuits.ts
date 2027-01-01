@@ -210,9 +210,13 @@ type Made = Pick<OfficeAirWaterCircuits, 'machine' | 'cooling'> & { readonly hot
 function machinesWithTank(plant: Plant, cooled: boolean, note: NoteOfPlant): Made | undefined {
   const { reading, generation } = plant, { records } = reading, found = plantWithTank(records, generation, cooled)
   if (!found || records.others().some(other => generationsBehindTaps({ records: other }).includes(records.number(generation, 'Index')))) return undefined
-  const machine = machineWithTankOf(reading, found.machine), hotWater = tankOf(reading, found), cooling = cooled ? coolingOf(plant, withFilledCells(records, found.machine, note), modes.coolingWaterBesideTank) : undefined
-  if (!machine || !hotWater || (cooled && !cooling)) return undefined
-  return { machine: { identicalMachines: records.number(found.machine, 'Rdim')!, ...machine } as unknown as OfficeAirWaterCircuits['machine'], hotWater, ...(cooling && { cooling }) }
+  // The tank of a common plant may have the taps of another use alone.
+  const isForOthers = records.onCommonPlant && !generationsBehindTaps({ records }).includes(records.number(generation, 'Index'))
+  const machine = machineWithTankOf(reading, found.machine), hotWater = isForOthers ? undefined : tankOf(reading, found), cooling = cooled ? coolingOf(plant, withFilledCells(records, found.machine, note), modes.coolingWaterBesideTank) : undefined
+  if (!machine || (!hotWater && !isForOthers) || (cooled && !cooling)) return undefined
+  // Each of the equal tanks has its own machines.
+  const identicalMachines = records.number(found.machine, 'Rdim')! * records.number(found.tank, 'nb_assembl')!
+  return { machine: { identicalMachines, ...machine } as unknown as OfficeAirWaterCircuits['machine'], ...(hotWater && { hotWater }), ...(cooling && { cooling }) }
 }
 
 /** The water of the machines follows what the circuits need, or has one temperature. Below what they need the text does not allow that (Eq. 983). */

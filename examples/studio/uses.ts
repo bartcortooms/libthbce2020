@@ -110,7 +110,7 @@ const isOnPlant = (own: Installed | null): boolean => {
   const heating = own?.officeEquipment?.heating
   return (heating !== undefined && 'connection' in heating) || Boolean(own?.parts?.some(isOnPlant))
 }
-/** Whether boilers or a heat network serve several uses of the building. Then the DH of one depends on what the others ask, and all are calculated together (AMB-462). */
+/** Whether boilers, a heat network or heat pumps serve several uses of the building. Then the DH of one depends on what the others ask, and all are calculated together (AMB-462 and AMB-677). */
 export const hasCommonPlant = (house: unknown) =>
   besideOf(house) !== undefined &&
   [house as Installed, ...besideOf(house)!.map(({ declaration }) => declaration as Installed)].some(isOnPlant)

@@ -34,7 +34,8 @@ import { emittersOfCircuits } from './office-circuits.js';
 import { boilersOf, emitterOf, prepareOfficeHeating, type OfficeHeating, type WarmWaterNeed } from './office-heating.js';
 import type { LiftInstallation } from '../core/lifts.js';
 import type { OfficeLift } from './office-lifts.js';
-import { canBeCommon, prepareOnCommonPlant } from './office-common-plant.js';
+import { canBeCommon } from './office-common-plant.js';
+import { prepareOnCommonPlant } from './office-common-pumps.js';
 import { hotWaterHour, isAssumed, prepareOfficeHotWater, type OfficeHotWater } from './office-hot-water.js';
 import type { BuildingPhotovoltaicInstallation } from '../core/generation/photovoltaic-field.js';
 import type { CarParkInstallation } from '../core/car-park.js';
@@ -118,7 +119,7 @@ function emitterOfOffices({ heating, heatingEmitter }: Pick<OfficeEquipment, 'he
 
 /** The plant that the group has with other uses of the building, with the rules of homes for it (AMB-462). */
 function commonPlantOf({ heating, heatingEmitter: emitter, hotWater, comfortProfile }: OfficeEquipment, group: Building['zones'][number]['groups'][number], site: Building['location'], usage: UsageType, among: AmongGroups | undefined) {
-  return among?.plant && canBeCommon(heating) ? prepareOnCommonPlant({ heating, emitter, hotWater, usage }, group, site, among.plant, generatorRulesOf(id => !isOfEnergyAlone(id) && usesDhRule(comfortProfile as DhComparisonProfile | undefined, id))) : undefined;
+  return among?.plant && canBeCommon(heating) ? prepareOnCommonPlant({ heating, emitter, hotWater, usage }, group, site, among.plant, { generator: generatorRulesOf(id => !isOfEnergyAlone(id) && usesDhRule(comfortProfile as DhComparisonProfile | undefined, id)) }) : undefined;
 }
 const ENERGY_ALONE = ['WOOD_BOILER_LOSS_OF_2012', 'WOOD_BOILER_IN_USE_OF_2012', 'BOILER_ELECTRICITY_ON_ONE_LINE'] as const;
 /** Rules of boilers that change what they use and not the DH. */

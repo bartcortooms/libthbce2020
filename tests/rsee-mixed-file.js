@@ -14,8 +14,8 @@ export const besideOffices = (homes, own = offices) => replaced(joined(homes, ow
 export const mixed = besideOffices(flats)
 /** The same with one heater for both. */
 export const onOneHeater = replaced(mixed, '<Id_Gen>105<', `<Id_Gen>${flats.match(/<Generation><Index>(\d+)</)[1]}<`)
-/** Flats with boilers or a heat network that also heat these offices, whose own plant goes. */
-export const onOnePlant = (homes = sharedGas(4), own = boilerOffice()) => replaced(replaced(joined(homes, withoutTaps(own)), /<Generation><Index>105<.*?<\/Generation>/s, ''), /<Id_Gen>105</g, '<Id_Gen>7<')
+/** Flats with boilers, a heat network or heat pumps that also heat these offices, whose own plant goes. */
+export const onOnePlant = (homes = sharedGas(4), own = boilerOffice()) => replaced(replaced(joined(homes, own.includes('<Distribution_Intergroupe_ECS_Collection>') ? own : withoutTaps(own)), /<Generation><Index>105<.*?<\/Generation>/s, ''), /<Id_Gen>105</g, '<Id_Gen>7<')
 /** Offices beside flats that have two zones already: theirs is the third. */
 export const besideTwoZones = homes => besideOffices(homes).replace(/<Zone><Index>2<(?=\/Index>(?:(?!<Zone>).)*<Usage>3<)/s, '<Zone><Index>3<')
 const outputZone = (index, dh, max) => `<Sortie_Zone_D><Index>${index}</Index><Sortie_Groupe_D_Collection><Sortie_Groupe_D><Index>1</Index><O_NbDegresHeures>${dh}</O_NbDegresHeures><O_NbDegresHeures_max>${max}</O_NbDegresHeures_max></Sortie_Groupe_D></Sortie_Groupe_D_Collection></Sortie_Zone_D>`

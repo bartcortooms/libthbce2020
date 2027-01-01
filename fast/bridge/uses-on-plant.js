@@ -1,4 +1,4 @@
-// Several uses of a building on one boiler or heat network, such as homes above offices (AMB-462), as one building of the engine: a zone with its own rules for each use, and the plant once.
+// Several uses of a building on one boiler, heat network or heat pump, such as homes above offices (AMB-462 and AMB-677), as one building of the engine: a zone with its own rules for each use, and the plant once.
 import * as lib from './library.js'
 import { rulesOfCep } from './cep.js'
 import { endOfAnswer, numbersOfBuilding } from './cep-building.js'

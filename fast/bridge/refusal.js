@@ -49,4 +49,4 @@ export const refuseField = (when, name) => refuse(when, OTHER.has(name) ? 'EQUIP
 
 /** Homes on a boiler or network that also serves another use have no year of their own. */
 export const refuseWithUses = ({ kind, request }) =>
-  refuse(kind === 'house' && request.installation?.components?.some(({ installation }) => installation?.servesOtherUses), 'EQUIPMENT', 'boilers or a heat network of several uses')
+  refuse(kind === 'house' && request.installation?.components?.some(({ installation, system }) => (installation ?? system)?.servesOtherUses), 'EQUIPMENT', 'boilers, a heat network or a heat pump of several uses')

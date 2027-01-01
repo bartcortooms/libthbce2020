@@ -44,7 +44,8 @@ import { type Length, type Celsius, type Kelvin, type KilogramsPerKilogram,
   celsius, celsiusToKelvin, kelvinToCelsius, metersPerSecond, watts, wattsPerKelvin, wattHours } from '../utils/units.js';
 import { ModuleIntegrator } from './module-integrator.js';
 import { calculateEq361SurfaceLossFactor } from './annual-simulation.js';
-import { askTogether } from '../core/thermal-model/zones-on-one-plant.js';
+import { askTogether, type ZoneOnPlant } from '../core/thermal-model/zones-on-one-plant.js';
+import { partOfPlant } from './homes-on-heat-pump.js';
 import type { BesideInYear } from './energy-hour.js';
 import { zoneOnPlantHour } from './shared-gas-radiator-heating.js';
 import { ResidentialThCSeason, residentialThCScenario, calculateThCHeatingRelaunch,
@@ -206,6 +207,12 @@ function withStartedTanks(input: ResidentialSharedThCConfiguration, checkpoint: 
   if (!connected?.heating || connected.storage !== undefined || state.endHour !== 0) return checkpoint;
   const { storage } = prepared.initialCheckpoint(firstAmbientOf(input, state.effectiveHeating?.authorized === true), connected.heating, input.emitter);
   return { ...checkpoint, state: { ...state, connected: { ...connected, storage } } };
+}
+/** Where other uses have the tanks too, the homes get the first losses of them by floor area as well (AMB-677). */
+function beforeTheYear<State extends ResidentialSharedThCCheckpoint['state']>(state: State, { tanks = 1 }: ResidentialSharedHpStorageSystem, zone: ZoneOnPlant | undefined): State {
+  if (state.endHour !== 0 || !zone?.withUses) return state;
+  const { connected } = state, { storage } = connected, home = partOfPlant(tanks, { heating: 0, ecs: 0, area: zone.areaShare / zone.homes }).checkpoint(storage.tank);
+  return { ...state, connected: { ...connected, storage: { ...storage, home } } };
 }
 function validateCheckpoint(input: ResidentialSharedThCConfiguration, checkpoint: ResidentialSharedThCCheckpoint,
   prepared: ReturnType<typeof prepareResidentialSharedHpConnectedHour>): void {
@@ -384,7 +391,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   }
   checkpoint = withStartedTanks(input, checkpoint, prepared);
   validateCheckpoint(input, checkpoint, prepared);
-  let state = globalThis.structuredClone(checkpoint.state);
+  let state = beforeTheYear(globalThis.structuredClone(checkpoint.state), input.sharedSystem, plant);
   let checkpointKind = checkpoint.kind;
   const origin = { ...checkpoint.origin };
   // REQ-089 §4.6.3.2: a cooled group (i_clim = 1) runs the Th-B cooling recurrences; an uncooled one has Aut_fr,pro = 0.

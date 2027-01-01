@@ -144,7 +144,7 @@ function heatingOfOffices({ heating, heatingEmitter, ventilation, hotWater }, { 
     return { emitter, onWater, heater: [0], cooling: [0] }
   }
   if (heating.kind === 'AIR_TO_WATER_CIRCUITS') {
-    const { emitter, unitFans, byNeed, electric, ...onWater } = circuitsOf(heating, { location, standby, fanOf: fanOfUnits, toUnits: circuitsToUnits({ heating, ventilation }), at })
+    const { emitter, unitFans, byNeed, electric, ...onWater } = circuitsOf({ heating, hotWater }, { area, usage }, { location, standby, fanOf: fanOfUnits, toUnits: circuitsToUnits({ heating, ventilation }), at })
     return { emitter, unitFans, byNeed, onWater: { ...onWater, beside: electric.map(([asked, watts]) => [at.place, asked, 1, 0, ...NO_WATER, 3, watts]) }, heater: [0], cooling: [0] }
   }
   if (heating.kind === 'BOILER') {

@@ -21,7 +21,7 @@ import { calculateSharedHpJouleHeatingBackupHour, prepareSharedHpJouleHeatingBac
 import { pipeOutsideIssue, withPipeOutside, type HotWaterPipeOutside } from '../core/thermal-model/hot-water-pipe-outside.js';
 import { loopLossOf, prepareHotWaterLoop, type HotWaterLoop, type LoopedSecondaryHour, type TankRefilledCold } from '../core/thermal-model/hot-water-loop.js';
 import type { OthersCarry, PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
-import { askedOfHeatPump, enteringWithBoth, prepareHomesOnHeatPump, tankOfHome, type HomesOnHeatPump, type TankOfHome } from './homes-on-heat-pump.js';
+import { askedOfHeatPump, enteringWithBoth, partOfPlant, prepareHomesOnHeatPump, tankOfHome, type HomesOnHeatPump, type TankOfHome } from './homes-on-heat-pump.js';
 import { prepareBoilerBehindHeatPump, type BoilerBehindHeatPump, type BoilerBehindHeatPumpState } from './boiler-behind-heat-pump.js';
 import type { OtherHeatPumpMemory, UnlikeHomesOnHeatPumps } from './unlike-heat-pumps.js';
 import { reportColdTank } from './cold-tank.js';
@@ -288,7 +288,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     const { demand, drawOccurred, secondary: secondaryHour, enteringC } = askWater(input);
     const asked = askedOfHeatPump({ heatingFreshWh: input.heatingDemand.network.generationFreshRequest, heatingWh: input.heatingDemand.requestedHeatingIncludingCarry,
       hotWaterWh: demand.energyDemand + secondaryHour.pipeLoss }, homes, shared?.equal, beside);
-    const home = shared === undefined || asked.parts === undefined ? undefined : shared.ofHome(asked.parts);
+    const home = asked.parts === undefined ? undefined : partOfPlant(tanks, asked.parts); // One home beside another use has a part too.
     // AMB-226: every tank gets an equal part of what all homes draw (Eq. 1952).
     const freshDraw = wattHours(asked.hotWaterWh / tanks);
     const plan = storage.planHour({ assemblyId: storage.assemblyId, tankId: storage.tankId,

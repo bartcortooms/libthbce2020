@@ -62,8 +62,9 @@ export function tapsOfOffices({ count = 1, pipes, taps, needAreaM2 }, { usage, a
 }
 /** The tank that a machine for the rooms of offices also warms, as a generation has it, and the taps behind it. */
 export function tankOfMachine(tank, heating, { usage, area }) {
-  const { tank: declared, machine } = lib.machineWithTank(tank, heating, 'g')
-  return { taps: tapsOfOffices(tank, { usage, area }), water: [2, ...warmedTank(declared, lib.prepareIndirectHpStorage(declared), machine, tank.pipes.temperatureC)], pump: machine }
+  const { count = 1 } = tank, { tank: declared, machine } = lib.machineWithTank(tank, heating, 'g')
+  // Equal tanks are one large one here, so the taps are those of all.
+  return { taps: tapsOfOffices({ ...tank, count: 1 }, { usage, area }), water: [2, ...warmedTank(declared, lib.prepareIndirectHpStorage(declared), machine, tank.pipes.temperatureC, count)], pump: machine }
 }
 
 /** Litres a week, the pipes to the taps and where the tank stands: the same for every tank. */
@@ -275,7 +276,7 @@ export function networkOf(circuit, unheatedBufferFactor) {
 
 const SHARED = new Set(['kind', 'emitter', 'secondary', 'storage', 'heatPump', 'heatingBackup', 'boilerBackup', 'bufferTank'])
 /** With these it is the heat pump of several homes, `common-plant.js`. */
-const OF_SEVERAL = new Set(['homes', 'tanks', 'unlikeHomes'])
+const OF_SEVERAL = new Set(['servesOtherUses', 'homes', 'tanks', 'unlikeHomes'])
 /** What gives the rooms what their heat pump could not: an electric heater, or the boiler that also warms the tank. */
 function backupOf(backup, boiler, unheatedBufferFactor) {
   if (boiler !== undefined) return [2, ...boilerOf({ generator: boiler.generator, unheatedBufferFactor }, true)]

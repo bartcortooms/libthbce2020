@@ -108,7 +108,7 @@ function checkApart(placed: readonly Placed[], withConsumption: boolean): readon
   for (const { use, path, study } of placed) {
     const others = placed.filter(other => other.use !== use), id = (one: Declared) => [zoneIn(one).id, ...zoneIn(one).groups.map(group => group.id)]
     check(!others.some(other => id(other.study).some(name => id(study).includes(name))), `${path}.building.zones[0].id`, 'Give each zone and each group of the building its own id.')
-    check(!others.some(other => namesIn(other.study).some(name => !common.has(name) && namesIn(study).includes(name))), path, 'Two uses name the same generation. Gas and wood boilers and heat networks can serve several uses. Other equipment is not calculated for them yet (AMB-462). Give equipment that serves one use a name of its own.')
+    check(!others.some(other => namesIn(other.study).some(name => !common.has(name) && namesIn(study).includes(name))), path, 'Two uses name the same generation. Gas and wood boilers, heat networks and heat pumps on outdoor air can serve several uses. Other equipment is not calculated for them yet (AMB-462 and AMB-677). Give equipment that serves one use a name of its own.')
     const spaces = (one: Declared) => one.building.solarizedBuffers?.map(space => space.id) ?? []
     check(!others.some(other => spaces(other.study).some(name => spaces(study).includes(name))), `${path}.building.solarizedBuffers`, 'A sunlit space that touches several uses has a temperature that depends on all of them (Annexe III Eq. 108). It is not calculated for several uses (AMB-461).')
     check(same(asPublished(study), asPublished(placed[0]!.study)), path, 'All uses of a building are calculated in the same way: as published, or closest to official results.')

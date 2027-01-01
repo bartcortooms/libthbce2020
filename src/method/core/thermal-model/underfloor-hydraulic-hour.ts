@@ -261,6 +261,9 @@ export function calculateHydronicRadiatorHydraulicHour(circuit: HydronicRadiator
   return calculateUnderfloorHydraulicHour({ ...shared, feeder: operands }, hour, homeFlows);
 }
 
+/** The class of a heated floor in Table 216. P. 752: it is that of the main emitter. We take the one that heats the larger part, and the floor when both heat as much (AMB-635). */
+export const classOfFloor = ({ radiators, floorInertia }: Extract<DhSharedHpHydronicEmitterInput, { readonly kind: 'SINGLE_HYDRONIC_UNDERFLOOR' }>): 1 | 2 | 3 =>
+  radiators !== undefined && radiators.servedAreaRatio > 0.5 ? 2 : floorInertia === 'BUILDING_INTEGRATED_STRONG' ? 1 : 3;
 /**
  * The emitter/network pairing of the shared air/water heat pump's group and the Typo_emetteur_ch it
  * requires of the heat pump. ✅ Table 216 (A 29529–29535, J 33664): « 1 : Plancher et plafond
@@ -276,9 +279,7 @@ export function requireSharedHpHydronicPairing(emitter: DhSharedHpHydronicEmitte
   if (emitter?.kind === 'SINGLE_HYDRONIC_RADIATOR' && radiatorNetwork) return 2;
   if (emitter?.kind === 'SINGLE_HYDRONIC_UNDERFLOOR' && !radiatorNetwork) {
     if ((emitter.radiators === undefined) !== (circuit?.radiators === undefined)) throw new Error('Radiators beside a heated floor have a part of the floor area and a circuit of their own. Declare both.');
-    // P. 752: the class is that of the main emitter. We take the one that heats the larger part, and the floor when both heat as much (AMB-635).
-    if (emitter.radiators !== undefined && emitter.radiators.servedAreaRatio > 0.5) return 2;
-    return emitter.floorInertia === 'BUILDING_INTEGRATED_STRONG' ? 1 : 3;
+    return classOfFloor(emitter);
   }
   throw new Error('Shared HP group requires radiators on a WHOLE_RADIATOR_NETWORK circuit or a floor on its feeder circuit.');
 }

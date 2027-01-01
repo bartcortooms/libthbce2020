@@ -16,7 +16,7 @@ export function plantIn(declared) {
     return { boiler, hydraulic, generationControl, unheatedBufferFactor, inside: location === 'HEATED_VOLUME', emitter: declared.ecsEmitter, secondary: declared.domesticHotWater }
   }
   // One on extracted air is a generation too, also where each home has its own: only these have a source in the engine.
-  if (!(pump?.homes > 1) && !onExtractedAir(pump)) return undefined
+  if (!(pump?.homes > 1) && !pump?.servesOtherUses && !onExtractedAir(pump)) return undefined
   const { hydraulic, generationControl, unheatedBufferFactor } = declared
   return { pump, hydraulic, generationControl, unheatedBufferFactor, inside: pump.storage.position.kind === 'HEATED_VOLUME', emitter: pump.emitter, secondary: pump.secondary, servesOutlets: declared.servesOutlets ?? pump.unlikeHomes?.servesOutlets }
 }

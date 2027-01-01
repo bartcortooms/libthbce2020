@@ -68,7 +68,7 @@ const HOUSE_ONLY: Partial<Record<ComponentKind, string>> = {
 interface SharedPlantOwners {
   readonly installation?: { readonly homes?: number; readonly servesOtherUses?: true; readonly hydraulic?: SharedCircuit };
   readonly hydraulic?: SharedCircuit;
-  readonly system?: { readonly kind?: string; readonly homes?: number; readonly secondary?: { readonly primaryNetwork?: 'NONE' | { readonly homes: number } } };
+  readonly system?: { readonly kind?: string; readonly homes?: number; readonly servesOtherUses?: true; readonly secondary?: { readonly primaryNetwork?: 'NONE' | { readonly homes: number } } };
   readonly hotWater?: { readonly declaration?: { readonly primaryNetwork?: 'NONE' | { readonly homes: number } } };
 }
 interface SharedCircuit { readonly intergroup?: { readonly kind: string; readonly homes?: number } }
@@ -81,6 +81,13 @@ function homesOfPlant({ installation, hydraulic, hotWater, system }: SharedPlant
     [hydraulic?.intergroup?.homes, 'hydraulic.intergroup.homes'], [loop === undefined || loop === 'NONE' ? undefined : loop.homes, 'hotWater.declaration.primaryNetwork.homes'],
     [behindPump === undefined || behindPump === 'NONE' ? undefined : behindPump.homes, 'system.secondary.primaryNetwork.homes']
   ] as const;
+}
+
+/** AMB-462 and AMB-677: homes on a plant of several uses are not calculated without the others. */
+function requireNoOtherUses(path: string, owners: SharedPlantOwners): void {
+  const mark = owners.system?.servesOtherUses === undefined ? 'installation' : 'system';
+  requireInput(owners[mark]?.servesOtherUses === undefined, 'UNSUPPORTED_RESIDENTIAL_SCOPE', [`${path}.${mark}.servesOtherUses`],
+    'These homes share their boilers, heat network or heat pump with other uses of the building. simulateUses calculates them together.');
 }
 
 /**
@@ -100,8 +107,7 @@ export function requireSharedPlantOfBuilding(homes: number, components: readonly
       requireInput(fan.usage === 'INDIVIDUAL_HOUSE' || fan.homes === homes, 'INVALID_DECLARATION', [`${path}.fan.homes`], `This zone has ${homes} ${homes === 1 ? 'home' : 'homes'}. Give the same number for its ceiling fans.`);
       continue;
     }
-    requireInput(withUses || (component as SharedPlantOwners).installation?.servesOtherUses === undefined, 'UNSUPPORTED_RESIDENTIAL_SCOPE', [`${path}.installation.servesOtherUses`],
-      'These homes share their boilers or heat network with other uses of the building. simulateUses calculates them together.');
+    if (!withUses) requireNoOtherUses(path, component as SharedPlantOwners);
     for (const [found, field] of homesOfPlant(component as SharedPlantOwners)) {
       requireInput(found === undefined || found === onPlant || ((found === homes || found === inBuilding) && field !== 'installation.homes' && field !== 'system.homes'), 'INVALID_DECLARATION', [`${path}.${field}`],
         `The building has ${onPlant} ${onPlant === 1 ? 'home' : 'homes'}. Give the same number here: what other homes ask of a shared plant is not known.`);

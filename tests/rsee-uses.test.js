@@ -2,9 +2,9 @@
 // published format: no real one with these uses has been seen.
 import { describe, expect, it } from 'vitest'
 import { closestToOfficialResults, compileBioclimatic, compileDeclaration, importRsee, importRseeOffice, importRseeOfficeGroups, importRseeParts, importRseeSummer, importRseeUses, inspectRsee, simulate, simulateBbioParts, simulateUses, siteOf, teachingClimate } from 'libthbce2020'
-import { codes, flatsInTwoParts, joined, onNetwork, onNetworkWithoutTank, onWood, withPanels } from './rsee-homes.js'
+import { codes, flatsInTwoParts, joined, onNetwork, onNetworkWithoutTank, onWood, sharedPump, withPanels } from './rsee-homes.js'
 import { besideOffices, flats, mixed, onOnePlant } from './rsee-mixed-file.js'
-import { change, networkOffice } from './rsee-office-file.js'
+import { change, networkOffice, radiatorOffice, radiatorsAndTank } from './rsee-office-file.js'
 import { equipped } from './rsee-office-groups-file.js'
 import { besideEachOther, roomsFile, usedAs } from './rsee-teaching-file.js'
 
@@ -176,8 +176,10 @@ describe('the equipment of several uses in one building of a study file (AMB-649
     expect(read).not.toHaveProperty('studies')
   })
 
-  it('reads boilers or a heat network that serve flats and offices, for a year of both together (AMB-462)', async () => {
-    const files = [onOnePlant(), onOnePlant(onWood()), onOnePlant(onNetwork(), networkOffice()), onOnePlant(onNetworkWithoutTank(), networkOffice())]
+  it('reads boilers, a heat network or heat pumps that serve flats and offices, for a year of both together (AMB-462 and AMB-677)', async () => {
+    const files = [onOnePlant(), onOnePlant(onWood()), onOnePlant(onNetwork(), networkOffice()), onOnePlant(onNetworkWithoutTank(), networkOffice()),
+      // Two tanks with taps of both, and one with those of the flats alone.
+      onOnePlant(sharedPump(4, { tank: { nb_assembl: 2 } }), radiatorsAndTank()), onOnePlant(sharedPump(), radiatorOffice())]
     for (const file of files) {
       const { uses, withoutCep } = importRseeUses(file), [homes, { rooms: { groups: [{ declaration: { officeEquipment: { heating } } }] } }] = uses
       expect([withoutCep, uses.map(({ onCommonPlant, blockers }) => [onCommonPlant, blockers])]).toEqual([[], [[true, []], [true, []]]])
@@ -185,8 +187,10 @@ describe('the equipment of several uses in one building of a study file (AMB-649
       expect(JSON.stringify(homes)).toContain(`"generationId":"${heating.sharedAs}"`)
       // The study of the flats says that it is not calculated by itself, and there is none for their DH alone.
       const { summer, declaration } = homes.homes[0].energy[0]
-      expect([declaration.installation.components.filter(({ installation }) => installation?.servesOtherUses).length, summer.declaration]).toEqual([1, undefined])
+      expect([declaration.installation.components.filter(({ installation, system }) => (installation ?? system)?.servesOtherUses).length, summer.declaration]).toEqual([1, undefined])
     }
+    const [pumps, alone] = files.slice(4).map(file => importRseeUses(file).studies[1].zones[0].groups[0].officeEquipment)
+    expect([pumps.heating.machine.identicalMachines, pumps.hotWater.count, alone.hotWater.kind]).toEqual([4, 2, 'NONE_IN_THE_PROJECT'])
     const { uses, cep } = await simulateUses(compiled(importRseeUses(files[0]), closestToOfficialResults)), [flat, rooms] = uses.map(({ zones: [{ groups: [group] }] }) => group)
     expect([flat.dh.status, rooms.dh.status, cep.status]).toEqual(Array(3).fill('computed'))
     expect(rooms.office.finalEnergy.detail.fuel.heatingKWh).toBeGreaterThan(0)
@@ -199,6 +203,8 @@ describe('the equipment of several uses in one building of a study file (AMB-649
     expect(why(['<Id_Dist_1re>103<', '<Id_Dist_1re>1<'])).toEqual({ homes: ['SHARED_PIPES'], offices: ['SHARED_PIPES'] })
     // Nothing tells how the water of the offices is controlled.
     expect(why(['<Delta_Theta_Em_Dim_Ch>10<', '<Delta_Theta_Em_Dim_Ch>0<'])).toEqual({ homes: ['SHARED_GENERATION'], offices: ['SHARED_GENERATION'] })
+    // Gas boilers behind heat pumps are calculated for homes alone.
+    expect(blocked(importRseeUses(onOnePlant(sharedPump(4, { backup: 'boiler' }), radiatorsAndTank())))).toEqual({ homes: ['SHARED_GENERATION'], offices: ['SHARED_GENERATION'] })
     expect(importRseeUses(lift('1 2')(file).replace(/<TechMac>\d<\/TechMac>/, '')).uses.map(({ blockers }) => codes(blockers))).toEqual([['PLANT_WITHOUT_CEP'], ['PLANT_WITHOUT_CEP']])
   })
 
