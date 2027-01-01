@@ -32,6 +32,8 @@ import { thcEffectiveSeasonType } from './residential-thc-hour.js';
 import type { ThCCoolingProgramming, ThCHeatingProgramming } from './thc-hourly-controls.js';
 
 type HeatingMode = AirWaterHeatPumpConventionalProduct | AirWaterHeatPumpSparseMeasuredProduct;
+/** The values of a machine as it warms a tank for the taps. */
+export type HotWaterOfMachine = Pick<Extract<SharedAirWaterHeatPumpInput['ecs'], { readonly performance: unknown }>, 'limits' | 'performance'>;
 /** How the machine cools the floor. The offices are then cooled (`isCooled`). */
 export interface OfficeFloorCooling {
   readonly machine: WaterCoolingMode;
@@ -46,9 +48,7 @@ export interface OfficeAirWaterMachine {
   readonly kind: 'AIR_TO_WATER';
   readonly restart: ThCHeatingProgramming['kind'];
   /** The machine, with its values for heating and for hot water. */
-  readonly machine: Pick<HeatingMode, 'idleRatio' | 'compressor' | 'limits' | 'performance'> & {
-    readonly hotWater: Pick<Extract<SharedAirWaterHeatPumpInput['ecs'], { readonly performance: unknown }>, 'limits' | 'performance'>;
-  };
+  readonly machine: Pick<HeatingMode, 'idleRatio' | 'compressor' | 'limits' | 'performance'> & { readonly hotWater: HotWaterOfMachine };
   /** Outside the heated rooms, `bufferFactor` is b of the space around it and around the pipes outside. Omit it for outdoors, 1. */
   readonly location: 'HEATED_VOLUME' | 'UNHEATED';
   readonly bufferFactor?: number;
@@ -57,6 +57,8 @@ export interface OfficeAirWaterMachine {
 }
 
 type Hysteresis = IntegratedTankJouleBackup['hysteresis'];
+/** A machine that also warms a tank, or several equal ones, and where they stand. */
+export interface MachineWithTank { readonly machine: Pick<HeatingMode, 'idleRatio' | 'compressor' | 'limits' | 'performance'> & { readonly identicalMachines?: number; readonly hotWater: HotWaterOfMachine }; readonly location?: 'HEATED_VOLUME' | 'UNHEATED'; readonly bufferFactor?: number }
 /** A tank that the machine of the heating keeps at 55 °C through an exchanger, with or without an electric element for what is missing. */
 export interface OfficeMachineTank {
   readonly kind: 'TANK_OF_THE_MACHINE';
@@ -77,15 +79,15 @@ export interface OfficeMachineTank {
 }
 
 const generatorId = 'machine', generationId = 'heating';
-export function aroundMachineC({ location, bufferFactor = 1 }: Pick<OfficeAirWaterMachine, 'location' | 'bufferFactor'>, seasons: RoomSeasons, outdoorC: number): number {
+export function aroundMachineC({ location, bufferFactor = 1 }: Pick<MachineWithTank, 'location' | 'bufferFactor'>, seasons: RoomSeasons, outdoorC: number): number {
   const inside = airAroundGenerationC(seasons);
   return location === 'HEATED_VOLUME' ? inside : bufferFactor * outdoorC + (1 - bufferFactor) * inside;
 }
 
-const modeOf = ({ idleRatio, compressor, limits, performance }: OfficeAirWaterMachine['machine'], groupId: string) =>
-  ({ kind: 'AIR_OUTDOOR_WATER_HEATING', generatorId, generationId, groupId, service: 'HEATING', identicalMachines: 1, idleRatio, compressor, limits, performance }) as HeatingMode;
+const modeOf = ({ identicalMachines = 1, idleRatio, compressor, limits, performance }: MachineWithTank['machine'], groupId: string) =>
+  ({ kind: 'AIR_OUTDOOR_WATER_HEATING', generatorId, generationId, groupId, service: 'HEATING', identicalMachines, idleRatio, compressor, limits, performance }) as HeatingMode;
 
-function requirePlace({ location, bufferFactor = 1 }: OfficeAirWaterMachine) {
+function requirePlace({ location = 'UNHEATED', bufferFactor = 1 }: Pick<MachineWithTank, 'location' | 'bufferFactor'>) {
   if (location !== 'HEATED_VOLUME' && location !== 'UNHEATED') throw new Error("The machine stands in the 'HEATED_VOLUME' or it is 'UNHEATED'.");
   if (!(bufferFactor >= 0 && bufferFactor <= 1)) throw new Error('bufferFactor: give b of the space around the machine, from 0 to 1.');
 }
@@ -133,7 +135,7 @@ export function prepareMachineForRooms(declared: OfficeAirWaterMachine, floor: O
 }
 
 const names = { assemblyId: 'tank', tankId: 'tank', networkId: 'taps', emitterId: 'taps' };
-function storageOf({ volumeL, loss, maximumTemperatureC, controller, exchangerHeight, element }: OfficeMachineTank, { location, bufferFactor = 1 }: OfficeAirWaterMachine, groupId: string): IndirectHpStorageSystem {
+function storageOf({ volumeL, loss, maximumTemperatureC, controller, exchangerHeight, element }: OfficeMachineTank, { location, bufferFactor = 1 }: MachineWithTank, groupId: string): IndirectHpStorageSystem {
   const { sensorZone, programming, hysteresis } = controller, common = { assemblyId: names.assemblyId, tankId: names.tankId, groupId, generationId, generatorId, storageService: 'ECS_ONLY', connection: 'LOWER_INDIRECT_CHARGE_EXCHANGER',
     volume: hotWaterLitres(volumeL), maximumTemperature: celsiusToKelvin(celsius(maximumTemperatureC)), chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: exchangerHeight },
     controller: { baseSensorZone: sensorZone, programming, hysteresis }, standingLossStatus: loss.status, standingLossCoefficient: wattsPerKelvin(loss.wattsPerKelvin),
@@ -145,14 +147,14 @@ function storageOf({ volumeL, loss, maximumTemperatureC, controller, exchangerHe
 }
 
 /** The machine as it heats the rooms and warms the tank, and that tank. */
-export function machineWithTank(tank: OfficeMachineTank, declared: OfficeAirWaterMachine, groupId: string) {
+export function machineWithTank(tank: OfficeMachineTank, declared: MachineWithTank, groupId: string) {
   const { machine: { hotWater, ...rooms } } = declared;
   return { tank: storageOf(tank, declared, groupId), machine: prepareSharedAirWaterHeatPump({ kind: 'SHARED_AIR_OUTDOOR_WATER', generatorId, generationId, groupId, heating: modeOf({ hotWater, ...rooms }, groupId),
     ecs: { kind: 'AIR_OUTDOOR_WATER_ECS', service: 'ECS', limits: hotWater.limits, performance: hotWater.performance } as SharedAirWaterHeatPumpInput['ecs'] }) };
 }
 
 /** The tank that the machine warms, with the pipes to the taps. `lengthM` is the length of these pipes. */
-export function prepareMachineTank(tank: OfficeMachineTank, declared: OfficeAirWaterMachine, { id: groupId, area }: Pick<ThermalGroup, 'id' | 'area'>, lengthM: number, ofUse: WaterOfUse): PreparedOfficeHotWater {
+export function prepareMachineTank(tank: OfficeMachineTank, declared: MachineWithTank, { id: groupId, area }: Pick<ThermalGroup, 'id' | 'area'>, lengthM: number, ofUse: WaterOfUse): PreparedOfficeHotWater {
   requirePlace(declared);
   const { pipes, taps, needAreaM2 = area } = tank, { machine, tank: declaredTank } = machineWithTank(tank, declared, groupId), storage = prepareIndirectHpStorage(declaredTank);
   const demandOf = prepareOfficeEcsDemand({ kind: 'OFFICE_ECS_EMITTER', emitterId: names.emitterId, groupId, generationId, secondaryNetworkId: names.networkId, servedArea: squareMeters(needAreaM2), ...taps, ...ofUse.emitter });
@@ -169,7 +171,7 @@ export function prepareMachineTank(tank: OfficeMachineTank, declared: OfficeAirW
     const secondary = calculateDhStorageSecondaryDistributionHour(network, { hour: endHour, groupId, meanAirTemperature, drawOccurred, previousDraw: { endHour: endHour - 1, occurred: previous.previousDrawOccurred } });
     const plan = storage.planHour({ assemblyId: names.assemblyId, tankId: names.tankId, ...owner, endHour, previous, ambient: around(rooms, outdoorAirC), enteringWater: celsiusToKelvin(coldWaterTemperature),
       downstreamTarget: celsiusToKelvin(network.distributionTemperature), drawOccurred, freshDrawRequest: wattHours(demand.energyDemand + secondary.pipeLoss) });
-    const { availableFullLoadPowerPerMachine } = sampleSharedEcsFullLoadPoint(machine, outdoorAirC, plan.exchangerViewC), { downstreamWaterC } = storage.chargeTemperature(plan, availableFullLoadPowerPerMachine, 1);
+    const { availableFullLoadPowerPerMachine, identicalMachines } = sampleSharedEcsFullLoadPoint(machine, outdoorAirC, plan.exchangerViewC), { downstreamWaterC } = storage.chargeTemperature(plan, availableFullLoadPowerPerMachine, identicalMachines);
     const roomsApart = rooms.heating || rooms.cooling;
     const { ecs, ecsRuntimeFraction } = calculateSharedAirWaterHeatPumpHour(machine, { ...owner, endHour, outdoorAirC, ecsOnly: !roomsApart, ...(roomsApart ? { roomsApart: true } : {}),
       ecs: { ...owner, service: 'ECS', storageAssemblyId: names.assemblyId, requestedEnergyIncludingCarry: plan.currentControllerChargeRequest, downstreamWaterC, authorized: true }, heating: { ...owner, ...noRooms } });

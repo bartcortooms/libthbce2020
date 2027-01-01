@@ -18,7 +18,7 @@ import { askTogether, nameOf, partOf, type AmongGroups, type AskOfGroup, type Pl
 import type { OfficeHeating } from './office-heating.js';
 import type { RoomSeasons } from '../core/thermal-model/tank-place.js';
 import { isOfBoiler, prepareOfficeBoilers, prepareWaterOfBoiler, type OfficeWaterOfBoiler, type PreparedOfficeBoilers } from './office-boiler.js';
-import { prepareMachineTank, type OfficeMachineTank } from './office-one-machine.js';
+import { prepareMachineTank, type MachineWithTank, type OfficeMachineTank } from './office-one-machine.js';
 import { prepareElectricTankHour, type DhDirectJouleTankCheckpoint, type ElectricTankSystem } from './dh-direct-joule-tank-hour.js';
 
 /** The pipes from the tanks to the taps. */
@@ -165,6 +165,14 @@ export function* hotWaterHour({ shared, advance }: PreparedOfficeHotWater, endHo
   return advance(endHour, climate, air.mean, previous, rooms, all);
 }
 
+/** The machines of the heating, if they also make hot water. */
+export function makersOfHotWater(heating: OfficeHeating | undefined): MachineWithTank | undefined {
+  if (heating?.kind === 'AIR_TO_WATER') return heating;
+  if (heating?.kind !== 'AIR_TO_WATER_CIRCUITS') return undefined;
+  const { machine, location, bufferFactor } = heating, { hotWater } = machine;
+  return hotWater && { machine: { ...machine, hotWater }, ...(location && { location }), ...(bufferFactor !== undefined && { bufferFactor }) };
+}
+
 function requireKind(declared: OfficeHotWater, usage: UsageType): asserts declared is AssumedOfficeHotWater | OfficeElectricTanks {
   if (declared?.kind !== 'NONE_IN_THE_PROJECT' && declared?.kind !== 'ELECTRIC_TANKS') throw new Error("Hot water of offices is 'NONE_IN_THE_PROJECT', 'ELECTRIC_TANKS', 'TANK_OF_THE_MACHINE', 'FROM_THE_BOILER' or 'TANK_OF_THE_BOILER'.");
   if (declared.kind === 'NONE_IN_THE_PROJECT' && !assumesHeaters(usage)) throw new Error('Annexe III assumes no hot water for a restaurant, a school canteen, a sports hall, a crèche, changing rooms, a hotel or a health establishment without any (§9.24.2, p. 1294). Declare what makes its hot water.');
@@ -178,8 +186,9 @@ export function prepareOfficeHotWater(declared: OfficeHotWater, group: Pick<Ther
     return prepareWaterOfBoiler(declared, heating, group, lengthOf(declared.pipes, group.area, usage), ofUse, boilers ?? prepareOfficeBoilers(heating, group.id));
   }
   if (declared?.kind === 'TANK_OF_THE_MACHINE') {
-    if (heating?.kind !== 'AIR_TO_WATER') throw new Error("A 'TANK_OF_THE_MACHINE' needs that machine: give officeEquipment.heating of the kind 'AIR_TO_WATER'.");
-    return prepareMachineTank(declared, heating, group, lengthOf(declared.pipes, group.area, usage), ofUse);
+    const machines = makersOfHotWater(heating);
+    if (machines === undefined) throw new Error("A 'TANK_OF_THE_MACHINE' needs that machine: give officeEquipment.heating of the kind 'AIR_TO_WATER', or of the kind 'AIR_TO_WATER_CIRCUITS' with machine.hotWater.");
+    return prepareMachineTank(declared, machines, group, lengthOf(declared.pipes, group.area, usage), ofUse);
   }
   requireKind(declared, usage);
   const tanks = tanksOf(declared, group.area, among), name = nameOf(tanks.sharedAs, 'officeEquipment.hotWater');

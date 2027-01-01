@@ -73,7 +73,13 @@ const sharesHour = (study: Ruled) =>
       system?: { tanks?: number; heatPump?: { heating?: { identicalMachines?: number } } }
     }
     return (system?.heatPump?.heating?.identicalMachines ?? 1) > (system?.tanks ?? 1)
-  })
+  }) ||
+  (study.offices ?? []).some(
+    ({ heating }) =>
+      heating?.kind === 'AIR_TO_WATER_CIRCUITS' &&
+      heating.machine.hotWater !== undefined &&
+      heating.machine.identicalMachines > 1
+  )
 /** A lift with more than two floors above its lowest stop. */
 const hasLift = ({ installations, offices = [] }: Ruled) =>
   [

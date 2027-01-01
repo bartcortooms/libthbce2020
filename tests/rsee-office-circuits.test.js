@@ -1,7 +1,7 @@
 // AMB-421 to AMB-425: a study file of offices with fan coils, a floor and an electric heater, two machines for their water, a unit with coils and a lift. The offices and the machines are invented.
 import { describe, expect, it } from 'vitest'
 import { compileBioclimatic, importRseeOffice, simulate, siteOf, teachingClimate } from '../dist/index.js'
-import { circuitsOffice } from './rsee-office-file.js'
+import { circuitsOffice, radiatorOffice, radiatorsAndTank } from './rsee-office-file.js'
 import { recirculating } from './rsee-office-groups-file.js'
 
 const read = (...pairs) => importRseeOffice(circuitsOffice(...pairs)), codes = notes => notes.map(note => note.code)
@@ -91,7 +91,6 @@ describe('machines behind several circuits in the file of an office', () => {
 
   it.each([
     ['OFFICE_HEATING', 'fan coils whose flow of water is the control', ['<Id_Regul_Batt>0<', '<Id_Regul_Batt>1<']],
-    ['OFFICE_HEATING', 'machines inside the rooms', ['<Pos_Gen>0<', '<Pos_Gen>1<']],
     ['OFFICE_HEATING', 'air from ducts', ['<Source_Amont_Air>1<', '<Pvent_Gaine>40</Pvent_Gaine><Source_Amont_Air>1<']],
     ['OFFICE_HEATING', 'a coil without a circuit', ['<Is_Antigel>1</Is_Antigel><Is_ChaudHR>', '<Is_Antigel>0</Is_Antigel><Is_ChaudHR>']],
     ['OFFICE_AIR_TREATMENT', 'a humidifier that works in winter', ['<Is_Antigel>1</Is_Antigel><T_sec', '<Is_Antigel>1</Is_Antigel><Is_ChaudHR>1</Is_ChaudHR><T_sec']],
@@ -103,4 +102,35 @@ describe('machines behind several circuits in the file of an office', () => {
     expect(codes(withoutCep)).toContain(code)
     expect(declaration.officeEquipment).not.toHaveProperty('heating')
   })
+})
+
+describe('radiators behind machines on outdoor air in the file of an office (AMB-676)', () => {
+  const heatingOf = text => { const { blockers, withoutCep, declaration } = importRseeOffice(text); expect([blockers, withoutCep]).toEqual([[], []]); return declaration.officeEquipment }
+  const radiators = { kind: 'RADIATORS', servedAreaRatio: 0.4, convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', commonPipes: 'warm-3', circuit: { temperatureControl: { kind: 'CONSTANT_DEPARTURE', designDepartureC: 60 }, designDropK: 10, nominalFlowM3PerHour: 2, pumpPowerW: 20 } }
+  it('has the radiators, their pipes, the coil of the unit and the machines', () => {
+    const { heating, heatingEmitter, hotWater } = heatingOf(radiatorOffice())
+    expect([heatingEmitter, hotWater.kind]).toEqual([undefined, 'NONE_IN_THE_PROJECT'])
+    expect(heating).toMatchObject({ kind: 'AIR_TO_WATER_CIRCUITS', location: 'HEATED_VOLUME', machine: { identicalMachines: 2, compressor: { emitterTypology: 2 }, performance: { cop: [[3.9]] } }, emitters: [radiators],
+      commonPipes: { warm: [{ id: 'warm-3', heatedLengthM: 80, pumpPowerW: 100 }] }, airUnit: { warm: { nominalFlowM3PerHour: 1, pumpPowerW: 30 } } })
+    for (const field of ['cooling', 'bufferFactor', 'constantWaterC']) expect(heating).not.toHaveProperty(field)
+    expect(heatingOf(radiatorOffice(['<Pos_Gen>1<', '<Id_Et>0</Id_Et><Pos_Gen>0<'])).heating).not.toHaveProperty('location')
+  })
+  it('has water of one temperature, unless that is below what the circuits need or a coil uses it (Eq. 983)', () => {
+    const at = waterC => importRseeOffice(radiatorOffice(['<Type_Gestion_Chaud_Gen>2<', `<Theta_Wm_Ch>${waterC}</Theta_Wm_Ch><Type_Gestion_Chaud_Gen>1<`], [/<Distribution_CTA_Chaud_Collection>.*<\/Distribution_CTA_Chaud_Collection><Is_Prechaud>1</.exec(radiatorOffice())[0], '<Is_Prechaud>0<']))
+    // The water leaves at 60 °C and comes back at 50, so its mean is 55.
+    expect(at(55).declaration.officeEquipment.heating.constantWaterC).toBe(55)
+    expect(codes(at(54).withoutCep)).toEqual(['OFFICE_HEATING'])
+  })
+  it('has the tank that the same machines warm, and a year of both', async () => {
+    const { declaration } = importRseeOffice(radiatorsAndTank()), { heating, hotWater } = heatingOf(radiatorsAndTank())
+    expect(heating).toMatchObject({ machine: { identicalMachines: 2, hotWater: { limits: { selector: 'NONE' }, performance: { copPivot: 3.5, absorbedPowerPivotW: 1000 } } }, emitters: [radiators] })
+    expect(hotWater).toMatchObject({ kind: 'TANK_OF_THE_MACHINE', volumeL: 150, needAreaM2: 90, element: { nominalPowerW: 2000 } })
+    const { office, dh } = await yearOf(declaration), { finalKWhPerM2: used } = office.cep.detail
+    expect([dh.status, office.cep.status]).toEqual(['computed', 'computed'])
+    for (const use of ['heating', 'hotWater', 'pumps']) expect(used[use], use).toBeGreaterThan(0)
+  }, 90_000)
+  it.each([
+    ['a source that is not outdoor air', ['<Id_Fl_Amont>2<', '<Id_Fl_Amont>3<']], ['warm air without its fan', ['<Typologie_Emetteur_Chaud>2<', '<Typologie_Emetteur_Chaud>1<']]
+  ])('has no Cep with %s', (_, pair) => expect(codes(importRseeOffice(radiatorOffice(pair)).withoutCep)).toContain('OFFICE_HEATING'))
+  it('has no Cep with two tanks', () => expect(codes(importRseeOffice(radiatorsAndTank(['<nb_assembl>1<', '<nb_assembl>2<'])).withoutCep)).toEqual(['OFFICE_HEATING', 'OFFICE_WATER']))
 })

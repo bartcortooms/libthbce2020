@@ -7,7 +7,7 @@ import { setLanguage } from '../examples/studio/i18n.ts'
 import { rulesFor, saidOf } from '../examples/studio/rule-words.ts'
 import { addBoilerBehind, coolsToo, flatsOf, onWood, pumpIn } from './flats-fixture.js'
 import { cooled } from './rsee-homes.js'
-import { circuitsOffice, electricOffice, floorOffice } from './rsee-office-file.js'
+import { circuitsOffice, electricOffice, floorOffice, radiatorOffice, radiatorsAndTank } from './rsee-office-file.js'
 
 const { compile, declaration, exampleHouse, siteOf, teachingClimate } = library
 const figures = ['bbio', 'dh', 'cep']
@@ -132,6 +132,11 @@ describe('the rules of the equipment', () => {
   it('names it in offices too, but not for a machine with one entered share for all its modes', () => {
     const inOffices = text => { const { building, officeEquipment } = library.importRseeOffice(text).declaration; return namedIn('cep', { building, installations: [], offices: [officeEquipment] }).filter(id => water.includes(id)) }
     expect([electricOffice, circuitsOffice(), floorOffice(), floorOffice(['<Statut_Taux_Ch>0<', '<Statut_Taux_Ch>3<'])].map(inOffices)).toEqual([[], ['STANDBY_OF_COOLING_MODE'], [], ['STANDBY_OF_COOLING_MODE']])
+  })
+
+  it('names the time of hot water for several machines on one tank in such a building too (AMB-676)', () => {
+    const inOffices = text => { const { building, officeEquipment } = library.importRseeOffice(text).declaration; return namedIn('cep', { building, installations: [], offices: [officeEquipment] }).includes('HOT_WATER_TIME_PER_MACHINE') }
+    expect([radiatorOffice(), radiatorsAndTank(), radiatorsAndTank(['<Rdim>2</Rdim><Id_Source_Amont>', '<Rdim>1</Rdim><Id_Source_Amont>'])].map(inOffices)).toEqual([false, true, false])
   })
 
   it('names the heat stored over the year only where it is more than over two weeks', () => {

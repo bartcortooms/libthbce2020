@@ -360,8 +360,18 @@ function seasonWords(shown: number[], dh: number[]) {
       (hot ? `${hot} day${many} of degree-hours, at most ${n(most, 0)} °C·h on ${worst}.` : 'no degree-hour.')
   )
 }
-/** What the lines and the colours mean. */
-function seasonKeys(W: number, left: number, mid: number, narrow: boolean, compared: string | undefined) {
+/** The room that the name of the bars takes at their left, on a computer. */
+const barsName = 210
+/**
+ * What the lines and the colours mean. A brace that starts over the name of the bars would cross it: that name then
+ * stands above it, in line with the words of the brace.
+ */
+function seasonKeys(
+  W: number,
+  { left, mid, brace }: { left: number; mid: number; brace: number },
+  narrow: boolean,
+  compared: string | undefined
+) {
   const key = (colour: string, name: string, mark = '━ ', dx = narrow ? 8 : 12) => [
     s('tspan.key', { fill: colour, dx }, mark),
     s('tspan.keyName', name)
@@ -388,7 +398,12 @@ function seasonKeys(W: number, left: number, mid: number, narrow: boolean, compa
       key(palette.excess, L('plus grand excès compté', 'largest counted excess'), '■ '),
       compared ? key(palette.mark, compared) : ''
     ),
-    text(left + 4, mid + 6, L('Degrés-heures ajoutés par jour', 'Degree-hours added per day'), 'keyName')
+    text(
+      left + 4,
+      brace < left + barsName ? mid - 9 : mid + 6,
+      L('Degrés-heures ajoutés par jour', 'Degree-hours added per day'),
+      'keyName'
+    )
   ]
 }
 export function season({ W, H, run, before, hour, onPick, narrow, days }: SeasonView) {
@@ -448,9 +463,10 @@ export function season({ W, H, run, before, hour, onPick, narrow, days }: Season
       })
     ]
   }
+  /** The brace, and where it starts. */
   function brace() {
     // In a mild part of the year no run of days stands out: a brace over a hundredth of the figure says nothing.
-    if (total < (days ? Math.max(1, run.report.dh.value / 10) : 1)) return []
+    if (total < (days ? Math.max(1, run.report.dh.value / 10) : 1)) return { from: W, parts: [] }
     // The longest-lasting contribution: the run of days around the worst one.
     const best = dh.indexOf(Math.max(...dh))
     let a = best,
@@ -466,21 +482,24 @@ export function season({ W, H, run, before, hour, onPick, narrow, days }: Season
         : L(`${long} jours de suite font ${share} % ${whole}`, `${long} days in a row make ${share}% ${whole}`)
     const centre = (x(a) + x(b)) / 2,
       half = words.length * 3.4,
-      anchor = centre + half > W - right ? 'end' : centre - half < (narrow ? left : left + 210) ? 'start' : 'middle'
-    return [
-      s('path.brace', { d: `M${x(a) - band / 2} ${mid + 2}V${mid - 4}H${x(b) + band / 2}V${mid + 2}` }),
-      text(
-        anchor === 'middle'
-          ? centre
-          : anchor === 'end'
-            ? Math.max(x(b) + band / 2, centre)
-            : Math.max(x(a), narrow ? left : left + 210),
-        mid - 9,
-        words,
-        'note',
-        anchor
-      )
-    ]
+      anchor =
+        centre + half > W - right ? 'end' : centre - half < (narrow ? left : left + barsName) ? 'start' : 'middle'
+    const from = x(a) - band / 2,
+      parts = [
+        s('path.brace', { d: `M${from} ${mid + 2}V${mid - 4}H${x(b) + band / 2}V${mid + 2}` }),
+        text(
+          anchor === 'middle'
+            ? centre
+            : anchor === 'end'
+              ? Math.max(x(b) + band / 2, centre)
+              : Math.max(x(a), narrow ? left : left + barsName),
+          mid - 9,
+          words,
+          'note',
+          anchor
+        )
+      ]
+    return { from, parts }
   }
   const svg = s('svg.lanes.season', {
     viewBox: `0 0 ${W} ${H}`,
@@ -549,8 +568,9 @@ export function season({ W, H, run, before, hour, onPick, narrow, days }: Season
       )
   })
   svg.append(s('line.base', { x1: left, x2: W - right, y1: low, y2: low }))
-  svg.append(...seasonKeys(W, left, mid, narrow, before && wholeOf(before.house).before))
-  svg.append(...brace())
+  const { from, parts } = brace()
+  svg.append(...seasonKeys(W, { left, mid, brace: from }, narrow, before && wholeOf(before.house).before))
+  svg.append(...parts)
   const veil = s('rect.unread', { x: W, y: top - 6, width: 0, height: low - top + 6 }),
     today = hour === undefined ? -1 : shown.indexOf(legal(hour)[0])
   svg.append(veil)
