@@ -2142,6 +2142,10 @@ fn an_office_with_venetian_blinds() {
     let a = s.run(&v);
     println!("office with venetian blinds: {a:?}");
     compare(&a, found.get("year").unwrap(), found.get("checks").unwrap());
+    // A screen against glare inside takes light away, and with these blinds nothing else: the lamps burn longer.
+    let b = s.run(&common::with_screens(&v));
+    println!("lamps {} and with screens {}", a[6], b[6]);
+    assert!(b[6] > a[6] + 0.01);
 }
 
 /// The unit warms the fresh air to 18 °C and keeps frost out of its exchanger, with water of an electric boiler outdoors.

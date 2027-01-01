@@ -85,7 +85,7 @@ fn proof(w: &str) -> Proof {
 }
 
 fn masks(g: &G, r: &Rules) -> Out {
-    let m = Masks { l_p: g.n("l_p"), h_p: g.n("h_p"), d_vg: g.n("d_vg"), d_pg: g.n("d_pg"), d_vd: g.n("d_vd"), d_pd: g.n("d_pd"), d_hm: g.n("d_hm"), d_hp: g.n("d_hp"), d_e: g.n("d_E"), hp_e: g.n("hp_E"), horizon: None, trees: None, leaves: vec![], reveal: 0.0 };
+    let m = Masks { l_p: g.n("l_p"), h_p: g.n("h_p"), d_vg: g.n("d_vg"), d_pg: g.n("d_pg"), d_vd: g.n("d_vd"), d_pd: g.n("d_pd"), d_hm: g.n("d_hm"), d_hp: g.n("d_hp"), d_e: g.n("d_E"), hp_e: g.n("hp_E"), horizon: None, trees: None, leaves: vec![], reveal: 0.0, more: vec![] };
     only(g.n("F_E_Az_dir") == 1.0 && g.n("F_E_Az_cad_dir") == 1.0, "a horizon is tested with shading-by-horizon")?;
     let (sin_g, cos_g) = g.n("gamma").sin_cos();
     let (sin_p, cos_p) = g.n("psi").sin_cos();
@@ -132,12 +132,12 @@ fn windows(g: &G, _: &Rules) -> Out {
     }
     only(g.w("other_side") == "outdoors", "a buffer space")?;
     only(slats || g.n("Tli_ap_dir") == g.n("Tld_ap_dif") && g.n("Tlid_ap_dir") == g.n("Tlid_ap_ref"), "a shutter with other factors for each kind of light")?;
-    let c = Closing { part: g.n("partGPM"), r_part: g.n("Rprot1_partGPM"), r_rest: g.n("Rprot1_1_partGPM") };
     let none = g.w("protection") == "none";
-    let q = if none { 0.0 } else { c.ratio() };
+    let c = if none { Closing::default() } else { Closing { part: g.n("partGPM"), r_part: g.n("Rprot1_partGPM"), r_rest: g.n("Rprot1_1_partGPM") } };
+    let q = c.ratio();
     let a = g.n("A_b");
     let u = [u_of_a_window((g.n("U_sp_vert"), g.n("U_sp_horiz")), g.n("beta_b")), u_of_a_window((g.n("U_ap_vert"), g.n("U_ap_horiz")), g.n("beta_b"))];
-    let hg = window_conductance(&[a * u[0], a * u[1]], !none && g.w("management") == "automatic", &if none { Closing::default() } else { c });
+    let hg = window_conductance(&[a * u[0], a * u[1]], !none && g.w("management") == "automatic", &c);
     let i = g.n("Drp_b") + g.n("Dfp_b") + g.n("Rrp_b");
     let rays = Rays { d: g.n("Drp_b"), f: g.n("Dfp_b"), r: g.n("Rrp_b"), ed: g.n("Erp_b"), ef: g.n("Efp_b"), er: g.n("Errp_b") };
     let behind = slatted(|k, by| g.n(&format!("{k}_ap_{by}")));
@@ -149,8 +149,12 @@ fn windows(g: &G, _: &Rules) -> Out {
     let sky = a * g.n("Q_er_b") / 25.0 * ((1.0 - q) * u[0] + q * u[1]);
     let light = |t: f64, d: f64| [(t - d) * g.n("Erp_b"), d * g.n("Erp_b") + t * g.n("Efp_b") + d * g.n("Errp_b"), (t - d) * g.n("Errp_b")];
     let (x, y) = (light(g.n("Tli_sp"), g.n("Tlid_sp")), if slats { behind.light(&rays) } else { light(g.n("Tli_ap_dir"), g.n("Tlid_ap_dir")) });
-    let l = |k: usize| v(a * ((1.0 - q) * x[k] + q * y[k]));
-    only(g.w("second_protection") == "absent" || g.n("Rprot2") == 0.0, "a second protection")?;
+    let screened = if g.w("second_protection") == "present" { g.n("Rprot2") } else { 0.0 };
+    if none && screened > 0.0 {
+        return Err(Refused("no first protection: refused by `Flat::read`".into()));
+    }
+    let z = [0.0, 0.1 * (rays.ed + rays.ef + rays.er), 0.0];
+    let l = |k: usize| v(a * light_behind_a_screen([x[k], y[k]], z[k], &c, screened));
     Ok(vec![("Rprot", v(q)), ("H_ges_b", v(hg)), ("F_s1_b", v(s(0))), ("F_s2_b", v(s(1))), ("F_s3_b", v(s(2))), ("F_tvc_b", v(sky)), ("Flt1_b", l(0)), ("Flt2_b", l(1)), ("Flt3_b", l(2))])
 }
 
@@ -256,6 +260,18 @@ fn shutter(g: &G, r: &Rules) -> Out {
     let c = shutter_closing(r, &s, &h, g.n("Etp_ev") * g.n("b_ecl_b"), g.b("Jour_auto"), g.n("Rprot1_auto"));
     // Without anyone at home the share moved by people has no effect.
     Ok(vec![("partGPM", v(c.part)), ("Rprot1_partGPM", v(c.r_part)), ("Rprot1_1_partGPM", v(c.r_rest))])
+}
+
+fn glare(g: &G, _: &Rules) -> Out {
+    a_use(g)?;
+    let (protection, control) = match (g.w("protection"), g.w("management"), g.w("drive")) {
+        ("venetian-blind", ..) => (Protection::Venetian, Control::ByHand),
+        (p, "automatic", _) => (if p == "shutter" { Protection::Shutter } else { Protection::RollerBlind }, Control::Automatic(Automation { presence_detector: false, clock: Clock::None, eclim_auto: 0.0, toph_limh: 0.0, toph_limb: 0.0, vventlim_auto: 0.0, assumed: false })),
+        (p, _, drive) => (if p == "shutter" { Protection::Shutter } else { Protection::RollerBlind }, if drive == "motor" { Control::Motor } else { Control::ByHand }),
+    };
+    let s = Shutter { protection, outside: true, control, second: g.w("second_protection") == "present" };
+    let h = ShutterHour { calc: g.calc(), adaptive: g.b("is_confort_adaptatif"), saison: g.n("Saison_gr") as u8, i_occ: g.b("i_occ_zone"), i_occ_gpm: 1, wind: 0.0, topj_1_max: g.n("Topj_1_max"), family: FAMILY[use_of(g)], p_occ: 1.0, p_derog: 1.0 };
+    Ok(vec![("Rprot2", v(glare_protection(&s, &h, g.n("Etp_ev") * g.n("b_ecl_b"))))])
 }
 
 fn automation(g: &G, r: &Rules) -> Out {
@@ -1940,7 +1956,7 @@ fn vectors() {
     type A = fn(&G, &Rules) -> Out;
     let all: &[(&str, A)] = &[
         ("shading-by-masks", masks), ("shading-by-horizon", horizon), ("sun-and-sky-on-a-surface", sun), ("opaque-walls", walls), ("window-heat-and-light", windows),
-        ("shutter-closing", shutter), ("venetian-blinds", venetian), ("window-factors", window_factors), ("shutter-automation", automation), ("window-opening", opening), ("window-airflow", airflow), ("buffer-space-heated-side", warm_side), ("glazed-buffer-space-control", space_control), ("glazed-buffer-space", space_balance), ("zone-wind-leaks", leaks),
+        ("shutter-closing", shutter), ("glare-protection-of-a-window", glare), ("venetian-blinds", venetian), ("window-factors", window_factors), ("shutter-automation", automation), ("window-opening", opening), ("window-airflow", airflow), ("buffer-space-heated-side", warm_side), ("glazed-buffer-space-control", space_control), ("glazed-buffer-space", space_balance), ("zone-wind-leaks", leaks),
         ("zone-air-balance", balance), ("imaginary-hall", hall), ("bbio-ventilation-flows", bbio_flows), ("monthly-needs-of-a-group", month), ("bbio-of-a-group", group_year), ("bbio-of-a-zone-or-building", building), ("group-gains", gains), ("occupants-and-internal-gains", people), ("artificial-lighting", lamps), ("artificial-lighting-of-other-uses", other_lamps), ("rooms-and-lamps-of-other-uses", rooms_and_lamps), ("zone-schedules", zone_hour), ("legal-time", time),
         ("occupancy-for-shutters", occupancy), ("season-running-sums", sums), ("season-of-the-day", season), ("long-heat-storage", capacity), ("summer-comfort-limit", comfort),
         ("bbio-ventilation", blown), ("water-balance-of-a-group", moisture), ("water-balance-with-drying", drying), ("cooling-coils-of-the-emitters", coil), ("extract-ventilation-of-a-dwelling", extract), ("balanced-ventilation-of-a-dwelling", balanced), ("extract-fan", fan), ("heat-pump-extract-air-limit", air_limit),

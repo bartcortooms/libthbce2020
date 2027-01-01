@@ -467,6 +467,15 @@ pub fn home_with_a_heat_pump() -> OneHome {
     ]);
     OneHome { own, pipes: HOME_PIPES.to_vec(), taps: HOME_TAPS, generation }
 }
+/// A screen against glare inside beside each venetian blind of `venetian_blinds`.
+#[allow(dead_code)]
+pub fn with_screens(v: &[f64]) -> Vec<f64> {
+    let windows: Vec<usize> = (0..v.len() - 35).filter(|k| v[k + 5..k + 10] == [0.42, 0.05, 0.0, 0.6, 0.0] && v[k + 15] == 3.0).collect();
+    assert!(!windows.is_empty());
+    let mut v = v.to_vec();
+    windows.iter().for_each(|k| v[k + 15] = 7.0);
+    v
+}
 /// A buffer tank of 200 litres and 1.8 W/K inside, kept at 55 °C with the sensor in the second zone. Its water leaves at the top and comes back at the bottom, and its heat pump is connected by pipes, as in `year/house-buffer.json`.
 pub const BUFFER: [f64; 12] = [200.0, 1.8, 0.0, 2.0, 2.0, 90.0, 55.0, 0.0, 0.0, 4.0, 1.0, 0.0];
 /// A home whose heat pump of the rooms, alone or with the backup of 1 kW, stands before such a tank: `circuits` in the place of its one network, each with its part, and `heaters` as what makes the hot water.
