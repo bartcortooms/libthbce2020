@@ -78,6 +78,8 @@ export interface OfficeHeatingHour {
   /** Cold, 0 or more, with the electricity for it: 0 where nothing cools. `freshWh` has the losses of the pipes in it. */
   readonly cooling: { readonly suppliedWh: number; readonly consumedWh: number; readonly freshWh: number };
 }
+/** What goes through the warm pipes in an hour. */
+export type WarmWaterNeed = Pick<OfficeHeatingNeed, 'airUnitWh' | 'restarting' | 'outdoorC' | 'indoorC'> & { readonly askedWh: number };
 /** The electricity of the fans warms the air of the rooms in the next hour (Eq. 813 and Tableau 324). */
 export interface PreparedOfficeHeating {
   readonly emitter: DhSingleHeatingEmitterInput | EmittersOfPartsInput;
@@ -85,6 +87,8 @@ export interface PreparedOfficeHeating {
   /** The name of heaters that serve several groups, and the part of the heat of the rooms that they give here. Omit the part for all of it. */
   readonly sharedAs?: string;
   readonly sharedPart?: number;
+  /** The warm pipes alone, as `advance` has them: what is asked of the generations, with the losses, and the heat of pipes and pumps for the next hour. It remembers nothing. Only for heating with water. */
+  readonly pipes?: (need: WarmWaterNeed) => Pick<OfficeHeatingHour, 'freshHeatWh' | 'recovered'>;
   advance(need: OfficeHeatingNeed): OfficeHeatingHour;
 }
 

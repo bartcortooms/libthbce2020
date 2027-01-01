@@ -15,7 +15,7 @@ import { timetablesOf, timetablesOfUse } from './timetables.js'
 
 const sum = values => values.reduce((total, value) => total + value, 0)
 /** Changes with the layout that `engine/src/flat_building_cep.rs` reads. */
-export const VERSION = 2
+export const VERSION = 3
 /** What `hours` holds for each hour of the building, and `groupHours` for each hour of its group, in this order. Energy in Wh as used, with the light of halls, lifts and car parks in it. */
 export const hourColumnsCepBuilding = ['heating', 'cooling', 'hotWater', 'lighting', 'fans', 'pumps', 'lifts', 'appliances', 'heatingGas', 'hotWaterGas', 'heatingWood', 'heatingNetwork', 'hotWaterNetwork', 'coolingNetwork', 'panels', 'panelsUsed']
 export const hourColumnsCepGroup = ['airC', 'operativeC', 'heatingW', 'coolingW', 'heatingAuthorized', 'coolingAuthorized']
@@ -157,9 +157,7 @@ function heatingOfOffices({ heating, heatingEmitter, ventilation, hotWater }, { 
   const both = { ...IDS, ...machine, kind: 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE', service: 'HEATING_AND_COOLING', category: 'REVERSIBLE' }
   const found = lib.prepareAirToAirReversible(both, standby, 'AIR_OR_FAN_COILS'), pump = heatingPumpOf({ heating: { ...found, ...found.heating, identicalMachines } })
   const ofUnits = units.reduce((sum, _, k) => sum + ofRequest[k], 0)
-  // In the library the coil of a unit without fans of its own dries nothing (AMB-064). The engine has that for all units of a machine or for none.
-  refuse(units.some(({ fans }) => (fans === undefined) !== (units[0].fans === undefined)), 'EQUIPMENT', 'indoor units with fans of their own beside others without')
-  const coldArea = units.reduce((sum, { cooling: { servedAreaRatio } }) => sum + servedAreaRatio, 0), byNeed = units.flatMap(({ fans }, k) => fans?.highSpeedM3PerHour === undefined ? [] : [k])
+  const coldArea = units.reduce((sum, { cooling: { servedAreaRatio } }) => sum + servedAreaRatio, 0), byNeed = units.filter(({ fans }) => fans).flatMap(({ fans }, k) => fans.highSpeedM3PerHour === undefined ? [] : [k])
   const emitter = emitterOf({ emitter: emission }), fansInUnits = units.flatMap(({ fans, cooling: { servedAreaRatio } }) => fans ? [fanOfUnits(fans, servedAreaRatio / coldArea)] : []), cold = { emitter: lib.coldEmitterOf(units), distribution: 'FICTITIOUS_LOSSLESS_ID_TYPE_0', programming: { kind: heating.cooling.restart } }
   const cooling = coolingOf({ cooling: cold, generators: { heating: both, cooling: both } }, standby, { ...found, identicalMachines }), common = heaters.find(({ sharedAs }) => sharedAs !== undefined)
   if (common) return { emitter, heater: [0], cooling: [0], unitFans: fansInUnits, byNeed: byNeed.length ? [[at.place, 1, ...list(byNeed)]] : [], onWater: besideCommon(common, { heaters, ofUnits, ofHeaters: ofRequest.slice(units.length), pump, cooling, asked: emitter.at(-1), at }) }
@@ -209,20 +207,28 @@ export const numbersOfCepBuilding = (prepared, climate, timetables, options) => 
 
 /** Homes that share the lifts, as the engine gives the electricity of whole lifts. */
 const homesOnLifts = ({ thc, building }) => thc?.installedUses.lifts?.zones.find(({ id }) => id === building.zones[0].id)?.numberOfDwellings ?? 1
-/** Wood for hot water stands behind everything but the hours, and only with a wood boiler. */
-const woodForWater = ({ thc }, answer, hours) => burnsWood(thc?.sharedGasHeatingInstallation)
-  ? { hotWaterWood: answer[answer.length - 1 - (hours ? 8760 * (hourColumnsCepBuilding.length + hourColumnsCepGroup.length) : 0)] } : {}
+const NUMBERS_OF_A_BUILDING = 28
+/** What a year tells besides its result: a tank that stayed cold (AMB-290), and the hours in which water in pipes was colder than -50 or warmer than 100 °C (AMB-419). */
+export const noticesOf = (cold, extremeWaterHours) => ({ ...(cold ? { coldTank: true } : {}), ...(extremeWaterHours > 0 ? { extremeWaterHours } : {}) })
+/**
+ * The last parts of the answer of the engine, `# The answer` in `engine/src/flat_building_cep.rs`: the notices of each of `groups`, the numbers of each of several `buildings`, and wood for hot water, which is there only if `wood` burns somewhere.
+ * `end`: where the hours begin.
+ */
+export function endOfAnswer(answer, { groups, buildings = 0, wood = false, hours = false }) {
+  const end = answer.length - (hours ? 8760 * (hourColumnsCepBuilding.length + groups * hourColumnsCepGroup.length) : 0), woodAt = end - (wood ? 1 + buildings : 0), first = woodAt - NUMBERS_OF_A_BUILDING * buildings
+  return { end, notices: Array.from({ length: groups }, (_, i) => noticesOf(answer[34 + 7 * i], answer[first - groups + i])),
+    ofBuildings: Array.from({ length: buildings }, (_, b) => answer.subarray(first + NUMBERS_OF_A_BUILDING * b, first + NUMBERS_OF_A_BUILDING * (b + 1))), ...(wood ? { hotWaterWood: answer[woodAt] } : {}) }
+}
 /** kWh/m² of final and of primary energy, from the answer of the engine for one group. It has the lump sum for cooling in it. `whole`: the number of homes, if the engine calculated all of them and not their mean home. */
 export function cepOfBuilding(prepared, dh, answer, hours = false, whole = undefined) {
-  const { building } = prepared, { altitude } = building.location, cooled = building.zones[0].isCooled === true
-  refuse(!cooled && dh > 350 && (altitude === 400 || altitude === 800), 'ALTITUDE')
+  const { end, notices: [notices], hotWaterWood } = endOfAnswer(answer, { groups: 1, wood: burnsWood(prepared.thc?.sharedGasHeatingInstallation), hours })
   const [cep, cepNr, area] = answer, homes = whole === undefined ? homesOnLifts(prepared) : 1, part = (from, to) => [...answer.subarray(from, to)]
   const [heating, cooling, hotWater, lighting, fans, pumps, allLifts] = part(11, 19), [heatingGas, hotWaterGas, heatingWood, heatingNetwork] = part(19, 23), [coolingLumpSum, production, used] = part(25, 28), lifts = allLifts / homes
   const beyond = lib.ELECTRIC_PRIMARY_FACTOR * (allLifts - lifts), panels = prepared.thc?.photovoltaic ?? prepared.equipment?.photovoltaic
-  const found = { cep: cep - beyond, cepNr: cepNr - beyond, dh, referenceM2: area, bought: { heating, hotWater, lighting, fans, pumps, cooling, lifts, coolingLumpSum, heatingGas, hotWaterGas, heatingWood, ...woodForWater(prepared, answer, hours), ...(heatingNetwork ? { heatingNetwork } : {}) },
-    ...(panels ? { panels: { production, used } } : {}), ...(answer[34] ? { coldTank: true } : {}) }
+  const found = { cep: cep - beyond, cepNr: cepNr - beyond, dh, referenceM2: area, bought: { heating, hotWater, lighting, fans, pumps, cooling, lifts, coolingLumpSum, heatingGas, hotWaterGas, heatingWood, ...(hotWaterWood === undefined ? {} : { hotWaterWood }), ...(heatingNetwork ? { heatingNetwork } : {}) },
+    ...(panels ? { panels: { production, used } } : {}), ...notices }
   if (!hours) return found
-  const width = hourColumnsCepBuilding.length, own = answer.length - 8760 * hourColumnsCepGroup.length, ofBuilding = answer.slice(own - 8760 * width, own)
+  const width = hourColumnsCepBuilding.length, own = end + 8760 * width, ofBuilding = answer.slice(end, own)
   for (let hour = 0; hour < 8760; hour++) ofBuilding[hour * width + hourColumnsCepBuilding.indexOf('lifts')] /= homes
   const ofGroup = answer.slice(own)
   if (whole > 1) {

@@ -103,8 +103,8 @@
 //!    gives an error unless a heat pump heats it; hours with a window open against heat, without those for fresh air of part 6; hours in which the heating may run.
 //! 3. For each system, zone by zone: hours in which it runs, in which the air goes past the exchanger, and with stronger ventilation.
 //! 4. For each generation of 9 the ten numbers of 7 in the answer of `flat_building_cep.rs`: kWh asked and given, hours in which something was missing, kWh lost by its tank, and whether that was cold.
-//! 5. If asked, every hour of the first group, `flat_dh::LOOK_DH` numbers each, then those of the next group.
-//! 6. Only if it happens in a group, as the last numbers: for each group the hours in which water in pipes for it was colder than -50 or warmer than 100 °C. The method has no limit there (p. 576, Table 95, p. 571).
+//! 5. For each group the hours in which water in pipes for it was colder than -50 or warmer than 100 °C, and 0 if that never happens. The method has no limit there (p. 576, Table 95, p. 571).
+//! 6. If asked, as the last numbers, every hour of the first group, `flat_dh::LOOK_DH` numbers each, then those of the next group.
 //!
 //! The first hour follows the rule `group-heat-balance.start-of-the-summer-year`: 19 °C and 18 °C in the mass, 19 °C in the mass of a day too, or repeated for the whole building until it ends as it began. `flat_dh.rs` always repeats it.
 
@@ -141,7 +141,7 @@ use crate::zones::{Ground, Walk};
 use std::ops::Range;
 
 /// Changes with every change of the layout above.
-pub const VERSION: f64 = 2.0;
+pub const VERSION: f64 = 3.0;
 
 /// What heats the rooms and the water of a group.
 #[derive(Clone, Debug)]
@@ -1205,10 +1205,8 @@ impl Desk {
         }
         out.extend(a.systems.iter().flatten().map(|n| *n as f64));
         out.extend(a.generations.iter().flat_map(|g| g.numbers()));
+        out.extend(a.groups.iter().map(|g| g.hours_extreme as f64));
         out.extend(hours.into_iter().flatten());
-        if a.groups.iter().any(|g| g.hours_extreme > 0) {
-            out.extend(a.groups.iter().map(|g| g.hours_extreme as f64));
-        }
         Ok(out)
     }
 }

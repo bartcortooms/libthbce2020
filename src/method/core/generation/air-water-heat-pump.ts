@@ -208,7 +208,7 @@ export function calculateAirWaterHeatPumpHour(product: PreparedAirWaterHeatPump,
   if (!Number.isSafeInteger(request.endHour) || request.endHour < 1) throw new Error('Air/water heat pump endHour must be a positive safe integer.');
   finite('requestedEnergyIncludingCarry', request.requestedEnergyIncludingCarry, 0);
   finite('outdoorAirC', request.outdoorAirC, -50, 100);
-  finite('operatingWaterC', request.operatingWaterC, -50, 100);
+  finite('operatingWaterC', request.operatingWaterC, -50, Infinity);
   finite('availableFraction', request.availableFraction, 0, 1);
   if (typeof request.authorized !== 'boolean') throw new Error('Air/water heat pump authorized must be explicit boolean.');
 

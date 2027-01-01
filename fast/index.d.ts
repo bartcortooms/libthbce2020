@@ -26,7 +26,6 @@ export type FastRefusalCode =
   | 'VENTILATION'
   | 'EQUIPMENT'
   | 'COOLING'
-  | 'ALTITUDE'
   | 'FANS'
   | 'OPENING'
   | 'UNKNOWN_FIELD'
@@ -54,6 +53,8 @@ export interface FastDh {
   readonly dh: number
   /** The tank for hot water stayed below 55 °C for more than a week. The method gives a message then (AMB-290). */
   readonly coldTank?: true
+  /** In so many hours the water in the pipes was warmer than 100 °C, or colder than -50. The method has no limit there, and the year goes on (AMB-419). Absent if it never happens. */
+  readonly extremeWaterHours?: number
 }
 
 /** Cep and Cep,nr in kWh of primary energy for each m² and year: `report.cep.value` and `report.cepNr.value`. */
@@ -89,6 +90,8 @@ export interface FastCep {
   readonly panels?: { readonly production: number, readonly used: number }
   /** The tank for hot water stayed below 55 °C for more than a week. The method gives a message then (AMB-290). */
   readonly coldTank?: true
+  /** In so many hours the water in the pipes was warmer than 100 °C, or colder than -50. The method has no limit there, and the year goes on (AMB-419). Absent if it never happens. */
+  readonly extremeWaterHours?: number
 }
 
 /** The DH of each group of a zone, in the order in which they were given: `report.groups[i].dh.value` of `simulateGroups`. */
@@ -103,7 +106,7 @@ export interface FastCepGroups {
   readonly cep: number
   readonly cepNr: number
   readonly areaM2: number
-  readonly groups: readonly { readonly dh?: number, readonly coldTank?: true }[]
+  readonly groups: readonly { readonly dh?: number, readonly coldTank?: true, readonly extremeWaterHours?: number }[]
 }
 
 /** A zone of homes: its study, as `simulateZones` takes it, or the studies of its groups, as `simulateZonesOfGroups`. */
@@ -121,7 +124,7 @@ export interface FastCepZones {
   readonly cep: number
   readonly cepNr: number
   readonly areaM2: number
-  readonly zones: readonly { readonly groups: readonly { readonly dh: number, readonly coldTank?: true }[] }[]
+  readonly zones: readonly { readonly groups: readonly { readonly dh: number, readonly coldTank?: true, readonly extremeWaterHours?: number }[] }[]
 }
 
 /** The same for each of several buildings on one plant or on common electric heaters, in the order in which they were given: `report.buildings` of `simulateBuildings`. They have no result together. */
@@ -142,7 +145,7 @@ export interface FastRefusal {
 
 export interface FastCalculator {
   /**
-   * The Bbio of a study that the library has prepared, for a house, flats or offices, also in several zones or groups, with the rules of its profile, or a refusal, before anything is calculated but for `ALTITUDE` and `STOPPED`. For a refusal,
+   * The Bbio of a study that the library has prepared, for a house, flats or offices, also in several zones or groups, with the rules of its profile, or a refusal, before anything is calculated but for `STOPPED`. For a refusal,
    * ask the library: `simulate(study, { indicators: ['bbio'] })`. An error means a mistake in this calculation: use the library, and load this again.
    */
   bbio(study: Study): FastBbio | FastRefusal

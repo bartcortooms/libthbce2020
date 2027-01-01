@@ -14,16 +14,10 @@ const groups = cases.filter(({ expect: wanted, readings }) => !readings && wante
     known: ['1', '2'].includes(given.Usage_number[i]) && given.Groupe_is_climatise[i] === 0 && given.Seuil_haut[i] === 1250,
     wanted: wanted.Cef_fr_elec_refroidissement[i]
   }))).filter(({ known, altitude }) => known && altitude >= 0)
-const onALimit = ({ altitude, dh }) => (altitude === 400 || altitude === 800) && dh > 350
 
 describe('the lump sum for cooling', () => {
-  it.each(groups.filter(group => !onALimit(group)))('agrees on $id', ({ dh, zone, altitude, wanted }) => {
+  it.each(groups)('agrees on $id', ({ dh, zone, altitude, wanted }) => {
     const { finalKwhPerM2 } = calculateResidentialCoolingForfait(dh, zone, altitude)
     expect(Math.abs(finalKwhPerM2 - wanted)).toBeLessThan(absolute * Math.max(1, wanted))
-  })
-
-  // The reading exactly-400-or-800-metres: Table 336 has both limits in two columns. The library gives no answer there.
-  it.each(groups.filter(onALimit))('is refused by the library on $id', ({ dh, zone, altitude }) => {
-    expect(() => calculateResidentialCoolingForfait(dh, zone, altitude)).toThrow('overlaps')
   })
 })
