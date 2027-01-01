@@ -206,15 +206,36 @@ export async function fastBbio(wasm) {
       return cepOfBuildings(shared, dhs, calculateCepBuilding(climate, rules, numbers))
     }
   }
+  /** Several uses of a building, each by itself with the calculation of its zones. The mean of their Cep by floor area is that of the building (AMB-647). */
+  const ofUses = (indicator, { groups: ofGroups, zones: ofZones }) => given => {
+    const checked = accepted(() => lib.checkedUses(given, indicator === 'cep')), all = checked.reduce((sum, { areaM2 }) => sum + areaM2, 0)
+    const uses = checked.map(({ id, areaM2, zones }) => {
+      try {
+        const [{ groups, houses, ...options }] = zones
+        if (houses) throw new Refused('EQUIPMENT', 'houses that are described by a mean one')
+        const { cep, cepNr, ...rest } = zones.length === 2 ? ofZones(zones) : ofGroups(groups, options)
+        return { id, areaM2, ...(indicator === 'cep' ? { cep, cepNr } : {}), zones: rest.zones ?? [{ groups: rest.groups }] }
+      } catch (error) {
+        if (error instanceof Refused) throw new Refused(error.code, `use '${id}'` + (error.where === undefined ? '' : ', ' + error.where))
+        throw error
+      }
+    }), mean = name => uses.reduce((sum, use) => sum + use.areaM2 * use[name], 0) / all
+    return { ...(indicator === 'cep' ? { cep: mean('cep'), cepNr: mean('cepNr'), areaM2: all } : {}), uses }
+  }
   const ofOneZone = calculate => shared => { const { zones: [{ groups }], ...whole } = calculate(shared); return { ...whole, groups } }
+  const dh = { groups: groupsOf('dh', together('dh', oneZone, ofOneZone(dhTogether))), zones: together('dh', twoZones, dhTogether) }
+  const cep = { groups: groupsOf('cep', together('cep', oneZone, ofOneZone(cepTogether))), zones: together('cep', twoZones, cepTogether) }
   return {
     calculate,
     /** The DH of each group of a zone, of homes or of offices or teaching, and the Cep of them together, as `simulateGroups`. `options.hall` as there. */
-    dhGroups: groupsOf('dh', together('dh', oneZone, ofOneZone(dhTogether))),
-    cepGroups: groupsOf('cep', together('cep', oneZone, ofOneZone(cepTogether))),
+    dhGroups: dh.groups,
+    cepGroups: cep.groups,
     /** The same for the two zones of a building of flats, as `simulateZones` and `simulateZonesOfGroups`: for each zone its study, or `{ groups, hall }`. */
-    dhZones: together('dh', twoZones, dhTogether),
-    cepZones: together('cep', twoZones, cepTogether),
+    dhZones: dh.zones,
+    cepZones: cep.zones,
+    /** The same for a building with several uses, as `simulateUses`. */
+    dhUses: ofUses('dh', dh),
+    cepUses: ofUses('cep', cep),
     /** The same for each of several buildings that share a plant or electric heaters, as `simulateBuildings`: for each building the studies of its one or two zones. */
     dhBuildings: ofShared(buildings => sharedBuildings(buildings, 'dh'), ofBuildings.dh),
     cepBuildings: ofShared(buildings => sharedBuildings(buildings, 'cep'), ofBuildings.cep),

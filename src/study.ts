@@ -347,7 +347,7 @@ export function bioclimaticDeclaration(model: Study): BioclimaticDeclaration {
 }
 
 const cepOfWholeBuilding: Admission = { status: 'unsupported', issues: [{ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', path: 'building.regulatoryReferenceSurface.scope',
-  message: 'These offices are a part of a building. The final energy and the Cep belong to the whole building, with the equipment that its parts share (AMB-463).' }] }
+  message: 'These offices are a part of a building. The final energy and the Cep belong to the whole building, with the equipment that its parts share (AMB-463). simulateUses calculates them when each use is declared as a building of its own.' }] }
 
 /** A conventional envelope study has no installation. A dated Bbio ceiling is optional. */
 export function compileBioclimatic(input: BioclimaticDeclaration, climate: Climate): Study {

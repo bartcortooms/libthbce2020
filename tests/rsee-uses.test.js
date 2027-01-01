@@ -1,13 +1,16 @@
 // Sports halls and canteens from a study file, alone and beside other uses of one building (AMB-504 to AMB-506). Every file is invented from the
 // published format: no real one with these uses has been seen.
 import { describe, expect, it } from 'vitest'
-import { compileBioclimatic, importRsee, importRseeOffice, importRseeParts, importRseeSummer, importRseeUses, inspectRsee, simulate, simulateBbioParts, siteOf, teachingClimate } from 'libthbce2020'
-import { codes, flatsInTwoParts } from './rsee-homes.js'
+import { closestToOfficialResults, compileBioclimatic, compileDeclaration, importRsee, importRseeOffice, importRseeOfficeGroups, importRseeParts, importRseeSummer, importRseeUses, inspectRsee, simulate, simulateBbioParts, simulateUses, siteOf, teachingClimate } from 'libthbce2020'
+import { codes, flatsInTwoParts, joined, withPanels } from './rsee-homes.js'
 import { besideOffices, flats, mixed } from './rsee-mixed-file.js'
 import { change } from './rsee-office-file.js'
-import { besideEachOther, roomsFile } from './rsee-teaching-file.js'
+import { equipped } from './rsee-office-groups-file.js'
+import { besideEachOther, roomsFile, usedAs } from './rsee-teaching-file.js'
 
 const later = '2026-07-06', hall = roomsFile(25), canteen = roomsFile(26), school = roomsFile(5, 1, later)
+/** A school, a canteen or a hall with its own heaters, tank and lamps, and a car park of the project. */
+const installed = usage => usedAs(equipped(1), usage, later), lift = zones => text => change(text, ['</Batiment>', `<Ascenseur_Collection><Ascenseur><Index>1</Index><H>7</H><Netage>2</Netage><C>${zones}</C><Q>630</Q><V>1</V><TechMac>1</TechMac><Cp>0.5</Cp><ScVeille>0</ScVeille></Ascenseur></Ascenseur_Collection></Batiment>`])
 const refusal = (text, read = importRsee) => {
   try { read(text) } catch (error) { return error }
   throw new Error('Expected a refusal')
@@ -89,7 +92,7 @@ describe('several uses in one building of a study file', () => {
   it('reads each use as it is read alone (AMB-506)', () => {
     const { bbio, uses, notCalculated } = importRseeUses(whole)
     expect(uses.map(({ use }) => use)).toEqual(['secondary-school', 'canteen', 'sports-hall'])
-    expect(codes(notCalculated)).toEqual(['DH_NOT_CALCULATED', 'CEP_NOT_CALCULATED', 'BBIO_LIMIT_NOT_CALCULATED'])
+    expect(codes(notCalculated)).toEqual(['BBIO_LIMIT_NOT_CALCULATED'])
     for (const [i, text] of [school, canteen, hall].entries()) {
       const { use, envelope } = uses[i], alone = importRsee(text, { id: 'rsee-building-1-' + use })
       expect(envelope.declaration).toEqual(alone.declaration)
@@ -132,4 +135,54 @@ describe('several uses in one building of a study file', () => {
     const sunlit = whole.replaceAll('Espace_Tampon_Non_Solarise', 'Espace_Tampon_Solarise')
     expect(refusal(sunlit, importRseeUses).message).toMatch(/touches several uses.*AMB-461/)
   })
+})
+
+describe('the equipment of several uses in one building of a study file (AMB-649)', () => {
+  const both = joined(installed(5), installed(26)), blocked = ({ uses }) => Object.fromEntries(uses.map(({ use, blockers }) => [use, codes(blockers)]))
+  const compiled = ({ bbio, studies }, change = study => study, climate = climateOf(bbio.parts[0].declaration)) => studies.map(({ id, zones }) => ({ id, zones: zones.map(({ groups, ...more }) => ({ ...more, groups: groups.map(own => change((own.installation ? compileDeclaration : compileBioclimatic)(own, climate))) })) }))
+
+  it('gives each use the study that it has alone, with its part of the car park of the project', async () => {
+    const read = importRseeUses(both), alone = [5, 26].map(usage => importRseeOfficeGroups(installed(usage)).groups[0].declaration)
+    expect([read.withoutCep, read.withoutPublishedCep]).toEqual([[], []])
+    const { uses, cep, areaM2, finalEnergy } = await simulateUses(compiled(read)), own = await Promise.all(alone.map(declared => simulate(compileBioclimatic(declared, climateOf(declared)), { indicators: ['dh', 'finalEnergy', 'cep'] })))
+    expect(areaM2).toBe(200)
+    expect(uses.map(({ zones: [{ groups: [{ dh }] }] }) => dh.value)).toEqual(own.map(({ dh }) => dh.value))
+    // By hand: each file alone has the whole car park, and together they have it once (p. 1323).
+    const [first, second] = own.map(({ office }) => office), { lightingKWh, ventilationKWh } = first.finalEnergy.detail.carParks, parks = lightingKWh + ventilationKWh
+    expect(parks).toBeGreaterThan(0)
+    expect(finalEnergy.value).toBeCloseTo(first.finalEnergy.value + second.finalEnergy.value - parks, 6)
+    expect(cep.value).toBeCloseTo((first.cep.value + second.cep.value) / 2 - 2.3 * parks / 200, 6)
+  }, 60000)
+
+  it('has no DH of the uses on one plant, and keeps that of another', () => {
+    // The generations of the third file get the numbers of the second.
+    const read = importRseeUses(joined(both, installed(25)))
+    expect(blocked(read)).toEqual({ 'secondary-school': [], canteen: ['SHARED_GENERATION'], 'sports-hall': ['SHARED_GENERATION'] })
+    expect(read.uses.map(({ rooms }) => rooms.groups.length)).toEqual([1, 0, 0])
+    expect(read.withoutCep).toMatchObject([{ code: 'USE_WITHOUT_CEP', uses: ['canteen', 'sports-hall'] }])
+    expect(read).not.toHaveProperty('studies')
+  })
+
+  it('has no Cep with solar panels or a lift for several uses, and names them', () => {
+    const lifts = zones => importRseeUses(lift(zones)(both))
+    expect(codes(lifts('1 2').withoutCep)).toEqual(['SHARED_LIFTS'])
+    expect(codes(importRseeUses(withPanels(both)).withoutCep)).toEqual(['SHARED_SOLAR_PANELS'])
+    for (const read of [lifts('1 2'), importRseeUses(withPanels(both))]) {
+      expect(blocked(read)).toEqual({ 'secondary-school': [], canteen: [] })
+      for (const { rooms: { groups: [{ declaration }] } } of read.uses) expect(declaration.officeEquipment).not.toMatchObject({ lifts: expect.anything() })
+    }
+    // A lift in one zone is that of its use.
+    const [school, canteen] = lifts('2').studies.map(({ zones: [{ groups: [{ officeEquipment }] }] }) => officeEquipment.lifts)
+    expect([school, canteen?.length]).toEqual([undefined, 1])
+  })
+
+  it('has a Cep of offices without hot water below flats only closest to official results (AMB-648)', async () => {
+    const read = importRseeUses(mixed)
+    expect(read.withoutCep).toEqual([])
+    expect(read.withoutPublishedCep).toMatchObject([{ code: 'HOT_WATER_OF_ONE_USE', uses: ['offices'] }])
+    await expect(simulateUses(compiled(read))).rejects.toThrow(/AMB-648/)
+    const { cep, uses } = await simulateUses(compiled(read, closestToOfficialResults))
+    expect(cep.status).toBe('computed')
+    expect(uses.map(({ id, usage }) => [id, usage])).toEqual([['homes', 2], ['offices', 3]])
+  }, 60000)
 })

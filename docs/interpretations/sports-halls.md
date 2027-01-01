@@ -72,5 +72,5 @@ We have seen no study file with a sports hall or a canteen. What follows rests o
   - *Doubt:* small.
 - **AMB-506 · Several uses in one building of a study file** (§4.2.3, p. 65, §5.5, p. 161, and Eqs. 2375 to 2378). `importRseeUses` reads each use as if it were alone, and `simulateBbioParts` adds their needs up over all floor areas, as for homes beside offices ([AMB-460](zones.md)). Each use is one zone, and homes can be two zones of flats.
   - *Refused:* several zones of one use beside other uses, a sunlit space that touches two uses (AMB-461), and any use that is not calculated. The date of the permit has to suit every part, so a school of 2023 with a canteen is refused: the rules for canteens began on 1 May 2026.
-  - *No DH and no Cep.* They depend on equipment that the uses may share (AMB-462 and AMB-463).
+  - *DH and Cep* need the equipment of each use: [AMB-647 to AMB-649](zones.md#several-uses-in-one-building).
   - *Doubt:* small for the sum, the same as for homes and offices.
