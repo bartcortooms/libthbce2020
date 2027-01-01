@@ -220,6 +220,10 @@ rules! {
     evaporation: Evaporation = "EVAPORATION_AS_PRINTED" { Published = "published", Closest = "closest" }
     /// `closest`: an exchanger without a coil against frost (`Is_antigel` 0) never stops in frost, in any season and for any use. Otherwise Eqs. 506 and 509 (p. 379) stay, as `exchanger_frost` has them. A unit with such a coil stays as it is, also in summer.
     exchanger_runs: ExchangerRuns = "EXCHANGER_RUNS_IN_FROST" { Published = "published", Closest = "closest" }
+    /// `closest`: stronger ventilation against heat leads the fresh air past the exchanger only where the unit has a bypass. Another exchanger keeps its efficiency and its electricity then, without any protection against frost. Otherwise Eq. 776 (p. 469) holds for every unit.
+    exchanger_stays_on: ExchangerStaysOn = "EXCHANGER_WITHOUT_BYPASS_STAYS_ON" { Published = "published", Closest = "closest" }
+    /// `closest`: `air_systems::Side::leaks_when_faster`, for the ducts of a unit that blows in and draws out.
+    extra_leaks: ExtraLeaks = "DUCTS_LEAK_IN_EXTRA_VENTILATION" { Published = "published", Closest = "closest" }
 }
 
 /// The readings of the library libthbce2020 0.14.0 as published, where they are not those of the specification.

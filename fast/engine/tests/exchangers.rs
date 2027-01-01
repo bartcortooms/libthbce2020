@@ -1,4 +1,4 @@
-//! The exchanger of a balanced unit in frost and behind air that water cools, with values worked out by hand: Eqs. 476 to 514 (pp. 375 to 380), and the rules `EVAPORATION_AS_PRINTED` and `EXCHANGER_RUNS_IN_FROST`. `energy.rs` and `summers.rs` have a year.
+//! The exchanger of a balanced unit in frost and behind air that water cools, with values worked out by hand: Eqs. 476 to 514 (pp. 375 to 380), and the rules `EVAPORATION_AS_PRINTED`, `EXCHANGER_RUNS_IN_FROST`, `EXCHANGER_WITHOUT_BYPASS_STAYS_ON` and `DUCTS_LEAK_IN_EXTRA_VENTILATION`. `energy.rs` and `summers.rs` have a year.
 
 mod common;
 use common::near;
@@ -61,4 +61,43 @@ fn frost_in_an_exchanger() {
         near(home(&text, heating), -5.0, 1e-12);
         near(home(&rule, heating), 15.0, 1e-12);
     }
+}
+
+/// A night with stronger ventilation, 800 m³/h each way, and nobody there, in rooms of 25 °C with 15 °C outdoors. Two fans of 150 W, whose heat counts for 120, and an exchanger of 0.8 with 20 W.
+/// - By the text nothing leaks, as the usual flow is 0, and the air passes the exchanger: 800 · 1.2 / 3600 = 0.26667 kg/s come in at 15 + 120 / (1006 · 0.26667) = 15.4473 °C.
+/// - The exchanger stays on: 800 · 1.179866 / 3600 kg/s are 25.4550 °C behind their fan, so 15 + 0.8 · 10.4550 + 0.4473 = 23.8113 °C.
+/// - The ducts leak 386.4491 m³/h each: 0.395483 kg/s, and 15.3016 °C. With both rules 25.3068 °C behind the fan, and 23.5470 °C.
+///
+/// A bypass takes the first rule away. No coil works in such an hour, and the exchanger does not stop: fresh air of -20 °C with the limit at 5 °C.
+#[test]
+fn stronger_ventilation_at_night() {
+    let terminal = [Terminal::other(1000.0, 0.0, 1.0, 1.0, 800.0, 40.0).unwrap()];
+    let leak = thbce::ventilation::duct_class("default").unwrap();
+    let side = Side::new(&terminal, Building::Other, leak, Some(1.0), false).unwrap();
+    let served = Served { group: 0, extract: side, supply: side, h_extract: 0.0, h_supply: 0.0, rho: 1.2, most: 1000.0, blown: 0.0, heats: false, cools: false };
+    let extra = Extra::new(2, [[22.0, 6.0, 24.0, 21.0, 2.0, 10.0]; 2]).unwrap();
+    for (stays, leaks, bypass, flow, supplied, past) in [
+        (false, false, false, 800.0, 15.4473, true), (true, false, false, 800.0, 23.8113, false), (false, true, false, 1186.4491, 15.3016, true), (true, true, false, 1186.4491, 23.5470, false), (true, true, true, 1186.4491, 15.3016, true),
+    ] {
+        let mut rules = Rules::default();
+        if stays {
+            rules.set("EXCHANGER_WITHOUT_BYPASS_STAYS_ON", "closest").unwrap();
+        }
+        let exchanger = AirExchanger { efficiency: 0.8, coldest: 0.0, coil: false, bypass: bypass.then_some([12.0, 24.0, 12.0, 22.0]) };
+        let unit = Unit { fans: [[0.0; 2], [100.0; 2]], fans_extra: [150.0; 2], b_et: 0.0, exchanger, treatment: Treatment::default() };
+        let mut system = AirSystem { groups: vec![served], extra: Some(extra), unit: Some(unit), handler: None };
+        if leaks {
+            system.leak_when_faster();
+        }
+        let rooms = [Before { theta_i: 25.0, omega: 0.009, operative: 25.0, cooling_season: true, cooled: false, cools: false, restarts: false, dry: false }];
+        let air = Air { t_e: 15.0, we: 0.008, theta_cw: 15.0, t_sky: 10.0, wind: 0.0 };
+        let mut moved = [Moved::default()];
+        let y = system.hour(&rules, &air, 23, false, false, &rooms, &mut moved);
+        assert!(y.extra && y.past == past);
+        assert!((system.groups[0].extract.hour(false, true).1 - flow).abs() < 1e-4);
+        assert!((moved[0].t_souffle - supplied).abs() < 1e-4, "{} {supplied}", moved[0].t_souffle);
+    }
+    let cold = AirExchanger { efficiency: 0.8, coldest: 5.0, coil: true, bypass: None }.hour(&with("EXCHANGER_WITHOUT_BYPASS_STAYS_ON"), (20.0, 20.0, 0.1), (-20.0, 0.1), true, true, false);
+    near(cold.fresh, 12.0, 1e-12);
+    near(cold.warmed, -20.0, 1e-12);
 }

@@ -75,6 +75,9 @@ pub struct Side {
     pub flows: [f64; 2],
     pub leaks: [f64; 2],
     pub extra: f64,
+    /// What the ducts lose at the pressure of Table 60, m³/h, and whether they also do so against heat where the usual flow of the hour is 0.
+    pub leak: f64,
+    pub leaks_when_faster: bool,
     /// m² of duct, and the share of it in the heated volume.
     pub area: f64,
     pub inside: f64,
@@ -102,15 +105,17 @@ impl Side {
         };
         let flows = [0, 1].map(|k| terminals.iter().map(|t| t.flows[k]).sum::<f64>());
         // Eqs. 419 and 420. An hour without flow has no pressure in the ducts.
-        let leaks = flows.map(|q| if q == 0.0 { 0.0 } else { 3600.0 * leak * area * pressure.powf(0.667) });
-        Ok(Side { flows, leaks, extra: terminals.iter().map(|t| t.extra).sum(), area, inside: inside.unwrap_or(usual) })
+        let leak = 3600.0 * leak * area * pressure.powf(0.667);
+        let leaks = flows.map(|q| if q == 0.0 { 0.0 } else { leak });
+        Ok(Side { flows, leaks, leak, leaks_when_faster: false, extra: terminals.iter().map(|t| t.extra).sum(), area, inside: inside.unwrap_or(usual) })
     }
 
-    /// Eqs. 428 to 431 and 775: m³/h out of or into the rooms, and through the fan.
+    /// Eqs. 428 to 431 and 775: m³/h out of or into the rooms, and through the fan. By the text the leaks of an hour with stronger ventilation are those of its usual flow.
+    /// With the rule `DUCTS_LEAK_IN_EXTRA_VENTILATION` the stronger flow makes them too.
     #[inline]
     pub fn hour(&self, occupied: bool, extra: bool) -> (f64, f64) {
         let q = if extra { self.extra } else { self.flows[occupied as usize] };
-        let leaks = self.leaks[occupied as usize];
+        let leaks = if extra && self.leaks_when_faster && self.extra > 0.0 { self.leak } else { self.leaks[occupied as usize] };
         (q + self.inside * leaks, q + leaks)
     }
 
@@ -178,7 +183,8 @@ impl AirExchanger {
     #[inline]
     pub fn hour(&self, rules: &Rules, (theta_s, theta_rooms, q_s): (f64, f64, f64), (theta_an, q_n): (f64, f64), aut_ch: bool, extra: bool, wet: bool) -> Exchanged {
         // Eqs. 490 to 495 and 776.
-        let past = extra || !wet && self.bypass.is_some_and(|b| {
+        let stays_on = extra && self.bypass.is_none() && rules.exchanger_stays_on == ExchangerStaysOn::Closest;
+        let past = extra && !stays_on || !wet && self.bypass.is_some_and(|b| {
             let (outdoor, indoor) = if aut_ch { (b[0], b[1]) } else { (b[2], b[3]) };
             theta_an < theta_rooms && theta_an > outdoor && theta_rooms > indoor
         });
@@ -191,7 +197,9 @@ impl AirExchanger {
             }
             // Eqs. 506 to 511.
             let least = theta_s + (self.coldest - theta_s) * ratio / e;
-            if self.coil && aut_ch {
+            if stays_on {
+                // All protection rests (Eq. 778, p. 469).
+            } else if self.coil && aut_ch {
                 warmed = theta_an.max(least);
             } else if theta_an < least && (self.coil || rules.exchanger_runs == ExchangerRuns::Published) {
                 let stops = match rules.exchanger_frost {
@@ -526,6 +534,16 @@ impl AirSystem {
     /// What prepares the air of a unit.
     pub fn treatment(&self) -> Treatment {
         self.handler.as_ref().map(|h| h.treatment).or(self.unit.map(|u| u.treatment)).unwrap_or_default()
+    }
+
+    /// For the rule `DUCTS_LEAK_IN_EXTRA_VENTILATION`, in a unit that blows in and draws out.
+    pub fn leak_when_faster(&mut self) {
+        if self.unit.is_some() {
+            self.groups.iter_mut().flat_map(|g| [&mut g.extract, &mut g.supply]).for_each(|s| s.leaks_when_faster = true);
+        }
+        if let Some(h) = &mut self.handler {
+            h.sides.iter_mut().flat_map(|s| s.extract.iter_mut().chain(&mut s.supply)).for_each(|s| s.leaks_when_faster = true);
+        }
     }
 
     /// The air of an hour, added to `moved` for the groups of the zone. `occupied`: `I_vent` is above 0. `aut_ch`: a group of the unit is in its heating season.
