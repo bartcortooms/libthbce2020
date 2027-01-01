@@ -85,7 +85,7 @@ const wording = {
   EXTRACTION_KEEPS_ITS_FLOW: 'A system that only draws air out has settings for extra ventilation. It keeps its usual airflow (AMB-395).',
   // No Cep.
   OFFICE_HEATING: 'Heating by something else than one sort of electric heaters, of air-to-air machines, of radiators on a heat network or behind gas or wood boilers, of one machine that warms a floor and the taps, or of machines on outdoor air behind fan coils and floors, or with values that are missing.',
-  OFFICE_PREHEATING: 'A coil that warms the supplied air, without the circuit of a heat network or of machines on outdoor air behind it, or without its temperatures. Coils in more than one ventilation unit of a group have this code too (AMB-573).',
+  OFFICE_PREHEATING: 'A coil that warms the supplied air, without the circuit of a heat network or of machines on outdoor air behind it, or without its temperatures. A coil in a ventilation unit for several groups has this code too (AMB-573).',
   OFFICE_WATER: 'Hot water from something else than electric tanks in the heated rooms or the machine of the heating, or with values that are missing. Or offices of more than 750 m² without hot water, for which the text needs the area of each storey, or a school canteen or sports hall without any, for which the text assumes none (AMB-646 and AMB-643).',
   OFFICE_COOLING: 'Cooling of the supplied air, or of the rooms, by something else than machines on outdoor air that also heat them.',
   OFFICE_AIR_TREATMENT: 'A ventilation unit that humidifies the air in winter, or that protects its exchanger from frost without a circuit of warm water that can be calculated.',

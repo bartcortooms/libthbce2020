@@ -52,6 +52,8 @@ export interface OfficeNetworkHeating extends SharedWithUses {
   readonly sharedPipes?: Omit<SharedHeatingPipes, 'kind' | 'homes'>;
   /** The circuit to the coil that warms the supplied air. Give it exactly when the unit has `preheating`. Pipes with losses are not calculated. */
   readonly airUnit?: OfficeWaterCircuit;
+  /** The same for each further unit with such a coil, in the order of the units. Every unit has pipes of its own (p. 568, AMB-573). Omit for none. */
+  readonly otherAirUnits?: readonly OfficeWaterCircuit[];
   /** b of the space around the substation and the pipes of the radiators outside the heated volume. Omit for outdoors, 1. */
   readonly bufferFactor?: number;
 }
@@ -71,31 +73,34 @@ export function waterCircuitOf(circuit: OfficeWaterCircuit, groupId: string, nam
 }
 
 /** The warm water of a generation: the circuit of the radiators, that of the coil in the ventilation unit, and how warm the water is. */
-export interface OfficeWarmCircuits extends Pick<OfficeNetworkHeating, 'radiators' | 'sharedPipes' | 'airUnit' | 'bufferFactor'> {
+export interface OfficeWarmCircuits extends Pick<OfficeNetworkHeating, 'radiators' | 'sharedPipes' | 'airUnit' | 'otherAirUnits' | 'bufferFactor'> {
   /** °C all year. Omit when the water follows what the circuits need (Eq. 1010). */
   readonly constantWaterC?: number;
 }
 export interface WarmCircuitsHour { /** What is asked of the generation with the losses, without what was left over. */ readonly freshWh: WattHours; readonly waterC: Celsius; readonly pumpsWh: number; readonly recovered: OfficeHeatingHour['recovered'] }
 
 /** Those circuits through the year. `hour` remembers the temperature of the water, `pipes` remembers nothing. */
-export function prepareWarmCircuits({ radiators: { pipes = NO_PIPES, ...radiators }, sharedPipes, airUnit, bufferFactor = 1, constantWaterC }: OfficeWarmCircuits, groupId: string, site: ExteriorBaseTemperatureSite) {
+export function prepareWarmCircuits({ radiators: { pipes = NO_PIPES, ...radiators }, sharedPipes, airUnit, otherAirUnits = [], bufferFactor = 1, constantWaterC }: OfficeWarmCircuits, groupId: string, site: ExteriorBaseTemperatureSite) {
   if (!(bufferFactor >= 0 && bufferFactor <= 1)) throw new Error('bufferFactor: give b of the space around the substation or the boilers, from 0 to 1.');
-  const rooms = waterCircuitOf(radiators, groupId, 'radiators', pipes, sharedPipes, site), coil = airUnit && waterCircuitOf(airUnit, groupId, 'air-unit', NO_PIPES, undefined, site);
+  const rooms = waterCircuitOf(radiators, groupId, 'radiators', pipes, sharedPipes, site), coils = [...(airUnit ? [airUnit] : []), ...otherAirUnits].map((circuit, i) => waterCircuitOf(circuit, groupId, i ? `air-unit-${i + 1}` : 'air-unit', NO_PIPES, undefined, site));
   // Eqs. 900 and 953: the highest design temperature is the mean of the water for the radiators, and that of the departure for the unit. Eq. 980 takes the higher one.
-  const highestC = celsius(Math.max(deriveUnderfloorIntergroupMaximum(rooms), coil ? deriveUnderfloorIntergroupMaximum(coil) + coil.nominalEmitterDropK / 2 : -Infinity));
+  const highestC = celsius(Math.max(deriveUnderfloorIntergroupMaximum(rooms), ...coils.map(coil => deriveUnderfloorIntergroupMaximum(coil) + coil.nominalEmitterDropK / 2)));
   const control = constantWaterC === undefined ? { kind: 'NETWORK_FOLLOWING', distributionMaximumC: highestC, generatorMaximumC: highestC } as const
     : { kind: 'CONSTANT', constantWaterC: celsius(constantWaterC), distributionMaximumC: highestC, generatorMaximumC: celsius(Math.max(constantWaterC, highestC)) } as const;
   const waterOf = (circuit: HydronicRadiatorHydraulicCircuit, askedWh: number, meanIndoorAirC: typeof AROUND_C, outdoorAirC: typeof AROUND_C, relaunch: boolean) =>
     calculateHydronicRadiatorHydraulicHour(circuit, { groupId, emitterWaterRequest: wattHours(askedWh), meanIndoorAirC, outdoorAirC, unheatedBufferFactor: bufferFactor, relaunch });
-  for (const circuit of coil ? [rooms, coil] : [rooms]) waterOf(circuit, 1, AROUND_C, celsius(0), false); // Refuses a circuit that the year could not calculate.
+  for (const circuit of [rooms, ...coils]) waterOf(circuit, 1, AROUND_C, celsius(0), false); // Refuses a circuit that the year could not calculate.
   let water = { generationId, endHour: 0, operatingWaterC: AROUND_C };
-  const circuitsIn = ({ askedWh, airUnitWh, restarting, outdoorC, indoorC }: WarmWaterNeed) => [waterOf(rooms, askedWh, indoorC, outdoorC, restarting), ...(coil ? [waterOf(coil, airUnitWh, AROUND_C, outdoorC, restarting)] : [])];
+  const circuitsIn = ({ askedWh, airUnitWh, airUnits, restarting, outdoorC, indoorC }: WarmWaterNeed) => {
+    const unitsWh = airUnits?.filter(({ isWarmed }) => isWarmed).map(({ warmWh }) => warmWh) ?? [airUnitWh];
+    return [waterOf(rooms, askedWh, indoorC, outdoorC, restarting), ...coils.map((coil, i) => waterOf(coil, unitsWh[i]!, AROUND_C, outdoorC, restarting))];
+  };
   const recoveredFrom = (circuits: ReturnType<typeof circuitsIn>) =>
     circuits.reduce((total, { recoveredForNextHour: { convective, radiative } }) => ({ convective: total.convective + convective, radiative: total.radiative + radiative }), NO_HEAT);
   return {
     pipes(need: WarmWaterNeed) {
       const circuits = circuitsIn(need);
-      return { freshHeatWh: circuits.reduce((total, circuit) => total + circuit.generationFreshRequest, coil ? 0 : need.airUnitWh), recovered: recoveredFrom(circuits) };
+      return { freshHeatWh: circuits.reduce((total, circuit) => total + circuit.generationFreshRequest, coils.length ? 0 : need.airUnitWh), recovered: recoveredFrom(circuits) };
     },
     /** The mean temperature of the water under design conditions (Eq. 980). */
     highestC,

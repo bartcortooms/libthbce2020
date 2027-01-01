@@ -138,7 +138,7 @@ function warmSideOf({ heating, heatingEmitter }: OfficeEquipment, group: Buildin
   return { ofHour, bySuppliedAir: heaters?.bySuppliedAir };
 }
 
-interface WarmthAsked { readonly endHour: number; readonly climate: WeatherData; readonly authorized: boolean; readonly askedWh: WattHours; readonly inSeasonWh: number; readonly airUnitWh: number; readonly air: { readonly mean: Kelvin; readonly end: Kelvin } }
+interface WarmthAsked { readonly endHour: number; readonly climate: WeatherData; readonly authorized: boolean; readonly askedWh: WattHours; readonly inSeasonWh: number; readonly coils: Pick<WarmWaterNeed, 'airUnitWh' | 'airUnits'>; readonly air: { readonly mean: Kelvin; readonly end: Kelvin } }
 /** What gives the group its heat and its hot water: equipment of its own, or the plant that it has with other uses. It keeps the state of the water from one hour to the next. */
 function prepareWarmth(equipment: OfficeEquipment, group: Building['zones'][number]['groups'][number], site: Building['location'], usage: UsageType, among: AmongGroups | undefined, takes: (id: DifferenceOf<'dh'>) => boolean, first: WeatherData) {
   const boilers = boilersOf(equipment.heating, group.id, generatorRulesOf(id => !isOfEnergyAlone(id) && takes(id))), common = commonPlantOf(equipment, group, site, usage, among), warmSide = warmSideOf(equipment, group, site, boilers);
@@ -147,9 +147,9 @@ function prepareWarmth(equipment: OfficeEquipment, group: Building['zones'][numb
   return {
     bySuppliedAir: warmSide.bySuppliedAir,
     fromWater: () => water?.recovered ?? NO_HEAT,
-    *hour({ endHour, climate, authorized, askedWh, inSeasonWh, airUnitWh, air }: WarmthAsked) {
+    *hour({ endHour, climate, authorized, askedWh, inSeasonWh, coils, air }: WarmthAsked) {
       if (own && water) water = (yield* hotWaterHour(own, endHour, climate, air, water, { heating: authorized, cooling: false })).next;
-      const around = { authorized, askedWh, airUnitWh, outdoorC: climate.temperature, indoorC: kelvinToCelsius(air.mean) }, warm = warmSide.ofHour({ ...around, endHour, inSeasonWh });
+      const around = { authorized, askedWh, ...coils, outdoorC: climate.temperature, indoorC: kelvinToCelsius(air.mean) }, warm = warmSide.ofHour({ ...around, endHour, inSeasonWh });
       if (!common) return warm;
       const { heat, drawn } = yield* common.hour({ endHour, climate, air, water, need: { ...around, restarting: false } });
       if (drawn) water = drawn.next;
@@ -235,7 +235,7 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
         baseFluxes: { φi: watts(gains.airW + moved.heatW + enteringAirCorrectionW), φs: gains.surfaceW, φmq: gains.massW, φsl: watts(solar.fs2 + solar.ftvc), φsh: solar.envelopeRadiation } } });
     const waterAtFirst: DhMoistureHourInput = { groupId, endHour, previous: { groupId, endHour: iteration, humidity }, volume: group.volume, previousAirDensity: densityWithVapour(previousAir),
       inlets: moist, internalProductionKgPerS: moistureOf(zone, group, dayOfYear, hourOfDay), dehumidification: 'NONE' };
-    const { airUnitWh, water: waterOfAir } = afterRooms(ventilation, air, now, warmth, { heatWh: heating.emitterEnergyRequest, coldWh: 0, meanC: kelvinToCelsius(heating.thermal.meanTemperatures.air) }, waterAtFirst), moisture = calculateDhMoistureHour(waterOfAir);
+    const { coils, water: waterOfAir } = afterRooms(ventilation, air, now, warmth, { heatWh: heating.emitterEnergyRequest, coldWh: 0, meanC: kelvinToCelsius(heating.thermal.meanTemperatures.air) }, waterAtFirst), moisture = calculateDhMoistureHour(waterOfAir);
     const { finalState } = heating.thermal;
     state = { air: finalState.air, resolution: finalState.resolution, mass: finalState.mass };
     humidity = moisture.endpoint.humidity;
@@ -246,7 +246,7 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
     const dh: GroupDhHour = { endHour, operativeTemperature: operative, correctedComfortTemperature: kelvin(control.rawComfortTemperatureKelvin + moved.comfortCorrectionK),
       zoneOccupied: control.zoneOccupied, adaptiveComfortPeriod: control.adaptivePeriod };
     const contribution = accumulator.add(dh), need = heating.ungatedEmitterEnergyRequest;
-    const warm = yield* warmth.hour({ endHour, climate, authorized: authorization.heatingAuthorized, askedWh: heating.emitterEnergyRequest, inSeasonWh: need, airUnitWh, air: { mean: heating.thermal.meanTemperatures.air, end: state.air } });
+    const warm = yield* warmth.hour({ endHour, climate, authorized: authorization.heatingAuthorized, askedWh: heating.emitterEnergyRequest, inSeasonWh: need, coils, air: { mean: heating.thermal.meanTemperatures.air, end: state.air } });
     pipeHeat = warm.recovered;
     season.pushHour({ iteration, occupied: control.zoneOccupied, thetaOpZeroPowerC: heating.thermal.behaviorLine.thetaSd0, qSysChWh: warm.seasonWh });
     recording?.onHour?.({ ventilation: air, row: comfortHour({ ...gains, legalHour: hourOfDay, openingExchange },

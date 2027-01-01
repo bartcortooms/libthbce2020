@@ -4,7 +4,7 @@ import * as lib from './library.js'
 import { contextOf, fields, panelsOf, profileOf, programmerOf, rulesHere, standbyOf, startOf } from './cep.js'
 import { airedBy, areaOfAll, checkOffices, groupOf, hasNoWater, lampsOf, requireLeaks, tanksOf, zoneBefore, zoneOfOne } from './dh.js'
 import { fansOf, officeFansOf } from './fans.js'
-import { boilersOfOffices, circuitsOf, commonTank, electricHeaters, gather, networkOfOffices, oneMachineOf, tapsBehind, WIRES } from './circuits.js'
+import { boilersOfOffices, circuitsOf, circuitsToUnits, commonTank, electricHeaters, gather, networkOfOffices, oneMachineOf, tapsBehind, WIRES } from './circuits.js'
 import { blindsIn, complete, hasNormalWind, inletsOf, isPlainHouse, lightOf, list, namesOf, openedBays, raw, rulesOfLamps, rulesOfRooms, spacesOf, upToLast } from './layout.js'
 import { heatOfCoils } from './common-plant.js'
 import { airMachinesOf, hasAirMachines } from './air-machines.js'
@@ -142,15 +142,15 @@ function heatingOfOffices({ heating, heatingEmitter, ventilation, hotWater }, { 
     return { emitter, onWater, heater: [0], cooling: [0] }
   }
   if (heating.kind === 'AIR_TO_WATER_CIRCUITS') {
-    const { emitter, unitFans, byNeed, electric, ...onWater } = circuitsOf(heating, { location, standby, fanOf: fanOfUnits, unit: lib.unitsOf(ventilation).findIndex(lib.hasCoil), at })
+    const { emitter, unitFans, byNeed, electric, ...onWater } = circuitsOf(heating, { location, standby, fanOf: fanOfUnits, toUnits: circuitsToUnits({ heating, ventilation }), at })
     return { emitter, unitFans, byNeed, onWater: { ...onWater, beside: electric.map(([asked, watts]) => [at.place, asked, 1, 0, ...NO_WATER, 3, watts]) }, heater: [0], cooling: [0] }
   }
   if (heating.kind === 'BOILER') {
-    const { emitter, ...onWater } = boilersOfOffices({ heating, heatingEmitter, hotWater }, { area, usage }, { lossOf2012, location, unit: lib.unitsOf(ventilation).findIndex(lib.hasCoil), at })
+    const { emitter, ...onWater } = boilersOfOffices({ heating, heatingEmitter, hotWater }, { area, usage }, { lossOf2012, location, toUnits: circuitsToUnits({ heating, ventilation }), at })
     return { emitter, onWater, heater: [0], cooling: [0] }
   }
   if (heating.kind === 'HEAT_NETWORK') {
-    const { emitter, ...onWater } = networkOfOffices(heating, heatingEmitter, { location, unit: lib.unitsOf(ventilation).findIndex(lib.hasCoil), at })
+    const { emitter, ...onWater } = networkOfOffices(heating, heatingEmitter, { location, toUnits: circuitsToUnits({ heating, ventilation }), at })
     return { emitter, onWater, heater: [0], cooling: [0] }
   }
   if (heating.kind === 'ELECTRIC') {

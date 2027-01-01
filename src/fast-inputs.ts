@@ -50,6 +50,7 @@ export { highestDegreeHours } from './office-energy.js'
 export { annexEditionOf } from './method/core/regulatory/annex-edition.js'
 export { resolveEmittersOfParts } from './method/core/thermal-model/dh-heating-emission.js'
 export { hasCoil, unitsOf } from './method/core/ventilation/office-ventilation.js'
+export { circuitsOfUnits, unitsOnWater } from './method/simulation/office-unit-by-need.js'
 export { conventionalMonthWeek } from './method/core/calendar/conventional-calendar.js'
 export { getDayType } from './method/core/internal-gains/schedule-matrices.js'
 // For the DH: tanks, heaters and the extracted air.

@@ -69,6 +69,10 @@ describe('an hour of the machines behind several circuits', () => {
     expect(hour.cooling.freshWh).toBeCloseTo(4700, 6)
     expect(hour.cooling.suppliedWh).toBeCloseTo(4700, 6)
     expect(hour.suppliedWh).toBe(0)
+    // Two units, of which the second has no cold coil (AMB-573).
+    const two = prepare({ airUnit: { warm: warmWater, cold: coldWater }, otherAirUnits: [{ warm: warmWater }] }), airUnits = [{ isWarmed: true, warmWh: 1500, coldWh: 700 }, { isWarmed: true, warmWh: 500, coldWh: 0 }]
+    expect(two.advance({ ...winter, airUnitWh: 2000, airUnits }).freshHeatWh).toBeCloseTo(8000, 6)
+    expect(two.advance({ ...summer, endHour: 2, airUnitColdWh: 700, airUnits: airUnits.map(own => ({ ...own, warmWh: 0 })) }).cooling.freshWh).toBeCloseTo(4700, 6)
   })
   it('cools its water as far as the pipes may ask while the heating or the cooling restarts (Eqs. 848, 1006 and 1011)', () => {
     // At 35 °C outdoors and 7 + 5/2 = 9.5 °C in the pipes the two machines are at their rating point: 2 × 4 kW, and an EER of 3 that is declared counts for 80 %.
