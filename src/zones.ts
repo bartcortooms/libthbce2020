@@ -1,6 +1,6 @@
 import { simulateBeside, version, type SimulationOptions } from './simulate.js'
 import { declaration, planOf, type Study } from './study.js'
-import { check, checkPlant, checkSettle, generationsOf, haveOnePlant, isPlantKind, same, ZONES, type SettleOption } from './common-plant.js'
+import { check, checkPlant, checkSettle, cooledWith, generationsOf, haveOnePlant, isPlantKind, same, ZONES, type SettleOption } from './common-plant.js'
 import { seasonsTogether, yearsTogether, type BesideOthers } from './years-together.js'
 import { spacesBeside, type SpacesBeside } from './shared-spaces.js'
 import type { StudyDeclaration } from './house.js'
@@ -172,7 +172,7 @@ export async function yearsSideBySide({ studies, declarations, seasons, panels, 
     return buildings === undefined || partner === undefined ? {} : { inBuilding: { homes: homes[i]! + homes[partner]!, areaShare: areas[i]! / (areas[i]! + areas[partner]!) } }
   }
   const year = async ({ onProgress, ...asked }: SimulationOptions) => {
-    const season = seasonsTogether(seasons), besides = studies.map((_, i): BesideOthers =>
+    const season = seasonsTogether(seasons, cooledWith(declarations, seasons)), besides = studies.map((_, i): BesideOthers =>
       ({ ...season.of(i), ...panels(i, usesBeside(i)), ...(spaces[i] && { spaces: spaces[i] }), ...(plant && { plant: { homes: homes[i]!, homesTogether, areaShare: areas[i]! / area, ...inBuilding(i) } }) }))
     const zones = await yearsTogether(studies, asked, { word: buildings ? 'building' : 'zone', ids, homes, ...(buildings && { buildings }), run: runZonesTogether, groupOf: () => ({}), beside: i => besides[i]!, progressOf: i => progressOf(i, onProgress) })
     besides.forEach((beside, i) => { uses[i] = beside.panels?.own ?? [] })

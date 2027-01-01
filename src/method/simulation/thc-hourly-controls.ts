@@ -52,13 +52,15 @@ export type ThCGroupCooling = 'UNCOOLED' | 'COOLED';
  */
 /**
  * AMB-206: what a zone knows of the other zones on one generation which is always connected to its networks (§8.4 Eqs. 839 and 840), by hour of the year from 0.
- * Heating is then in season for all of them as long as it is for one.
+ * Heating is then in season for all of them as long as it is for one, and so is the cooling of those that the generation cools.
  */
 export interface SharedGenerationSeason {
   /** Whether another zone or group is in its own heating season in that hour. All years that run side by side wait for each other at the start of an hour. */
   readonly others: (iteration: number) => boolean;
   /** Receives the own heating season of this one, each hour before it starts. */
   readonly own: boolean[];
+  /** The same for the cooling, in a group that the generation cools beside others. */
+  readonly cooling?: { readonly others: (iteration: number) => boolean; readonly own: boolean[] };
 }
 /** Our own hypothesis, for a comparison only: the equipment follows its group in the hour in which the season changes, as in the Bbio. */
 export type EquipmentFollowsAtOnce = 'OWN_HYPOTHESIS:EQUIPMENT_FOLLOWS_AT_ONCE';
@@ -92,15 +94,15 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
     return { utcDay: dayIndex + 1, authorized };
   }
   /**
-   * REQ-089. ✅ §8.4.3 (A 19350): the procedure runs « à chaque début de jour de simulation »; an
-   * uniform single-group connection scope has Aut_fr,eff = Aut_fr,pro (Eqs839–841), frozen at the UTC day start
-   * exactly as the heating flag above.
+   * REQ-089. ✅ §8.4.3 (A 19350): the procedure runs « à chaque début de jour de simulation »; a
+   * group that no generation joins to others has Aut_fr,eff = Aut_fr,pro (Eq. 841), and one that is cooled beside others on a machine
+   * that is always connected adds their season (Eqs. 839 and 840). It is frozen at the UTC day start exactly as the heating flag above.
    */
   effectiveCoolingForNextHour(): { utcDay: number; authorized: boolean } {
     if (this.cooling !== 'COOLED') throw new Error('Th-C effective cooling season exists only for a cooled group (i_clim = 1).');
     const iteration = this.history.length;
     const dayIndex = Math.floor(iteration / 24);
-    const authorized = this.changesNow(iteration) ? this.getAuthorization().coolingAuthorized : this.effectiveCoolingByUtcDay[dayIndex];
+    const authorized = this.changesNow(iteration) ? this.getAuthorization().coolingAuthorized || this.shared?.cooling?.others(iteration) === true : this.effectiveCoolingByUtcDay[dayIndex];
     if (typeof authorized !== 'boolean') throw new Error('Th-C effective cooling-season daily history is incomplete.');
     return { utcDay: dayIndex + 1, authorized };
   }
@@ -118,6 +120,7 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
   private tellSeason(): void {
     const iteration = this.history.length;
     if (this.shared !== undefined && iteration < 8760) this.shared.own[iteration] = this.getAuthorization().heatingAuthorized;
+    if (this.shared?.cooling !== undefined && iteration < 8760) this.shared.cooling.own[iteration] = this.cooling === 'COOLED' && this.getAuthorization().coolingAuthorized;
   }
   append(record: ThCCompletedSeasonHour) {
     if (!record || record.iteration !== this.history.length ||
@@ -144,7 +147,7 @@ export class ResidentialThCSeason extends SeasonAuthorizationThB {
     }
     if (record.iteration % 24 === 0) {
       this.effectiveByUtcDay.push(this.effectiveForNextHour().authorized);
-      if (this.cooling === 'COOLED') this.effectiveCoolingByUtcDay.push(this.getAuthorization().coolingAuthorized);
+      if (this.cooling === 'COOLED') this.effectiveCoolingByUtcDay.push(this.effectiveCoolingForNextHour().authorized);
     }
     const { qReqGenFrWh: _cooling, ...heatingRecord } = record;
     super.pushHour({ ...heatingRecord, qSysFrWh });
