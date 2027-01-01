@@ -62,6 +62,15 @@ async function load(at: string, integrity = '', what: () => string, seconds: num
   )
   throw new NotLoaded(what(), status === 404 || status === 410)
 }
+/** Code that is a part of the page. It is a plain script, because a page from disk may load no module. */
+export async function code(name: string): Promise<unknown> {
+  const text = await part(name, () => L('ce tableau', 'this table')),
+    script = document.createElement('script')
+  script.textContent = text
+  document.head.append(script)
+  script.remove()
+  return (globalThis as { AtelierPart?: unknown }).AtelierPart
+}
 /** The visitor asked the browser to save data. */
 export const savesData = () =>
   Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)

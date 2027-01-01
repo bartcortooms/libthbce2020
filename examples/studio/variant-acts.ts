@@ -80,6 +80,24 @@ export function newVariant() {
     made: Variant = { id: newId(), set: {} }
   put(house, house, made.id, [...variantsNow(), made])
 }
+/** The house on screen with several changes at once, as another variant. False when there are as many as there can be. */
+export function varyTo(inputs: Inputs) {
+  const { files } = state
+  leave()
+  if (isFull()) {
+    state.told = { what: 'full' }
+    draw()
+    return false
+  }
+  const house = houseItself(),
+    made: Variant = {
+      id: newId(),
+      ...differenceOf(house.inputs, inputs),
+      ...(files === house.files ? {} : { files })
+    }
+  put({ inputs, files }, house, made.id, [...variantsNow(), made])
+  return true
+}
 /** The change with this key, made to a house that has it not. */
 function withChange(from: Inputs, change: Change): Inputs {
   const { key, back } = change,
