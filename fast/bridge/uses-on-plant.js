@@ -1,0 +1,77 @@
+// Several uses of a building on one boiler or heat network, such as homes above offices (AMB-462), as one building of the engine: a zone with its own rules for each use, and the plant once.
+import * as lib from './library.js'
+import { rulesOfCep } from './cep.js'
+import { endOfAnswer, numbersOfBuilding } from './cep-building.js'
+import { onOnePlant } from './common-plant.js'
+import { numbersInSummer, rulesOfDh } from './dh.js'
+import { cepPartsOfHomes, dhPartsOfHomes, oneZone, sharedZones, twoZones } from './groups.js'
+import { list } from './layout.js'
+import { cepPartsOfOffices, dhPartsOfOffices, officesOfZone } from './office-groups.js'
+import { burnsWood } from './plant.js'
+import { Refused } from './refusal.js'
+
+const total = values => values.reduce((sum, value) => sum + value, 0)
+/** Does `work` for one use, and says in which one something is refused. */
+export function inUse(id, work) {
+  try { return work() } catch (error) {
+    throw error instanceof Refused ? new Refused(error.code, `use '${id}'` + (error.where === undefined ? '' : ', ' + error.where)) : error
+  }
+}
+
+/** The uses on one plant, homes first, because the plant follows their rules. `place`: that of the use in the building. `accepted`: what the library refuses is a refusal. */
+export function usesOnPlant(plant, checked, indicator, accepted) {
+  const areaM2 = total(plant.uses.map(u => checked[u].areaM2)), meeting = lib.usesTogether(plant, plant.uses.length, areaM2)
+  const uses = plant.uses.map(place => {
+    const { id, zones } = checked[place], [{ groups, houses, ...options }] = zones
+    return inUse(id, () => {
+      if (houses) throw new Refused('EQUIPMENT', 'houses that are described by a mean one')
+      if (!lib.haveOffices(groups)) return { place, id, shared: accepted(() => sharedZones(zones.length === 2 ? twoZones(zones) : oneZone(groups, options), indicator, true)) }
+      return { place, id, zone: accepted(() => { const zone = officesOfZone(groups, options, indicator); lib.startOffices(groups, zone.options, indicator, { plant: meeting.place(place) }); return zone }) }
+    })
+  }).sort((a, b) => Number(b.shared !== undefined) - Number(a.shared !== undefined))
+  const sizes = uses.map(({ shared, zone }) => shared ? shared.zones.map(({ places }) => places.length) : [zone.studies.length]), climate = checked[plant.uses[0]].zones[0].groups[0].climate
+  return { uses, sizes, groups: total(sizes.flat()), climate, burnsWood: burnsWood(plant.machines) }
+}
+/** The parts of each use in turn, which know what stands before them. `ofHomes` and `ofOffices` give them, and the rules of the use. */
+function partsOfUses({ uses, sizes, groups: all }, ofHomes, ofOffices) {
+  const before = { groups: 0, systems: 0, zones: 0, all }
+  return uses.map((use, k) => {
+    const found = inUse(use.id, () => use.shared ? ofHomes({ ...use.shared, groupsOfAll: all }, use) : ofOffices(use.zone, { ...before }, use))
+    before.groups += total(sizes[k])
+    before.zones += sizes[k].length
+    before.systems += found.systems ?? found.parts.systems
+    return found
+  })
+}
+/** The lists of all uses behind each other, and the plant once. A zone names its rules: `setOf` gives the number of a set to each list of them. */
+function joined(found, setOf) {
+  const parts = found.map(own => own.parts), names = new Set(parts.flatMap(own => Object.keys(own).filter(name => Array.isArray(own[name])))), of = name => parts.flatMap(own => own[name] ?? [])
+  return { ...Object.fromEntries([...names].map(name => [name, of(name)])), generations: onOnePlant(of('generations')), zones: found.flatMap(({ rules, parts: { zones } }) => zones.map(([usage, ...numbers]) => [usage + 100 * (1 + setOf(rules)), ...numbers])) }
+}
+/** The rules of the plant: those of the homes on it, or those that homes would have with the same profile. */
+const rulesOfPlant = ({ uses: [{ shared, zone }] }, [{ rules }], ofProfile) => shared ? rules : ofProfile(lib.planOf(zone.studies[0]).office.equipment)
+
+/** Every number of the uses for the DH, and the rules of the plant. */
+export function dhOfUses(unit, timetables, setOf) {
+  const found = partsOfUses(unit, shared => dhPartsOfHomes(shared, timetables), (zone, before) => dhPartsOfOffices(zone, timetables, before))
+  return { rules: rulesOfPlant(unit, found, ({ comfortProfile }) => rulesOfDh({ declarations: { comfortProfile } })), numbers: numbersInSummer(joined(found, setOf)) }
+}
+/** The same for the Cep. `besides`: for each use in the order of `unit` what `besideUses` gives, which takes out what it shares with others. Gives a function, because the electricity of the panels may follow later: Wh of every hour. */
+export function cepOfUses(unit, timetables, setOf, dhs, besides) {
+  const { climate, sizes } = unit, prepareIn = use => besides[unit.uses.indexOf(use)].prepare
+  const found = partsOfUses(unit, (shared, use) => cepPartsOfHomes(shared, timetables, climate, prepareIn(use)), (zone, before, use) => cepPartsOfOffices(zone, timetables, climate, prepareIn(use), before))
+  const parts = joined(found, setOf), places = sizes.reduce((all, own) => [...all, own.map((_, z) => all.flat().length + z)], [])
+  // Every use carries its own part of the car parks.
+  const zonesOfParks = found.flatMap(({ parts: { parks = [] } }, k) => parks.map(() => places[k]))
+  const numbersWith = panels => numbersOfBuilding({ ...parts, location: found[0].parts.location, dhs, perZone: true, panels: [0], ownOf: [...list(parts.zones.map(() => [0])), ...parts.generations.map(() => 0), ...zonesOfParks.flatMap(zones => list(zones.map(zone => [zone]))), ...(panels ? [1, ...panels] : [0])] })
+  return { rules: rulesOfPlant(unit, found, ({ energyProfile }) => rulesOfCep({ thc: { comparisonProfile: energyProfile } })), numbersWith }
+}
+/** Each use in the order of `unit`, from the answer of the engine: its Cep by floor area from those of its zones, and its groups with their DH. */
+export function cepInAnswer({ sizes, groups, burnsWood: wood }, dhs, answer) {
+  const zones = sizes.flat(), { ofZones, notices } = endOfAnswer(answer, { groups, zones: zones.length, buildings: 1, wood })
+  let zone = 0, group = 0
+  return sizes.map(own => {
+    const places = own.map(() => zone++), mean = k => total(places.map(z => ofZones[z][k] * ofZones[z][2])) / total(places.map(z => ofZones[z][2]))
+    return { cep: mean(0), cepNr: mean(1), zones: own.map(count => ({ groups: Array.from({ length: count }, () => ({ dh: dhs[group], ...notices[group++] })) })) }
+  })
+}

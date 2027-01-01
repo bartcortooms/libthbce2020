@@ -88,7 +88,7 @@ const machineOf = ({ location, bufferFactor = 1 }, place, tank, pump) =>
   [...(location === 'HEATED_VOLUME' ? [1, 0] : [0, bufferFactor]), 1, 1, place, ...commonOf(), 0, 1, 0, 0, 1, 1, place, ...NO_LOOP, ...tank, 1, 1, 1, 2, ...heatingPumpOf(pump)]
 /** The same for one group whose radiators are on a heat network. `toUnits`: the circuits of the ventilation units whose air the network warms too, from `circuitsToUnits`. */
 export function networkOfOffices({ substation, ...heating }, heatingEmitter, given) {
-  return onWarmWater(heating, heatingEmitter, { ...given, inside: substation.location === 'HEATED_VOLUME', rest: [1, 0], water: [0], heaters: [0, 1, 1, ...substationOf({ ...substation, nominalPower: substation.nominalPowerW })] })
+  return onWarmWater(heating, heatingEmitter, { ...given, inside: substation.location === 'HEATED_VOLUME', rest: [1, 0], heaters: [0, 1, 1, ...substationOf({ ...substation, nominalPower: substation.nominalPowerW })] })
 }
 /** The same for gas or wood boilers, which may make the hot water too. `size`: as in `oneMachineOf`. `lossOf2012`: the rule WOOD_BOILER_LOSS_OF_2012. */
 export function boilersOfOffices({ heating, heatingEmitter, hotWater }, size, { lossOf2012 = false, ...given }) {
@@ -97,15 +97,17 @@ export function boilersOfOffices({ heating, heatingEmitter, hotWater }, size, { 
   // Equal tanks are one large one here, so the taps are those of all. With a tank the engine wants heaters that start one after the other: for one of them it is the same.
   return { ...(makes ? { taps: tapsBehind(tapsOfOffices({ ...hotWater, count: 1 }, size), 1) } : {}),
     ...onWarmWater(heating, heatingEmitter, { ...given, inside: location === 'HEATED_VOLUME', rest: constantWaterC === undefined ? [1, 0] : [0, constantWaterC],
-      water: makes ? [1, ...list([[given.at.place]]), ...NO_LOOP, ...source] : [0], heaters: [stored ? 1 : 0, 1, ...boilerIn({ generator }, { lossOf2012 })] }) }
+      source: makes ? source : undefined, heaters: [stored ? 1 : 0, 1, ...boilerIn({ generator }, { lossOf2012 })] }) }
 }
-/** Radiators, and the coils of ventilation units, on one generation. `inside`: whether it stands in the heated rooms. `rest`: how warm its water is. `water` and `heaters`: its numbers from the hot water on. */
-function onWarmWater({ radiators: { pipes = lib.NO_PIPES, ...radiators }, sharedPipes, bufferFactor = 1 }, heatingEmitter, { location, toUnits, at, inside, rest, water, heaters }) {
+/** Radiators, and the coils of ventilation units, on one generation. `inside`: whether it stands in the heated rooms. `rest`: how warm its water is. `source`: what makes the hot water, if it does. `heaters`: its last numbers. The result is that of `generationOf` in `common-plant.js`. */
+function onWarmWater({ sharedAs, connection, radiators: { pipes = lib.NO_PIPES, ...radiators }, sharedPipes, bufferFactor = 1 }, heatingEmitter, { location, toUnits, at, inside, rest, source, heaters }) {
   const circuitOf = (circuit, name, own) => networkOf(lib.waterCircuitOf(circuit, 'g', name, own, undefined, location), bufferFactor)
   // The library has no pipes with losses to the units.
   const toWarm = toUnits.flatMap(({ warm, unit }) => warm ? [[at.onWater[unit], ...circuitOf(warm, 'air-unit', lib.NO_PIPES)]] : [])
+  const shared = commonOf(sharedPipes, sharedPipes?.bufferThermalCoefficient), places = [at.place]
   return { emitter: emitterOf({ emitter: lib.emitterOfOffices(heatingEmitter) }), pipes: circuitOf(radiators, 'radiators', pipes),
-    generations: [[inside ? 1 : 0, bufferFactor, 1, ...list([[at.place]]), ...commonOf(sharedPipes, sharedPipes?.bufferThermalCoefficient), 0, ...rest, ...list(toWarm), ...water, ...heaters]] }
+    generations: [{ isCommon: sharedAs !== undefined, place: [inside ? 1 : 0, bufferFactor], networks: [{ places, metres: shared.slice(0, 5), rest: shared.slice(5) }], isPermanent: connection === 'PERMANENT', control: rest, units: toWarm,
+      loops: source ? [{ places, metres: [], rest: NO_LOOP }] : [], source, heaters }] }
 }
 
 /** What warms a group with water, in the DH: its pipes and generation as in the Cep, but nothing that cools. `warmed`: the ventilation units whose air they warm too, as in `onWater`. Nothing for other heating. */

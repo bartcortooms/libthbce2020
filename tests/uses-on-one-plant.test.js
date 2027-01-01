@@ -1,68 +1,17 @@
 // Flats and a school on one boiler with one tank, and on one heat network (AMB-462). Everything is invented: no study with such a plant has been compared.
 import { beforeAll, describe, expect, it } from 'vitest'
-import { compile, compileBioclimatic, compileDeclaration, declaration, exampleCombi, exampleFloorPv, simulate, simulateUses, siteOf, teachingClimate } from '../dist/index.js'
-import { flatsOf, onHeatNetwork } from './flats-fixture.js'
+import { compileBioclimatic, compileDeclaration, simulate, simulateUses } from '../dist/index.js'
+import { onHeatNetwork } from './flats-fixture.js'
 import { loadFast } from '../fast/index.js'
-import { part } from './part-of-offices.js'
 import { tankByHand } from './tank-by-hand.js'
+import { climate, flats, homes, pair, photovoltaic, plantIn, school, tank, use } from './uses-on-plant-fixture.js'
 import { weatherFor } from '../dist/climate.js'
 import { planOf } from '../dist/study.js'
 import { officeDhYear } from '../dist/method/simulation/office-dh.js'
 import { officeEnergyYear } from '../dist/method/simulation/office-thc.js'
 import { runZonesOfGroups } from '../dist/method/simulation/shared-zone-dh.js'
 
-const climate = teachingClimate(siteOf(exampleCombi())), flats = 3
 const near = (found, wanted, name, precision = 1e-9) => expect(Math.abs(found - wanted), name).toBeLessThanOrEqual(precision * Math.max(1, Math.abs(wanted)))
-const tank = { tankId: 'tank', count: 1, volume: 500, maximumTemperature: 363.15, standingLossStatus: 'CERTIFIED', standingLossCoefficient: 2.4,
-  chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: 0 }, controller: { baseSensorZone: 3, programming: 'PERMANENT', hysteresis: { status: 'ENTERED', kelvin: 4 } } }
-const plantIn = study => study.installation.components.find(({ kind }) => /COMBI_BOILER|SUBSTATION/.test(kind))
-const { installation: photovoltaic } = declaration(compile(exampleFloorPv(), teachingClimate(siteOf(exampleFloorPv())))).installation.components.find(({ kind }) => kind === 'BUILDING_PHOTOVOLTAIC')
-const PROFILES = { dh: 'comfortProfile', thc: 'comparisonProfile' }
-
-const without = (value, ...keys) => Object.fromEntries(Object.entries(value).filter(([key]) => !keys.includes(key)))
-/** Flats on a boiler, or on what `edit` makes of it. */
-function homes({ edit = () => {}, profile, connection = 'ISOLATABLE', withTank = false } = {}) {
-  const study = flatsOf(declaration(compile(exampleCombi(), climate)), flats), boiler = plantIn(study), { installation } = boiler
-  Object.assign(installation, { homes: flats, servesOtherUses: true })
-  Object.assign(installation.generator, { location: 'HEATED_VOLUME' })
-  const control = without(installation.generationControl, 'constantWaterC')
-  installation.generationControl = { ...control, kind: 'NETWORK_FOLLOWING' }
-  installation.hydraulic.intergroup = { kind: 'SHARED_PIPES', homes: flats, heatedLengthM: 40, heatedLinearUWattsPerMK: 0.2, unheatedLengthM: 0, unheatedLinearUWattsPerMK: 0, bufferThermalCoefficient: 1, pumpControl: 'CONSTANT_SPEED', pumpPowerW: 30 }
-  if (withTank) {
-    delete installation.ecsOperatingWaterC
-    delete installation.ecsOperatingWaterSource
-    installation.tank = tank
-    for (const equipment of [study.scenario.equipment, study.actualEquipment]) equipment.domesticHotWater = 'GAS_BOILER_STORAGE'
-    boiler.hotWater.declaration.primaryNetwork = { kind: 'LOOP', homes: flats, heatedLength: 30, outsideLength: 0, linearLossWPerMK: 0.2, bufferThermalCoefficient: 0.5, pumpPowerW: 40 }
-  }
-  study.installation.house.thc.seasonalNetworkConnections.connection = connection
-  if (profile) for (const [key, name] of Object.entries(PROFILES)) study.installation.house[key][name] = profile
-  edit(study)
-  return study
-}
-
-const radiators = { flowControl: 'VARIABLE', temperatureControl: { kind: 'CONSTANT_DEPARTURE', designDepartureC: 60 }, pumpControl: 'VARIABLE_CONSTANT_PRESSURE', designDropK: 10, nominalFlowM3PerHour: 2, residualFlowM3PerHour: 0, pumpPowerW: 40 }
-const heatingEmitter = { convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: { status: 'CERTIFIED', variationK: 0.4 } }
-/** A school that has its heat and its hot water from the plant of these flats. */
-function school(of, { usage = 5, edit = () => {}, sharedAs = true, hotWater = true } = {}) {
-  const { installation, hotWater: water } = plantIn(of), { generator, tank: behind, ecsOperatingWaterC } = installation, declared = part(usage, { id: 'group-school', factor: 1 }), { officeEquipment: own } = declared
-  const { generationId, kind, nominalPower } = generator, machine = without(generator, 'service', 'generatorId', 'generationId', 'groupId', 'productId', 'source', 'basis', 'kind', 'nominalPower'), { pipes, taps } = own.hotWater, others = without(pipes, 'temperature')
-  const name = sharedAs ? { sharedAs: generationId, connection: of.installation.house.thc.seasonalNetworkConnections.connection } : {}, warm = { ...others, temperatureC: water.declaration.distributionTemperature }
-  own.heatingEmitter = heatingEmitter
-  own.heating = kind === 'HEAT_NETWORK_SUBSTATION' ? { kind: 'HEAT_NETWORK', ...name, restart: 'OPTIMIZER', substation: { ...machine, nominalPowerW: nominalPower }, radiators } : { kind: 'BOILER', ...name, restart: 'OPTIMIZER', boiler: { kind, nominalPower, ...machine }, radiators }
-  if (hotWater) own.hotWater = behind ? { kind: 'TANK_OF_THE_BOILER', count: 1, volumeL: 500, maximumTemperatureC: 90, exchangerHeight: 0, loss: { status: 'CERTIFIED', wattsPerKelvin: 2.4 }, controller: { sensorZone: 3, programming: 'PERMANENT', hysteresis: { status: 'ENTERED', kelvin: 4 } }, pipes: warm, taps }
-    : { kind: 'FROM_THE_BOILER', boilerWaterC: ecsOperatingWaterC, pipes: warm, taps }
-  const profile = of.installation.house.dh.comfortProfile
-  if (profile && profile !== 'published') Object.assign(own, { comfortProfile: profile, energyProfile: profile })
-  delete own.start
-  const [zone] = declared.building.zones
-  zone.id = zone.groups[0].zoneId = 'zone-school'
-  Object.assign(declared.building, { location: of.building.location })
-  edit(declared)
-  return declared
-}
-const use = (id, study) => ({ id, zones: [{ groups: [study] }] })
-const pair = (options, ofSchool) => { const of = homes(options); return [use('homes', compileDeclaration(of, climate)), use('school', compileBioclimatic(school(of, ofSchool), climate))] }
 const groupsOf = ({ uses }) => uses.map(({ zones: [{ groups: [group] }] }) => group)
 
 /** One service of the plant in an hour: what the three flats and the school ask, get and burn. */
@@ -73,10 +22,11 @@ const sharesOf = ([flat, rooms], key) => {
 }
 
 describe('flats and a school on one boiler with one tank, always connected', () => {
-  let report, rows
+  let report, rows, uses
   beforeAll(async () => {
     // Without pipes to its taps, the school asks for the heat in the water at the taps.
-    report = await simulateUses(pair({ withTank: true, connection: 'PERMANENT' }, { edit: ({ officeEquipment: own }) => { own.hotWater.pipes.lengthM = 0 } }), { hours: 'all' })
+    uses = pair({ withTank: true, connection: 'PERMANENT' }, { edit: ({ officeEquipment: own }) => { own.hotWater.pipes.lengthM = 0 } })
+    report = await simulateUses(uses, { hours: 'all' })
     const [flat, rooms] = groupsOf(report)
     expect([flat.dh, rooms.dh, report.cep, report.cepNr].map(({ status, reasons }) => reasons ?? status)).toEqual(Array(4).fill('computed'))
     rows = flat.hours.energy.map((hour, i) => [hour, rooms.hours.office[i]])
@@ -112,6 +62,18 @@ describe('flats and a school on one boiler with one tank, always connected', () 
     const [homesUse, schoolUse] = report.uses
     expect(report.cep.value).toBeCloseTo((homesUse.areaM2 * homesUse.cep.value + schoolUse.areaM2 * schoolUse.cep.value) / report.areaM2, 9)
     expect(groupsOf(report)[1].office.finalEnergy.detail.fuel.hotWaterKWh).toBeCloseTo(rows.reduce((sum, [, { gasWh }]) => sum + gasWh.hotWater, 0) / 1000, 6)
+  })
+
+  // More such buildings: npm run fast:compare-uses.
+  it('have the same DH and Cep in the fast calculation', async () => {
+    const fast = await loadFast(), dh = fast.dhUses(uses), cep = fast.cepUses(uses)
+    groupsOf(report).forEach((group, u) => {
+      for (const found of [dh, cep]) expect(groupsOf(found)[u].dh).toBeCloseTo(group.dh.value, 3)
+    })
+    // The tanks differ by some Wh in the year (docs/fast.md).
+    ;[report, ...report.uses].forEach((theirs, i) => {
+      for (const key of ['cep', 'cepNr']) expect([cep, ...cep.uses][i][key]).toBeCloseTo(theirs[key].value, 3)
+    })
   })
 })
 
@@ -153,9 +115,6 @@ describe('flats and a school on one heat network, under the same solar panels', 
 describe('a plant that is not described alike', () => {
   const refused = (given, options = { indicators: ['dh'] }) => expect(simulateUses(given, options)).rejects
   it('is refused, with what differs', async () => {
-    // The fast calculation knows no common plant, for DH neither.
-    const fast = await loadFast()
-    for (const indicator of ['dhUses', 'cepUses']) expect(fast[indicator](pair())).toMatchObject({ refused: 'EQUIPMENT', reason: expect.stringContaining('boilers or a heat network') })
     const change = edit => pair({ withTank: true }, { edit: ({ officeEquipment: own }) => edit(own) })
     await refused(change(({ heating }) => { heating.boiler.nominalPower += 1 })).toThrow(/common boilers or substations.*same words/)
     await refused(change(({ heating }) => { heating.sharedAs = 'another' })).toThrow(/No other use of the building has equipment with this name/)

@@ -178,7 +178,7 @@ export interface FastCalculator {
   dhZones(zones: readonly FastZone[]): FastDhZones | FastRefusal
   /** Their Cep together. The zones have equipment of their own, or share a plant, electric heaters, lifts and solar panels. */
   cepZones(zones: readonly FastZone[]): FastCepZones | FastRefusal
-  /** The DH of each use of a building with several, each with its own equipment, as `simulateUses` takes them. A refusal names the use. */
+  /** The DH of each use of a building with several, each with its own equipment or on one boiler or heat network, as `simulateUses` takes them. A refusal names the use. */
   dhUses(uses: readonly UseOfBuilding[]): FastDhUses | FastRefusal
   /** The Cep and the Cep,nr of that building, also with lifts and solar panels for several uses. Maxima that are given are not read. */
   cepUses(uses: readonly UseOfBuilding[]): FastCepUses | FastRefusal
