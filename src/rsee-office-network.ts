@@ -4,6 +4,7 @@ import type { OfficeNetworkHeating, OfficeWaterCircuit } from './method/simulati
 import { circuitOf } from './rsee-energy.js'
 import { branchOf } from './rsee-loop.js'
 import { tanksOf, type Reading } from './rsee-equipment.js'
+import { generationsBehindTaps } from './rsee-tanks.js'
 import type { Records } from './rsee-records.js'
 import { factorOf, sharedPipesOf } from './rsee-shared-plant.js'
 import { substationValues } from './rsee-shared-boiler.js'
@@ -50,12 +51,26 @@ function coilOf(reading: Reading, generation: XmlNode, system: XmlNode): OfficeW
   return read && waterOf(read)
 }
 
-/** The only substation of a generation. Its tank, or hot water at the moment of use, is that of another use (Id_Fou_Gen 4). Else it heats rooms alone (1). */
+/** Whether a tank only makes hot water, for the taps of this group, with one electric element of its own. It then gets no heat from the substation beside it. */
+function isElectricAlone(records: Records, generation: XmlNode, tank: XmlNode): boolean {
+  const sources = records.child(tank, 'Source_Ballon_Base_Collection')?.children ?? [], [element] = sources
+  return sources.length === 1 && element!.name === 'Source_Ballon_Base_Effet_Joule' && records.number(element, 'Id_Fou_Gen') === 3 && records.number(tank, 'Id_Fou_Sto') === 3 &&
+    !records.any(tank, 'Source_Ballon_Appoint_Collection') && generationsBehindTaps({ records }).includes(records.number(generation, 'Index'))
+}
+
+const serves = (records: Records, item: XmlNode, service: number) => records.number(item, 'Id_Fou_Gen') === service
+/** Whether the only generator of a generation is a substation that heats the rooms, or also makes the hot water of a common plant. */
+function isSubstation(records: Records, generation: XmlNode, record: XmlNode, tanks: readonly XmlNode[]): boolean {
+  if (record.name !== 'Generateur_Reseau_Fourniture') return false
+  return serves(records, record, 1) ? tanks.every(tank => !records.onCommonPlant && isElectricAlone(records, generation, tank)) : records.onCommonPlant === true && !tanks.length && serves(records, record, 4)
+}
+
+/** The only substation of a generation. Electric tanks for the taps may stand beside one for the rooms alone (AMB-412). Its tank, or hot water at the moment of use, is that of another use (Id_Fou_Gen 4). Else it heats rooms alone (1). */
 function recordOf(records: Records, generation: XmlNode): { readonly record: XmlNode, readonly assemblies: number } | undefined {
-  const own = records.child(generation, 'Generateur_Collection')?.children ?? [], tanks = tanksOf(records, generation), [tank] = tanks, [record] = own, serves = (item: XmlNode, service: number) => records.number(item, 'Id_Fou_Gen') === service
-  if (own.length === 1 && !tanks.length && record!.name === 'Generateur_Reseau_Fourniture') return serves(record!, 1) || (records.onCommonPlant && serves(record!, 4)) ? { record: record!, assemblies: 1 } : undefined
+  const own = records.child(generation, 'Generateur_Collection')?.children ?? [], tanks = tanksOf(records, generation), [tank] = tanks, [record] = own
+  if (own.length === 1 && isSubstation(records, generation, record!, tanks)) return { record: record!, assemblies: 1 }
   const sources = records.child(tank, 'Source_Ballon_Base_Collection')?.children ?? [], [source] = sources
-  return records.onCommonPlant && !own.length && tank && tanks.length === 1 && sources.length === 1 && source!.name === 'Source_Ballon_Base_Reseau_Fourniture' && serves(source!, 4) &&
+  return records.onCommonPlant && !own.length && tank && tanks.length === 1 && sources.length === 1 && source!.name === 'Source_Ballon_Base_Reseau_Fourniture' && serves(records, source!, 4) &&
     !records.any(tank, 'Source_Ballon_Appoint_Collection') ? { record: source!, assemblies: records.number(tank, 'nb_assembl') ?? 1 } : undefined
 }
 

@@ -422,6 +422,36 @@ describe('the energy', () => {
       expect((await simulate(compiled, { indicators: ['finalEnergy'], hours: [12] })).hours.office).toEqual([hours.office[12]])
       expect((await simulate(compiled, { indicators: ['finalEnergy'] })).hours).not.toHaveProperty('office')
     }, 120000)
+    describe('with electric tanks in the same generation (AMB-412)', () => {
+      const tag = object => Object.entries(object).map(([name, value]) => `<${name}>${value}</${name}>`).join('')
+      const source = '<Source_Ballon_Base_Effet_Joule><Rdim>1</Rdim><Pmax>2</Pmax><Id_Fou_Gen>3</Id_Fou_Gen></Source_Ballon_Base_Effet_Joule>'
+      const tanks = '<Production_Stockage_ECS_Collection><Production_Stockage>' + tag({ Id_Fou_Sto: 3, Type_prod_stockage: 0, nb_assembl: 2, V_tot: 50, UA_S: 0.6, Valeur_Certifiee_Justifiee_Defaut: 1, Theta_Cons: 55, Theta_Max: 65,
+        type_gest_th_base: 0, Statut_Delta_Theta_Base: 2, z_reg_base: 1 }) + `<Source_Ballon_Base_Collection>${source}</Source_Ballon_Base_Collection></Production_Stockage></Production_Stockage_ECS_Collection>`
+      const taps = '<Emetteur_ECS_Collection><Emetteur_ECS>' + tag({ Rat_em_e: 1, nu_gr_em_e: 60, part_em_e_melangeurs: 1, app_ecs: 1 }) + '<Distribution_Groupe_ECS>' +
+        tag({ nb_dist_2nd_e: 1, delta_lvc: 0, l_vc_2nd_e: 9, l_hvc_2nd_e: 0, d_int_2nd_e: 14, Id_Dist_Primaire: 7 }) + '</Distribution_Groupe_ECS></Emetteur_ECS></Emetteur_ECS_Collection>'
+      const branch = `<Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_ECS>${tag({ Index: 7, Type_Reseau_Intergroupe_ECS: 0, Id_Gen: 5 })}</Distribution_Intergroupe_ECS></Distribution_Intergroupe_ECS_Collection>`
+      const beside = (...pairs) => networked(['</Generateur_Collection></Generation>', `</Generateur_Collection>${tanks}</Generation>`], ['<Batiment_Collection>', branch + '<Batiment_Collection>'], ['<Eclairage_Collection>', taps + '<Eclairage_Collection>'], ...pairs)
+      it('heats the rooms from the network and the water with electricity', async () => {
+        const { officeEquipment: { heating, hotWater }, ...rest } = beside().declaration
+        expect(heating).toEqual(networked().declaration.officeEquipment.heating)
+        expect(hotWater).toMatchObject({ kind: 'ELECTRIC_TANKS', count: 2, nominalPowerW: 2000 })
+        const { office, hours } = await simulate(compileBioclimatic({ ...rest, officeEquipment: beside().declaration.officeEquipment }, teachingClimate(siteOf(rest))), { indicators: ['finalEnergy'], hours: 'all' })
+        // What the network gives depends on the rooms alone, also in a restart, and the elements keep the tanks warm all year.
+        const summer = hours.office.slice(4400, 5400)
+        expect(Math.max(...summer.map(row => row.networkHeatWh))).toBe(0)
+        expect(summer.reduce((sum, row) => sum + row.uses.hotWater, 0)).toBeGreaterThan(0)
+        const { detail } = office.finalEnergy
+        expect(detail.uses.hotWater).toBeGreaterThan(hours.office.reduce((sum, row) => sum + row.hotWaterWh, 0) / 1000)
+        expect(detail.networkHeatKWh).toBeGreaterThan(detail.heatingKWh)
+      }, 90000)
+      it.each([['an element that also heats the rooms', ['<Id_Fou_Gen>3<', '<Id_Fou_Gen>4<']], ['tanks that also heat the rooms', ['<Id_Fou_Sto>3<', '<Id_Fou_Sto>4<']], ['tanks that do not say what they are for', ['<Id_Fou_Sto>3</Id_Fou_Sto>', '']],
+        ['a second substation in the tank', [source, source + '<Source_Ballon_Base_Reseau_Fourniture><Id_Fou_Gen>3</Id_Fou_Gen></Source_Ballon_Base_Reseau_Fourniture>']], ['tanks that no tap leads to', ['<Id_Dist_Primaire>7<', '<Id_Dist_Primaire>8<']],
+        ['a substation that also makes hot water', ['<Id_Fou_Gen>1<', '<Id_Fou_Gen>4<']]])('is not calculated with %s', (_, ...pairs) => {
+        const { declaration, approximated } = beside(...pairs)
+        expect(declaration.officeEquipment).not.toHaveProperty('heating')
+        expect(codes(approximated)).toContain('OFFICE_ENERGY_NOT_COUNTED')
+      })
+    })
     it.each([['pipes with losses to the coil', [coil, coil.replace('<Lvc>0<', '<Lvc>9<')]], ['a substation for hot water', ['<Id_Fou_Gen>1<', '<Id_Fou_Gen>4<']], ['a network without its renewable part', ['<RatENR_rdch>0.7</RatENR_rdch>', '']],
       ['a coil that nothing heats', [coil, '']], ['a curve of five points', ['0.7 0.8 0.9 0.91 0.92 0.93 0.94', '0.7 0.8 0.9 0.91 0.92']], ['a circuit without its flow', ['<Qnom_Ch>2</Qnom_Ch>', '']]])('is not calculated with %s', (_, ...pairs) => {
       const { declaration, approximated } = networked(...pairs)
