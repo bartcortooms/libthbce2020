@@ -1,5 +1,8 @@
 //! A boiler for gas, oil or wood: `boiler-performance` (pp. 695 to 702) and `combustion-boiler` (pp. 695 to 708).
 
+use crate::rules::*;
+use crate::seasons::Calc;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BoilerKind {
     Classic,
@@ -110,6 +113,14 @@ pub struct Boiler {
     count: f64,
     /// Its loss at rest in every hour, W, by the rule WOOD_BOILER_LOSS_OF_2012.
     always_loses: Option<f64>,
+    /// It condenses and burns natural gas: only then the rules of `with_rules` for its heat and its efficiency hold.
+    condensing_gas: bool,
+    /// Lowest temperature of its water by the rule BOILER_EFFICIENCY_IN_USE, °C. Without the rule it has no effect.
+    lowest: Option<f64>,
+    /// The rules BOILER_HEAT_BY_SERVICE, BOILER_EFFICIENCY_IN_USE and HOT_WATER_AT_FULL_LOAD, as far as they hold for it.
+    by_service: bool,
+    in_use: bool,
+    full_load: bool,
 }
 
 impl Boiler {
@@ -190,6 +201,11 @@ pub fn boiler(d: &BoilerData) -> Result<Boiler, String> {
         default_wood_loss: wood && d.q_po_30.is_none(),
         count: 1.0,
         always_loses: None,
+        condensing_gas: d.kind == BoilerKind::Condensing && d.fuel == Fuel::NaturalGas,
+        lowest: None,
+        by_service: false,
+        in_use: false,
+        full_load: false,
         share_rest: match d.flue {
             Flue::NoFan => 0.5,
             Flue::Fan => 0.75,
@@ -238,9 +254,6 @@ pub struct BoilerInput {
     pub theta_amb: f64,
     pub aut_ch: bool,
     pub inside: bool,
-    /// By the rule HOT_WATER_AT_FULL_LOAD: outside the season hot water also runs at full load, and the boiler rests for what is left of the hour.
-    /// At rest its fuel is the loss itself (Eq. 1090), also in an hour in which it works.
-    pub full_load: bool,
     /// By the rule BOILER_ELECTRICITY_ON_ONE_LINE: its electricity goes from rest to full load without a stop at part load.
     pub one_line: bool,
     /// By the rule `combustion-boiler.default-loss-of-a-wood-boiler`: the default loss at rest of a wood boiler is already that with water of 70 °C.
@@ -250,6 +263,9 @@ pub struct BoilerInput {
 struct At {
     p_nom: f64,
     p_int: f64,
+    /// Percent at full and at part load.
+    r: f64,
+    ri: f64,
     lost_nom: f64,
     lost_int: f64,
 }
@@ -272,6 +288,24 @@ impl Boiler {
         Boiler { always_loses: self.default_wood_loss.then(|| 1000.0 * 0.085 * self.p_nom.min(400.0).powf(-0.4) * self.p_nom), ..self }
     }
 
+    /// The rules that hold for it in this calculation. `homes`: all that it serves are homes, the uses 1 and 2. `behind_a_pump`: a heat pump stands before it, for the rooms or for its tank.
+    pub fn with_rules(self, rules: &Rules, calc: Calc, homes: bool, behind_a_pump: bool) -> Self {
+        let summer = calc == Calc::ThD;
+        let holds = homes && !(summer && behind_a_pump);
+        let of_2012 = !summer && rules.wood_boiler_loss == WoodBoilerLoss::Closest;
+        Boiler {
+            by_service: holds && self.condensing_gas && rules.boiler_heat == BoilerHeat::Closest,
+            in_use: holds && self.condensing_gas && rules.boiler_in_use == BoilerInUse::Closest,
+            full_load: (holds || !summer) && rules.summer_boiler == SummerBoiler::Closest,
+            ..if of_2012 { self.with_the_loss_of_2012() } else { self }
+        }
+    }
+
+    /// With the lowest temperature of its water, °C, for the rule BOILER_EFFICIENCY_IN_USE.
+    pub fn with_lowest_water(self, lowest: f64) -> Result<Self, String> {
+        if (0.0..=100.0).contains(&lowest) { Ok(Boiler { lowest: Some(lowest), ..self }) } else { Err("boiler: the lowest temperature of its water lies between 0 and 100 °C".into()) }
+    }
+
     pub fn burns_wood(&self) -> bool {
         self.wood
     }
@@ -288,11 +322,13 @@ impl Boiler {
 
     #[inline]
     fn at(&self, theta: f64) -> At {
-        let r = (self.r_nom + self.alpha.0 * (self.theta.0 - theta)).min(100.0);
-        let ri = (self.r_int + self.alpha.1 * (self.theta.1 - theta)).min(100.0);
+        // In use: 0.2 / 1.11 for each K, in place of 0.2 (Eqs. 1078 and 1079).
+        let by = if self.in_use { self.pcsi } else { 1.0 };
+        let r = (self.r_nom + self.alpha.0 / by * (self.theta.0 - theta)).min(100.0);
+        let ri = (self.r_int + self.alpha.1 / by * (self.theta.1 - theta)).min(100.0);
         let p_nom = 1000.0 * r / self.r_nom * self.p_nom;
         let p_int = 1000.0 * ri / self.r_int * self.p_int;
-        At { p_nom, p_int, lost_nom: (100.0 / r - 1.0) * p_nom, lost_int: (100.0 / ri - 1.0) * p_int }
+        At { p_nom, p_int, r, ri, lost_nom: (100.0 / r - 1.0) * p_nom, lost_int: (100.0 / ri - 1.0) * p_int }
     }
 
     #[inline]
@@ -304,7 +340,9 @@ impl Boiler {
             return self.q_po_30;
         }
         let d = (theta - amb).max(0.0);
-        if d == 0.0 { 0.0 } else { self.q_po_30 * (d / 30.0).powf(1.25) }
+        // In use: Eq. 1080 with the loss divided by the efficiency at full load on the lower heating value.
+        let q_po_30 = if self.in_use { self.q_po_30 * 100.0 / (self.pcsi * self.r_nom) } else { self.q_po_30 };
+        if d == 0.0 { 0.0 } else { q_po_30 * (d / 30.0).powf(1.25) }
     }
 
     /// Losses and electricity while it gives `q` Wh in `t` hours.
@@ -318,7 +356,21 @@ impl Boiler {
             let f = (q - least) / ((a.p_nom - a.p_int) * t);
             ((f * a.lost_nom + (1.0 - f) * a.lost_int) * t, (f * self.w_nom + (1.0 - f) * self.w_int) * t)
         };
+        let lost = if self.in_use { self.lost_in_use(a, q / t, rest) * t } else { lost };
         (lost, if one_line { self.w_rest * t + q / a.p_nom * (self.w_nom - self.w_rest) } else { w })
+    }
+
+    /// W lost by the rule BOILER_EFFICIENCY_IN_USE at a load of `p` W. Up to the power at part load as Eqs. 1092 and 1094, with that power as entered (Eq. 1086).
+    /// Above it the efficiency goes in a straight line, and not the losses (Eqs. 1095 and 1097). The line divides by the nominal power alone, so at full load it has not yet come down to the efficiency there.
+    #[inline]
+    fn lost_in_use(&self, a: &At, p: f64, rest: f64) -> f64 {
+        let p_int = 1000.0 * self.p_int;
+        if p <= p_int {
+            let f = p / p_int;
+            f * (100.0 / a.ri - 1.0) * p_int + (1.0 - f) * rest
+        } else {
+            p * (100.0 / (a.ri + (p - p_int) / a.p_nom * (a.r - a.ri)) - 1.0)
+        }
     }
 
     /// Component `combustion-boiler`. Each of equal boilers gets its part of the demand, and the results count for all (p. 708).
@@ -344,7 +396,8 @@ impl Boiler {
         if i.theta_ecs > 100.0 || i.theta_ch > 100.0 {
             return Err("boiler: the water would be warmer than 100 °C (p. 704)".into());
         }
-        let (t_ecs, t_ch) = (i.theta_ecs.max(self.min), i.theta_ch.max(self.min));
+        let min = if self.in_use { self.lowest.unwrap_or(self.min) } else { self.min };
+        let (t_ecs, t_ch) = (i.theta_ecs.max(min), i.theta_ch.max(min));
         let (rest_ecs_1, rest_ch_1) = (self.rest(s.theta_ecs, i.theta_amb, i.loss_at_70), self.rest(s.theta_ch, i.theta_amb, i.loss_at_70));
         let mut out = BoilerHour::default();
         let (mut lost, mut lost_ch) = (0.0, 0.0);
@@ -367,7 +420,9 @@ impl Boiler {
                     let mut at_rest = 0.0;
                     let (l, w) = if !water_only {
                         (r_ecs * a.lost_nom, r_ecs * self.w_nom)
-                    } else if i.full_load {
+                    } else if self.full_load {
+                        // By the rule HOT_WATER_AT_FULL_LOAD: full load outside the season too, and the boiler rests for what is left of the hour.
+                        // At rest its fuel is the loss itself (Eq. 1090), also in an hour in which it works.
                         at_rest = (1.0 - r_ecs) * self.rest(t_ecs, i.theta_amb, i.loss_at_70);
                         (r_ecs * a.lost_nom + at_rest, r_ecs * self.w_nom + (1.0 - r_ecs) * self.w_rest)
                     } else {
@@ -407,8 +462,10 @@ impl Boiler {
             }
         }
         if i.inside {
-            let share = if out.q_fou_ch + out.q_fou_ecs > 0.0 { self.share_work } else { self.share_rest };
-            out.phi_vc = share * lost + out.w_ecs + out.w_ch;
+            let works = if self.by_service { out.q_fou_ch > 0.0 } else { out.q_fou_ch + out.q_fou_ecs > 0.0 };
+            let share = if works { self.share_work } else { self.share_rest };
+            let walls = if self.by_service { self.share_rest * (lost - lost_ch) + share * lost_ch } else { share * lost };
+            out.phi_vc = walls + out.w_ecs + out.w_ch;
             out.phi_vc_ch = share * lost_ch + out.w_ch;
         }
         *s = BoilerState { r_ecs, q_fou_ch: out.q_fou_ch, theta_ecs: t_ecs, theta_ch: t_ch };
