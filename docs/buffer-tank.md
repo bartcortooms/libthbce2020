@@ -29,11 +29,11 @@ This house has a floor with water at 35 °C on a ground-source heat pump. All va
 | Tank | Kept at | Electricity for heating | Lost by the tank | Hours that end with heat owed | Cep | DH |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | None | | 872 kWh | | 0 | 65.4 | 200 |
-| 200 L | 36 °C | 991 kWh | 386 kWh | 2,403 | 68.7 | 206 |
-| 200 L | 40 °C | 1,056 kWh | 497 kWh | 432 | 70.6 | 208 |
-| 200 L | 55 °C | 1,483 kWh | 918 kWh | 5 | 83.1 | 217 |
-| 500 L | 40 °C | 1,094 kWh | 822 kWh | 2 | 71.9 | 214 |
-| 500 L | 55 °C | 1,688 kWh | 1,522 kWh | 0 | 89.5 | 227 |
+| 200 L | 36 °C | 983 kWh | 386 kWh | 2,403 | 68.7 | 206 |
+| 200 L | 40 °C | 1,045 kWh | 497 kWh | 432 | 70.6 | 208 |
+| 200 L | 55 °C | 1,465 kWh | 918 kWh | 5 | 83.0 | 217 |
+| 500 L | 40 °C | 1,086 kWh | 822 kWh | 2 | 71.8 | 213 |
+| 500 L | 55 °C | 1,675 kWh | 1,522 kWh | 0 | 89.5 | 227 |
 
 **The temperature matters more than the volume.** Between 40 and 55 °C the losses do not even double, but the machine makes all its heat for warmer water. The losses in winter are not all wasted, because 60 % of them warm the rooms. In summer they warm the rooms too, and DH rises. Bbio stays the same.
 

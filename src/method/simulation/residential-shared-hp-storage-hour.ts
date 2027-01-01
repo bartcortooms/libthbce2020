@@ -311,7 +311,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     const machineHeats = plantHeats || (buffered?.chargeRequestWh ?? 0) > 0;
     const wholeMachine = calculateSharedAirWaterHeatPumpHour(atWork, {
       generatorId: storage.generatorId, generationId: storage.generationId, groupId: storage.groupId,
-      endHour: input.endHour, outdoorAirC: upstreamC, ecsOnly: !machineHeats, ...hotWaterTime,
+      endHour: input.endHour, outdoorAirC: upstreamC, ecsOnly: !machineHeats, ...(machineHeats && !plantHeats ? { outsideHeatingSeason: true as const } : {}), ...hotWaterTime,
       ecs: { generatorId: storage.generatorId, generationId: storage.generationId, groupId: storage.groupId,
         service: 'ECS', storageAssemblyId: storage.assemblyId,
         requestedEnergyIncludingCarry: wattHours(plan.currentControllerChargeRequest * tanks),

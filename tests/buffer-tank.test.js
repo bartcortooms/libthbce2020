@@ -150,11 +150,11 @@ describe('a year with a buffer tank', () => {
   it('has the same result in the fast calculation', async () => {
     const fast = await loadFast(), house = withTank(exampleGroundCooling(), 40), study = compile(house, climateOf(house)), cep = fast.cep(study)
     expect(fast.dh(study).dh).toBeCloseTo(floor.dh.value, 5)
-    // In summer, in the hours in which the tank is warmed, the library counts the power at rest with the heating and not with the hot water (docs/fast.md).
+    expect(cep.cep).toBeCloseTo(floor.cep.value, 2)
+    // P. 819: outside the heating season the power at rest counts once and with the hot water, also while the machine warms the tank.
     const { heating, ecs } = floor.cep.detail.regulatoryFinal.byCarrier.electricity.importedByPost
-    expect(Math.abs(cep.cep - floor.cep.value)).toBeLessThan(0.02)
-    expect(Math.abs(cep.bought.heating - heating)).toBeLessThan(0.2)
-    expect(Math.abs(cep.bought.hotWater - ecs)).toBeLessThan(0.2)
+    expect(cep.bought.heating).toBeCloseTo(heating, 3)
+    expect(cep.bought.hotWater).toBeCloseTo(ecs, 3)
   })
 })
 
