@@ -1,3 +1,4 @@
+import { isSecondProtectionKnown } from '../core/solar/shutter-support.js';
 import { declaredAirFloors } from './compact-air-unit-with-heaters.js';
 import type { CompactSlab } from './compact-ground-floor.js';
 import { nonDuctedAirServedAreaSumIssue } from '../core/thermal-model/dh-heating-emission.js';
@@ -47,7 +48,8 @@ export type HouseWindowProduct = Pick<Window, 'uValue' | 'assembledSolarFactors'
   'gpmClockType' | 'gpmDaySchedule' | 'gpmAutoController' | 'pmDetecPres' | 'pmStoreIsExterior' |
   'pmMotorized' | 'uValueWithPM' | 'protectedAssembledSolarFactors' | 'protectedLightTransmission' |
   'manualVenetianOptics' | 'manualVenetianOpticsThC' | 'manualVenetianOpticsThD'> & HouseDeclarationSource & {
-    hasSecondPM: false;
+    /** A screen inside against glare, beside the shutter or blind of `pmType`. */
+    hasSecondPM: boolean;
     /** Project/reference product selection is distinct from the attribution of modelling values. */
     productBasis: 'ACTUAL_DECLARATION' | 'REFERENCE_EQUIPMENT';
     /** Actual mounting fact for the solar Table39 reading; light's e/frame is independently declared. */
@@ -199,8 +201,8 @@ export function prepareResidentialHouse(input: ResidentialHousePreparationInput)
   for (const bay of derived.bays) {
     const product = input.envelope.windowTypes[bay.typeId];
     checkSource(product, `envelope.windowTypes.${bay.typeId}`, bay.id);
-    if (!['ACTUAL_DECLARATION', 'REFERENCE_EQUIPMENT'].includes(product.productBasis) || product.hasSecondPM !== false)
-      fail('MISSING_FACT', `envelope.windowTypes.${bay.typeId}.productBasis`, bay.id, 'Declare project/reference product selection independently of source/assumption attribution; no second protection is admitted.');
+    if (!['ACTUAL_DECLARATION', 'REFERENCE_EQUIPMENT'].includes(product.productBasis) || !isSecondProtectionKnown(product))
+      fail('MISSING_FACT', `envelope.windowTypes.${bay.typeId}.productBasis`, bay.id, 'Declare project/reference product selection independently of source/assumption attribution, and a second protection only beside a first.');
     if (bay.nearMasks.length > 0 && (product.revealNearMask?.kind !== 'none' || product.bareLight?.kind !== 'product-tlw' ||
         product.bareLight.integration.kind !== 'transparent' || product.bareLight.integration.integrationFamily !== 'destination-handled-lateral-or-overhang'))
       fail('UNSUPPORTED_TOPOLOGY', `envelope.windowTypes.${bay.typeId}`, bay.id, 'A self-shaded bay needs explicit destination-handled product light and absent separate contour; no reveal is silently converted or applied twice.');

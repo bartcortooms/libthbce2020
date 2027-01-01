@@ -350,13 +350,15 @@ export function woodBoilerOf({ generator }, { lossOf2012 }) {
     value('nominalEfficiency', machine.nominalEfficiencyPercentPCS), value('intermediateEfficiency', machine.intermediateEfficiencyPercentPCS),
     ...['standbyLoss', 'standbyAuxiliary', 'nominalAuxiliary', 'intermediateAuxiliary'].map(name => value(name, machine[name], count)), wall - 1].map(raw)
 }
-/** A gas boiler for the rooms, and also for the hot water if it `makesWater`. */
-export function boilerOf({ generator, unheatedBufferFactor, boilersPerHome = 1 }, makesWater) {
+/** A gas boiler for the rooms, and also for the hot water if it `makesWater`, with the place where it stands. */
+export const boilerOf = (boiler, makesWater) => [...gasBoiler(boiler, makesWater), ...placeOfBoiler(boiler)]
+/** The same up to its flue. With the lowest temperature of its water, which only a rule closest to official results uses, the flues are 3 to 5 and the temperature follows. */
+export function gasBoiler({ generator, boilersPerHome = 1 }, makesWater) {
   const of = makesWater ? lib.prepareSharedNaturalGasCondensingBoiler(generator) : lib.prepareNaturalGasCondensingBoiler(generator)
   // Equal boilers divide the work, so they are one boiler with the powers and the losses of all.
-  const all = values => values.map(value => (generator.count ?? 1) * boilersPerHome * value)
+  const { lowestWaterC, wallLossCategory } = generator, all = values => values.map(value => (generator.count ?? 1) * boilersPerHome * value)
   return [...all([generator.nominalPower / 1000, generator.intermediatePower / 1000]), of.nominalEfficiencyPercentPCS, of.intermediateEfficiencyPercentPCS,
-    ...all([of.standbyLoss, of.standbyAuxiliary, of.nominalAuxiliary, of.intermediateAuxiliary]), generator.wallLossCategory - 1, ...placeOfBoiler({ generator, unheatedBufferFactor })].map(raw)
+    ...all([of.standbyLoss, of.standbyAuxiliary, of.nominalAuxiliary, of.intermediateAuxiliary]), ...(lowestWaterC === undefined ? [wallLossCategory - 1] : [wallLossCategory + 2, lowestWaterC])].map(raw)
 }
 const placeOfBoiler = ({ generator, unheatedBufferFactor }) => generator.location === 'HEATED_VOLUME' ? [1, 0] : [0, raw(unheatedBufferFactor)]
 export const burnsWood = ({ generator } = {}) => generator?.kind === 'WOOD_BOILER'

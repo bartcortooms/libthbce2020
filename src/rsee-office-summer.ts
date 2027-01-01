@@ -533,7 +533,7 @@ function studyOf(envelope: RseeImport, simulation: XmlNode, records: Records, zo
   if (isSchool(building.zones[0]!.usage)) reading.approximated.add('SCHOOL_YEAR_NOT_COMPARED')
   const inertia = inertiaOf({ ...shared, records: reading.records, shab: group.area }, { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) })
   for (const bay of building.envelope.windows as { hasSecondPM?: boolean, protectedAssembledSolarFactors?: { c?: object, e?: object } }[]) {
-    bay.hasSecondPM = false
+    bay.hasSecondPM ??= false
     const closed = bay.protectedAssembledSolarFactors
     if (!closed?.c || closed.e) continue
     closed.e = { ...closed.c }

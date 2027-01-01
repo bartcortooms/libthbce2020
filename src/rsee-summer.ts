@@ -102,7 +102,7 @@ const wording = {
   SHARED_GENERATION_ELSEWHERE: 'A tank, a boiler or another machine among the heated rooms serves this zone and another one. What it loses there depends on the use of both, so this zone cannot be calculated by itself.',
   HOMES_OF_GROUPS: 'The file does not say how many homes are in each group: the homes on the hot-water taps of the groups are missing or do not add up to those of the building. The groups share their air, so none of them has a DH.',
   AUTOMATIC_SETTINGS: 'Automatic shutters or roller blinds without the settings of their control. Annexe III Tableau 33 gives no conventional value. Pass automaticProtection to calculate them.',
-  PROTECTION: 'Bays with a protection which is not carried: a Venetian blind without usable tables of its slats or with a control that cannot be read, a second protection, or a type which is not recognised.',
+  PROTECTION: 'Bays with a protection which is not carried: a Venetian blind without usable tables of its slats or with a control that cannot be read, a screen against glare without a shutter or blind before it, or a type which is not recognised.',
   AUTOMATIC_OPENING: 'Bays which open automatically.',
   CEILING_FANS: 'Ceiling fans that this calculation does not take: for day and night together, in rooms of 3 m high or more or in more than the part of the floor area in use, beside air conditioning, or with settings or other values missing (Annexe III §8.32).',
   SUNLIT_SPACE_SHARED: 'A sunlit unheated space, such as a veranda, touches groups of several houses, which are not calculated together. Its temperature depends on all of them, which is calculated for Bbio alone (AMB-246, AMB-371).',
@@ -513,8 +513,8 @@ function buildingFor(envelope: RseeImport, approximated: Lines): StudyDeclaratio
   const whole = envelope.declaration.building as unknown as ResidentialBuildingDeclaration
   const building = (isFlats(envelope) ? globalThis.structuredClone(whole) : meanHome(whole)) as unknown as StudyDeclaration['building']
   for (const bay of building.envelope.windows) {
-    // The importer reports a second protection, and such a house is blocked.
-    bay.hasSecondPM = false
+    // A screen against glare without a first protection is reported by the importer, and such a house is blocked.
+    bay.hasSecondPM ??= false
     const closed = bay.protectedAssembledSolarFactors
     if (closed?.c) {
       closed.e = { ...closed.c }

@@ -81,8 +81,8 @@ interface ManualVenetianCommonInputs {
   pmType: 'store_venitien';
   /** Figure34 supplies Pocc; callers cannot override the regulatory share. */
   usage: UsageWithBlinds;
-  /** Only PM1 is supported for this control. */
-  hasSecondPM: false;
+  /** The screen against glare does not change how people use the blind (Figures 41 to 43-3). */
+  hasSecondPM: boolean;
   /** Eq176: illuminance AFTER any buffer reduction, in lux. */
   etpLux: number;
   ioccGpm: IoccGpm;
@@ -389,10 +389,10 @@ function branchByDirection(last: AutoGpmThermalState | undefined, highC: number,
 const TABLE_34_AUTOMATIC = { day: 0.7, shutterNight: 0.7, blindNight: 0.5 } as const;
 
 /** ✅ Eqs. 201–204: a day of the adaptive period after a day that reached Topj-1lim_manu. */
-function isHotAdaptiveDay(adaptiveComfortPeriod: boolean | undefined, prevDayMaxOperativeC: number | undefined): boolean {
+export function isHotAdaptiveDay(adaptiveComfortPeriod: boolean | undefined, prevDayMaxOperativeC: number | undefined): boolean {
   if (adaptiveComfortPeriod !== true) return false;
   if (typeof prevDayMaxOperativeC !== 'number' || !Number.isFinite(prevDayMaxOperativeC)) {
-    throw new Error('GPM automatic law: the adaptive comfort period requires finite Topj−1_max.');
+    throw new Error('Protection control: the adaptive comfort period requires finite Topj−1_max.');
   }
   return prevDayMaxOperativeC >= TOPJ1_LIM_MANU_C;
 }
@@ -652,7 +652,7 @@ function manualVenetianRprot(input: ManualVenetianInputs): ManualGpmResult {
     throw new Error(`${context}: Th-D requires an explicit adaptive-comfort flag.`);
   }
   const family = blindFamilyOf(input.usage);
-  if (input.hasSecondPM !== false) throw new Error(`${context}: requires explicit PM2=false; complete PM2 integration is not admitted.`);
+  if (typeof input.hasSecondPM !== 'boolean') throw new Error(`${context}: say whether there is a second protection (PM2).`);
   if (!Number.isFinite(input.etpLux) || input.etpLux < 0) throw new Error(`${context}: Etp** must be finite nonnegative lux.`);
   if (input.ioccGpm !== -1 && input.ioccGpm !== 0 && input.ioccGpm !== 1) throw new Error(`${context}: iocc_gpm must explicitly be -1, 0 or 1.`);
   if (input.saisonGpm !== 'winter' && input.saisonGpm !== 'mid' && input.saisonGpm !== 'summer') {
