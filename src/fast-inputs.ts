@@ -54,6 +54,7 @@ export { resolveDhGroupInertia } from './method/core/thermal-model/dh-inertia.js
 export { hydronicMember, resolveDhSingleHeatingEmitter, resolvePelletComplementaryEmission, resolveRadiatorsWithElectricEmission } from './method/core/thermal-model/dh-heating-emission.js'
 export { airUnitHeaters, isAirUnitWithHeaters, resolveAirUnitWithHeaters } from './method/core/thermal-model/air-unit-with-heaters.js'
 export { resolveManualLogComplementaryEmission } from './method/core/thermal-model/manual-log-heating-emission.js'
+export { powerBesideComputers } from './method/core/generation/radiators-with-computers.js'
 export { prepareDhDirectJouleStorage } from './method/core/thermal-model/dh-joule-storage.js'
 export { FLAT_ECS, prepareDhMiEcsDemand, prepareOfficeEcsDemand } from './method/core/thermal-model/dh-ecs-demand.js'
 export { resolveEcsHeatedPipeLength } from './method/core/thermal-model/dh-domestic-hot-water.js'

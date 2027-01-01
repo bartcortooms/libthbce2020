@@ -341,11 +341,19 @@ export function waterCoolingOf({ table, control, compressor, identicalMachines: 
 /** What heats the rooms without water. For the DH its energy does not count, so nothing of the heater is asked there. */
 export function dryHeaterOf(heater) {
   if (heater === undefined) return [0]
-  refuse(heater.computers !== undefined, 'EQUIPMENT', 'radiators that heat with computers')
+  if (heater.computers !== undefined) return radiatorsWithComputers(heater)
   if (heater.kind === 'DIRECT_JOULE') return [3, raw(heater.nominalPower)]
   if (heater.kind === REVERSIBLE) return [4, ...heatingPumpOf({ heating: { ...reversible(heater), ...reversible(heater).heating } })]
   refuse(heater.kind !== 'AIR_OUTDOOR_RECYCLED_AIR_HEATING', 'EQUIPMENT', heater.kind)
   return [4, ...heatingPumpOf({ heating: lib.prepareAirToAirHeatPump(heater) })]
+}
+
+/** Radiators with computers, and electric heaters on the rest of the floor (AMB-332 to AMB-335). The sorts share what is asked of them by their power. */
+function radiatorsWithComputers(heater) {
+  const { computers: { servedShare, radiators } } = heater, others = lib.powerBesideComputers(heater), powers = radiators.map(({ count, fullPower }) => count * fullPower), all = powers.reduce((sum, power) => sum + power, 0)
+  // A mean home can have a part of a radiator and the engine wants whole ones, so those of a sort are one radiator with the power of all: nothing else depends on their number.
+  const sorts = radiators.map(({ count, computerPower, standbyPower, supplyEfficiency }, k) => [servedShare * powers[k] / all, 3, 1, powers[k], count * computerPower, count * standbyPower, supplyEfficiency])
+  return [5, sorts.length + (others > 0 ? 1 : 0), ...sorts.flat(), ...(others > 0 ? [1 - servedShare, 0, others] : [])]
 }
 
 /** The stoves and what gives the shares of each: one for pellets with a thermostat, and one for logs that is lit by hand. */
