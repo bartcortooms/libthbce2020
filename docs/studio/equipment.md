@@ -50,13 +50,66 @@ A slab with heating pipes takes another surface resistance in the method. Its ro
 
 ### A heat pump on the ground
 
-**Pompe à chaleur, source : sol · Heat pump, heat source: the ground** is a heat pump with the ground as its source of heat. It heats the radiators or the floor, and the page then asks whether the ground also cools that floor in summer. The [machine, the probe and the ground](../ground-heat-pump.md) are those of the examples of the library: a COP of 4.5, one probe of 100 m and ground of 10 to 12 °C. The page says that they are assumed, and that the difference with a heat pump on the air depends on them. A described house has the same tank losses with both, so its DH does not move with the source of the heat.
+**Pompe à chaleur, source : sol · Heat pump, heat source: the ground** is a heat pump with the ground as its source of heat. It heats the radiators or the floor, and the page then asks whether the ground also cools that floor in summer. The [machine, the probe and the ground](../ground-heat-pump.md) are those of the examples of the library: a COP of 4.5, one probe of 100 m and ground of 10 to 12 °C. The page says that they are assumed, and that the difference with a heat pump on the air depends on them. In a described house the visitor can [give their own](#your-probe-and-your-heat-pump). A described house has the same tank losses with both, so its DH does not move with the source of the heat.
 
 In the picture of the energy the heat is **pris au sol · taken from the ground**, in a colour of its own. “Le calcul” gives the electricity of the pump of the ground, which is already in heating and hot water, and the coldest water. It also says that a buffer tank is not calculated.
 
 **A probe or a horizontal collector?** The page does not ask, because the method does not tell them apart: it takes two temperatures of the ground, a length and a resistance, and has no default for them. In the example of the library, ground of 5 to 17 °C in place of 10 to 12 °C raises Cep from 78.5 to 80.2. It matters far more for a floor that the ground cools: DH goes from 200 to 1,196 °C·h. Values for a collector would be invented too. So “Le calcul” shows these figures as those of the library's example, and a test calculates them again.
 
 **The floor cooled in summer** ([AMB-138 to AMB-140](../interpretations/heat-pumps.md#a-heat-pump-on-the-ground)) is no air conditioning for the method, and the page never calls it that. The box of the choice says that the effect depends on the ground and the probe, which are assumed, and that condensation is not calculated. When a comparison shows a Cep that falls by the summer allowance, it says that too: this is no electricity saved. If the house also buys less than before, because its heating changed, it says that the allowance is a part of the fall. The picture of DH says how much heat left through the floor. The pipes, the exchanger and the pump of the example are for 76 m², and follow the area of the slab.
+
+#### Your probe and your heat pump
+
+In a described house with such a heat pump, **Votre sonde et votre pompe · Your probe and your heat pump** is folded under the choice of the heating. Nobody has to open it: each value is marked as assumed until it is given, **Je ne sais plus · I am not sure** or an emptied field assumes it again, and each one that is asked counts in the number of assumed values of the house. The example is known in full, so it does not ask. The values are answers of the description, so they are saved with the house and go into links, and a variant can have its own. The rules are in [`ground-values.ts`](../../examples/studio/ground-values.ts).
+
+They stand in the order of what they do to the figures. We measured that in two houses, of 105 and 190 m², by the rules close to official:
+
+| Value | What it does | Assumed |
+| --- | --- | --- |
+| COP at 0/35 °C | From 3.8 to 5.2, Cep falls by 4.3 in the smaller house and by 3.5 in the larger one, about a tenth of it. DH does not move | 4.5 |
+| Ground at the end of summer | With a cooled floor and a limit of 16 °C, DH goes from 56 to 230 °C·h in the smaller house between ground of 10 to 12 °C and of 14 to 16 °C. Without a cooled floor Cep falls by 0.6 from 10 to 16 °C | 12 °C, or 2 °C more than the winter that was given |
+| Water sent into the floor in summer | DH from 56 to 134 °C·h in the smaller house from 18 to 22 °C | 18 °C |
+| Limit of the water from the probe | Nothing with cold ground, and up to 160 °C·h less DH for a limit 1.5 °C higher, with ground of 16 °C | 2 °C below the water sent into the floor |
+| Length of the probes | With the limit: in the larger house, ground of 14 °C and a limit of 16 °C, DH is 121 °C·h with 100 m, 93 with 150 m and 46 with 200 m. Cep falls by 0.2 to 0.3 from 100 to 300 m | 100 m |
+| Ground at the end of winter | Cep −1 from 8 to 12 °C | 10 °C, or 2 °C less than the summer that was given |
+
+This is the order with a cooled floor. Without one, the winter comes before the summer, and the water and the limit are not asked. The limit is asked only where the water from the probe can come near it: the ground of the summer plus the heat of the floor times the resistance of the probe, divided by its length (Annexe III, Eq. 1410). With heated floors on both storeys, both are cooled and both count. For that heat the page takes 55 W for each m² of cooled floor, 85 W without shutters, and 4 W more for each degree of the water below 18 °C. These are our own values, above the most that our trials gave: 54 W with the slab alone and 49 W with both storeys, 81 and 65 W without shutters.
+
+- **The COP goes to heating alone.** Table 144 of Annexe III, with the standards of the tests, has NF EN 14511-2 for heating and NF EN 16147 for hot water, so a COP at 0/35 °C is one for heating. All four COPs of the example's table move in proportion, which is an assumption of our own, and the machine gives the same heat with less or more electricity. For hot water it keeps its COP of 3. The value counts as certified, as that of the example does.
+- **What the two temperatures are.** The method asks for the lowest and the highest temperature of the year where the pipes touch the natural ground, without a depth (§8.26). It works out itself how much colder the liquid gets while the machine runs. So a sensor read while the compressor runs would count that cold twice. The page says when to read it: the compressor stopped for hours, the liquid moving and the floor not being cooled. Below 7 °C in winter, or with more than 4 °C between the two, it says that these look like values of a running machine or of pipes near the surface. Both limits are ours, and the values are taken all the same.
+- **A report of the drilling** often gives one mean temperature. One click takes it for the whole year. The text allows equal values for a collector of constant temperature, and we assume that this holds for a deep probe.
+- **The cooling may look too good.** The ground beside a probe warms up over a summer of cooling. The method has only its yearly curve, and the page says so.
+- **What does not go together** is refused with a sentence: ground that is colder at the end of summer than at the end of winter, or a limit that is not below the water sent into the floor.
+
+### The data sheet of your heat pump
+
+In a described house with a heat pump on outdoor air, **La fiche technique de votre pompe · The data sheet of your heat pump** is folded under the choice of the heating. It works like [the part about a probe](#your-probe-and-your-heat-pump): each value is assumed until it is given, can be assumed again, and counts in the number of assumed values. The example is known in full and does not ask. Without an answer the machine is the one of before, so older descriptions keep their figures. The rules are in [`machine-values.ts`](../../examples/studio/machine-values.ts).
+
+| Value | What it does to the Cep, closest to official results | Assumed |
+| --- | --- | --- |
+| Air to water: heating COP, air 7 °C, water 35 °C | 54.4 at 4.0, 51.0 at 4.5, 47.5 at 5.2 | 4.5 |
+| Air to water: COP of hot water, air 7 °C. Asked where the machine heats the tank | 53.3 at 2.6, 51.0 at 3.0, 48.6 at 3.6 | 3.0, the [median](#the-hot-water-of-a-described-house) |
+| Air to water: nominal heating power at 7/35 °C | 49.7 at 4 kW, 51.0 at 5.5 kW, 55.1 at 11 kW | 5.5 kW |
+| Split: heating COP, 7 °C outside, 20 °C inside | 67.5 at 3.0, 57.5 at 4.0, 54.8 at 4.5, and 62.4 without one | The default of the method |
+| Split: nominal heating power at 7/20 °C | 59.4 at 2.5 kW, 62.4 at 4 kW, 66.1 at 7 kW | 4 kW, or 4.5 kW in the living room |
+
+The first three rows are a house of 115 m² on two storeys, the last two one of 89 m² on one level, in zone H2b and with nothing else said. Bbio and DH do not move.
+
+- **The COP of a test, and no average of a season.** The method asks for the COP at one point and works out the other temperatures (Annexe III §8.23.3.3, Figures 117 and 118). It is 7/35 °C for radiators too. People often have the SCOP or the ETAS (ηs, in %) instead. Those are averages over a season, and the page says that they do not go there.
+- **Hot water has a COP of its own**, from the test of a day of taps (NF EN 16147, Table 144). The calculation wants the COP at another point. The tank, its losses and the heat of the machine stay those of the assumed one, and then that COP moves in proportion to the one of the test. A check runs the test of sheet 9.22 again and finds the given COP.
+- **The COPs of an air-to-water machine count as certified**, in full. Declared by the maker alone they would count for 80 %, and 3.5 at most for heating or 2.7 for hot water (Eq. 1238). The page says so and does not ask.
+- **A split counts for less.** The library takes a default or a declared COP for it, so 80 % of what is given and 3.5 at most, and no certified one yet. The method would count a certified COP in full. So for a certified split the page gives a Cep that is too high, and it says what it counts.
+- **One unit in the living room** can lose by a better COP alone. The method counts its heat as the reduced COP times the electricity it takes, so a unit of 4.5 kW with a COP of 4.5 gives 3.5 kW. That may be too little to [help the other rooms](#one-unit-in-the-living-room). In our house of two storeys the Cep then goes from 80.6 to 84.8.
+- **A machine that is too small looks good.** The method carries the heat that is missing to the next hours, and drops it after a while. The Cep falls, although the house is not warm. From 1 % of heat that never comes the page says it under the choice, also for the assumed 5.5 kW: a house of 210 m² above 800 m in H1b misses 5 % with that machine. The limit of 1 % is ours.
+
+### The certificate of your heat recovery
+
+**Without a certificate half of the heat counts.** The exchanger of the page is announced at 75 %. The method takes 80 % of what a maker declares, and 50 % at most (Annexe III, Eq. 398), so every exchanger announced at 62.5 % or more counts the same. Nobody expects that, so it stands in the words of **double flux · heat recovery** in every house, and in the box of that choice, where its effect on the Cep is seen.
+
+In a described house **Le certificat de votre échangeur · The certificate of your exchanger** is folded under the choice. It asks whether an accredited body certified the exchanger, by the test of NF EN 13141-7. With yes it asks the percentage, which then counts in full (Eq. 396). Without an answer there is no certificate, as before. In the house of two storeys above, with an air to water heat pump, the Cep closest to official results is 58.5 without a certificate. It is 53.4 with one of 75 %, 51.6 with 85 % and 50.6 with 90 %. DH moves by 15 °C·h at most.
+
+- **A test without a certificate** counts for 90 % when an accredited laboratory made it (Eq. 397). The page does not ask this third case.
+- The fans, the airflow and the missing bypass stay those of the example. The rules are in [`exchanger.ts`](../../examples/studio/exchanger.ts).
 
 ### A fan of its own in a bathroom
 

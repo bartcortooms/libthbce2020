@@ -3,7 +3,9 @@
 import { h } from './live.ts'
 import { L, n } from './i18n.ts'
 import { coldIn, margin } from './air-living.ts'
-import { isGround, probe } from './ground.ts'
+import { isGround } from './ground.ts'
+import { groundOf } from './own-ground.ts'
+import { exchangerWords, tooSmall } from './product-words.ts'
 import { computed, visible } from './figures.ts'
 import { cepParts } from './lessons.ts'
 import { garagePipeM, inGarage } from './garage-water.ts'
@@ -96,18 +98,40 @@ export const garageDetail = (water: InGarage) =>
         ' Two things are not counted: the cold air that the machine blows into the garage, and the fan of a duct that would take it outside. Both would raise the consumption.'
       )
     : '')
-/** What is assumed of the ground, where the visitor chooses the heat pump that takes its heat there. */
-const groundWords = () =>
-  L(
-    `La machine, la sonde et le sol (${probe.minimumGroundC} °C l’hiver, ${probe.maximumGroundC} °C l’été) sont supposés. L’écart avec une pompe sur l’air dépend de ces valeurs.`,
-    `The machine, the probe and the ground (${probe.minimumGroundC} °C in winter, ${probe.maximumGroundC} °C in summer) are assumed. The difference with a heat pump on the air depends on these values.`
+/** What the result rests on, where the visitor chooses the heat pump that takes its heat from the ground. */
+function groundWords(inputs: Inputs) {
+  const { values, keys, given } = groundOf(inputs),
+    [winter, summer] = [values.groundWinter, values.groundSummer].map(value => n(value, 1))
+  const what = !given
+    ? L(
+        `La machine, la sonde et le sol (${winter}\u00a0°C l’hiver, ${summer}\u00a0°C l’été) sont supposés.`,
+        `The machine, the probe and the ground (${winter}\u00a0°C in winter, ${summer}\u00a0°C in summer) are assumed.`
+      )
+    : L(
+        `Le calcul prend un COP de ${n(values.pumpCop, 1)}, une sonde de ${n(values.probeM, 0)} m et un sol de ${winter}\u00a0°C l’hiver, ${summer}\u00a0°C l’été${given < keys.length ? ', en partie supposés' : ''}.`,
+        `The calculation takes a COP of ${n(values.pumpCop, 1)}, a probe of ${n(values.probeM, 0)} m and ground of ${winter}\u00a0°C in winter, ${summer}\u00a0°C in summer${given < keys.length ? ', partly assumed' : ''}.`
+      )
+  return (
+    what +
+    L(
+      ' L’écart avec une pompe sur l’air dépend de ces valeurs.',
+      ' The difference with a heat pump on the air depends on these values.'
+    )
   )
+}
 /** What a floor cooled by the ground is not, and what its effect rests on. */
-const cooledFloorWords = () =>
-  L(
-    'Ce n’est pas une climatisation. L’effet dépend beaucoup du sol et de la sonde, supposés ici ; l’eau qui peut se déposer sur un sol froid n’est pas calculée.',
-    'This is no air conditioning. The effect depends a lot on the ground and the probe, which are assumed here; the water that can settle on a cold floor is not calculated.'
+function cooledFloorWords(inputs: Inputs) {
+  const { keys, given } = groundOf(inputs),
+    [fr, en] = !given
+      ? [', supposés ici', ', which are assumed here']
+      : given < keys.length
+        ? [', en partie supposés ici', ', which are partly assumed here']
+        : ['', '']
+  return L(
+    `Ce n’est pas une climatisation. L’effet dépend beaucoup du sol et de la sonde${fr} ; l’eau qui peut se déposer sur un sol froid n’est pas calculée.`,
+    `This is no air conditioning. The effect depends a lot on the ground and the probe${en}; the water that can settle on a cold floor is not calculated.`
   )
+}
 /** What a lower Cep means, where the summer allowance falls. Nothing where it does not, or without a house to compare with. */
 export function allowanceWords(before: Run | undefined, after: Run | undefined) {
   if (!before || !after || !computed(before.report.cep) || !computed(after.report.cep)) return ''
@@ -134,9 +158,12 @@ export function noteUnder(key: string, inputs: Inputs, correct: () => void, befo
   if (key === 'water' && onExtract(inputs.water)) return extractWords(inputs.vent, isDescribed(inputs))
   if (key === 'water' && inGarage(inputs.water)) return garageWords(inputs.water)
   if (key === 'heat' && isGround(inputs.heat))
-    return inputs.heat === 'ground-cooled' ? cooledFloorWords() + allowanceWords(before, after) : groundWords()
+    return inputs.heat === 'ground-cooled'
+      ? cooledFloorWords(inputs) + allowanceWords(before, after)
+      : groundWords(inputs)
+  if (key === 'vent' && inputs.vent === 'recovery') return exchangerWords(inputs)
   const cold = key === 'heat' ? coldOf(inputs) : undefined
-  if (!cold) return null
+  if (!cold) return key === 'heat' ? tooSmall(inputs, after) : null
   if (!isDescribed(inputs)) return unitWords(cold)
   return [
     unitWords(cold) + ' ',

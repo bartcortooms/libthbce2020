@@ -1146,6 +1146,8 @@ describe('The example and the houses of the visitor', () => {
     expect(await headline(page)).toMatch(/^Dans l’étude, Bbio est sous/)
     expect(await page.locator('#aside .ofStudy').innerText()).toMatch(/une\.xml/)
     expect(await others(page)).toEqual(['La maison d’exemple'])
+    // Nothing of a study can be tried, so it has no table of changes.
+    expect(await page.locator('.viewSwitch button').count()).toBe(2)
     // The change: the change is still on trial there, and nothing is calculated again.
     await swap(page)
     expect(await value(page)).toBe(mine)
@@ -1190,6 +1192,71 @@ describe('The example and the houses of the visitor', () => {
     expect(await page.locator('.columnName').count()).toBe(1)
     await page.locator('#toast .link').click()
     expect(await page.locator('.columnName').count()).toBe(2)
+    expect(errors).toEqual([])
+    await close()
+  })
+  it.each(both)('a table gives the effect of each change, at %o in %s', { timeout: 180000 }, async (size, language) => {
+    const { page, errors, close } = await visit(size, language),
+      row = key => page.locator(`tr:has([data-key^="tick-${key}"])`),
+      number = text =>
+        Number(
+          text
+            .replace('−', '-')
+            .replace(/[^\d.,-]/g, '')
+            .replace(',', '.')
+        ),
+      bbio = async () => number(await page.locator('#value-bbio').innerText()),
+      // The figures of the example are all in the page: only the code of the table has to come.
+      open = async () => {
+        const key = page.locator('[data-key="view-changes"]')
+        await ((await key.isVisible()) ? key : page.locator('.toChanges').first()).click()
+        await page.locator('.eachChange table').waitFor()
+      },
+      ready = () => page.locator('.eachChange table[aria-busy="false"]').waitFor({ timeout: 60000 })
+    await open()
+    await ready()
+    expect(await page.locator('.eachChange [aria-sort="ascending"]').innerText()).toMatch(/^Bbio/)
+    await page.locator('[data-key="sort-dh"]').click()
+    expect(await page.locator('.eachChange [aria-sort="ascending"]').innerText()).toMatch(/^DH/)
+    expect(await page.locator('#tab-dh').getAttribute('aria-selected')).toBe('true')
+    await page.locator('[data-key="each-rest"]').click()
+    // Two choices of one setting have no sum, and give no variant.
+    const waters = page.locator('[data-key^="tick-water"]')
+    await waters.nth(0).focus()
+    await page.keyboard.press('Space')
+    await waters.nth(1).check()
+    expect(await page.locator('.eachTogether dl').count()).toBe(0)
+    expect(await page.locator('[data-key="vary-ticked"]').count()).toBe(0)
+    await waters.nth(0).uncheck()
+    await waters.nth(1).uncheck()
+    // The same change as a variant has the same effect.
+    await page.locator('[data-key^="tick-wall:"]').check()
+    const said = number(await row('wall:').locator('.eachBy').first().innerText()),
+      before = await bbio()
+    expect(said).toBeLessThan(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await page.locator('[data-key="vary-ticked"]').click()
+    await calculated(page)
+    expect((await bbio()) - before).toBeCloseTo(said, 5)
+    // Another house: the rows wait in their place, and are put in order once.
+    await open()
+    await ready()
+    const tops = await page.evaluate(async () => {
+      const seen = new Set(),
+        look = () =>
+          [...document.querySelectorAll('.eachChange tbody tr')].map(node => Math.round(node.offsetTop)).join()
+      document.querySelector('[data-key="sort-bbio"]').click()
+      await new Promise(done => setTimeout(done, 300))
+      document.querySelector('#rules .seg button[aria-pressed="false"]').click()
+      const table = () => document.querySelector('.eachChange table')
+      while (table()?.getAttribute('aria-busy') !== 'true') await new Promise(requestAnimationFrame)
+      while (table()?.getAttribute('aria-busy') === 'true') {
+        seen.add(look())
+        await new Promise(requestAnimationFrame)
+      }
+      return seen.size
+    })
+    expect(tops).toBe(1)
     expect(errors).toEqual([])
     await close()
   })
@@ -2637,6 +2704,8 @@ describe('The visitor’s own house', () => {
       await page.locator('[data-key="more-sides"]').click()
       await page.locator('#own-leftBeside').selectOption('joined')
       await page.locator('#own-backBeside').selectOption('trees')
+      await page.locator('#own-noise').selectOption('BR2')
+      expect(await page.locator('#image').innerText()).toMatch(/BR2 et BR3 donnent|BR2 and BR3 give/)
       await calculated(page)
       expect(await value(page)).not.toBe(first)
       // The part that was opened stays open, and the first answer still counts as given.
@@ -2869,6 +2938,57 @@ describe('The plan of the visitor’s house', () => {
       await page.keyboard.press('ArrowLeft')
       await calculated(page)
       expect((await bay.boundingBox()).x).toBeLessThan(before)
+      expect(errors).toEqual([])
+      await close()
+    }
+  )
+  it.each(both)(
+    '%o in %s: gives windows a glazing of their own, and tries a better one for those alone',
+    { timeout: 180000 },
+    async (size, language) => {
+      const plan = 'e1100.n800.w1100.s800_gb0-120-240-215-0.w0-480-120-125-90.w2-150-120-125-90.w2-820-120-125-90',
+        inputs = { ...describedInputs({ width: 11, depth: 8, storeys: 'one', plan }), glass: 1.3 },
+        link = JSON.stringify(snapshot(true, { inputs, start: undefined, fig: 'bbio', near: 0, hour: null })),
+        { page, errors, close } = await visit(size, language, 'reduce', '#study=' + encodeURIComponent(link)),
+        letters = () => page.locator('.planU').allTextContents(),
+        figure = async () => Number((await value(page)).replace(',', '.'))
+      await page.locator('[data-key="correct"]').click()
+      await page.locator('[data-key="draw-plan"]').click()
+      await page.locator('[data-key="plan-opening-g1"]').focus()
+      await page.keyboard.press('Enter')
+      expect(await letters()).toEqual([])
+      await page.locator('#plan-pane-g1').selectOption('new')
+      // What the new kind is comes next, and the cursor is there.
+      await page.waitForFunction(() => document.activeElement?.id === 'plan-pane-name-B')
+      await page.locator('#plan-pane-u-B').fill('9')
+      await page.keyboard.press('Enter')
+      expect(await page.locator('.planSide [role="alert"]').innerText()).toMatch(/0[,.]7 .* 6[,.]2/)
+      await page.locator('#plan-pane-name-B').selectOption('4.5')
+      expect((await letters()).toSorted()).toEqual(['A', 'A', 'A', 'B'])
+      expect(await page.locator('[data-key="plan-opening-g1"]').getAttribute('aria-label')).toMatch(
+        /(vitrage|glazing) B/
+      )
+      // Both windows of the back wall at once.
+      await page.locator('[data-key="plan-wall-m2"]').focus()
+      await page.keyboard.press('Enter')
+      await page.locator('#plan-panes-wall').selectOption('B')
+      expect((await letters()).toSorted()).toEqual(['A', 'B', 'B', 'B'])
+      await calculated(page)
+      await sound(page, 'the plan with two kinds of glazing')
+      // On a phone this stands under the plan, once however often it is drawn.
+      expect(await page.locator('.uncounted').count()).toBe(1)
+      const old = await figure()
+      await page.locator('[data-key="plan-done"]').click()
+      await page.locator('[data-key="described"]').click()
+      if (isPhone(size[0])) await openSettings(page)
+      await openRow(page, 'glass')
+      await page.locator('#exact-glass-B').fill('1.3')
+      await calculated(page)
+      expect(await figure()).toBeLessThan(old - 1)
+      expect(await page.locator('body').innerText()).toMatch(
+        /(vitrage B qui isole mieux|glazing B that insulates better)/
+      )
+      await sound(page, 'a better glazing B on trial')
       expect(errors).toEqual([])
       await close()
     }
@@ -4062,6 +4182,73 @@ describe('A phone', () => {
         await close()
       }
     )
+  it('takes the values of a heat pump on the ground, and gives them back', { timeout: 120000 }, async () => {
+    for (const [size, language] of both) {
+      const inputs = { ...describedInputs({ storeys: 'two' }), heat: 'ground-cooled', water: 'same' },
+        link =
+          '#study=' + encodeURIComponent(JSON.stringify(snapshot(true, { inputs, fig: 'dh', near: 0, hour: null }))),
+        { page, errors, close } = await visit(size, language, 'reduce', link),
+        dh = () => page.locator('#value-dh').innerText(),
+        before = await dh(),
+        say = async (key, value) => {
+          await page.locator('#own-' + key).fill(value)
+          await page.keyboard.press('Tab')
+          await calculated(page)
+        }
+      if (isPhone(size[0])) await openSettings(page)
+      await openRow(page, 'heat')
+      await page.locator('[data-key="ground-own"]').click()
+      await say('groundSummer', '15')
+      expect(await dh()).not.toBe(before)
+      // The limit follows the water of the floor, and what does not go together leaves the figures alone.
+      await say('floorWater', '20')
+      expect(await page.locator('#own-floorLimit').inputValue()).toBe('18')
+      await say('groundWinter', '17')
+      await page.locator('.probeRow [role="alert"]').waitFor()
+      await sound(page, [language, 'ground'].join(' '))
+      await page.locator('[data-key="unknown-floorWater"]').click()
+      await page.locator('[data-key="unknown-groundSummer"]').click()
+      await page.locator('[data-key="unknown-groundSummer"]').waitFor({ state: 'detached' })
+      await calculated(page)
+      expect(await dh()).toBe(before)
+      expect(errors).toEqual([])
+      await close()
+    }
+  })
+  it('takes what a visitor knows of the heat pump and of the exchanger', { timeout: 120000 }, async () => {
+    for (const [size, language] of both) {
+      const inputs = { ...describedInputs({ storeys: 'two' }), heat: 'pump', water: 'same', vent: 'recovery' },
+        link =
+          '#study=' + encodeURIComponent(JSON.stringify(snapshot(true, { inputs, fig: 'cep', near: 0, hour: null }))),
+        { page, errors, close } = await visit(size, language, 'reduce', link),
+        cep = () => page.locator('#value-cep').innerText(),
+        before = await cep()
+      if (isPhone(size[0])) await openSettings(page)
+      await openRow(page, 'vent')
+      await page.locator('[data-key="exchanger-own"]').click()
+      // A percentage is asked of a certificate only.
+      expect(await page.locator('#own-recovered').count()).toBe(0)
+      await page.locator('#own-exchanger').selectOption('certified')
+      await page.locator('#own-recovered').waitFor()
+      await calculated(page)
+      expect(await cep()).not.toBe(before)
+      await sound(page, [language, 'exchanger'].join(' '))
+      await page.locator('[data-key="unknown-exchanger"]').click()
+      await page.locator('#own-recovered').waitFor({ state: 'detached' })
+      await calculated(page)
+      expect(await cep()).toBe(before)
+      if (await page.locator('#aside .back').count()) await goOn(page)
+      await openRow(page, 'heat')
+      await page.locator('[data-key="machine-own"]').click()
+      await page.locator('#own-airCop').fill('5.05')
+      await page.keyboard.press('Tab')
+      await calculated(page)
+      expect(await cep()).not.toBe(before)
+      await sound(page, [language, 'data sheet'].join(' '))
+      expect(errors).toEqual([])
+      await close()
+    }
+  })
   it('has room for whose figures those of a study are', { timeout: 240000 }, async () => {
     for (const [results, language] of [
       [false, 'fr'],

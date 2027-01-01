@@ -269,11 +269,9 @@ function groundOf({ kind, groundSource: source, groundCooling }, hydraulic) {
   return [1, ...pipes, source.coolingOfWater.status === 'SOURCE_DEFAULT' ? 5 : source.coolingOfWater.kelvin, GROUND_PUMPS.indexOf(source.pump.control), source.pump.powerW, ...cooledFloorOf(groundCooling, hydraulic)]
 }
 const ON_WATER = new Set(['SINGLE_HYDRONIC_RADIATOR', 'SINGLE_HYDRONIC_UNDERFLOOR'])
-export function sharedHeatPump(system, context, { frost, smallestZone }, several = false) {
+export function sharedHeatPump(system, context, { frost }, several = false) {
   refuse(!ON_WATER.has(context.emitter?.kind), 'EQUIPMENT', context.emitter?.kind)
   refuse(system.kind !== 'SINGLE_GROUP_SHARED_HP_WITH_INDIRECT_ECS_STORAGE' || Object.keys(system).some(key => system[key] !== undefined && !SHARED.has(key) && !(several && OF_SEVERAL.has(key))), 'EQUIPMENT', 'a heat pump for several homes or with another heater')
-  const { storage: { volume, backup } } = system
-  refuse(smallestZone && backup?.kind === 'SECOND_TANK_WITH_BOILER' && backup.volume > volume && backup.volume <= 2 * volume, 'RULE', 'DRAW_BY_THE_SECOND_TANK for a second tank that is larger than the first')
   return lib.prepareSharedHeatPump(system.heatPump, context, frost).machine
 }
 
@@ -287,7 +285,8 @@ export function ownHeatPump(installation, { location, siteAltitude, group, frost
 const FUELS = ['LOGS', 'PELLETS', 'CHIPS'], LOADINGS = ['MANUAL_NATURAL_DRAUGHT', 'MANUAL_FAN', 'AUTOMATIC_NATURAL_DRAUGHT', 'AUTOMATIC_FAN']
 /** A wood boiler up to its flue. Where a value is a default the engine calculates it, but not for equal boilers together: the defaults of one large boiler are others. */
 export function woodBoilerOf({ generator }, { lossOf2012 }) {
-  refuse(lossOf2012 && generator.standbyLoss.status === 'SOURCE_DEFAULT', 'RULE', 'WOOD_BOILER_LOSS_OF_2012')
+  // The engine gets equal boilers as one, and this loss does not grow with the power.
+  refuse(lossOf2012 && generator.count > 1 && generator.standbyLoss.status === 'SOURCE_DEFAULT', 'RULE', 'WOOD_BOILER_LOSS_OF_2012 for several boilers')
   const { fuel = 'PELLETS', loading: declared, wallLossCategory: wall, count } = generator, { machine } = lib.prepareWoodBoiler(generator), hasFan = wall === 2
   const loading = declared ?? (hasFan ? 'AUTOMATIC_FAN' : 'AUTOMATIC_NATURAL_DRAUGHT')
   refuse(LOADINGS.indexOf(loading) % 2 !== (hasFan ? 1 : 0), 'EQUIPMENT', 'a wood boiler with a fan by its loading alone, or by its losses alone')

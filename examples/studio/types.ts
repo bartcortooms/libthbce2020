@@ -7,6 +7,7 @@ import type { InParts } from './parts.ts'
 import type { ColourChoice } from './colours.ts'
 import type { WallSide } from './wall-side.ts'
 import type { Own } from './own.ts'
+import type { PaneKey } from './plan-house.ts'
 import type { Brief } from './plan-import-brief.ts'
 import type {
   BbioHour,
@@ -400,8 +401,8 @@ export interface View {
   layers: readonly string[]
   /** The setting that is open beside the picture. */
   panel: Setting | ''
-  /** The figure on screen as its picture, or as the calculation behind it. */
-  view: 'image' | 'calc'
+  /** The figure on screen as its picture, or as the calculation behind it. Or what each change does to all three. */
+  view: 'image' | 'calc' | 'changes'
   /** The questions about the visitor's house stand in the place of the picture. */
   describing: boolean
   /** Its plan is drawn, in the place of those questions. */
@@ -504,7 +505,12 @@ export interface Variant {
   given?: string | undefined
   set: Patch
   /** Of a described house, the answers that differ. Null takes an answer away. */
-  own?: { [Key in keyof Own]?: Own[Key] | null } | undefined
+  own?:
+    | ({ [Key in keyof Own]?: Own[Key] | null } & {
+        /** The kinds of glazing that differ, as text. See `planDifference` in panes.ts. */
+        panes?: Partial<Record<PaneKey, string | null>>
+      })
+    | undefined
   /** Weather files of its own. They are never written down. */
   files?: WeatherFiles | undefined
 }

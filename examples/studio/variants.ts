@@ -3,6 +3,7 @@
 import { changesBetween, inWords } from './changes.ts'
 import { refusal } from './equipment.ts'
 import { L } from './i18n.ts'
+import { planDifference, planWith } from './panes.ts'
 import { read, write } from './own.ts'
 import type { Own } from './own.ts'
 import type { Change } from './changes.ts'
@@ -21,12 +22,16 @@ const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b
 function answersOf(before: string, after: string): Variant['own'] {
   const [a, b] = [before, after].map(text => read(text)) as [Own, Own],
     { decided: known = [], ...rest } = b,
-    keys = (Object.keys({ ...a, ...rest }) as (keyof Own)[]).filter(key => key !== 'decided' && !equal(a[key], b[key])),
+    keys = (Object.keys({ ...a, ...rest }) as (keyof Own)[]).filter(
+      key => key !== 'decided' && key !== 'plan' && !equal(a[key], b[key])
+    ),
+    drawn = planDifference(a.plan, b.plan),
     // What the variant decides is added to what the house has decided by then.
     decided = known.filter(key => !a.decided?.includes(key))
-  if (!keys.length && !decided.length) return undefined
+  if (!keys.length && !decided.length && !Object.keys(drawn).length) return undefined
   return {
     ...Object.fromEntries(keys.map(key => [key, b[key] ?? null])),
+    ...drawn,
     ...(decided.length ? { decided } : {})
   }
 }
@@ -41,9 +46,15 @@ export function differenceOf(house: Inputs, variant: Inputs): Pick<Variant, 'set
 export function applied(house: Inputs, { set, own }: Pick<Variant, 'set' | 'own'>): Inputs {
   const inputs = { ...house, ...set }
   if (!own) return inputs
-  const { decided = [], ...answers } = own,
+  const { decided = [], plan, panes, ...answers } = own,
     now = read(inputs.own),
-    merged = { ...now, ...answers, decided: [...new Set([...(now.decided ?? []), ...(decided ?? [])])] },
+    drawn = planWith(now.plan, { plan, panes }),
+    merged = {
+      ...now,
+      ...answers,
+      plan: drawn ?? null,
+      decided: [...new Set([...(now.decided ?? []), ...(decided ?? [])])]
+    },
     text = write(Object.fromEntries(Object.entries(merged).filter(([, value]) => value !== null)) as Own)
   read(text)
   return { ...inputs, own: text }
@@ -114,8 +125,13 @@ function titled({ key, label, text }: Change, inputs: Inputs) {
   if (key === 'own')
     return text === L('fenêtres', 'windows') ? L('Autres fenêtres', 'Other windows') : L('Autre plan', 'Another plan')
   const said = inWords(key, inputs)
-  if (plainly.includes(key)) return said
-  return label + L(' : ', ': ') + (insulations.includes(key) && !/\d/.test(said) ? L('isolation ', '') : '') + said
+  if ((plainly as Change['key'][]).includes(key)) return said
+  return (
+    label +
+    L(' : ', ': ') +
+    ((insulations as Change['key'][]).includes(key) && !/\d/.test(said) ? L('isolation ', '') : '') +
+    said
+  )
 }
 /** The name that a variant has until somebody gives it another: what it changes. */
 export function titleOf(house: Inputs, inputs: Inputs) {
@@ -133,8 +149,11 @@ export function titleOf(house: Inputs, inputs: Inputs) {
 export const clash = (house: Inputs, a: Inputs, b: Inputs) =>
   changesBetween(house, a).filter(
     ({ key }) =>
-      changesBetween(house, b).some(item => item.key === key) && changesBetween(a, b).some(item => item.key === key)
+      changesBetween(house, b).some(item => alike(item.key, key)) &&
+      changesBetween(a, b).some(item => alike(item.key, key))
   )
+/** The walls and the glazing of each window are in one plan, and only one of two can count. */
+const alike = (a: Change['key'], b: Change['key']) => a === b || [a, b].every(key => key === 'own' || key === 'panes')
 /** Two variants in one, or why that house cannot be calculated. */
 export function together(house: Base, a: Variant, b: Variant): Base & { why?: string | undefined } {
   const first = fitted(house, a)

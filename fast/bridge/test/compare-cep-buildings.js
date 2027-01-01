@@ -107,6 +107,18 @@ export function withUnits(seed, part) {
 }
 export const handling = (from, number) => rooms(from, number, seed => randomOffices(seed, withRecirculation))
 const water = { flowControl: 'CONSTANT_CONTINUOUS', pumpControl: 'CONSTANT_SPEED' }, spare = { status: 'SOURCE_DEFAULT', shutoff: 'TOTAL_SHUTOFF' }
+/** Water of the machines for the coils of a ventilation unit, with pipes to it: one or two for warmth, one for cold. */
+function waterForUnit(seed, officeEquipment) {
+  const { unit } = officeEquipment.ventilation, more = dice(seed + 15e6)
+  if (unit !== 'NONE' && more.chance(0.6)) {
+    const [emitter] = officeEquipment.heating.emitters, { heating = emitter, cooling } = emitter, around = () => ({ heatedLengthM: more.between(0, 30), heatedLinearUWattsPerMK: 0.3, unheatedLengthM: more.between(0, 15), unheatedLinearUWattsPerMK: 0.4 })
+    const warm = more.chance(0.7), frost = unit.exchanger !== 'NONE' && more.chance(0.5), cold = cooling !== undefined && more.chance(0.6)
+    if (warm) unit.preheating = { outdoorBelowC: more.one([12, 15]), supplyC: more.one([17, 19]) }
+    if (frost) unit.frostProtection = { staleAirAboveC: more.one([1, 5]) }
+    if (cold) unit.precooling = { outdoorAboveC: more.one([22, 24]), supplyC: more.one([16, 18]), coilWaterC: 9.5 }
+    if (warm || frost || cold) officeEquipment.heating.airUnit = { ...(warm || frost ? { warm: { ...heating.circuit, pipes: around() } } : {}), ...(cold ? { cold: { ...cooling.circuit, ...around() } } : {}) }
+  }
+}
 /** Machines whose water warms and may cool the fan coils of the offices, with pipes around the rooms, or a heated floor. An even number also has a unit that blows air of the rooms in again. */
 export function withCircuits(seed) {
   const declaration = withUnits(seed, seed % 2 === 0 ? withRecirculation : undefined), { officeEquipment } = declaration, { chance, between, one } = dice(seed + 9e6)
@@ -132,16 +144,7 @@ export function withCircuits(seed) {
     heating.emitters = [{ kind: 'HEATED_FLOOR', servedAreaRatio: 1, ceilingBand: 'BELOW_4', temporalControl: spare, backLossFraction: 0.1, ...(commonPipes ? { commonPipes } : {}),
       circuit: { ...circuit, temperatureControl: { kind: 'CONSTANT_DEPARTURE', designDepartureC: 35 }, designDropK: 5 } }]
   }
-  // Water of the machines for the coils of a ventilation unit, with pipes to it: one or two for warmth, one for cold.
-  const { unit } = officeEquipment.ventilation, more = dice(seed + 15e6)
-  if (unit !== 'NONE' && more.chance(0.6)) {
-    const [emitter] = officeEquipment.heating.emitters, { heating = emitter, cooling } = emitter, around = () => ({ heatedLengthM: more.between(0, 30), heatedLinearUWattsPerMK: 0.3, unheatedLengthM: more.between(0, 15), unheatedLinearUWattsPerMK: 0.4 })
-    const warm = more.chance(0.7), frost = unit.exchanger !== 'NONE' && more.chance(0.5), cold = cooling !== undefined && more.chance(0.6)
-    if (warm) unit.preheating = { outdoorBelowC: more.one([12, 15]), supplyC: more.one([17, 19]) }
-    if (frost) unit.frostProtection = { staleAirAboveC: more.one([1, 5]) }
-    if (cold) unit.precooling = { outdoorAboveC: more.one([22, 24]), supplyC: more.one([16, 18]), coilWaterC: 9.5 }
-    if (warm || frost || cold) officeEquipment.heating.airUnit = { ...(warm || frost ? { warm: { ...heating.circuit, pipes: around() } } : {}), ...(cold ? { cold: { ...cooling.circuit, ...around() } } : {}) }
-  }
+  waterForUnit(seed, officeEquipment)
   return declaration
 }
 /** A heat network with radiators, for most also with a coil in the air of the first ventilation unit. */

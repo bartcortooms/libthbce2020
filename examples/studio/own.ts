@@ -30,8 +30,12 @@ import { slabM, soilOn, soilTrouble } from './plan-soil.ts'
 import { beyond, lowerFacts, upperTrouble } from './plan-upper.ts'
 import { kindName, spotName } from './plan-words.ts'
 import { L, n } from './i18n.ts'
-import { answerName, checkNumber, checkWord, inRange, unknown, unreadable } from './wrong-setting.ts'
+import { answerName, checkNumber, checkWord, inRange, unknown, unreadable, WrongSetting } from './wrong-setting.ts'
 import { airLimits } from './air-living.ts'
+import { groundTrouble, groundValues } from './ground-values.ts'
+import { exchangerValues } from './exchanger.ts'
+import { machineValues } from './machine-values.ts'
+import { noises } from './noise.ts'
 import { mostLiving, roomsBy, usualLiving } from './rooms.ts'
 import type {
   HouseShape,
@@ -41,7 +45,11 @@ import type {
   ShapeSide,
   ShapeSurfaces
 } from '../../dist/index.js'
-import type { Floor, Level, Opening, Plan as DrawnPlan, XY } from './plan-house.ts'
+import type { Floor, Level, Opening, PaneKey, Plan as DrawnPlan, XY } from './plan-house.ts'
+import type { GroundAnswers } from './ground-values.ts'
+import type { ExchangerAnswers } from './exchanger.ts'
+import type { MachineAnswers } from './machine-values.ts'
+import type { Noise } from './noise.ts'
 import type { LowerFacts } from './plan-upper.ts'
 import type { Inputs, Zone } from './types.ts'
 
@@ -74,10 +82,12 @@ export type Wet =
 export type Recharge = 'any' | 'night' | 'day'
 
 /** Everything a visitor can say of the house itself. Lengths are in metres, outside. */
-export interface Answers {
+export interface Answers extends GroundAnswers, MachineAnswers, ExchangerAnswers {
   place: string
   /** The three classes of altitude of the method (Annexe III §3.1.3.4). */
   altitude: 'low' | 'middle' | 'high'
+  /** The class of the noise around the house (Annexe III §5.11). */
+  noise: Noise
   width: number
   depth: number
   storeys: Storeys
@@ -192,12 +202,28 @@ export const limits: Record<NumberAnswer, readonly [min: number, max: number, st
   frontShift: [-19, 19, 0.1],
   rightShift: [-19, 19, 0.1],
   backShift: [-19, 19, 0.1],
-  leftShift: [-19, 19, 0.1]
+  leftShift: [-19, 19, 0.1],
+  // The machine, the probe and the ground of a heat pump there. The method cools with water of 15 to 25 °C (p. 973).
+  pumpCop: [2.5, 7, 0.1],
+  probeM: [20, 1000, 1],
+  groundWinter: [0, 25, 0.1],
+  groundSummer: [0, 25, 0.1],
+  floorWater: [15, 25, 0.1],
+  floorLimit: [5, 24.5, 0.1],
+  // The data sheet of a heat pump on outdoor air. A COP has two decimals there.
+  airCop: [2.5, 6.5, 0.01],
+  airKw: [2, 20, 0.1],
+  tapCop: [1.8, 4.5, 0.01],
+  splitCop: [2.5, 6.5, 0.01],
+  splitKw: [1.5, 12, 0.1],
+  /** What a certificate says of an exchanger, in %. */
+  recovered: [40, 98, 0.1]
 }
 const besides: readonly Beside[] = ['open', 'joined', 'house', 'trees']
 export const words: { readonly [Key in WordAnswer]: readonly Answers[Key][] } = {
   place: [...departments.keys()],
   altitude: ['low', 'middle', 'high'],
+  noise: noises,
   storeys: ['one', 'two', 'slopes'],
   corner: ['none', 'front-right', 'back-right', 'back-left', 'front-left'],
   roof: ['attic', 'flat'],
@@ -220,6 +246,7 @@ export const words: { readonly [Key in WordAnswer]: readonly Answers[Key][] } = 
   ],
   recharge: ['any', 'night', 'day'],
   heatedFloors: ['slab', 'both'],
+  exchanger: ['declared', 'certified'],
   frontBeside: besides,
   rightBeside: besides,
   backBeside: besides,
@@ -263,8 +290,19 @@ export const write = (own: Own) =>
     ...(own.decided?.length ? { decided: decisions.filter(key => own.decided!.includes(key)) } : {}),
     ...(Object.keys(own.partly ?? {}).length ? { partly: own.partly } : {})
   })
-/** The description without what is decided and whose it is: that changes no figure. */
-export const facts = (text: string) => write({ ...read(text), decided: [], partly: {}, example: undefined })
+const factsOf = new Map<string, string>()
+/**
+ * The description without what is decided and whose it is: that changes no figure. The name of every house on the page asks
+ * for it, many times at each drawing, and to read a drawn plan is to check it as a whole. So the last ones stay.
+ */
+export function facts(text: string) {
+  const known = factsOf.get(text)
+  if (known !== undefined) return known
+  const made = write({ ...read(text), decided: [], partly: {}, example: undefined })
+  if (factsOf.size >= 300) factsOf.delete(factsOf.keys().next().value!)
+  factsOf.set(text, made)
+  return made
+}
 /** The same description with a setting that the visitor knows, or no longer claims to know. */
 export function decide(text: string, key: Decision, yes = true) {
   const own = read(text),
@@ -289,7 +327,9 @@ const isPartly = (value: unknown) =>
 function isPlan(text: unknown) {
   try {
     return typeof text === 'string' && planText(readPlan(text)) === text
-  } catch {
+  } catch (error) {
+    // A value of its glazing is named as one of the settings is.
+    if (error instanceof WrongSetting) throw error
     return false
   }
 }
@@ -307,7 +347,7 @@ export function read(text: string): Own {
     if (!Object.hasOwn(others, key)) checkAnswer(key, value)
     else if (!others[key](value)) unreadable(key)
   const described = own as Own,
-    why = described.plan && objection(described)
+    why = groundTrouble(described) ?? (described.plan && objection(described))
   if (why) throw new Refused(why)
   return described
 }
@@ -497,6 +537,7 @@ const sizes: Record<Storeys, readonly [number, number]> = { one: [12, 9], two: [
 const always = {
   place: '37',
   altitude: 'low',
+  noise: 'BR1',
   roof: 'attic',
   ends: 'gables',
   ceiling: 2.5,
@@ -543,11 +584,15 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
     // Between two neighbours the windows of a whole house stand in front and at the back.
     share = (name: SideName) => glazed[name] / total(free.map(side => glazed[side])),
     given = (name: SideName) => own[`${name}Glass`] ?? half((area * 18 * share(name)) / 76)
-  const { place, altitude, roof, ends, ceiling, recharge, heatedFloors } = { ...always, ...own },
+  const { place, altitude, noise, roof, ends, ceiling, recharge, heatedFloors } = { ...always, ...own },
     answers: Answers = {
       ...plan,
+      ...groundValues(own),
+      ...machineValues(own),
+      ...exchangerValues(own),
       place,
       altitude,
+      noise,
       roof,
       ends,
       ceiling,
@@ -672,12 +717,12 @@ function span(floor: Floor, { id, wall, level, at, w }: Opening) {
   return { startM: at + from, widthM: w - from - to }
 }
 const asWindow = (floor: Floor, up: boolean, opening: Opening): ShapeOpening => {
-  const { id, wall, kind, h, sill, shades } = opening,
+  const { id, wall, kind, h, sill, shades, pane } = opening,
     i = indexOf(floor, wall)
   return {
     id,
     sideId: idOf(floor, i, up),
-    typeId: (kind === 'bay' ? 'clear' : 'casement') + (inner(floor, i) ? '-corner' : ''),
+    typeId: (kind === 'bay' ? 'clear' : 'casement') + (pane ? '-' + pane : '') + (inner(floor, i) ? '-corner' : ''),
     ...span(floor, opening),
     sillM: sill,
     heightM: sill + h > cm(sill + h) ? h - 1e-9 : h,
@@ -996,6 +1041,8 @@ const roofOf = (
             : {})
         }
       : { kind: 'FLAT' }
+/** The other kind of glazing in the name of a window type, if it has one. */
+export const paneOf = (typeId: string) => /-([BC])(?:-|$)/.exec(typeId)?.[1] as PaneKey | undefined
 /** The windows in the slopes of a described house. */
 export const inSlopesOf = ({ roof }: HouseShape) => (roof.kind === 'HEATED_GABLE' ? (roof.windows ?? []) : [])
 /** The described house as a shape of the library. */

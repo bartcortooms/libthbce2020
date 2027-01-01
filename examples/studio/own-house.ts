@@ -1,12 +1,17 @@
 // The described house as a declaration: its shape, with the constructions and the equipment of the example house.
 import { sunspaceMade } from './plan-sunspace.ts'
-import { describedBy, garageOf, inSlopesOf, siteOf, typicalBox, typicalDoor, typicalGlazing } from './own.ts'
+import { describedBy, garageOf, inSlopesOf, paneOf, siteOf, typicalBox, typicalDoor, typicalGlazing } from './own.ts'
+import { closedBehind } from './glazing.ts'
 import { inSlope, inWall, setBackOf, typicalRoofWindow } from './own-glass.ts'
 import { junctionsOf, usual, usualOutside } from './own-junctions.ts'
 import { outsideOf } from './wall-side.ts'
 import { waterFor } from './own-water.ts'
 import { fit } from './fitted.ts'
 import { inTheCold } from './air-living.ts'
+import { drill } from './ground-values.ts'
+import { certify } from './exchanger.ts'
+import { fromSheet } from './machine-values.ts'
+import { constrained } from './noise.ts'
 import { inGarage, toGarage } from './garage-water.ts'
 import { onExtract, printedMachine } from './extract-water.ts'
 import type { House, ShapedHouse, ShapeOpening, ShapeRoofWindow } from '../../dist/index.js'
@@ -24,12 +29,27 @@ function shadedBy(inputs: Inputs, id: string) {
     surfaces.pergolas?.some(({ windowIds }, i) => plan?.pergolas?.[i]?.cover !== 'none' && windowIds.includes(id))
   )
 }
+/** The glazing of this window: that of the settings, or another kind of the plan. A shutter adds the same resistance to each. */
+function glazingOf(clear: WindowType, typeId: string, inputs: Inputs) {
+  const key = paneOf(typeId),
+    pane = key && describedBy(inputs).plan?.panes?.[key],
+    { solar: sun, light: day } = typicalGlazing
+  if (!pane) return { solar: sun, light: day, own: {}, said: '', taken: 'the median of nine product lines' }
+  const { u, solar = sun, light = day } = pane
+  return {
+    solar,
+    light,
+    own: { uValue: u, ...('uValueWithPM' in clear ? { uValueWithPM: closedBehind(inputs, u) } : {}) },
+    said: ' · ' + note(`glazing ${key} of the plan: Uw = ${u}`),
+    taken: pane.solar || pane.light ? `given for glazing ${key} or assumed` : 'the median of nine product lines'
+  }
+}
 /**
  * A window of the catalogues in its place in the wall. The large windows slide and the others are casements. Beside an inside
  * corner or a fin, and under an overhang, the method wants the light of the whole product and the depth of the reveal.
  */
 function placed(clear: WindowType, opening: ShapeOpening, inputs: Inputs): WindowType {
-  const { solar, light } = typicalGlazing,
+  const { solar, light, own, said, taken } = glazingOf(clear, opening.typeId, inputs),
     { sideId, typeId, widthM, heightM, overhang, fins } = opening,
     { answers, shape } = describedBy(inputs),
     { front } = answers,
@@ -45,6 +65,7 @@ function placed(clear: WindowType, opening: ShapeOpening, inputs: Inputs): Windo
     tliSp = light * kept.light
   return {
     ...structuredClone(clear),
+    ...own,
     ...(typeId.startsWith('casement') ? { aouvMaxFraction: inputs.side / 100, openingType: 'française' } : {}),
     assembledSolarFactors: { c: parts(kept.winter), e: parts(kept.summer) },
     bareLight: { ...bareLight, tliSp, tlidSp: (bareLight.tlidSp * tliSp) / bareLight.tliSp },
@@ -52,9 +73,10 @@ function placed(clear: WindowType, opening: ShapeOpening, inputs: Inputs): Windo
     ...(under ? { underOverhang: { tlw: light, glazingToExteriorPlaneM: setBackM } } : {}),
     source:
       clear.source +
+      said +
       ' · ' +
       note(
-        `Sw = ${solar} and TLw = ${light}, the median of nine product lines, in a wall of ${wallM} m with the glazing ` +
+        `Sw = ${solar} and TLw = ${light}, ${taken}, in a wall of ${wallM} m with the glazing ` +
           `${setBackM} m behind its face (${under ? 'without correction, under an overhang or a pergola: Annexe IV §3.3.2.3.2' : 'Annexe IV, Formulas 173 to 176 and 210'})`
       ) +
       (typeId.startsWith('casement')
@@ -241,17 +263,25 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
     rest = without(structuredClone(house), 'geometry', 'envelope', 'limits', 'openingStackHeight'),
     { wall, slab, roof } = envelope as Extract<House['envelope'], { roof: { uValue: number } }>,
     // The shape gives the height and the low floor itself.
-    maxima = without(limits!.maxima!, 'finishedAtticFloorAreaBelow1p8', 'ceilingHeight')
+    filed = without(limits!.maxima!, 'finishedAtticFloorAreaBelow1p8', 'ceilingHeight'),
+    place = { zone: inputs.zone, low: siteOf(inputs).altitude === undefined },
+    maxima = constrained(answers.noise, inputs.cooling, place)
+      ? { ...filed, constraint: { ...filed.constraint, category: 2 } }
+      : filed
   const { overGarage, step } = described.surfaces,
     rooms = { ...answers, floors, overGarage: overGarage && step ? overGarage.floorM2 / step.upperFootprintM2 : 0 }
   fit(rest, rooms, answers.storeys === 'slopes')
   waterFor(rest.installation, inputs)
+  drill(rest.installation, described.own)
+  fromSheet(rest.installation, described.own, inputs.heat)
+  certify(rest.ventilation, described.own)
   if (inGarage(inputs.water)) toGarage(rest.installation)
   if (onExtract(inputs.water)) printedMachine(rest, { ...answers, floors }, inputs.vent)
   const made = {
     ...rest,
     site: { ...rest.site, ...siteOf(inputs) },
     limits: { maxima },
+    noiseZone: answers.noise,
     shape,
     envelope: {
       wall: withDoorBoxesAndEdges(wall, inputs),

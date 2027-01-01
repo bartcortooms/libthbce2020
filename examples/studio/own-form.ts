@@ -70,9 +70,13 @@ import { overGarage } from './plan-upper.ts'
 import { nearest, Refused } from './plan-house.ts'
 import { brought, partOf, withoutPlan, withPart } from './plan-own.ts'
 import { garageLine, guessesOf, lostWords, placesWindows, wallsLine, windowsLine } from './plan-summary.ts'
+import { panesOf } from './pane-words.ts'
 import { rangeBox, undecided } from './own-range.ts'
 import { asksRecharge, hasTank, hoursOpen, rechargeable, rechargeHours } from './own-water.ts'
 import { airLimits } from './air-living.ts'
+import { groundQuestions, groundTrouble } from './ground-values.ts'
+import { openProducts, productQuestions } from './own-machine.ts'
+import { noiseQuestion } from './noise-form.ts'
 import { coldOf, garageWords, unitWords } from './equipment-notes.ts'
 import { inGarage } from './garage-water.ts'
 import { extractWords, onExtract } from './extract-water.ts'
@@ -184,9 +188,9 @@ function orSay(key: Answer, change: (own: Own) => Own, more: () => string = () =
     )
   }
 }
-const answer = (patch: Partial<Answers>) => orSay(Object.keys(patch)[0] as Answer, own => ({ ...own, ...patch }))
+export const answer = (patch: Partial<Answers>) => orSay(Object.keys(patch)[0] as Answer, own => ({ ...own, ...patch }))
 /** Back to what the page assumes. */
-const forget = (keys: readonly Answer[]) =>
+export const forget = (keys: readonly Answer[]) =>
   orSay(keys[0], own => Object.fromEntries(Object.entries(own).filter(([key]) => !keys.includes(key as Answer))) as Own)
 
 /** An answer that is a setting of the page as well, or that setting back at what the page assumes. */
@@ -196,11 +200,11 @@ const settle = (key: Decision, patch: Partial<Inputs>, known: boolean) =>
 // ---- The questions
 type NumberAnswer = Exclude<keyof typeof limits, never>
 /** Says that an answer is assumed. One that was given needs no word: an emptied number is assumed again. */
-const assumedMark = () => h('span.assumed', L('supposé', 'assumed'))
-const mark = (own: Own, ...keys: Answer[]) => (keys.some(key => own[key] !== undefined) ? null : assumedMark())
-const question = (label: Child, id: string, field: Child, tag: Child, note?: Child) =>
+export const assumedMark = () => h('span.assumed', L('supposé', 'assumed'))
+export const mark = (own: Own, ...keys: Answer[]) => (keys.some(key => own[key] !== undefined) ? null : assumedMark())
+export const question = (label: Child, id: string, field: Child, tag: Child, note?: Child) =>
   h('div.ask', h('label', { for: id }, label), tag, h('span.field', field), note ? h('small', note) : null)
-function number(key: NumberAnswer, answers: Answers, name?: string) {
+export function number(key: NumberAnswer, answers: Answers, name?: string) {
   const [min, max, step] = limits[key]
   return field(
     'own-' + key,
@@ -244,13 +248,13 @@ function number(key: NumberAnswer, answers: Answers, name?: string) {
     }
   )
 }
-const wrong = (...keys: Answer[]) =>
+export const wrong = (...keys: Answer[]) =>
   fault && keys.includes(fault.key) ? h('small.bad', { role: 'alert' }, fault.words) : null
 /** What the plan has answered: words in the place of the field. */
 const answered = (label: string, words: Child, note?: Child) =>
   h('div.ask', h('b', label), h('span'), h('span.field', words), note ? h('small', note) : null)
-type Option<Value> = readonly [value: Value, words: string]
-const select = <Key extends Answer>(
+export type Option<Value> = readonly [value: Value, words: string]
+export const select = <Key extends Answer>(
   key: Key,
   answers: Answers,
   options: readonly Option<Answers[Key]>[],
@@ -615,10 +619,16 @@ function checkApart(own: Own, inputs: Inputs) {
       L(`Au moins ${n(apart.least, 1)} m² : la zone de l’unité a ${reach} m² au plus.`, `At least ${n(apart.least, 1)} m²: the unit can serve ${reach} m² at most.`) // prettier-ignore
     )
 }
+/** Refuses temperatures that do not go together. */
+function checkGround(own: Own) {
+  const why = groundTrouble(own)
+  if (why) throw new Refused(why)
+}
 const checks: Partial<Record<NumberAnswer, (own: Own, inputs: Inputs) => void>> = {
   living: checkLiving,
   baths: checkBaths,
-  apart: checkApart
+  apart: checkApart,
+  ...Object.fromEntries(groundQuestions.map(key => [key, checkGround]))
 }
 /** The rooms around an air unit in the living room, and the heat that this room needs in the cold. */
 function airQuestions({ own, answers }: Described, inputs: Inputs) {
@@ -879,10 +889,12 @@ function rechargeQuestion(own: Own, answers: Answers) {
 const productWords = (inputs: Inputs) => {
   const { solar, light } = typicalGlazing,
     { doorM2, shape } = describedBy(inputs),
+    // A kind of glazing on the plan can have values of its own.
+    given = Object.values(panesOf(inputs) ?? {}).some(({ solar: sun, light: day }) => sun ?? day),
     back = setBackOf(shape.wallThicknessM, outsideOf(inputs))
   return L(
-    `Supposés aussi : un vitrage courant (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), placé ${n(back * 100, 0)} cm derrière la face du mur, qui lui fait de l’ombre. Une porte d’entrée de ${n(doorM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` et un coffre de volet dans le mur au-dessus de chaque fenêtre (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. La porte${inputs.shutters ? ' et les coffres comptent' : ' compte'} avec les murs. Les jonctions entre murs, sols, toit et fenêtres sont supposées courantes.`,
-    `Assumed as well: common glazing (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), set ${n(back * 100, 0)} cm behind the face of the wall, which shades it. An entrance door of ${n(doorM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` and a shutter box in the wall above each window (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. The door${inputs.shutters ? ' and the boxes count' : ' counts'} with the walls. The junctions between walls, floors, roof and windows are assumed to be usual ones.`
+    `Supposés aussi : un vitrage courant${given ? ' là où le plan ne dit rien d’autre' : ''} (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), placé ${n(back * 100, 0)} cm derrière la face du mur, qui lui fait de l’ombre. Une porte d’entrée de ${n(doorM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` et un coffre de volet dans le mur au-dessus de chaque fenêtre (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. La porte${inputs.shutters ? ' et les coffres comptent' : ' compte'} avec les murs. Les jonctions entre murs, sols, toit et fenêtres sont supposées courantes.`,
+    `Assumed as well: common glazing${given ? ' where the plan says nothing else' : ''} (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), set ${n(back * 100, 0)} cm behind the face of the wall, which shades it. An entrance door of ${n(doorM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` and a shutter box in the wall above each window (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. The door${inputs.shutters ? ' and the boxes count' : ' counts'} with the walls. The junctions between walls, floors, roof and windows are assumed to be usual ones.`
   )
 }
 
@@ -901,12 +913,16 @@ const ofEquipment: Partial<Record<Answer, (inputs: Inputs) => boolean>> = {
 export function assumed(inputs: Inputs) {
   const described = describedBy(inputs),
     { own, answers, plan } = described,
-    // What the plan says is counted on the plan.
-    drawn: readonly string[] = [...(plan ? lengthKeys : []), ...(placesWindows(described) ? glassKeys : [])],
+    // Counted apart: what the plan says, on the plan, and the questions about a product, under its setting.
+    elsewhere: readonly string[] = [
+      ...productQuestions,
+      ...(plan ? lengthKeys : []),
+      ...(placesWindows(described) ? glassKeys : [])
+    ],
     slopes = answers.storeys === 'slopes'
   const asked = answerKeys.filter(key => {
     // How the roof ends is no question of the form: only the plan offers it, and gables are the usual answer.
-    if (key === 'ends' || drawn.includes(key)) return false
+    if (key === 'ends' || elsewhere.includes(key)) return false
     const side = sideNames.find(name => key.startsWith(name) && key !== 'front')
     if (side && key.endsWith('Away')) return ['house', 'trees'].includes(answers[`${side}Beside`])
     if (side && key.endsWith('Shift')) return answers[`${side}Beside`] === 'joined'
@@ -919,6 +935,7 @@ export function assumed(inputs: Inputs) {
   return (
     asked.filter(key => own[key] === undefined).length +
     guessesOf(described) +
+    openProducts(inputs) +
     decisions.filter(key => relevant(key, inputs) && !own.decided?.includes(key)).length
   )
 }
@@ -1105,6 +1122,7 @@ export function renderForm(root: HTMLElement) {
       ),
       fold('more-sides', L('Fenêtres et voisins', 'Windows and neighbours'), () => [
         sideQuestions(described),
+        noiseQuestion(described, inputs),
         h('small', productWords(inputs))
       ]),
       fold('more-daily', L('Volets, couleurs et eau chaude', 'Shutters, colours and hot water'), () => [

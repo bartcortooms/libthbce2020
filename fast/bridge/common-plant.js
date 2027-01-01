@@ -82,13 +82,11 @@ function roomPumpParts({ rooms, unheatedBufferFactor }, { thc: { heatingBackup }
   return { b: unheatedBufferFactor, heaters: [heaters.length > 1 ? 1 : 0, heaters.length, ...heaters.flat()] }
 }
 /** A heat pump on outdoor air with a tank, and an electric heater or a boiler for what it cannot give. */
-function pumpParts({ pump, hydraulic }, { thc, group, timePerMachine, refilledCold, ...rules }) {
+function pumpParts({ pump, hydraulic }, { thc, group, timePerMachine, ...rules }) {
   const { heatPump, storage, heatingBackup: backup, boilerBackup: boiler, tanks = 1 } = pump
   refuse(heatPump.kind !== 'SHARED_AIR_OUTDOOR_WATER', 'EQUIPMENT', 'a heat pump of several homes that does not use outdoor air')
   refuse(storage.position.lossShare !== undefined, 'EQUIPMENT', 'a tank whose loss other homes share')
   const machine = sharedHeatPump(pump, { groupId: group.id, generationId: hydraulic.generationId, emitter: besideWater(thc.emitter) ? lib.hydronicMember(thc.emitter) : thc.emitter, hydraulic }, rules, true)
-  // The library has this rule behind a heat pump, and not behind a boiler.
-  refuse(refilledCold && loopIn(pump), 'RULE', 'TANK_REFILLED_COLD')
   // Each of the equal tanks has machines of its own, and only those count together.
   refuse(timePerMachine && machine.heating.identicalMachines !== tanks, 'RULE', 'HOT_WATER_TIME_PER_MACHINE beside several homes')
   const heaters = [[1, 2, ...heatingPumpOf(machine)], ...(boiler ? [boilerIn(boiler, rules)] : backupOf(backup))]

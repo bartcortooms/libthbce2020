@@ -6,9 +6,12 @@ import { describedBy } from './own.ts'
 import { airFlow, beyondStove, hasHygro, hygroW } from './fitted.ts'
 import { airRefusal, besideHeating, fanW, onExtract } from './extract-water.ts'
 import { garaged, garagePipeM, inGarage } from './garage-water.ts'
-import { grounds, isGround, probe } from './ground.ts'
+import { grounds, isGround, type Ground } from './ground.ts'
+import { groundOf } from './own-ground.ts'
+import { exchangerShort, sheetWords } from './product-words.ts'
 import { reach } from './rooms.ts'
 import { isDescribed } from './house-kind.ts'
+import type { GroundKey } from './ground-values.ts'
 import type { Equipment, Heat, Inputs, Patch, Vent, Water } from './types.ts'
 
 export type EquipmentKey = keyof Equipment
@@ -52,27 +55,10 @@ const heats = (): Record<Heat, Words> => ({
     L('radiateurs électriques certifiés', 'certified electric heaters'),
     L('panneaux rayonnants, thermostat certifié à 0,2 °C près', 'radiant panels, thermostat certified to within 0.2 °C')
   ],
-  ground: [
-    L('pompe à chaleur géothermique', 'ground-source heat pump'),
-    L(
-      `radiateurs, chaleur prise au sol par une sonde de ${probe.totalLengthM} m, COP 4,5 supposé`,
-      `radiators, heat taken from the ground by a ${probe.totalLengthM} m probe, assumed COP 4.5`
-    )
-  ],
-  'ground-floor': [
-    L('géothermique, plancher chauffant', 'ground-source, heated floor'),
-    L(
-      `eau à 35 °C dans le plancher, sonde de ${probe.totalLengthM} m, COP 4,5 supposé`,
-      `water at 35 °C in the floor, ${probe.totalLengthM} m probe, assumed COP 4.5`
-    )
-  ],
-  'ground-cooled': [
-    L('géothermique, plancher rafraîchi l’été', 'ground-source, floor cooled in summer'),
-    L(
-      `eau à 35 °C dans le plancher l’hiver, à 18 °C l’été, sonde de ${probe.totalLengthM} m, valeurs supposées`,
-      `water at 35 °C in the floor in winter, at 18 °C in summer, ${probe.totalLengthM} m probe, assumed values`
-    )
-  ],
+  // What they are worth follows in `onGround`, with what the visitor said.
+  ground: [L('pompe à chaleur géothermique', 'ground-source heat pump'), ''],
+  'ground-floor': [L('géothermique, plancher chauffant', 'ground-source, heated floor'), ''],
+  'ground-cooled': [L('géothermique, plancher rafraîchi l’été', 'ground-source, floor cooled in summer'), ''],
   'pump-default': [
     L('pompe à chaleur air/eau sans certificat', 'air-to-water heat pump, no certificate'),
     L('radiateurs, valeurs par défaut de la méthode', 'radiators, default values of the method')
@@ -127,7 +113,7 @@ const waters = (): Record<Water, Words> => ({
     L('200 L, sans résistance', '200 L, no immersion element')
   ]
 })
-const vents = (flow: number, fanW: number): Record<Vent, Words> => ({
+const vents = (flow: number, fanW: number, exchanger: string): Record<Vent, Words> => ({
   hygro: [
     L('simple flux hygroréglable', 'extraction that follows humidity'),
     L(`hygro B, ventilateur de ${n(fanW, 0)} W`, `hygro B, ${n(fanW, 0)} W fan`)
@@ -138,7 +124,7 @@ const vents = (flow: number, fanW: number): Record<Vent, Words> => ({
   ],
   recovery: [
     L('double flux', 'heat recovery'),
-    L(`échangeur à 75 %, ${flow} m³/h, deux ventilateurs`, `75% exchanger, ${flow} m³/h, two fans`)
+    L(`${exchanger}, ${flow} m³/h, deux ventilateurs`, `${exchanger}, ${flow} m³/h, two fans`)
   ]
 })
 /** What a described house says of its rooms. The other houses have four main rooms, a bathroom and a WC. */
@@ -217,10 +203,37 @@ function fanWords(inputs: Inputs): Words {
   ]
 }
 /** One setting of the equipment in words, and what the calculation takes. */
+/** The probe and the machine of a heat pump on the ground in short, and whether they are assumed. */
+function onGround(heat: Ground, inputs: Inputs) {
+  const { values, keys, given } = groundOf(inputs),
+    length = n(values.probeM, 0),
+    cop = n(values.pumpCop, 1) + (own(inputs, 'pumpCop') ? '' : L(' supposé', ' assumed'))
+  if (heat === 'ground')
+    return L(
+      `radiateurs, chaleur prise au sol par une sonde de ${length} m, COP ${cop}`,
+      `radiators, heat taken from the ground by a ${length} m probe, COP ${cop}`
+    )
+  if (heat === 'ground-floor')
+    return L(
+      `eau à 35 °C dans le plancher, sonde de ${length} m, COP ${cop}`,
+      `water at 35 °C in the floor, ${length} m probe, COP ${cop}`
+    )
+  const known = !given
+    ? L(', valeurs supposées', ', assumed values')
+    : given < keys.length
+      ? L(', valeurs en partie supposées', ', values partly assumed')
+      : ''
+  return L(
+    `eau à 35 °C dans le plancher l’hiver, à ${n(values.floorWater, 1)} °C l’été, sonde de ${length} m${known}`,
+    `water at 35 °C in the floor in winter, at ${n(values.floorWater, 1)} °C in summer, ${length} m probe${known}`
+  )
+}
+const own = (inputs: Inputs, key: GroundKey) => isDescribed(inputs) && describedBy(inputs).own[key] !== undefined
 export function equipmentWords(key: EquipmentKey, inputs: Inputs): Words {
   switch (key) {
     case 'heat': {
-      const [words, value] = heats()[inputs.heat],
+      const [words, fixed] = heats()[inputs.heat],
+        value = isGround(inputs.heat) ? onGround(inputs.heat, inputs) : (sheetWords(inputs) ?? fixed),
         floors = storeyed(inputs) ? onTwoStoreys(inputs) : undefined
       return [words, [value, floors, farRooms(inputs)].filter(Boolean).join(L(' ; ', '; '))]
     }
@@ -229,7 +242,7 @@ export function equipmentWords(key: EquipmentKey, inputs: Inputs): Words {
         ? [L('la chaudière', 'the boiler'), L('à la demande, sans ballon', 'on demand, no tank')]
         : waters()[inputs.water]
     case 'vent':
-      return vents(flowOf(inputs), hygroFan(inputs))[inputs.vent]
+      return vents(flowOf(inputs), hygroFan(inputs), exchangerShort(inputs))[inputs.vent]
     case 'cooling':
       return !inputs.cooling
         ? [L('non', 'no'), L('aucun climatiseur', 'no air conditioner')]

@@ -149,16 +149,17 @@ const airWh = 0.34
 const leaking = 1 / 3
 /** Inside when the heating is sized, in °C. */
 const indoorC = 19
-/** The air that the ventilation brings in from outside, in m³/h. The exchanger of the example gives back 75 %. */
+/** The air that the ventilation brings in from outside, in m³/h. An exchanger gives back what is declared of it, 75 % in the example. */
 function freshAir(ventilation: Part) {
-  const { extract, supply, wetRoomInventory } = ventilation as {
+  const { extract, supply, exchanger, wetRoomInventory } = ventilation as {
     extract?: { baseFlowM3PerHour: number }
     supply?: object
+    exchanger?: { efficiency: number }
     wetRoomInventory?: { numberOfMainRooms: number }
   }
   // A system that follows humidity: the least flow of the regulation for these rooms.
   const flow = extract?.baseFlowM3PerHour ?? 30 + 15 * (wetRoomInventory?.numberOfMainRooms ?? 4)
-  return supply ? flow / 4 : flow
+  return supply ? flow * (1 - (exchanger?.efficiency ?? 0)) : flow
 }
 function lossOf({ building: { envelope } }: Compiled, ventilation: Part) {
   const { walls, windows, roofs, floors, linearThermalBridges = [], q4PaSurf } = envelope,

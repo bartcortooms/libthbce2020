@@ -59,11 +59,11 @@ describe('a second tank with a gas boiler behind the tank of a heat pump, for fo
     for (const [kind, count] of Object.entries(seen)) expect(count, kind).toBeGreaterThan(100)
   })
 
-  // The fast calculation leaves out what the boiler uses at rest while the heating restarts (p. 670), and the library counts it (AMB-081).
-  it('has the same DH and nearly the same Cep in the fast calculation', async () => {
+  // Walls that are better by a part in 10¹² move this Cep by 0.02 in the library itself (AMB-217).
+  it('has the same DH and Cep in the fast calculation', async () => {
     const fast = await loadFast()
     near(fast.dh(study).dh, report.dh.value, 'DH', 1e-8)
-    near(fast.cep(study).cep, report.cep.value, 'Cep', 2e-3)
+    near(fast.cep(study).cep, report.cep.value, 'Cep', 3e-4)
   })
 
   it('counts the gas once in Cep', () => {
@@ -89,6 +89,7 @@ describe('steps of a zone of the second tank, closest to official results', () =
     expect(several).toBeGreaterThan(100)
     expect(report.cep.value).not.toBe(published.cep.value)
     expect(report.dh.value).toBe(published.dh.value)
+    near((await loadFast()).cep(withEnergyProfile(flats(), profile)).cep, report.cep.value, 'the Cep of the fast calculation', 3e-4)
   }, 120000)
 
   it.each([['smaller than the first', 80], ['more than twice as large', 201]])('changes nothing with a second tank %s', async (_, volume) => {

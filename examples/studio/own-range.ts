@@ -11,6 +11,7 @@ import { stillOpen } from './kinds.ts'
 import { atAllHours, hoursOpen } from './own-water.ts'
 import { decisions, describedBy, type Decision } from './own.ts'
 import { signature } from './options.ts'
+import { countsOf, panesOf } from './pane-words.ts'
 import { chosenFigures, comesSoon, figuresFor } from './results.ts'
 import type { Effect, Home, Point } from './effects.ts'
 import type { Probe } from './results.ts'
@@ -19,7 +20,14 @@ import type { Figure, Figures, Inputs } from './types.ts'
 /** The settings that are not decided and have more than one choice in this house. */
 export const undecided = (inputs: Inputs): Decision[] => {
   const { decided = [] } = describedBy(inputs).own
-  return decisions.filter(key => relevant(key, inputs) && !decided.includes(key) && stillOpen(key, inputs).length > 1)
+  return decisions.filter(
+    key =>
+      relevant(key, inputs) &&
+      !decided.includes(key) &&
+      // The setting is that of kind A, which no window may have any more.
+      !(key === 'glass' && panesOf(inputs) && !countsOf(inputs).A) &&
+      stillOpen(key, inputs).length > 1
+  )
 }
 /** One choice of each setting together. One that the calculation refuses beside the others stays as it is. */
 const together = (inputs: Inputs, points: Point[]) =>

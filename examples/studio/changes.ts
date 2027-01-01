@@ -6,12 +6,16 @@ import { colourWords, hasColour } from './colours.ts'
 import { closedBehind } from './glazing.ts'
 import { L, inFull, lower, n } from './i18n.ts'
 import { defaults, houses, isDrawn, isSection, largestBay } from './model.ts'
+import { productChange } from './product-words.ts'
 import { equipmentKeys, equipmentWords, refusal, sizeOffer } from './equipment.ts'
 import { cityOf } from './weather.ts'
 import { facts, ownWallsOnly, placeName, read } from './own.ts'
 import { hasJoint } from './own-junctions.ts'
 import { heavierBySide, isLight } from './wall-side.ts'
 import { readPsi } from './psi.ts'
+import { isPaneSetting, ownBack, paneChanges, paneReading, panesOf } from './pane-words.ts'
+import { bare } from './panes.ts'
+import type { PaneSetting } from './pane-words.ts'
 import { junctionName } from './junction-names.ts'
 import { climateNames } from './climates.ts'
 import { compare, type Report } from '../../dist/index.js'
@@ -154,7 +158,8 @@ const reading = (key: Setting, inputs: Inputs): Reading =>
   isMachine(key) ? plain(machineWords(key, inputs)) : (readings[key]?.(inputs) ?? plain(L('modifiée', 'edited')))
 
 /** What a setting is, in the fewest words. */
-export function inWords(key: Setting, inputs: Inputs) {
+export function inWords(key: Change['key'], inputs: Inputs) {
+  if (isPaneSetting(key)) return paneReading(key, inputs)
   const { name, number, unit } = reading(key, inputs)
   return name ?? [number, unit].filter(Boolean).join(' ')
 }
@@ -171,9 +176,9 @@ export const shutterWords = ({ shutters, example }: Inputs) =>
           ? L('à la main', 'by hand')
           : L('oui', 'yes')
 
-/** One setting that differs. */
+/** One setting that differs, or a part of the glazing on the plan. */
 export interface Change {
-  key: Setting
+  key: Setting | PaneSetting
   label: string
   text: string
   detail: string | undefined
@@ -255,8 +260,12 @@ interface Bundles {
   /** Masonry on the side of the rooms makes the construction heavier. */
   massed: boolean
 }
+/** What is said of a house, without the glazing of its plan: that has entries of its own. */
+const withoutPanes = (own: string) => facts(own).replace(/"plan":"[^"]*"/, bare)
 const differs = (key: Setting, before: Inputs, after: Inputs) =>
-  key === 'own' && before.own && after.own ? facts(before.own) !== facts(after.own) : before[key] !== after[key]
+  key === 'own' && before.own && after.own && before.own !== after.own
+    ? withoutPanes(before.own) !== withoutPanes(after.own)
+    : before[key] !== after[key]
 const shortens = (before: Inputs, after: Inputs) =>
   differs('example', before, after) &&
   isSection(after.example) &&
@@ -333,6 +342,7 @@ function backTo(
     const kept = follows || !differs('protectedU', before, after)
     return { glass: before.glass, protectedU: kept ? before.protectedU : closedBehind(after, before.glass) }
   }
+  if (key === 'own') return ownBack(before, after)
   if (key === 'size' && grown) return picked(before, 'size', 'bay', 'width')
   if (key === 'heat' && heated) return picked(before, 'heat', 'water')
   if (key === 'wallSide' && massed) return picked(before, 'wallSide', 'inertia')
@@ -343,23 +353,25 @@ function ownWords(before: Inputs, after: Inputs) {
   const [a, b] = [before, after].map(({ own }) => ({ ...read(own), decided: undefined, partly: undefined })),
     differing = (Object.keys({ ...a, ...b }) as (keyof typeof a)[]).filter(key => a[key] !== b[key]),
     // An overhang or a fin ends the text of its window: o120-20, l30-10, r30-10.
-    bare = ({ plan = '' }) => plan.replace(/[olr]\d+-\d+/g, ''),
+    unshaded = ({ plan = '' }) => bare(plan).replace(/[olr]\d+-\d+/g, ''),
     words = differing.map(key =>
       key === 'plan'
-        ? bare(a) === bare(b)
+        ? unshaded(a) === unshaded(b)
           ? L('avancées et joues des fenêtres', 'overhangs and fins of the windows')
           : L('plan', 'plan')
         : /Glass$/.test(key)
           ? L('fenêtres', 'windows')
           : key === 'front'
             ? L('orientation', 'orientation')
-            : key === 'heatedFloors'
-              ? L('plancher chauffant', 'heated floor')
-              : /(Beside|Away|Shift)$/.test(key)
-                ? L('ce qui est à côté', 'what stands beside it')
-                : L('réponses', 'answers')
+            : key === 'noise'
+              ? L('bruit à côté ', 'noise nearby ') + [a, b].map(({ noise = 'BR1' }) => noise).join(' → ')
+              : key === 'heatedFloors'
+                ? L('plancher chauffant', 'heated floor')
+                : /(Beside|Away|Shift)$/.test(key)
+                  ? L('ce qui est à côté', 'what stands beside it')
+                  : (productChange(key, before, after) ?? L('réponses', 'answers'))
     )
-  return [...new Set(words)].join(', ')
+  return [...new Set(words)].join(words.some(item => item.includes('→')) ? L(' ; ', '; ') : ', ')
 }
 /**
  * What differs between the starting house and the current one, one entry per setting:
@@ -368,8 +380,10 @@ function ownWords(before: Inputs, after: Inputs) {
  */
 export function changesBetween(before: Inputs, after: Inputs): Change[] {
   const names = labels(),
-    bundles = bundlesOf(before, after)
-  return (Object.keys(names) as Setting[])
+    bundles = bundlesOf(before, after),
+    panes = paneChanges(before, after).map(item => ({ ...item, detail: undefined }))
+  if (panesOf(before) ?? panesOf(after)) names.glass += ' A'
+  const list = (Object.keys(names) as Setting[])
     .filter(
       key =>
         differs(key, before, after) &&
@@ -397,7 +411,11 @@ export function changesBetween(before: Inputs, after: Inputs): Change[] {
                 : figures,
         detail: [words && figures, along(key, before, after, bundles)].filter(Boolean).join(', ') || undefined
       }
-    })
+    }) satisfies Change[] as Change[]
+  if (!panes.length) return list
+  // The kinds stand together, after the one of the settings.
+  const at = list.findIndex(({ key }) => key === 'glass') + 1
+  return at ? list.toSpliced(at, 0, ...panes) : [...panes, ...list]
 }
 
 /** What else differs between the two runs and is not one of the settings above, so a difference is not misread. */
