@@ -61,6 +61,8 @@ export enum UsageType {
   LARGE_HOTEL_DAY = 11, // Hôtels 3, 4 et 5 étoiles (partie jour)
   DAY_NURSERY = 12, // Etablissements d'accueil de la petite enfance
   CHANGING_ROOMS = 18, // Vestiaires seuls
+  CARE_HOME = 19, // Etablissements sanitaires avec hébergement
+  HEALTH_NIGHT = 20, // Etablissements de santé (partie nuit)
   HEALTH_DAY = 21, // Etablissements de santé (partie jour)
   AIRPORT = 22, // Aérogares
   INDUSTRY_THREE_SHIFTS = 23, // Industries ou artisanats 3x8h
@@ -70,7 +72,7 @@ export enum UsageType {
 }
 
 /** ✅ Tableau 4 (p. 57), « hébergement » 1: people sleep here. It changes the air between storeys (p. 146), the fans at night (p. 1000) and a sunlit space (p. 115). */
-const WITH_BEDS: ReadonlySet<UsageType> = new Set([UsageType.SINGLE_FAMILY_HOUSE, UsageType.COLLECTIVE_HOUSING, UsageType.HOTEL_NIGHT, UsageType.LARGE_HOTEL_NIGHT]);
+const WITH_BEDS: ReadonlySet<UsageType> = new Set([UsageType.SINGLE_FAMILY_HOUSE, UsageType.COLLECTIVE_HOUSING, UsageType.HOTEL_NIGHT, UsageType.LARGE_HOTEL_NIGHT, UsageType.CARE_HOME, UsageType.HEALTH_NIGHT]);
 export const peopleSleepIn = (usage: UsageType): boolean => WITH_BEDS.has(usage);
 
 /** The two uses with a sports hall, municipal or school (25) and private (28). Chapter 15 and Tableau 78 give them the same rooms. */

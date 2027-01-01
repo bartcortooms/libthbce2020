@@ -1,5 +1,5 @@
 // The hot water of offices in a study file, as far as the library can calculate it: electric tanks, or none at all.
-import { PIPE_M_PER_M2, type OfficeElectricTanks, type OfficeHotWater } from './method/simulation/office-hot-water.js'
+import { pipeMPerM2, type OfficeElectricTanks, type OfficeHotWater } from './method/simulation/office-hot-water.js'
 import { hysteresisOf, positive, programmes, tanksOf, zone } from './rsee-equipment.js'
 import type { Records } from './rsee-records.js'
 import { wholeFloor } from './rsee-row.js'
@@ -25,7 +25,7 @@ function pipesBehind(reading: Surroundings, emitter: XmlNode, firstMm: number, a
   const usual = records.number(pipes, 'delta_lvc') === 1, written = records.amount(pipes, 'l_vc_2nd_e'), outsideM = records.amount(pipes, 'l_hvc_2nd_e') ?? 0, factor = pipes && outsideM > 0 ? factorOf(reading, pipes) : 0
   if (!positive(networks) || !Number.isInteger(networks) || !diameterMm || factor === undefined || (!usual && written === undefined)) return undefined
   // Only an entered length counts for each of the equal networks (p. 1071).
-  const standardM = areaM2 * PIPE_M_PER_M2, wide = (diameterMm / firstMm) ** 2
+  const standardM = areaM2 * pipeMPerM2(records.number(records.zone, 'Usage') ?? 0), wide = (diameterMm / firstMm) ** 2
   if (usual && written && Math.abs(written / standardM - 1) > 0.02) note('WATER_PIPE_LENGTHS')
   return { usual: usual && wide === 1, lengthM: wide * (usual ? standardM : written! * networks), outsideM: wide * outsideM * networks, factor }
 }

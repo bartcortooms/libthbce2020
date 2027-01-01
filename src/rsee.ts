@@ -537,7 +537,7 @@ const sinceMay2026 = (choice: string) => ({ date: '2026-05-01', said: '1 May 202
 /** The first permits under the regulation. Offices are read without looking at theirs. */
 const firstPermits: { readonly [usage in Exclude<UseOfRooms, 3>]: { readonly date: string, readonly said: string, readonly source: string } } = {
   4: schools, 5: schools, 7: sinceMay2026('AMB-474'), 25: sinceMay2026('AMB-503'), 26: sinceMay2026('AMB-484'), 27: sinceMay2026('AMB-484'),
-  13: sinceMay2026('AMB-662'), 14: sinceMay2026('AMB-662'), 15: sinceMay2026('AMB-662'), 16: sinceMay2026('AMB-662'), 17: sinceMay2026('AMB-664'), 6: sinceMay2026('AMB-666'), 12: sinceMay2026('AMB-666'), 18: sinceMay2026('AMB-666'), 8: sinceMay2026('AMB-672'), 9: sinceMay2026('AMB-672'), 10: sinceMay2026('AMB-668'), 11: sinceMay2026('AMB-668'), 21: sinceMay2026('AMB-668'), 22: sinceMay2026('AMB-668'), 23: sinceMay2026('AMB-670'), 24: sinceMay2026('AMB-670'), 28: sinceMay2026('AMB-662')
+  13: sinceMay2026('AMB-662'), 14: sinceMay2026('AMB-662'), 15: sinceMay2026('AMB-662'), 16: sinceMay2026('AMB-662'), 17: sinceMay2026('AMB-664'), 6: sinceMay2026('AMB-666'), 12: sinceMay2026('AMB-666'), 18: sinceMay2026('AMB-666'), 8: sinceMay2026('AMB-672'), 9: sinceMay2026('AMB-672'), 10: sinceMay2026('AMB-668'), 11: sinceMay2026('AMB-668'), 19: sinceMay2026('AMB-674'), 20: sinceMay2026('AMB-674'), 21: sinceMay2026('AMB-668'), 22: sinceMay2026('AMB-668'), 23: sinceMay2026('AMB-670'), 24: sinceMay2026('AMB-670'), 28: sinceMay2026('AMB-662')
 }
 
 /** Where the building stands. The file gives a department and an altitude class, nothing else. */
@@ -737,7 +737,7 @@ function importZones(nodes: readonly XmlNode[], context: ZoneContext) {
 }
 
 /** Annexe III Tableau 30 (pp. 153 and 154), m³/(h·m²). */
-const defaultQ4PaSurf: Readonly<Record<1 | 2 | UseOfRooms, number>> = { 1: 0.6, 2: 1, 3: 1.7, 4: 1.7, 5: 1.7, 6: 1.7, 7: 1.7, 8: 1.7, 9: 1.7, 10: 1.7, 11: 1.7, 12: 1.7, 13: 1.7, 14: 1.7, 15: 1.7, 16: 1.7, 17: 3, 18: 1.7, 21: 1.7, 22: 3, 23: 3, 24: 3, 25: 1.7, 26: 1.7, 27: 1.7, 28: 1.7 }
+const defaultQ4PaSurf: Readonly<Record<1 | 2 | UseOfRooms, number>> = { 1: 0.6, 2: 1, 3: 1.7, 4: 1.7, 5: 1.7, 6: 1.7, 7: 1.7, 8: 1.7, 9: 1.7, 10: 1.7, 11: 1.7, 12: 1.7, 13: 1.7, 14: 1.7, 15: 1.7, 16: 1.7, 17: 3, 18: 1.7, 19: 1.7, 20: 1.7, 21: 1.7, 22: 3, 23: 3, 24: 3, 25: 1.7, 26: 1.7, 27: 1.7, 28: 1.7 }
 
 /** The airtightness that the file has for a group. The zone has one: see `airtightnessOfZone`. */
 export function airtightnessOf(group: XmlNode, { ledger, mapped, flats, rooms }: ZoneContext, label: string): number {

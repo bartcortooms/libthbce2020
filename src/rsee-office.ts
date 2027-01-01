@@ -10,7 +10,7 @@ import { airtightnessOf, choiceOf, inertiaOf, numberOf, openingHeightOf, optiona
 import { checkOrderOfRooms } from './rsee-large-rooms.js'
 
 /** The uses of Annexe III Tableau 4 that have rooms and that are calculated. */
-export type UseOfRooms = 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28
+export type UseOfRooms = 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28
 export const roomsOf = (usage: number | undefined): UseOfRooms | undefined => usage !== undefined && usage in uses ? usage as UseOfRooms : undefined
 
 interface Use {
@@ -54,6 +54,9 @@ const uses: Record<UseOfRooms, Use> = {
   // AMB-673: the format has a field for each number of stars from 1 to 4.
   8: { said: 'hotels of 0 to 2 stars at night', name: 'Hotel at night', field: 'Locaux_Hotel_1etoile_Nuit', otherField: 'Locaux_Hotel_2etoile_Nuit', rooms: ['CIRCULATION', 'BEDROOM', 'SANITARY', 'SERVICE_ROOM'], flows: 'hotel_night' },
   9: { said: 'hotels of 3 to 5 stars at night', name: 'Hotel at night', field: 'Locaux_Hotel_3etoile_Nuit', otherField: 'Locaux_Hotel_4etoile_Nuit', rooms: ['CIRCULATION', 'BEDROOM', 'SANITARY', 'SERVICE_ROOM'], flows: 'large_hotel_night' },
+  // AMB-675: and again.
+  19: { said: 'residential care', name: 'Residential care', field: 'Locaux_Residence_Medicalisee', rooms: ['OFFICE', 'CIRCULATION', 'BEDROOM', 'SANITARY', 'SERVICE_ROOM', 'COMMON_ROOM'], flows: 'care_home' },
+  20: { said: 'health establishments by night', name: 'Health establishment by night', field: 'Locaux_Hopital_partie_nuit', rooms: ['BEDROOM', 'SHOWERS', 'SANITARY', 'CIRCULATION', 'CARE_ROOM', 'OFFICE', 'PRODUCTION_AREA', 'WAITING_ROOM'], flows: 'health_night' },
   // AMB-669: and again.
   10: { said: 'hotels of 0 to 2 stars by day', name: 'Hotel by day', field: 'Locaux_Hotel_1_ou_2etoiles_Jour', rooms: ['OFFICE', 'CIRCULATION', 'SANITARY', 'BREAKFAST_ROOM'], flows: 'hotel_day' },
   11: { said: 'hotels of 3 to 5 stars by day', name: 'Hotel by day', field: 'Locaux_Hotel_3_ou_4etoiles_Jour', rooms: ['OFFICE', 'CIRCULATION', 'SANITARY', 'BREAKFAST_ROOM', 'MEETING_ROOM', 'BAR'], flows: 'large_hotel_day' },
@@ -76,7 +79,7 @@ const notCompared: { readonly [usage in UseOfRooms]?: readonly [code: 'SCHOOL_NO
   7: ['TEACHING_ONE_STUDY', 'The Bbio of only one building for higher education has been compared with this calculation (AMB-471).'],
   25: ['SPORTS_HALL_NOT_COMPARED', hallsNotCompared], 28: ['SPORTS_HALL_NOT_COMPARED', hallsNotCompared],
   17: unseen('a shop', 'AMB-664 and AMB-665'), 6: unseen('a library', 'AMB-666 and AMB-667'), 12: unseen('a crèche', 'AMB-666 and AMB-667'), 18: unseen('changing rooms', 'AMB-666 and AMB-667'),
-  8: unseen('a hotel', 'AMB-672 and AMB-673'), 9: unseen('a hotel', 'AMB-672 and AMB-673'), 10: unseen('a hotel', 'AMB-668 and AMB-669'), 11: unseen('a hotel', 'AMB-668 and AMB-669'), 21: unseen('a health establishment', 'AMB-668 and AMB-669'), 22: unseen('an airport', 'AMB-668 and AMB-669'), 23: unseen('industry', 'AMB-670 and AMB-671'), 24: unseen('industry', 'AMB-670 and AMB-671'),
+  8: unseen('a hotel', 'AMB-672 and AMB-673'), 9: unseen('a hotel', 'AMB-672 and AMB-673'), 10: unseen('a hotel', 'AMB-668 and AMB-669'), 11: unseen('a hotel', 'AMB-668 and AMB-669'), 19: unseen('residential care', 'AMB-674 and AMB-675'), 20: unseen('a health establishment', 'AMB-674 and AMB-675'), 21: unseen('a health establishment', 'AMB-668 and AMB-669'), 22: unseen('an airport', 'AMB-668 and AMB-669'), 23: unseen('industry', 'AMB-670 and AMB-671'), 24: unseen('industry', 'AMB-670 and AMB-671'),
   26: ['CANTEEN_NOT_COMPARED', canteensNotCompared], 27: ['CANTEEN_NOT_COMPARED', canteensNotCompared],
   ...Object.fromEntries([13, 14, 15, 16].map(usage => [usage, ['RESTAURANT_NOT_COMPARED', restaurantsNotCompared] as const]))
 }
@@ -88,7 +91,7 @@ const kinds: Record<RoomLightingLocalType, string> = { OFFICE: 'offices', MEETIN
   CLASSROOM: 'classrooms', LECTURE_HALL: 'lecture halls', COMPUTER_ROOM: 'computer rooms', LIBRARY: 'libraries',
   REST_ROOM: 'rest rooms', STAFF_ROOM: 'staff rooms', MULTIPURPOSE_ROOM: 'conference rooms',
   RESTAURANT: 'restaurants', KITCHEN: 'kitchens', SERVICE_ROOM: 'service rooms', SPORTS_HALL: 'sports halls', SHOWERS: 'showers', SALES_AREA: 'sales areas up to 300 m²', LARGE_SALES_AREA: 'sales areas above 300 m²', PLAYROOM: 'playrooms',
-  BREAKFAST_ROOM: 'breakfast rooms', BAR: 'bars', PRODUCTION_AREA: 'production areas', WAITING_ROOM: 'waiting and consulting rooms', PASSENGER_AREA: 'passenger areas', SHOP: 'shops', SECURITY_CHECK: 'security checks', PRODUCTION_HALL: 'production halls', BEDROOM: 'bedrooms' }
+  BREAKFAST_ROOM: 'breakfast rooms', BAR: 'bars', PRODUCTION_AREA: 'production areas', WAITING_ROOM: 'waiting and consulting rooms', PASSENGER_AREA: 'passenger areas', SHOP: 'shops', SECURITY_CHECK: 'security checks', PRODUCTION_HALL: 'production halls', BEDROOM: 'bedrooms', COMMON_ROOM: 'common rooms', CARE_ROOM: 'care rooms' }
 const rounded = (value: number, digits = 1) => Number(value.toFixed(digits))
 
 /** One group of a zone: `label` starts what the report says of it, and is empty for the only one. */

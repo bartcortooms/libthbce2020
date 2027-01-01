@@ -10,7 +10,7 @@ export type BbioHypothesis = Hypothesis<DifferenceOf<'bbio'>>;
 export type BbioComparisonProfile = ComparisonProfile;
 export type BbioProfile = 'published' | BbioComparisonProfile;
 
-/** Two rules were compared with official results in homes, offices and higher education. The other uses take them too, as the same physics (AMB-646, AMB-643, AMB-662, AMB-664, AMB-666, AMB-668, AMB-670 and AMB-672). */
+/** Two rules were compared with official results in homes, offices and higher education. The other uses take them too, as the same physics (AMB-646, AMB-643, AMB-662, AMB-664, AMB-666, AMB-668, AMB-670, AMB-672 and AMB-674). */
 const takesBoth = (usage: UsageType) => usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING || hasSummer(usage);
 /** The density of the air in this profile (AMB-626). */
 export const bbioAirDensity = (profile: BbioComparisonProfile | undefined, usage: UsageType): AirDensityRule | undefined =>
