@@ -1,7 +1,8 @@
 // What a house of the visitor says of its products, in the words of the settings and of a comparison.
 import { L, inFull, n } from './i18n.ts'
 import { groundOf } from './own-ground.ts'
-import { machineOf, productQuestions } from './own-machine.ts'
+import { sharesOf } from './exchanger.ts'
+import { exchangerOf, machineOf, productQuestions } from './own-machine.ts'
 import type { Answer } from './own.ts'
 import { answerName } from './wrong-setting.ts'
 import type { EnergyCurves, Inputs, Run } from './types.ts'
@@ -39,17 +40,38 @@ export function sheetWords(inputs: Inputs) {
     }
   }
 }
+/** The exchanger in short: what is announced of it, and what is counted without a certificate. */
+export function exchangerShort(inputs: Inputs) {
+  const { values, keys, given } = exchangerOf(inputs),
+    { announced, counted } = sharesOf(values)
+  if (values.exchanger === 'certified')
+    return given < keys.length
+      ? L(`échangeur certifié, ${n(announced, 1)} % supposés`, `certified exchanger, ${n(announced, 1)}% assumed`)
+      : L(`échangeur certifié à ${n(announced, 1)} %`, `exchanger certified at ${n(announced, 1)}%`)
+  return L(
+    `échangeur annoncé à ${n(announced, 0)} %, compté à ${n(counted, 0)} % sans certificat`,
+    `exchanger announced at ${n(announced, 0)}%, counted at ${n(counted, 0)}% without a certificate`
+  )
+}
+/** What the method counts where the exchanger of this house has no certificate, or nothing where it has one. */
+export function exchangerWords(inputs: Inputs) {
+  const { announced, counted } = sharesOf(exchangerOf(inputs).values)
+  return announced === counted
+    ? null
+    : L(
+        `L’échangeur annonce ${n(announced, 0)} %. Sans certificat, la méthode ne compte que ${n(counted, 0)} % (annexe III, éq. 398).`,
+        `The exchanger is announced at ${n(announced, 0)}%. Without a certificate the method counts only ${n(counted, 0)}% (Annexe III, Eq. 398).`
+      )
+}
 /** Another value of a product, or nothing where the answer is something else or no longer asked. */
 export function productChange(key: string, before: Inputs, after: Inputs) {
   const name = key as Answer
   if (!productQuestions.includes(name)) return undefined
-  const both = [before, after],
-    product = (inputs: Inputs) =>
-      [groundOf(inputs), machineOf(inputs)].find(({ keys }) => (keys as Answer[]).includes(name))
-  if (!both.some(product)) return undefined
-  const [from, to] = both.map(inputs => {
-    const { values } = Object.hasOwn(groundOf(inputs).values, key) ? groundOf(inputs) : machineOf(inputs)
-    const value = (values as Partial<Record<Answer, number>>)[name]!
+  const products = [before, after].map(inputs => [groundOf(inputs), machineOf(inputs), exchangerOf(inputs)])
+  if (!products.flat().some(({ keys }) => (keys as Answer[]).includes(name))) return undefined
+  const [from, to] = products.map(here => {
+    const value = Object.assign({}, ...here.map(({ values }) => values))[name] as number | string
+    if (typeof value === 'string') return value === 'certified' ? L('oui', 'yes') : L('non', 'no')
     return value ? inFull(value, 2) : L('par défaut', 'default')
   })
   return `${answerName(name)} ${from} → ${to}`

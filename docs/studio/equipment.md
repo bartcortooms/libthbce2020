@@ -102,6 +102,15 @@ The first three rows are a house of 115 m² on two storeys, the last two one of 
 - **One unit in the living room** can lose by a better COP alone. The method counts its heat as the reduced COP times the electricity it takes, so a unit of 4.5 kW with a COP of 4.5 gives 3.5 kW. That may be too little to [help the other rooms](#one-unit-in-the-living-room). In our house of two storeys the Cep then goes from 80.6 to 84.8.
 - **A machine that is too small looks good.** The method carries the heat that is missing to the next hours, and drops it after a while. The Cep falls, although the house is not warm. From 1 % of heat that never comes the page says it under the choice, also for the assumed 5.5 kW: a house of 210 m² above 800 m in H1b misses 5 % with that machine. The limit of 1 % is ours.
 
+### The certificate of your heat recovery
+
+**Without a certificate half of the heat counts.** The exchanger of the page is announced at 75 %. The method takes 80 % of what a maker declares, and 50 % at most (Annexe III, Eq. 398), so every exchanger announced at 62.5 % or more counts the same. Nobody expects that, so it stands in the words of **double flux · heat recovery** in every house, and in the box of that choice, where its effect on the Cep is seen.
+
+In a described house **Le certificat de votre échangeur · The certificate of your exchanger** is folded under the choice. It asks whether an accredited body certified the exchanger, by the test of NF EN 13141-7. With yes it asks the percentage, which then counts in full (Eq. 396). Without an answer there is no certificate, as before. In a house of two storeys with 59.6 of Cep a certificate of 75 % takes 5.1 off, one of 85 % takes 7.4 and one of 90 % takes 8.4. DH falls by 9 to 21 °C·h.
+
+- **A test without a certificate** counts for 90 % when an accredited laboratory made it (Eq. 397). The page does not ask this third case.
+- The fans, the airflow and the missing bypass stay those of the example. The rules are in [`exchanger.ts`](../../examples/studio/exchanger.ts).
+
 ### A fan of its own in a bathroom
 
 In a renovated house a duct cannot always reach every bathroom, and one of them then has [its own fan](../ventilation.md#two-or-more-extraction-systems). The page does not ask for it. We tried the question with the values of the library's guide and the same normal flow for the house: Cep moved by 0.03 at most and DH by 0.1 °C·h, so no figure on the page changed. A question without an effect takes attention and gives nothing back.

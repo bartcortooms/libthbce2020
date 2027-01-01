@@ -134,6 +134,8 @@ const answers = (): Record<OfHouse, string> => ({
   tapCop: L('COP de l’eau chaude à 7 °C', 'Hot water COP at 7 °C'),
   splitCop: L('COP de chauffage à 7/20 °C', 'Heating COP at 7/20 °C'),
   splitKw: L('Puissance de chauffage à 7/20 °C', 'Heating power at 7/20 °C'),
+  exchanger: L('Échangeur certifié', 'Certified exchanger'),
+  recovered: L('Efficacité certifiée', 'Certified efficiency'),
   heatedFloors: L('Étages du plancher chauffant', 'Storeys of the heated floor')
 })
 export function answerName(key: Answer) {

@@ -4,7 +4,7 @@
 import { fold } from './controls.ts'
 import { L } from './i18n.ts'
 import { h } from './live.ts'
-import { assumedMark, forget, number, wrong } from './own-form.ts'
+import { assumedMark, forget, number, select, wrong, type Option } from './own-form.ts'
 import { describedBy, type Answer, type Answers, type limits } from './own.ts'
 import { answerName } from './wrong-setting.ts'
 import type { Child } from './dom.ts'
@@ -28,6 +28,26 @@ export function valueRow(
       own[key] === undefined ? assumedMark() : unsure(key)
     ),
     h('span.field', number(key, { ...answers, [key]: shown } as Answers), h('i', unit)),
+    wrong(key)
+  )
+}
+/** One choice, in the same way. */
+export function choiceRow<Key extends 'exchanger'>(
+  key: Key,
+  inputs: Inputs,
+  options: readonly Option<Answers[Key]>[],
+  note: string
+) {
+  const { own, answers } = describedBy(inputs)
+  return h(
+    'div.probeRow',
+    h(
+      'div',
+      h('label', { for: 'own-' + key }, answerName(key)),
+      h('small', note),
+      own[key] === undefined ? assumedMark() : unsure(key)
+    ),
+    h('span.field', select(key, answers, options)),
     wrong(key)
   )
 }

@@ -251,8 +251,8 @@ export const wrong = (...keys: Answer[]) =>
 /** What the plan has answered: words in the place of the field. */
 const answered = (label: string, words: Child, note?: Child) =>
   h('div.ask', h('b', label), h('span'), h('span.field', words), note ? h('small', note) : null)
-type Option<Value> = readonly [value: Value, words: string]
-const select = <Key extends Answer>(
+export type Option<Value> = readonly [value: Value, words: string]
+export const select = <Key extends Answer>(
   key: Key,
   answers: Answers,
   options: readonly Option<Answers[Key]>[],

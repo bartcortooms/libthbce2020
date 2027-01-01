@@ -1,4 +1,5 @@
-// What a visitor reads on the data sheets of a described house: the heat pump on outdoor air.
+// What a visitor knows of the products of a described house: the data sheet of a heat pump on outdoor air, and the
+// certificate of an exchanger.
 import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -9,6 +10,7 @@ import { prepare } from '../examples/studio/compile.ts'
 import { noteUnder } from '../examples/studio/equipment-notes.ts'
 import { equipmentWords } from '../examples/studio/equipment.ts'
 import { example } from '../examples/studio/example-house.ts'
+import { exchangerValues, sharesOf } from '../examples/studio/exchanger.ts'
 import { figuresOf } from '../examples/studio/figures.ts'
 import { countedSplit, machineValues } from '../examples/studio/machine-values.ts'
 import { declare, describedInputs } from '../examples/studio/model.ts'
@@ -91,12 +93,38 @@ describe('The data sheet of a heat pump on outdoor air', () => {
     expect(note({})).toBeNull()
   })
   it('calculates it as the library does', { timeout: 90000 }, async () => {
-    const inputs = house({ airCop: 5.05, airKw: 7, tapCop: 3.3 }),
+    const inputs = house({ airCop: 5.05, airKw: 7, tapCop: 3.3, exchanger: 'certified', recovered: 86.5 }, { vent: 'recovery' }),
       declared = declare(inputs),
       study = closestToOfficialResults(prepare(declared, await openClimate(inputs, declared))),
       { cep } = figuresOf(await simulate(study, { indicators: ['dh', 'finalEnergy', 'cep', 'cepNr'] })).values,
       fast = (await loadFast(new Uint8Array(readFileSync(new URL('../fast/thbce.wasm', import.meta.url))))).cep(study)
     expect(fast.refused).toBeUndefined()
     expect(fast.cep).toBeCloseTo(cep, 2)
+  })
+})
+
+describe('The certificate of an exchanger', () => {
+  const recovery = own => house(own, { vent: 'recovery' }),
+    exchanger = own => declare(recovery(own)).ventilation.exchanger
+  it('counts half without one, and says it for every house', () => {
+    const { efficiencyStatus, efficiency } = exchanger()
+    expect(efficiencyStatus).toBe('DECLARED')
+    expect(sharesOf(exchangerValues({}))).toEqual({ announced: 100 * efficiency, counted: 50 })
+    for (const inputs of [recovery(), { ...example, vent: 'recovery' }]) {
+      expect(spaced(equipmentWords('vent', inputs)[1])).toContain('échangeur annoncé à 75 %, compté à 50 % sans certificat')
+      expect(spaced(noteUnder('vent', inputs, () => {}))).toContain('Sans certificat, la méthode ne compte que 50 %')
+    }
+  })
+  it('takes its percentage in full, and asks it only then', () => {
+    expect(exchanger({ exchanger: 'certified', recovered: 86.5 })).toMatchObject({ efficiencyStatus: 'CERTIFIED', efficiency: 0.865 })
+    expect(exchanger({ exchanger: 'declared', recovered: 86.5 })).toEqual(exchanger())
+    expect(assumed(recovery({ exchanger: 'declared' }))).toBe(assumed(recovery()) - 1)
+    expect(assumed(recovery({ exchanger: 'certified' }))).toBe(assumed(recovery()))
+    expect(assumed(recovery({ exchanger: 'certified', recovered: 86.5 }))).toBe(assumed(recovery()) - 1)
+    expect(assumed(house({ exchanger: 'certified' }, { vent: 'hygro' }))).toBe(assumed(house({}, { vent: 'hygro' })))
+    const given = recovery({ exchanger: 'certified', recovered: 86.5 })
+    expect(spaced(equipmentWords('vent', given)[1])).toContain('échangeur certifié à 86,5 %')
+    expect(noteUnder('vent', given, () => {})).toBeNull()
+    expect(spaced(changesBetween(recovery(), given)[0].text)).toBe('Échangeur certifié non → oui ; Efficacité certifiée 75 → 86,5')
   })
 })

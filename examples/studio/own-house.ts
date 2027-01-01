@@ -8,6 +8,7 @@ import { waterFor } from './own-water.ts'
 import { fit } from './fitted.ts'
 import { inTheCold } from './air-living.ts'
 import { drill } from './ground-values.ts'
+import { certify } from './exchanger.ts'
 import { fromSheet } from './machine-values.ts'
 import { inGarage, toGarage } from './garage-water.ts'
 import { onExtract, printedMachine } from './extract-water.ts'
@@ -250,6 +251,7 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
   waterFor(rest.installation, inputs)
   drill(rest.installation, described.own)
   fromSheet(rest.installation, described.own, inputs.heat)
+  certify(rest.ventilation, described.own)
   if (inGarage(inputs.water)) toGarage(rest.installation)
   if (onExtract(inputs.water)) printedMachine(rest, { ...answers, floors }, inputs.vent)
   const made = {

@@ -4095,6 +4095,39 @@ describe('A phone', () => {
       await close()
     }
   })
+  it('takes what a visitor knows of the heat pump and of the exchanger', { timeout: 120000 }, async () => {
+    for (const [size, language] of both) {
+      const inputs = { ...describedInputs({ storeys: 'two' }), heat: 'pump', water: 'same', vent: 'recovery' },
+        link =
+          '#study=' + encodeURIComponent(JSON.stringify(snapshot(true, { inputs, fig: 'cep', near: 0, hour: null }))),
+        { page, errors, close } = await visit(size, language, 'reduce', link),
+        cep = () => page.locator('#value-cep').innerText(),
+        before = await cep()
+      if (isPhone(size[0])) await openSettings(page)
+      await openRow(page, 'vent')
+      await page.locator('[data-key="exchanger-own"]').click()
+      // A percentage is asked of a certificate only.
+      expect(await page.locator('#own-recovered').count()).toBe(0)
+      await page.locator('#own-exchanger').selectOption('certified')
+      await page.locator('#own-recovered').waitFor()
+      await calculated(page)
+      expect(await cep()).not.toBe(before)
+      await sound(page, [language, 'exchanger'].join(' '))
+      await page.locator('[data-key="unknown-exchanger"]').click()
+      await page.locator('#own-recovered').waitFor({ state: 'detached' })
+      await calculated(page)
+      expect(await cep()).toBe(before)
+      await openRow(page, 'heat')
+      await page.locator('[data-key="machine-own"]').click()
+      await page.locator('#own-airCop').fill('5.05')
+      await page.keyboard.press('Tab')
+      await calculated(page)
+      expect(await cep()).not.toBe(before)
+      await sound(page, [language, 'data sheet'].join(' '))
+      expect(errors).toEqual([])
+      await close()
+    }
+  })
   it('has room for whose figures those of a study are', { timeout: 240000 }, async () => {
     for (const [results, language] of [
       [false, 'fr'],
