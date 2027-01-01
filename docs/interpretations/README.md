@@ -410,12 +410,12 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-471 | Timetables of teaching | [Teaching](teaching.md#bbio-of-teaching) |
 | AMB-472 | Rounded shares of rooms in offices | [Teaching](teaching.md#bbio-of-teaching) |
 | AMB-473 | Kinds of rooms in a study file | [Teaching](teaching.md#bbio-of-teaching) |
-| AMB-474 | Highest Bbio of higher education | [Teaching](teaching.md#bbio-of-teaching) |
+| AMB-474 | Highest Bbio, Cep and Cep,nr of higher education | [Teaching](teaching.md#bbio-of-teaching) |
 | AMB-475 | Shutters and blinds of teaching | [Teaching](teaching.md#bbio-of-teaching) |
 | AMB-476 | A power at rest of exactly 0 in a study file | [Heat pumps on water and on the ground](heat-pumps.md#values-of-a-heat-pump-in-a-study-file) |
 | AMB-477 | Light in passage rooms and toilets with hardly any daylight | [Teaching](teaching.md#bbio-of-teaching) |
 | AMB-478 | Rooms of schools and their light | [Teaching](teaching.md#bbio-of-teaching) |
-| AMB-479 | Highest Bbio of schools | [Teaching](teaching.md#bbio-of-teaching) |
+| AMB-479 | Highest Bbio, Cep and Cep,nr of schools | [Teaching](teaching.md#bbio-of-teaching) |
 | AMB-480 | Schools in July and August | [Teaching](teaching.md#bbio-of-teaching) |
 | AMB-481 | DH of offices in several groups | [Zones and groups that share their air](zones.md#several-groups-in-one-zone) |
 | AMB-482 | Lamps in a room that needs less than 100 lux | [Offices](offices.md#bbio-of-offices) |
@@ -528,3 +528,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-675 | Care homes and hospitals at night in a study file | [Uses that came in 2026](other-uses.md#in-a-study-file) |
 | AMB-676 | Radiators and a tank on machines on outdoor air, in offices, teaching and other uses | [Offices](offices.md#cep-of-offices) |
 | AMB-677 | Heat pumps for several uses | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
+| AMB-678 | Highest Bbio, Cep and Cep,nr of offices | [Offices](offices.md#bbio-of-offices) |

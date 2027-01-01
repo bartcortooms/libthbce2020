@@ -1,5 +1,5 @@
 /**
- * Geographic modulation coefficients (Mbgéo, Mcgéo, Migéo)
+ * Geographic modulation coefficients (Mbgéo, Migéo)
  * Based on climate zone and altitude
  */
 
@@ -10,10 +10,6 @@ import {
   MBGEO_LOGEMENT_COLLECTIF,
   MBGEO_BUREAUX,
   MBGEO_ENSEIGNEMENT,
-  MCGEO_MAISON,
-  MCGEO_LOGEMENT_COLLECTIF,
-  MCGEO_BUREAUX,
-  MCGEO_ENSEIGNEMENT,
 } from '../constants.js';
 
 /**
@@ -44,42 +40,6 @@ export function calculateMbgeo(
     case BuildingUsage.ENSEIGNEMENT_PRIMAIRE:
     case BuildingUsage.ENSEIGNEMENT_SECONDAIRE:
       table = MBGEO_ENSEIGNEMENT;
-      break;
-    default:
-      return 0;
-  }
-
-  return table[altitudeBand][climateZone] ?? 0;
-}
-
-/**
- * Calculate Mcgéo coefficient for Cep_max
- * @param buildingUsage Building usage type
- * @param climateZone Climate zone
- * @param altitude Altitude in meters
- * @returns Mcgéo coefficient
- */
-export function calculateMcgeo(
-  buildingUsage: BuildingUsage,
-  climateZone: ClimateZone,
-  altitude: number
-): number {
-  const altitudeBand = getAltitudeBand(altitude);
-
-  let table;
-  switch (buildingUsage) {
-    case BuildingUsage.MAISON_INDIVIDUELLE:
-      table = MCGEO_MAISON;
-      break;
-    case BuildingUsage.LOGEMENT_COLLECTIF:
-      table = MCGEO_LOGEMENT_COLLECTIF;
-      break;
-    case BuildingUsage.BUREAUX:
-      table = MCGEO_BUREAUX;
-      break;
-    case BuildingUsage.ENSEIGNEMENT_PRIMAIRE:
-    case BuildingUsage.ENSEIGNEMENT_SECONDAIRE:
-      table = MCGEO_ENSEIGNEMENT;
       break;
     default:
       return 0;

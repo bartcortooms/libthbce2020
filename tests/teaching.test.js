@@ -1,6 +1,6 @@
 // Teaching: uses 4 and 5 (schools) and 7 (higher education, research and unusual teaching) of Annexe III Tableau 4. Everything is invented.
 import { expect, it } from 'vitest'
-import { compileBioclimatic, higherEducationBbioCeiling, importRsee, importRseeOffice, importRseeSummer, inspectRsee, schoolBbioCeiling, simulate, siteOf, teachingClimate } from '../dist/index.js'
+import { bbioCeilingOf, cepCeilingsOf, compileBioclimatic, higherEducationBbioCeiling, importRsee, importRseeOffice, importRseeSummer, inspectRsee, schoolBbioCeiling, simulate, siteOf, teachingClimate } from '../dist/index.js'
 import { UsageType } from '../dist/method/core/building/types.js'
 import { occupancyForShutters } from '../dist/method/core/internal-gains/conventional-scenario.js'
 import { useScenario } from '../dist/method/core/internal-gains/use-scenarios.js'
@@ -274,4 +274,48 @@ it('has the highest Bbio of schools', () => {
   expect(() => at({ permitDepositDate: '2022-06-30' })).toThrow(/1 July 2022/)
   expect(() => at({ usage: HIGHER })).toThrow(/usage 4/)
   expect(() => at({ referenceArea: 0 })).toThrow(/useful area/)
+})
+
+// The annex to article R. 172-4, by hand. III.II: Cep and Cep,nr share one factor, and its term for the area is divided by the mean of Cep,nr for both.
+const near = values => values.map(value => expect.closeTo(value, 9))
+const energyOf = facts => { const { cep, cepNr } = cepCeilingsOf(facts); return [cep.maximum, cepNr.maximum] }
+it('has the highest Cep and Cep,nr of schools', () => {
+  const school = (usage, referenceArea, more = {}) => ({ permitDepositDate: '2022-07-01', climateZone: 'H1b', altitude: 0, usage, referenceArea, category: 1, ...more })
+  // III.II.4: + 0.15 in H1b, + 0.15 in H3 above 800 m, 12.5 − 0.025 S up to 500 m², and + 0.05 in category 2.
+  expect(energyOf(school(PRIMARY, 100))).toEqual(near([72 * (1.15 + 10 / 65), 74.75 + 10]))
+  expect(energyOf(school(PRIMARY, 100, { category: 2 }))).toEqual(near([72 * (1.2 + 10 / 65), 78 + 10]))
+  for (const area of [500, 501, 5000]) expect(energyOf(school(SECONDARY, area, { climateZone: 'H3', altitude: 900 })), `${area} m²`).toEqual(near([82.8, 72.45]))
+  expect(cepCeilingsOf(school(PRIMARY, 100, { category: 2 })).cepNr.coefficients).toEqual({ geography: 0.15, noise: 0.05, area: expect.closeTo(10 / 65, 9) })
+  expect(() => cepCeilingsOf(school(PRIMARY, 100, { category: 3 }))).toThrow(/category 1 or 2/)
+  expect(() => cepCeilingsOf(school(PRIMARY, 100, { category: undefined }))).toThrow(/category/)
+  expect(() => cepCeilingsOf(school(PRIMARY, 100, { permitDepositDate: '2022-06-30' }))).toThrow(/1 July 2022/)
+  // The category changes nothing for the Bbio, and may be there.
+  const { category, ...facts } = school(SECONDARY, 200)
+  expect([bbioCeilingOf(facts), bbioCeilingOf({ ...facts, category })]).toEqual([schoolBbioCeiling(facts), schoolBbioCeiling(facts)])
+})
+
+it('has the highest Cep and Cep,nr of higher education', () => {
+  const at = (climateZone, category, altitude = 0) => ({ permitDepositDate: '2026-05-01', climateZone, altitude, usage: HIGHER, category })
+  // III.II.7: + 0.2 in H2d, + 0.1 in H2c above 800 m, no term for the area, and + 0.05 for category 3 in H2d and H3 alone.
+  expect([at('H2d', 2), at('H2d', 3), at('H2c', 3, 900), at('H3', 3, 900)].map(energyOf)).toEqual([near([134.4, 122.4]), near([140, 127.5]), near([123.2, 112.2]), near([117.6, 107.1])])
+  const { usage, ...facts } = at('H2c', 3)
+  expect(bbioCeilingOf({ ...facts, usage })).toEqual(higherEducationBbioCeiling(facts))
+  expect(() => cepCeilingsOf({ ...at('H2d', 1), permitDepositDate: '2026-04-30' })).toThrow(/1 May 2026/)
+  expect(() => cepCeilingsOf({ ...at('H2d', 1), referenceArea: 800 })).toThrow(/referenceArea/)
+})
+
+it('has the highest Bbio, Cep and Cep,nr of offices', () => {
+  const office = (referenceArea, more = {}) => ({ permitDepositDate: '2024-12-31', climateZone: 'H1c', altitude: 0, usage: 3, referenceArea, category: 1, ...more })
+  // III.I.3: 95 × 1.2 in H1c, and the points for the area by the year of the permit. Above 10,000 m² they stay the same. Category 3 has 0.4 more.
+  for (const [year, ...points] of [[2022, 12, -6, -6.09, -9.15, -10.05, -14.55], [2025, 12, -6, -6.22, -13.7, -14.7, -19.7], [2028, 12, -6, -6.44, -21.4, -21.4, -21.4]]) {
+    expect([200, 500, 600, 4000, 5000, 12000].map(area => bbioCeilingOf(office(area, { permitDepositDate: `${year}-07-01` })).maximum), `${year}`).toEqual(near(points.map(more => 114 + more)))
+  }
+  expect(bbioCeilingOf(office(200, { category: 3 })).maximum).toBeCloseTo(126 + 38, 9)
+  // III.II.3: + 0.1 in H1c. 18 − 0.032 S up to 500 m², 6 − 0.008 S up to 1500 m², then −6. The category changes nothing.
+  for (const [area, more] of [[250, 10], [500, 2], [501, 1.992], [1000, -2], [1500, -6], [1501, -6], [9000, -6]]) {
+    for (const category of [1, 3]) expect(energyOf(office(area, { category })), `${area} m²`).toEqual(near([85 * (1.1 + more / 75), 82.5 + more]))
+  }
+  expect(() => bbioCeilingOf(office(200, { category: undefined }))).toThrow(/category/)
+  expect(() => cepCeilingsOf(office(0))).toThrow(/useful area/)
+  expect(() => bbioCeilingOf(office(200, { permitDepositDate: '2022-06-30' }))).toThrow(/1 July 2022/)
 })

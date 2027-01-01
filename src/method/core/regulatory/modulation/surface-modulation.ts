@@ -1,6 +1,6 @@
 /**
  * Surface modulation coefficients
- * Mbsurf_moy, Mbsurf_tot, Mcsurf_moy, Mcsurf_tot, Misurf_moy, Misurf_tot
+ * Mbsurf_moy, Mbsurf_tot, Misurf_moy, Misurf_tot
  */
 
 import { BuildingUsage } from '../types.js';
@@ -261,91 +261,6 @@ function calculateMbsurfTotValue(
 
     default:
       return constant(0, exact);
-  }
-}
-
-/**
- * Calculate Mcsurf_moy for Cep_max based on average dwelling surface
- * @param buildingUsage Building usage type
- * @param surfaceMoyLgt Average dwelling surface in m²
- * @param cepNrMaxMoyen Base Cep,nr_max value
- * @returns Mcsurf_moy coefficient
- */
-export function calculateMcsurfMoy(
-  buildingUsage: BuildingUsage,
-  surfaceMoyLgt: number | undefined,
-  cepNrMaxMoyen: number
-): number {
-  if (!surfaceMoyLgt) return 0;
-
-  switch (buildingUsage) {
-    case BuildingUsage.MAISON_INDIVIDUELLE:
-      if (surfaceMoyLgt <= 100) {
-        return (49.5 - 0.55 * surfaceMoyLgt) / cepNrMaxMoyen;
-      } else if (surfaceMoyLgt <= 150) {
-        return (14.5 - 0.2 * surfaceMoyLgt) / cepNrMaxMoyen;
-      } else {
-        return -15.5 / cepNrMaxMoyen;
-      }
-
-    case BuildingUsage.LOGEMENT_COLLECTIF:
-      if (surfaceMoyLgt <= 40) {
-        return (45 - 1 * surfaceMoyLgt) / cepNrMaxMoyen;
-      } else if (surfaceMoyLgt <= 80) {
-        return (15 - 0.25 * surfaceMoyLgt) / cepNrMaxMoyen;
-      } else if (surfaceMoyLgt <= 120) {
-        return (3 - 0.1 * surfaceMoyLgt) / cepNrMaxMoyen;
-      } else {
-        return -9 / cepNrMaxMoyen;
-      }
-
-    default:
-      return 0;
-  }
-}
-
-/**
- * Calculate Mcsurf_tot for Cep_max based on total reference surface
- * @param buildingUsage Building usage type
- * @param surfaceRef Reference surface in m²
- * @param cepNrMaxMoyen Base Cep,nr_max value
- * @returns Mcsurf_tot coefficient
- */
-export function calculateMcsurfTot(
-  buildingUsage: BuildingUsage,
-  surfaceRef: number,
-  cepNrMaxMoyen: number
-): number {
-  switch (buildingUsage) {
-    case BuildingUsage.MAISON_INDIVIDUELLE:
-      return 0;
-
-    case BuildingUsage.LOGEMENT_COLLECTIF:
-      if (surfaceRef <= 1300) {
-        return (13 - 0.01 * surfaceRef) / cepNrMaxMoyen;
-      } else {
-        return 0;
-      }
-
-    case BuildingUsage.BUREAUX:
-      if (surfaceRef <= 500) {
-        return (18 - 0.032 * surfaceRef) / cepNrMaxMoyen;
-      } else if (surfaceRef <= 1500) {
-        return (6 - 0.008 * surfaceRef) / cepNrMaxMoyen;
-      } else {
-        return -6 / cepNrMaxMoyen;
-      }
-
-    case BuildingUsage.ENSEIGNEMENT_PRIMAIRE:
-    case BuildingUsage.ENSEIGNEMENT_SECONDAIRE:
-      if (surfaceRef <= 500) {
-        return (12.5 - 0.025 * surfaceRef) / cepNrMaxMoyen;
-      } else {
-        return 0;
-      }
-
-    default:
-      return 0;
   }
 }
 

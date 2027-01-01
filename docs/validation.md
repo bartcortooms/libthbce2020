@@ -763,13 +763,18 @@ On 1 January 2027 we compared the maxima of the annex to article R. 172-4 with t
 | Houses | 107,945 | DH | 107,883 (99.9 %) |
 | Flats | 2,963 | Bbio, Cep and Cep,nr, all three | 2,946 (99.4 %) |
 | Flats | 2,963 | DH | 2,963 |
-| Primary and secondary schools | 285 | Bbio, DH | 285 |
+| Primary and secondary schools | 285 | Bbio, Cep and Cep,nr, all three | 285 |
+| Primary and secondary schools | 285 | DH | 285 |
+| Offices | 1,823 | Bbio | 1,780 (97.6 %) |
+| Offices | 1,823 | Cep and Cep,nr | 1,821 (99.9 %) |
 | Offices | 1,823 | DH | 1,823 |
 
-- **The area is worked back.** The database gives areas as ranges, so we took the area of houses and flats from the published adjustments for area. The check covers the formula and its tables, and not the choice of the area.
+- **The area is worked back.** The database gives areas as ranges, or leaves them out, so we took the area of houses, flats and offices from the published adjustments for area. The check covers the formula and its tables, and not the choice of the area. Schools have their area in the database: we took the sum over the zones of a building with the same use.
 - **What is left.** Of the 227 houses, 86 agree with the other edition of the annex. Most others, and most of the 17 flats, stand in category 2 while their published adjustment for noise or category is zero, which contradicts itself. For 62 houses we give no DH limit: their file states category 2 without the cooling or the climate that it requires, or no category.
 - **No limit is a limit too.** Offices in category 3 have no maximum for DH, and the database and the library agree on all 58.
-- **Not compared:** the Bbio and Cep limits of offices. They depend on the area of the whole building, which the ranges of the database do not give for a building with several zones. The library gives no Cep limit for schools yet.
+- **Offices.** All three limits agree in 1,778 of the 1,823 zones. Of the other 45, 33 have a permit of 2022 to 2024 and the Bbio limit of a permit from 2025, and agree with it. Ten stand in category 3 with a published term between 0 and 0.4, where the annex has 0.4. In the last two, the adjustments for Bbio and for Cep belong to different areas.
+- **Category 2 in schools** raises their Cep limit by 0.05 times the mean, and all 12 such zones have it in their limit, although 11 publish a term of zero.
+- **Not compared:** higher education and the other uses that came in 2026. The database has no permits after 2025.
 
 ## Imported study files
 

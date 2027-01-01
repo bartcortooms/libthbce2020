@@ -1,15 +1,16 @@
 import type { Ceiling, HouseCeilingFacts } from './ceilings.js'
 import { guarded, invalid, requireKeys, snapshot } from './input.js'
-import { getAltitudeBand } from './method/core/regulatory/climate-zones.js'
-import { BBIO_MAX_MOYEN, MBGEO_ENSEIGNEMENT } from './method/core/regulatory/constants.js'
+import { BBIO_MAX_MOYEN } from './method/core/regulatory/constants.js'
+import { calculateMbbruit } from './method/core/regulatory/modulation/building-modulation.js'
+import { calculateMbgeo } from './method/core/regulatory/modulation/geographic-modulation.js'
 import { calculateMbsurfTotExact } from './method/core/regulatory/modulation/surface-modulation.js'
 import { add, decimal, multiply, project } from './method/core/regulatory/bbio-dh-precision.js'
 import { isPermitDate } from './method/core/regulatory/residential-edition.js'
-import { areaCounts, bbioCeilingOfUse, categoryCounts } from './method/core/regulatory/bbio-ceilings-of-uses.js'
+import { areaCounts, bbioCeilingOfUse, categoryCounts, FIRST_PERMITS } from './method/core/regulatory/bbio-ceilings-of-uses.js'
 import type { HeatNetwork } from './method/core/regulatory/calculators/residential-collective-maxima-raw.js'
-import { areaCountsForCep, cepCeilingsOfUse, networkCounts, type EnergyCeilingOfUse } from './method/core/regulatory/cep-ceilings-of-uses.js'
+import { areaCountsForCep, categoryCountsForCep, cepCeilingsOfUse, networkCounts, type EnergyCeilingOfUse } from './method/core/regulatory/cep-ceilings-of-uses.js'
 import { UsageType } from './method/core/building/types.js'
-import { BuildingUsage, ClimateZone } from './method/core/regulatory/types.js'
+import { BuildingUsage, ClimateZone, type ConstraintCategory } from './method/core/regulatory/types.js'
 
 /** The facts of a building for higher education or research, or for teaching of an unusual kind: use 7 of Annexe III Tableau 4. */
 export interface HigherEducationBbioFacts extends Pick<HouseCeilingFacts, 'permitDepositDate' | 'climateZone' | 'altitude'> {
@@ -32,51 +33,70 @@ export function higherEducationBbioCeiling(facts: HigherEducationBbioFacts): Cei
   return guarded(() => {
     const input = snapshot(facts, 'ceilings')
     requireKeys(input, ['permitDepositDate', 'climateZone', 'altitude', 'category'], 'ceilings')
-    const { permitDepositDate, climateZone, altitude, category } = input
-    if (!isPermitDate(permitDepositDate) || permitDepositDate < '2026-05-01') invalid('ceilings.permitDepositDate', 'Give the date of the permit as YYYY-MM-DD. This use has a maximum from 1 May 2026.')
-    requirePlace(climateZone, altitude)
-    if (![1, 2, 3].includes(category)) invalid('ceilings.category', 'Give category 1, 2 or 3 of Chapter V.')
-    const { base, exact, geography, noise } = bbioCeilingOfUse(UsageType.HIGHER_EDUCATION, { climateZone, altitude, category })!
-    return { maximum: project(exact), unit: 'points', base, coefficients: { geography, noise } }
+    return bbioOf(placeOf({ ...input, usage: 7 })) as Ceiling<'points', Coefficients>
   })
 }
 
-/** The facts of a library (use 6), a hotel (8 to 11), a crèche (12), a restaurant (13 to 16), a shop (17), changing rooms (18), residential care (19), a health establishment by night (20) or by day (21), an airport (22), industry (23 and 24), a sports hall (25 and 28) or a school canteen (26 and 27). The place changes all their maxima, and the category and the area those of some. */
+/** The facts of offices (use 3), a school (4 and 5), a library (6), higher education (7), a hotel (8 to 11), a crèche (12), a restaurant (13 to 16), a shop (17), changing rooms (18), residential care (19), a health establishment by night (20) or by day (21), an airport (22), industry (23 and 24), a sports hall (25 and 28) or a school canteen (26 and 27). The place changes all their maxima, and the category and the area those of some. */
 export interface UseCeilingFacts extends Pick<HouseCeilingFacts, 'permitDepositDate' | 'climateZone' | 'altitude'> {
-  usage: 6 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28
-  /** The category of external constraints of Chapter V. Libraries, hotels, crèches and shops need it, and the others leave it out. */
+  usage: 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28
+  /** The category of external constraints of Chapter V. Offices, libraries, higher education, hotels, crèches and shops need it, and schools for their Cep: 1 or 2, as their table has no other. The others leave it out. */
   category?: 1 | 2 | 3
-  /** The useful area in m² of all parts of the building with this use. Shops, health establishments by day and industry need it, a hotel at night with 3 to 5 stars for its Cep, and the others leave it out. */
+  /** The useful area in m² of all parts of the building with this use. Offices, schools, shops, health establishments by day and industry need it, a hotel at night with 3 to 5 stars for its Cep, and the others leave it out. */
   referenceArea?: number
   /** Only for the Cep of industry by day (24) with a permit before 2028: a building on a classed network, under article L. 712-1 of the Code de l'énergie, may need more. */
   heatNetwork?: HeatNetwork
 }
-const withOwnCeilings: readonly number[] = [6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28] satisfies readonly UseCeilingFacts['usage'][]
+const withOwnCeilings: readonly number[] = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28] satisfies readonly UseCeilingFacts['usage'][]
+/** The uses that have maxima since 1 July 2022. Their Bbio is in the tables of homes. */
+const SINCE_2022: Partial<Record<UsageType, BuildingUsage>> = {
+  [UsageType.OFFICE]: BuildingUsage.BUREAUX, [UsageType.PRIMARY_EDUCATION]: BuildingUsage.ENSEIGNEMENT_PRIMAIRE, [UsageType.SECONDARY_EDUCATION_DAY]: BuildingUsage.ENSEIGNEMENT_SECONDAIRE
+}
+const isSchool = (usage: UsageType) => usage === UsageType.PRIMARY_EDUCATION || usage === UsageType.SECONDARY_EDUCATION_DAY
+const categoryForBbio = (usage: UsageType) => usage === UsageType.OFFICE || categoryCounts(usage), areaForBbio = (usage: UsageType) => SINCE_2022[usage] !== undefined || areaCounts(usage)
 
 function requireArea(area: number | undefined): void {
   if (!(typeof area === 'number' && Number.isFinite(area) && area > 0)) invalid('ceilings.referenceArea', 'Give the useful area in m².')
 }
+function requireCategory(usage: UsageType, category: number | undefined, forCep: boolean): void {
+  if (![1, 2, 3].includes(category as number)) invalid('ceilings.category', 'Give category 1, 2 or 3 of Chapter V.')
+  if (forCep && isSchool(usage) && category === 3) invalid('ceilings.category', 'Give category 1 or 2 of Chapter V. The table of schools has no value for category 3.')
+}
+const firstDays: Readonly<Record<string, string>> = { '2022-07-01': '1 July 2022', '2026-05-01': '1 May 2026' }
+function requirePermit(usage: UsageType, permitDepositDate: string): void {
+  const first = FIRST_PERMITS[usage]!
+  if (!isPermitDate(permitDepositDate) || permitDepositDate < first) invalid('ceilings.permitDepositDate', `Give the date of the permit as YYYY-MM-DD. This use has a maximum from ${firstDays[first]}.`)
+}
 function placeOf(facts: UseCeilingFacts, among = withOwnCeilings, forCep = false): UseCeilingFacts {
   const input = snapshot(facts, 'ceilings')
   const { permitDepositDate, climateZone, altitude, usage, category, referenceArea, heatNetwork } = input
-  if (!isPermitDate(permitDepositDate) || permitDepositDate < '2026-05-01') invalid('ceilings.permitDepositDate', 'Give the date of the permit as YYYY-MM-DD. This use has a maximum from 1 May 2026.')
-  requirePlace(climateZone, altitude)
   if (!among.includes(usage)) invalid('ceilings.usage', 'Give one of these uses of Annexe III Tableau 4: ' + among.join(', ') + '.')
-  const withNetwork = forCep && networkCounts(usage, permitDepositDate), withArea = areaCounts(usage) || (areaCountsForCep(usage) && (forCep || referenceArea !== undefined))
-  requireKeys(input, ['permitDepositDate', 'climateZone', 'altitude', 'usage', ...(categoryCounts(usage) ? ['category'] : []), ...(withArea ? ['referenceArea'] : []), ...(withNetwork ? ['heatNetwork'] : [])], 'ceilings')
+  requirePermit(usage, permitDepositDate)
+  requirePlace(climateZone, altitude)
+  // What counts for the Cep alone may be given for the Bbio too, so that one set of facts serves both.
+  const asked = (ofBbio: boolean, ofCep: boolean, given: unknown) => ofBbio || (ofCep && (forCep || given !== undefined))
+  const withNetwork = forCep && networkCounts(usage, permitDepositDate), withArea = asked(areaForBbio(usage), areaCountsForCep(usage), referenceArea), withCategory = asked(categoryForBbio(usage), categoryCountsForCep(usage), category)
+  requireKeys(input, ['permitDepositDate', 'climateZone', 'altitude', 'usage', ...(withCategory ? ['category'] : []), ...(withArea ? ['referenceArea'] : []), ...(withNetwork ? ['heatNetwork'] : [])], 'ceilings')
   if (withNetwork && !['NONE', 'CONNECTED', 'CLASSED'].includes(heatNetwork as string)) invalid('ceilings.heatNetwork', 'Use NONE, CONNECTED or CLASSED. It changes the Cep maximum of this use for a permit before 2028.')
-  if (categoryCounts(usage) && ![1, 2, 3].includes(category as number)) invalid('ceilings.category', 'Give category 1, 2 or 3 of Chapter V.')
+  if (withCategory) requireCategory(usage, category, forCep)
   if (withArea) requireArea(referenceArea)
   return input
 }
 /** The terms that are added to 1. `noise` and `area` are there for a use that has them. */
 export interface UseCeilingTerms { readonly geography: number, readonly noise?: number, readonly area?: number }
-const termsOf = (usage: UsageType, { geography, noise, area }: Required<UseCeilingTerms>, withArea = areaCounts(usage)): UseCeilingTerms => ({ geography, ...(categoryCounts(usage) ? { noise } : {}), ...(withArea ? { area } : {}) })
-function bbioOf({ usage, climateZone, altitude, category, referenceArea: areaM2 }: UseCeilingFacts): Ceiling<'points', UseCeilingTerms> {
-  const found = bbioCeilingOfUse(usage, { climateZone, altitude, category, areaM2 })!
-  return { maximum: project(found.exact), unit: 'points', base: found.base, coefficients: termsOf(usage, found) }
+const termsOf = ({ geography, noise, area }: Required<UseCeilingTerms>, withNoise: boolean, withArea: boolean): UseCeilingTerms => ({ geography, ...(withNoise ? { noise } : {}), ...(withArea ? { area } : {}) })
+/** III.I.3 and 4 (AMB-678 and AMB-479). That of offices depends on the year of the permit. */
+function bbioSince2022(use: BuildingUsage, { permitDepositDate, climateZone, altitude, category, referenceArea }: UseCeilingFacts) {
+  const base = BBIO_MAX_MOYEN[use], zone = ClimateZone[climateZone], geography = calculateMbgeo(use, zone, altitude), noise = calculateMbbruit(use, zone, undefined, category as ConstraintCategory | undefined)
+  const area = calculateMbsurfTotExact(use, referenceArea!, base, Number(permitDepositDate.slice(0, 4)))
+  return { base, geography, noise, area: project(area), exact: multiply(decimal(base), add(add(add(decimal(1), decimal(geography)), decimal(noise)), area)) }
 }
-const energyCeiling = (usage: UsageType, found: EnergyCeilingOfUse) => ({ maximum: found.maximum, unit: 'kWhep/m²/year' as const, base: found.base, coefficients: termsOf(usage, found, areaCountsForCep(usage)) })
+function bbioOf(facts: UseCeilingFacts): Ceiling<'points', UseCeilingTerms> {
+  const { usage, climateZone, altitude, category, referenceArea: areaM2 } = facts, use = SINCE_2022[usage]
+  const found = use === undefined ? bbioCeilingOfUse(usage, { climateZone, altitude, category, areaM2 })! : bbioSince2022(use, facts)
+  return { maximum: project(found.exact), unit: 'points', base: found.base, coefficients: termsOf(found, categoryForBbio(usage), areaForBbio(usage)) }
+}
+const energyCeiling = (usage: UsageType, found: EnergyCeilingOfUse) => ({ maximum: found.maximum, unit: 'kWhep/m²/year' as const, base: found.base, coefficients: termsOf(found, categoryForBbio(usage) || categoryCountsForCep(usage), areaCountsForCep(usage)) })
 function cepOf({ usage, climateZone, altitude, category, referenceArea: areaM2, heatNetwork }: UseCeilingFacts): CepCeilings {
   const { cep, cepNr } = cepCeilingsOfUse(usage, { climateZone, altitude, category, areaM2, onClassedNetwork: heatNetwork === 'CLASSED' })!
   return { cep: energyCeiling(usage, cep), cepNr: energyCeiling(usage, cepNr) }
@@ -89,14 +109,14 @@ export interface CepCeilings {
 }
 
 /**
- * ✅ Annexe à l'article R.172-4, II.I, III.I.6, 8 to 28 (AMB-484, AMB-503, AMB-662, AMB-664, AMB-666, AMB-668, AMB-670, AMB-672 and AMB-674): the highest Bbio allowed for
- * the uses of `UseCeilingFacts`. Like use 7 they came with décret 2026-16.
+ * ✅ Annexe à l'article R.172-4, II.I, III.I.3 to 28 (AMB-678, AMB-479, AMB-474, AMB-484, AMB-503, AMB-662, AMB-664, AMB-666, AMB-668, AMB-670, AMB-672 and AMB-674): the highest Bbio allowed for
+ * the uses of `UseCeilingFacts`. Offices and schools have one since 1 July 2022. The others came with décret 2026-16.
  */
 export const bbioCeilingOf = (facts: UseCeilingFacts): Ceiling<'points', UseCeilingTerms> => guarded(() => bbioOf(placeOf(facts)))
 
 /**
- * ✅ The same annexe, II.II, III.II.6, 8 to 28 (AMB-646, AMB-643, AMB-662, AMB-664, AMB-666, AMB-668, AMB-670, AMB-672 and AMB-674): the highest Cep and Cep,nr allowed for these uses.
- * The values are the same in the editions from 1 May and from 1 July 2026.
+ * ✅ The same annexe, II.II, III.II.3 to 28 (AMB-678, AMB-479, AMB-474, AMB-646, AMB-643, AMB-662, AMB-664, AMB-666, AMB-668, AMB-670, AMB-672 and AMB-674): the highest Cep and Cep,nr allowed for these uses.
+ * The values are the same in all editions that have the use.
  */
 export const cepCeilingsOf = (facts: UseCeilingFacts): CepCeilings => guarded(() => cepOf(placeOf(facts, withOwnCeilings, true)))
 
@@ -124,16 +144,8 @@ export function schoolBbioCeiling(facts: SchoolBbioFacts): Ceiling<'points', { r
   return guarded(() => {
     const input = snapshot(facts, 'ceilings')
     requireKeys(input, ['permitDepositDate', 'climateZone', 'altitude', 'usage', 'referenceArea'], 'ceilings')
-    const { permitDepositDate, climateZone, altitude, usage, referenceArea } = input
-    if (!isPermitDate(permitDepositDate) || permitDepositDate < '2022-07-01') invalid('ceilings.permitDepositDate', 'Give the date of the permit as YYYY-MM-DD. Schools have a maximum from 1 July 2022.')
-    requirePlace(climateZone, altitude)
-    if (usage !== 4 && usage !== 5) invalid('ceilings.usage', 'Give usage 4 (primary school) or 5 (secondary school).')
-    if (typeof referenceArea !== 'number' || !Number.isFinite(referenceArea) || referenceArea <= 0) invalid('ceilings.referenceArea', 'Give the useful area in m².')
-    const use = usage === 4 ? BuildingUsage.ENSEIGNEMENT_PRIMAIRE : BuildingUsage.ENSEIGNEMENT_SECONDAIRE, base = BBIO_MAX_MOYEN[use]
-    const geography = MBGEO_ENSEIGNEMENT[getAltitudeBand(altitude)][ClimateZone[climateZone]]
-    const area = calculateMbsurfTotExact(use, referenceArea, base, undefined)
-    const exact = multiply(decimal(base), add(add(decimal(1), decimal(geography)), area))
-    return { maximum: project(exact), unit: 'points', base, coefficients: { geography, area: project(area) } }
+    if (input.usage !== 4 && input.usage !== 5) invalid('ceilings.usage', 'Give usage 4 (primary school) or 5 (secondary school).')
+    return bbioOf(placeOf(input)) as Ceiling<'points', { readonly geography: number, readonly area: number }>
   })
 }
 

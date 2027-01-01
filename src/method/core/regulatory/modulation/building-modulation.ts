@@ -1,6 +1,6 @@
 /**
  * Building-specific modulation coefficients
- * Mbcombles, Mbbruit, Mccombles, Mccat, Micombles
+ * Mbcombles, Mbbruit, Micombles
  */
 
 import { BuildingUsage, ClimateZone, NoiseZone, ConstraintCategory } from '../types.js';
@@ -140,54 +140,6 @@ export function calculateMbbruit(
     case BuildingUsage.ENSEIGNEMENT_PRIMAIRE:
     case BuildingUsage.ENSEIGNEMENT_SECONDAIRE:
       return 0; // No noise modulation for schools
-
-    default:
-      return 0;
-  }
-}
-
-/**
- * Calculate Mccombles coefficient for Cep_max (attic modulation)
- * Same as Mbcombles
- */
-export const calculateMccombles = calculateMbcombles;
-
-/**
- * Calculate Mccat coefficient for Cep_max (constraint category modulation)
- * @param buildingUsage Building usage type
- * @param constraintCategory External constraint category
- * @param climateZone Climate zone
- * @returns Mccat coefficient
- */
-export function calculateMccat(
-  buildingUsage: BuildingUsage,
-  constraintCategory: ConstraintCategory | undefined,
-  climateZone: ClimateZone
-): number {
-  if (!constraintCategory || constraintCategory === ConstraintCategory.CATEGORY_1) {
-    return 0; // No modulation for category 1
-  }
-
-  switch (buildingUsage) {
-    case BuildingUsage.MAISON_INDIVIDUELLE:
-    case BuildingUsage.LOGEMENT_COLLECTIF:
-      if (
-        constraintCategory === ConstraintCategory.CATEGORY_2 &&
-        (climateZone === ClimateZone.H2d || climateZone === ClimateZone.H3)
-      ) {
-        return 0.1;
-      }
-      return 0;
-
-    case BuildingUsage.BUREAUX:
-      return 0; // No constraint category modulation for offices
-
-    case BuildingUsage.ENSEIGNEMENT_PRIMAIRE:
-    case BuildingUsage.ENSEIGNEMENT_SECONDAIRE:
-      if (constraintCategory === ConstraintCategory.CATEGORY_2) {
-        return 0.05;
-      }
-      return 0;
 
     default:
       return 0;
