@@ -12,6 +12,7 @@ import { isAssumed } from './method/simulation/office-hot-water.js'
 import { officeProfile } from './method/simulation/official-differences.js'
 import { usesEnergyRule } from './method/simulation/energy-comparison.js'
 import { isOfSeveralUses } from './method/simulation/office-lifts.js'
+import { annexEditionOf } from './method/core/regulatory/annex-edition.js'
 import type { LiftInstallation, LiftZone, LiftZoneOfRooms } from './method/core/lifts.js'
 import type { BuildingPhotovoltaicInstallation } from './method/core/generation/photovoltaic-field.js'
 import { plantsOfUses, usesTogether, type PlantOfUses, type SharedByUses } from './uses-on-one-plant.js'
@@ -130,6 +131,8 @@ function liftsOf(study: Declared): LiftInstallation | undefined {
   const own = equipmentOf(study)?.lifts
   return 'installation' in study ? usesOf(study)?.installedUses?.lifts as LiftInstallation | undefined : isOfSeveralUses(own) ? own : undefined
 }
+/** The edition of the text for the permit of a use, which fixes the trips that people make (AMB-491). */
+const editionOf = (study: Declared) => annexEditionOf('installation' in study ? study.permitDepositDate : study.dhFiling?.permitDepositDate)
 /** A lift of several uses makes the trips of all of them (Eqs. 2282 and 2296). So each has to name the same lifts and zones, as they are in the building. */
 function checkLifts(placed: readonly Placed[]): void {
   const inZone = new Map<string, Declared[]>()
@@ -148,6 +151,7 @@ function checkLifts(placed: readonly Placed[]): void {
     const own = lifts[i]
     if (!own || !isCommon(own, one)) return
     placed.forEach((other, k) => check(!own.zones.some(({ id }) => id === zoneIn(other.study).id) || same(lifts[k], own), at(one), 'A lift of several uses makes the trips of all of them. Every use that it serves names the same zones and lifts (AMB-652).'))
+    check(placed.every(({ study }) => !own.zones.some(({ id }) => id === zoneIn(study).id) || editionOf(study) === editionOf(one.study)), at(one), 'The uses on one lift have permits from before 1 May 2026, or all from that day on. A use without a date counts as the second. The order of 19 March 2026 changed the trips that people make, and the lift has one number of them (AMB-647).')
   })
 }
 function checkHotWater(study: Declared, path: string): void {

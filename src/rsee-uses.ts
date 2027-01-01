@@ -54,7 +54,7 @@ export interface RseeUse {
   readonly homes?: readonly Pick<RseeZoneOfGroups, 'energy' | 'options'>[]
   /** Only of the other uses: each group with its study, as `importRseeOfficeGroups` gives them. Without groups when `blockers` holds anything. */
   readonly rooms?: Omit<RseeOfficeGroupsImport, 'envelope'>
-  /** Boilers or a heat network serve this use and another. Its DH then comes only from `studies`, which `simulateUses` calculates together (AMB-462). */
+  /** Boilers or a heat network serve this use and another. Its DH then comes only from `studies`, which `simulateUses` calculates together (AMB-462). The studies of homes say so with `servesOtherUses`, and have none in `summer`. */
   readonly onCommonPlant?: true
   /** Why this use has no DH: equipment that serves others too, or may do so. A group can have blockers of its own. */
   readonly blockers: readonly RseeUsesNote[]
@@ -189,9 +189,20 @@ function studiesOf({ use, homes, rooms }: RseeUse): RseeStudiesOfUse | undefined
 
 type OfRooms = NonNullable<BioclimaticDeclaration['officeEquipment']>
 const declaredIn = (use: RseeUse): readonly (StudyDeclaration | BioclimaticDeclaration)[] => studiesOf(use)?.zones.flatMap(({ groups }) => groups) ?? []
+/** Homes that say that their boiler or network also serves another use, so that nobody calculates them without it. */
+function marked(declaration: StudyDeclaration): StudyDeclaration {
+  const boiler = boilerIn(declaration)?.boiler, { installation } = declaration
+  return { ...declaration, installation: { ...installation, components: installation.components.map(component => component === boiler ? { ...boiler, installation: { ...boiler.installation, servesOtherUses: true } } as typeof component : component) } }
+}
+/** The same for one group. The study for its DH alone can have equipment that stands for the plant, so there is none. */
+function onPlantOfUses({ declaration, summer, ...read }: RseeEnergyImport): RseeEnergyImport {
+  const { declaration: alone, ...known } = summer
+  void alone
+  return { ...read, ...(declaration && { declaration: marked(declaration) }), summer: known }
+}
 /** The rooms of a use on the common plant with this name. */
 function namedOn(use: RseeUse, sharedAs: string, connection: 'PERMANENT' | 'ISOLATABLE'): RseeUse {
-  if (!use.rooms) return { ...use, onCommonPlant: true }
+  if (!use.rooms) return { ...use, homes: use.homes!.map(zone => ({ ...zone, energy: zone.energy.map(onPlantOfUses) })), onCommonPlant: true }
   const groups = use.rooms.groups.map(group => {
     const own = group.declaration?.officeEquipment, heating = own?.heating
     return !heating || (heating.kind !== 'BOILER' && heating.kind !== 'HEAT_NETWORK') ? group : { ...group, declaration: { ...group.declaration!, officeEquipment: { ...own, heating: { ...heating, sharedAs, connection } } as OfRooms } }

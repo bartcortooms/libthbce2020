@@ -23,7 +23,7 @@ const without = (value, ...keys) => Object.fromEntries(Object.entries(value).fil
 /** Flats on a boiler, or on what `edit` makes of it. */
 function homes({ edit = () => {}, profile, connection = 'ISOLATABLE', withTank = false } = {}) {
   const study = flatsOf(declaration(compile(exampleCombi(), climate)), flats), boiler = plantIn(study), { installation } = boiler
-  installation.homes = flats
+  Object.assign(installation, { homes: flats, servesOtherUses: true })
   Object.assign(installation.generator, { location: 'HEATED_VOLUME' })
   const control = without(installation.generationControl, 'constantWaterC')
   installation.generationControl = { ...control, kind: 'NETWORK_FOLLOWING' }
@@ -163,6 +163,17 @@ describe('a plant that is not described alike', () => {
     await refused(change(({ heating }) => { heating.constantWaterC = 60 })).toThrow(/one temperature of its water/)
     await refused(change(({ hotWater }) => { hotWater.volumeL = 400 })).toThrow(/describe the same tank/)
   })
+  it('is refused for the flats by themselves, which keep their Bbio, and for flats that do not say it', async () => {
+    const marked = homes({ withTank: true }), study = compileDeclaration(marked, climate), fast = await loadFast(), alone = 'simulateUses calculates them together'
+    const { bbio, dh, cep } = await simulate(study, { indicators: ['bbio', 'dh', 'cep'] })
+    expect([bbio.status, fast.bbio(study).bbio]).toEqual(['computed', expect.closeTo(bbio.value, 6)])
+    for (const { status, reasons } of [dh, cep]) expect([status, reasons[0].message]).toEqual(['unsupported', expect.stringContaining(alone)])
+    for (const found of [fast.dh(study), fast.cep(study)]) expect(found).toMatchObject({ refused: 'EQUIPMENT', reason: expect.stringContaining('boilers or a heat network of several uses') })
+    const silent = homes({ withTank: true })
+    delete plantIn(silent).installation.servesOtherUses
+    await refused([use('homes', compileDeclaration(silent, climate)), use('school', compileBioclimatic(school(silent), climate))]).toThrow(/Give servesOtherUses: true/)
+    await refused([use('homes', study), use('school', compileBioclimatic(school(marked, { sharedAs: false }), climate))]).toThrow(/No other use of the building has equipment with this name/)
+  }, 60000)
   it('is refused for a school by itself, and without a word on its networks', async () => {
     const own = school(homes({ withTank: true })), study = compileBioclimatic(own, climate), { dh, office } = await simulate(study, { indicators: ['dh', 'cep'] })
     for (const { status, reasons } of [dh, office.cep]) expect([status, reasons[0].message]).toEqual(['unsupported', expect.stringContaining('simulateUses calculates them together')])

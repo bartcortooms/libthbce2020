@@ -14,14 +14,15 @@ import type { SharedGenerationSeason } from './method/simulation/thc-hourly-cont
 
 type Declared = StudyDeclaration | BioclimaticDeclaration
 /** What one study says of boilers or a network that can serve other uses too. */
-interface Said { readonly name: string, readonly path: string, readonly machines: CommonMachines, readonly connection: string | undefined, readonly constantWaterC: number | undefined }
+interface Said { readonly name: string, readonly path: string, readonly machines: CommonMachines, readonly connection: string | undefined, readonly constantWaterC: number | undefined,
+  /** The field that says that other uses have it too, and whether it is there. */ readonly mark: string, readonly isMarked: boolean }
 
 /** What the boilers of homes do for their hot water, which is always theirs. */
 function ofHomes(study: StudyDeclaration): Said | undefined {
   const found = boilerIn(study)
   if (!found) return undefined
   const { path, boiler: { installation, hotWater } } = found, { generator, tank, ecsOperatingWaterC, unheatedBufferFactor, generationControl } = installation
-  return { name: generator.generationId, path, connection: usesOf(study)?.seasonalNetworkConnections?.connection, constantWaterC: generationControl.kind === 'CONSTANT' ? generationControl.constantWaterC : undefined,
+  return { name: generator.generationId, path, mark: path + '.installation.servesOtherUses', isMarked: installation.servesOtherUses === true, connection: usesOf(study)?.seasonalNetworkConnections?.connection, constantWaterC: generationControl.kind === 'CONSTANT' ? generationControl.constantWaterC : undefined,
     machines: { generator: generator as unknown as SharedHeatGeneratorDeclaration, bufferFactor: unheatedBufferFactor,
       hotWater: { departureC: hotWater.declaration.distributionTemperature, ...(ecsOperatingWaterC !== undefined && { boilerWaterC: ecsOperatingWaterC }), ...(tank && { tank: tank as unknown as NonNullable<NonNullable<CommonMachines['hotWater']>['tank']> }) } } }
 }
@@ -30,7 +31,7 @@ const waterOf = (water: OfficeWaterOfBoiler): NonNullable<CommonMachines['hotWat
 function ofRooms({ heating, hotWater }: OfficeEquipment): Said | undefined {
   if (!canBeCommon(heating) || heating.sharedAs === undefined) return undefined
   const owner = { generatorId: heating.sharedAs, generationId: heating.sharedAs }, groupId = 'group'
-  return { name: heating.sharedAs, path: 'officeEquipment.heating', connection: heating.connection, constantWaterC: heating.kind === 'BOILER' ? heating.constantWaterC : undefined,
+  return { name: heating.sharedAs, path: 'officeEquipment.heating', mark: 'officeEquipment.heating.sharedAs', isMarked: true, connection: heating.connection, constantWaterC: heating.kind === 'BOILER' ? heating.constantWaterC : undefined,
     machines: { generator: { ...(heating.kind === 'BOILER' ? boilersIn(heating, groupId) : substationIn(heating, groupId)), ...owner } as SharedHeatGeneratorDeclaration, bufferFactor: heating.bufferFactor ?? 1, ...(isOfBoiler(hotWater) && { hotWater: waterOf(hotWater) }) } }
 }
 const said = (study: Declared): Said | undefined => 'installation' in study ? ofHomes(study) : ofRooms((study.officeEquipment ?? {}) as unknown as OfficeEquipment)
@@ -54,7 +55,10 @@ function checkMachines({ hotWater }: CommonMachines, at: string) {
 /** Checks what the studies say of the plants that they share by name, and gives these plants. `profileOf`: how each use calculates. */
 export function plantsOfUses(placed: readonly StudyOfUse[], profileOf: (study: Declared) => unknown): readonly PlantOfUses[] {
   const all = placed.flatMap(one => { const own = said(one.study); return own ? [{ ...one, said: own }] : [] }), names = new Set(all.filter(one => all.some(other => other.use !== one.use && other.said.name === one.said.name)).map(one => one.said.name))
-  for (const { study, path, said: { name } } of all) if (!('installation' in study)) check(names.has(name), `${path}.officeEquipment.heating.sharedAs`, 'No other use of the building has equipment with this name.')
+  for (const { path, said: { name, mark, isMarked } } of all) {
+    check(!isMarked || names.has(name), `${path}.${mark}`, 'No other use of the building has equipment with this name.')
+    check(isMarked || !names.has(name), `${path}.${mark}`, 'Give servesOtherUses: true for homes whose boilers or heat network also serve another use, so that nobody calculates them without it.')
+  }
   return [...names].map(name => {
     const on = all.filter(one => one.said.name === name), [first] = on as [typeof on[number]], uses = [...new Set(on.map(({ use }) => use))], at = (one: typeof first) => `${one.path}.${one.said.path}`
     check(placed.every(one => !uses.includes(one.use) || on.some(other => other.study === one.study)), at(first), 'Boilers or a heat network for several uses serve all groups of each of them.')
