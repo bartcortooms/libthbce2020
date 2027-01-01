@@ -9,12 +9,12 @@
 //! `balanced.rs` has the unit of one home with constant flows. All flows here are positive, those out of the rooms too, but for `Moved`.
 //! `air_units.rs` has the units whose coils heat or cool the rooms. Not here: ground ducts, and ventilation without fans.
 
-use crate::air::rho_moist;
+use crate::air::{density, rho_moist};
 use crate::air_units::{After, Handler, Worked};
 use crate::balanced::Bypass;
 use crate::climate::Air;
 use crate::rules::*;
-use crate::ventilation::{rho_room, Outlet};
+use crate::ventilation::Outlet;
 use crate::year::Moved;
 
 type R<T> = Result<T, String>;
@@ -428,6 +428,8 @@ pub struct Before {
     pub cools: bool,
     /// Its heating or its cooling starts again after an absence (Eq. 848, p. 561). Only for groups that such a unit serves.
     pub restarts: bool,
+    /// Its air has the density of `air::dry_air`.
+    pub dry: bool,
 }
 
 /// What a system did in an hour.
@@ -539,7 +541,7 @@ impl AirSystem {
             let r = &rooms[g.group];
             let (q, _) = g.extract.hour(occupied, extra);
             runs |= q > 0.0;
-            moved[g.group].q_repris -= rho_room(r.theta_i, r.omega) * q / 3600.0;
+            moved[g.group].q_repris -= density(r.dry, r.theta_i, r.omega) * q / 3600.0;
         }
         let Some(u) = &self.unit else { return SystemHour { runs, extra, ..Default::default() } };
         let [fan_extract, fan_supply] = if extra { u.fans_extra } else { u.fans[occupied as usize] };
@@ -579,7 +581,7 @@ impl AirSystem {
             g.blown = spec;
             let t;
             (t, g.rho) = behind_the_duct(y.t, around(rooms[g.group].theta_i), g.h_supply, g.rho * cond / 3600.0);
-            let q = rho_moist(t, y.omega) * spec / 3600.0;
+            let q = density(rooms[g.group].dry, t, y.omega) * spec / 3600.0;
             if q > 0.0 {
                 runs = true;
                 moved[g.group].blow(q, t, y.omega);

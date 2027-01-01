@@ -616,6 +616,7 @@ fn boiler(o: &Obj) -> R<BoilerData> {
             "oil" => Fuel::Oil,
             w => return o.unknown("fuel", w, "natural_gas, lpg, oil"),
         },
+        loading: Loading::ByHand,
         p_nom: o.num("kw", 0.1, 1e4)?,
         p_int: o.num("kw_part", 0.01, 1e4)?,
         r_nom: efficiency(o, "efficiency")?,

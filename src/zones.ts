@@ -1,6 +1,6 @@
 import { simulateBeside, version, type SimulationOptions } from './simulate.js'
 import { declaration, planOf, type Study } from './study.js'
-import { check, checkPlant, checkSettle, generationsOf, haveOnePlant, isPlantKind, same, ZONES, type SettleOption } from './common-plant.js'
+import { check, checkPlant, checkSettle, cooledWith, generationsOf, haveOnePlant, isPlantKind, same, ZONES, type SettleOption } from './common-plant.js'
 import { seasonsTogether, yearsTogether, type BesideOthers } from './years-together.js'
 import { spacesBeside, type SpacesBeside } from './shared-spaces.js'
 import type { StudyDeclaration } from './house.js'
@@ -85,7 +85,7 @@ export function declarationsOf(studies: readonly Study[]): readonly [StudyDeclar
 }
 
 const total = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0)
-const days = Array.from({ length: 365 }, (_, day) => day), isIn = (season: readonly boolean[]) => (day: number) => season[day] === true
+const days = Array.from({ length: 365 }, (_, day) => day), hours = Array.from({ length: 8760 }, (_, hour) => hour), isIn = (season: readonly boolean[]) => (hour: number) => season[hour] === true
 
 /** @internal The panels of a zone beside the electricity that the other uses in each hour, or nothing (AMB-224). */
 export type PanelsOf = (i: number, uses: readonly number[]) => { readonly panels?: ZoneOnPanels }
@@ -110,20 +110,20 @@ async function yearsBeside(studies: readonly Study[], options: SimulationOptions
 
 /**
  * The own heating season of each zone, when each is also heated while the other is in season. A zone runs again only when the other
- * changes a day of its year. The days before that day keep, so every round settles at least one more day.
+ * changes an hour of its year. The hours before that one keep, so every round settles at least one more.
  */
 async function ownSeasons(studies: readonly Study[], panels: PanelsOf): Promise<readonly (readonly boolean[])[] | undefined> {
   const own: (readonly boolean[])[] = studies.map(() => []), heated: (readonly boolean[])[] = studies.map(() => [])
   for (let still = true; still;) {
     still = false
     for (const [i, study] of studies.entries()) {
-      const others = own[1 - i]!, together = days.map(day => own[i]![day] === true || others[day] === true)
+      const others = own[1 - i]!, together = hours.map(hour => own[i]![hour] === true || others[hour] === true)
       if (heated[i]!.length && same(together, heated[i])) continue
       const season: SharedGenerationSeason = { others: isIn(others), own: [] }, { finalEnergy } = await simulateBeside(study, { indicators: ['finalEnergy'] }, { season, ...panels(i, []) })
       // The refusal comes back with the full run.
       if (finalEnergy?.status !== 'computed') return undefined
       own[i] = season.own
-      heated[i] = days.map(day => season.own[day] === true || others[day] === true)
+      heated[i] = hours.map(hour => season.own[hour] === true || others[hour] === true)
       still = true
     }
   }
@@ -172,7 +172,7 @@ export async function yearsSideBySide({ studies, declarations, seasons, panels, 
     return buildings === undefined || partner === undefined ? {} : { inBuilding: { homes: homes[i]! + homes[partner]!, areaShare: areas[i]! / (areas[i]! + areas[partner]!) } }
   }
   const year = async ({ onProgress, ...asked }: SimulationOptions) => {
-    const season = seasonsTogether(seasons), besides = studies.map((_, i): BesideOthers =>
+    const season = seasonsTogether(seasons, cooledWith(declarations, seasons)), besides = studies.map((_, i): BesideOthers =>
       ({ ...season.of(i), ...panels(i, usesBeside(i)), ...(spaces[i] && { spaces: spaces[i] }), ...(plant && { plant: { homes: homes[i]!, homesTogether, areaShare: areas[i]! / area, ...inBuilding(i) } }) }))
     const zones = await yearsTogether(studies, asked, { word: buildings ? 'building' : 'zone', ids, homes, ...(buildings && { buildings }), run: runZonesTogether, groupOf: () => ({}), beside: i => besides[i]!, progressOf: i => progressOf(i, onProgress) })
     besides.forEach((beside, i) => { uses[i] = beside.panels?.own ?? [] })
@@ -218,9 +218,9 @@ export async function simulateZones(studies: readonly Study[], options: ZonesOpt
   return { ...buildingOf(declarations, zones), ...(own ? { sharedHeatingDays: heatingDaysOf(own) } : {}) }
 }
 
-/** @internal The days on which each zone alone is in its heating season, and those on which one of them is. */
+/** @internal The days that start with each zone alone in its heating season, and those with one of them. */
 export const heatingDaysOf = (own: readonly (readonly boolean[])[]) =>
-  ({ zones: own.map(season => days.filter(day => season[day]).length), together: days.filter(day => own.some(season => season[day])).length })
+  ({ zones: own.map(season => days.filter(day => season[24 * day]).length), together: days.filter(day => own.some(season => season[24 * day])).length })
 
 /** @internal The results of a building from those of its zones. */
 export function buildingOf(declarations: readonly StudyDeclaration[], zones: readonly Report[]): ZonesReport {

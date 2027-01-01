@@ -1,9 +1,11 @@
-//! A gas or oil boiler: `boiler-performance` (pp. 695 to 702) and `combustion-boiler` (pp. 695 to 708).
+//! A boiler for gas, oil or wood: `boiler-performance` (pp. 695 to 702) and `combustion-boiler` (pp. 695 to 708).
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BoilerKind {
     Classic,
     Condensing,
+    /// Its water is at least at 70 °C, and its efficiencies do not depend on it (p. 699 and Table 120, p. 703).
+    Wood,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -11,6 +13,40 @@ pub enum Fuel {
     NaturalGas,
     Lpg,
     Oil,
+    Logs,
+    Pellets,
+    Chips,
+}
+
+impl Fuel {
+    pub fn is_wood(self) -> bool {
+        matches!(self, Fuel::Logs | Fuel::Pellets | Fuel::Chips)
+    }
+}
+
+/// How a wood boiler is loaded, and whether a fan moves its air (`Alim_Chaudière_Bois`, 0 to 3, p. 696). It only decides about its default electricity.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Loading {
+    ByHand,
+    ByHandWithFan,
+    ByItself,
+    ByItselfWithFan,
+}
+
+impl Loading {
+    pub fn has_fan(self) -> bool {
+        matches!(self, Loading::ByHandWithFan | Loading::ByItselfWithFan)
+    }
+    /// Table 119 (p. 701): W, and W for each kW.
+    fn power(self, kw: f64) -> f64 {
+        let (fixed, each) = match self {
+            Loading::ByHand => (0.0, 0.0),
+            Loading::ByHandWithFan => (74.0, 0.5),
+            Loading::ByItself => (0.0, 10.0),
+            Loading::ByItselfWithFan => (74.0, 10.5),
+        };
+        fixed + each * kw
+    }
 }
 
 /// Where an efficiency comes from (p. 700).
@@ -35,6 +71,8 @@ pub enum Flue {
 pub struct BoilerData {
     pub kind: BoilerKind,
     pub fuel: Fuel,
+    /// No effect with gas or oil.
+    pub loading: Loading,
     /// kW at full load and at 30 % load.
     pub p_nom: f64,
     pub p_int: f64,
@@ -62,14 +100,21 @@ pub struct Boiler {
     min: f64,
     alpha: (f64, f64),
     theta: (f64, f64),
+    /// Part of the losses that goes through the walls while it works, and at rest (Tables 122 and 121, p. 708).
+    share_work: f64,
     share_rest: f64,
+    wood: bool,
+    /// A wood boiler whose loss at rest is the default.
+    default_wood_loss: bool,
+    /// Its loss at rest in every hour, W, by the rule WOOD_BOILER_LOSS_OF_2012.
+    always_loses: Option<f64>,
 }
 
 impl Boiler {
     /// A condensing boiler for natural gas whose values another program has settled: powers in kW, efficiencies in percent of the
     /// higher heating value, then the loss at rest and the electricity at rest, at full and at part load, W.
     pub fn of([p_nom, p_int, r_nom, r_int, q_po_30, w_rest, w_nom, w_int]: [f64; 8], flue: Flue) -> Result<Boiler, String> {
-        let known = BoilerData { kind: BoilerKind::Condensing, fuel: Fuel::NaturalGas, p_nom, p_int, r_nom: Efficiency::Certified(r_nom), r_int: Efficiency::Certified(r_int),
+        let known = BoilerData { kind: BoilerKind::Condensing, fuel: Fuel::NaturalGas, loading: Loading::ByHand, p_nom, p_int, r_nom: Efficiency::Certified(r_nom), r_int: Efficiency::Certified(r_int),
             q_po_30: Some(q_po_30), w_rest: Some(w_rest), w_nom: Some(w_nom), w_int: Some(w_int), flue };
         // An efficiency on the higher heating value stays below 100, but the default at part load may come near.
         boiler(&known)
@@ -86,7 +131,12 @@ pub fn boiler(d: &BoilerData) -> Result<Boiler, String> {
         Fuel::NaturalGas => 1.11,
         Fuel::Lpg => 1.09,
         Fuel::Oil => 1.07,
+        Fuel::Logs | Fuel::Pellets | Fuel::Chips => 1.08,
     };
+    let wood = d.fuel.is_wood();
+    if wood != (d.kind == BoilerKind::Wood) {
+        return e("wood burns in a wood boiler, and nothing else does");
+    }
     let log = d.p_nom.ln() / 10f64.ln();
     let small = d.p_nom <= 400.0;
     let kept = |x: Efficiency, default: f64| {
@@ -102,17 +152,24 @@ pub fn boiler(d: &BoilerData) -> Result<Boiler, String> {
             Err("boiler: an efficiency is entered in percent of the higher heating value, above 0 and below 100".to_string())
         }
     };
-    let r_nom = kept(d.r_nom, if small { 94.0 + log } else { 96.6 } / pcsi)?;
-    let r_int = kept(d.r_int, if small { 103.0 + log } else { 105.6 } / pcsi)?;
+    // Table 118 (p. 701): the efficiencies at full and at part load with what is added for each power of ten of the kW, and the loss at rest.
+    let [full, part, by_size, loss, bends] = match d.fuel {
+        Fuel::Logs => [89.0, 84.0, 2.0, 14.0, -0.28],
+        Fuel::Pellets | Fuel::Chips => [91.0, 88.0, 2.0, 14.0, -0.28],
+        _ if small => [94.0, 103.0, 1.0, 4.0, -0.4],
+        _ => [96.6, 105.6, 0.0, 4.0, 0.0],
+    };
+    let r_nom = kept(d.r_nom, (full + by_size * log) / pcsi)?;
+    let r_int = kept(d.r_int, (part + by_size * log) / pcsi)?;
     if r_nom < 1.5 || r_int < 1.5 {
         return e("an efficiency below 1.5 percent: enter 88 and not 0.88");
     }
-    let q_po_30 = d.q_po_30.unwrap_or(1000.0 * 4.0 * d.p_nom.powf(if small { -0.4 } else { 0.0 }) * d.p_nom / 100.0);
-    let w = (d.w_rest.unwrap_or(20.0), d.w_nom.unwrap_or(45.0 * d.p_nom.powf(0.48)), d.w_int.unwrap_or(15.0 * d.p_int.powf(0.48)));
+    let q_po_30 = d.q_po_30.unwrap_or(1000.0 * loss * d.p_nom.powf(bends) * d.p_nom / 100.0);
+    let works = |kw: f64, gas: f64| if wood { d.loading.power(kw) } else { gas * kw.powf(0.48) };
+    let w = (d.w_rest.unwrap_or(20.0), d.w_nom.unwrap_or(works(d.p_nom, 45.0)), d.w_int.unwrap_or(works(d.p_int, 15.0)));
     if !(q_po_30 >= 0.0 && w.0 >= 0.0 && w.1 >= 0.0 && w.2 >= 0.0) {
         return e("a loss or an electric power is negative");
     }
-    let condensing = d.kind == BoilerKind::Condensing;
     Ok(Boiler {
         pcsi,
         r_nom,
@@ -123,9 +180,13 @@ pub fn boiler(d: &BoilerData) -> Result<Boiler, String> {
         w_int: w.2,
         p_nom: d.p_nom,
         p_int: d.p_int,
-        min: if condensing { 30.0 } else { 40.0 },
-        alpha: if condensing { (0.2, 0.2) } else { (0.04, 0.05) },
-        theta: if condensing { (70.0, 33.0) } else { (70.0, 40.0) },
+        min: [40.0, 30.0, 70.0][d.kind as usize],
+        alpha: [(0.04, 0.05), (0.2, 0.2), (0.0, 0.0)][d.kind as usize],
+        theta: [(70.0, 40.0), (70.0, 33.0), (70.0, 70.0)][d.kind as usize],
+        share_work: if wood { 0.25 } else { 0.3 },
+        wood,
+        default_wood_loss: wood && d.q_po_30.is_none(),
+        always_loses: None,
         share_rest: match d.flue {
             Flue::NoFan => 0.5,
             Flue::Fan => 0.75,
@@ -179,6 +240,8 @@ pub struct BoilerInput {
     pub full_load: bool,
     /// By the rule BOILER_ELECTRICITY_ON_ONE_LINE: its electricity goes from rest to full load without a stop at part load.
     pub one_line: bool,
+    /// By the rule `combustion-boiler.default-loss-of-a-wood-boiler`: the default loss at rest of a wood boiler is already that with water of 70 °C.
+    pub loss_at_70: bool,
 }
 
 struct At {
@@ -189,6 +252,32 @@ struct At {
 }
 
 impl Boiler {
+    /// A wood boiler whose values another program has settled, as with `of`, with the fuel, the loading and the flue. A value below 0 takes the default (Tables 118 and 119, p. 701).
+    pub fn of_wood(fuel: Fuel, loading: Loading, [p_nom, p_int, r_nom, r_int, q_po_30, w_rest, w_nom, w_int]: [f64; 8], flue: Flue) -> Result<Boiler, String> {
+        // The two ways to say that there is a fan must agree (id_pertes_parois of `combustion-boiler`).
+        if !fuel.is_wood() || loading.has_fan() != (flue == Flue::Fan) {
+            return Err("boiler: a wood boiler burns wood, and has a fan by its loading and by its flue, or by neither".into());
+        }
+        let known = |x: f64| (x >= 0.0).then_some(x);
+        let proven = |x: f64| known(x).map_or(Efficiency::Default, Efficiency::Certified);
+        boiler(&BoilerData { kind: BoilerKind::Wood, fuel, loading, p_nom, p_int: known(p_int).unwrap_or(0.3 * p_nom), r_nom: proven(r_nom), r_int: proven(r_int), q_po_30: known(q_po_30), w_rest: known(w_rest), w_nom: known(w_nom), w_int: known(w_int), flue })
+    }
+
+    /// Rule `WOOD_BOILER_LOSS_OF_2012`: without a declared loss at rest it is 8.5 % · min(P, 400)^-0.4 of the nominal power P in kW, in place of Table 118 (p. 701) and Eq. 1080. That is with water of 70 °C, in every hour.
+    /// Every other boiler stays as it is.
+    pub fn with_the_loss_of_2012(self) -> Self {
+        Boiler { always_loses: self.default_wood_loss.then(|| 1000.0 * 0.085 * self.p_nom.min(400.0).powf(-0.4) * self.p_nom), ..self }
+    }
+
+    pub fn burns_wood(&self) -> bool {
+        self.wood
+    }
+
+    /// Nominal power, W.
+    pub fn power(&self) -> f64 {
+        1000.0 * self.p_nom
+    }
+
     #[inline]
     fn at(&self, theta: f64) -> At {
         let r = (self.r_nom + self.alpha.0 * (self.theta.0 - theta)).min(100.0);
@@ -199,7 +288,13 @@ impl Boiler {
     }
 
     #[inline]
-    fn rest(&self, theta: f64, amb: f64) -> f64 {
+    fn rest(&self, theta: f64, amb: f64, at_70: bool) -> f64 {
+        if let Some(lost) = self.always_loses {
+            return lost;
+        }
+        if at_70 && self.default_wood_loss {
+            return self.q_po_30;
+        }
         let d = (theta - amb).max(0.0);
         if d == 0.0 { 0.0 } else { self.q_po_30 * (d / 30.0).powf(1.25) }
     }
@@ -224,7 +319,7 @@ impl Boiler {
             return Err("boiler: the water would be warmer than 100 °C (p. 704)".into());
         }
         let (t_ecs, t_ch) = (i.theta_ecs.max(self.min), i.theta_ch.max(self.min));
-        let (rest_ecs_1, rest_ch_1) = (self.rest(s.theta_ecs, i.theta_amb), self.rest(s.theta_ch, i.theta_amb));
+        let (rest_ecs_1, rest_ch_1) = (self.rest(s.theta_ecs, i.theta_amb, i.loss_at_70), self.rest(s.theta_ch, i.theta_amb, i.loss_at_70));
         let mut out = BoilerHour::default();
         let (mut lost, mut lost_ch) = (0.0, 0.0);
 
@@ -247,10 +342,10 @@ impl Boiler {
                     let (l, w) = if !water_only {
                         (r_ecs * a.lost_nom, r_ecs * self.w_nom)
                     } else if i.full_load {
-                        at_rest = (1.0 - r_ecs) * self.rest(t_ecs, i.theta_amb);
+                        at_rest = (1.0 - r_ecs) * self.rest(t_ecs, i.theta_amb, i.loss_at_70);
                         (r_ecs * a.lost_nom + at_rest, r_ecs * self.w_nom + (1.0 - r_ecs) * self.w_rest)
                     } else {
-                        self.working(&a, q, 1.0, self.rest(t_ecs, i.theta_amb), i.one_line)
+                        self.working(&a, q, 1.0, self.rest(t_ecs, i.theta_amb, i.loss_at_70), i.one_line)
                     };
                     lost += l;
                     out.fuel_ecs = (q + l - at_rest) / self.pcsi + at_rest;
@@ -267,7 +362,7 @@ impl Boiler {
             out.q_fou_ch = q;
             if q == 0.0 {
                 let l = if free < 1.0 {
-                    free * self.rest(t_ecs, i.theta_amb)
+                    free * self.rest(t_ecs, i.theta_amb, i.loss_at_70)
                 } else if s.q_fou_ch > 0.0 {
                     rest_ch_1
                 } else {
@@ -278,7 +373,7 @@ impl Boiler {
                 out.fuel_ch = l;
                 out.w_ch = self.w_rest * free;
             } else {
-                let (l, w) = self.working(&a, q, free, self.rest(t_ch, i.theta_amb), i.one_line);
+                let (l, w) = self.working(&a, q, free, self.rest(t_ch, i.theta_amb, i.loss_at_70), i.one_line);
                 lost += l;
                 lost_ch = l;
                 out.fuel_ch = (q + l) / self.pcsi;
@@ -286,7 +381,7 @@ impl Boiler {
             }
         }
         if i.inside {
-            let share = if out.q_fou_ch + out.q_fou_ecs > 0.0 { 0.3 } else { self.share_rest };
+            let share = if out.q_fou_ch + out.q_fou_ecs > 0.0 { self.share_work } else { self.share_rest };
             out.phi_vc = share * lost + out.w_ecs + out.w_ch;
             out.phi_vc_ch = share * lost_ch + out.w_ch;
         }

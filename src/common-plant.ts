@@ -21,6 +21,18 @@ export function generationsOf({ installation }: StudyDeclaration): ReadonlyMap<s
   return found
 }
 
+/** The generations that cool the rooms of a study. None cools a group that is not cooled (`i_clim` in Annexe III Eq. 839). */
+function coolingGenerationsOf({ building, installation }: StudyDeclaration): readonly string[] {
+  if (!building.zones.some(({ isCooled }) => isCooled)) return []
+  return installation.components.flatMap(component => component.kind === COOLING_PUMP ? [component.installation.generator.generationId]
+    : component.kind === AIR ? [component.generator, ...(component.generator.otherGenerations ?? [])].map(({ generationId }) => generationId) : [])
+}
+/** Of those that share a season with each, the ones that the same generation cools. They share the season of the cooling too (Eqs. 839 and 840). */
+export function cooledWith(declarations: readonly StudyDeclaration[], seasons: readonly (readonly number[])[]): readonly (readonly number[])[] {
+  const cooling = declarations.map(coolingGenerationsOf)
+  return seasons.map((others, i) => others.filter(k => cooling[k]!.some(id => cooling[i]!.includes(id))))
+}
+
 /** The generations of electric heaters that warm the rooms, also of those beside a heat pump. Each consumes what it supplies (Annexe III Eqs. 1065 to 1070). */
 export function heaterGenerationsOf({ installation }: StudyDeclaration): ReadonlySet<string> {
   const found = new Set<string>()

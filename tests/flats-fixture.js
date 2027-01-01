@@ -156,3 +156,33 @@ export function coolsToo (study, change = () => {}) {
   change(pump.installation.cooling, pump, study)
   return study
 }
+
+// Several buildings on one heat pump.
+/** Pipes between buildings for the heating and for the hot water of so many homes. */
+export const pipesFor = homes => ({ kind: 'SHARED_PIPES', homes, heatedLengthM: 100, heatedLinearUWattsPerMK: 0.2, unheatedLengthM: 30, unheatedLinearUWattsPerMK: 0.25,
+  bufferThermalCoefficient: 0.8, pumpControl: 'CONSTANT_SPEED', pumpPowerW: 80 })
+export const loopFor = homes => ({ kind: 'LOOP', homes, heatedLength: 60, outsideLength: 10, linearLossWPerMK: 0.2, bufferThermalCoefficient: 0.5, pumpPowerW: 40 })
+/** Outdoors, with one machine and one tank or several, and pipes for so many homes. */
+export function equip (pump, { count = 1, behind }) {
+  pump.system.heatPump.heating.identicalMachines = count
+  if (count > 1) pump.system.tanks = count
+  Object.assign(pump.system.storage, { volume: 500, standingLossStatus: 'CERTIFIED', standingLossCoefficient: 2.4, position: { kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: 1 },
+    chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: 0 } })
+  pump.system.secondary.primaryNetwork = loopFor(behind)
+  pump.hydraulic.intergroup = pipesFor(behind)
+}
+/** A building with other names than the rest. */
+export const named = (study, name) => JSON.parse(JSON.stringify(study).replaceAll(`"${study.building.id}"`, `"building-${name}"`).replaceAll(`"${study.building.zones[0].id}"`, `"zone-of-${name}"`))
+/** One zone of `count` flats, `size` times as large as the house. */
+export function blockOf (house, count, size, homes, name, change) {
+  const flat = globalThis.structuredClone(house)
+  resize(flat, size)
+  const { area } = flat.building.zones[0].groups[0]
+  pumpIn(flat).system.emitter.groupArea = area
+  flat.installation.house.dh.inertia.area = area
+  const study = flatsOf(flat, count), pump = pumpIn(study)
+  pump.system.homes = homes
+  delete pump.start.thc.connected.storage
+  change(pump, study)
+  return named(study, name)
+}

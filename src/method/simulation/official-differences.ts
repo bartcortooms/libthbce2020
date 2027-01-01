@@ -154,6 +154,17 @@ export const officialDifferences = {
     evidence: 'A small difference was traced to the density of the air. The studies do not show this rule by itself.',
     effect: 'Not measured'
   },
+  AIR_DENSITY_WITHOUT_HUMIDITY: {
+    subject: 'Density of the air',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The density of the air outdoors, in the rooms and of the air that a ventilation unit blows in depends on its temperature alone, as for the air through open windows (equation 255).',
+    published: 'Moist air is a little lighter, by the factor (1 + ω) / (1 + ω × 28.976 / 18).',
+    source: 'Annexe III §5.6.3.1.1, equations 131 to 133 (p. 142)',
+    appliesTo: 'Homes',
+    words: { bbio: 'air-density', dh: 'air-density', cep: 'air-density' }, closest: ['bbio', 'dh'], confidence: 'HIGH',
+    evidence: 'The exchange with the air outdoors while the windows are shut fits in every building that we compared, 21 for the Bbio and 7 for DH, to within 0.05 % on average. With the density as printed it is 0.1 to 0.6 % too small. Three of the 21 had no part in finding the rule. In the Cep it explains most of the difference but not all, so the Cep keeps the text ([AMB-626](interpretations/openings.md#air-inlets-and-leaks)).',
+    effect: 'The Bbio goes from 104.74 to 104.82 points and DH from 1702.6 to 1702.3 °C·h. In our studies the Bbio of homes rises by 0.06 to 0.33 %. With the start of heating as well, 62 of 84 buildings are within 0.1 % of their file, against 25 before.'
+  },
   TANK_ROOM_20C: {
     subject: 'Room around a hot water tank',
     status: 'OWN_HYPOTHESIS',
@@ -252,6 +263,17 @@ export const officialDifferences = {
     words: { bbio: 'cooling-start', cep: 'cooling-start' }, closest: ['bbio', 'cep'], confidence: 'MEDIUM',
     evidence: 'The 152 hours have no source in the text: they were found by fitting, and lie between 151.9 and 152.5. That is also the number of hours from the start of the year to 9 h on the seventh day, where the sum of the text begins. That is only a hint. The 27 days can come from equation 84, which as printed also takes away the day after the oldest one. The rule was found in the Bbio, where it gives the first day of cooling in all 31 cases that we compared: 23 forms of one invented house and eight of one building of a study. The text gives it in 11, and 50 °C·h over four weeks, our rule before, in 25. It then also gave the first day in the Cep of three cooled houses in the south, which had no part in finding it, and in one light house without cooling. In a second light house, warm enough on 12 January, it started 20 days late: up to version 0.22.0 the rule added the 152 hours to the count of the first weeks from 1 January on. Counted from the seventh day it gives all 36 starts. We invented these five houses. Only one of them tests the first weeks, and a count from day 8, 9 or 10 would fit too. All this is with the temperatures of the rooms given. Where our own temperatures differ a little, a home close to the limit can start on another day: with them one of the three does, a day early. Somebody else calculated the sum from hourly results of six groups in three blocks of flats ([issue 444](https://github.com/bartcortooms/libthbce2020/issues/444)). Over four weeks the limit lies between 47.6 and 51.2 °C·h there. For other uses we have no start to compare, so they keep the text. DH keeps it too ([AMB-590](interpretations/seasons.md#heating-and-cooling-seasons)).',
     effect: 'None: it warms up fast enough for both. Against the text it changes the Bbio of 21 of 84 buildings in our studies, by less than 0.8 % and all but one downwards: 13 come closer to the file and eight move away. The Cep of two cooled houses in the south is 4 and 7 % lower with it. In the Bbio of homes in the south without shutters, cooling can start later than in 0.21.0: in 5 of 180 calculations of invented houses in H3 the Bbio is 0.1 to 2.2 points lower, where a user reports up to 4.3, and in one it is 0.2 points higher. We have no comparison of the Bbio of such a house in which the two rules differ.'
+  },
+  HEATING_START_SUM: {
+    subject: 'First day of heating in autumn, and again in spring, Bbio and Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'An hour with somebody home counts with the temperature of the hour before, and the sum of the cold ends an hour before the decision. From the thirtieth day on, the day leaves the sum that equation 70 prints, so the first two days stay in it.',
+    published: 'The sum has the last four weeks, and an hour with somebody home counts with its own temperature. We read the day that equation 70 prints as an error in the text.',
+    source: 'Annexe III §4.6.3.1.1, equations 68 to 70, and §4.5, equation 60',
+    appliesTo: 'Homes',
+    words: { bbio: 'heating-start', cep: 'heating-start' }, closest: ['bbio', 'cep'], confidence: 'HIGH',
+    evidence: 'It gives the right day in all 96 starts that we compared, 63 in autumn and 33 in spring. The text gives it in 57 and is one to six days early in the other 39. Ten of the 96 are in three houses that had no part in finding the rule. That the cold ends an hour early has no source in the text ([AMB-625](interpretations/seasons.md#heating-and-cooling-seasons)).',
+    effect: 'The Bbio goes from 104.8 to 104.7 points and the Cep from 185.1 to 184.9 kWh/m². In our studies the Bbio of 31 of 84 buildings changes, by at most 0.45 %, and most of these move a little away from their file. The density of the air makes up for most of that.'
   },
   HOT_WATER_TIME_PER_MACHINE: {
     subject: 'Several equal heat pumps on one tank, Cep',
