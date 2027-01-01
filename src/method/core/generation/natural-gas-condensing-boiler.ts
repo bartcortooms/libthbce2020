@@ -114,12 +114,12 @@ export function correctedEfficiencyPercentPCS(entered: number, load: 'nominal' |
 /**
  * What a working boiler loses in W at a load, by the rule for its efficiency. Up to the power at part load it works on and off, and above it the
  * efficiency falls in a straight line with the heat that it gives. `intermediate` is the power as entered, and the efficiencies are those at this water.
- * The line divides by `spanW` (AMB-639, AMB-651).
+ * The line divides by the full power less the number of the efficiency at part load on the lower heating value, after the reduction for its proof and before the correction for the water: 98 for 98 % (AMB-639, AMB-651).
  */
-export function lossInUse(loadW: number, power: { readonly maximum: number; readonly intermediate: number }, percent: { readonly nominal: number; readonly intermediate: number }, atRestW: number, spanW: number): number {
+export function lossInUse(loadW: number, power: { readonly maximum: number; readonly intermediate: number }, percent: { readonly nominal: number; readonly intermediate: number }, atRestW: number, enteredPercentPCI: number): number {
   const above = loadW - power.intermediate;
   if (above <= 0) return loadW * (100 / percent.intermediate - 1) + (1 - loadW / power.intermediate) * atRestW;
-  return loadW * (100 / (percent.intermediate + above / spanW * (percent.nominal - percent.intermediate)) - 1);
+  return loadW * (100 / (percent.intermediate + above / (power.maximum - enteredPercentPCI) * (percent.nominal - percent.intermediate)) - 1);
 }
 /** The loss at rest of Eq. 1080 as it is, or by the rule over the efficiency at full load on the lower heating value, as for the heaters of Eq. 1127. */
 const lossAtRest = (enteredW: number, nominalPercentPCS: number, rules: BoilerRules | undefined) =>
@@ -317,7 +317,7 @@ export function calculateNaturalGasCondensingBoilerHour(system: PreparedNaturalG
       const intermediateLoss = intermediatePower * (100 / intermediateEfficiencyPercentPCS - 1);
       const lower = suppliedEnergy <= intermediatePower;
       const fraction = lower ? suppliedEnergy / intermediatePower : (suppliedEnergy - intermediatePower) / (maximumPower - intermediatePower);
-      thermalLossEnergy = wattHours(efficiencyRule !== undefined ? lossInUse(suppliedEnergy, { maximum: maximumPower, intermediate: d.intermediatePower }, { nominal: nominalEfficiencyPercentPCS, intermediate: intermediateEfficiencyPercentPCS }, standbyLoss(waterTemperatureC), maximumPower)
+      thermalLossEnergy = wattHours(efficiencyRule !== undefined ? lossInUse(suppliedEnergy, { maximum: maximumPower, intermediate: d.intermediatePower }, { nominal: nominalEfficiencyPercentPCS, intermediate: intermediateEfficiencyPercentPCS }, standbyLoss(waterTemperatureC), system.intermediateEfficiencyPercentPCS * PCSI)
         : lower ? fraction * intermediateLoss + (1 - fraction) * standbyLoss(waterTemperatureC)
         : fraction * nominalLoss + (1 - fraction) * intermediateLoss);
       // AMB-069, DEC007 explicit correction assumption, not an official erratum or a Waux_min invention.

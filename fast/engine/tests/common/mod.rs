@@ -441,6 +441,36 @@ pub fn block_generation(place: [f64; 2], heater: &[f64]) -> Vec<f64> {
     ])
 }
 
+/// The list of generations with `block_generation` alone, outside, for these groups, with the flag `id_raccord_reseau` and twice the boiler, and with no metres of pipe that the groups share.
+pub fn plant_of_several_uses(groups: &[f64], connected: bool) -> Vec<f64> {
+    let mut v = block_generation([0.0, 1.0], &[&[80000.0][..], &block_boiler()[1..]].concat());
+    (v[6], v[8], v[23], v[24], v[13]) = (0.0, 0.0, 0.0, 0.0, connected as u8 as f64);
+    for at in [18, 3] {
+        v.splice(at..at + 3, joined(&[&[groups.len() as f64], groups]));
+    }
+    joined(&[&[1.0], &v])
+}
+/// An electric heater outside for the rooms, and a tank with an element, so large that it stays at 55 °C. It loses 10 W/K, so 320 W. It stands inside, or else a loop of these metres does, whose water of 53 °C comes back at 48 °C: each metre loses 30.5 W.
+pub fn quiet_plant(groups: &[f64], inside: bool, metres: f64) -> Vec<f64> {
+    let groups = joined(&[&[groups.len() as f64], groups]);
+    joined(&[
+        &[2.0],
+        &[0.0, 1.0, 1.0], &groups, &[0.0; 7], &[0.0, 1.0, 0.0, 0.0], &[0.0], &[0.0, 1.0, 1e7, 0.0, 1e7],
+        &if inside { [1.0, 0.0] } else { [0.0, 1.0] }, &[0.0, 1.0], &groups, &[1.0, 1.0, metres, 0.0, 1.0, 0.0, 0.0, 0.0],
+        &[0.0, 1e6, 10.0, 0.0, 0.0, 1.0, 90.0, 55.0, 53.0, 0.0, 1e7], &[0.0, 0.0],
+    ])
+}
+/// The zone of a list for which nobody draws hot water of 53 °C.
+pub fn without_draws(zone: &[f64]) -> Vec<f64> {
+    let mut v = zone.to_vec();
+    for i in 1..v.len() {
+        if v[i] == 53.0 && v[i - 1] > 100.0 {
+            v[i - 1] = 0.0;
+        }
+    }
+    v
+}
+
 /// Equipment of one home, and the same as a generation of the building.
 pub struct OneHome {
     pub own: Vec<f64>,

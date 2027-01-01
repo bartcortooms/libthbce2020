@@ -145,7 +145,7 @@ impl Place {
         for _ in 0..20_000 {
             rooms.start = Some(state);
             let mut e = with_density(&h.equipment, rho);
-            let mut plant = HousePlant::new(rules, Calc::ThD, true, hours, schedule, climate, &mut e);
+            let mut plant = HousePlant::new(rules, Calc::ThD, hours, schedule, climate, &mut e);
             let r = run(&rooms, &mut plant, |_| {})?;
             let blown = e.balanced.as_ref().map_or(rho, |unit| unit.rho);
             let change = (0..4).map(|k| (r.end[k] - state[k]).abs()).fold((blown - rho).abs(), f64::max);
@@ -161,7 +161,7 @@ impl Place {
         let mut e = with_density(&h.equipment, rho);
         // After more than a week below its setpoint the method gives a message (p. 1162). The library stops there, but for the tank of a heat pump (AMB-290).
         let goes_on = rules.cold_week == ColdWeek::Message || matches!(e.water, WaterSource::Pump { .. } | WaterSource::HeatingPump { .. });
-        let mut plant = HousePlant::new(rules, Calc::ThD, true, hours, schedule, climate, &mut e);
+        let mut plant = HousePlant::new(rules, Calc::ThD, hours, schedule, climate, &mut e);
         let mut cold = 0;
         let mut too_small = false;
         let r = run(&rooms, &mut plant, |t| {

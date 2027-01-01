@@ -182,10 +182,12 @@ export function withBoilers(seed) {
   const declaration = withNetwork(seed), { officeEquipment } = declaration, { substation, ...circuits } = officeEquipment.heating, { chance, between, one, whole } = dice(seed + 21e6)
   void substation
   const wood = seed % 2 === 1, fan = chance(0.5), count = whole(1, 2), nominalPower = one([12000, 60000]), usual = { status: 'SOURCE_DEFAULT', source: 'test' }
+  // One in five has efficiencies that are declared without a proof, which the text lowers.
+  const declared = seed % 5 === 4 ? Object.fromEntries(['nominalEfficiency', 'intermediateEfficiency'].map((name, k) => [name, { status: 'DECLARED', valuePercentPCS: (wood ? [84, 86] : [88, 97])[k], source: 'test' }])) : {}
   const values = Object.fromEntries(['nominalEfficiency', 'intermediateEfficiency', 'standbyLoss', 'standbyAuxiliary', 'nominalAuxiliary', 'intermediateAuxiliary'].map(name => [name, usual]))
   officeEquipment.heating = { ...circuits, kind: 'BOILER', ...(circuits.airUnit === undefined && chance(0.3) ? { constantWaterC: 75 } : {}),
     boiler: { ...(wood ? { kind: 'WOOD_BOILER', fuel: one(['LOGS', 'PELLETS', 'CHIPS']) } : { kind: 'NATURAL_GAS_CONDENSING_BOILER', fuel: 'NATURAL_GAS', technology: 'CONDENSING' }),
-      count, location: one(['HEATED_VOLUME', 'UNHEATED']), nominalPower, intermediatePower: 0.3 * nominalPower, wallLossCategory: fan ? 2 : 1, ...(wood ? { loading: fan ? 'AUTOMATIC_FAN' : 'AUTOMATIC_NATURAL_DRAUGHT' } : {}), ...values } }
+      count, location: one(['HEATED_VOLUME', 'UNHEATED']), nominalPower, intermediatePower: 0.3 * nominalPower, wallLossCategory: fan ? 2 : 1, ...(wood ? { loading: fan ? 'AUTOMATIC_FAN' : 'AUTOMATIC_NATURAL_DRAUGHT' } : {}), ...values, ...declared } }
   if (seed % 3 === 0) return declaration
   const water = { pipes: { lengthM: one(['DEFAULT', 12]), internalDiameterM: 0.014, temperatureC: 50 }, taps: { mixingShares: { ordinary: 0.5, economic: 0.5, timed: 0 }, applianceClass: 'SHOWERS_ONLY' } }
   officeEquipment.hotWater = seed % 3 === 1 ? { kind: 'FROM_THE_BOILER', boilerWaterC: one([55, 70]), ...water }
