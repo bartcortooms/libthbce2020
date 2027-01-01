@@ -196,17 +196,19 @@ pub struct BbioPlant<'a> {
     /// Air blown in and drawn out in m³/h, both positive: in an hour that counts as empty and in one that counts as occupied (`Slot::i_vent`).
     flows: [[f64; 2]; 2],
     schedule: Option<&'a Schedule>,
+    /// See `density`.
+    dry: bool,
 }
 
 impl<'a> BbioPlant<'a> {
     /// The flows of a home, the same in every hour.
-    pub fn constant(climate: &'a Climate, q_souffle: f64, q_repris: f64) -> Self {
-        BbioPlant { climate, flows: [[q_souffle, q_repris]; 2], schedule: None }
+    pub fn constant(rules: &Rules, climate: &'a Climate, q_souffle: f64, q_repris: f64) -> Self {
+        BbioPlant { climate, flows: [[q_souffle, q_repris]; 2], schedule: None, dry: dry_air(rules, true) }
     }
 
     /// Those of a use from 3 on, by the hours of its ventilation: `bbio_flows_of_other_uses`, as much in as out.
     pub fn by_hours(climate: &'a Climate, schedule: &'a Schedule, (empty, occupied): (f64, f64)) -> Self {
-        BbioPlant { climate, flows: [[empty; 2], [occupied; 2]], schedule: Some(schedule) }
+        BbioPlant { climate, flows: [[empty; 2], [occupied; 2]], schedule: Some(schedule), dry: false }
     }
 }
 
@@ -215,7 +217,7 @@ impl Plant for BbioPlant<'_> {
     fn air(&mut self, i: usize, theta_i: f64, omega_i: f64, _aut_ch: bool) -> Moved {
         let a = &self.climate.air[i];
         let [q_souffle, q_repris] = self.flows[self.schedule.is_some_and(|s| s.slots[i].i_vent > 0.0) as usize];
-        let (t, s, r) = bbio_ventilation(a.t_e, a.we, q_souffle, q_repris, theta_i, omega_i);
+        let (t, s, r) = bbio_ventilation(self.dry, a.t_e, a.we, q_souffle, q_repris, theta_i, omega_i);
         Moved { q_souffle: s, t_souffle: t, omega_souffle: a.we, q_repris: r, ..Default::default() }
     }
 }
@@ -425,6 +427,7 @@ pub struct Group<'a> {
     by_hours: bool,
     at_once: bool,
     start_of_cooling: Option<StartOfCooling>,
+    start_of_heating: Option<StartOfHeating>,
     today: Day,
     opened: bool,
     /// `None` for a group without a sunspace, which is nearly every one.
@@ -485,7 +488,8 @@ impl<'a> Group<'a> {
             theta_i, theta_rm_fin, mq, op1: r.op_start, op2: r.op_start, two_before: None, three_before: None, omega, given,
             topj: 0.0, topj_1: 0.0, storage, fans: AllFans::new(r.fans, r.room.a_gr, r.volume, r.usage.fan_shares, r.usage.sleeps), fan_heat: 0.0, speeds: vec![Speed::Stopped; r.local.len()], occupied: false, lamps_before: 0.0, latents: vec![0.0; r.coolers.len()], passive_season: false,
             season: Season::FIRST, eff: [true; 367], aut_ch_eff: true, aut_fr_eff: false, sums: Sums::default(), past: Vec::with_capacity(400),
-            hourly: if by_hours { Past::new(!at_once) } else { Past::default() }, by_hours, at_once, start_of_cooling: (calc != Calc::ThD && r.usage.homes && rules.cooling_start == CoolingStart::Closest).then(StartOfCooling::default), today: Day::default(), opened: false, behind: None, b: Begun::default(), w: Warmed::default(),
+            hourly: if by_hours { Past::new(!at_once) } else { Past::default() }, by_hours, at_once, start_of_cooling: (calc != Calc::ThD && r.usage.homes && rules.cooling_start == CoolingStart::Closest).then(StartOfCooling::default),
+            start_of_heating: (calc != Calc::ThD && r.usage.homes && rules.heating_start == HeatingStart::Closest).then(StartOfHeating::default), today: Day::default(), opened: false, behind: None, b: Begun::default(), w: Warmed::default(),
         }
     }
 
@@ -641,7 +645,11 @@ impl<'a> Group<'a> {
                 warm_enough: self.start_of_cooling.as_ref().map(StartOfCooling::warm_enough),
                 aut_ch_eff_1: self.eff[j - 1],
             };
-            let new = season_of_the_day(rules, &input, &self.sums, &self.season);
+            // Only this decision sees the sum of the rule: the next day goes on from the sums of the text.
+            if let Some(x) = &mut self.start_of_heating {
+                (s.mg_dh_ch, s.nb_h_occ_somme_ch) = x.sums(cold_sum_runs(rules, j as i64, &self.past));
+            }
+            let new = season_of_the_day(rules, &input, &s, &self.season);
             self.passive_season = if r.i_clim || calc == Calc::ThD {
                 new.aut_fr_pro
             } else {
@@ -1002,6 +1010,9 @@ impl<'a> Group<'a> {
         }
         if let Some(s) = &mut self.start_of_cooling {
             s.hour(w.op_free, warm_limit(rules, slot.theta_iifr, theta_rm), slot.i_occ);
+        }
+        if let Some(s) = &mut self.start_of_heating {
+            s.hour(w.op_free, slot.theta_iich, slot.i_occ);
         }
         if slot.i_occ {
             let (cold, warm) = comfort_gaps(rules, w.op_free, slot.theta_iich, slot.theta_iifr, theta_rm);

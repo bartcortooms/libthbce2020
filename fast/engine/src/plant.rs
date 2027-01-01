@@ -1,6 +1,7 @@
 //! The equipment of a house in the energy use (Th-C) and the summer comfort (Th-D), in the order of
 //! YEAR.md, "The year of energy use". One hour of ventilation, heating and hot water.
 
+use crate::air::{density, dry_air};
 use crate::balanced::Balanced;
 use crate::boiler::*;
 use crate::calendar::Hour;
@@ -365,7 +366,7 @@ impl Plant for HousePlant<'_> {
             self.fans = moved.electricity;
             return moved;
         }
-        self.rho_q = rho_room(theta_i, omega_i) / 3600.0 * self.e.flows.q_spec;
+        self.rho_q = density(dry_air(self.rules, true), theta_i, omega_i) / 3600.0 * self.e.flows.q_spec;
         self.fans = self.e.flows.fan;
         Moved { q_repris: self.rho_q, electricity: self.fans, ..Default::default() }
     }

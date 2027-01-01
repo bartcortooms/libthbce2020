@@ -601,7 +601,7 @@ fn comfort(g: &G, r: &Rules) -> Out {
 }
 
 fn blown(g: &G, _: &Rules) -> Out {
-    let (t, s, x) = bbio_ventilation(g.n("theta_ext"), g.n("we"), g.n("q_spec_souffle"), -g.n("q_spec_repris"), g.n("theta_i_fin"), g.n("omega_i_fin"));
+    let (t, s, x) = bbio_ventilation(false, g.n("theta_ext"), g.n("we"), g.n("q_spec_souffle"), -g.n("q_spec_repris"), g.n("theta_i_fin"), g.n("omega_i_fin"));
     Ok(vec![("T_air_souffle", v(t)), ("q_m_spec_souffle", v(s)), ("q_m_spec_repris", v(x))])
 }
 
@@ -1666,7 +1666,7 @@ fn evaporative_cooler(g: &G, _: &Rules) -> Out {
 }
 fn unit_season(g: &G, _: &Rules) -> Out {
     let (cooled, own, theta, omega) = (g.words("Is_climatise"), g.l("Aut_fr_pro"), g.l("theta_i_fin"), g.l("omega_i_fin"));
-    let rooms: Vec<_> = (0..cooled.len()).map(|i| air_systems::Before { theta_i: theta[i], omega: omega[i], operative: theta[i], cooling_season: own[i] == 1.0, cooled: cooled[i] == "1", cools: g.b("Aut_fr_eff"), restarts: false }).collect();
+    let rooms: Vec<_> = (0..cooled.len()).map(|i| air_systems::Before { theta_i: theta[i], omega: omega[i], operative: theta[i], cooling_season: own[i] == 1.0, cooled: cooled[i] == "1", cools: g.b("Aut_fr_eff"), restarts: false, dry: false }).collect();
     only(!(g.w("type_ete") != "none" && g.w("Is_prefroid") == "1"), "a cold coil beside water, which the reader refuses")?;
     let water = air_systems::WaterCooler { direct: g.w("type_ete") == "direct", base: g.n("theta_i_base"), widths: [0.0; 2] };
     let (extra, moy) = (g.b("i_rafnoc_active"), g.n("theta_i_moy"));

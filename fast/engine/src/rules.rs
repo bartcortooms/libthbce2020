@@ -144,6 +144,10 @@ rules! {
     assumed_limits: AssumedLimits = "ASSUMED_SHUTTER_LIMITS" { Published = "published", Closest = "closest" }
     /// `closest`: `seasons::StartOfCooling`, for homes in the Bbio and the Cep.
     cooling_start: CoolingStart = "COOLING_START_THRESHOLD" { Published = "published", Closest = "closest" }
+    /// `closest`: `seasons::StartOfHeating`, for homes in the Bbio and the Cep.
+    heating_start: HeatingStart = "HEATING_START_SUM" { Published = "published", Closest = "closest" }
+    /// `closest`: `air::density` of homes leaves the moisture out, in every calculation whose rules name it.
+    air_density: AirDensity = "AIR_DENSITY_WITHOUT_HUMIDITY" { Published = "published", Closest = "closest" }
     season_hour: SeasonHour = "SEASON_AT_8_UTC" { Published = "published", Closest = "closest" }
     house_height: HouseHeight = "HOUSE_HEIGHT_AS_ENTERED" { Published = "published", Closest = "closest" }
     buffer_windows: BufferWindows = "WINDOWS_TO_UNHEATED_SPACES" { Published = "published", Closest = "closest" }

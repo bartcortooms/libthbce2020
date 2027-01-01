@@ -48,7 +48,7 @@ fn bbio_of_the_invented_house() {
         volume: 250.0, n_adeq: schedule::adult_equivalents(&rules, 100.0, 1.0), lamps: None,
         i_clim: true, crossed: true, httf: draught_height(&rules, true, 2.0), heat: Emitter::BBIO, cold: Emitter::BBIO, limits: None, fans: &[], local: &[], coil: Coil::REFRIGERANT, coolers: &[], storage: None, omega_first: None, start: None, op_start: 19.0, inner: &[], h_bays: 0.0, follow: None, first_hour_only: false,
     };
-    let mut plant = BbioPlant::constant(&climate, q, q);
+    let mut plant = BbioPlant::constant(&rules, &climate, q, q);
     let t0 = std::time::Instant::now();
     let r = run(&rooms, &mut plant, |_| {}).unwrap();
     println!("loop {:?}", t0.elapsed());
