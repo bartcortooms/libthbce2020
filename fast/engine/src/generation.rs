@@ -363,8 +363,8 @@ pub struct Running<'a> {
 }
 
 impl<'a> Running<'a> {
-    /// `nets`: the pipes of its groups, in the order of `Generation::heated`. `taps`: the warmest hot water of the groups of each network for it, °C. `homes`: all that it serves are homes, the uses 1 and 2. Some rules for boilers hold only there.
-    pub fn new(rules: &'a Rules, calc: Calc, homes: bool, g: &Generation, nets: &[HeatingPipes], taps: &[f64]) -> Self {
+    /// `nets`: the pipes of its groups, in the order of `Generation::heated`. `taps`: the warmest hot water of the groups of each network for it, °C.
+    pub fn new(rules: &'a Rules, calc: Calc, g: &Generation, nets: &[HeatingPipes], taps: &[f64]) -> Self {
         let mut g = g.clone();
         if calc == Calc::ThC {
             if rules.draw_steps == DrawSteps::Closest {
@@ -374,7 +374,7 @@ impl<'a> Running<'a> {
         let behind_a_pump = g.heaters.iter().any(|h| matches!(h.0, Heater::Pump(..))) || matches!(&g.water, Some((_, WaterBy::OwnPump(tank, ..))) if tank.backup_asks().is_some());
         for h in &mut g.heaters {
             if let Heater::Boiler(b) = &mut h.0 {
-                *b = b.with_rules(rules, calc, homes, behind_a_pump);
+                *b = b.with_rules(rules, calc, behind_a_pump);
             }
         }
         let mut left = nets;
