@@ -25,10 +25,10 @@ describe('installed lamps', () => {
   it('compares some rooms', () => expect(rooms.length).toBeGreaterThan(8))
 
   // Offices in a school have no lamps on the desks (p. 481), so their power is that of the project.
-  const names = { ...types, classroom: 'CLASSROOM', 'computer-classroom': 'COMPUTER_ROOM', 'documentation-centre': 'LIBRARY', 'staff-room': 'STAFF_ROOM', 'rest-room': 'REST_ROOM', 'toilets-and-changing-rooms': 'SANITARY' }
-  const typeIn = (use, name) => name === 'conference-room' ? { 5: 'MULTIPURPOSE_ROOM', 7: 'LECTURE_HALL' }[use] : names[name]
-  const taught = cases('rooms-and-lamps-of-other-uses').filter(({ given: g }) => ['4', '5', '7'].includes(g.Usage_number) && g.calculation !== 'Th-B' && g.type_local.every(name => typeIn(g.Usage_number, name)))
-  it.each(taught.map(one => [one.id, one]))('of teaching have the power, the factor and the light of %s', (_, { given: g, expect: wanted }) => {
+  const names = { ...types, classroom: 'CLASSROOM', 'computer-classroom': 'COMPUTER_ROOM', 'documentation-centre': 'LIBRARY', 'staff-room': 'STAFF_ROOM', 'rest-room': 'REST_ROOM', 'toilets-and-changing-rooms': 'SANITARY', restaurant: 'RESTAURANT', kitchen: 'KITCHEN' }
+  const typeIn = (use, name) => name === 'conference-room' ? { 5: 'MULTIPURPOSE_ROOM', 7: 'LECTURE_HALL' }[use] : name === 'service-room' ? { 26: 'SERVICE_ROOM', 27: 'SERVICE_ROOM' }[use] : names[name]
+  const taught = cases('rooms-and-lamps-of-other-uses').filter(({ given: g }) => ['4', '5', '7', '26', '27'].includes(g.Usage_number) && g.calculation !== 'Th-B' && g.type_local.every(name => typeIn(g.Usage_number, name)))
+  it.each(taught.map(one => [one.id, one]))('of teaching and canteens have the power, the factor and the light of %s', (_, { given: g, expect: wanted }) => {
     const use = Number(g.Usage_number)
     g.type_local.forEach((name, i) => {
       const type = typeIn(use, name)
@@ -37,8 +37,8 @@ describe('installed lamps', () => {
       expect(roomsOf(use, undefined, 'test')[type].eiRefLux).toBe(wanted.E_iref[i])
     })
   })
-  it('compares all kinds of rooms of teaching', () => {
-    expect(new Set(taught.flatMap(({ given: g }) => g.type_local.map(name => `${g.Usage_number} ${name}`))).size).toBe(6 + 9 + 8)
+  it('compares all kinds of rooms of teaching and canteens', () => {
+    expect(new Set(taught.flatMap(({ given: g }) => g.type_local.map(name => `${g.Usage_number} ${name}`))).size).toBe(6 + 9 + 8 + 3 + 3)
   })
 
   // A case has the numbers of a room and not its name, so it is one of these rooms with one of these controls, or none.

@@ -31,15 +31,12 @@ interface UseWords {
   occupied: string
   /** Its rooms, as the method names them. */
   rooms: string
+  /** What is said of its other appliances, where it is not what holds for offices. */
+  appliances?: string
   /** Why it has its Bbio alone, whatever is declared. */
   bbioOnly?: string
   compared: Partial<Record<Figure, Compared>>
 }
-const notYet = (use: string, inEnglish: string) =>
-  L(
-    `Nous ne calculons encore que le Bbio ${use}. Le DH et le Cep suivent d’autres règles, qui ne sont pas encore dans le calcul.`,
-    `We only calculate the Bbio ${inEnglish} so far. DH and Cep follow other rules, which are not in the calculation yet.`
-  )
 /** No study of either kind of school was compared, and no file has shown how the kinds of rooms are numbered (AMB-471 and AMB-473). */
 const noSchool = (): Compared => ({
   few: L(
@@ -47,7 +44,14 @@ const noSchool = (): Compared => ({
     'We have not compared our calculation with any study of a school yet.'
   )
 })
-/** What both kinds of canteens have in common. No file has been seen at all (AMB-483 and AMB-504). */
+/** No file of a canteen has been seen at all (AMB-483, AMB-504, AMB-641 and AMB-642). */
+const noCanteen = (): Compared => ({
+  few: L(
+    'Nous n’avons encore ouvert ni comparé aucune étude de cantine.',
+    'We have not opened or compared any study of a canteen yet.'
+  )
+})
+/** What both kinds of canteens have in common. */
 const canteen = (): Omit<UseWords, 'title' | 'kind'> => ({
   ofArea: L('de cantine scolaire', 'of school canteen'),
   ofOne: L('d’une cantine scolaire', 'of a school canteen'),
@@ -59,15 +63,11 @@ const canteen = (): Omit<UseWords, 'title' | 'kind'> => ({
   empty: L('cantine vide', 'empty canteen'),
   occupied: L('cantine occupée', 'canteen in use'),
   rooms: L('salle de restaurant, cuisine, locaux de service', 'dining room, kitchen, service rooms'),
-  bbioOnly: notYet('des cantines scolaires', 'of school canteens'),
-  compared: {
-    bbio: {
-      few: L(
-        'Nous n’avons encore ouvert ni comparé aucune étude de cantine.',
-        'We have not opened or compared any study of a canteen yet.'
-      )
-    }
-  }
+  appliances: L(
+    'Fours, plaques, frigos et lave-vaisselle ne sont comptés ni ici ni dans le Cep. La méthode ne compte pas non plus leur chaleur.',
+    'Ovens, hobs, fridges and dishwashers are counted neither here nor in Cep. The method does not count their heat either.'
+  ),
+  compared: { bbio: noCanteen(), dh: noCanteen(), cep: noCanteen() }
 })
 const words: Record<UseWithoutHomes, () => UseWords> = {
   3: () => ({
@@ -230,7 +230,10 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
       'circulations, salle de sport, locaux de service, sanitaires et vestiaires, douches',
       'circulation, sports hall, service rooms, toilets and changing rooms, showers'
     ),
-    bbioOnly: notYet('des gymnases', 'of sports halls'),
+    bbioOnly: L(
+      'Nous ne calculons encore que le Bbio des gymnases. Le DH et le Cep suivent d’autres règles, qui ne sont pas encore dans le calcul.',
+      'We only calculate the Bbio of sports halls so far. DH and Cep follow other rules, which are not in the calculation yet.'
+    ),
     compared: {
       bbio: {
         few: L(
@@ -254,7 +257,7 @@ export const useWords = (house: unknown) => wordsOfUsage(zonesOf(house)?.[0]?.us
 export const withoutHomes = (house: unknown) => isKnown(zonesOf(house)?.[0]?.usage)
 const inGroups = (house: unknown) => zonesOf(house)?.some(({ groups }) => (groups?.length ?? 1) > 1) === true
 const isOffices = (house: unknown) => zonesOf(house)?.[0]?.usage === 3
-/** Why a building has its Bbio alone, also when its equipment is declared: a canteen, a sports hall, or uses together of which no more is calculated (AMB-506). */
+/** Why a building has its Bbio alone, also when its equipment is declared: a sports hall, or uses together of which no more is calculated (AMB-506). */
 export const whyBbioOnly = (house: unknown) =>
   besideOf(house) && !isHomesAndOffices(usesOf(house))
     ? L(

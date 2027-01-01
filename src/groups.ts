@@ -48,13 +48,12 @@ const once: readonly (readonly [path: string, of: (study: StudyDeclaration) => u
   ['permitDepositDate', study => [study.permitDepositDate, study.cep?.edition], 'The groups have one permit and one edition of the regulation.']
 ]
 
-const withBbioOnly: ReadonlySet<UsageType> = new Set([UsageType.SPORTS_FACILITY, UsageType.SCHOOL_CANTEEN_ONE_MEAL, UsageType.SCHOOL_CANTEEN_THREE_MEALS])
 /** @internal The groups of one zone, each declared as the only group of its study. */
 export function declarationsOf(studies: readonly Study[]): readonly StudyDeclaration[] {
   check(Array.isArray(studies) && studies.length > 0, 'groups', 'Give the study of each group of the zone.')
   studies.forEach((study, i) => {
     if (planOf(study).kind === 'house') return
-    check(!bioclimaticDeclaration(study).building.zones.some(({ usage }) => withBbioOnly.has(usage)), `groups[${i}].building.zones[0].usage`, 'Sports halls (use 25) and school canteens (uses 26 and 27) have a Bbio only. Give simulateGroups offices, higher education or homes.')
+    check(!bioclimaticDeclaration(study).building.zones.some(({ usage }) => usage === UsageType.SPORTS_FACILITY), `groups[${i}].building.zones[0].usage`, 'Sports halls (use 25) have a Bbio only. Give simulateGroups offices, teaching, school canteens or homes.')
     check(false, `groups[${i}]`, 'Each group needs its installed equipment.')
   })
   const declared = studies.map(declaration) as StudyDeclaration[], [first] = declared as [StudyDeclaration]

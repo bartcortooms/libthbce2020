@@ -2,7 +2,7 @@
 import { h } from './live.ts'
 import { language, rich } from './i18n.ts'
 import type { Language } from './i18n.ts'
-import { isOffice } from './home-words.ts'
+import { isCanteen, isOffice } from './home-words.ts'
 
 export function annex(page: number, label: string) {
   return h('span.cite', 'Annexe III, p. ' + page + (label ? ' · ' + label : ''))
@@ -461,12 +461,25 @@ const ofOffices: Record<string, Record<Language, string[]>> = {
     ]
   }
 }
+/** The highest DH of a canteen of category 1 is below 350 °C·h, so the allowance never comes (AMB-641). */
+const ofCanteens: typeof ofOffices = {
+  forfait: {
+    fr: [
+      'Forfait de refroidissement',
+      'Quand un bâtiment sans climatisation dépasse 350 °C·h, la méthode suppose qu’il finira par en avoir une, et ajoute au Cep une consommation fictive de refroidissement. Elle ne compte le DH que jusqu’au plus haut permis. Pour une cantine scolaire de catégorie 1, il est sous 350 °C·h : il n’y a alors jamais de forfait.'
+    ],
+    en: [
+      'Cooling allowance',
+      'When a building without cooling exceeds 350 °C·h, the method assumes it will eventually get it, and adds a notional cooling consumption to Cep. It counts DH only up to the highest one allowed. For a school canteen of category 1 that is below 350 °C·h, so there is never an allowance.'
+    ]
+  }
+}
 
 export const termKeys = Object.keys(entries)
 /** `building` is what is declared, when it has no homes. */
 export function define(key: string, building?: unknown) {
-  const own =
-      building === undefined ? undefined : ((isOffice(building) ? ofOffices[key] : undefined) ?? withoutHomes[key]),
+  const ofUse = isOffice(building) ? ofOffices : isCanteen(building) ? ofCanteens : undefined,
+    own = building === undefined ? undefined : (ofUse?.[key] ?? withoutHomes[key]),
     entry = (own ?? (entries as Record<string, Record<Language, string[]>>)[key])?.[language()]
   return entry ? { title: entry[0], body: rich(entry[1]) } : undefined
 }

@@ -60,7 +60,7 @@ Roof windows are spread evenly if their centres are less than the height of the 
 
 ### Summer comfort
 
-An office with `officeEquipment` also has a DH, and so has a school or a building for higher education, with its own [numbers and maximum](interpretations/teaching.md#dh-of-teaching). Ask for it with `indicators: ['dh']`. The declaration needs beside the Bbio:
+An office with `officeEquipment` also has a DH, and so has a school or a building for higher education, with its own [numbers and maximum](interpretations/teaching.md#dh-of-teaching), and [a school canteen](interpretations/teaching.md#dh-and-cep-of-school-canteens), which has to declare its hot water. Ask for it with `indicators: ['dh']`. The declaration needs beside the Bbio:
 
 - `lamps` in every room of `roomLighting`: the installed power and the controls (§7.1.3.2).
 - `officeEquipment.ventilation`: a balanced unit or none, more of them in `otherUnits` ([AMB-573](interpretations/offices.md)), each with fresh air alone or with `recirculation` ([AMB-587](interpretations/offices.md), and for the DH also with `follows`, [AMB-595](interpretations/offices.md)), systems that only draw air out, airing by hand (§6.2.3, §6.3 and §6.12), and air inlets in `airInlets` ([AMB-585](interpretations/offices.md)).
@@ -73,7 +73,7 @@ The same invented office of the specification has a DH too. With the readings of
 
 ### Offices in several groups
 
-`simulateGroups` gives the DH and the Cep of several groups for offices (use 3), schools (uses 4 and 5) and higher education (use 7). It refuses sports halls (use 25) and canteens (uses 26 and 27), which have a Bbio only.
+`simulateGroups` gives the DH and the Cep of several groups for offices (use 3), schools (uses 4 and 5), higher education (use 7) and school canteens (uses 26 and 27). It refuses sports halls (use 25), which have a Bbio only.
 
 Offices with a sunny and a shaded side, or with different ventilation, can be several groups of one zone. They share its air.
 

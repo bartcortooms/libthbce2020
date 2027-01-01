@@ -1,5 +1,5 @@
 /**
- * Cep and Cep,nr of offices and teaching: the energy of the regulated uses for each m² of useful area, in primary energy.
+ * Cep and Cep,nr of offices, teaching and school canteens: the energy of the regulated uses for each m² of useful area, in primary energy.
  * @source ✅ Annexe III §13.2.3.5 (Eqs. 2412 to 2491) and §13.3.3 (Eq. 2493 to 2496, Tables 334 to 336).
  */
 import { UsageType } from '../../core/building/types.js';
@@ -9,11 +9,13 @@ import type { ClimateZone } from '../../core/regulatory/types.js';
 import { climateAltitudeFactor, ELECTRIC_NONRENEWABLE_FACTOR, ELECTRIC_PRIMARY_FACTOR, LOW_DH, NETWORK_HEAT_PRIMARY_FACTOR } from './residential-carrier-cep.js';
 
 /** ✅ Table 335, pp. 1383 and 1384: primary kWh/m² for each °C·h. The table without a number above it is struck out (AMB-489). */
-const PRIMARY_PER_DEGREE_HOUR = { [UsageType.OFFICE]: 0.009, [UsageType.PRIMARY_EDUCATION]: 0.016, [UsageType.SECONDARY_EDUCATION_DAY]: 0.009, [UsageType.HIGHER_EDUCATION]: 0.009 } as const;
+const PRIMARY_PER_DEGREE_HOUR = { [UsageType.OFFICE]: 0.009, [UsageType.PRIMARY_EDUCATION]: 0.016, [UsageType.SECONDARY_EDUCATION_DAY]: 0.009, [UsageType.HIGHER_EDUCATION]: 0.009,
+  [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: 0.009, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: 0.009 } as const;
 /** The table that is struck out held until May 2026, with 0.016 for secondary schools too. The other uses in it have the same number in both (AMB-491). */
 const primaryPerDegreeHourOf = (usage: UseWithSummer, edition: AnnexEdition | undefined) => edition === 'BEFORE_MAY_2026' && usage === UsageType.SECONDARY_EDUCATION_DAY ? 0.016 : PRIMARY_PER_DEGREE_HOUR[usage];
-/** ✅ Annexe R.172-4, Chapter III.IV: the highest DH in category 1, which stands for a study that declares none (AMB-399, AMB-489). */
-export const HIGHEST_DH: Readonly<Record<UseWithSummer, number>> = { [UsageType.OFFICE]: 1150, [UsageType.PRIMARY_EDUCATION]: 900, [UsageType.SECONDARY_EDUCATION_DAY]: 900, [UsageType.HIGHER_EDUCATION]: 900 };
+/** ✅ Annexe R.172-4, Chapter III.IV: the highest DH in category 1, which stands for a study that declares none (AMB-399, AMB-489, AMB-641). */
+export const HIGHEST_DH: Readonly<Record<UseWithSummer, number>> = { [UsageType.OFFICE]: 1150, [UsageType.PRIMARY_EDUCATION]: 900, [UsageType.SECONDARY_EDUCATION_DAY]: 900, [UsageType.HIGHER_EDUCATION]: 900,
+  [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: 40, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: 260 };
 
 export const OFFICE_USES = ['heating', 'cooling', 'hotWater', 'lighting', 'ventilation', 'pumps', 'lifts'] as const;
 export type OfficeUse = typeof OFFICE_USES[number];
@@ -45,7 +47,7 @@ export interface OfficeCoolingLumpSum {
   readonly from: number;
   readonly to: number;
   readonly primaryPerDegreeHour: number;
-  /** Table 336. Undefined where the DH is too low to need it, and in cooled offices. */
+  /** Table 336. Undefined where the DH or the highest one is too low for it, and in cooled offices. */
   readonly climateAltitudeFactor?: number;
   /** kWh of electricity for each m². */
   readonly finalKWhPerM2: number;
@@ -64,7 +66,8 @@ export interface OfficeCep {
 
 function lumpSum({ usage = UsageType.OFFICE, edition, cooled = false, degreeHours, highestDegreeHours, climateZone, altitude }: OfficeCepInput): OfficeCoolingLumpSum {
   const primaryPerDegreeHour = primaryPerDegreeHourOf(usage, edition), found = { degreeHours, from: LOW_DH, to: highestDegreeHours, primaryPerDegreeHour };
-  if (cooled || degreeHours <= LOW_DH) return { ...found, finalKWhPerM2: 0 };
+  // The highest DH of most canteens is below the 350 °C·h from which the sum counts, and then Eq. 2493 gives them none (AMB-641).
+  if (cooled || Math.min(degreeHours, highestDegreeHours) <= LOW_DH) return { ...found, finalKWhPerM2: 0 };
   const factor = climateAltitudeFactor(climateZone, altitude);
   return { ...found, climateAltitudeFactor: factor, finalKWhPerM2: primaryPerDegreeHour * (Math.min(degreeHours, highestDegreeHours) - LOW_DH) * factor / ELECTRIC_PRIMARY_FACTOR };
 }
@@ -73,7 +76,7 @@ function lumpSum({ usage = UsageType.OFFICE, edition, cooled = false, degreeHour
 export function calculateOfficeCep(input: OfficeCepInput): OfficeCep {
   const { usefulAreaM2, degreeHours, highestDegreeHours, networkHeat } = input, electricityWh: OfficeUseValues = { lifts: 0, ...input.electricityWh };
   if (!(usefulAreaM2 > 0) || !Number.isFinite(usefulAreaM2)) throw new Error('The Cep of offices needs their useful area.');
-  if (!(degreeHours >= 0) || !Number.isFinite(degreeHours) || !(highestDegreeHours >= LOW_DH)) throw new Error('The Cep of offices needs their DH and the highest DH.');
+  if (!(degreeHours >= 0) || !Number.isFinite(degreeHours) || !(highestDegreeHours > 0)) throw new Error('The Cep of offices needs their DH and the highest DH.');
   if (OFFICE_USES.some(use => !(electricityWh[use] >= 0) || !Number.isFinite(electricityWh[use]))) throw new Error('The energy of every use of offices must be finite and not negative.');
   if (networkHeat && (!(networkHeat.boughtWh >= 0) || !Number.isFinite(networkHeat.boughtWh) || !(networkHeat.renewableShare >= 0 && networkHeat.renewableShare <= 1))) throw new Error('The heat of a network needs its amount and its renewable share, from 0 to 1.');
   const coolingLumpSum = lumpSum(input), perM2 = (use: OfficeUse) => electricityWh[use] / 1000 / usefulAreaM2;

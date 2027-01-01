@@ -50,6 +50,7 @@ const others: BlindFamily = {
   store_enroulable: { manual: STORE_ENROULABLE_MANUAL_OTHERS, derogation: STORE_ENROULABLE_DEROGATION_OTHERS }
 };
 
+export const isRestaurant = (usage: UsageType): boolean => blindFamilyOf(usage) === restaurants;
 export function blindFamilyOf(usage: UsageType): BlindFamily {
   switch (usage) {
     case UsageType.SINGLE_FAMILY_HOUSE:

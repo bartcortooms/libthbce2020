@@ -163,6 +163,16 @@ function allowance(run: Run) {
     } = item as typeof item & { climateAltitudeModulation: number },
     points = item.finalKwhPerM2 * (report.cep as Computed<'cep'>).detail.byCarrier.electricity.factor
   const title = L('Ce que le DH ajoute au Cep', 'What DH adds to Cep')
+  // The highest DH of most canteens is below the first threshold: no allowance, however warm it gets (AMB-641).
+  if (most <= from)
+    return h(
+      'div',
+      h('h3', title),
+      p(
+        `Rien. La méthode ne compte le DH que jusqu’au plus haut permis, ici ${n(most, 0)}, et n’ajoute du froid qu’au-dessus de ${n(from, 0)}.`,
+        `Nothing. The method counts DH only up to the highest one allowed, here ${n(most, 0)}, and adds cooling only above ${n(from, 0)}.`
+      )
+    )
   if (!(item.finalKwhPerM2 > 0))
     return h(
       'div',

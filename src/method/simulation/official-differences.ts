@@ -138,7 +138,7 @@ export const officialDifferences = {
     changes: 'The air that a unit with supply and extraction blows into the rooms has the density that the unit itself counts with: dry air of 1.2 kg/m³ at 20 °C, at its own temperature of the same hour. The extracted air keeps the density of the air of the rooms.',
     published: 'The balance of the air in the rooms gives the same volume the density of equation 133: 1.2 kg/m³ at 19 °C, and a little less with water vapour.',
     source: 'Annexe III §5.6.3.1.1, equation 133 (p. 142), and §6.3, equation 564',
-    appliesTo: 'A ventilation unit with supply and extraction, in homes, offices and teaching',
+    appliesTo: 'A ventilation unit with supply and extraction, in homes, offices, teaching and canteens',
     words: { dh: 'blown-air', cep: 'blown-air' }, closest: ['dh', 'cep'], offices: ['dh', 'cep'], confidence: 'MEDIUM',
     evidence: 'It fits every hour that we compared: the DH of one building of offices, and the Cep of two houses of the same design. Without it the exchange of air in these houses is 0.15 % too small in the middle hour, and with the extracted air at 20 °C too it is 0.08 % too large. The unit and the rooms then count one mass for the same air, which is the reason to take one rule for all uses ([AMB-628](interpretations/ventilation.md#heat-storage-and-mechanical-ventilation)).',
     effect: 'None: it has no such unit. In the example house with one, DH is 0.1 °C·h lower and Cep 0.03 lower'
@@ -149,7 +149,7 @@ export const officialDifferences = {
     changes: 'The density of the air outdoors, in the rooms and of the air that a ventilation unit blows in depends on its temperature alone, as for the air through open windows (equation 255).',
     published: 'Moist air is a little lighter, by the factor (1 + ω) / (1 + ω × 28.976 / 18).',
     source: 'Annexe III §5.6.3.1.1, equations 131 to 133 (p. 142)',
-    appliesTo: 'Homes, offices and teaching',
+    appliesTo: 'Homes, offices, teaching and canteens',
     words: { bbio: 'air-density', dh: 'air-density', cep: 'air-density' }, closest: ['bbio', 'dh', 'cep'], offices: ['dh', 'cep'], confidence: 'HIGH',
     evidence: 'The exchange with the air outdoors while the windows are shut fits in every building that we compared: 21 for the Bbio, 7 of homes and one of offices for DH. On average it is within 0.05 %. With the density as printed it is 0.1 to 0.6 % too small. Three of the 21 had no part in finding the rule. In the Cep it is within 0.04 % on average, but in houses with extraction only a part that grows with the humidity stays, and we do not know why. The yearly Cep of homes comes no closer: over 65 buildings the mean difference grows from 0.46 to 0.49 %. We take the rule for its hours ([AMB-626](interpretations/openings.md#air-inlets-and-leaks)).',
     effect: 'The Bbio goes from 104.74 to 104.82 points, DH from 1702.6 to 1702.3 °C·h and the Cep from 184.9 to 185.1 kWh/m². In our studies the Bbio of homes rises by 0.06 to 0.33 %. With the start of heating as well, 62 of 84 buildings are within 0.1 % of their file, against 25 before.'
@@ -270,7 +270,7 @@ export const officialDifferences = {
     changes: 'An hour with somebody home counts with the temperature of the hour before, and the sum of the cold ends an hour before the decision. From the thirtieth day on, the day leaves the sum that equation 70 prints, so the first two days stay in it.',
     published: 'The sum has the last four weeks, and an hour with somebody home counts with its own temperature. We read the day that equation 70 prints as an error in the text.',
     source: 'Annexe III §4.6.3.1.1, equations 68 to 70, and §4.5, equation 60',
-    appliesTo: 'Homes, offices and teaching',
+    appliesTo: 'Homes, offices, teaching and canteens',
     words: { bbio: 'heating-start', cep: 'heating-start' }, closest: ['bbio', 'cep'], offices: ['cep'], confidence: 'HIGH',
     evidence: 'It gives the right day in all 96 starts that we compared, 63 in autumn and 33 in spring. The text gives it in 57 and is one to six days early in the other 39. Ten of the 96 are in three houses that had no part in finding the rule. That the cold ends an hour early has no source in the text. In one building of offices it gives the right day too, in autumn in three calculations, and the text does not. Over our six studies of offices and higher education Bbio and Cep come no further from the files with it ([AMB-625](interpretations/seasons.md#heating-and-cooling-seasons)).',
     effect: 'The Bbio goes from 104.8 to 104.7 points and the Cep from 185.1 to 184.9 kWh/m². In our studies the Bbio of 31 of 84 buildings changes, by at most 0.45 %, and most of these move a little away from their file. The density of the air makes up for most of that.'
@@ -435,7 +435,7 @@ export const officialDifferences = {
     changes: 'From the third week of January the mass follows a mean that almost stands still. Only its last 14 hours move. The other 322 stay those of hours 15 to 336 of the year.',
     published: 'The mass that stores heat over the year follows the mean temperature of the last two weeks.',
     source: 'Annexe III §5.21.3.10, equations 357 to 360, pp. 317 and 318',
-    appliesTo: 'Homes, offices and teaching that store more heat over the year than over two weeks, such as those on a floor against the ground',
+    appliesTo: 'Homes, offices, teaching and canteens that store more heat over the year than over two weeks, such as those on a floor against the ground',
     words: { dh: 'slow-storage' }, closest: ['dh'], offices: ['dh'], confidence: 'HIGH',
     evidence: 'Found on one study of homes with two zones. DH was less than half of the file, and is within about 1 % with the rule in the zone that has more than 100 °C·h. Tiny disturbances alone move it by up to 5 % there, so DH does not show which hours the mean keeps. The mean by the hour does: in both zones the rule fits every hour that we compared, and the text fits none. Versions 0.17.0 to 0.20.0 kept 322 times the temperature of hour 336 instead, after a report on other buildings ([issue 447](https://github.com/bartcortooms/libthbce2020/issues/447)). That fits none of these hours. The report read a list of temperatures, which is not the mean that the mass follows, and none of its groups stores heat over the year. In a building of offices the rule fits every hour that we compared as well. In the one study of offices with such storage DH is within 1 % of the file with all rules together. With the rules of version 0.24.0 it would have been 30 % above, so offices did not take this one then.',
     effect: 'None: it stores no more heat over the year. In the study DH is about twice as high with it'
@@ -523,7 +523,7 @@ export const officialDifferences = {
     changes: 'The equipment follows the season of the group in the hour in which it changes.',
     published: 'It follows at the start of the next day.',
     source: 'Annexe III §8.4.3, equations 839 to 841',
-    appliesTo: 'All homes, offices and teaching',
+    appliesTo: 'All homes, offices, teaching and canteens',
     words: { cep: 'season-at-once' }, closest: ['cep'], offices: ['cep'], confidence: 'HIGH',
     evidence: 'It fits in every home that we compared, with and without cooling, at the start and at the end of the season. The Cep of offices and teaching takes it because their equipment follows the same equations. It changes that by 0.5 % at most, so their files do not test it.',
     effect: 'Cep at most 0.3 higher'

@@ -17,7 +17,7 @@ export function check(condition: unknown, path: string, message: string): assert
 export const isOffice = ({ building }: Pick<BioclimaticDeclaration, 'building'>): boolean =>
   Array.isArray(building?.zones) && building.zones.length > 0 && building.zones.every(zone => zone?.usage === UsageType.OFFICE)
 
-/** Offices and teaching: they have a DH too (AMB-485). */
+/** Offices, teaching and school canteens: they have a DH too (AMB-485, AMB-641). */
 export const hasDhWithRooms = ({ building }: Pick<BioclimaticDeclaration, 'building'>): boolean =>
   Array.isArray(building?.zones) && building.zones.length > 0 && building.zones.every(zone => zone && hasSummer(zone.usage))
 

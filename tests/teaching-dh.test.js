@@ -63,17 +63,18 @@ describe('the DH of teaching', () => {
 })
 
 describe('several groups of a zone', () => {
-  it.each([26, 27])('are refused for canteens (use %i), which have a Bbio only', async usage => {
-    const canteen = id => {
+  it('are refused for sports halls, which have a Bbio only', async () => {
+    const hall = id => {
       const { officeEquipment, ...rest } = teaching(7, { id, factor: 0.5 }), [zone] = rest.building.zones
       delete rest.dhFiling
-      zone.usage = usage
-      zone.groups[0].roomLighting.locals = [['RESTAURANT', 0.7], ['KITCHEN', 0.2], ['SERVICE_ROOM', 0.1]].map(([type, areaRatio]) => ({ id: type, type, areaRatio, daylightAccessRatio: 0.5 }))
+      zone.usage = 25
+      zone.groups[0].roomLighting.locals = [['SPORTS_HALL', 0.7], ['SHOWERS', 0.2], ['SERVICE_ROOM', 0.1]].map(([type, areaRatio]) => ({ id: type, type, areaRatio, daylightAccessRatio: 0.5 }))
+      for (const window of rest.building.envelope.windows) window.lights = 'LARGE_ROOM'
       return { officeEquipment, rest }
     }
-    const { officeEquipment, rest } = canteen('a')
-    expect(() => study({ ...rest, officeEquipment })).toThrow(/Only a study of offices or teaching has this field/)
-    await expect(together([rest, canteen('b').rest])).rejects.toThrow(/canteens \(uses 26 and 27\) have a Bbio only/)
+    const { officeEquipment, rest } = hall('a')
+    expect(() => study({ ...rest, officeEquipment })).toThrow(/Only a study of offices, teaching or a school canteen has this field/)
+    await expect(together([rest, hall('b').rest])).rejects.toThrow(/Sports halls \(use 25\) have a Bbio only/)
   })
 })
 

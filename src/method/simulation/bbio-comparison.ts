@@ -10,14 +10,14 @@ export type BbioHypothesis = Hypothesis<DifferenceOf<'bbio'>>;
 export type BbioComparisonProfile = ComparisonProfile;
 export type BbioProfile = 'published' | BbioComparisonProfile;
 
-/** The uses in which two rules were compared with official results: homes, offices and teaching. Other uses keep the text. */
-const wasCompared = (usage: UsageType) => usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING || hasSummer(usage);
+/** Two rules were compared with official results in homes, offices and higher education. Schools and their canteens take them too, as the same physics (AMB-641). Sports halls keep the text. */
+const takesBoth = (usage: UsageType) => usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING || hasSummer(usage);
 /** The density of the air in this profile (AMB-626). */
 export const bbioAirDensity = (profile: BbioComparisonProfile | undefined, usage: UsageType): AirDensityRule | undefined =>
-  usesBbioRule(profile, 'AIR_DENSITY_WITHOUT_HUMIDITY') && wasCompared(usage) ? 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY' : undefined;
+  usesBbioRule(profile, 'AIR_DENSITY_WITHOUT_HUMIDITY') && takesBoth(usage) ? 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY' : undefined;
 /** The sum that starts the heating in this profile (AMB-625). */
 export const bbioHeatingStart = (profile: BbioComparisonProfile | undefined, usage: UsageType): HeatingStartRule | undefined =>
-  usesBbioRule(profile, 'HEATING_START_SUM') && wasCompared(usage) ? 'OWN_HYPOTHESIS:HEATING_START' : undefined;
+  usesBbioRule(profile, 'HEATING_START_SUM') && takesBoth(usage) ? 'OWN_HYPOTHESIS:HEATING_START' : undefined;
 
 /** What a comparison reports beside its result. A published run has none. */
 export interface BbioComparisonBasis {

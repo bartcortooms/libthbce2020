@@ -1,11 +1,11 @@
-/** REQ-024: bounded Th-D manual volet or roller blind of a home, an office or a school as PM1. */
+/** REQ-024: bounded Th-D manual volet or roller blind of a home, an office, a school or a canteen as PM1. */
 import { hasSummer, isHome } from '../internal-gains/use-scenarios.js';
 import { HOURS_PER_YEAR } from '../calendar/conventional-calendar.js';
 import { SimulationMode } from '../modes/types.js';
 import { type Celsius, type Kelvin, celsius, kelvinToCelsius } from '../../utils/units.js';
 import { computeJourManual, type IoccGpm, type ManualGpmResult, type SaisonGpm } from './gpm-control.js';
 import { GPM_FIRST_DAY_PREVIOUS_MAX_C, figure34UsageParameters, TOPJ1_LIM_MANU_C, VVENTLIM_MANU_SE_MS } from './gpm-constants.js';
-import { atNight, blindFamilyOf, type UsageWithBlinds } from './gpm-families.js';
+import { atNight, blindFamilyOf, isRestaurant, type UsageWithBlinds } from './gpm-families.js';
 import type { SaisonKey } from './gpm-tables.js';
 
 export interface DhManualShutterInput {
@@ -36,9 +36,9 @@ function raisedByWind({ pmType, storeIsExterior, ioccGpm, windSpeedMs }: DhManua
   return windSpeedMs >= VVENTLIM_MANU_SE_MS;
 }
 
-/** ✅ Table 34, night after a hot day, both shares and every motorization: at most 70 % for a shutter of a home and 50 % for one of an office or for teaching, 50 % for a roller blind. */
+/** ✅ Table 34, night after a hot day, both shares and every motorization: at most 70 % for a shutter of a home and 50 % for one of an office or for teaching, 50 % for a roller blind. In a restaurant at most 70 % for both (AMB-641). */
 const hotNight = ({ pmType, usage }: DhManualShutterInput, ordinary: number): number =>
-  pmType === 'volet' ? Math.min(isHome(usage) ? 0.7 : 0.5, ordinary) : 0.5;
+  isRestaurant(usage) ? Math.min(0.7, ordinary) : pmType === 'volet' ? Math.min(isHome(usage) ? 0.7 : 0.5, ordinary) : 0.5;
 
 /**
  * @source ✅ Annexe III §5.9.3.6, Table 34 (p. 218), Figure 35 (p. 197),
@@ -50,7 +50,7 @@ export function computeDhManualShutterRprot(input: DhManualShutterInput): Manual
   if (!input || input.mode !== SimulationMode.TH_D || !(isHome(input.usage) || hasSummer(input.usage)) ||
       (input.pmType !== 'volet' && input.pmType !== 'store_enroulable') || input.gpmControl !== 'manual' ||
       typeof input.pmMotorized !== 'boolean' || typeof input.hasSecondPM !== 'boolean') {
-    throw new Error('DH manual shutters require Th-D, a home, an office or teaching, a manual volet or roller blind as PM1 with explicit motorization and an explicit PM2 or none.');
+    throw new Error('DH manual shutters require Th-D, a home, an office, teaching or a canteen, a manual volet or roller blind as PM1 with explicit motorization and an explicit PM2 or none.');
   }
   if (!Number.isFinite(input.etpLux) || input.etpLux < 0) throw new Error('DH shutter Etp must be finite nonnegative lux.');
   if (input.ioccGpm !== -1 && input.ioccGpm !== 0 && input.ioccGpm !== 1) {
@@ -71,8 +71,8 @@ export function computeDhManualShutterRprot(input: DhManualShutterInput): Manual
   const baseline = input.pmMotorized ? matrices.motorized : matrices.nonMotorized;
   const modified = input.adaptiveComfortPeriod && hot;
   const occupiedNight = atNight(baseline.occ.nightRprot, input.saisonGpm), emptyNight = atNight(baseline.inocc.nightRprot, input.saisonGpm);
-  /** @source ✅ Table34: Type_GPM=3 daytime floor80%; other manual volet70%. */
-  const daytimeMinimum = input.pmMotorized ? 0.8 : 0.7;
+  /** @source ✅ Table34: Type_GPM=3 daytime floor80%; other manual volet70%. In a restaurant 70% and 60%. */
+  const daytimeMinimum = isRestaurant(input.usage) ? (input.pmMotorized ? 0.7 : 0.6) : input.pmMotorized ? 0.8 : 0.7;
   const jour = computeJourManual(input.ioccGpm, input.etpLux);
   const partGpm = input.ioccGpm === 1 ? figure34UsageParameters(input.usage).pocc : 0;
   if (raisedByWind(input)) return { jour, rprotOccupiedShare: 0, rprotUnoccupiedShare: 0, partGpm, rprot: 0 };

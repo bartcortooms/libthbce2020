@@ -488,3 +488,5 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-635 | A heated floor and radiators on two circuits | [Radiators, electric heaters and heating pipes](emitters.md#radiators-beside-electric-heaters) |
 | AMB-636 | Air inlets behind a sunspace | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
 | AMB-640 | A window can have a second protection, a screen inside that only takes away glare … | [Shutters and blinds](shutters.md#screens-against-glare) |
+| AMB-641 | DH and Cep of school canteens | [Teaching](teaching.md#dh-and-cep-of-school-canteens) |
+| AMB-642 | Equipment of a school canteen in a study file | [Teaching](teaching.md#dh-and-cep-of-school-canteens) |

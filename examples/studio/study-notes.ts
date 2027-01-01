@@ -344,6 +344,7 @@ const read: Partial<Record<Code, string>> = {
   TEACHING_DH_ONE_STUDY: 'Le DH d’un seul bâtiment d’enseignement supérieur a été comparé avec ce calcul (AMB-485).',
   SCHOOL_YEAR_NOT_COMPARED:
     'Aucun DH ni Cep d’une école, d’un collège ou d’un lycée n’a encore été comparé avec ce calcul (AMB-570).',
+  CANTEEN_YEAR_NOT_COMPARED: 'Aucun DH ni Cep d’une cantine scolaire n’a encore été comparé avec ce calcul (AMB-642).',
   NO_NOISE_CATEGORY:
     'Le fichier ne donne pas la catégorie de contraintes extérieures (Categorie_CE) : le DH maximal n’est donc pas connu. La date du permis sert quand même (AMB-571).',
   NO_CEP_OF_GROUPS:
@@ -1122,7 +1123,8 @@ const silent = new Set([
   'SPORTS_HALL_NOT_COMPARED',
   'TEACHING_ONE_STUDY',
   'TEACHING_DH_ONE_STUDY',
-  'SCHOOL_YEAR_NOT_COMPARED'
+  'SCHOOL_YEAR_NOT_COMPARED',
+  'CANTEEN_YEAR_NOT_COMPARED'
 ])
 /** Without homes these only stand for the conventional building of Bbio. DH and Cep have what is installed. */
 const conventional = new Set([
@@ -1697,8 +1699,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_WATER: () => [
     L('l’eau chaude', 'the hot water'),
     L(
-      'Pour l’eau chaude d’un tel bâtiment, nous savons calculer des ballons électriques dans le volume chauffé, ou celui de la machine du chauffage, si toutes leurs valeurs sont dans le fichier. Ici elle vient d’un autre équipement, ou des valeurs manquent.',
-      'For the hot water of such a building we can calculate electric tanks in the heated volume, or that of the machine of the heating, if all of their values are in the file. Here it comes from other equipment, or values are missing.'
+      'Pour l’eau chaude d’un tel bâtiment, nous savons calculer des ballons électriques dans le volume chauffé, ou celui de la machine du chauffage, si toutes leurs valeurs sont dans le fichier. Ici elle vient d’un autre équipement, des valeurs manquent, ou le fichier n’en a pas.',
+      'For the hot water of such a building we can calculate electric tanks in the heated volume, or that of the machine of the heating, if all of their values are in the file. Here it comes from other equipment, values are missing, or the file has none.'
     )
   ],
   OFFICE_COOLING: () => [

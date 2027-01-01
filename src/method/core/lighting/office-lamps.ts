@@ -31,13 +31,17 @@ type FactorsOfRooms = Readonly<Partial<Record<RoomLightingLocalType, Factors>>>;
 const AS_IN_CLASSROOMS: Factors = [1, 0.95, 0.9, 0.85, 0.75], AS_IN_MEETINGS: Factors = [1, 0.8, 0.75, 0.7, 0.6];
 const inTeaching = { CLASSROOM: AS_IN_CLASSROOMS, OFFICE: [1, 0.9, 0.85, 0.8, 0.7], MEETING_ROOM: AS_IN_MEETINGS, CIRCULATION: [1, 0.6, 0.55, 0.5, 0.4], SANITARY: [1, 0.7, 0.65, 0.6, 0.5] } as const satisfies FactorsOfRooms;
 
-/** ✅ Table 78 (p. 488), rows of uses 3, 4, 5 and 7, column C1 by Gest_ecl. */
+/** ✅ No way to switch the lamps lowers them where people eat and cook (p. 490). */
+const IN_CANTEENS: FactorsOfRooms = { RESTAURANT: [1, 1, 1, 1, 1], KITCHEN: [1, 1, 1, 1, 1], SERVICE_ROOM: [1, 0.06, 0.05, 0.04, 0.02] };
+
+/** ✅ Table 78 (pp. 488 and 490), rows of uses 3, 4, 5, 7, 26 and 27, column C1 by Gest_ecl. */
 const PRESENCE_FACTORS: Partial<Record<UsageType, FactorsOfRooms>> = {
   [UsageType.OFFICE]: { OFFICE: [1, 0.9, 0.85, 0.8, 0.7], MEETING_ROOM: [1, 0.7, 0.65, 0.6, 0.5], CIRCULATION: [1, 0.8, 0.75, 0.7, 0.6], SANITARY: [1, 0.7, 0.65, 0.6, 0.5] },
   // The edition of 2026 prints 0.60 for a switch in a rest room, less than for a switch with a clock. We follow the print from the day on which it holds (AMB-485, AMB-491).
   [UsageType.PRIMARY_EDUCATION]: { ...inTeaching, REST_ROOM: [1, 0.6, 0.75, 0.7, 0.6] },
   [UsageType.SECONDARY_EDUCATION_DAY]: { ...inTeaching, COMPUTER_ROOM: AS_IN_CLASSROOMS, MULTIPURPOSE_ROOM: AS_IN_MEETINGS, LIBRARY: AS_IN_MEETINGS, STAFF_ROOM: AS_IN_MEETINGS },
   [UsageType.HIGHER_EDUCATION]: { ...inTeaching, COMPUTER_ROOM: AS_IN_CLASSROOMS, LECTURE_HALL: AS_IN_MEETINGS, LIBRARY: AS_IN_MEETINGS },
+  [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: IN_CANTEENS, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: IN_CANTEENS,
 };
 
 /** ✅ §7.1.3.2.3 (p. 481): an office with less than this may need lamps on the desks. W/m². */
