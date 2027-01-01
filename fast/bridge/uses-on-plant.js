@@ -8,7 +8,7 @@ import { cepPartsOfHomes, dhPartsOfHomes, oneZone, sharedZones, twoZones } from 
 import { list } from './layout.js'
 import { cepPartsOfOffices, dhPartsOfOffices, officesOfZone } from './office-groups.js'
 import { burnsWood } from './plant.js'
-import { Refused } from './refusal.js'
+import { refuse, Refused } from './refusal.js'
 
 const total = values => values.reduce((sum, value) => sum + value, 0)
 /** Does `work` for one use, and says in which one something is refused. */
@@ -20,6 +20,7 @@ export function inUse(id, work) {
 
 /** The uses on one plant, homes first, because the plant follows their rules. `place`: that of the use in the building. `accepted`: what the library refuses is a refusal. */
 export function usesOnPlant(plant, checked, indicator, accepted) {
+  refuse('pumps' in plant.machines, 'EQUIPMENT', 'a heat pump of several uses')
   const meeting = lib.usesTogether(plant, plant.uses.map(u => checked[u]))
   const uses = plant.uses.map(place => {
     const { id, zones } = checked[place], [{ groups, houses, ...options }] = zones

@@ -26,7 +26,8 @@ import { openingHypotheses, windowHypotheses } from '../core/ventilation/opening
 import { ModuleIntegrator } from './module-integrator.js';
 import { startOfRooms, type OfficeEquipment } from './office-dh.js';
 import { boilersOf, NO_HEAT, prepareOfficeHeating, type OfficeHeating, type OfficeHeatingHour, type OfficeHeatingNeed, type PreparedOfficeHeating } from './office-heating.js';
-import { canBeCommon, prepareOnCommonPlant, type CommonHeating, type HourOnPlant } from './office-common-plant.js';
+import { canBeCommon, type CommonHeating, type HourOnPlant } from './office-common-plant.js';
+import { prepareOnCommonPlant } from './office-common-pumps.js';
 import { hotWaterHour, leaveOutAssumed, makersOfHotWater, prepareOfficeHotWater, type OfficeHotWaterHour, type OfficeHotWaterState } from './office-hot-water.js';
 import { liftsOfGroup } from './office-lifts.js';
 import type { CircuitsOfUnit, OfficeSuppliedAir } from './office-circuits.js';
@@ -157,7 +158,8 @@ function prepareServices({ heating, heatingEmitter: emitter, hotWater, energyPro
   const takes = (id: DifferenceOf<'cep'>) => usesEnergyRule(profile, id), plant = canBeCommon(heating) ? among?.plant : undefined, leftOut = leaveOutAssumed(takes('NO_ASSUMED_HOT_WATER'), hotWater!);
   // All uses follow the same plant, so it takes the rules of homes.
   const ofPlant = (id: DifferenceOf<'cep'>) => usesEnergyRule(energyProfile as EnergyComparisonProfile | undefined, id);
-  const common = plant && prepareOnCommonPlant({ heating: heating as CommonHeating, emitter, hotWater, usage }, group, site, plant, generatorRulesOf(ofPlant), ofPlant('TANK_REFILLED_COLD') ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined);
+  const common = plant && prepareOnCommonPlant({ heating: heating as CommonHeating, emitter, hotWater, usage }, group, site, plant, { generator: generatorRulesOf(ofPlant), timePerMachine: ofPlant('HOT_WATER_TIME_PER_MACHINE'),
+    refilledCold: ofPlant('TANK_REFILLED_COLD') ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined, frost: ofPlant('SMALL_HEAT_PUMP_IN_FROST') ? 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' : undefined });
   const boilers = common ? undefined : boilersOf(heating, group.id, generatorRulesOf(takes));
   const heaters: PreparedOfficeHeating = common?.heaters ?? prepareOfficeHeating(heating!, emitter, group, site, among, takes('STANDBY_OF_COOLING_MODE') ? 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE' : undefined, boilers);
   const water = common?.makesHotWater ? undefined : prepareOfficeHotWater(hotWater!, group, 'TH_C', heating, usage, among, takes('TANK_ROOM_20C'), boilers);

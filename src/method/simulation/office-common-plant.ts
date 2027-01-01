@@ -1,5 +1,5 @@
 /**
- * Offices or teaching on boilers or a heat network that also serve other uses of the building, such as homes above a school (AMB-462).
+ * Offices or teaching on boilers or a heat network that also serve other uses of the building, such as homes above a school (AMB-462). Heat pumps: office-common-pumps.ts.
  * Every use follows the whole plant, with what all of them ask in the same hour, and takes its part: of the fuel, the heat bought and the electricity by what it
  * asks (Annexe III Eqs. 990 to 998, pp. 666 to 669), and of the losses in the heated rooms by floor area (Eqs. 988 and 2362). It is the plant of two zones of flats
  * (AMB-220, AMB-221), which the homes of the building calculate beside this one.
@@ -14,6 +14,8 @@ import { askTogether, AT_REST, type PlantRequest, type ZoneOnPlant } from '../co
 import type { ThermalGroup } from '../core/types.js';
 import { celsius, celsiusToKelvin, wattHours, watts, type Kelvin } from '../utils/units.js';
 import { fuelOf, isOfBoiler, prepareDrawsFromBoiler, type OfficeBoilerHeating } from './office-boiler.js';
+import type { OfficeAirWaterCircuits } from './office-circuits.js';
+import type { CommonPumps } from './office-common-pumps.js';
 import type { OfficeHeatedFloor, OfficeHeatingEmitter } from './office-dh.js';
 import { prepareWarmCircuits, type OfficeNetworkHeating } from './office-heat-network.js';
 import { emitterOf, NO_COLD, type OfficeHeating, type OfficeHeatingHour, type PreparedOfficeHeating, type WarmWaterNeed } from './office-heating.js';
@@ -23,24 +25,26 @@ import { prepareSharedBoilerTank, type SharedBoilerTank } from './shared-boiler-
 import { advanceSharedGasRadiatorGeneration, ambientsOf, type PlantMemory, type SharedGasHeatingCheckpoint, type SharedGasRadiatorHeatingInstallation } from './shared-gas-radiator-heating.js';
 import type { SharedGenerationSeason } from './thc-hourly-controls.js';
 
-/** The machines that all uses describe alike. */
-export interface CommonMachines {
+/** The boilers or substations that all uses describe alike. */
+export interface CommonBoilers {
   readonly generator: SharedHeatGeneratorDeclaration;
   /** b of the space around them. It changes nothing in the heated volume. */
   readonly bufferFactor: number;
   /** Absent when no use has its hot water from them. */
   readonly hotWater?: { /** °C of the water in the boilers while they make hot water. Absent with a tank. */ readonly boilerWaterC?: number; readonly tank?: SharedBoilerTank; /** °C of the water that leaves for the taps, the same for all uses. */ readonly departureC: number };
 }
+/** What all uses describe alike: boilers, substations or heat pumps. */
+export type CommonMachines = CommonBoilers | CommonPumps;
 /** A group on such a plant. */
-export interface OnCommonPlant {
-  readonly machines: CommonMachines;
+export interface OnCommonPlant<Machines extends CommonMachines = CommonMachines> {
+  readonly machines: Machines;
   readonly zone: ZoneOnPlant;
   /** In the year of the energy, when the networks cannot be closed off (Eqs. 839 and 840). */
   readonly season?: SharedGenerationSeason;
 }
 /** The heating that can serve other uses too. */
-export type CommonHeating = OfficeBoilerHeating | OfficeNetworkHeating;
-export const canBeCommon = (heating: OfficeHeating | undefined): heating is CommonHeating => heating?.kind === 'BOILER' || heating?.kind === 'HEAT_NETWORK';
+export type CommonHeating = OfficeBoilerHeating | OfficeNetworkHeating | OfficeAirWaterCircuits;
+export const canBeCommon = (heating: OfficeHeating | undefined): heating is CommonHeating => heating?.kind === 'BOILER' || heating?.kind === 'HEAT_NETWORK' || heating?.kind === 'AIR_TO_WATER_CIRCUITS';
 
 export interface HourOnPlant {
   readonly endHour: number;
@@ -59,9 +63,9 @@ function powerOf(generator: SharedHeatGeneratorDeclaration) {
 }
 const idle = { suppliedEnergy: wattHours(0), waterTemperatureC: 20, runtimeRatio: 0 };
 
-interface Declared { readonly heating: CommonHeating; readonly emitter: OfficeHeatingEmitter | OfficeHeatedFloor | undefined; readonly hotWater: OfficeHotWater | undefined; readonly usage: UsageType }
+export interface DeclaredOnPlant<Heating extends CommonHeating = CommonHeating> { readonly heating: Heating; readonly emitter: OfficeHeatingEmitter | OfficeHeatedFloor | undefined; readonly hotWater: OfficeHotWater | undefined; readonly usage: UsageType }
 /** The group on the common plant, through the year. `rules` and `refilledCold` are those that homes take for the same plant. */
-export function prepareOnCommonPlant({ heating, emitter, hotWater, usage }: Declared, group: Pick<ThermalGroup, 'id' | 'area'>, site: ExteriorBaseTemperatureSite, { machines, zone }: OnCommonPlant, rules?: GeneratorRules, refilledCold?: TankRefilledCold) {
+export function prepareOnCommonBoilers({ heating, emitter, hotWater, usage }: DeclaredOnPlant<OfficeBoilerHeating | OfficeNetworkHeating>, group: Pick<ThermalGroup, 'id' | 'area'>, site: ExteriorBaseTemperatureSite, { machines, zone }: OnCommonPlant<CommonBoilers>, rules?: GeneratorRules, refilledCold?: TankRefilledCold) {
   if (emitter === undefined || 'kind' in emitter) throw new Error('A heated floor behind a boiler or on a heat network is not calculated for offices yet.');
   const { bufferFactor } = machines, generator = { ...machines.generator, groupId: group.id } as SharedHeatGeneratorDeclaration, { generatorId, generationId, location } = generator;
   const { tank: declaredTank, boilerWaterC } = machines.hotWater ?? {};
@@ -102,4 +106,4 @@ export function prepareOnCommonPlant({ heating, emitter, hotWater, usage }: Decl
         next: { tank: undefined, drew, recovered: ofPipes } } };
     } };
 }
-export type PreparedOnCommonPlant = ReturnType<typeof prepareOnCommonPlant>;
+export type PreparedOnCommonPlant = ReturnType<typeof prepareOnCommonBoilers>;

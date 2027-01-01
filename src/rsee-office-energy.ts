@@ -1,5 +1,6 @@
 // What the Cep of offices in a study file needs beside their DH, as far as the library can calculate it: electric heaters, machines that warm the air of the rooms,
 // one machine for heating, cooling and hot water, machines behind several circuits, boilers or a heat network, with lifts, solar panels, car parks and bicycle parks.
+import { canBeCommon } from './method/simulation/office-common-plant.js'
 import { hasCoil, isWarmed, roomCoilsOf, unitsOf, type OfficeBalancedUnit } from './method/core/ventilation/office-ventilation.js'
 import type { OfficeEquipment, OfficeHeatingEmitter } from './method/simulation/office-dh.js'
 import type { OfficeAirMachineHeating, OfficeHeating } from './method/simulation/office-heating.js'
@@ -76,8 +77,8 @@ function amongGroups(records: Records, found: Heating, generations: readonly Xml
   const sharing = records.others().map(behindRooms).filter(others => generations.some(item => others.has(item))), alike = generations.length === 1 || sharing.every(others => others.size === generations.length && generations.every(item => others.has(item)))
   if (!sharing.length) return found
   const { heating } = found
-  // Boilers or a network that also serve another use serve every group of this one (AMB-462).
-  if (records.onCommonPlant && (heating.kind === 'BOILER' || heating.kind === 'HEAT_NETWORK') && alike) return found
+  // Boilers, a network or heat pumps that also serve another use serve every group of this one (AMB-462 and AMB-677).
+  if (records.onCommonPlant && canBeCommon(heating) && alike) return found
   const separate = generations.every(item => records.off(item, 'Idraccord_Reseau_Gen'))
   return heating.kind === 'ELECTRIC' && alike && separate ? { ...found, heating: { ...heating, sharedAs: 'heaters-' + generations.map(item => records.number(item, 'Index')).join('-') } } : undefined
 }

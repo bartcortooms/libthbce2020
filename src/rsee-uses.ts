@@ -18,12 +18,13 @@ import { prepareLifts, type LiftInstallation, type LiftZone, type LiftZoneOfRoom
 import type { BioclimaticDeclaration, StudyDeclaration } from './house.js'
 import type { BbioPartsWithoutLimit } from './parts.js'
 import type { ZoneOfUse } from './uses.js'
-import { boilerIn } from './common-plant.js'
+import { boilerIn, plantGenerationOf, pumpIn } from './common-plant.js'
+import { canBeCommon } from './method/simulation/office-common-plant.js'
 import { plantsOfUses } from './uses-on-one-plant.js'
 
 const wording = {
   // Why a use has no DH.
-  SHARED_GENERATION: 'What heats this use also serves another. That is calculated for boilers and heat networks, when the file says all that they need in each of these uses. Here it does not, or the equipment is of another kind, so none of these uses has a DH (Annexe III §8.17.3, AMB-462).',
+  SHARED_GENERATION: 'What heats this use also serves another. That is calculated for boilers, heat networks and heat pumps on outdoor air, when the file says all that they need in each of these uses. Here it does not, or the equipment is of another kind, so none of these uses has a DH (Annexe III §8.17.3, AMB-462 and AMB-677).',
   SHARED_PIPES: 'The same pipes lead from the common generation to this use and to another. How they divide their losses is not calculated, so neither has a DH (AMB-462).',
   PERMIT_DATE: 'Homes share what heats them with this use or are this use, and the file gives no date of the building permit, or one before 2022. The consumption of homes needs it, and the uses on one plant are calculated together. Pass permitDepositDate when the file holds none (AMB-462).',
   PLANT_WITHOUT_CEP: 'What heats this use also serves another. They are calculated together with the whole building, and that lacks something (see `withoutCep`), so this use has no DH either (AMB-462).',
@@ -55,7 +56,7 @@ export interface RseeUse {
   readonly homes?: readonly Pick<RseeZoneOfGroups, 'energy' | 'options'>[]
   /** Only of the other uses: each group with its study, as `importRseeOfficeGroups` gives them. Without groups when `blockers` holds anything. */
   readonly rooms?: Omit<RseeOfficeGroupsImport, 'envelope'>
-  /** Boilers or a heat network serve this use and another. Its DH then comes only from `studies`, which `simulateUses` calculates together (AMB-462). The studies of homes say so with `servesOtherUses`, and have none in `summer`. */
+  /** Boilers, a heat network or heat pumps serve this use and another. Its DH then comes only from `studies`, which `simulateUses` calculates together (AMB-462 and AMB-677). The studies of homes say so with `servesOtherUses`, and have none in `summer`. */
   readonly onCommonPlant?: true
   /** Why this use has no DH: equipment that serves others too, or may do so. A group can have blockers of its own. */
   readonly blockers: readonly RseeUsesNote[]
@@ -190,10 +191,12 @@ function studiesOf({ use, homes, rooms }: RseeUse): RseeStudiesOfUse | undefined
 
 type OfRooms = NonNullable<BioclimaticDeclaration['officeEquipment']>
 const declaredIn = (use: RseeUse): readonly (StudyDeclaration | BioclimaticDeclaration)[] => studiesOf(use)?.zones.flatMap(({ groups }) => groups) ?? []
-/** Homes that say that their boiler or network also serves another use, so that nobody calculates them without it. */
+/** Homes that say that their boiler, network or heat pump also serves another use, so that nobody calculates them without it. */
 function marked(declaration: StudyDeclaration): StudyDeclaration {
-  const boiler = boilerIn(declaration)?.boiler, { installation } = declaration
-  return { ...declaration, installation: { ...installation, components: installation.components.map(component => component === boiler ? { ...boiler, installation: { ...boiler.installation, servesOtherUses: true } } as typeof component : component) } }
+  const plant = boilerIn(declaration)?.boiler ?? pumpIn(declaration)?.pump, { installation } = declaration, mark = { servesOtherUses: true }
+  if (!plant) return declaration
+  const own = 'system' in plant ? { ...plant, system: { ...plant.system, ...mark } } : { ...plant, installation: { ...plant.installation, ...mark } }
+  return { ...declaration, installation: { ...installation, components: installation.components.map(component => component === plant ? own as typeof component : component) } }
 }
 /** The same for one group. The study for its DH alone can have equipment that stands for the plant, so there is none. */
 function onPlantOfUses({ declaration, summer, ...read }: RseeEnergyImport): RseeEnergyImport {
@@ -206,15 +209,15 @@ function namedOn(use: RseeUse, sharedAs: string, connection: 'PERMANENT' | 'ISOL
   if (!use.rooms) return { ...use, homes: use.homes!.map(zone => ({ ...zone, energy: zone.energy.map(onPlantOfUses) })), onCommonPlant: true }
   const groups = use.rooms.groups.map(group => {
     const own = group.declaration?.officeEquipment, heating = own?.heating
-    return !heating || (heating.kind !== 'BOILER' && heating.kind !== 'HEAT_NETWORK') ? group : { ...group, declaration: { ...group.declaration!, officeEquipment: { ...own, heating: { ...heating, sharedAs, connection } } as OfRooms } }
+    return !heating || !canBeCommon(heating as unknown as Parameters<typeof canBeCommon>[0]) ? group : { ...group, declaration: { ...group.declaration!, officeEquipment: { ...own, heating: { ...heating, sharedAs, connection } } as OfRooms } }
   })
   return { ...use, rooms: { ...use.rooms, groups }, onCommonPlant: true }
 }
 /** These uses on their common generation, or nothing when it is not calculated for them. */
 function onOnePlant(uses: readonly RseeUse[], name: string, isAlwaysConnected: boolean): RseeUse[] | undefined {
-  const homes = uses.find(use => use.homes), [flat] = homes ? declaredIn(homes) : [], boiler = flat && 'installation' in flat ? boilerIn(flat)?.boiler : undefined
-  if (homes && !boiler) return undefined
-  const named = uses.map(use => namedOn(use, boiler?.installation.generator.generationId ?? name, isAlwaysConnected ? 'PERMANENT' : 'ISOLATABLE')), placed = named.flatMap((use, i) => declaredIn(use).map(study => ({ use: i, path: use.use, study })))
+  const homes = uses.find(use => use.homes), [flat] = homes ? declaredIn(homes) : [], plant = flat && 'installation' in flat ? plantGenerationOf(flat) : undefined
+  if (homes && !plant) return undefined
+  const named = uses.map(use => namedOn(use, plant ?? name, isAlwaysConnected ? 'PERMANENT' : 'ISOLATABLE')), placed = named.flatMap((use, i) => declaredIn(use).map(study => ({ use: i, path: use.use, study })))
   if (named.some(use => !declaredIn(use).length)) return undefined
   try {
     const plants = plantsOfUses(placed, () => 'the same')

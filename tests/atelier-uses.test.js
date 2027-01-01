@@ -36,7 +36,8 @@ import { reasonsFor } from '../examples/studio/study-notes.ts'
 import { jsonOf, readHouse, readNext, standingOf, withMixed } from '../examples/studio/study-read.ts'
 import { besideOf, useOf, usesOf } from '../examples/studio/uses.ts'
 import { useWords } from '../examples/studio/use-words.ts'
-import { flatsInGroups, flatsInTwoParts, inTwoBuildings, joined, withPanels } from './rsee-homes.js'
+import { radiatorsAndTank } from './rsee-office-file.js'
+import { flatsInGroups, flatsInTwoParts, inTwoBuildings, joined, sharedPump, withPanels } from './rsee-homes.js'
 import {
   besideOffices,
   besideTwoZones,
@@ -163,21 +164,29 @@ describe('a building with homes and offices', () => {
     expect(sum(beside.curves.energy) / produced(beside.report)).toBeCloseTo(1, 5)
   }, 240000)
 
-  it('calculates flats and offices on one boiler together, for DH too (AMB-462)', async () => {
-    const xml = onOnePlant(),
-      [homes, offices] = ['homes', 'offices'].map(use => opened(xml, use)),
-      whole = await libraryOf(xml)
-    for (const [i, study] of [homes, offices].entries()) {
-      expect(['bbio', 'dh', 'cep'].map(fig => standingOf(study, fig))).toEqual(['ready', 'ready', 'ready'])
-      expect(study.equipment.approximated.map(({ code }) => code)).toContain('PLANT_OF_SEVERAL_USES')
-      const { report, curves } = await yearOf(study)
-      expect(report.dh.value).toBe(whole.uses[i].zones[0].groups[0].dh.value)
-      expect(report.cep.value).toBeCloseTo(whole.uses[i].cep.value, 9)
-      expect(report.cepOfBuilding.cep).toBeCloseTo(whole.cep.value, 9)
-      expect(report.ofBuilding.areaM2).toBe(whole.areaM2)
-      expect(Object.keys(curves)).toEqual(expect.arrayContaining(['summer', 'energy']))
-    }
-  }, 240000)
+  // On the heat pump the offices alone: the picture of their machine and tank is another one, and that of the flats is not.
+  it.each([
+    ['boiler', onOnePlant(), ['homes', 'offices']],
+    ['heat pump', onOnePlant(sharedPump(), radiatorsAndTank()), ['offices']]
+  ])(
+    'calculates flats and offices on one %s together, for DH too (AMB-462 and AMB-677)',
+    async (_, xml, shown) => {
+      const whole = await libraryOf(xml)
+      for (const use of shown) {
+        const study = opened(xml, use),
+          found = whole.uses[['homes', 'offices'].indexOf(use)]
+        expect(['bbio', 'dh', 'cep'].map(fig => standingOf(study, fig))).toEqual(['ready', 'ready', 'ready'])
+        expect(study.equipment.approximated.map(({ code }) => code)).toContain('PLANT_OF_SEVERAL_USES')
+        const { report, curves } = await yearOf(study)
+        expect(report.dh.value).toBe(found.zones[0].groups[0].dh.value)
+        expect(report.cep.value).toBeCloseTo(found.cep.value, 9)
+        expect(report.cepOfBuilding.cep).toBeCloseTo(whole.cep.value, 9)
+        expect(report.ofBuilding.areaM2).toBe(whole.areaM2)
+        expect(Object.keys(curves)).toEqual(expect.arrayContaining(['summer', 'energy']))
+      }
+    },
+    240000
+  )
 
   it('has the figures of the library for the building and for each part, and no Cep by the text when one part has no hot water', async () => {
     const climate = teachingClimate(siteOf(importRseeParts(mixed).homes.envelope.declaration)),

@@ -80,10 +80,10 @@ export function sharedPart({ ventilation, hotWater, heating }: OfficeEquipment, 
   return part && { code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: [`officeEquipment.${path}.sharedAs`], message: `This group shares ${sharedParts[part]} with others. simulateGroups calculates them together.` }
 }
 
-/** @internal Why a group whose boilers or heat network also serve other uses is not calculated without them (AMB-462). */
+/** @internal Why a group whose boilers, heat network or heat pumps also serve other uses is not calculated without them (AMB-462). */
 export function sharedWithUses({ heating }: OfficeEquipment, among: AmongGroups | undefined): ResidentialUnsupportedReason | undefined {
   return canBeCommon(heating) && heating.sharedAs !== undefined && !among?.plant ? { code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: ['officeEquipment.heating.sharedAs'],
-    message: 'This group shares its boilers or heat network with other uses of the building. simulateUses calculates them together.' } : undefined
+    message: 'This group shares its boilers, heat network or heat pump with other uses of the building. simulateUses calculates them together.' } : undefined
 }
 
 /** The storeys of a building without hot water can be those of a zone with other groups, so more than the area of this one. */
@@ -194,7 +194,7 @@ function circuitsToUnits<T>({ airUnit, otherAirUnits = [] }: { readonly airUnit?
 }
 
 function requireCircuitKeys(heating: OfficeAirWaterCircuits, path: string) {
-  requireKeys(heating, ['kind', 'restart', 'machine', 'cooling', 'location', 'bufferFactor', 'constantWaterC', 'emitters', 'commonPipes', 'airUnit', 'otherAirUnits'], path)
+  requireKeys(heating, ['kind', 'sharedAs', 'connection', 'restart', 'machine', 'cooling', 'location', 'bufferFactor', 'constantWaterC', 'emitters', 'commonPipes', 'airUnit', 'otherAirUnits'], path)
   requireKeys(heating.machine, ['identicalMachines', 'idleRatio', 'compressor', 'limits', 'performance', 'hotWater'], path + '.machine')
   if (heating.cooling !== undefined) requireKeys(heating.cooling, ['machine', 'restart'], path + '.cooling')
   if (!Array.isArray(heating.emitters)) invalid(path + '.emitters', 'List the emitters of the rooms.')
@@ -262,6 +262,7 @@ function requireHeating(heating: OfficeHeating, emitter: OfficeEquipment['heatin
     checked('heating', () => prepareOfficeHeating(heating, emitter, group, site))
   } else if (heating.kind === 'AIR_TO_WATER_CIRCUITS') {
     requireCircuitKeys(heating, path)
+    requireNameForUses(heating, path)
     checked('heating', () => prepareOfficeHeating(heating, undefined, group, site))
   } else if (heating.kind === 'REVERSIBLE_AIR_TO_AIR') {
     requireAirUnitKeys(heating, path)

@@ -977,7 +977,7 @@ function requireUnlikePumps(component: SharedAirWaterHeatPumpComponent, group: G
     requireSharedHpMachine(own, group, at, SHARED_HP_KEYS, false, { homes: other.system.tanks ?? 1, area: other.servedAreaRatio });
   }
 }
-const SHARED_HP_SYSTEM_KEYS = ['kind', 'homes', 'tanks', 'emitter', 'secondary', 'storage', 'heatPump', 'heatingBackup', 'boilerBackup', 'bufferTank', 'unlikeHomes'];
+const SHARED_HP_SYSTEM_KEYS = ['kind', 'homes', 'servesOtherUses', 'tanks', 'emitter', 'secondary', 'storage', 'heatPump', 'heatingBackup', 'boilerBackup', 'bufferTank', 'unlikeHomes'];
 /** AMB-632: what the buffer tank stands beside. Its figures are checked against the resolved circuit when the year is prepared. */
 function requireBufferTank({ system, hydraulic }: SharedHpComponent, path: string): void {
   const issue = bufferTankIssue(system) ?? (hydraulic.intergroup.kind === 'SHARED_PIPES' ? { at: 'bufferTank', message: 'A buffer tank for heating is calculated for the heat pump of one house.' } : undefined);

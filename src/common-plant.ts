@@ -85,6 +85,12 @@ export function boilerIn(study: StudyDeclaration): { readonly path: string, read
   return plant && isPlant(plant) && !isPump(plant) && !isHeatingPump(plant) && plant.installation.unlikeHomes === undefined ? { path: `installation.components[${at}]`, boiler: plant } : undefined
 }
 
+/** The heat pump of a study of homes, with its path. */
+export function pumpIn(study: StudyDeclaration): { readonly path: string, readonly pump: Pump | HeatingPump } | undefined {
+  const at = plantOf(study), plant = study.installation.components[at]
+  return plant && isPlant(plant) && (isPump(plant) || isHeatingPump(plant)) ? { path: `installation.components[${at}]`, pump: plant } : undefined
+}
+
 /** What all of them say in the same words about their boiler or substation. The circuits and the radiators in the flats are their own. */
 function boilerWords(boiler: Boiler) {
   const { generator, homes, servesOtherUses, tank, ecsOperatingWaterC, unheatedBufferFactor, generationControl } = boiler.installation
@@ -93,17 +99,17 @@ function boilerWords(boiler: Boiler) {
 }
 
 /** The same for a heat pump (AMB-226). */
-function pumpWords({ system: { heatPump, storage, heatingBackup, boilerBackup, homes, tanks, secondary } }: Pump) {
+function pumpWords({ system: { heatPump, storage, heatingBackup, boilerBackup, homes, servesOtherUses, tanks, secondary } }: Pump) {
   const { heating, ecs, ...machine } = heatPump
-  return { 'system.heatPump': { ...machine, groupId: undefined, heating: { ...heating, groupId: undefined }, ecs }, 'system.storage': { ...storage, groupId: undefined }, 'system.homes': homes,
+  return { 'system.heatPump': { ...machine, groupId: undefined, heating: { ...heating, groupId: undefined }, ecs }, 'system.storage': { ...storage, groupId: undefined }, 'system.homes': homes, 'system.servesOtherUses': servesOtherUses,
     'system.tanks': tanks, 'system.heatingBackup': heatingBackup && { ...heatingBackup, groupId: undefined }, 
     'system.boilerBackup': boilerBackup && { ...boilerBackup, generator: { ...boilerBackup.generator, groupId: undefined } },
     'system.secondary.distributionTemperature': secondary.distributionTemperature }
 }
 /** The same for a heat pump that heats the rooms alone. */
-function heatingPumpWords({ installation: { generator, homes, unheatedBufferFactor, generationControl, cooling }, ...pump }: HeatingPump) {
+function heatingPumpWords({ installation: { generator, homes, servesOtherUses, unheatedBufferFactor, generationControl, cooling }, ...pump }: HeatingPump) {
   const heatingBackup = 'heatingBackup' in pump ? pump.heatingBackup : undefined
-  return { 'installation.generator': { ...generator, groupId: undefined }, 'installation.homes': homes, 'installation.unheatedBufferFactor': unheatedBufferFactor,
+  return { 'installation.generator': { ...generator, groupId: undefined }, 'installation.homes': homes, 'installation.servesOtherUses': servesOtherUses, 'installation.unheatedBufferFactor': unheatedBufferFactor,
     'installation.generationControl': { ...generationControl, distributionMaximumC: undefined }, heatingBackup: heatingBackup && { ...heatingBackup, groupId: undefined },
     ...(cooling && { 'installation.cooling.machine': cooling.machine, 'installation.cooling.commonPipes': cooling.commonPipes, 'installation.cooling.constantWaterC': cooling.constantWaterC }) }
 }

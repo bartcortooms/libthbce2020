@@ -169,8 +169,8 @@ export function* hotWaterHour({ shared, advance }: PreparedOfficeHotWater, endHo
 export function makersOfHotWater(heating: OfficeHeating | undefined): MachineWithTank | undefined {
   if (heating?.kind === 'AIR_TO_WATER') return heating;
   if (heating?.kind !== 'AIR_TO_WATER_CIRCUITS') return undefined;
-  const { machine, location, bufferFactor } = heating, { hotWater } = machine;
-  return hotWater && { machine: { ...machine, hotWater }, ...(location && { location }), ...(bufferFactor !== undefined && { bufferFactor }) };
+  const { machine, location, bufferFactor, sharedAs } = heating, { hotWater } = machine;
+  return hotWater && { machine: { ...machine, hotWater }, ...(location && { location }), ...(bufferFactor !== undefined && { bufferFactor }), ...(sharedAs !== undefined && { sharedAs }) };
 }
 
 function requireKind(declared: OfficeHotWater, usage: UsageType): asserts declared is AssumedOfficeHotWater | OfficeElectricTanks {

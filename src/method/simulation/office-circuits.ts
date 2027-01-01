@@ -22,8 +22,8 @@ import { isStillMissing } from '../core/ventilation/unit-by-need.js';
 import { celsius, wattHours, watts, type Celsius } from '../utils/units.js';
 import { advanceElectricGeneration, electricGenerationStart } from './electric-emitter-hour.js';
 import type { OfficeHeatedFloor, OfficeHeatingEmitter } from './office-dh.js';
-import { NO_PIPES, waterCircuitOf, waterControlOf, type OfficePipes, type OfficeWaterCircuit } from './office-heat-network.js';
-import { emitterOf, NO_COLD, type OfficeHeatingNeed, type PreparedOfficeHeating } from './office-heating.js';
+import { NO_PIPES, waterCircuitOf, waterControlOf, type OfficePipes, type OfficeWaterCircuit, type SharedWithUses } from './office-heat-network.js';
+import { emitterOf, NO_COLD, type OfficeHeatingNeed, type PreparedOfficeHeating, type WarmWaterNeed } from './office-heating.js';
 import type { HotWaterOfMachine } from './office-one-machine.js';
 import { thcEffectiveSeasonType } from './residential-thc-hour.js';
 import { fanSpeedByHand, indoorFanSpeed, type IndoorFanSpeed } from './thc-indoor-fans.js';
@@ -64,8 +64,9 @@ export interface OfficeSuppliedAir {
 }
 export type OfficeRoomEmitter = OfficeFanCoil | OfficeFloorOfPart | OfficeRadiatorsOfPart | OfficeElectricOfPart | OfficeSuppliedAir;
 
-/** Machines for the water of one or several circuits. With `machine.hotWater` they also warm a tank for the taps, and `hotWater` describes it. `heatingEmitter` is not used beside it. */
-export interface OfficeAirWaterCircuits {
+/** Machines for the water of one or several circuits. With `machine.hotWater` they also warm a tank for the taps, and `hotWater` describes it. `heatingEmitter` is not used beside it.
+ * With `sharedAs` the same machines also serve other uses of the building (AMB-677). They then only heat, and the emitters are radiators or the supplied air. */
+export interface OfficeAirWaterCircuits extends SharedWithUses {
   readonly kind: 'AIR_TO_WATER_CIRCUITS';
   /** What starts the heating again before people come back (Tableau 92). */
   readonly restart: ThCHeatingProgramming['kind'];
@@ -264,8 +265,25 @@ export function prepareFans(units: readonly UnitWithFans[], areaM2: number) {
 
 const total = (all: readonly OnMachines[], of: (one: OnMachines) => number) => all.reduce((sum, one) => sum + of(one), 0);
 
+/** Refuses what is not calculated for machines that also serve other uses. Each of these may come later without another way to write the rest. */
+export function requireSharedCircuits({ sharedAs, cooling, emitters }: OfficeAirWaterCircuits) {
+  if (sharedAs === undefined) return;
+  if (cooling !== undefined) refuse('cooling', 'machines that several uses share are calculated for heating and hot water. Cooling with them is not calculated yet.');
+  const names = { FAN_COIL: 'fan coils', HEATED_FLOOR: 'a heated floor', ELECTRIC: 'electric heaters' } as const;
+  for (const { kind } of emitters) if (kind in names) refuse('emitters', `${names[kind as keyof typeof names]} beside machines that several uses share are not calculated yet. Radiators and supplied air are.`);
+}
+/** The warm circuits alone, for machines that somebody else calculates (AMB-677). `ask` remembers nothing. */
+export function prepareWarmCircuitsOf(declared: OfficeAirWaterCircuits, groupId: string, site: ExteriorBaseTemperatureSite) {
+  const { highestC, hour } = prepareWarmSide(declared, resolveEmittersOfParts(emittersOfCircuits(declared)).ofRequest, groupId, site);
+  return { highestC, ask({ askedWh, airUnitWh, airUnits, indoorC, outdoorC, restarting }: WarmWaterNeed) {
+    const all = hour(askedWh, airUnits?.map(({ warmWh }) => warmWh) ?? [airUnitWh], { indoorC, outdoorC, restarting }), half = 0.5 * total(all, one => one.recoveredWh);
+    return { freshWh: wattHours(total(all, one => one.askedWh)), networkMeanC: celsius(Math.max(...all.map(one => one.waterC))), pumpsWh: total(all, one => one.pumpsWh), recovered: { convective: half, radiative: half } };
+  } };
+}
+
 export function prepareCircuitsForRooms(declared: OfficeAirWaterCircuits, { id: groupId, area }: { readonly id: string; readonly area: number }, site: ExteriorBaseTemperatureSite, standby?: StandbyOfCoolingMode): PreparedOfficeHeating {
   requireCircuits(declared);
+  requireSharedCircuits(declared);
   const { emitters, cooling } = declared, emission = emittersOfCircuits(declared), { ofRequest, equivalent } = resolveEmittersOfParts(emission), units = emitters.filter(isFanCoil), coldUnits = emitters.filter(cools);
   const heating = prepareAirWaterHeatPump({ kind: 'AIR_OUTDOOR_WATER_HEATING', generatorId, generationId, groupId, service: 'HEATING', ...roomsOf(declared.machine) } as HeatingMode), reversible = cooling && prepareReversibleWaterMachine(heating, cooling.machine, standby);
   const warmSide = prepareWarmSide(declared, ofRequest, groupId, site), coldSide = prepareColdSide(declared), fansOf = prepareFans(units, area);

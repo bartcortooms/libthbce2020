@@ -527,3 +527,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-674 | Care homes and hospitals at night | [Uses that came in 2026](other-uses.md#bbio-dh-and-cep) |
 | AMB-675 | Care homes and hospitals at night in a study file | [Uses that came in 2026](other-uses.md#in-a-study-file) |
 | AMB-676 | Radiators and a tank on machines on outdoor air, in offices, teaching and other uses | [Offices](offices.md#cep-of-offices) |
+| AMB-677 | Heat pumps for several uses | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
