@@ -135,6 +135,8 @@ const answers = (): Record<OfHouse, string> => ({
   splitCop: L('COP de chauffage à 7/20 °C', 'Heating COP at 7/20 °C'),
   splitKw: L('Puissance de chauffage à 7/20 °C', 'Heating power at 7/20 °C'),
   noise: L('Bruit à côté', 'Noise nearby'),
+  airProof: L('COP certifié', 'Certified COP'),
+  splitProof: L('COP certifié', 'Certified COP'),
   exchanger: L('Échangeur certifié', 'Certified exchanger'),
   recovered: L('Efficacité certifiée', 'Certified efficiency'),
   heatedFloors: L('Chauffage de l’étage', 'Heating upstairs'),

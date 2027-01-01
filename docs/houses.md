@@ -88,6 +88,36 @@ installation.electricHeaters = { bathrooms }
 
 Each unit heats its own area alone, at most 100 m², so the shares are those of the areas. The units provide all the cooling of the house. Several units, or a unit that cools, are refused when a room has a unit and a heater ([AMB-114](interpretations/air-to-air.md)).
 
+### A split with a certificate
+
+The split of `exampleHouse('air-air')` has the default COP and EER of the method. A product with a certificate counts in full (Annexe III §§8.23.3.3.2 and 8.23.3.5.2, Eq. 1238). Give the value and the power that the machine takes, at 7 °C outdoors and 20 °C indoors for heating and at 35 °C and 27 °C for cooling:
+
+```js
+const { heating, cooling } = house.installation.heatPump
+heating.performance = {
+  kind: 'MEASURED_CELLS',
+  outdoorAirTemperaturesC: [7],
+  indoorAirTemperaturesC: [20],
+  cop: [[4.5]],
+  absorbedPowerW: [[890]],
+  performanceStatus: [['CERTIFIED']],
+  nominalHeatingPowerAt7W: 4000
+}
+cooling.performance = {
+  kind: 'MEASURED_CELLS',
+  outdoorAirTemperaturesC: [35],
+  indoorAirTemperaturesC: [27],
+  eer: [[3.4]],
+  absorbedPowerW: [[880]],
+  performanceStatus: [['CERTIFIED']]
+}
+```
+
+- `JUSTIFIED` is for the test of an accredited laboratory without a certificate. It counts for 0.9.
+- `DECLARED_COP` and `DECLARED_EER` are for the word of the maker. They count for 0.8, and for 3.5 and 2.7 at most.
+- More temperatures may follow in the order of tableaux 153 and 198, for example `outdoorAirTemperaturesC: [-7, 7]`. Rows are indoor air and columns outdoor air. The rest of the table follows from the pivot.
+- Each mode has its own proof. A seasonal figure such as the SCOP is none of these.
+
 ### Isolate cooling
 
 Remove the split's cooling service from both the technical declaration and the equipment inventory. Leave heating, water heating and ventilation unchanged.

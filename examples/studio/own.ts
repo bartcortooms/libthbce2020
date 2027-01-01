@@ -262,6 +262,8 @@ export const words: { readonly [Key in WordAnswer]: readonly Answers[Key][] } = 
   heatedFloors: ['radiators', 'both', 'slab'],
   buffer: ['none', 'inside', 'outside'],
   exchanger: ['declared', 'certified'],
+  airProof: ['declared', 'certified'],
+  splitProof: ['declared', 'certified'],
   frontBeside: besides,
   rightBeside: besides,
   backBeside: besides,
