@@ -1,6 +1,6 @@
 // A boiler, a heat pump or the substation of a heat network that several homes share, as a generation of the building in the words of the engine. Each home has its own radiators and taps behind the common pipes.
 import { coldPipesOf, commonOf } from './circuits.js'
-import { besideWater, boilerOf, CLOCKS, coldEmitterNumbers, heatingPumpOf, networkOf, PUMPS, sharedHeatPump, ownHeatPump, plantForRooms, substationOf, tankWithExchanger, warmedTank, waterCoolingOf, waterOf } from './plant.js'
+import { besideWater, boilerOf, burnsWood, CLOCKS, coldEmitterNumbers, heatingPumpOf, networkOf, PUMPS, sharedHeatPump, ownHeatPump, plantForRooms, substationOf, tankBehind, warmedTank, waterCoolingOf, waterOf, woodBoilerOf } from './plant.js'
 import * as lib from './library.js'
 import { refuse } from './refusal.js'
 
@@ -57,26 +57,20 @@ function commonPipesInSummer(declared, groups) {
     water: loop ? [[groups.length, ...groups, 0, loop.linearLossWPerMK, loop.heatedLength]] : [] }
 }
 
-/** The tank that a boiler or a substation warms. */
-function tankBehind({ tank, generator, unheatedBufferFactor, homes }, { distributionTemperature }) {
-  for (const name of ['heatPump', 'exchangerForHotWater']) refuse(tank[name] !== undefined, 'EQUIPMENT', `a tank behind a boiler or a substation with ${name}`)
-  return [1, ...tankWithExchanger(tank, lib.prepareSharedBoilerTank(tank, generator, unheatedBufferFactor, generator.nominalPower * generator.count, homes).storage, distributionTemperature, tank.count)]
-}
+/** A boiler as a heater of a generation: its power for the rooms, its kind and its numbers up to the flue. */
+const boilerIn = (boiler, rules) => [boiler.generator.count * boiler.generator.nominalPower, ...(burnsWood(boiler) ? [5, ...woodBoilerOf(boiler, rules)] : [1, ...boilerOf(boiler, true).slice(0, 9)])]
 /** A boiler or the substation of a heat network: the space around it, what makes the hot water, and the list of heaters. */
-function boilerParts({ boiler, secondary }) {
-  const { generator, unlikeHomes, tank, ecsOperatingWaterC, unheatedBufferFactor } = boiler, water = tank ? tankBehind(boiler, secondary) : [4, ecsOperatingWaterC]
+function boilerParts({ boiler, secondary }, rules) {
+  const { generator, unlikeHomes, tank, ecsOperatingWaterC, unheatedBufferFactor } = boiler, water = tank ? [1, ...tankBehind(boiler, secondary)] : [4, ecsOperatingWaterC]
   // With a tank the engine wants heaters that start one after the other. For one of them it is the same.
   if (generator.kind === 'HEAT_NETWORK_SUBSTATION') {
     const { hotWaterSubstation: other } = generator, heatersOf = (one, first) => [first ? 1 : 0, 1, one.nominalPower * one.count, ...substationOf(one)]
     return other === undefined ? { b: unheatedBufferFactor, water, heaters: heatersOf(generator, tank) }
       : { b: unheatedBufferFactor, water, heaters: heatersOf(generator, false), heatersOfWater: heatersOf({ ...generator, ...other }, tank) }
   }
-  refuse(generator.kind !== 'NATURAL_GAS_CONDENSING_BOILER', 'EQUIPMENT', 'a boiler of another kind')
+  refuse(generator.kind !== 'NATURAL_GAS_CONDENSING_BOILER' && !burnsWood(boiler), 'EQUIPMENT', 'a boiler of another kind')
   refuse(unlikeHomes !== undefined, 'EQUIPMENT', 'homes of another kind on one boiler')
-  const [full, part, atFull, atPart, rest, idle, on, onAtPart, wall, , b] = boilerOf(boiler, true)
-  // Equal boilers divide the work, so they are one boiler with the powers and the losses of all.
-  const all = values => values.map(value => generator.count * value)
-  return { b, water, heaters: [tank ? 1 : 0, 1, ...all([generator.nominalPower]), 1, ...all([full, part]), atFull, atPart, ...all([rest, idle, on, onAtPart]), wall] }
+  return { b: unheatedBufferFactor, water, heaters: [tank ? 1 : 0, 1, ...boilerIn(boiler, rules)] }
 }
 const backupOf = backup => {
   refuse(backup !== undefined && (backup.kind !== 'DIRECT_JOULE_HEATING_BACKUP' || backup.identicalGenerators !== 1 || backup.generationManagement !== 'CASCADE'), 'EQUIPMENT', 'a second heater for the rooms')
@@ -87,20 +81,23 @@ function roomPumpParts({ rooms, unheatedBufferFactor }, { thc: { heatingBackup }
   const heaters = [[1, 2, ...heatingPumpOf({ heating: ownHeatPump(rooms, given) })], ...backupOf(heatingBackup)]
   return { b: unheatedBufferFactor, heaters: [heaters.length > 1 ? 1 : 0, heaters.length, ...heaters.flat()] }
 }
-/** A heat pump on outdoor air with a tank, and an electric heater for what it cannot give the rooms. */
-function pumpParts({ pump, hydraulic }, { thc, group, frost, timePerMachine }) {
-  const { heatPump, storage, heatingBackup: backup, tanks = 1 } = pump
+/** A heat pump on outdoor air with a tank, and an electric heater or a boiler for what it cannot give. */
+function pumpParts({ pump, hydraulic }, { thc, group, timePerMachine, refilledCold, ...rules }) {
+  const { heatPump, storage, heatingBackup: backup, boilerBackup: boiler, tanks = 1 } = pump
   refuse(heatPump.kind !== 'SHARED_AIR_OUTDOOR_WATER', 'EQUIPMENT', 'a heat pump of several homes that does not use outdoor air')
   refuse(storage.position.lossShare !== undefined, 'EQUIPMENT', 'a tank whose loss other homes share')
-  const machine = sharedHeatPump(pump, { groupId: group.id, generationId: hydraulic.generationId, emitter: besideWater(thc.emitter) ? lib.hydronicMember(thc.emitter) : thc.emitter, hydraulic }, frost, true)
-  refuse(timePerMachine && machine.heating.identicalMachines > 1, 'RULE', 'HOT_WATER_TIME_PER_MACHINE beside several homes')
-  const heaters = [[1, 2, ...heatingPumpOf(machine)], ...backupOf(backup)]
+  const machine = sharedHeatPump(pump, { groupId: group.id, generationId: hydraulic.generationId, emitter: besideWater(thc.emitter) ? lib.hydronicMember(thc.emitter) : thc.emitter, hydraulic }, rules, true)
+  // The library has this rule behind a heat pump, and not behind a boiler.
+  refuse(refilledCold && loopIn(pump), 'RULE', 'TANK_REFILLED_COLD')
+  // Each of the equal tanks has machines of its own, and only those count together.
+  refuse(timePerMachine && machine.heating.identicalMachines !== tanks, 'RULE', 'HOT_WATER_TIME_PER_MACHINE beside several homes')
+  const heaters = [[1, 2, ...heatingPumpOf(machine)], ...(boiler ? [boilerIn(boiler, rules)] : backupOf(backup))]
   return { b: storage.position.bufferThermalCoefficient, water: [2, ...warmedTank(storage, lib.prepareIndirectHpStorage(storage), machine, pump.secondary.distributionTemperature, tanks)], heaters: [1, heaters.length, ...heaters.flat()] }
 }
 /** The generation, or two when hot water has a substation of its own. `given`: the group that declares it, and the rules for its machine. The DH has no connection of the homes, because their seasons stay their own there. */
 export function generationsOf(declared, groups, given) {
   const plant = plantIn(declared), { hydraulic: { intergroup }, generationControl: control } = plant, loop = loopIn(plant), served = [groups.length, ...groups]
-  const { b, water, heaters, heatersOfWater } = plant.boiler ? boilerParts(plant) : (plant.rooms ? roomPumpParts : pumpParts)(plant, { ...given, thc: declared })
+  const { b, water, heaters, heatersOfWater } = plant.boiler ? boilerParts(plant, given) : (plant.rooms ? roomPumpParts : pumpParts)(plant, { ...given, thc: declared })
   const place = plant.inside ? [1, 0] : [0, b]
   const rooms = [1, ...served, ...metresOf(intergroup), ...pumpOf(intergroup), declared.seasonalNetworkConnections?.connection === 'PERMANENT' ? 1 : 0, ...(control.kind === 'CONSTANT' ? [0, control.constantWaterC] : [1, 0]), 0]
   if (plant.rooms) return [[...place, ...rooms, 0, ...heaters]]
@@ -117,8 +114,6 @@ export function cooledBy({ heatingInstallation: { cooling: { emitter, programmin
 /** The heat pump as a generation that cools, and its rooms. `place`: its number among those that heat, and `at` among those that cool. */
 export function coolerOf(declared, groups, given, { place, at }) {
   const { heatingInstallation: installation, seasonalNetworkConnections: { connection } } = declared, { cooling } = installation, pump = ownHeatPump(installation, given), both = lib.prepareReversibleWaterMachine(pump, cooling.machine, given.standby)
-  // The engine has one power at rest for a machine that heats and cools.
-  refuse(both.control.idlePowerPerMachine !== pump.idlePowerPerMachine, 'RULE', 'STANDBY_OF_COOLING_MODE for a machine on water')
   return { machine: [0, ...(cooling.constantWaterC === undefined ? [1, 0] : [0, cooling.constantWaterC]), 0, ...waterCoolingOf(both)],
     rooms: [at, groups.length, ...groups, ...commonOf(cooling.commonPipes, cooling.commonPipes?.bufferFactor ?? 1), connection === 'PERMANENT' ? 1 : 0, 1, place] }
 }

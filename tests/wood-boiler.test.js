@@ -1,6 +1,7 @@
 // AMB-280: a block of flats on wood boilers, by hand (Annexe III §8.19, type 400, and Table 333).
 import { beforeAll, describe, expect, it } from 'vitest'
 import { compile, compileDeclaration, declaration, exampleCombi, simulate, simulateZones, siteOf, teachingClimate, withEnergyProfile } from 'libthbce2020'
+import { loadFast } from '../fast/index.js'
 import { prepareWoodBoiler, woodBoilersHour } from '../dist/method/core/generation/wood-boiler.js'
 import { flatsOf, onWood, zonesOnOneBoiler } from './flats-fixture.js'
 import { tankByHand } from './tank-by-hand.js'
@@ -16,13 +17,14 @@ const flats = (change = () => {}) => compileDeclaration(onWood(flatsOf(house(), 
 }), climate)
 
 describe('four flats with a tank behind two wood boilers', () => {
-  let report
+  let report, study
   beforeAll(async () => {
-    report = await simulate(flats(({ installation }) => {
+    study = flats(({ installation }) => {
       delete installation.ecsOperatingWaterC
       delete installation.ecsOperatingWaterSource
       installation.tank = tank
-    }), { hours: 'all' })
+    })
+    report = await simulate(study, { hours: 'all' })
     expect([report.dh.status, report.cep.status, report.cepNr.status]).toEqual(['computed', 'computed', 'computed'])
   }, 60000)
 
@@ -58,6 +60,17 @@ describe('four flats with a tank behind two wood boilers', () => {
     }
     near(hour('OWN_HYPOTHESIS:HOT_WATER_AT_FULL_LOAD'), 2000 / 0.84 / 1.08 + (1 - 2000 / 20000) * atRest, 'full load and rest')
     near(hour(), (2000 + atRest + 2000 / 6000 * (lossAt(6) - atRest)) / 1.08, 'as printed')
+  })
+
+  it('has the same DH and Cep in the fast calculation, which has no default loss of its own for the closest one', async () => {
+    const fast = await loadFast(), cep = fast.cep(study), wood = report.hours.energy.reduce((sum, { woodWh }) => sum + woodWh.ecs, 0) / (report.cep.detail.referenceSurface.value * 1000)
+    near(fast.dh(study).dh, report.dh.value, 'DH')
+    // The engine has heat from the tank inside before the first hour, and the library has not (AMB-316).
+    near(cep.cep, report.cep.value, 'Cep', 3e-6)
+    near(cep.cepNr, report.cepNr.value, 'Cep,nr', 3e-6)
+    near(cep.bought.hotWaterWood, wood, 'wood for hot water', 3e-6)
+    const unknown = flats(({ installation }) => { installation.generator.standbyLoss = { status: 'SOURCE_DEFAULT', source: 'test' } })
+    expect(fast.cep(withEnergyProfile(unknown, 'closest'))).toMatchObject({ refused: 'RULE' })
   })
 
   it('counts wood once in Cep and not in Cep,nr', () => {
