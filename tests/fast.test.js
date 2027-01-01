@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
-import { numbersOf, preparedBbio, refusals, rulesOf, supported, unsupported } from '../fast/bridge/index.js'
+import { fastBbio, numbersOf, preparedBbio, refusals, rulesOf, supported, unsupported } from '../fast/bridge/index.js'
 import { roomsOf } from '../fast/bridge/layout.js'
 import { timetablesOf } from '../fast/bridge/timetables.js'
 import { climateOf, compare } from '../fast/bridge/test/compare.js'
@@ -188,6 +188,20 @@ describe('the entry libthbce2020/fast', () => {
     // The sun that it keeps for one set of rules does not reach the other.
     expect((await loadFast()).bbio(closest).bbio).toBe(other)
   })
+  it('calculates above 2 GB of memory, and keeps only the last climates when a loop makes many', async () => {
+    const { WebAssembly } = globalThis, begin = WebAssembly.instantiate
+    let memory
+    WebAssembly.instantiate = async (...given) => { const made = await begin(...given); memory = made.instance.exports.memory; return made }
+    const fast = await fastBbio(readFileSync(wasmFile), 3).finally(() => { WebAssembly.instantiate = begin }), on = own => fast.bbio(compileBioclimatic(base, own)), { bbio } = on(climate)
+    memory.grow(2 ** 15)
+    for (let i = 0; i < 4; i++) expect(on(teachingClimate(siteOf(house))).bbio).toBe(bbio)
+    const full = memory.buffer.byteLength
+    expect(full).toBeGreaterThan(2 ** 31 + 2 ** 22)
+    for (let i = 0; i < 6; i++) on(teachingClimate(siteOf(house)))
+    expect(memory.buffer.byteLength - full).toBeLessThan(2 ** 23)
+    // The first climate has left, and comes back.
+    expect(on(climate).bbio).toBe(bbio)
+  }, 60000)
   it('refuses with a code and words', async () => {
     const study = await randomStudy(5)
     preparedBbio(study).building.envelope.pointThermalBridges.push({})

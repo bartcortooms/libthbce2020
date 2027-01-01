@@ -35,7 +35,7 @@ A block of flats takes longer: about 8 ms for each thermal group.
 
 `fast.cep(study)` gives `{ cep, cepNr, dh, bought }`, with the rules of the energy profile for the year and those of the comfort profile for the DH. Its climate needs both years. `cep` and `cepNr` are primary energy and `bought` is final energy, all in kWh/m² a year. With solar panels there is also `panels`: what they give, and what the house uses of it at once.
 
-- **Keep one climate object** for all variants of a house. The first Bbio on a climate takes 30 to 50 ms, because it prepares the weather and the sun on each surface. The next ones use them again.
+- **Keep one climate object** for all variants of a house. The first Bbio on a climate takes 30 to 50 ms, because it prepares the weather and the sun on each surface. The next ones use them again. The engine keeps 64 years of weather at most, one for the Bbio and the Cep of a climate and one for its DH, and takes some 5 MB for each. Beyond that the oldest leaves, and is prepared again when it comes back.
 - **Use a worker** in a browser for many variants. A compiled study cannot be sent to a worker, so compile it there.
 - **Show the reference in the end.** Calculate the variant that somebody chooses with `simulate`.
 

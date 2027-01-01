@@ -10,6 +10,7 @@ No result changes for a declaration that 0.25.0 accepts.
 
 - **Electric water tanks in the same generation as the substation of a heat network,** in a study of offices. The importer reads the heating of such a file again, which gives its Cep. Version 0.24.0 did so too, and 0.25.0 left both out by mistake. The substation must be for heating alone, and each tank must have one electric element and be for hot water alone. Anything else is still left out, and the report says so ([AMB-412](docs/interpretations/offices.md#cep-of-offices)). The declaration was possible before.
 - **A tank of which a second heater warms another part than half,** in the [fast calculation](docs/fast.md). It refused such a tank before. The library does not change.
+- **Many climates one after the other** in the fast calculation. A script that made some two hundred climates in one loop stopped with an error about the memory. The engine now keeps 64 years of weather at most, and takes the oldest again when it is needed.
 
 ## 0.25.0
 
