@@ -58,6 +58,8 @@ export interface SharedAirWaterHeatPumpHourRequest {
   readonly ecsOnly: boolean;
   /** The rooms are in a season of theirs, and another call calculates what the machine does for them. It then counts the power at rest too (p. 819). */
   readonly roomsApart?: true;
+  /** Outside the heating season the machine only warms a buffer tank. Its power at rest then counts once, with the hot water (p. 819, AMB-632). */
+  readonly outsideHeatingSeason?: true;
   /** Our hypothesis HOT_WATER_TIME_PER_MACHINE: the time of hot water leaves this many times as much out of the heating. Once in the published method (Eq. 1293). */
   readonly hotWaterTimeCounted?: number;
   readonly ecs: {
@@ -187,6 +189,13 @@ export function calculateAllocatedAirWaterHeating(
   return heating;
 }
 
+/** The heating of an hour in which the power at rest counts with another use. */
+function withoutRest<H extends ReturnType<typeof calculateAllocatedAirWaterHeating>>(heating: H): H {
+  const consumedEnergy = wattHours(heating.consumedEnergy - heating.auxiliaryEnergy);
+  return { ...heating, consumedEnergy, auxiliaryEnergy: wattHours(0), effectiveCop: heating.suppliedEnergy > 0 ? heating.suppliedEnergy / consumedEnergy : null,
+    electricity: { ...heating.electricity, energy: consumedEnergy } };
+}
+
 /** REQ-065. ✅ Annexe III §§8.17.3.4, 8.23.3.7.2/.5–.8: ECS first, then heating.
  * 🔧 AMB-076. Convert ECS operation to the fraction of the hour used.
  */
@@ -239,18 +248,19 @@ export function calculateSharedAirWaterHeatPumpHour(
   // 🔧 AMB-076: §8.23.3.7.5's part-hour full-load prose is elected over
   // Eqs1321/1327's unweighted operating account. Keep Eq1322's extra idle.
   // ✅ §8.23.3.7.6: when ECS owns an idle-only hour, use Waux0 once.
-  const ecsAdditionalIdlePerMachine = ecsOperating && request.ecsOnly ? (1 - ecsRuntimeFraction) * idlePerMachine : 0;
+  const restsApart = request.outsideHeatingSeason === true && request.ecs.authorized, restsWithWater = request.ecsOnly || restsApart;
+  const ecsAdditionalIdlePerMachine = ecsOperating && restsWithWater ? (1 - ecsRuntimeFraction) * idlePerMachine : 0;
   const ecsAbsorbedPerMachine = ecsOperating ? ecsRuntimeFraction * ecsPabs + ecsAdditionalIdlePerMachine :
-    request.ecsOnly && request.ecs.authorized ? idlePerMachine : 0;
+    restsWithWater && request.ecs.authorized ? idlePerMachine : 0;
   const heatingAvailableFraction = request.heating.authorized ? Math.max(0, 1 - ecsRuntimeFraction * (request.hotWaterTimeCounted ?? 1)) : 0;
-  const heating = calculateAllocatedAirWaterHeating(product.heating, {
+  const allocated = calculateAllocatedAirWaterHeating(product.heating, {
     generatorId: request.heating.generatorId, generationId: request.heating.generationId, groupId: request.heating.groupId,
     service: 'HEATING', endHour: request.endHour,
     requestedEnergyIncludingCarry: request.heating.requestedEnergyIncludingCarry,
     outdoorAirC: request.outdoorAirC, operatingWaterC: request.heating.operatingWaterC,
     availableFraction: heatingAvailableFraction,
     authorized: request.heating.authorized,
-  });
+  }), heating = restsApart ? withoutRest(allocated) : allocated;
   // ✅ Eqs1295/1319/1329–1330 and generation Eq1028: retain the original group
   // request when MIN fulfills it, avoiding a quotient round-trip remainder.
   // Positive availability keeps disabled subnormal requests from being treated as fulfilled.
