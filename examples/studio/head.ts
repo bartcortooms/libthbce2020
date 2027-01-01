@@ -24,7 +24,8 @@ import {
   asOne,
   verdict,
   allowanceFrom,
-  handMargin
+  handMargin,
+  staysLow
 } from './figures.ts'
 import { chosenFigures } from './results.ts'
 import { between, bothEnds, drawnEnd, endsFor } from './ends.ts'
@@ -224,6 +225,7 @@ function estimate(stands: NonNullable<ReturnType<typeof estimated>>, under: stri
           `depending on the shutter setting, over ${ceilingsOf(open)} or not`
         )
   }
+  if (named('low').length) return countedLow()
   if (!near.length) return under
   return near.length === stands.length
     ? L(
@@ -247,6 +249,7 @@ const ceilingsOf = (keys: string[]) =>
     `the ${listed(keys)} ceiling${keys.length > 1 ? 's' : ''}`
   )
 const exceeds = (over: string[]) => L('au-dessus ', 'over ') + ceilingsOf(over)
+const countedLow = () => L('Cep compté trop bas pour conclure', 'Cep counted too low to conclude')
 /** Under every ceiling. A summer above the first threshold of the method is told there: its tab is no longer green. */
 function staysUnder(item: Figures) {
   const { judged } = verdict(item),
@@ -272,7 +275,7 @@ function judgement(item: Figures) {
   const { judged, over: above } = verdict(item),
     over = above.map(key => names()[key].short),
     count = L(['deux', 'trois', 'quatre'], ['two', 'three', 'four'])
-  if (!over.length) return staysUnder(item)
+  if (!over.length) return judged.some(key => staysLow(item, key)) ? countedLow() : staysUnder(item)
   if (over.length < 3) return exceeds(over)
   return (
     (over.length === judged.length
@@ -332,8 +335,9 @@ type Distance = NonNullable<ReturnType<typeof distancesToMaxima>[Judged]>
 export function margins(run: Run | undefined) {
   if (!run) return
   const meta = names(),
+    figures = figuresOf(run.report),
     entries = (Object.entries(distancesToMaxima(run.report as Report)) as [Judged, Distance][])
-      .filter(([, item]) => item?.maximum > 0)
+      .filter(([key, item]) => item?.maximum > 0 && !staysLow(figures, key))
       .sort(([, a], [, b]) => a.headroom / a.maximum - b.headroom / b.maximum)
   if (!entries.length) return
   const [key, first] = entries[0]
@@ -550,8 +554,11 @@ const ranked = (key: Figure, ends: Figures[]) => {
   const { key: by } = tightest(ends[0], key)
   return ends
     .map(
-      ({ values, limits, over, fast }) =>
-        ({ key: by, value: values[by], limit: limits[by], over: Boolean(over[by]), fast }) as Known
+      item =>
+        ({
+          ...{ key: by, value: item.values[by], limit: item.limits[by], over: Boolean(item.over[by]), fast: item.fast },
+          tooLow: staysLow(item, by)
+        }) as Known
     )
     .toSorted((a, b) => a.value - b.value)
 }
@@ -562,7 +569,7 @@ function gauge(key: Figure, ends: Figures[], before: Figures | undefined, stand:
     top = Math.max((limit ?? high.value) * 1.25, high.value * 1.04, (was ?? 0) * 1.04, 1e-9),
     at = (x: number) => (100 * x) / top + '%',
     tone = (near: Known) =>
-      limit === undefined || stand === 'near' || stand === 'open'
+      limit === undefined || near.tooLow || stand === 'near' || stand === 'open'
         ? 'plain'
         : near.over
           ? 'over'
@@ -613,6 +620,7 @@ function standing(key: Figure, ends: Figures[], stand: Stand | undefined) {
 function concluded(key: Figure, ends: Figures[], stand: Stand | undefined) {
   const [near, high = near] = ranked(key, ends)
   if (near.limit === undefined) return 'none'
+  if (near.tooLow || high.tooLow || stand === 'low') return 'low'
   if (stand === 'near') return 'near'
   // What is not decided can still move the house across. As it stands it is on one side, unless that is too close to say.
   if (stand === 'open') {
@@ -635,6 +643,12 @@ function judgedBy(key: Figure, ends: Figures[], stand: Stand | undefined) {
       shell
         ? L('Plafond : donnez une date de permis', 'Ceiling: give a permit date')
         : L('Sans plafond ici', 'No ceiling here')
+    )
+  if (says === 'low')
+    return say(
+      '',
+      h('b.either', L('Compté trop bas', 'Counted too low')),
+      h('span.spare', L(', plafond ', ', ceiling ') + n(limit, digits[by]))
     )
   if (says === 'near')
     return say(
@@ -690,7 +704,7 @@ function judgedBy(key: Figure, ends: Figures[], stand: Stand | undefined) {
 /** The ceiling in two words, for a phone: without it a figure cannot be judged. The whole sentence is for who listens. */
 const ceiling = (key: Figure, ends: Figures[]) => {
   const [item] = ends,
-    [{ key: by, limit }] = ranked(key, ends),
+    [{ key: by, limit, tooLow }] = ranked(key, ends),
     // The tab shows Cep where wood or the file sets it apart from Cep,nr. The ceiling then says which value it judges.
     apart = by !== key && !asOne(item)
   return h(
@@ -698,7 +712,9 @@ const ceiling = (key: Figure, ends: Figures[]) => {
     { 'aria-hidden': 'true' },
     limit === undefined
       ? L('sans plafond', 'no ceiling')
-      : (apart ? `Cep,nr ${between(ends, by)} ` + L('sur ', 'of ') : L('plafond ', 'ceiling ')) + n(limit, digits[by])
+      : tooLow
+        ? L('compté trop bas', 'counted too low')
+        : (apart ? `Cep,nr ${between(ends, by)} ` + L('sur ', 'of ') : L('plafond ', 'ceiling ')) + n(limit, digits[by])
   )
 }
 /** On a phone there is no room for more than the name of the part, beside that of the figure. */

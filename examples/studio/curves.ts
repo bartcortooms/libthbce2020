@@ -56,6 +56,9 @@ const extractedAirOf = (energy: readonly EnergyHour[]) =>
   energy.every(row => !row.extractedAirSource?.outdoorShare) && {
     extractedAir: curve(energy, row => row.extractedAirSource!.sourceC)
   }
+/** What a buffer tank takes from the heat pump and does not pass on: its losses, and what it keeps for later. */
+const bufferOf = (energy: readonly EnergyHour[]): Pick<EnergyCurves, 'buffer'> =>
+  energy[0].bufferTank ? { buffer: curve(energy, r => r.bufferTank!.suppliedWh - r.bufferTank!.deliveredWh) } : {}
 
 export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' | 'comfort' | 'energy'>): Curves {
   const out: Curves = {}
@@ -141,7 +144,8 @@ export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' |
       carried: e(r => r.services.heating.requestedWh - r.services.heating.freshWh),
       owed: e(r => r.services.heating.remainingWh),
       useful: e(r => r.usefulHeatingWh),
-      given: e(r => r.services.heating.suppliedWh + coilHeatOf(r)),
+      // Behind a buffer tank `services.heating` is what leaves it for the rooms. The machine gives what enters it.
+      given: e(r => (r.bufferTank?.suppliedWh ?? r.services.heating.suppliedWh) + coilHeatOf(r)),
       drawn: e(r => r.ecsWaterWh),
       waterGiven: e(r => (r.storage ? r.storage.suppliedChargeWh : r.services.ecs.suppliedWh))
     }
@@ -178,7 +182,7 @@ export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' |
         })
       })
     }
-    Object.assign(flows, computersOf(energy), extractedAirOf(energy), freshAirOf(energy))
+    Object.assign(flows, computersOf(energy), extractedAirOf(energy), freshAirOf(energy), bufferOf(energy))
     if (first.photovoltaic)
       Object.assign(flows, {
         produced: e(r => r.photovoltaic!.productionWh),

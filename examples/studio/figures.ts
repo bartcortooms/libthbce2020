@@ -77,6 +77,22 @@ export const available = <Fig extends Figure>(run: Run, fig: Fig): run is RunOf[
       ? Boolean(run.curves.summer) && computed(run.report.dh)
       : Boolean(run.curves.energy) && computed(run.report.cep)
 
+/** The method warns after more hours in a row than this (Annexe III, Eq. 1061). Shorter waits are made up for later. */
+const longestWait = 72
+/** A buffer tank that cannot keep up: the rooms count as warm, and the heat that they still wait for costs nothing. */
+const fallsBehind = (report: AnnualReport | EarlyReport) => {
+  const energy = 'finalEnergy' in report ? report.finalEnergy : undefined
+  return energy?.status === 'computed' && (energy.detail?.annual?.bufferTank?.longestOwed ?? 0) > longestWait
+}
+export const tooLowWords = () =>
+  L(
+    'Le ballon tampon ne suit pas : la méthode compte ce Cep trop bas.',
+    'The buffer tank cannot keep up: the method counts this Cep too low.'
+  )
+/** Two values of Cep say nothing of each other when one of them is counted too low. */
+export const incomparable = (fig: Judged, ...all: (Figures | undefined)[]) =>
+  (fig === 'cep' || fig === 'cepNr') && all.some(item => item?.tooLow)
+
 /** Values and ceilings of a report, unrounded. A figure or a ceiling that does not exist is left out. */
 export function figuresOf(report: AnnualReport | EarlyReport): Figures {
   const values: Figures['values'] = {},
@@ -93,7 +109,7 @@ export function figuresOf(report: AnnualReport | EarlyReport): Figures {
       limits[key] = item.maximum
       over[key] = item.above
     }
-  return { values, limits, over }
+  return { values, limits, over, ...(fallsBehind(report) ? { tooLow: true as const } : {}) }
 }
 /**
  * The same of a year that was calculated. A building in parts has the DH of each beside the highest. The Bbio of homes and offices in one
@@ -116,6 +132,8 @@ export function verdict(item: Figures) {
 }
 /** Cep and Cep,nr are one value unless wood is bought. Only then can both ceilings stand on one scale. */
 export const asOne = ({ values }: Figures) => values.cepNr !== undefined && Math.abs(values.cepNr - values.cep!) < 0.05
+/** Above its ceiling such a Cep is above it all the more. Under it, it says nothing. */
+export const staysLow = (item: Figures, key: Judged) => (incomparable(key, item) && !item.over[key]) || undefined
 /**
  * The ceiling that decides for a figure: { key, value, limit, over, share }. Cep has two, its own and that of its
  * non-renewable part Cep,nr. The one the house comes closest to, or exceeds the most, is the one to show.
@@ -130,7 +148,8 @@ export function tightest(item: Figures, key: Judged): Nearest {
     limit: item.limits[name],
     over: Boolean(item.over[name]),
     share: share(name),
-    fast: item.fast
+    fast: item.fast,
+    tooLow: staysLow(item, name)
   }
 }
 /** The same ceiling where it is drawn on the scale of the figure itself: Cep,nr only stands there when both values are one. */

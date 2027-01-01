@@ -90,6 +90,7 @@ Coverage depends on the envelope, installed products, control declarations and e
 | [How much of the hour can the heat pump use?](air-water-hour.md) | What if hot water takes priority over heating? |
 | [What changes when the water flow follows the heating load?](variable-flow.md) | How does outdoor reset affect radiator demand? |
 | [What changes when the heat comes from the ground?](ground-heat-pump.md) | How does the same house do on air and on ground? |
+| [What does a buffer tank in the heating circuit cost?](buffer-tank.md) | How do its volume and its temperature change the Cep and the DH? |
 | [A heated floor and a separate split cooler](floor-cooling.md) | Can heating pipes and cooling equipment coexist? |
 | [How much electricity does the cylinder use?](floor-cet.md) | What changes if the water heater has no backup element? |
 | [Heating with the air that ventilation removes](extract-heat-pump.md) | What does a heat pump on extracted air do in a flat or a house? |

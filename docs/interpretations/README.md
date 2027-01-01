@@ -150,7 +150,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-134 | The first hour after a rest | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-the-ground) |
 | AMB-135 | The pump of the ground | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-the-ground) |
 | AMB-136 | Refrigerant in the soil | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-the-ground) |
-| AMB-137 | Buffer tank for heating | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-the-ground) |
+| AMB-137 | A house whose buffer tank is not declared | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-the-ground) |
 | AMB-138 | The floor that is cooled with the ground | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-the-ground) |
 | AMB-139 | One source for heat and cold | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-the-ground) |
 | AMB-140 | Still a house without air conditioning | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-the-ground) |
@@ -480,4 +480,6 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-626 | Density of the air, closest to official results | [Opening the windows, and air through the envelope](openings.md#air-inlets-and-leaks) |
 | AMB-630 | Heated floors on two storeys | [Radiators, electric heaters and heating pipes](emitters.md#radiators-beside-electric-heaters) |
 | AMB-631 | Floors on two storeys, cooled with the ground | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-the-ground) |
+| AMB-632 | Buffer tank for heating | [Heat pumps on water and on the ground](heat-pumps.md#a-buffer-tank-in-the-heating-circuit) |
+| AMB-633 | The cold from the ground goes past the buffer tank | [Heat pumps on water and on the ground](heat-pumps.md#a-buffer-tank-in-the-heating-circuit) |
 | AMB-636 | Air inlets behind a sunspace | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |

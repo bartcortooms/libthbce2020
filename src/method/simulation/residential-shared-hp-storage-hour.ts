@@ -25,6 +25,7 @@ import { askedOfHeatPump, enteringWithBoth, prepareHomesOnHeatPump, tankOfHome, 
 import { prepareBoilerBehindHeatPump, type BoilerBehindHeatPump, type BoilerBehindHeatPumpState } from './boiler-behind-heat-pump.js';
 import type { OtherHeatPumpMemory, UnlikeHomesOnHeatPumps } from './unlike-heat-pumps.js';
 import { reportColdTank } from './cold-tank.js';
+import { prepareBufferTankOf, reportOwedHeat, type HeatingBufferState, type HeatingBufferTank } from '../core/thermal-model/heating-buffer-tank.js';
 import type { TankSecondaryHour } from '../core/thermal-model/tank-place.js';
 import { type Celsius, type Kelvin, type WattHours, celsius, celsiusToKelvin, kelvinToCelsius, watts, wattHours } from '../utils/units.js';
 
@@ -35,7 +36,8 @@ export interface SharedHpHeatingDemand {
   readonly endHour: number;
   readonly requiredHpEmitterTypology: 1 | 2 | 3;
   readonly heating: { readonly meanTemperatures: { readonly air: Kelvin } };
-  readonly network: { readonly generationFreshRequest: WattHours; readonly relaunch: boolean };
+  readonly network: { readonly generationFreshRequest: WattHours; readonly relaunch: boolean;
+    /** The water of the circuit. Needed by a buffer tank. */ readonly operating?: boolean; readonly departureC?: Celsius; readonly returnC?: Celsius };
   readonly temperature: { readonly operatingWaterC: Celsius };
   readonly requestedHeatingIncludingCarry: WattHours;
   readonly distributionAuxiliaryElectricity: WattHours;
@@ -56,6 +58,8 @@ export interface ResidentialSharedHpStorageSystem extends HomesOnHeatPump {
   readonly heatingBackup?: SharedHpJouleHeatingBackupDeclaration;
   /** AMB-227: a gas boiler that warms the tank and the rooms after the heat pump. The tank then has TANK_BACKUP_BY_BOILER or SECOND_TANK_WITH_BOILER as its second heater. */
   readonly boilerBackup?: BoilerBehindHeatPump;
+  /** AMB-632: a tank between the heat pump and the heating circuit of a house. */
+  readonly bufferTank?: HeatingBufferTank;
   /** AMB-431: other homes of the group have heat pumps of another sort. */
   readonly unlikeHomes?: UnlikeHomesOnHeatPumps;
 }
@@ -74,6 +78,8 @@ export interface ResidentialSharedHpStorageCheckpoint {
   readonly ground?: GroundSourceState;
   /** Only with a gas boiler behind the heat pump (AMB-227). */
   readonly boiler?: BoilerBehindHeatPumpState;
+  /** Only with a buffer tank for heating (AMB-632). */
+  readonly buffer?: HeatingBufferState;
   /** AMB-431: the heat pumps of other sorts, in their order. */
   readonly others?: readonly OtherHeatPumpMemory[];
 }
@@ -143,6 +149,16 @@ export interface SharedHpHypotheses {
   readonly secondTankDraw?: DrawByTheSecondTank | undefined;
 }
 
+/** Without water that flows, the tank keeps to the last water that did. */
+const waterOfCircuit = ({ network: { operating, departureC, returnC } }: SharedHpHeatingDemand) => {
+  if (operating === undefined || departureC === undefined || returnC === undefined) throw new Error('A buffer tank for heating needs the temperatures of the circuit behind it.');
+  return operating ? { departureC, returnC } : undefined;
+};
+const bufferBefore = ({ buffer }: ResidentialSharedHpStorageCheckpoint): HeatingBufferState => {
+  if (buffer === undefined) throw new Error('A buffer tank for heating needs its state of the hour before.');
+  return buffer;
+};
+
 type OnExtractedAir = Pick<PreparedSharedHeatPump, 'machine' | 'mixture' | 'extractedAir'>;
 /** §16.7: the air that this machine gets in the hour, with its table for that air. Undefined for any other machine. */
 function onExtractedAir({ machine, mixture, extractedAir }: OnExtractedAir, air: AirAtExtractHeatPump | undefined, outdoorAirC: Celsius):
@@ -166,6 +182,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
   }
   const storage = prepareIndirectHpStorage(system.storage, secondTankDraw), shared = prepareHomesOnHeatPump(system, servesOutlets !== undefined), { homes, tanks } = shared ?? { homes: 1, tanks: 1 };
   const boiler = prepareBoilerBehindHeatPump(system, tanks, { oneLine, fullLoad });
+  const buffer = prepareBufferTankOf(system, heatingContext?.hydraulic);
   const pump = prepareSharedHeatPump(system.heatPump, heatingContext, frost), { machine: heatPump, ground, cooling, typology } = pump;
   // Each of the equal tanks has its own machines, so only those count together.
   const hotWaterTime = timePerMachine ? { hotWaterTimeCounted: heatPump.heating.identicalMachines / tanks } : {};
@@ -202,7 +219,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     return Object.freeze({ endHour: 0, tank, ...(shared === undefined ? {} : { home: shared.ofHome(shared.equal).checkpoint(tank) }),
       // A loop is warm before the first hour too (AMB-195).
       secondaryRecoveredForNextHour: loop?.recovered ?? Object.freeze({ convective: watts(0), radiative: watts(0) }),
-      ...(ground === undefined ? {} : { ground: ground.initialState }), ...(boiler === undefined ? {} : { boiler: boiler.start(firstAmbient) }) });
+      ...(ground === undefined ? {} : { ground: ground.initialState }), ...(boiler === undefined ? {} : { boiler: boiler.start(firstAmbient) }), ...(buffer === undefined ? {} : { buffer: buffer.initialState(firstAmbient) }) });
   };
   /** The pipes in the home with its part of a loop, and the water that enters the tanks. */
   const withLoops = (pipes: TankSecondaryHour, drawnWh: number,
@@ -288,16 +305,20 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     const uncorrectedEcsPoint = sampleSharedEcsFullLoadPoint(atWork, upstreamC, plan.exchangerViewC);
     const chargeTemperature = storage.chargeTemperature(plan,
       watts(uncorrectedEcsPoint.availableFullLoadPowerPerMachine / tanks), uncorrectedEcsPoint.identicalMachines);
+    // AMB-632: a buffer tank asks in the place of the rooms, at any time of the year, and at its own temperature.
+    if (buffer !== undefined && beside !== undefined) throw new Error('A buffer tank for heating is calculated for the heat pump of one house.');
+    const buffered = buffer?.plan({ endHour: input.endHour, previous: bufferBefore(input.previous), ambient, requestWh: asked.heatingWh, water: waterOfCircuit(input.heatingDemand) });
+    const machineHeats = plantHeats || (buffered?.chargeRequestWh ?? 0) > 0;
     const wholeMachine = calculateSharedAirWaterHeatPumpHour(atWork, {
       generatorId: storage.generatorId, generationId: storage.generationId, groupId: storage.groupId,
-      endHour: input.endHour, outdoorAirC: upstreamC, ecsOnly: !plantHeats, ...hotWaterTime,
+      endHour: input.endHour, outdoorAirC: upstreamC, ecsOnly: !machineHeats, ...hotWaterTime,
       ecs: { generatorId: storage.generatorId, generationId: storage.generationId, groupId: storage.groupId,
         service: 'ECS', storageAssemblyId: storage.assemblyId,
         requestedEnergyIncludingCarry: wattHours(plan.currentControllerChargeRequest * tanks),
         downstreamWaterC: chargeTemperature.downstreamWaterC, authorized: input.ecsServiceAuthorized },
       heating: { generatorId: storage.generatorId, generationId: storage.generationId, groupId: storage.groupId,
-        service: 'HEATING', requestedEnergyIncludingCarry: asked.heatingWh,
-        operatingWaterC: heatingOperatingWaterC, authorized: plantHeats },
+        service: 'HEATING', requestedEnergyIncludingCarry: buffered?.chargeRequestWh ?? asked.heatingWh,
+        operatingWaterC: buffered?.operatingWaterC ?? heatingOperatingWaterC, authorized: machineHeats },
     });
     // P. 670: while the heating of a group restarts, the second heater rests for the rooms, and what is missing is asked again (AMB-081).
     const restarting = input.heatingDemand.network.relaunch || beside?.other.relaunch === true;
@@ -319,9 +340,11 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     const heatingBackup = home === undefined || wholeBackup === undefined ? wholeBackup : home.backup(wholeBackup);
     // The second heater of the rooms: electric, or the boiler, whose electricity is that of its fans and pumps.
     const second = heatingBackup ?? (gas === undefined ? undefined : { ...gas.generation.heating, consumedEnergy: gas.generation.heating.auxiliaryEnergy });
-    const heatingSupplied = second === undefined ? machine.heating.suppliedEnergy
+    const throughBuffer = buffered === undefined ? undefined : buffer!.finish(buffered, wholeMachine.heating.suppliedEnergy, restarting);
+    if (throughBuffer !== undefined) reportOwedHeat(throughBuffer.state.owedHours);
+    const heatingSupplied = throughBuffer !== undefined ? throughBuffer.hour.deliveredWh : second === undefined ? machine.heating.suppliedEnergy
       : wattHours(machine.heating.suppliedEnergy + second.suppliedEnergy);
-    const heatingCarry = second === undefined || restarting ? machine.heating.remainingEnergy : second.remainingEnergy;
+    const heatingCarry = throughBuffer !== undefined ? throughBuffer.hour.owedWh : second === undefined || restarting ? machine.heating.remainingEnergy : second.remainingEnergy;
     // ✅ Eq1056 / Tableau 113: the generation's Q_cef(1;50) is the sum over its generators.
     // 🔧 AMB-081: electricity of the heat pump counts in restart hours too, also where it is the only heater.
     const heatingElectricity = second === undefined ? machine.heating.consumedEnergy
@@ -330,18 +353,20 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     const groundSource = groundHour?.finish(machine, input.heatingDemand.groundCooling);
     const tank = home === undefined ? wholeTank : home.tank(wholeTank), ofTank = (energy: WattHours) => home === undefined ? energy : home.ofTank(energy);
     const previousWater = recovered(tankOfHome(input.previous).recoveredForNextHour, input.previous.secondaryRecoveredForNextHour);
-    const previousRecovery = input.previous.boiler === undefined ? previousWater : recovered(previousWater, input.previous.boiler.recoveredForNextHour);
-    const pipesAndTank = recovered(tank.recoveredForNextHour, secondaryHour.recoveredForNextHour);
+    const previousTanks = input.previous.buffer === undefined ? previousWater : recovered(previousWater, input.previous.buffer.recoveredForNextHour);
+    const previousRecovery = input.previous.boiler === undefined ? previousTanks : recovered(previousTanks, input.previous.boiler.recoveredForNextHour);
+    const pipesAndHotWater = recovered(tank.recoveredForNextHour, secondaryHour.recoveredForNextHour);
+    const pipesAndTank = throughBuffer === undefined ? pipesAndHotWater : recovered(pipesAndHotWater, throughBuffer.state.recoveredForNextHour);
     const nextRecovery = gas === undefined ? pipesAndTank : recovered(pipesAndTank, gas.state.recoveredForNextHour);
     const checkpoint: ResidentialSharedHpStorageCheckpoint = Object.freeze({ endHour: input.endHour,
       tank: tank.checkpoint, ...(home === undefined ? {} : { home: home.checkpoint(tank.checkpoint) }),
       ...(beside === undefined || asked.parts === undefined ? {} : { othersCarry: { hotWaterWh: 0, // What is left of the hot water stays with the tanks (Eq. 1953).
         heatingWh: (restarting ? wholeMachine.heating : wholeBackup ?? gas?.whole.heating ?? wholeMachine.heating).remainingEnergy * (1 - beside.zone.homes * asked.parts.heating) } }),
       secondaryRecoveredForNextHour: secondaryHour.recoveredForNextHour,
-      ...(groundSource === undefined ? {} : { ground: groundSource.state }), ...(gas === undefined ? {} : { boiler: gas.state }) });
+      ...(groundSource === undefined ? {} : { ground: groundSource.state }), ...(gas === undefined ? {} : { boiler: gas.state }), ...(throughBuffer === undefined ? {} : { buffer: throughBuffer.state }) });
     return Object.freeze({ endHour: input.endHour, groupId: storage.groupId, generationId: storage.generationId,
       generatorId: storage.generatorId, assemblyId: storage.assemblyId,
-      ambient, demand, secondary: secondaryHour, plan, uncorrectedEcsPoint, chargeTemperature, machine, ...(heatingBackup === undefined ? {} : { heatingBackup }), ...(gas === undefined ? {} : { boilerBackup: gas.generation }),
+      ambient, demand, secondary: secondaryHour, plan, uncorrectedEcsPoint, chargeTemperature, machine, ...(heatingBackup === undefined ? {} : { heatingBackup }), ...(gas === undefined ? {} : { boilerBackup: gas.generation }), ...(throughBuffer === undefined ? {} : { bufferTank: throughBuffer.hour }),
       ...(groundSource === undefined ? {} : { groundSource: groundSource.hour }), ...(airSource === undefined ? {} : { extractedAirSource: { extractedC: airSource.extractedC, sourceC: airSource.sourceC, outdoorShare: airSource.outdoorShare } }), tank, checkpoint, injectedPreviousRecovery: previousRecovery, recoveredForNextHour: nextRecovery,
       electricity: Object.freeze({ heating: withGroundPump(heatingElectricity, groundSource?.hour.pumpHeatingWh),
         ecs: withGroundPump(tank.integratedBackup === undefined ? machine.ecs.consumedEnergy

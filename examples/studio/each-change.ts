@@ -3,7 +3,7 @@
 import { bothEnds } from './ends.ts'
 import { effectOf, levers, slight } from './effects.ts'
 import { refusal } from './equipment.ts'
-import { digits, mains, sameDh } from './figures.ts'
+import { digits, incomparable, mains, sameDh } from './figures.ts'
 import { choices, possible } from './options.ts'
 import { countsOf, panesOf, withPaneU } from './pane-words.ts'
 import { paneKeys } from './panes.ts'
@@ -141,7 +141,10 @@ export const harms = (shares: readonly number[]) => Math.max(...shares) > tooMuc
  * those that harm far more than they help. What the visitor ticked stays, whatever it does.
  */
 export function rowsOf(home: Home, ticked: ReadonlySet<string> = new Set()): Row[] {
-  const every = everyOption(home.inputs),
+  // A Cep that is counted too low is no effect of a change.
+  const every = everyOption(home.inputs).filter(
+      ({ inputs }) => !incomparable('cep', chosenFigures(inputs, home.files, 'cep'))
+    ),
     places = [...new Set(every.map(placeOf))]
   return places.flatMap(place => {
     const all = every.filter(row => placeOf(row) === place)

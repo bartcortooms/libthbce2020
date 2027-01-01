@@ -19,6 +19,7 @@ import { outsideTankStatements } from './method/core/thermal-model/tank-place.js
 import { hotWaterLoopStatements } from './method/core/thermal-model/hot-water-loop.js'
 import { residentialAssumptionsUsed } from './method/authoring/residential-evaluation-trace.js'
 import { heatedFloorStatements } from './method/authoring/heated-floors.js'
+import { bufferTankStatements } from './method/authoring/buffer-tank.js'
 import { residentialAssumptionWarnings } from './method/authoring/residential-assumption-paths.js'
 import type { ResidentialAssumption, ResidentialIndicator, ResidentialUnsupported } from './method/authoring/residential-evaluation-types.js'
 
@@ -61,9 +62,9 @@ function withRevealsUncounted(assumptions: readonly ResidentialAssumption[], bui
   })]
 }
 
-/** AMB-116, AMB-118 and AMB-119: what is not counted for a hot water tank outside the heated rooms. AMB-195: the flow of a loop. AMB-630: heated floors on two storeys. */
+/** AMB-116, AMB-118 and AMB-119: what is not counted for a hot water tank outside the heated rooms. AMB-195: the flow of a loop. AMB-630: heated floors on two storeys. AMB-632: a buffer tank for heating. */
 const withEquipmentNotes = (installation: { components?: readonly object[] } | undefined): ResidentialAssumption[] =>
-  [...outsideTankStatements(installation?.components ?? []), ...hotWaterLoopStatements(installation?.components ?? []), ...heatedFloorStatements(installation?.components ?? [])].map(statement => ({ ...statement, basis: 'CALLER_ASSUMPTION' }))
+  [...outsideTankStatements(installation?.components ?? []), ...hotWaterLoopStatements(installation?.components ?? []), ...heatedFloorStatements(installation?.components ?? []), ...bufferTankStatements(installation?.components ?? [])].map(statement => ({ ...statement, basis: 'CALLER_ASSUMPTION' }))
 
 /** Only beside a result that uses the installed ventilation, so the declaration has passed its checks. */
 function reportedVentilation({ dh, finalEnergy }: RawIndicators, request: Parameters<typeof extractionsOf>[0]): Pick<Report, 'extractions' | 'supply'> {
