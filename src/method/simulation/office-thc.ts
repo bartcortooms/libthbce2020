@@ -16,7 +16,7 @@ import { bbioCalculatedWater, calculateDhMoistureHour, type DhMoistureHourInput,
 import { calculateThCHeatingStep, resolveThCDailyInertia } from '../core/thermal-model/thc-heating-step.js';
 import { createBbioInternalAirState, createWeatherExternalAirState, densityWithoutHumidity, densityWithVapour } from '../core/ventilation/air-state.js';
 import { controlSeasonOf, prepareThCBayOpenings } from '../core/ventilation/dh-bay-opening.js';
-import { hasCoil, prepareOfficeVentilation, unitsOf, type OfficeBalancedUnit, type OfficeVentilationResult } from '../core/ventilation/office-ventilation.js';
+import { hasCoil, prepareOfficeVentilation, unitsOf, type OfficeBalancedUnit, type OfficeVentilationResult, warmthOfCoils } from '../core/ventilation/office-ventilation.js';
 import { CalculationMode } from '../utils/constants.js';
 import { celsius, celsiusToKelvin, kelvinToCelsius, kilogramsPerKilogram, metersPerSecond, squareMeters, watts, wattsPerKelvin, type Celsius, type Kelvin } from '../utils/units.js';
 import { usesEnergyRule } from './energy-comparison.js';
@@ -108,7 +108,7 @@ function coolingControl(cooling: PreparedOfficeHeating['cooling'], season: Resid
 
 /** What the coils of the ventilation units ask for in the hour, Wh. */
 const coilsOf = ({ units }: OfficeVentilationResult) =>
-  ({ airUnitWh: units.reduce((sum, { preheatingW, frostW }) => sum + (preheatingW + frostW), 0), airUnitColdWh: units.reduce((sum, { precoolingW }) => sum + precoolingW, 0) });
+  ({ airUnitWh: warmthOfCoils({ units }), airUnitColdWh: units.reduce((sum, { precoolingW }) => sum + precoolingW, 0) });
 const arrives = (timetable: ThCTimetable, iteration: number) => iteration > 0 && timetable.at(iteration).occupied && !timetable.at(iteration - 1).occupied;
 
 export interface OfficeEnergyInput { readonly building: Building; readonly weather: AnnualWeatherData; readonly equipment: OfficeEquipment; /** Omit for that of 2026. */ readonly edition?: AnnexEdition; /** What the group shares with the others of its zone. */ readonly among?: AmongGroups }

@@ -52,11 +52,22 @@ describe('the balanced unit', () => {
     const open = (number, outdoor, indoor, heatingSeason = false) => machine.advance(hour(number, { externalAir: air(outdoor), previousAir: air(indoor), heatingSeason })).unit.bypassOpen
     expect([open(1, 11, 23), open(2, 9, 23), open(3, 11, 21), open(4, 26, 25), open(5, 11, 25, true), open(6, 13, 25, true)]).toEqual([true, false, false, false, false, true])
   })
+  it('gives an outlet with more extra air than in use the ducts of that larger flow, whatever area the project gives (Eqs. 760 and 761)', () => {
+    // 0.05 m² for each of its 300 m³/h, and for the other outlet three quarters of 200 m²: 15 + 150.
+    const side = (areaM2, ...extra) => ({ terminals: [terminal(100, 0, extra[0]), terminal(300, 0)], ducts: { leakageClass: 'A', areaM2, shareInHeatedVolume: 0.5, resistanceM2KPerW: 1 } })
+    const by = (sides, extraVentilation) => ventilation(unitOf({ supply: sides, extract: sides, extraVentilation })).advance(hour(1)).unit
+    const settings = { startHour: 22, endHour: 6, startsAboveC: 24, stopsBelowC: 21, smallestDifferenceK: 2, outdoorAboveC: 12 }
+    const wide = by(side(200, 300), { when: 'SUMMER_NIGHTS', summer: settings, restOfYear: settings }), plain = by(side(165), 'NONE')
+    expect(wide.extraVentilation).toBe(false)
+    expect(wide.blown.fan).toBeCloseTo(plain.blown.fan, 9)
+    expect(wide.supplied).toBeCloseTo(plain.supplied, 9)
+  })
   it('cools the fresh air with water in the stale air, only in warm rooms in the cooling season', () => {
     const machine = ventilation(unitOf({ evaporativeCooling: { roomsAboveC: 24 } }))
     const [cooled, cool, winter] = [hour(1), hour(2, { previousAir: air(23.9) }), hour(3, { coolingSeason: false })].map(now => machine.advance(now).unit)
     expect([cooled.evaporates, cool.evaporates, winter.evaporates]).toEqual([true, false, false])
     expect(cooled.stale).toBeLessThan(20)
+    expect(() => ventilation(unitOf({ evaporativeCooling: { roomsAboveC: 24 }, precooling: { outdoorAboveC: 24, supplyC: 18, coilWaterC: 10 } }))).toThrow(/Eq. 388/)
     expect([cooled.electricityW > cool.electricityW, winter.electricityW]).toEqual([true, cool.electricityW])
     expect(cooled.supplied).toBeCloseTo(20 + 0.8 * (cooled.stale - 20), 10)
   })

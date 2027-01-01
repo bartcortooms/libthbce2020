@@ -3,6 +3,8 @@
 //   node fast/bridge/test/compare-cep-buildings.js rooms [first] [number]               the offices of the specification with other equipment and uses
 //   node fast/bridge/test/compare-cep-buildings.js units [first] [number]               the same with machines that heat and cool the air, and fans in their indoor units
 //   node fast/bridge/test/compare-cep-buildings.js circuits [first] [number]            with machines whose water warms and cools fan coils, or warms a floor
+//   node fast/bridge/test/compare-cep-buildings.js parts [first] [number]               the same with several sets of fan coils, a floor and an electric heater
+//   node fast/bridge/test/compare-cep-buildings.js machines [first] [number]            with one machine that warms a floor and a tank, and may cool the floor
 //   node fast/bridge/test/compare-cep-buildings.js network [first] [number]             on a heat network that warms radiators, and the fresh air of a ventilation unit
 //   node fast/bridge/test/compare-cep-buildings.js handling [first] [number]            with an air handling unit that blows air of the rooms in again
 //   node fast/bridge/test/compare-cep-buildings.js flats [first seed] [number] [more]   random houses as flats; `more` as in compare-cep.js
@@ -10,6 +12,7 @@
 //
 // Neither the studies nor that weather belong in this repository.
 import { flatsOf } from '../../../tests/flats-fixture.js'
+import * as oneMachine from '../../../tests/office-with-one-machine.js'
 import { blinded } from './random-blinds.js'
 import { hourColumnsCepBuilding, hourColumnsCepGroup } from '../index.js'
 import { T, fast } from './compare.js'
@@ -58,7 +61,7 @@ function libraryOf(report) {
 /** `result` is the largest difference of the Cep, the Cep,nr and their parts in kWh/m², and `where` the part. `hours` is the largest difference in an hour, as a part of its size. */
 export async function compareCepBuilding(study, tolerance = 1e-7) {
   let own
-  try { own = fast.cep(study, { hours: true, anyway: true }) } catch (error) { return { refused: error.code ?? 'ERROR', reason: String(error.message ?? error) } }
+  try { own = fast.cep(study, { hours: true }) } catch (error) { return { refused: error.code ?? 'ERROR', reason: String(error.message ?? error) } }
   const report = await T.simulate(study, { indicators: ['cep', 'cepNr'], hours: 'all' }), theirs = libraryOf(report)
   if (theirs === undefined) return { library: JSON.stringify(report.office?.cep ?? report.cep).slice(0, 300) }
   const apart = Object.entries(theirs).map(([name, value]) => [name, Math.abs(value - (own[name] ?? own.bought[name]))]).sort((a, b) => b[1] - a[1]), rows = report.hours.office ?? report.hours.energy
@@ -97,10 +100,29 @@ export function withUnits(seed, part) {
   officeEquipment.heating = { kind: 'REVERSIBLE_AIR_TO_AIR', restart: officeEquipment.heating.restart, machine, cooling: { restart: 'FIXED_CLOCK' },
     units: sets.map(servedAreaRatio => ({ ceilingBand: 'BELOW_4', heating: { servedAreaRatio, spatialClass: 'C', temporalControl: { status: 'CERTIFIED', variationK: 0.4 } }, cooling: { servedAreaRatio, temporalControl: { status: 'SOURCE_DEFAULT', shutoff: 'NO_TOTAL_SHUTOFF' } }, ...(fanned ? { fans: fans() } : {}) })),
     ...(chance(0.4) ? { heaters: [{ servedAreaRatio: 0.1, nominalPowerW: 1000, convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: 'TOTAL_SHUTOFF' }] } : {}) }
+  // The coil of some follows the need, with the air of each speed (AMB-270).
+  const other = dice(seed + 14e6)
+  for (const unit of officeEquipment.heating.units) if (unit.fans && other.chance(0.5)) {
+    const highSpeedM3PerHour = other.between(600, 4000)
+    Object.assign(unit.fans, { highSpeedM3PerHour, middleSpeedM3PerHour: 0.7 * highSpeedM3PerHour, lowSpeedM3PerHour: 0.4 * highSpeedM3PerHour })
+  }
   return declaration
 }
 export const handling = (from, number) => rooms(from, number, seed => randomOffices(seed, withRecirculation))
 const water = { flowControl: 'CONSTANT_CONTINUOUS', pumpControl: 'CONSTANT_SPEED' }, spare = { status: 'SOURCE_DEFAULT', shutoff: 'TOTAL_SHUTOFF' }
+/** Water of the machines for the coils of a ventilation unit, with pipes to it: one or two for warmth, one for cold. */
+function waterForUnit(seed, officeEquipment) {
+  const { unit } = officeEquipment.ventilation, more = dice(seed + 15e6)
+  if (unit !== 'NONE' && more.chance(0.6)) {
+    const [emitter] = officeEquipment.heating.emitters, { heating = emitter, cooling } = emitter, around = () => ({ heatedLengthM: more.between(0, 30), heatedLinearUWattsPerMK: 0.3, unheatedLengthM: more.between(0, 15), unheatedLinearUWattsPerMK: 0.4 })
+    const warm = more.chance(0.7), frost = unit.exchanger !== 'NONE' && more.chance(0.5), cold = cooling !== undefined && more.chance(0.6)
+    if (warm) unit.preheating = { outdoorBelowC: more.one([12, 15]), supplyC: more.one([17, 19]) }
+    if (frost) unit.frostProtection = { staleAirAboveC: more.one([1, 5]) }
+    // The text refuses such a coil beside water that evaporates (Eq. 388).
+    if (cold) Object.assign(unit, { precooling: { outdoorAboveC: more.one([22, 24]), supplyC: more.one([16, 18]), coilWaterC: 9.5 }, evaporativeCooling: 'NONE' })
+    if (warm || frost || cold) officeEquipment.heating.airUnit = { ...(warm || frost ? { warm: { ...heating.circuit, pipes: around() } } : {}), ...(cold ? { cold: { ...cooling.circuit, ...around() } } : {}) }
+  }
+}
 /** Machines whose water warms and may cool the fan coils of the offices, with pipes around the rooms, or a heated floor. An even number also has a unit that blows air of the rooms in again. */
 export function withCircuits(seed) {
   const declaration = withUnits(seed, seed % 2 === 0 ? withRecirculation : undefined), { officeEquipment } = declaration, { chance, between, one } = dice(seed + 9e6)
@@ -111,7 +133,7 @@ export function withCircuits(seed) {
   declaration.building.zones[0].isCooled = cools
   officeEquipment.heating = { kind: 'AIR_TO_WATER_CIRCUITS', restart: one(['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL']), bufferFactor: one([1, 0.6]),
     machine: { identicalMachines: one([1, 2]), idleRatio: { status: 'CERTIFIED', ratio: 0.01 }, compressor, limits, performance: { kind: 'DECLARED_COP', declaredCopPivot: 3.5, absorbedPowerPivotW: 6000, nominalHeatingPowerAt7W: 21000 } },
-    ...(cools ? { cooling: { restart: one(['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL']), machine: { nominalCoolingPowerW: 18000, performance: { kind: 'DECLARED_EER', declaredEerPivot: 3, absorbedPowerPivotW: 6000 }, compressor, limits } } } : {}),
+    ...(cools ? { cooling: { restart: one(['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL']), machine: { ...(seed % 4 === 1 ? { idleRatio: { status: 'CERTIFIED', ratio: 0.03 } } : {}), nominalCoolingPowerW: 18000, performance: { kind: 'DECLARED_EER', declaredEerPivot: 3, absorbedPowerPivotW: 6000 }, compressor, limits } } } : {}),
     ...(common ? { commonPipes: { warm: shared(), ...(cools ? { cold: shared() } : {}) } } : {}),
     emitters: [{ kind: 'FAN_COIL', ceilingBand: 'BELOW_4', fans: { control: one(['BY_HAND', 'NEVER_STOPS', 'STOPS_WITHOUT_NEED']), highSpeedW: 300, middleSpeedW: 150, lowSpeedW: 40, highSpeedM3PerHour: 5000, middleSpeedM3PerHour: 3000, lowSpeedM3PerHour: 1500 },
       heating: { servedAreaRatio: 1, spatialClass: 'B2', temporalControl: spare, ...link, circuit: { ...water, ...flow(), temperatureControl: { kind: 'CONSTANT_DEPARTURE', designDepartureC: 50 }, designDropK: 10, nominalFlowM3PerHour: 2, pumpPowerW: 60, pipes: pipes() } },
@@ -126,6 +148,7 @@ export function withCircuits(seed) {
     heating.emitters = [{ kind: 'HEATED_FLOOR', servedAreaRatio: 1, ceilingBand: 'BELOW_4', temporalControl: spare, backLossFraction: 0.1, ...(commonPipes ? { commonPipes } : {}),
       circuit: { ...circuit, temperatureControl: { kind: 'CONSTANT_DEPARTURE', designDepartureC: 35 }, designDropK: 5 } }]
   }
+  waterForUnit(seed, officeEquipment)
   return declaration
 }
 /** A heat network with radiators, for most also with a coil in the air of the first ventilation unit. */
@@ -145,7 +168,34 @@ export function withNetwork(seed) {
   }
   return declaration
 }
+/** One machine outdoors or in the rooms that warms a floor and a tank, and cools the floor of two in three. It rests with another power while it cools, which counts closest to official results. */
+export function withOneMachine(seed) {
+  const declaration = randomOffices(seed), { officeEquipment } = declaration, heating = structuredClone(oneMachine.forOffice), { one, between } = dice(seed + 16e6)
+  Object.assign(heating, one([{ location: 'HEATED_VOLUME' }, { location: 'UNHEATED', bufferFactor: between(0.3, 1) }]), { restart: officeEquipment.heating.restart })
+  if (seed % 3 === 2) delete heating.cooling
+  else heating.cooling.machine.idleRatio = { status: 'CERTIFIED', ratio: 0.03 }
+  Object.assign(officeEquipment, { heating, hotWater: structuredClone(oneMachine.hotWater), heatingEmitter: structuredClone(oneMachine.heatedFloor) })
+  declaration.building.zones[0].isCooled = heating.cooling !== undefined
+  return declaration
+}
+export const machines = (from, number) => rooms(from, number, withOneMachine)
 export const network = (from, number) => rooms(from, number, withNetwork)
+/** The same with two sets of fan coils on circuits of their own, and beside them a heated floor and an electric heater. Those with a floor stay as they are. */
+export function withParts(seed) {
+  const declaration = withCircuits(seed), { heating } = declaration.officeEquipment, [coils] = heating.emitters, { between, chance } = dice(seed + 17e6)
+  if (coils.kind !== 'FAN_COIL') return declaration
+  const share = between(0.2, 0.8), temporalControl = coils.heating.temporalControl
+  const part = (ratio, flow) => { const own = structuredClone(coils); for (const use of ['heating', 'cooling']) if (own[use]) own[use].servedAreaRatio = ratio; for (const speed of ['high', 'middle', 'low']) own.fans[speed + 'SpeedM3PerHour'] *= flow; return own }
+  const [first, second] = [part(0.7 * share, 1), part(0.7 * (1 - share), 0.6)]
+  second.heating.circuit.temperatureControl.designDepartureC = 45
+  if (second.cooling) second.cooling.circuit.temperatureControl.departureC = 9
+  // On no common pipes, so that the machines have two networks.
+  if (chance(0.5)) delete second.heating.commonPipes
+  heating.emitters = [first, second, { kind: 'HEATED_FLOOR', servedAreaRatio: 0.25, ceilingBand: 'BELOW_4', temporalControl, backLossFraction: 0.1, circuit: { ...structuredClone(coils.heating.circuit), temperatureControl: { kind: 'CONSTANT_DEPARTURE', designDepartureC: 35 }, designDropK: 5 } },
+    { kind: 'ELECTRIC', servedAreaRatio: 0.05, nominalPowerW: 900, convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: 'TOTAL_SHUTOFF' }]
+  return declaration
+}
+export const parts = (from, number) => rooms(from, number, withParts)
 export const circuits = (from, number) => rooms(from, number, withCircuits)
 export const units = (from, number) => rooms(from, number, withUnits)
 export const blinds = (from, number) => rooms(from, number, blinded(randomOffices))
@@ -160,7 +210,7 @@ export async function* flats(from = 0, number = 5, more = '') {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [kind, ...rest] = process.argv.slice(2), from = { rooms, units, circuits, network, blinds, handling, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
+  const [kind, ...rest] = process.argv.slice(2), from = { rooms, units, circuits, parts, machines, network, blinds, handling, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
   for await (const [name, studyBy] of from(...rest)) for (const profile of ['published', 'closest']) {
     let line
     try { line = await compareCepBuilding(studyBy(profile)) } catch (error) { line = { library: String(error.stack ?? error).slice(0, 300) } }

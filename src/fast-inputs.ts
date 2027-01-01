@@ -38,6 +38,7 @@ export { assumedOfficeTanks, PIPE_M_PER_M2, storageOf as storageOfOffices, water
 export { emitterOf as emitterOfOffices, unitsOf as unitsThatOnlyHeat } from './method/simulation/office-heating.js'
 export { emittersOfUnits } from './method/simulation/office-air-units.js'
 export { coldEmitterOf, emittersOfCircuits } from './method/simulation/office-circuits.js'
+export { machineWithTank } from './method/simulation/office-one-machine.js'
 export { NO_PIPES, waterCircuitOf } from './method/simulation/office-heat-network.js'
 export { prepareAirWaterHeatPump } from './method/core/generation/air-water-heat-pump.js'
 export { prepareReversibleWaterMachine } from './method/core/generation/reversible-water-machine.js'

@@ -94,9 +94,15 @@ describe('a year', () => {
     expect(two.office.cep.value).toBeCloseTo(one.office.cep.value, 8)
     expect(two.dh.value).toBeCloseTo(one.dh.value, 8)
   }, 90000)
-  it('runs beside a group without cooling, with electric heaters for both', async () => {
-    const uncooled = more => part(7, { id: 'b', factor: 0.5, sharedAs: 'unit', change: { equipment: { heating: { ...equipment.heating, ...more } } } }), power = 1e6
-    const pair = name => simulateGroups([mixed('a', 0.5, { heaters: [{ ...heater, nominalPowerW: power, ...name }] }), uncooled({ nominalPowerW: power, ...name })].map(study), { indicators: all })
+  it('runs beside a group without cooling, with electric heaters for both, and in the fast calculation', async () => {
+    const uncooled = more => part(7, { id: 'b', factor: 0.5, sharedAs: 'unit', change: { equipment: { heating: { ...equipment.heating, ...more } } } }), power = 1e6, fast = await loadFast()
+    const pair = async name => {
+      const two = [mixed('a', 0.5, { heaters: [{ ...heater, nominalPowerW: power, ...name }] }), uncooled({ nominalPowerW: power, ...name })]
+      for (const { officeEquipment } of two) delete officeEquipment.start
+      const studies = two.map(study), report = await simulateGroups(studies, { indicators: all })
+      expect(fast.cepGroups(studies).cep).toBeCloseTo(report.cep.value, 6)
+      return report
+    }
     const [joined, apart] = await Promise.all([pair({ sharedAs: 'heaters' }), pair({})]), [a, b] = joined.groups.map(({ office: found }) => found)
     // Heaters that are always strong enough give each group what it asks, shared or not.
     expect(joined.cep.value).toBeCloseTo(apart.cep.value, 8)

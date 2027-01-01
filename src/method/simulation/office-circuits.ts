@@ -254,7 +254,8 @@ export function prepareCircuitsForRooms(declared: OfficeAirWaterCircuits, { id: 
       left = { ...left, heat: heat.remainingEnergy };
       return { heat, freshHeat, cold: NO_COLD };
     }
-    const running = cold.filter(one => one.on), networkC = running.length ? Math.min(...running.map(one => one.waterC)) : AROUND_COLD_C;
+    // ✅ Eq. 1011 (p. 672) prints the warmest of the networks that run, as for heating (AMB-423).
+    const running = cold.filter(one => one.on), networkC = running.length ? Math.max(...running.map(one => one.waterC)) : AROUND_COLD_C;
     coldWaterC = coolingWaterTemperature({ freshWh: freshCold, carryWh: left.cold, restarting, on: running.length > 0, networkC, designC: coldSide.designC, previousC: coldWaterC });
     const both = reversibleWaterHour(reversible, { endHour, seasonType: thcEffectiveSeasonType(authorized, asked?.authorized === true), outdoorAirC: outdoorC, heatingWh, heatingWaterC, coolingWh: wattHours(freshCold + left.cold), coolingWaterC: coldWaterC });
     left = { heat: both.heating.remainingEnergy, cold: both.cooling.remainingEnergy };

@@ -1,6 +1,6 @@
 // The DH and the Cep of offices or teaching in several thermal groups of one zone, from one study for each group, as `simulateGroups` takes them. The air
-// passes between the groups. Each has equipment of its own, and they name the same lifts, car parks and solar panels. Groups stay as they are here: there is
-// no mean home.
+// passes between the groups. Each has equipment of its own or shares it with others by name (`sharedAs`), and they name the same lifts, car parks and solar panels.
+// Groups stay as they are here: there is no mean home.
 import * as lib from './library.js'
 import { preparedCep, rulesOfCep } from './cep.js'
 import { numbersOfOffices, rulesOfCepBuilding, withDh } from './cep-building.js'
