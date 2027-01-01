@@ -6,7 +6,7 @@ import { h } from './live.ts'
 import { L, n, fixed, signed, percent, p, upper } from './i18n.ts'
 import { state } from './store.ts'
 import { cepAccount, ceilingOf, isShort, spanOf } from './accounts.ts'
-import { figuresOf } from './figures.ts'
+import { figuresOf, staysLow } from './figures.ts'
 import { coilHeatOf, waterHeatersOf } from './curves.ts'
 import { machinesIn } from './building-energy.ts'
 import { annual, useNames } from './energy.ts'
@@ -19,6 +19,7 @@ import { coldOf, garageDetail, limitWords } from './equipment-notes.ts'
 import { limitedWords, tookHouseAir } from './extract-water.ts'
 import { inGarage } from './garage-water.ts'
 import { air } from './numbers-air.ts'
+import { bufferInHour, bufferTank, usedWords } from './numbers-buffer.ts'
 import { cooledFloor, groundSource } from './numbers-ground.ts'
 import { fullRecord, recordOf } from './numbers-record.ts'
 import { isStudy, ofStudy } from './rsee.ts'
@@ -195,7 +196,8 @@ function purchases(
 function ceilings(run: EnergyRun) {
   const { report } = run,
     max = (['cep', 'cepNr'] as const).map(key => ceilingOf(report, key)),
-    { values, limits, over } = figuresOf(report)
+    figures = figuresOf(report),
+    { values, limits, over } = figures
   if (max.some(item => !item) || limits.cepNr === undefined)
     return h(
       'div',
@@ -226,7 +228,11 @@ function ceilings(run: EnergyRun) {
     moved = ids.filter(id => max.some(item => Math.abs(share(item!, id)) > 1e-9)),
     none = ids.filter(id => !moved.includes(id))
   const room = (['cep', 'cepNr'] as const).map(key => [
-    h('span', { class: over[key] ? 'over' : 'under' }, fixed(limits[key]! - values[key]!, 2)),
+    h(
+      'span',
+      { class: over[key] ? 'over' : staysLow(figures, key) ? '' : 'under' },
+      fixed(limits[key]! - values[key]!, 2)
+    ),
     '.res'
   ])
   return table(
@@ -248,7 +254,12 @@ function ceilings(run: EnergyRun) {
         '− ' + fixed(values.cep),
         '− ' + fixed(values.cepNr)
       ]),
-      row([L('Reste (négatif : dépassement)', 'Left (negative: over)'), ...room])
+      row([
+        label(L('Reste (négatif : dépassement)', 'Left (negative: over)'), {
+          note: figures.tooLow ? L('avec un Cep compté trop bas', 'with a Cep counted too low') : ''
+        }),
+        ...room
+      ])
     ],
     {
       source: [
@@ -408,7 +419,7 @@ function solarWater(run: EnergyRun) {
 /** Why the heating bought is not the need of Bbio, from the rooms to the equipment. */
 function heatingPath(run: EnergyRun, f: Flows) {
   const back = run.report.finalEnergy.detail.annual.heatingNeed?.floorBackLossWh ?? 0,
-    way = f.given - f.useful - f.freshAir - back,
+    way = f.given - f.buffer - f.useful - f.freshAir - back,
     gained = f.given - f.used.heating,
     kwh = (value: number) => [[n(value / 1000, 0), unit('kWh')], '.res']
   return () => [
@@ -428,6 +439,7 @@ function heatingPath(run: EnergyRun, f: Flows) {
             ])
           : null,
         back >= 500 ? row([L('Perdu sous le plancher chauffant', 'Lost under the heated floor'), kwh(back)]) : null,
+        f.buffer >= 500 ? row([L('Perdu par le ballon tampon', 'Lost by the buffer tank'), kwh(f.buffer)]) : null,
         Math.abs(way) >= 500 ? row([L('Perdu en route', 'Lost on the way'), kwh(way)]) : null,
         totalRow([L('Fourni par les appareils', 'Supplied by the equipment'), kwh(f.given)]),
         row([L('Énergie consommée pour cela', 'Energy used for it'), kwh(f.used.heating)]),
@@ -527,6 +539,7 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
           )
         : null,
       air(run),
+      bufferTank(run),
       groundSource(run, f),
       cooledFloor(run),
       solarWater(run),
@@ -592,6 +605,22 @@ function service(title: string, item: EnergyService, first: Child, supplied: str
     totalRow([L('Reporté sur l’heure suivante', 'Carried over to the next hour'), wh(item.remainingWh)])
   ])
 }
+/** What gave the heat of an hour, and what that took. Behind a buffer tank the machine works for the tank, which has its own account. */
+function suppliedBy(
+  { airWater: hp, bufferTank }: EnergyHour,
+  used: number
+): { from: string; note?: string | undefined } {
+  if (bufferTank) return { from: L('Fourni par le ballon tampon', 'Supplied by the buffer tank') }
+  if (hp)
+    return {
+      from: L('Fourni par la pompe à chaleur', 'Supplied by the heat pump'),
+      note: hp.effectiveCop ? usedWords(hp.consumedWh, hp.effectiveCop) : undefined
+    }
+  return {
+    from: L('Fourni par les appareils', 'Supplied by the equipment'),
+    note: some(used) ? L(`${n(used, 0)} Wh d’énergie consommés`, `${n(used, 0)} Wh of energy used`) : undefined
+  }
+}
 function equipment(record: EnergyHour) {
   const { heating, cooling } = record.services,
     { usefulRoomWh: useful, floorBackLossWh: back = 0 } = record.heatingNeed,
@@ -603,7 +632,8 @@ function equipment(record: EnergyHour) {
       (record.woodWh?.heating ?? 0) +
       (record.networkHeatWh?.heating ?? 0) -
       coilHeatOf(record)
-  const water = hp?.ecsRuntimeFraction ?? 0,
+  const source = suppliedBy(record, used),
+    water = hp?.ecsRuntimeFraction ?? 0,
     heat = hp?.compressorRuntimeFraction ?? 0,
     minutes = (share: number) => n(60 * share, 0) + ' min'
   return h(
@@ -616,17 +646,8 @@ function equipment(record: EnergyHour) {
         some(back) ? row([L('Perdu sous le plancher', 'Lost under the floor'), wh(back, true)]) : null,
         some(way) ? row([L('Perdu en route', 'Lost on the way'), wh(way, true)]) : null
       ],
-      hp
-        ? L('Fourni par la pompe à chaleur', 'Supplied by the heat pump')
-        : L('Fourni par les appareils', 'Supplied by the equipment'),
-      hp?.effectiveCop
-        ? L(
-            `${n(hp.consumedWh, 0)} Wh consommés, rapport (COP) ${fixed(hp.effectiveCop)}`,
-            `${n(hp.consumedWh, 0)} Wh used, ratio (COP) ${fixed(hp.effectiveCop)}`
-          )
-        : !hp && some(used)
-          ? L(`${n(used, 0)} Wh d’énergie consommés`, `${n(used, 0)} Wh of energy used`)
-          : undefined
+      source.from,
+      source.note
     ) ??
       h(
         'div',
@@ -867,6 +888,7 @@ function hourOfHome(run: EnergyRun, before: EnergyRun | undefined, hour: number,
               )
             )
           ),
+      bufferInHour(it),
       pumped && it
         ? fold(
             'pump',

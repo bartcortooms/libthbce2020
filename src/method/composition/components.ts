@@ -55,6 +55,7 @@ import { extractedAirIssue } from '../core/ventilation/extracted-air.js';
 import { pipeOutsideIssue } from '../core/thermal-model/hot-water-pipe-outside.js';
 import { hotWaterLoopIssue } from '../core/thermal-model/hot-water-loop.js';
 import { boilerBehindHeatPumpIssue } from '../simulation/boiler-behind-heat-pump.js';
+import { bufferTankIssue } from '../core/thermal-model/heating-buffer-tank.js';
 import { unlikePumpsIssue, type OtherHeatPumps } from '../simulation/unlike-heat-pumps.js';
 import { homesOnHeatPumpIssue } from '../simulation/homes-on-heat-pump.js';
 import { eachWaterHeater, waterHeatersIssue } from '../simulation/water-heaters-hour.js';
@@ -947,6 +948,8 @@ function requireSharedHpMachine(component: SharedHpComponent, group: GroupContex
   requireHomesOnHeatPump(component, path, reversible, part !== undefined || component.system.unlikeHomes !== undefined);
   requireIntegratedTankDeclaration(storage, `${path}.system.storage`);
   requireSharedHeatingBackupDeclaration(component.system, `${path}.system`);
+  requireComposition(!reversible || component.system.bufferTank === undefined, 'UNSUPPORTED_COMPOSITION', [`${path}.system.bufferTank`], 'A buffer tank for heating is not calculated with a machine that also cools the floor.');
+  requireBufferTank(component, path);
   const behind = boilerBehindHeatPumpIssue(component.system);
   requireComposition(behind === undefined, 'INVALID_DECLARATION', [`${path}.system.${behind?.at}`], behind?.message ?? '');
   refuseMisplacedHeatingTypology(component.system.heatPump.ecs, `${path}.system.heatPump.ecs`);
@@ -969,7 +972,12 @@ function requireUnlikePumps(component: SharedAirWaterHeatPumpComponent, group: G
     requireSharedHpMachine(own, group, at, SHARED_HP_KEYS, false, { homes: other.system.tanks ?? 1, area: other.servedAreaRatio });
   }
 }
-const SHARED_HP_SYSTEM_KEYS = ['kind', 'homes', 'tanks', 'emitter', 'secondary', 'storage', 'heatPump', 'heatingBackup', 'boilerBackup', 'unlikeHomes'];
+const SHARED_HP_SYSTEM_KEYS = ['kind', 'homes', 'tanks', 'emitter', 'secondary', 'storage', 'heatPump', 'heatingBackup', 'boilerBackup', 'bufferTank', 'unlikeHomes'];
+/** AMB-632: what the buffer tank stands beside. Its figures are checked against the resolved circuit when the year is prepared. */
+function requireBufferTank({ system, hydraulic }: SharedHpComponent, path: string): void {
+  const issue = bufferTankIssue(system) ?? (hydraulic.intergroup.kind === 'SHARED_PIPES' ? { at: 'bufferTank', message: 'A buffer tank for heating is calculated for the heat pump of one house.' } : undefined);
+  requireComposition(issue === undefined || system.bufferTank === undefined, 'INVALID_DECLARATION', [`${path}.system.${issue?.at}`], issue?.message ?? '');
+}
 /** AMB-226 and AMB-195: the homes, the equal tanks and the loop behind them. */
 function requireHomesOnHeatPump({ system }: SharedHpComponent, path: string, reversible: boolean, oneEach: boolean): void {
   const stray = Object.keys(system).filter(key => !SHARED_HP_SYSTEM_KEYS.includes(key));

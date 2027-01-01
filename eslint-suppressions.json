@@ -21,7 +21,7 @@
   },
   "examples/studio/numbers-energy.ts": {
     "complexity": {
-      "count": 2
+      "count": 1
     }
   },
   "examples/studio/picture-days.ts": {

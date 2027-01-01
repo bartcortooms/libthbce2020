@@ -16,8 +16,8 @@ interface Known extends Figures {
 const known = new Map<string, Known>()
 export function remember(inputs: Inputs, figures: Figures, files?: WeatherFiles, fig?: Figure) {
   const name = signature(inputs, files),
-    { values, limits, over, parts, makeUp, dhOf } = known.get(name) ?? {
-      ...{ values: {}, limits: {}, over: {}, makeUp: undefined, dhOf: undefined },
+    { values, limits, over, parts, makeUp, dhOf, tooLow } = known.get(name) ?? {
+      ...{ values: {}, limits: {}, over: {}, makeUp: undefined, dhOf: undefined, tooLow: undefined },
       parts: new Set<Figure>()
     }
   // Without its parts it is whole already.
@@ -31,7 +31,8 @@ export function remember(inputs: Inputs, figures: Figures, files?: WeatherFiles,
     over: { ...over, ...figures.over },
     parts: !fig || parts!.size === 3 ? undefined : parts,
     makeUp: figures.makeUp ?? makeUp,
-    dhOf: figures.dhOf ?? dhOf
+    dhOf: figures.dhOf ?? dhOf,
+    tooLow: figures.values.cep === undefined ? tooLow : figures.tooLow
   })
 }
 /** The figures of a house, when all of them are known or when `fig` is. */

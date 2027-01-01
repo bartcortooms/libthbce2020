@@ -7,7 +7,7 @@ import { uses } from './curves.ts'
 import type { Child } from './dom.ts'
 import { between } from './ends.ts'
 import { useNames } from './energy.ts'
-import { digits, names, tightest, tooClose } from './figures.ts'
+import { digits, incomparable, names, staysLow, tightest, tooClose } from './figures.ts'
 import { fixed, L } from './i18n.ts'
 import { direction } from './lessons.ts'
 import { h } from './live.ts'
@@ -43,9 +43,9 @@ function bar(value: number, limit: number | undefined, top: number, tone: string
   )
 }
 /** The difference with the house, in words where it hardly shows. */
-function gap(value: number, house: number | undefined, places: number, own: boolean) {
+function gap(value: number, house: number | undefined, places: number, own: boolean, plain = false) {
   if (own || house === undefined) return null
-  const way = direction(house, value)
+  const way = plain ? 0 : direction(house, value)
   if (Math.abs(value - house) < 0.5 * 10 ** -places) return h('small.gap', L('pareil', 'the same'))
   return h('small.gap', { class: ['less', '', 'more'][way + 1] }, fixed(value - house, places, true))
 }
@@ -60,10 +60,14 @@ export function results(columns: Column[], key: Judged, rough: boolean, joint: b
   if (!having.length && all.every(Boolean)) return
   const top = 1.12 * Math.max(...having.flatMap(item => [item.values[key]!, judge(item, key, joint).limit ?? 0]), 1e-9),
     by = loweredHere(columns),
+    blind = incomparable(key, ...having),
     least = Math.min(...having.map(({ values }) => values[key]!)),
     // With two columns the difference says it.
     marks =
-      columns.length > 2 && having.length === all.length && having.some(({ values }) => direction(least, values[key]!))
+      !blind &&
+      columns.length > 2 &&
+      having.length === all.length &&
+      having.some(({ values }) => direction(least, values[key]!))
   return {
     key,
     class: 'result',
@@ -82,12 +86,14 @@ export function results(columns: Column[], key: Judged, rough: boolean, joint: b
       if (column.why) return null
       if (!figures) return waiting()
       if (value === undefined) return h('small', L('pas calculé', 'not calculated'))
-      const { limit, over } = judge(figures, key, joint)
+      const { limit, over } = judge(figures, key, joint),
+        low = staysLow(figures, key)
       return [
-        h('span.amount', h('b', between(endsOf(column), key)), gap(value, all[0]?.values[key], digits[key], !i)),
-        bar(value, limit, top, rough ? 'plain' : over ? 'over' : ''),
+        h('span.amount', h('b', between(endsOf(column), key)), gap(value, all[0]?.values[key], digits[key], !i, blind)),
+        bar(value, limit, top, rough || low ? 'plain' : over ? 'over' : ''),
         h(
           'small.said',
+          low ? h('span', L('compté trop bas', 'counted too low')) : null,
           marks && !direction(least, value)
             ? h('b.least', value === least ? L('le plus bas', 'lowest') : L('aussi bas', 'as low'))
             : null,
@@ -170,7 +176,7 @@ function amounts(
   }
 }
 /** What is bought. More than one energy adds up, and only the sum is more or less. */
-function purchases(columns: Column[]) {
+function purchases(columns: Column[], short: boolean) {
   const names = {
       electricity: L('Électricité', 'Electricity'),
       naturalGas: L('Gaz', 'Gas'),
@@ -182,14 +188,20 @@ function purchases(columns: Column[]) {
     several = met.length > 1
   return [
     ...met.map(([carrier, label]) =>
-      amounts(columns, 'buy-' + carrier, label, { plain: several }, ({ bought }) => bought && (bought[carrier] ?? 0))
+      amounts(
+        columns,
+        'buy-' + carrier,
+        label,
+        { plain: several || short },
+        ({ bought }) => bought && (bought[carrier] ?? 0)
+      )
     ),
     several
       ? amounts(
           columns,
           'buy-all',
           L('En tout', 'In all'),
-          {},
+          { plain: short },
           ({ bought }) => bought && Object.values(bought).reduce((sum, kwh) => sum + kwh, 0)
         )
       : undefined
@@ -209,6 +221,9 @@ export function makeUps(columns: Column[]): Group[] {
       return Boolean(a && b && tooClose('dh', a, b))
     },
     by = loweredHere(columns),
+    /** The energy of a house whose tank cannot keep up. */
+    short = incomparable('cep', ...columns.map(known)),
+    energyOf = { places: 1, unsure: () => short },
     named = useNames(columns[0] && declare(columns[0].inputs)),
     group = (key: string, title: string, unit: string, rows: (Row | undefined)[]) => ({
       ...{ key, title, unit },
@@ -235,7 +250,7 @@ export function makeUps(columns: Column[]): Group[] {
     ]),
     group('energy', L('L’énergie', 'The energy'), names().cep.unit, [
       ...uses.map(use =>
-        amounts(columns, 'use-' + use, named[use], fine, ({ energy }) => energy && (energy[use] ?? 0))
+        amounts(columns, 'use-' + use, named[use], energyOf, ({ energy }) => energy && (energy[use] ?? 0))
       ),
       amounts(
         columns,
@@ -245,6 +260,6 @@ export function makeUps(columns: Column[]): Group[] {
         ({ energy }) => energy && (energy.allowance ?? 0)
       )
     ]),
-    group('bought', L('Ce qui est acheté', 'What is bought'), L('kWh par an', 'kWh a year'), purchases(columns))
+    group('bought', L('Ce qui est acheté', 'What is bought'), L('kWh par an', 'kWh a year'), purchases(columns, short))
   ]
 }

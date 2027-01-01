@@ -4,7 +4,7 @@ import { h } from './live.ts'
 import { L, n } from './i18n.ts'
 import { bothEnds } from './ends.ts'
 import { stillOpen } from './kinds.ts'
-import { digits, names, sameDh } from './figures.ts'
+import { digits, incomparable, names, sameDh, tooLowWords } from './figures.ts'
 import { standOf } from './estimate.ts'
 import { canAnswer, openNext, questionHere } from './next-question.ts'
 import { rangeOf, rangeProbes, undecided, waiting, yearsOf } from './own-range.ts'
@@ -88,7 +88,8 @@ export function answerGain() {
           : L(
               `${short} : de ${n(now.low, digits[fig])} à ${n(now.high, digits[fig])} ${unit}, selon ce qui reste à décider.`,
               `${short}: from ${n(now.low, digits[fig])} to ${n(now.high, digits[fig])} ${unit}, depending on what is still to be decided.`
-            )
+            ),
+      now && incomparable(fig, now.own) ? ' ' + tooLowWords() : null
     ),
     more
       ? h(

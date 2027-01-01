@@ -64,6 +64,7 @@ The matrix has rows of mean water temperatures and columns of outdoor air temper
 | `RELAUNCH_MAXIMUM` | Maximum distribution temperature during heating restart |
 | `CARRY_PREDECESSOR` | Previous operating temperature when only an unmet request remains |
 | `NETWORK_MEAN` | Current network mean for the other network-following hours |
+| `BUFFER_TANK` | Halfway between the [buffer tank](buffer-tank.md) and the temperature at which it is kept |
 
 With `limits.selector` set to `EITHER`, the pump cuts out when the outdoor air falls below the stated minimum or the operating water rises above the maximum. `BOTH` requires both conditions. Equality passes. `NONE` disables the thresholds. The library follows the algorithm's θaval comparison despite the name `maximumDepartureWaterC`. For example, a 42.5/37.5 °C circuit can pass a 40 °C limit when the controller selects its 40 °C mean.
 
