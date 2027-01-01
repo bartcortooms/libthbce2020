@@ -81,7 +81,7 @@ describe('four flats with a tank behind two wood boilers', () => {
     near(cep.cep, report.cep.value, 'Cep', 3e-6)
     near(cep.cepNr, report.cepNr.value, 'Cep,nr', 3e-6)
     near(cep.bought.hotWaterWood, wood, 'wood for hot water', 3e-6)
-    const byDefault = withEnergyProfile(flats(({ installation }) => { installation.generator.standbyLoss = { status: 'SOURCE_DEFAULT', source: 'test' } }), 'hypotheses:wood-boiler-loss+hot-water-at-full-load')
+    const byDefault = withEnergyProfile(flats(({ installation }) => { installation.generator.standbyLoss = { status: 'SOURCE_DEFAULT', source: 'test' } }), 'closest')
     near(fast.cep(byDefault).cep, (await simulate(byDefault, { indicators: ['cep'] })).cep.value, 'closest Cep with the default loss', 3e-4)
   }, 60000)
 

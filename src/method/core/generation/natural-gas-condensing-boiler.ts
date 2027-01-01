@@ -114,7 +114,7 @@ export function correctedEfficiencyPercentPCS(entered: number, load: 'nominal' |
 /**
  * What a working boiler loses in W at a load, by the rule for its efficiency. Up to the power at part load it works on and off, and above it the
  * efficiency falls in a straight line with the heat that it gives. `intermediate` is the power as entered, and the efficiencies are those at this water.
- * The line divides by the full power less the number of the efficiency at part load as it is entered, on the lower heating value: 98 for 98 % (AMB-639, AMB-651).
+ * The line divides by the full power less the number of the efficiency at part load on the lower heating value, after the reduction for its proof and before the correction for the water: 98 for 98 % (AMB-639, AMB-651).
  */
 export function lossInUse(loadW: number, power: { readonly maximum: number; readonly intermediate: number }, percent: { readonly nominal: number; readonly intermediate: number }, atRestW: number, enteredPercentPCI: number): number {
   const above = loadW - power.intermediate;

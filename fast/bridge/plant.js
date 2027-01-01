@@ -367,15 +367,7 @@ export function gasBoiler({ generator, boilersPerHome = 1 }, makesWater) {
 }
 const placeOfBoiler = ({ generator, unheatedBufferFactor }) => generator.location === 'HEATED_VOLUME' ? [1, 0] : [0, raw(unheatedBufferFactor)]
 export const burnsWood = ({ generator } = {}) => generator?.kind === 'WOOD_BOILER'
-/** What the engine does not have yet: the rules for boilers outside homes, and two for wood boilers. Delete this when it has them. */
-const OF_BOILERS = ['HOT_WATER_AT_FULL_LOAD', 'BOILER_HEAT_BY_SERVICE', 'BOILER_EFFICIENCY_IN_USE', 'WOOD_BOILER_IN_USE_OF_2012']
-export function refuseNewBoilerRules(ids, { thc, declarations = thc, equipment }) {
-  const ofHomes = declarations?.sharedGasHeatingInstallation?.generator, ofOthers = equipment?.heating?.kind === 'BOILER'
-  const wood = burnsWood({ generator: ofHomes }) ? ['WOOD_BOILER_IN_USE_OF_2012', ...(ofHomes.location === 'HEATED_VOLUME' ? ['BOILER_HEAT_BY_SERVICE'] : [])] : []
-  const first = (ofOthers ? OF_BOILERS : wood).find(id => ids.includes(id))
-  refuse(first !== undefined, 'RULE', `${first} for ${ofOthers ? 'the boilers of offices and teaching' : 'a wood boiler'}`)
-}
-/** The same for everything that a prepared study declares, of homes or of another use. */
+/** Whether wood burns in the boilers that a prepared study declares, of homes or of another use. */
 export const hasWoodBoiler = ({ thc, equipment }) => burnsWood(thc?.sharedGasHeatingInstallation) || (equipment?.heating?.kind === 'BOILER' && burnsWood({ generator: equipment.heating.boiler }))
 
 const REVERSIBLE = 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE'
