@@ -437,6 +437,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   const bothSeasons = usesEnergyRule(input.comparisonProfile, 'WINDOWS_WITH_BOTH_SEASONS');
   const density = usesEnergyRule(input.comparisonProfile, 'AIR_DENSITY_WITHOUT_HUMIDITY') ? 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY' : undefined;
   const takesUnitMass = usesEnergyRule(input.comparisonProfile, 'DOUBLE_FLOW_AIR_MASS');
+  const runsInFrost = usesEnergyRule(input.comparisonProfile, 'EXCHANGER_RUNS_IN_FROST');
   // It keeps the opening of every bay from hour to hour, as the state does.
   const openingGroup = prepareThCBayOpenings(building, input.bayOpenings, { endHour: state.endHour, states: state.openingStates },
     { ...openingHypotheses(id => usesEnergyRule(input.comparisonProfile, id)), ...windowHypotheses(false, id => usesEnergyRule(input.comparisonProfile, id)) });
@@ -508,7 +509,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
       const ventilation = blowsAirIn(input.system)
         ? calculateBlowingHour(input.system, { hour, groupId: group.id, externalAir,
           previousGroup: { endHour: state.endHour, air: previousAir }, previousSupply: state.previousSupply!,
-          heatingAuthorized: effectiveHeating.authorized, takesUnitMass })
+          heatingAuthorized: effectiveHeating.authorized, takesUnitMass, runsInFrost })
         : calculateDhSingleFlowExtractionHour(input.system, { hour, groupId: group.id,
           previousGroup: { endHour: state.endHour, air: previousAir } });
       const balance = yield* airOfHour({ zone: { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,

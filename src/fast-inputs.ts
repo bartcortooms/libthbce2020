@@ -62,6 +62,7 @@ export { FLAT_ECS, prepareDhMiEcsDemand, prepareOfficeEcsDemand } from './method
 export { resolveEcsHeatedPipeLength } from './method/core/thermal-model/dh-domestic-hot-water.js'
 export { createInternalAirState, createWeatherExternalAirState } from './method/core/ventilation/air-state.js'
 export { calculateDhDoubleFlowHour } from './method/core/ventilation/dh-double-flow.js'
+export { usualFrostLimitC } from './method/core/ventilation/exchanger-in-frost.js'
 export { extractionPathOf } from './method/core/ventilation/extracted-air.js'
 export { eachWaterHeater } from './method/simulation/water-heaters-hour.js'
 export { calculateExtractionUnits } from './method/core/ventilation/dh-single-flow.js'

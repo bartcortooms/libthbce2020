@@ -63,6 +63,18 @@ describe('the balanced unit', () => {
     expect(wide.blown.fan).toBeCloseTo(plain.blown.fan, 9)
     expect(wide.supplied).toBeCloseTo(plain.supplied, 9)
   })
+  it('stops its exchanger when the stale air would leave it below the limit, without a coil in every season (AMB-168)', () => {
+    // Eq. 506 with stale air of 20 °C: 20 + (limit − 20) / 0.8 is 1.25 °C for 5, −5 for 0 and −11.25 for −5. Eq. 509 then leaves the fresh air as it is, and Eq. 497 the 20 W.
+    const at = (outdoor, exchanger = {}, more = {}, rules) => ventilation(unitOf({ exchanger: { ...unitOf().exchanger, ...exchanger }, ...more }), {}, rules).advance(hour(1, { externalAir: air(outdoor), previousAir: air(20), ...more.now })).unit
+    const limit = { frostLimitC: 5 }, plates = { electricalPowerW: 0 }, coil = { frostProtection: { staleAirAboveC: 5 } }
+    for (const heatingSeason of [false, true]) expect(at(1, limit, { now: { heatingSeason } })).toMatchObject({ efficiency: 0, supplied: 1, electricityW: 20 })
+    expect([at(1.5, limit), at(1, limit, {}, { runsInFrost: true })].map(({ supplied }) => supplied)).toEqual([16.3, 16.2].map(value => expect.closeTo(value, 9)))
+    // Tableau 62: −5 °C for a rotary exchanger, which uses electricity, and 0 °C for plates.
+    expect([at(-11), at(-11.5), at(-4.9, plates), at(-5.1, plates)].map(({ efficiency }) => efficiency)).toEqual([0.8, 0, 0.8, 0])
+    // A coil warms the air in the heating season only. Outside it the exchanger stops, also closest to official results.
+    expect(at(1, {}, { ...coil, now: { heatingSeason: true } })).toMatchObject({ efficiency: 0.8, supplied: expect.closeTo(1.25 + 0.8 * 18.75, 9) })
+    expect(at(1, {}, coil, { runsInFrost: true })).toMatchObject({ efficiency: 0, supplied: 1 })
+  })
   it('cools the fresh air with water in the stale air, only in warm rooms in the cooling season', () => {
     const machine = ventilation(unitOf({ evaporativeCooling: { roomsAboveC: 24 } }))
     const [cooled, cool, winter] = [hour(1), hour(2, { previousAir: air(23.9) }), hour(3, { coolingSeason: false })].map(now => machine.advance(now).unit)
