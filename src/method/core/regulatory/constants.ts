@@ -23,32 +23,6 @@ export const BBIO_MAX_MOYEN: Record<BuildingUsage, number> = {
   [BuildingUsage.ENSEIGNEMENT_SECONDAIRE]: 68, // points
 };
 
-/**
- * Cep base values - non-renewable (Chapter III.II)
- * @source ✅ Annexe R172-4, Chapitre III.II - Valeurs Cep,nr_max_moyen
- * @units kWhep/(m².an) - primary energy per floor area per year
- */
-export const CEP_NR_MAX_MOYEN: Record<BuildingUsage, number> = {
-  [BuildingUsage.MAISON_INDIVIDUELLE]: 55, // kWhep/(m².an)
-  [BuildingUsage.LOGEMENT_COLLECTIF]: 70, // kWhep/(m².an)
-  [BuildingUsage.BUREAUX]: 75, // kWhep/(m².an)
-  [BuildingUsage.ENSEIGNEMENT_PRIMAIRE]: 65, // kWhep/(m².an)
-  [BuildingUsage.ENSEIGNEMENT_SECONDAIRE]: 63, // kWhep/(m².an)
-};
-
-/**
- * Cep base values - total primary energy (Chapter III.II)
- * @source ✅ Annexe R172-4, Chapitre III.II - Valeurs Cep_max_moyen
- * @units kWhep/(m².an) - primary energy per floor area per year
- */
-export const CEP_MAX_MOYEN: Record<BuildingUsage, number> = {
-  [BuildingUsage.MAISON_INDIVIDUELLE]: 75, // kWhep/(m².an)
-  [BuildingUsage.LOGEMENT_COLLECTIF]: 85, // kWhep/(m².an)
-  [BuildingUsage.BUREAUX]: 85, // kWhep/(m².an)
-  [BuildingUsage.ENSEIGNEMENT_PRIMAIRE]: 72, // kWhep/(m².an)
-  [BuildingUsage.ENSEIGNEMENT_SECONDAIRE]: 72, // kWhep/(m².an)
-};
-
 // Geographic modulation for Bbio (Mbgéo)
 type GeographicTable = Record<AltitudeBand, Record<ClimateZone, number>>;
 
@@ -277,82 +251,6 @@ export const MCGEO_LOGEMENT_COLLECTIF: GeographicTable = {
     [ClimateZone.H2b]: 0.5,
     [ClimateZone.H2c]: 0.3,
     [ClimateZone.H2d]: 0.3,
-    [ClimateZone.H3]: 0.15,
-  },
-};
-
-/**
- * Geographic modulation factors for Cep - Office buildings
- * @source ✅ Annexe R172-4, Chapitre III.II, Tableau 22 - Modulation géographique Mcgéo pour bureaux
- * @units dimensionless (multiplicative factor)
- */
-export const MCGEO_BUREAUX: GeographicTable = {
-  '<400m': {
-    [ClimateZone.H1a]: 0.05,
-    [ClimateZone.H1b]: 0.1,
-    [ClimateZone.H1c]: 0.1,
-    [ClimateZone.H2a]: 0,
-    [ClimateZone.H2b]: 0,
-    [ClimateZone.H2c]: 0,
-    [ClimateZone.H2d]: 0.15,
-    [ClimateZone.H3]: 0.15,
-  },
-  '400-800m': {
-    [ClimateZone.H1a]: 0.2,
-    [ClimateZone.H1b]: 0.25,
-    [ClimateZone.H1c]: 0.2,
-    [ClimateZone.H2a]: 0.15,
-    [ClimateZone.H2b]: 0.15,
-    [ClimateZone.H2c]: 0.05,
-    [ClimateZone.H2d]: 0.1,
-    [ClimateZone.H3]: -0.05,
-  },
-  '>800m': {
-    [ClimateZone.H1a]: 0.35,
-    [ClimateZone.H1b]: 0.4,
-    [ClimateZone.H1c]: 0.35,
-    [ClimateZone.H2a]: 0.35,
-    [ClimateZone.H2b]: 0.3,
-    [ClimateZone.H2c]: 0.2,
-    [ClimateZone.H2d]: 0.25,
-    [ClimateZone.H3]: 0.1,
-  },
-};
-
-/**
- * Geographic modulation factors for Cep - Educational buildings
- * @source ✅ Annexe R172-4, Chapitre III.II, Tableau 23 - Modulation géographique Mcgéo pour enseignement
- * @units dimensionless (multiplicative factor)
- */
-export const MCGEO_ENSEIGNEMENT: GeographicTable = {
-  '<400m': {
-    [ClimateZone.H1a]: 0.05,
-    [ClimateZone.H1b]: 0.15,
-    [ClimateZone.H1c]: 0.1,
-    [ClimateZone.H2a]: -0.05,
-    [ClimateZone.H2b]: 0,
-    [ClimateZone.H2c]: -0.05,
-    [ClimateZone.H2d]: 0.4,
-    [ClimateZone.H3]: 0.3,
-  },
-  '400-800m': {
-    [ClimateZone.H1a]: 0.3,
-    [ClimateZone.H1b]: 0.3,
-    [ClimateZone.H1c]: 0.3,
-    [ClimateZone.H2a]: 0.15,
-    [ClimateZone.H2b]: 0.2,
-    [ClimateZone.H2c]: 0.1,
-    [ClimateZone.H2d]: 0.3,
-    [ClimateZone.H3]: 0.1,
-  },
-  '>800m': {
-    [ClimateZone.H1a]: 0.6,
-    [ClimateZone.H1b]: 0.6,
-    [ClimateZone.H1c]: 0.6,
-    [ClimateZone.H2a]: 0.45,
-    [ClimateZone.H2b]: 0.5,
-    [ClimateZone.H2c]: 0.35,
-    [ClimateZone.H2d]: 0.35,
     [ClimateZone.H3]: 0.15,
   },
 };

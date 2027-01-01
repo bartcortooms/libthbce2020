@@ -25,10 +25,11 @@ export function placeInZones(climateZone: string): number {
 }
 /** Mbsurf_tot or Mcsurf_tot: (amount − perM2 × Sref) / `of` up to an area of `upToM2`, and `beyond` / `of` above it. Nothing counts up to `aboveM2`. Both are 0 when left out. */
 export interface AreaTerm { readonly amount: number; readonly perM2: number; readonly upToM2: number; readonly aboveM2?: number; readonly beyond?: number }
-/** @internal Without the term for a use that has none. Sref is the area of all parts with this use. */
-export function areaTermOf(term: AreaTerm | undefined, of: number, areaM2: number | undefined, usage: UsageType): ExactRegulatoryValue {
-  if (term === undefined) return decimal(0);
+/** @internal Without the term for a use that has none. Of several, the first that reaches the area counts. Sref is the area of all parts with this use. */
+export function areaTermOf(terms: AreaTerm | readonly AreaTerm[] | undefined, of: number, areaM2: number | undefined, usage: UsageType): ExactRegulatoryValue {
+  if (terms === undefined) return decimal(0);
   if (areaM2 === undefined || !(areaM2 > 0) || !Number.isFinite(areaM2)) throw new Error(`The maxima of usage ${usage} depend on its useful area in m²; received ${String(areaM2)}.`);
+  const steps = [terms].flat() as readonly AreaTerm[], term = steps.find(({ upToM2 }) => areaM2 <= upToM2) ?? steps.at(-1)!;
   if (areaM2 <= (term.aboveM2 ?? 0)) return decimal(0);
   return divide(areaM2 > term.upToM2 ? decimal(term.beyond ?? 0) : subtract(decimal(term.amount), multiply(decimal(term.perM2), decimal(areaM2))), decimal(of));
 }

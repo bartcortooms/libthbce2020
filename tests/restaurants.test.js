@@ -97,7 +97,7 @@ it('has the maxima of the regulation from 1 May 2026', () => {
     expect([dh(usage, 1), dh(usage, 1, { climateZone: 'H2d', airConditioned: true }), dh(usage, 2), dh(usage, 3)], `${usage}`).toEqual([...found, undefined])
   }
   expect(() => bbioCeilingOf({ ...place(ONE, 'H1a', 0), permitDepositDate: '2026-04-30' })).toThrow(/1 May 2026/)
-  expect(() => cepCeilingsOf(place(3, 'H1a', 0))).toThrow(/13, 14, 15, 16/)
+  expect(() => cepCeilingsOf(place(2, 'H1a', 0))).toThrow(/13, 14, 15, 16/)
 })
 
 it('tells a restaurant from an office that version 0.16 saved with the same number', () => {

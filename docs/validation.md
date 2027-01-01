@@ -753,6 +753,24 @@ The table of uses was made before version 0.23.0. Since then the motor of the he
 - <a id="the-planted-roofs-of-rset-am"></a>**`rset-am` is the only study with plants on a roof, and it cannot test them.** It gives them a season from hour 0 to hour 0, which is none, so they count as bare and our results are what they were before plants could be read ([AMB-657](interpretations/walls.md)). With leaves, from April to September or all year, the DH of the large group by the text would go from 16 to 15 % above the file, and with the closest rules from 5 to 6 %, where we had expected it to come closer. Bbio and Cep move by less than 0.1 %. The other differences in this study are larger, so it does not say which is right.
 - **What stays unexplained:** the start of cooling in `rset-an` and the DH of one group of higher education.
 
+### How close all of them are
+
+On 1 January 2027 every study that opens was calculated with version 0.26.0 and the official weather, and set beside the result in its own file. The four studies that stay aside and two that wait for a prediction are left out. The difference in the middle is the median of the differences without their sign.
+
+| Figure | Compared | Rules | In the middle | Within 1 % | Within 5 % | Within 10 % |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| Bbio | 81 buildings, 31 studies | Closest | 0.06 % | 78 | 81 | 81 |
+| | | As published | 1.8 % | 32 | 57 | 72 |
+| DH | 113 groups or zones, 30 studies | Closest | 0.65 % | 75 | 111 | 112 |
+| | | As published | 9.6 % | 6 | 32 | 60 |
+| Cep | 79 buildings, 31 studies | Closest | 0.34 % | 65 | 76 | 78 |
+| | | As published | 1.9 % | 26 | 66 | 73 |
+
+- **This is not a blind test.** Most of these studies helped to find the closest rules, so a new study can be further away. The [studies kept aside](#studies-kept-aside) and the predictions above say more about that.
+- **Farthest with the closest rules:** the Cep of the two offices of `rset-g`, 10 % too low, and the DH of `rset-j`, 18 % too high. That DH is small, 74.9 °C·h, and [says little](#the-trips-of-lifts).
+- **Not counted:** the Cep of `rset-e`, whose file leaves out hot water, and a DH below 50 °C·h, where a small difference is a large percentage. The automatic shutters have the settings that were found for a study where its file gives none.
+- **Mostly homes.** Six studies have offices or a building for higher education.
+
 ## The legal limits, against the national database
 
 On 1 January 2027 we compared the maxima of the annex to article R. 172-4 with those that the ministry publishes for real buildings in the [OPEE database](https://www.data.gouv.fr/datasets/opee-observatoire-des-performances-energetiques-et-environnementales-des-batiments-neufs) (Observatoire des performances énergétiques et environnementales des bâtiments neufs, Licence Ouverte 2.0, edition of August 2026). The comparison covers 113,016 zones with a permit of 2022 to 2025. It tests the limits only, and says nothing about the results that are set against them.
@@ -763,13 +781,18 @@ On 1 January 2027 we compared the maxima of the annex to article R. 172-4 with t
 | Houses | 107,945 | DH | 107,883 (99.9 %) |
 | Flats | 2,963 | Bbio, Cep and Cep,nr, all three | 2,946 (99.4 %) |
 | Flats | 2,963 | DH | 2,963 |
-| Primary and secondary schools | 285 | Bbio, DH | 285 |
+| Primary and secondary schools | 285 | Bbio, Cep and Cep,nr, all three | 285 |
+| Primary and secondary schools | 285 | DH | 285 |
+| Offices | 1,823 | Bbio | 1,780 (97.6 %) |
+| Offices | 1,823 | Cep and Cep,nr | 1,821 (99.9 %) |
 | Offices | 1,823 | DH | 1,823 |
 
-- **The area is worked back.** The database gives areas as ranges, so we took the area of houses and flats from the published adjustments for area. The check covers the formula and its tables, and not the choice of the area.
+- **The area is worked back.** The database gives areas as ranges, or leaves them out, so we took the area of houses, flats and offices from the published adjustments for area. The check covers the formula and its tables, and not the choice of the area. Schools have their area in the database: we took the sum over the zones of a building with the same use.
 - **What is left.** Of the 227 houses, 86 agree with the other edition of the annex. Most others, and most of the 17 flats, stand in category 2 while their published adjustment for noise or category is zero, which contradicts itself. For 62 houses we give no DH limit: their file states category 2 without the cooling or the climate that it requires, or no category.
 - **No limit is a limit too.** Offices in category 3 have no maximum for DH, and the database and the library agree on all 58.
-- **Not compared:** the Bbio and Cep limits of offices. They depend on the area of the whole building, which the ranges of the database do not give for a building with several zones. The library gives no Cep limit for schools yet.
+- **Offices.** All three limits agree in 1,778 of the 1,823 zones. Of the other 45, 33 have a permit of 2022 to 2024 and the Bbio limit of a permit from 2025, and agree with it. Ten stand in category 3 with a published term between 0 and 0.4, where the annex has 0.4. In the last two, the adjustments for Bbio and for Cep belong to different areas.
+- **Category 2 in schools** raises their Cep limit by 0.05 times the mean, and all 12 such zones have it in their limit, although 11 publish a term of zero.
+- **Not compared:** higher education and the other uses that came in 2026. The database has no permits after 2025.
 
 ## Imported study files
 

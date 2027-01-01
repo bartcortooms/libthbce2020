@@ -31,6 +31,11 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *The other reading* keeps the lamps fully on up to 100 lux.
   - *Doubt:* medium. The table was not made for such rooms.
   - *Effect:* small. It counts only in the DH and the Cep, for meeting rooms with one of these two controls and a permit from 1 May 2026.
+- **AMB-678 · Highest Bbio, Cep and Cep,nr of offices** (annex to article R. 172-4, II.I, II.II, III.I.3 and III.II.3). `bbioCeilingOf` and `cepCeilingsOf` give them for permits from 1 July 2022. The values are the same in the editions of 2022 and 2026.
+  - *Bbio.* 95 points, with a term for the place, one for the area and 0.4 in category 3. Above 500 m² the term for the area depends on the year of the permit: 2022 to 2024, 2025 to 2027, or from 2028. Noise alone changes nothing.
+  - *Cep and Cep,nr.* 85 and 75 kWh/m², with a term for the place. To it comes (18 − 0.032 S) / 75 up to 500 m², (6 − 0.008 S) / 75 up to 1500 m² and −6 / 75 above. The text divides by the mean of the Cep,nr for both. The category changes nothing.
+  - *Area.* S is the useful area of all parts of the building with this use.
+  - *Doubt:* none for the values. In the national database 10 of the 58 zones in category 3 have a term between 0 and 0.4, for which we found no rule in the text. We give 0.4 ([comparison](../validation.md#the-legal-limits-against-the-national-database)).
 
 ## DH of offices
 
