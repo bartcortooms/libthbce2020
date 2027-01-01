@@ -249,6 +249,20 @@ fn two_unequal_buildings() {
     refused(&mut s, &[2.0, 1.0, 1.0, 0.0, 0.0, 0.0], "a building without a zone");
 }
 
+/// The part of one home in the light of a car park inside, which burns all year: 0.25 W more are 0.25 W · 8760 h, and below 0 W is refused.
+#[test]
+fn the_light_of_a_part_of_a_car_park() {
+    let mut s = site();
+    let park = |light: f64| [0.0, 1.0, 2.0, 1.0, 1.0, 1.0, light, 1.0, 0.0, 0.0, 0.0, 0.0];
+    let [some, more] = [0.25, 0.5].map(|light| {
+        let v = block(&mut s, &park(light));
+        s.run(&v)
+    });
+    near((more[6] - some[6]) * more[2], 0.25 * 8.76, 1e-9);
+    let v = block(&mut s, &park(-0.25));
+    s.refused(&v, "light above 0 W");
+}
+
 /// The rule NO_HALL_LIGHT in the same block, with a car park and with panels that make more than the building uses in the first 28 days, and then nothing.
 /// The movement of its timetable adds up to 7.2 on a weekday and 6 on a day of the weekend, so to 48 in a week. The year has 52 weeks, of which 5 with a factor of 0.7, and one Monday:
 /// 50.5 x 48 + 7.2 = 2431.2. The light is 2.19 W/m2 times that. The panels gave the part of the first four weeks, 192, and the grid the rest.

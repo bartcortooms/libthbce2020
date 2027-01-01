@@ -1576,6 +1576,9 @@ fn park_light(g: &G, _: &Rules) -> Out {
     let light = if g.w("par_defaut") == "yes" { CarPark::usual_light(g.w("Type") == "int", g.n("Npl")) } else { g.n("Pecins_saisi") };
     let p = CarPark { always_lit: g.n("Ex") == 1.0, ..park(g, g.n("Typeusage") as usize, light, [ranges("se"), ranges("we")], ParkFans::None) };
     p.check()?;
+    if light < 1.0 {
+        return Err(Refused("Table 322 begins at 1 W, and the engine takes less, for a part of a car park".into()));
+    }
     Ok(vec![("Pecapp", v(p.light(&calendar::Hour { jsem: g.n("jsem") as u8, ..park_hour(g) })))])
 }
 fn park_fans(g: &G, _: &Rules) -> Out {
