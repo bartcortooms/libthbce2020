@@ -1,7 +1,7 @@
 /** AMB-280: boilers that burn wood, for the rooms and for hot water (Annexe III §8.19, type 400, Tables 115 to 122, pp. 694–709). */
 import { captureOwnData } from '../own-data.js';
 import { wattHours, watts, type Watts } from '../../utils/units.js';
-import { HIGHER_OVER_LOWER, type BoilerEfficiencyElection, type BoilerPowerElection, type BoilerElectricityOnOneLine } from './natural-gas-condensing-boiler.js';
+import { HIGHER_OVER_LOWER, type BoilerEfficiencyElection, type BoilerPowerElection, type BoilerElectricityOnOneLine, type BoilerRules } from './natural-gas-condensing-boiler.js';
 import { calculateSharedBoilersHour, prepareSharedBoilerForWood, type HotWaterAtFullLoad, type SharedBoilerHour, type SharedNaturalGasCondensingBoilerHourRequest } from './shared-natural-gas-condensing-boiler.js';
 
 /** `TypeCombustibleBois` (p. 695): bûches, granulés, plaquettes. */
@@ -51,6 +51,10 @@ function row<Key extends string, Row>(table: Readonly<Record<Key, Row>>, key: Ke
 
 /** AMB-339: the default loss of the 2012 method for wood boilers loaded by hand, for a comparison with official results. */
 export type WoodLossOf2012 = 'OWN_HYPOTHESIS:WOOD_BOILER_LOSS_OF_2012';
+/** AMB-651: a wood boiler at work as in the method of 2012, for a comparison with official results. */
+export type WoodBoilerInUse = 'OWN_HYPOTHESIS:WOOD_BOILER_IN_USE_OF_2012';
+/** Method Th-BCE 2012, Table 112: the higher over the lower heating value of wood. */
+const PCSI_OF_2012 = 1.3;
 /** Default loss at rest in W. Eq. 1074 with c5 as a percentage: as printed a boiler at rest would lose more than it can give. */
 const lossAsPrinted = (kW: number) => 1000 * 14 / 100 * kW ** -.28 * kW;
 /** Method Th-BCE 2012, Eq. 1190 and Table 123, for water at 70 °C. The factor stops falling at 400 kW. */
@@ -63,7 +67,7 @@ export const woodBoilerStatements = (components: readonly object[]) => component
     description: 'The loss at rest of the wood boilers is the default as printed (Annexe III Eq. 1074 and Table 118). It is large and its meaning is in doubt: the published Cep is probably far too high. The calculation closest to official results takes a smaller default (AMB-339). A measured loss does not have this doubt.' }] : [];
 });
 
-export function prepareWoodBoiler(raw: WoodBoilerDeclaration, hypothesis?: WoodLossOf2012, oneLine?: BoilerElectricityOnOneLine, fullLoad?: HotWaterAtFullLoad) {
+export function prepareWoodBoiler(raw: WoodBoilerDeclaration, hypothesis?: WoodLossOf2012, oneLine?: BoilerElectricityOnOneLine, fullLoad?: HotWaterAtFullLoad, heat?: BoilerRules['heat'], inUse?: WoodBoilerInUse) {
   const declaration = captureOwnData(raw, 'woodBoiler');
   const { kind, fuel, loading, ...machine } = declaration;
   if (kind !== 'WOOD_BOILER') throw new Error('woodBoiler.kind: this is a WOOD_BOILER.');
@@ -85,7 +89,7 @@ export function prepareWoodBoiler(raw: WoodBoilerDeclaration, hypothesis?: WoodL
     nominalEfficiency: efficiency(machine.nominalEfficiency, 'nominal'), intermediateEfficiency: efficiency(machine.intermediateEfficiency, 'intermediate'),
     standbyLoss: power(machine.standbyLoss, () => (of2012 ? lossOf2012 : lossAsPrinted)(nominalKW)),
     standbyAuxiliary: power(machine.standbyAuxiliary, () => 20), // Eq. 1075.
-    intermediateAuxiliary: power(machine.intermediateAuxiliary, atWork(intermediateKW)), nominalAuxiliary: power(machine.nominalAuxiliary, atWork(nominalKW)) }, of2012, oneLine, fullLoad);
+    intermediateAuxiliary: power(machine.intermediateAuxiliary, atWork(intermediateKW)), nominalAuxiliary: power(machine.nominalAuxiliary, atWork(nominalKW)) }, of2012, oneLine, fullLoad, heat, inUse === undefined ? undefined : PCSI_OF_2012);
   const { generatorId, generationId, groupId } = prepared;
   return Object.freeze({ generatorId, generationId, groupId, declaration, machine: prepared });
 }

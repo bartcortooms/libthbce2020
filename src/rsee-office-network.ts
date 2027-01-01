@@ -34,7 +34,7 @@ export function waterOf({ hydraulic }: Read): OfficeWaterCircuit {
 }
 
 /** The circuit of the coil that warms the supplied air, 'NONE' without such a coil or when its pipes belong to several units or groups (AMB-573), or undefined when its pipes or something else in it is not calculated. */
-function coilOf(reading: Reading, generation: XmlNode): OfficeWaterCircuit | 'NONE' | undefined {
+export function coilOf(reading: Reading, generation: XmlNode): OfficeWaterCircuit | 'NONE' | undefined {
   const { records } = reading, systems = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique').filter(system => !records.off(system, 'Is_Prechaud'))
   if (!systems.length || systems.length > 1 || systems.some(servesOthers(records))) return 'NONE'
   const circuits = systems.flatMap(system => records.list(system, 'Distribution_CTA_Chaud_Collection', 'Distribution_CTA_Chaud')), [circuit] = circuits
@@ -55,8 +55,8 @@ function substationOf(reading: Reading, generation: XmlNode): Pick<OfficeNetwork
   return { substation: { ...kind, count, nominalPowerW, location: place === 1 ? 'HEATED_VOLUME' : 'UNHEATED' }, ...(bufferFactor === 1 ? {} : { bufferFactor }) }
 }
 
-/** The circuit of the radiators with their pipes and the shared ones, or undefined when a value is missing. One b holds for the place of the substation and that of the pipes. */
-function radiatorsOf(reading: Reading, emitter: XmlNode, generation: XmlNode, bufferFactor: number): Pick<OfficeNetworkHeating, 'radiators' | 'sharedPipes'> | undefined {
+/** The circuit of the radiators with their pipes and the shared ones, or undefined when a value is missing. One b holds for the place of the substation or the boilers and that of the pipes. */
+export function radiatorsOf(reading: Reading, emitter: XmlNode, generation: XmlNode, bufferFactor: number): Pick<OfficeNetworkHeating, 'radiators' | 'sharedPipes'> | undefined {
   const { records } = reading, node = records.child(emitter, 'Distribution_Groupe_Chaud'), read = node && records.number(node, 'Type_2nd') === 1 ? circuitOf(reading, node, names) : undefined
   const shared = sharedPipesOf(reading, emitter, generation) as object | 'NONE' | undefined
   if (!read || !shared || (read.hydraulic.network.unheatedLengthM && read.unheatedBufferFactor !== bufferFactor)) return undefined

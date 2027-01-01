@@ -66,6 +66,11 @@ export const networkOffice = (...pairs) => change(electricOffice.replace(twoHeat
   ['<Batiment_Collection><Batiment>', `<Batiment_Collection><Batiment><RatENR_rdch>0.7</RatENR_rdch>${panels}`],
   ['<Is_Prechaud>0<', `<T_ex_prechaud>14</T_ex_prechaud><T_cons_prechaud>18</T_cons_prechaud>${coil}<Is_Prechaud>1<`], ['<Is_Rafnoc>0<', '<Is_Rafnoc>4<'], ['<Type_Humidification_Ete>0<', '<Type_Humidification_Ete>2<'], ...pairs)
 
+/** The same with boilers in place of the network: condensing for gas, or for pellets. */
+export const boilerOffice = (own = {}, ...pairs) => networkOffice([substation, `<Generateur_Combustion>${leaves({ Rdim: 2, Generateur: 0, Ventilation: 1, Evac_Fumee: 0, Combustible_Gaz: 0, Id_Fou_Gen_1: 1, Theta_Fonc_Min: 30, Class_Chaud_Bois: 0,
+  Pn_gen: 20, Valeur_Certifiee_Defaut_R_pn: 1, R_pn: 97, Pint: 6, Valeur_Certifiee_Defaut_R_Pint: 1, R_Pint: 108, Valeur_Mesuree_Defaut_Q_po_30: 1, Q_po_30: 60, Valeur_Mesuree_Defaut_Q_aux_nom: 1, Q_aux_nom: 50, Valeur_Mesuree_Defaut_Q_veille: 1, Q_veille: 5,
+  Alim_Chaudiere_Bois: 0, Is_Cogeneration: 0, TypeCombustibleBois: 0, ...own })}</Generateur_Combustion>`], ...pairs)
+
 const grid = (cells, rows = 7) => Array.from({ length: rows }, (_, row) => Array.from({ length: 5 }, (_, column) => cells[row + ',' + column] ?? 0).join(' ')).join(' ;'), table = (mode, cells) => ['Performance', 'Pabs', 'COR'].map((name, i) => `<${name}${mode}>${grid(Object.fromEntries(Object.entries(cells).map(([place, pair]) => [place, [...pair, 1][i]])), mode === '_Ecs' ? 7 : 5)}</${name}${mode}>`).join('')
 const running = mode => leaves({ [`Statut_Fonct_Part${mode}`]: 1, [`Fonctionnement_Compresseur${mode}`]: 1, [`Statut_Fonctionnement_Continu${mode}`]: 2, [`Typo_Emetteur${mode}`]: 3, [`Lim_Theta${mode}`]: 0 })
 const forAll = '<Source_Ballon_Base_Thermodynamique_Elec_TripleService>' + leaves({ Rdim: 1, Id_Source_Amont: 1, Sys_Thermo_ts: 1, Statut_Donnee_Ch: 1, Theta_Aval_Air_Eau_Ch: 1, Theta_Amont_Air_Eau_Ch: 1, Statut_Taux_Ch: 0, Taux_Ch: 0.01, Statut_Donnee_Fr: 1, Theta_Aval_Air_Eau_Fr: 2, Theta_Amont_Air_Eau_Fr: 1,

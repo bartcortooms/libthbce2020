@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
 import { nameInEngine, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../fast/bridge/index.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
-import { compareCepBuilding, machines, network, parts } from '../fast/bridge/test/compare-cep-buildings.js'
+import { boilers, compareCepBuilding, machines, network, parts } from '../fast/bridge/test/compare-cep-buildings.js'
 import { compareDhBuilding } from '../fast/bridge/test/compare-dh-buildings.js'
 import { withPlants } from '../fast/bridge/test/plants.js'
 import { withScreens } from '../fast/bridge/test/random-blinds.js'
@@ -162,13 +162,24 @@ describe('offices and schools on a heat network agree with the library', () => {
   })
 })
 
+// By the text alone: the engine does not have the rules of boilers for offices yet. 2 burns gas and has a tank, which warms the rooms in the first hour already (AMB-650). 7 burns wood and has none.
+describe('offices and schools with boilers for the rooms and the hot water agree with the library', () => {
+  it.each([2, 7])('invented building %i', async seed => {
+    const [[, by]] = await Array.fromAsync(boilers(seed, 1)), found = await compareCepBuilding(by('published'), 1e-6)
+    expect(found.library ?? found.reason).toBeUndefined()
+    expect(found.result).toBeLessThan(1e-6)
+    expect(found.first).toBeUndefined()
+    if (seed === 2) expect((await compareDhBuilding(by('published'))).result).toBeLessThan(1e-7)
+  })
+})
+
 describe('a rule of the Cep by itself', () => {
   // Houses in which the rule makes a difference. 24 has panels and a heat pump water heater, and 17 a boiler that makes the hot water, which stands among the rooms in 47. In 134 the summer season begins while the heating runs, and in 5 the cooling season.
   const houses = { WINDOWS_ON_RETURN: 23, WINDOWS_IN_HEATING_SEASON: 23, ROOF_BY_SLOPE: 25, SMALL_HEAT_PUMP_IN_FROST: 25, HOUSE_HEIGHT_AS_ENTERED: 5, WINDOWS_TO_UNHEATED_SPACES: 5, ASSUMED_SHUTTER_LIMITS: 41, HOT_WATER_AT_FULL_LOAD: 17, BOILER_HEAT_BY_SERVICE: 47, BOILER_EFFICIENCY_IN_USE: 17, BOILER_ELECTRICITY_ON_ONE_LINE: 17, GAS_HEATER_WITHOUT_DEFAULT_LOSS: 2, HOT_WATER_TIME_PER_MACHINE: 25, WIND_SECTOR_LIMIT: 7, ROOF_WINDOWS_IN_WIND_SECTORS: 50, SEASON_AT_8_UTC: 35, SUMMER_SEASON_WITHOUT_COOLING: 134, WINDOWS_WITH_BOTH_SEASONS: 5, HEATING_START_SUM: 15, DOUBLE_FLOW_AIR_MASS: 3, EXCHANGER_RUNS_IN_FROST: 3 }
   const kinds = { 'cooling-standby': 'cooled', 'cooling-start': 'cooled', 'windows-both-seasons': 'cooled', 'hot-water-at-full-load': 'pumps', 'boiler-heat': 'pumps', 'boiler-efficiency': 'pumps', 'boiler-electricity': 'pumps', 'no-gas-default-loss': 'heater', 'hot-water-time-per-machine': 'several' }
   // These change nothing in a house. `npm run fast:compare-cep-buildings` has the first nine, in flats and offices. The others are about the common plant of flats.
   const ofBuildings = ['NO_ASSUMED_HOT_WATER', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'NO_HALL_LIGHT', 'CAR_PARK_DETECTED_ALL_DAY', 'LIFT_TRIPS', 'EVAPORATION_AS_PRINTED', 'EXCHANGER_WITHOUT_BYPASS_STAYS_ON', 'DUCTS_LEAK_IN_EXTRA_VENTILATION',
-    'TANK_REFILLED_COLD', 'WOOD_BOILER_LOSS_OF_2012', 'DRAW_BY_THE_SECOND_TANK', 'TANK_EXCHANGER_BY_WHAT_IS_OWED']
+    'TANK_REFILLED_COLD', 'WOOD_BOILER_LOSS_OF_2012', 'WOOD_BOILER_IN_USE_OF_2012', 'DRAW_BY_THE_SECOND_TANK', 'TANK_EXCHANGER_BY_WHAT_IS_OWED']
   // An exchanger with a low efficiency hardly ever stops.
   const changes = { 'wind-sector-limit': turnWindows, frost: full => Object.assign(component(full, 'ventilation').system.exchanger, { efficiencyStatus: 'CERTIFIED', efficiency: 0.9 }) }
   const words = new Set(Object.keys(supportedCep).filter(id => ['engine', 'bridge'].includes(supportedCep[id]) && !ofBuildings.includes(id)).map(id => officialDifferences[id].words.cep))

@@ -487,7 +487,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-634 | A two-week class that stores less than the daily one | [Heat balance, people and heat storage](heat-balance.md#heat-storage) |
 | AMB-635 | A heated floor and radiators on two circuits | [Radiators, electric heaters and heating pipes](emitters.md#radiators-beside-electric-heaters) |
 | AMB-636 | Air inlets behind a sunspace | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
-| AMB-638 | Where the heat of a gas boiler in the home goes, closest to official results | [Boilers and stoves of a home](boilers.md#gas-boilers) |
+| AMB-638 | Where the heat of a boiler among the rooms goes, closest to official results | [Boilers and stoves of a home](boilers.md#gas-boilers) |
 | AMB-639 | Efficiency of a gas boiler in use, closest to official results | [Boilers and stoves of a home](boilers.md#gas-boilers) |
 | AMB-640 | A window can have a second protection, a screen inside that only takes away glare … | [Shutters and blinds](shutters.md#screens-against-glare) |
 | AMB-641 | How far and how often a lift moves, closest to official results | [Flats, rows of houses, shared areas and lifts](flats.md#lifts) |
@@ -499,6 +499,8 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-647 | Each use by itself, and Cep and Cep,nr as the sum over all areas | [Zones and groups that share their air](zones.md#several-uses-in-one-building) |
 | AMB-648 | Hot water of a building of which one use has none | [Zones and groups that share their air](zones.md#several-uses-in-one-building) |
 | AMB-649 | The equipment of several uses in a study file | [Zones and groups that share their air](zones.md#several-uses-in-one-building) |
+| AMB-650 | Gas and wood boilers of offices and teaching | [Offices](offices.md#cep-of-offices) |
+| AMB-651 | A wood boiler at work, closest to official results | [Shared boilers and heat networks](shared-boilers.md#wood-boilers) |
 | AMB-653 | Water that evaporates in the stale air, closest to official results | [Offices](offices.md#dh-of-offices) |
 | AMB-654 | Extra ventilation in a unit without a bypass | [Offices](offices.md#dh-of-offices) |
 | AMB-655 | Leaks of the ducts during extra ventilation | [Offices](offices.md#dh-of-offices) |

@@ -8,9 +8,10 @@ import { calculatePhotovoltaicFieldHour, prepareBuildingPhotovoltaic } from './m
 import type { ResidentialAssumption, ResidentialEvaluationWeather, ResidentialIndicatorOutcome, ResidentialUnsupportedReason }
   from './method/authoring/residential-evaluation-types.js'
 import { outcome, preparedWeather } from './method/authoring/residential-evaluation-house.js'
-import { calculateOfficeCep, HIGHEST_DH, OFFICE_USES, type OfficeCep, type OfficeUseValues } from './method/indicators/cep/office-cep.js'
+import { calculateOfficeCep, HIGHEST_DH, OFFICE_USES, type OfficeCep, type OfficeFuel, type OfficeUseValues } from './method/indicators/cep/office-cep.js'
 import { hasCoil, unitsOf } from './method/core/ventilation/office-ventilation.js'
 import { officeEnergyYear, requireOfficeEnergy, type OfficeEnergyHour, type OfficeEnergyYear } from './method/simulation/office-thc.js'
+import { carrierOf } from './method/simulation/office-boiler.js'
 import type { OfficeEquipment } from './method/simulation/office-dh.js'
 import { energyComparisonBasis, usesEnergyRule, type EnergyComparisonBasis, type EnergyComparisonProfile } from './method/simulation/energy-comparison.js'
 import type { DhCalculationBasis } from './method/simulation/dh-comparison.js'
@@ -34,6 +35,8 @@ export interface OfficePanelsEnergy {
   readonly covered: OfficeUseValues
   readonly coveredAppliancesKWh: number
 }
+/** What boilers burn for the rooms and for the hot water. */
+export interface OfficeFuelUse { readonly heating: number, readonly hotWater: number }
 /** One hour of offices in the year of Th-C, in Wh for the whole group. */
 export interface OfficeEnergyRow {
   /** UTC index, 0 to 8759. */
@@ -57,6 +60,9 @@ export interface OfficeEnergyRow {
   readonly uses: OfficeUseValues
   readonly appliancesWh: number
   readonly networkHeatWh: number
+  /** Gas or wood that boilers burn, on the lower heating value. Absent without such boilers. */
+  readonly gasWh?: OfficeFuelUse
+  readonly woodWh?: OfficeFuelUse
   readonly producedWh: number
   /** The part of every use that solar panels cover, 0 to 1. The rest is bought. */
   readonly coveredShare: number
@@ -74,6 +80,8 @@ export interface OfficeEnergyDetail extends OfficeEnergyUse {
   readonly carParks?: { readonly lightingKWh: number, readonly ventilationKWh: number }
   /** kWh of heat bought from a network, with the losses of the substation. Absent without a network. */
   readonly networkHeatKWh?: number
+  /** kWh of gas or wood that boilers burn, as final energy. Absent without boilers. */
+  readonly fuel?: { readonly carrier: OfficeFuel, readonly heatingKWh: number, readonly hotWaterKWh: number }
   /** Absent without solar panels. */
   readonly photovoltaic?: OfficePanelsEnergy
   readonly weather: PreparedClimateSource & { readonly scenario: 'Th-BC' }
@@ -83,7 +91,7 @@ export interface OfficeEnergyDetail extends OfficeEnergyUse {
 }
 
 /** The Cep or Cep,nr of offices. */
-export interface OfficeCepValue extends Pick<OfficeCep, 'usefulAreaM2' | 'finalKWhPerM2' | 'coolingLumpSum' | 'networkHeatKWhPerM2'> {
+export interface OfficeCepValue extends Pick<OfficeCep, 'usefulAreaM2' | 'finalKWhPerM2' | 'coolingLumpSum' | 'networkHeatKWhPerM2' | 'fuelKWhPerM2'> {
   readonly indicator: 'CEP' | 'CEP_NR'
   readonly unit: 'kWhep/m²/year'
   readonly total: number
@@ -147,8 +155,9 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
     const ofPanels = { producedKWh: 0, exportedKWh: 0, covered: zero(), coveredAppliancesKWh: 0 }
     const { isCooled } = building.zones[0]!
     let heatingKWh = 0, coolingKWh = 0, networkHeatKWh = 0
+    const burnt = { heatingKWh: 0, hotWaterKWh: 0 }, { heating } = equipment
     /** `othersWh` is what the other groups under the same panels use in the hour. */
-    const count = ({ hour, uses: { appliances, networkHeat, ...uses }, heatingAskedWh, suppliedAirAskedWh, suppliedAirColdAskedWh, heatingGivenWh, coolingAskedWh, coolingGivenWh, hotWater, end }: OfficeEnergyHour, othersWh: number) => {
+    const count = ({ hour, uses: { appliances, networkHeat, fuelForHeating, fuelForHotWater, ...uses }, heatingAskedWh, suppliedAirAskedWh, suppliedAirColdAskedWh, heatingGivenWh, coolingAskedWh, coolingGivenWh, hotWater, end }: OfficeEnergyHour, othersWh: number) => {
       const park = parks?.hour(hour - 1) ?? { lightingWh: 0, ventilationWh: 0 }
       const used = { ...uses, lighting: uses.lighting + park.lightingWh, ventilation: uses.ventilation + park.ventilationWh }
       // Eqs. 2519 and 2527 to 2535: the panels cover the same part of every use in the hour, and the rest is bought.
@@ -169,8 +178,10 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
       heatingKWh += heatingGivenWh / 1000
       coolingKWh += coolingGivenWh / 1000
       networkHeatKWh += networkHeat / 1000
+      burnt.heatingKWh += fuelForHeating / 1000
+      burnt.hotWaterKWh += fuelForHotWater / 1000
       onHour?.({ hour: hour - 1, outdoorC: row.temperature, airC: end.airC, operativeC: end.operativeC, heatingAskedWh: heatingAskedWh + suppliedAirAskedWh, heatingGivenWh,
-        coolingAskedWh: coolingAskedWh + suppliedAirColdAskedWh, coolingGivenWh, hotWaterGivenWh: hotWater.givenWh, hotWaterWh: hotWater.atTapsWh, uses: used, appliancesWh: appliances, networkHeatWh: networkHeat, producedWh, coveredShare: covered })
+        coolingAskedWh: coolingAskedWh + suppliedAirColdAskedWh, coolingGivenWh, hotWaterGivenWh: hotWater.givenWh, hotWaterWh: hotWater.atTapsWh, uses: used, appliancesWh: appliances, networkHeatWh: networkHeat, ...(heating?.kind === 'BOILER' && { [carrierOf(heating) === 'WOOD' ? 'woodWh' : 'gasWh']: { heating: fuelForHeating, hotWater: fuelForHotWater } }), producedWh, coveredShare: covered })
     }
     const common = panels && among?.panels, waiting: OfficeEnergyHour[] = []
     await runYear(officeEnergyYear({ building, weather: year.data, equipment, ...(edition && { edition }), ...(among && { among }) }, hour => {
@@ -183,7 +194,7 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
     waiting.forEach((hour, i) => { count(hour, common!.others.reduce((sum, uses) => sum + uses[i]!, 0)) })
     const total = OFFICE_USES.reduce((sum, use) => sum + annual.uses[use], 0)
     return { ...annual, totalKWh: total, heatingKWh, ...(isCooled && { coolingKWh }), monthly: months, ...(parks && { carParks: ofParks }),
-      ...(equipment.heating?.kind === 'HEAT_NETWORK' && { networkHeatKWh }), ...(panels && { photovoltaic: ofPanels }), weather: { ...year.provenance, scenario: 'Th-BC' }, officeEquipment: structuredClone(equipment), ...comparisonOf(equipment) }
+      ...(heating?.kind === 'HEAT_NETWORK' && { networkHeatKWh }), ...(heating?.kind === 'BOILER' && { fuel: { carrier: carrierOf(heating), ...burnt } }), ...(panels && { photovoltaic: ofPanels }), weather: { ...year.provenance, scenario: 'Th-BC' }, officeEquipment: structuredClone(equipment), ...comparisonOf(equipment) }
   })
   return found.status !== 'computed' ? found : { ...found, assumptionsUsed: used(assumptions, 'thc') }
 }
@@ -197,15 +208,16 @@ export async function evaluateOfficeCep(energy: ResidentialIndicatorOutcome<Offi
   assumptions: readonly ResidentialAssumption[], edition?: AnnexEdition): Promise<Record<'cep' | 'cepNr', ResidentialIndicatorOutcome<OfficeCepValue>>> {
   if (energy.status !== 'computed') return { cep: energy, cepNr: energy }
   if (dh.status !== 'computed') return { cep: dh, cepNr: dh }
-  const { uses, officeEquipment, networkHeatKWh } = energy.value, { location } = building
+  const { uses, officeEquipment, networkHeatKWh, fuel } = energy.value, { location } = building
   const found = await outcome(() => calculateOfficeCep({ ...(edition && { edition }), usage: building.zones[0]!.usage as UseWithSummer, usefulAreaM2: building.zones[0]!.groups[0]!.area, cooled: building.zones[0]!.isCooled, degreeHours: dh.value.degreeHours, highestDegreeHours: highest,
     electricityWh: { heating: uses.heating * 1000, cooling: uses.cooling * 1000, hotWater: uses.hotWater * 1000, lighting: uses.lighting * 1000, ventilation: uses.ventilation * 1000, pumps: uses.pumps * 1000, lifts: uses.lifts * 1000 },
     ...(officeEquipment.heating?.kind === 'HEAT_NETWORK' && networkHeatKWh !== undefined && { networkHeat: { boughtWh: networkHeatKWh * 1000, renewableShare: officeEquipment.heating.substation.renewableShare } }),
+    ...(fuel && { fuel: { carrier: fuel.carrier, burntWh: (fuel.heatingKWh + fuel.hotWaterKWh) * 1000 } }),
     climateZone: location.climateZone as Parameters<typeof calculateOfficeCep>[0]['climateZone'], altitude: location.altitude }))
   if (found.status !== 'computed') return { cep: found, cepNr: found }
-  const { usefulAreaM2, finalKWhPerM2, coolingLumpSum, networkHeatKWhPerM2 } = found.value
+  const { usefulAreaM2, finalKWhPerM2, coolingLumpSum, networkHeatKWhPerM2, fuelKWhPerM2 } = found.value
   const value = (indicator: 'CEP' | 'CEP_NR', total: number): ResidentialIndicatorOutcome<OfficeCepValue> => ({ status: 'computed', assumptionsUsed: used(assumptions, 'thc|dh'),
-    value: { indicator, unit: 'kWhep/m²/year', total, usefulAreaM2, finalKWhPerM2, coolingLumpSum, ...(networkHeatKWhPerM2 !== undefined && { networkHeatKWhPerM2 }), officeEquipment, dhCalculationBasis: dh.value.calculationBasis, ...comparisonOf(officeEquipment) } })
+    value: { indicator, unit: 'kWhep/m²/year', total, usefulAreaM2, finalKWhPerM2, coolingLumpSum, ...(networkHeatKWhPerM2 !== undefined && { networkHeatKWhPerM2 }), ...(fuelKWhPerM2 !== undefined && { fuelKWhPerM2 }), officeEquipment, dhCalculationBasis: dh.value.calculationBasis, ...comparisonOf(officeEquipment) } })
   return { cep: value('CEP', found.value.cep), cepNr: value('CEP_NR', found.value.cepNr) }
 }
 

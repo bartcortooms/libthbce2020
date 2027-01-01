@@ -319,6 +319,8 @@ const read: Partial<Record<Code, string>> = {
     'Des machines air/air qui ne font que chauffer, avec les ventilateurs de leurs unités intérieures (annexe III, § 8.23.3 et 8.1.3.8, AMB-411). Le statut de la puissance des auxiliaires est lu comme dans les logements (AMB-090).',
   OFFICE_HEAT_NETWORK:
     'Un réseau de chaleur : la sous-station, les canalisations et les pompes des radiateurs, et la batterie qui préchauffe l’air soufflé (annexe III, § 8.7 à 8.12 et 8.28, AMB-251 et AMB-412).',
+  OFFICE_BOILER:
+    'Des chaudières gaz à condensation ou des chaudières bois, avec les radiateurs, leurs canalisations et leurs pompes, et la batterie qui préchauffe l’air soufflé. Elles peuvent aussi faire l’eau chaude, avec ou sans ballon (annexe III, § 8.7 à 8.12, 8.19 et 9.14, AMB-650).',
   OFFICE_MACHINE:
     'Une seule machine sur l’air extérieur chauffe l’eau d’un plancher et l’eau chaude, et rafraîchit le plancher l’été si le bâtiment est climatisé (annexe III, § 8.7 à 8.10, 8.23.3 et 9.14, AMB-415 à AMB-419).',
   OFFICE_CIRCUITS:
@@ -1714,22 +1716,22 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_HEATING: () => [
     L('le chauffage', 'the heating'),
     L(
-      'Pour le chauffage d’un tel bâtiment, nous savons calculer une seule sorte de radiateurs électriques, des machines air/air, dont celles qui refroidissent aussi, des radiateurs sur un réseau de chaleur, une seule machine sur l’air extérieur pour un plancher et l’eau chaude, ou des machines sur l’air extérieur pour des ventilo-convecteurs et des planchers, si toutes leurs valeurs sont dans le fichier. Ici le chauffage est autre, ou des valeurs manquent.',
-      'For the heating of such a building we can calculate one sort of electric heaters, air-to-air machines, also those that cool, radiators on a heat network, one machine on outdoor air for a floor and the hot water, or machines on outdoor air for fan coils and floors, if all of their values are in the file. Here the heating is different, or values are missing.'
+      'Pour le chauffage d’un tel bâtiment, nous savons calculer une seule sorte de radiateurs électriques, des machines air/air, dont celles qui refroidissent aussi, des radiateurs sur un réseau de chaleur, sur des chaudières gaz à condensation ou sur des chaudières bois, une seule machine sur l’air extérieur pour un plancher et l’eau chaude, ou des machines sur l’air extérieur pour des ventilo-convecteurs et des planchers, si toutes leurs valeurs sont dans le fichier. Ici le chauffage est autre, ou des valeurs manquent.',
+      'For the heating of such a building we can calculate one sort of electric heaters, air-to-air machines, also those that cool, radiators on a heat network, on condensing gas boilers or on wood boilers, one machine on outdoor air for a floor and the hot water, or machines on outdoor air for fan coils and floors, if all of their values are in the file. Here the heating is different, or values are missing.'
     )
   ],
   OFFICE_PREHEATING: () => [
     L('le préchauffage de l’air soufflé', 'the preheating of the supplied air'),
     L(
-      'Une batterie réchauffe l’air soufflé. Nous ne savons la calculer que sur un réseau de chaleur ou sur des machines à circuits d’eau, avec ses températures et son circuit d’eau dans le fichier, et dans une seule des centrales qui servent les mêmes locaux.',
-      'A coil warms the supplied air. We can only calculate it on a heat network or on machines with water circuits, with its temperatures and its water circuit in the file, and in only one of the units that serve the same rooms.'
+      'Une batterie réchauffe l’air soufflé. Nous ne savons la calculer que sur un réseau de chaleur, sur des chaudières ou sur des machines à circuits d’eau, avec ses températures et son circuit d’eau dans le fichier, et dans une seule des centrales qui servent les mêmes locaux.',
+      'A coil warms the supplied air. We can only calculate it on a heat network, on boilers or on machines with water circuits, with its temperatures and its water circuit in the file, and in only one of the units that serve the same rooms.'
     )
   ],
   OFFICE_WATER: () => [
     L('l’eau chaude', 'the hot water'),
     L(
-      'Pour l’eau chaude d’un tel bâtiment, nous savons calculer des ballons électriques dans le volume chauffé, ou celui de la machine du chauffage, si toutes leurs valeurs sont dans le fichier. Ici elle vient d’un autre équipement, des valeurs manquent, ou le fichier n’en a pas.',
-      'For the hot water of such a building we can calculate electric tanks in the heated volume, or that of the machine of the heating, if all of their values are in the file. Here it comes from other equipment, values are missing, or the file has none.'
+      'Pour l’eau chaude d’un tel bâtiment, nous savons calculer des ballons électriques dans le volume chauffé, celui de la machine du chauffage, ou l’eau que les chaudières du chauffage réchauffent avec ou sans ballon, si toutes leurs valeurs sont dans le fichier. Ici elle vient d’un autre équipement, des valeurs manquent, ou le fichier n’en a pas.',
+      'For the hot water of such a building we can calculate electric tanks in the heated volume, that of the machine of the heating, or water that the boilers of the heating warm with or without a tank, if all of their values are in the file. Here it comes from other equipment, values are missing, or the file has none.'
     )
   ],
   OFFICE_COOLING: () => [

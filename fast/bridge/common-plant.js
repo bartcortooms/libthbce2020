@@ -1,6 +1,6 @@
 // A boiler, a heat pump or the substation of a heat network that several homes share, as a generation of the building in the words of the engine. Each home has its own radiators and taps behind the common pipes.
 import { coldPipesOf, commonOf } from './circuits.js'
-import { besideWater, gasBoiler, bufferOf, burnsWood, CLOCKS, coldEmitterNumbers, emitterOf, hasCoils, heatingPumpOf, networkOf, PUMPS, sharedHeatPump, sharedHeatPumps, ownHeatPump, plantForRooms, plateOf, substationOf, tankBehind, warmedTank, waterCoolingOf, waterOf, waterPumpOf, woodBoilerOf } from './plant.js'
+import { besideWater, boilerIn, bufferOf, burnsWood, CLOCKS, coldEmitterNumbers, emitterOf, hasCoils, heatingPumpOf, networkOf, PUMPS, sharedHeatPump, sharedHeatPumps, ownHeatPump, plantForRooms, plateOf, substationOf, tankBehind, warmedTank, waterCoolingOf, waterOf, waterPumpOf } from './plant.js'
 import { list } from './layout.js'
 import * as lib from './library.js'
 import { refuse } from './refusal.js'
@@ -91,11 +91,6 @@ const commonPipesInSummer = members => ({
   water: loopsOf(members).flatMap(({ pipes: loop, places }) => loop ? [[places.length, ...places, 0, loop.linearLossWPerMK, loop.heatedLength]] : [])
 })
 
-/** A boiler as a heater of a generation: its power for the rooms, its kind and its numbers up to the flue. Equal boilers are one heater: their number, and the numbers of one of them. */
-function boilerIn(boiler, rules) {
-  const { generator } = boiler, { count, nominalPower } = generator, one = { ...boiler, generator: { ...generator, count: 1 } }
-  return [count * nominalPower, ...(count > 1 ? [6, count] : []), ...(burnsWood(boiler) ? [5, ...woodBoilerOf(one, rules)] : [1, ...gasBoiler(one, true)])]
-}
 /** The tank that a boiler or a substation warms, alone or behind heat pumps for hot water alone (AMB-498), with the exchanger beside it if it holds heating water. */
 function waterOfTank(boiler, secondary, { sources, place }) {
   const { tank } = boiler, { heatPump, count } = tank, front = plateOf(tank, boiler.homes), stored = tankBehind(boiler, secondary)
