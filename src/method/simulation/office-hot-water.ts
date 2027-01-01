@@ -65,6 +65,8 @@ export interface OfficeElectricTanks {
   readonly needAreaM2?: number;
 }
 export type OfficeHotWater = AssumedOfficeHotWater | OfficeElectricTanks | OfficeMachineTank;
+/** The project has no hot water, so the text assumes some (AMB-397). Our hypothesis NO_ASSUMED_HOT_WATER leaves it out. */
+export const isAssumed = ({ kind }: OfficeHotWater): boolean => kind === 'NONE_IN_THE_PROJECT';
 
 /** ✅ §9.24.3 (p. 1294): one tank up to 750 m², above it one for every slice of 750 m² that begins on a storey. */
 const SLICE_M2 = 750;
@@ -103,6 +105,10 @@ export interface OfficeHotWaterHour {
   readonly hotWaterTime: number;
   readonly next: OfficeHotWaterState;
 }
+
+/** NO_ASSUMED_HOT_WATER (AMB-397): an hour without the hot water that the text assumes. It uses nothing and warms nothing. */
+export const NO_HOT_WATER = { atTapsWh: 0, drawnFromTanksWh: 0, notServedWh: 0, pipeLossWh: 0, tankLossWh: 0, electricityWh: 0, givenWh: 0, hotWaterTime: 0 } as const;
+export const withoutHotWater = (state: OfficeHotWaterState): OfficeHotWaterState => ({ ...state, recovered: { convective: watts(0), radiative: watts(0) } });
 
 export interface PreparedOfficeHotWater {
   /** Tanks that serve several groups: their name, and what this group draws from them in an hour. The answer of all groups goes to `advance`. */

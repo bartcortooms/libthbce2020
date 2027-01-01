@@ -16,7 +16,7 @@ const house = exampleHouse('double-flow')
 const study = compile(house, teachingClimate(siteOf(house)))
 const options = { indicators: ['dh'], hours: [4811, 4812] }
 const before = await simulate(study, options)
-const after = await simulate(withComfortProfile(study, 'hypotheses:opaque-sun+bridge-sun+vent-air+tank-room'), options)
+const after = await simulate(withComfortProfile(study, 'hypotheses:opaque-sun+bridge-sun+blown-air+tank-room'), options)
 console.table([before, after].map(report => {
   if (report.dh.status !== 'computed') throw new Error(JSON.stringify(report.dh))
   const noon = report.hours.comfort[1]
@@ -38,8 +38,8 @@ The example uses invented weather. Repeat with [local CSVs](climate.md) for a st
 
 ```sh
 node bin/study.js --example double-flow --only dh
-node bin/study.js --example double-flow --only dh --comfort-profile hypotheses:opaque-sun+bridge-sun+vent-air+tank-room
-node bin/study.js --example air-air --only dh --comfort-profile hypotheses:opaque-sun+bridge-sun+vent-air+tank-room --hours 0,1,4811,4812 --format hourly
+node bin/study.js --example double-flow --only dh --comfort-profile hypotheses:opaque-sun+bridge-sun+blown-air+tank-room
+node bin/study.js --example air-air --only dh --comfort-profile hypotheses:opaque-sun+bridge-sun+air-density+tank-room --hours 0,1,4811,4812 --format hourly
 ```
 
 ## The words
@@ -195,10 +195,10 @@ The rules for windows can lower or raise DH. Windows open earlier on hot days, b
 
 What stays as published:
 
-- **Homes.** The profiles take houses and flats in one zone. Those with `vent-air` or `tank-room` take individual houses only.
+- **Homes.** The profiles take houses and flats in one zone. Those with `tank-room` take individual houses only.
 - **Opaque surfaces.** The validation of inputs, the solar exposure and the cold-sky calculation. The rule for opaque surfaces does not cover vegetated ones, and a profile with that rule refuses a house with one.
 - **Bridges.** The cold-sky term of a simplified bridge stays zero. Horizontal incidence gives no ground-reflected term. Detailed bridges keep their declared orientations, masks and seasonal factors.
-- **Air.** The model still solves the pressure balance. Leakage, weather, the heat capacity of moist air, window opening and the moisture balance remain active. For an extracted volume rate Q in m³/h, the signed rate in kg/s is `−Q × 1.2 × 292 / (273 + Tprevious) / 3600`. A profile with `vent-air` requires a fixed ventilation system.
+- **Air.** The model still solves the pressure balance. Leakage, weather, the heat capacity of moist air, window opening and the moisture balance remain active. With `air-density`, an extracted volume rate Q in m³/h has the signed rate `−Q × 1.2 × 292 / (273 + Tprevious) / 3600` in kg/s. With `blown-air`, what a balanced unit blows in has 293 in place of 292, at its own temperature.
 - **Hot water.** The method also mentions 20 °C in §9.22.3.2.2, as a laboratory condition. It supplies no rule for annual operation.
 
 ## The same for Bbio
@@ -213,7 +213,7 @@ A house can be hotter than the air outside on a spring day before the cooling se
 
 `COOLING_START_THRESHOLD` moves the first day of cooling, mostly by one or two days, and in homes that warm up slowly by more. Only the cooling before July changes. DH keeps the published start, and so do offices, teaching and other uses without homes.
 
-`AIR_DENSITY_WITHOUT_HUMIDITY` lets a little more air mass through the house, as moist air is lighter and the rule leaves that out. It holds for homes only. DH has it too, and the Cep on request.
+`AIR_DENSITY_WITHOUT_HUMIDITY` lets a little more air mass through the house, as moist air is lighter and the rule leaves that out. It holds for homes, offices and teaching, and DH and Cep have it too.
 
 `HEATING_START_SUM` moves the day on which heating starts in autumn, and the day on which it comes back in spring, mostly to one or two days later. In spring the last day of heating often moves with it. It has the same limits of use as `COOLING_START_THRESHOLD`.
 

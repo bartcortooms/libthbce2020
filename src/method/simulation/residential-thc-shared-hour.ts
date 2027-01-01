@@ -433,6 +433,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   const schedule = new ResidentialSchedule();
   const bothSeasons = usesEnergyRule(input.comparisonProfile, 'WINDOWS_WITH_BOTH_SEASONS');
   const density = usesEnergyRule(input.comparisonProfile, 'AIR_DENSITY_WITHOUT_HUMIDITY') ? 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY' : undefined;
+  const takesUnitMass = usesEnergyRule(input.comparisonProfile, 'DOUBLE_FLOW_AIR_MASS');
   // It keeps the opening of every bay from hour to hour, as the state does.
   const openingGroup = prepareThCBayOpenings(building, input.bayOpenings, { endHour: state.endHour, states: state.openingStates },
     { ...openingHypotheses(id => usesEnergyRule(input.comparisonProfile, id)), ...windowHypotheses(false, id => usesEnergyRule(input.comparisonProfile, id)) });
@@ -503,10 +504,10 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
       const ventilation = blowsAirIn(input.system)
         ? calculateBlowingHour(input.system, { hour, groupId: group.id, externalAir,
           previousGroup: { endHour: state.endHour, air: previousAir }, previousSupply: state.previousSupply!,
-          heatingAuthorized: effectiveHeating.authorized })
+          heatingAuthorized: effectiveHeating.authorized, takesUnitMass })
         : calculateDhSingleFlowExtractionHour(input.system, { hour, groupId: group.id,
           previousGroup: { endHour: state.endHour, air: previousAir } });
-      const balance = yield* airOfHour({ comparisonMassFlows: undefined, zone: { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
+      const balance = yield* airOfHour({ zone: { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
         siteAltitude: input.siteAltitude, floorAboveGround: input.floorAboveGround, externalAir,
         windSpeed: metersPerSecond(CVENT_LOCAL_WIND_CORRECTION * climate.windSpeed),
         groups: [{ geometry, previous: { groupId: group.id, endHour: state.endHour, air: previousAir }, mechanical: ventilation.pressureMechanical }] } });

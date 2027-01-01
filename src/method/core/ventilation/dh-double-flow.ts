@@ -3,7 +3,7 @@ import {
   type Celsius, type KilogramsPerCubicMeter, celsius, cubicMetersPerHour,
 } from '../../utils/units.js';
 import {
-  type HumidityAwareAirState, createCtaDryAirState, createSupplyAirStateFromExternal,
+  type HumidityAwareAirState, createCtaDryAirState, blownByUnit, createSupplyAirStateFromExternal,
 } from './air-state.js';
 import { requireZoneMoistAir } from './zone-airflow.js';
 import { calculateDhSingleFlowExtractionHour, type DhResidentialExtractionSystem } from './dh-single-flow.js';
@@ -87,6 +87,8 @@ export interface DhDoubleFlowHourInput {
     readonly density: KilogramsPerCubicMeter;
   };
   readonly heatingAuthorized: boolean;
+  /** Our hypothesis DOUBLE_FLOW_AIR_MASS: see blownByUnit. */
+  readonly takesUnitMass?: boolean;
 }
 
 /** @source ✅ Annexe III §6.3 Table61, Cpa in J/(kg.K). */
@@ -272,7 +274,7 @@ export function calculateDhDoubleFlowHour(system: DhDoubleFlowSystem, input: DhD
   const behindCoil = afterSupplyFan + preheatW / (AIR_HEAT_CAPACITY * supplyFanMassKgPerS); // Eq522
   const supplyTemperature = celsius(ambient + (behindCoil - ambient) *
     Math.exp(-supplyConductance / (AIR_HEAT_CAPACITY * supplyFanMassKgPerS))); // Eq562
-  const supplyAir = createSupplyAirStateFromExternal(supplyTemperature, input.externalAir); // Eqs514/563 and zone Eq133
+  const supplyAir = blownByUnit(createSupplyAirStateFromExternal(supplyTemperature, input.externalAir), input.takesUnitMass); // Eqs514/563 and zone Eq133
   const nextSupply = createCtaDryAirState(supplyTemperature); // Eq564, distinct dry20C density
   const beside = besideOf(system, input);
   return {
