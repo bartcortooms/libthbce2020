@@ -174,10 +174,10 @@ export async function fastBbio(wasm) {
   const officesTogether = {
     dh: zone => ({ groups: dhOfOfficesEach(zone).map(dh => ({ dh })) }),
     cep: zone => {
-      const { climate } = zone.studies[0], { rules, needsDh, withDhs } = cepOfOffices(zone, timetables, climate)
+      const { climate } = zone.studies[0], { rules, needsDh, wood, withDhs } = cepOfOffices(zone, timetables, climate)
       accepted(() => lib.startOffices(zone.studies, zone.options, 'cep'))
       // Groups that are cooled get no lump sum, and then the DH is not needed.
-      const dhs = needsDh ? dhOfOfficesEach(zone, true) : zone.studies.map(() => 0), answer = calculateCepBuilding(climate, rules, withDhs(dhs)), [cep, cepNr, areaM2] = answer, { notices } = endOfAnswer(answer, { groups: dhs.length })
+      const dhs = needsDh ? dhOfOfficesEach(zone, true) : zone.studies.map(() => 0), answer = calculateCepBuilding(climate, rules, withDhs(dhs)), [cep, cepNr, areaM2] = answer, { notices } = endOfAnswer(answer, { groups: dhs.length, wood })
       return { cep, cepNr, areaM2, groups: dhs.map((dh, i) => ({ ...(needsDh ? { dh } : {}), ...notices[i] })) }
     }
   }

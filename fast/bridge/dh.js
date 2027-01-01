@@ -31,7 +31,7 @@ const officesOf = study => {
 }
 
 /** The ids of the rules that a study asks for in place of the published ones. */
-export const rulesOfDh = ({ declarations, equipment }) => rulesOfProfile('dh', profileOf({ declarations, equipment }), supportedDh)
+export const rulesOfDh = prepared => rulesOfProfile('dh', profileOf(prepared), supportedDh)
 const profileOf = ({ declarations, equipment }) => declarations ? declarations.comfortProfile : lib.officeProfile('dh', equipment.comfortProfile)
 
 const fields = new Set(`inertia siteAltitude floorAboveGround windExposure bayOpenings numericalStartupSeeds comfortEnhancement emitter directJouleHeatingInstallation

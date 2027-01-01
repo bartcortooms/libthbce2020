@@ -2,7 +2,7 @@
 //! calculated with the program of the specification. Everything goes in as numbers, by the layout of `flat_building_dh.rs`.
 
 mod common;
-use common::{a_network_for_each, boilers_for_the_hot_water, air_unit_rooms, air_units, block_boiler, block_generation, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, hot_weather, joined, list, listed, near, num, one_machine_for_air_and_water, read, second_heaters, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use common::{a_network_for_each, boilers_for_the_hot_water, air_unit_rooms, air_units, block_boiler, block_generation, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, hot_weather, joined, list, listed, near, num, one_machine_for_air_and_water, plant_of_several_uses, quiet_plant, read, second_heaters, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
 use thbce::flat_dh::LOOK_DH;
 use thbce::{flat::Desk, flat_building_dh::VERSION, json::Json, pipes::{tap_correction, Bath}, schedule};
 
@@ -1152,6 +1152,44 @@ fn flats_and_an_office() {
     assert_eq!(c[2..16], a[2..16]);
     assert_eq!(c[16..26], b[2..12]);
     assert_eq!(c[0], a[0].max(b[0]));
+}
+
+/// The block and the office on one plant in the summer comfort. Outside it changes nothing in either: each group has the DH that it has with a plant for its zone alone, and the flag `id_raccord_reseau` says nothing here.
+/// A tank inside loses 320 W, and each group gets its part by floor area (Eqs. 988 and 989, p. 666), as with a loop in its zone that loses that part.
+#[test]
+fn homes_and_an_office_on_one_plant() {
+    let mut s = site();
+    let (homes, desks) = (s.timetables(BLOCK), s.timetables(OFFICE));
+    let below = block(homes, &[block_group(&s, 0, &[]), block_group(&s, 1, &[])], &[block_fan()], &[]);
+    let v = office(&s, desks);
+    let litres = 1.25 * 480.0 * (1.0 - 0.5 * 0.05) * (1.0 - 0.05);
+    let own = joined(&[&[1.0, 1.0], &small_tank_and_radiators(480.0, litres, 2.0)]);
+    let at = v.windows(own.len()).position(|x| x == own).unwrap();
+    let pipes = [1.0, 2.0, 2.0, 0.0, 55.0, 45.0, 10.0, 20.0, 15.0, -9.5, 1.5, 0.08, 0.0, 100.0, 0.25, 0.0, 0.0, 1.0];
+    let above = joined(&[&v[2..at], &[0.0, litres, 53.0, 3.0, 0.0, 1.0], &pipes, &v[at + own.len()..v.len() - 3]]);
+    let below = below[2..].to_vec();
+    let mut run = |zones: &[&[f64]], plant: &[f64]| {
+        let a = s.run(&joined(&[&[VERSION, zones.len() as f64], &zones.concat(), &[0.0; 6], plant]));
+        let groups: usize = zones.iter().map(|z| if z.len() == below.len() { 2 } else { 1 }).sum();
+        a[2..2 + 7 * groups].to_vec()
+    };
+    let apart = [run(&[&below], &plant_of_several_uses(&[0.0, 1.0], false)), run(&[&above], &plant_of_several_uses(&[0.0], false))].concat();
+    for connected in [false, true] {
+        assert_eq!(run(&[&below, &above], &plant_of_several_uses(&[0.0, 1.0, 2.0], connected)), apart);
+    }
+    let (below_at_rest, above_at_rest) = (common::without_draws(&below), common::without_draws(&above));
+    assert!(below_at_rest != below && above_at_rest != above);
+    let inside = run(&[&below_at_rest, &above_at_rest], &quiet_plant(&[0.0, 1.0, 2.0], true, 0.0));
+    // A loop for both zones that loses as much as that tank.
+    let looped = run(&[&below_at_rest, &above_at_rest], &quiet_plant(&[0.0, 1.0, 2.0], false, 320.0 / 30.5));
+    let mut loops = |metres: f64| [run(&[&below_at_rest], &quiet_plant(&[0.0, 1.0], false, metres)), run(&[&above_at_rest], &quiet_plant(&[0.0], false, metres))].concat();
+    let (by_hand, none) = (loops(320.0 * 480.0 / 960.0 / 30.5), loops(0.0));
+    println!("DH of homes and an office with a tank inside: {inside:?} {by_hand:?} {none:?}");
+    for k in [0, 7, 14] {
+        near(inside[k], by_hand[k], 1e-3);
+        near(looped[k], by_hand[k], 1e-9);
+        assert!(by_hand[k] > none[k] + 0.5);
+    }
 }
 
 #[test]

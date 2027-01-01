@@ -193,7 +193,7 @@ function flowOf(records: Records, circuit: XmlNode, homes: number, homeFlows?: r
 }
 
 /** The mean temperature of the water that the radiators need at the design point (p. 597): the highest one of Eq. 983. */
-function neededC(records: Records, circuit: XmlNode | undefined) {
+export function neededC(records: Records, circuit: XmlNode | undefined) {
   const drop = records.amount(circuit, 'Delta_Theta_Em_Dim_Ch'), returning = records.number(circuit, 'Gest_2nd_Ch') === 2, water = records.amount(circuit, returning ? 'Theta_Ret_Dim_Ch' : 'Theta_Dep_Dim_Ch')
   return positive(drop) && positive(water) ? water + (returning ? drop : -drop) / 2 : undefined
 }

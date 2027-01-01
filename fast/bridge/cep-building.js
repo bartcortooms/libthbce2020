@@ -4,11 +4,11 @@ import * as lib from './library.js'
 import { contextOf, fields, panelsOf, profileOf, programmerOf, rulesHere, standbyOf, startOf } from './cep.js'
 import { airedBy, areaOfAll, checkOffices, groupOf, hasNoWater, lampsOf, requireLeaks, tanksOf, zoneBefore, zoneOfOne } from './dh.js'
 import { fansOf, officeFansOf } from './fans.js'
-import { circuitsOf, commonTank, electricHeaters, gather, networkOfOffices, oneMachineOf, tapsBehind, WIRES } from './circuits.js'
+import { boilersOfOffices, circuitsOf, commonTank, electricHeaters, gather, networkOfOffices, oneMachineOf, tapsBehind, WIRES } from './circuits.js'
 import { blindsIn, complete, hasNormalWind, inletsOf, isPlainHouse, lightOf, list, namesOf, openedBays, raw, rulesOfLamps, rulesOfRooms, spacesOf, upToLast } from './layout.js'
 import { heatOfCoils } from './common-plant.js'
 import { airMachinesOf, hasAirMachines } from './air-machines.js'
-import { besideOf, burnsWood, coolingOf, emitterOf, hasBeside, hasCoils, heatersOf, heatingPumpOf, NO_WATER, tankOfOffices } from './plant.js'
+import { besideOf, coolingOf, emitterOf, hasBeside, hasCoils, hasWoodBoiler, heatersOf, heatingPumpOf, NO_WATER, tankOfOffices } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { systemsOfFlats, systemsOfOffices } from './systems.js'
 import { timetablesOf, timetablesOfUse } from './timetables.js'
@@ -130,7 +130,7 @@ function fanOfUnits(fans, cools, warms = true) {
   return [Number(warms), Number(cools), 1 + CONTROLS.indexOf(fans.control), fans.veryLowSpeedW === undefined ? 0 : 1, fans.highSpeedW, fans.middleSpeedW, fans.lowSpeedW, fans.veryLowSpeedW ?? 0, fans.highSpeedM3PerHour ?? 0, fans.middleSpeedM3PerHour ?? 0, fans.lowSpeedM3PerHour ?? 0]
 }
 /** The heaters of offices and how they give their heat, for one of `tanks` equal parts of the group. With `onWater` a generation of the building heats them. */
-function heatingOfOffices({ heating, heatingEmitter, ventilation, hotWater }, { area, usage }, tanks, { standby, location, at }) {
+function heatingOfOffices({ heating, heatingEmitter, ventilation, hotWater }, { area, usage }, tanks, { standby, lossOf2012, location, at }) {
   if (heating.kind === 'AIR_TO_WATER') {
     const { emitter, ...onWater } = oneMachineOf({ heating, heatingEmitter, hotWater }, { area, usage }, { location, standby, at })
     return { emitter, onWater, heater: [0], cooling: [0] }
@@ -138,6 +138,10 @@ function heatingOfOffices({ heating, heatingEmitter, ventilation, hotWater }, { 
   if (heating.kind === 'AIR_TO_WATER_CIRCUITS') {
     const { emitter, unitFans, byNeed, electric, ...onWater } = circuitsOf(heating, { location, standby, fanOf: fanOfUnits, unit: lib.unitsOf(ventilation).findIndex(lib.hasCoil), at })
     return { emitter, unitFans, byNeed, onWater: { ...onWater, beside: electric.map(([asked, watts]) => [at.place, asked, 1, 0, ...NO_WATER, 3, watts]) }, heater: [0], cooling: [0] }
+  }
+  if (heating.kind === 'BOILER') {
+    const { emitter, ...onWater } = boilersOfOffices({ heating, heatingEmitter, hotWater }, { area, usage }, { lossOf2012, location, unit: lib.unitsOf(ventilation).findIndex(lib.hasCoil), at })
+    return { emitter, onWater, heater: [0], cooling: [0] }
   }
   if (heating.kind === 'HEAT_NETWORK') {
     const { emitter, ...onWater } = networkOfOffices(heating, heatingEmitter, { location, unit: lib.unitsOf(ventilation).findIndex(lib.hasCoil), at })
@@ -174,14 +178,14 @@ function besideCommon(common, { heaters, ofUnits, ofHeaters, pump, cooling, aske
 
 /** In place of the tank of a group whose water another tank warms: no litres, and a heater without a tank that never works. */
 /** One group of offices or teaching, and what it adds to the building. Equal tanks each serve the same part of it, and so do its heaters then. `at` as in `circuitsOf`. */
-function officeOf({ building, equipment }, { climate, standby, zoneArea, at }) {
+function officeOf({ building, equipment }, { climate, standby, lossOf2012, zoneArea, at }) {
   const { heating, hotWater, ventilation } = equipment, [zone] = building.zones, [group] = zone.groups, { usage } = zone, area = raw(group.area), { location } = building
   checkOffices(equipment)
   checkUnits(equipment)
   // A group without hot water has the numbers of none, as one whose water comes from common tanks.
-  const ofMachine = hotWater.kind === 'TANK_OF_THE_MACHINE', tanks = ofMachine || hasNoWater(namesOf('cep', profileOf({ equipment })), hotWater) ? undefined : tanksOf(hotWater, area, zoneArea), water = tanks && tankOfOffices(tanks, { usage, area })
+  const ofPlant = hotWater.kind === 'TANK_OF_THE_MACHINE' || lib.isOfBoiler(hotWater), tanks = ofPlant || hasNoWater(namesOf('cep', profileOf({ equipment })), hotWater) ? undefined : tanksOf(hotWater, area, zoneArea), water = tanks && tankOfOffices(tanks, { usage, area })
   const common = tanks?.sharedAs !== undefined, own = common ? undefined : water, parts = own ? tanks.count : 1
-  const { emitter, heater, cooling, unitFans, byNeed = [], onWater: { pipes, byUnit, warmParts = [], cooledBy, taps = common ? tapsBehind(water, tanks.count) : [], ...onWater } = {} } = heatingOfOffices(equipment, { area, usage }, parts, { standby, location, at }), { humidityKgPerKg } = climate.hour('Th-BC', 0)
+  const { emitter, heater, cooling, unitFans, byNeed = [], onWater: { pipes, byUnit, warmParts = [], cooledBy, taps = common ? tapsBehind(water, tanks.count) : [], ...onWater } = {} } = heatingOfOffices(equipment, { area, usage }, parts, { standby, lossOf2012, location, at }), { humidityKgPerKg } = climate.hour('Th-BC', 0)
   // The library begins with 19 °C in the air, 18 °C in the mass and the moisture of the outdoor air (AMB-391).
   const { rooms } = groupOf(building, { opens: undefined, blinds: blindsIn('cep'), automatic: equipment.automaticWindows, inlets: inletsOf('NONE'), light: lightOf(building, zone, group, lampsOf), start: [19, 18, Math.max(0, humidityKgPerKg)], amongOthers: true })
   return { ...onWater, byNeed, tanks: common ? [{ name: tanks.sharedAs, place: at.place, numbers: water, count: tanks.count }] : [], unitFans: unitFans?.length ? [[at.place, ...list(unitFans)]] : [],
@@ -194,7 +198,7 @@ export function numbersOfOffices(members, climate, timetables, { air = 0 } = {})
   const all = { groups: [], generations: [], coolers: [], roomsCooled: [], unitFans: [], byNeed: [], heaters: [], tanks: [], beside: [], besideCools: [], warmParts: [], coldParts: [] }
   requireLeaks(members.map(one => one.building))
   members.forEach((one, place) => {
-    const own = officeOf(one, { climate, standby: standbyOf(rules), zoneArea: area, at: { place, units: units[place], generations: all.generations.length, coolers: all.coolers.length, beside: all.beside.length, warmParts: members.length + all.warmParts.length, coldParts: members.length + all.coldParts.length } })
+    const own = officeOf(one, { climate, standby: standbyOf(rules), lossOf2012: rules.has('WOOD_BOILER_LOSS_OF_2012'), zoneArea: area, at: { place, units: units[place], generations: all.generations.length, coolers: all.coolers.length, beside: all.beside.length, warmParts: members.length + all.warmParts.length, coldParts: members.length + all.coldParts.length } })
     for (const [name, found] of Object.entries(own)) all[name].push(...found)
   })
   const { heaters, tanks, ...others } = all, generations = [...all.generations, ...gather(heaters).map(electricHeaters), ...gather(tanks).map(commonTank)]
@@ -221,7 +225,7 @@ export function endOfAnswer(answer, { groups, buildings = 0, wood = false, hours
 }
 /** kWh/m² of final and of primary energy, from the answer of the engine for one group. It has the lump sum for cooling in it. `whole`: the number of homes, if the engine calculated all of them and not their mean home. */
 export function cepOfBuilding(prepared, dh, answer, hours = false, whole = undefined) {
-  const { end, notices: [notices], hotWaterWood } = endOfAnswer(answer, { groups: 1, wood: burnsWood(prepared.thc?.sharedGasHeatingInstallation), hours })
+  const { end, notices: [notices], hotWaterWood } = endOfAnswer(answer, { groups: 1, wood: hasWoodBoiler(prepared), hours })
   const [cep, cepNr, area] = answer, homes = whole === undefined ? homesOnLifts(prepared) : 1, part = (from, to) => [...answer.subarray(from, to)]
   const [heating, cooling, hotWater, lighting, fans, pumps, allLifts] = part(11, 19), [heatingGas, hotWaterGas, heatingWood, heatingNetwork] = part(19, 23), [coolingLumpSum, production, used] = part(25, 28), lifts = allLifts / homes
   const beyond = lib.ELECTRIC_PRIMARY_FACTOR * (allLifts - lifts), panels = prepared.thc?.photovoltaic ?? prepared.equipment?.photovoltaic

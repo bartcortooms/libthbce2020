@@ -113,7 +113,7 @@ pub struct Boiler {
     count: f64,
     /// Its loss at rest in every hour, W, by the rule WOOD_BOILER_LOSS_OF_2012.
     always_loses: Option<f64>,
-    /// It condenses and burns natural gas: only then the rules of `with_rules` for its heat and its efficiency hold.
+    /// It condenses and burns natural gas: only then the rule of `with_rules` for its efficiency holds, and that for its heat here and for wood.
     condensing_gas: bool,
     /// Lowest temperature of its water by the rule BOILER_EFFICIENCY_IN_USE, °C. Without the rule it has no effect.
     lowest: Option<f64>,
@@ -121,6 +121,8 @@ pub struct Boiler {
     by_service: bool,
     in_use: bool,
     full_load: bool,
+    /// The rule WOOD_BOILER_IN_USE_OF_2012 holds for it. Then `pcsi` and the efficiencies are those of the method of 2012.
+    wood_in_use: bool,
 }
 
 impl Boiler {
@@ -205,6 +207,7 @@ pub fn boiler(d: &BoilerData) -> Result<Boiler, String> {
         lowest: None,
         by_service: false,
         in_use: false,
+        wood_in_use: false,
         full_load: false,
         share_rest: match d.flue {
             Flue::NoFan => 0.5,
@@ -288,15 +291,22 @@ impl Boiler {
         Boiler { always_loses: self.default_wood_loss.then(|| 1000.0 * 0.085 * self.p_nom.min(400.0).powf(-0.4) * self.p_nom), ..self }
     }
 
-    /// The rules that hold for it in this calculation. `homes`: all that it serves are homes, the uses 1 and 2. `behind_a_pump`: a heat pump stands before it, for the rooms or for its tank.
-    pub fn with_rules(self, rules: &Rules, calc: Calc, homes: bool, behind_a_pump: bool) -> Self {
+    /// The rules that hold for it in this calculation, for every use of the building. `behind_a_pump`: a heat pump stands before it, for the rooms or for its tank.
+    pub fn with_rules(self, rules: &Rules, calc: Calc, behind_a_pump: bool) -> Self {
         let summer = calc == Calc::ThD;
-        let holds = homes && !(summer && behind_a_pump);
+        let holds = !(summer && behind_a_pump);
         let of_2012 = !summer && rules.wood_boiler_loss == WoodBoilerLoss::Closest;
+        let wood_in_use = self.wood && !summer && rules.wood_boiler_in_use == WoodBoilerInUse::Closest;
+        // Higher over lower heating value as in the method of 2012. The efficiencies on the lower one, `pcsi` times these, stay as entered.
+        let pcsi = if wood_in_use { 1.3 } else { self.pcsi };
         Boiler {
-            by_service: holds && self.condensing_gas && rules.boiler_heat == BoilerHeat::Closest,
+            pcsi,
+            r_nom: self.r_nom * (self.pcsi / pcsi),
+            r_int: self.r_int * (self.pcsi / pcsi),
+            wood_in_use,
+            by_service: holds && (self.condensing_gas || self.wood) && rules.boiler_heat == BoilerHeat::Closest,
             in_use: holds && self.condensing_gas && rules.boiler_in_use == BoilerInUse::Closest,
-            full_load: (holds || !summer) && rules.summer_boiler == SummerBoiler::Closest,
+            full_load: holds && rules.summer_boiler == SummerBoiler::Closest,
             ..if of_2012 { self.with_the_loss_of_2012() } else { self }
         }
     }
@@ -356,12 +366,13 @@ impl Boiler {
             let f = (q - least) / ((a.p_nom - a.p_int) * t);
             ((f * a.lost_nom + (1.0 - f) * a.lost_int) * t, (f * self.w_nom + (1.0 - f) * self.w_int) * t)
         };
-        let lost = if self.in_use { self.lost_in_use(a, q / t, rest) * t } else { lost };
+        let lost = if self.in_use || self.wood_in_use { self.lost_in_use(a, q / t, rest) * t } else { lost };
         (lost, if one_line { self.w_rest * t + q / a.p_nom * (self.w_nom - self.w_rest) } else { w })
     }
 
-    /// W lost by the rule BOILER_EFFICIENCY_IN_USE at a load of `p` W. Up to the power at part load as Eqs. 1092 and 1094, with that power as entered (Eq. 1086).
-    /// Above it the efficiency goes in a straight line, and not the losses (Eqs. 1095 and 1097). The line divides by the nominal power alone, so at full load it has not yet come down to the efficiency there.
+    /// W lost by the rules BOILER_EFFICIENCY_IN_USE and WOOD_BOILER_IN_USE_OF_2012 at a load of `p` W. Up to the power at part load as Eqs. 1092 and 1094, with that power as entered (Eq. 1086).
+    /// Above it the efficiency goes in a straight line, and not the losses (Eqs. 1095 and 1097). The line divides by the nominal power in W less the number of percent at part load
+    /// on the lower heating value, before the correction for the water. So at full load it has not yet reached the efficiency there. Hot water at full load does not use the line.
     #[inline]
     fn lost_in_use(&self, a: &At, p: f64, rest: f64) -> f64 {
         let p_int = 1000.0 * self.p_int;
@@ -369,7 +380,7 @@ impl Boiler {
             let f = p / p_int;
             f * (100.0 / a.ri - 1.0) * p_int + (1.0 - f) * rest
         } else {
-            p * (100.0 / (a.ri + (p - p_int) / a.p_nom * (a.r - a.ri)) - 1.0)
+            p * (100.0 / (a.ri + (p - p_int) / (a.p_nom - self.pcsi * self.r_int) * (a.r - a.ri)) - 1.0)
         }
     }
 

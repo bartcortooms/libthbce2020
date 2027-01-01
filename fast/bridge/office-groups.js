@@ -5,6 +5,7 @@ import * as lib from './library.js'
 import { preparedCep, rulesOfCep } from './cep.js'
 import { numbersOfOffices, rulesOfCepBuilding, withDh } from './cep-building.js'
 import { officesInSummer, preparedDh, rulesOfDh, rulesOfDhBuilding } from './dh.js'
+import { hasWoodBoiler } from './plant.js'
 import { refuse } from './refusal.js'
 
 /** The studies, once the library has seen that they go together, and how they share their air, as in `zoneBefore`. */
@@ -23,9 +24,9 @@ export function dhOfOffices({ studies, air }, timetables) {
   const prepared = studies.map(study => preparedDh(study))
   return { rules: rulesOfAll(prepared, one => [...rulesOfDh(one), ...rulesOfDhBuilding(one)]), numbers: officesInSummer(prepared, timetables, { air }) }
 }
-/** The same for the Cep. `needsDh`: a group without cooling gets a lump sum by its DH. `withDhs` puts in the DH of each group. */
+/** The same for the Cep. `wood`: whether wood burns somewhere. `needsDh`: a group without cooling gets a lump sum by its DH. `withDhs` puts in the DH of each group. */
 export function cepOfOffices({ studies, air }, timetables, climate) {
   const prepared = studies.map(study => preparedCep(study)), rules = rulesOfAll(prepared, one => [...rulesOfCep(one), ...rulesOfCepBuilding(one)]), numbers = numbersOfOffices(prepared, climate, timetables, { air })
   const uncooled = prepared.some(({ building }) => building.zones[0].isCooled !== true)
-  return { rules, needsDh: uncooled, withDhs: dhs => withDh(numbers, ...dhs) }
+  return { rules, needsDh: uncooled, wood: prepared.some(hasWoodBoiler), withDhs: dhs => withDh(numbers, ...dhs) }
 }

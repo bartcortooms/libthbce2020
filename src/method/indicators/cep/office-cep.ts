@@ -6,7 +6,7 @@ import { UsageType } from '../../core/building/types.js';
 import type { AnnexEdition } from '../../core/regulatory/annex-edition.js';
 import type { UseWithSummer } from '../../core/internal-gains/use-scenarios.js';
 import type { ClimateZone } from '../../core/regulatory/types.js';
-import { climateAltitudeFactor, ELECTRIC_NONRENEWABLE_FACTOR, ELECTRIC_PRIMARY_FACTOR, LOW_DH, NETWORK_HEAT_PRIMARY_FACTOR } from './residential-carrier-cep.js';
+import { climateAltitudeFactor, ELECTRIC_NONRENEWABLE_FACTOR, ELECTRIC_PRIMARY_FACTOR, LOW_DH, NATURAL_GAS_NONRENEWABLE_FACTOR, NATURAL_GAS_PRIMARY_FACTOR, NETWORK_HEAT_PRIMARY_FACTOR, WOOD_NONRENEWABLE_FACTOR, WOOD_PRIMARY_FACTOR } from './residential-carrier-cep.js';
 
 /** ✅ Table 335, pp. 1383 and 1384: primary kWh/m² for each °C·h. The table without a number above it is struck out (AMB-489). */
 const PRIMARY_PER_DEGREE_HOUR = { [UsageType.OFFICE]: 0.009, [UsageType.PRIMARY_EDUCATION]: 0.016, [UsageType.SECONDARY_EDUCATION_DAY]: 0.009, [UsageType.HIGHER_EDUCATION]: 0.009,
@@ -21,6 +21,9 @@ export const OFFICE_USES = ['heating', 'cooling', 'hotWater', 'lighting', 'venti
 export type OfficeUse = typeof OFFICE_USES[number];
 export type OfficeUseValues = Readonly<Record<OfficeUse, number>>;
 
+export type OfficeFuel = 'NATURAL_GAS' | 'WOOD';
+const FUEL_FACTORS: Readonly<Record<OfficeFuel, { readonly cep: number; readonly cepNr: number }>> = { NATURAL_GAS: { cep: NATURAL_GAS_PRIMARY_FACTOR, cepNr: NATURAL_GAS_NONRENEWABLE_FACTOR }, WOOD: { cep: WOOD_PRIMARY_FACTOR, cepNr: WOOD_NONRENEWABLE_FACTOR } };
+
 export interface OfficeCepInput {
   /** Omit for offices. */
   readonly usage?: UseWithSummer;
@@ -30,6 +33,8 @@ export interface OfficeCepInput {
   readonly electricityWh: Omit<OfficeUseValues, 'lifts'> & { /** Omit in a building without lifts. */ readonly lifts?: number };
   /** Heat from a network for the rooms, with the losses of the substation, and the renewable and recovered part of it (Table 333). */
   readonly networkHeat?: { readonly boughtWh: number; readonly renewableShare: number };
+  /** Gas or wood that boilers burn, Wh of final energy (Table 333). */
+  readonly fuel?: { readonly carrier: OfficeFuel; readonly burntWh: number };
   /** SU in m² (Eqs. 2412 and 2413). */
   readonly usefulAreaM2: number;
   /** Offices with cooling of their own get no lump sum for it (p. 1383), so their DH has no effect. */
@@ -60,6 +65,8 @@ export interface OfficeCep {
   readonly coolingLumpSum: OfficeCoolingLumpSum;
   /** kWh of heat from a network for each m². Absent without a network. */
   readonly networkHeatKWhPerM2?: number;
+  /** kWh of gas or wood for each m². Absent without boilers. */
+  readonly fuelKWhPerM2?: number;
   readonly cep: number;
   readonly cepNr: number;
 }
@@ -72,17 +79,23 @@ function lumpSum({ usage = UsageType.OFFICE, edition, cooled = false, degreeHour
   return { ...found, climateAltitudeFactor: factor, finalKWhPerM2: primaryPerDegreeHour * (Math.min(degreeHours, highestDegreeHours) - LOW_DH) * factor / ELECTRIC_PRIMARY_FACTOR };
 }
 
-/** Cep and Cep,nr of offices. */
-export function calculateOfficeCep(input: OfficeCepInput): OfficeCep {
-  const { usefulAreaM2, degreeHours, highestDegreeHours, networkHeat } = input, electricityWh: OfficeUseValues = { lifts: 0, ...input.electricityWh };
+function requireCepInput({ usefulAreaM2, degreeHours, highestDegreeHours, networkHeat, fuel }: OfficeCepInput, electricityWh: OfficeUseValues): void {
   if (!(usefulAreaM2 > 0) || !Number.isFinite(usefulAreaM2)) throw new Error('The Cep of offices needs their useful area.');
   if (!(degreeHours >= 0) || !Number.isFinite(degreeHours) || !(highestDegreeHours > 0)) throw new Error('The Cep of offices needs their DH and the highest DH.');
   if (OFFICE_USES.some(use => !(electricityWh[use] >= 0) || !Number.isFinite(electricityWh[use]))) throw new Error('The energy of every use of offices must be finite and not negative.');
   if (networkHeat && (!(networkHeat.boughtWh >= 0) || !Number.isFinite(networkHeat.boughtWh) || !(networkHeat.renewableShare >= 0 && networkHeat.renewableShare <= 1))) throw new Error('The heat of a network needs its amount and its renewable share, from 0 to 1.');
+  if (fuel && !(fuel.burntWh >= 0 && Number.isFinite(fuel.burntWh))) throw new Error('The fuel of the boilers must be finite and not negative.');
+}
+
+/** Cep and Cep,nr of offices. */
+export function calculateOfficeCep(input: OfficeCepInput): OfficeCep {
+  const { usefulAreaM2, networkHeat, fuel } = input, electricityWh: OfficeUseValues = { lifts: 0, ...input.electricityWh };
+  requireCepInput(input, electricityWh);
   const coolingLumpSum = lumpSum(input), perM2 = (use: OfficeUse) => electricityWh[use] / 1000 / usefulAreaM2;
   const finalKWhPerM2 = { heating: perM2('heating'), cooling: perM2('cooling') + coolingLumpSum.finalKWhPerM2, hotWater: perM2('hotWater'), lighting: perM2('lighting'), ventilation: perM2('ventilation'), pumps: perM2('pumps'), lifts: perM2('lifts') };
   const total = OFFICE_USES.reduce((sum, use) => sum + finalKWhPerM2[use], 0);
   const networkHeatKWhPerM2 = networkHeat && networkHeat.boughtWh / 1000 / usefulAreaM2, heat = NETWORK_HEAT_PRIMARY_FACTOR * (networkHeatKWhPerM2 ?? 0);
-  return { usefulAreaM2, finalKWhPerM2, coolingLumpSum, ...(networkHeatKWhPerM2 !== undefined && { networkHeatKWhPerM2 }),
-    cep: ELECTRIC_PRIMARY_FACTOR * total + heat, cepNr: ELECTRIC_NONRENEWABLE_FACTOR * total + heat * (1 - (networkHeat?.renewableShare ?? 0)) };
+  const fuelKWhPerM2 = fuel && fuel.burntWh / 1000 / usefulAreaM2, factors = FUEL_FACTORS[fuel?.carrier ?? 'NATURAL_GAS'], burnt = fuelKWhPerM2 ?? 0;
+  return { usefulAreaM2, finalKWhPerM2, coolingLumpSum, ...(fuelKWhPerM2 !== undefined && { fuelKWhPerM2 }), ...(networkHeatKWhPerM2 !== undefined && { networkHeatKWhPerM2 }),
+    cep: ELECTRIC_PRIMARY_FACTOR * total + heat + factors.cep * burnt, cepNr: ELECTRIC_NONRENEWABLE_FACTOR * total + heat * (1 - (networkHeat?.renewableShare ?? 0)) + factors.cepNr * burnt };
 }

@@ -162,6 +162,7 @@ The Cep knows the same ventilation, lamps and hot water, and besides:
 - **One machine on outdoor air for a floor and a tank,** which may cool the floor (AMB-415). After a weekend the floor can need water above 100 °C for an hour, and the calculation goes on, as in the library (AMB-419).
 - **A heat network** that warms radiators through pipes and pumps, and the coil that warms the fresh air of a ventilation unit. In 22 invented offices and schools the Cep is within 1e-8 kWh/m².
 - **Ceiling fans** ([AMB-659](interpretations/fans.md)), in the DH too. In a cooled group they count for the DH only.
+- **Condensing gas boilers or wood boilers** for the same radiators and coil, and for the hot water with a tank or without, by the text and closest to official results.
 - **Lifts and car parks** of the project, and solar panels.
 
 Machines that only cool are refused.

@@ -3,6 +3,7 @@
 //
 // What the file does not settle, or this library does not calculate, is a blocker with a code, and then there is no declaration.
 // Other equipment gives a note, and then the study has a DH and no Cep.
+import { isOfBoiler } from './method/simulation/office-boiler.js'
 import type { RoomLightingInput } from './method/core/lighting/room-lighting.js'
 import { areAutomaticOpeningSettings, type AutomaticOpeningSettings, type AutomaticWindow } from './method/core/ventilation/automatic-bay-opening.js'
 import type { DaylightControl, OfficeLamps, PresenceControl } from './method/core/lighting/office-lamps.js'
@@ -41,6 +42,7 @@ const wording = {
   OFFICE_CIRCUITS: 'Machines on outdoor air that warm and cool the water of fan coils, floors and the ventilation unit, each with its pipes and pumps, and electric heaters beside them (Annexe III §8.1.3, §8.7 to §8.12 and §8.23, AMB-422 to AMB-425).',
   OFFICE_LIFTS_COUNTED: 'The lifts of the building, with the trips of the people who work there (Annexe III §10.1, AMB-421).',
   FROST_COIL: 'The coil that warms the fresh air before the heat exchanger, so that this does not freeze (Annexe III §6.3.3.4.6.4, AMB-425).',
+  OFFICE_BOILER: 'Gas or wood boilers: the pipes and pumps of the radiators, the coil that warms the supplied air, and the hot water with its tank if they make it. No study of such a building with a boiler was compared (Annexe III §8.7 to §8.12, §8.19 and §9.14, AMB-650).',
   OFFICE_MACHINE: 'One machine on outdoor air that warms the water of a floor and that of the taps, and cools the floor in summer if the offices are cooled (Annexe III §8.7 to §8.10, §8.23.3 and §9.14, AMB-415 to AMB-419).',
   OFFICE_PANELS: 'Solar panels on the building. They cover a part of every use of electricity in the hour in which they make it (Annexe III §13.4.3, AMB-413).',
   PREHEATING_COIL: 'The coil that warms the supplied air in the heating season (Annexe III §6.3.3.4.9.1).',
@@ -82,7 +84,7 @@ const wording = {
   AUTOMATIC_WINDOWS_CODE: 'The file asks for the default settings of windows that open automatically, and has other numbers beside that code. The default settings of Annexe III count (AMB-584).',
   EXTRACTION_KEEPS_ITS_FLOW: 'A system that only draws air out has settings for extra ventilation. It keeps its usual airflow (AMB-395).',
   // No Cep.
-  OFFICE_HEATING: 'Heating by something else than one sort of electric heaters, of air-to-air machines, of radiators on a heat network, of one machine that warms a floor and the taps, or of machines on outdoor air behind fan coils and floors, or with values that are missing.',
+  OFFICE_HEATING: 'Heating by something else than one sort of electric heaters, of air-to-air machines, of radiators on a heat network or behind gas or wood boilers, of one machine that warms a floor and the taps, or of machines on outdoor air behind fan coils and floors, or with values that are missing.',
   OFFICE_PREHEATING: 'A coil that warms the supplied air, without the circuit of a heat network or of machines on outdoor air behind it, or without its temperatures. Coils in more than one ventilation unit of a group have this code too (AMB-573).',
   OFFICE_WATER: 'Hot water from something else than electric tanks in the heated rooms or the machine of the heating, or with values that are missing. Or offices of more than 750 m² without hot water, for which the text needs the area of each storey, or a school canteen or sports hall without any, for which the text assumes none (AMB-646 and AMB-643).',
   OFFICE_COOLING: 'Cooling of the supplied air, or of the rooms, by something else than machines on outdoor air that also heat them.',
@@ -427,8 +429,8 @@ function hotWaterOf(reading: Reading, usage: number, areaM2: number, zoneAreaM2:
   return own || inGroups?.tanks !== false ? { hotWater } : {}
 }
 function noteHotWater({ mapped, approximated }: Reading, hotWater: OfficeEquipment['hotWater']) {
-  // The machine for everything has its tank in its own line.
-  if (hotWater?.kind === 'TANK_OF_THE_MACHINE') return
+  // The machine for everything and the boilers have the hot water in their own line.
+  if (hotWater?.kind === 'TANK_OF_THE_MACHINE' || isOfBoiler(hotWater)) return
   if (!hotWater) approximated.add('HOT_WATER_NOT_COUNTED')
   else if (hotWater.kind === 'ELECTRIC_TANKS') {
     mapped.add('OFFICE_HOT_WATER', hotWater.count)
@@ -436,7 +438,7 @@ function noteHotWater({ mapped, approximated }: Reading, hotWater: OfficeEquipme
   } else approximated.add('HOT_WATER_ASSUMED')
 }
 
-const notes = { ELECTRIC: 'OFFICE_HEATERS', AIR_TO_AIR: 'OFFICE_AIR_MACHINES', HEAT_NETWORK: 'OFFICE_HEAT_NETWORK', AIR_TO_WATER: 'OFFICE_MACHINE', AIR_TO_WATER_CIRCUITS: 'OFFICE_CIRCUITS', REVERSIBLE_AIR_TO_AIR: 'OFFICE_AIR_UNITS' } as const
+const notes = { ELECTRIC: 'OFFICE_HEATERS', AIR_TO_AIR: 'OFFICE_AIR_MACHINES', HEAT_NETWORK: 'OFFICE_HEAT_NETWORK', BOILER: 'OFFICE_BOILER', AIR_TO_WATER: 'OFFICE_MACHINE', AIR_TO_WATER_CIRCUITS: 'OFFICE_CIRCUITS', REVERSIBLE_AIR_TO_AIR: 'OFFICE_AIR_UNITS' } as const
 const isGaps = (found: OfficeEnergyEquipment | readonly OfficeEnergyGap[]): found is readonly OfficeEnergyGap[] => Array.isArray(found)
 /** The heaters of the file with all that Cep needs, or the heater that stands for them in DH. */
 function heatingOf({ records, mapped, approximated, withoutCep, inGroups }: Reading, others: Parameters<typeof officeEnergyOf>[1]): OfficeEnergyEquipment {

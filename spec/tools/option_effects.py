@@ -12,6 +12,8 @@ With --doubts, what the options with a doubt do in the other buildings that have
 
 The program is the translation of the components in tools/rust: build it first with spec/tools/rust/run.sh, from the same components.
 Each option replaces the chosen one alone, with the options that its `with` names. An answer of questions.yaml replaces those of all its members.
+A change is a number, or a word: `not-reached` if the option changes nothing in its own component in any hour, `not-used` if nothing in the house takes what it changes,
+`other-result` if it changes another result of the year and not this one, such as the electricity of the appliances, and `no-result` if the calculation stops.
 """
 import argparse
 import json
@@ -20,13 +22,16 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from functools import cache
 from pathlib import Path
 
 from doubts import load_components, load_questions, measured_for
 
 SPEC = Path(__file__).resolve().parent.parent
 FILE = SPEC / 'year' / 'effects.json'
-# The name of a result: the run of the program, and the line that it prints
+# The name of a result: the run of the program, and the line that it prints. The points of the group (Eq. 2386) and those of the building, which follow from the needs and not from
+# those points, are the same Bbio: BOTH gives the one that an option changes.
+BOTH = {'Bbio_pts': 'Bbio_pts_annuel'}
 RUNS = {'Bbio': ('bbio', 'Bbio_pts'), 'Cep-element': ('element', 'O_Cep_annuel'), 'Cep-heat-pump': ('heat-pump', 'O_Cep_annuel'), 'DH': ('dh', 'DH'), 'Cep-stove': ('stove', 'O_Cep_annuel'), 'DH-stove': ('dh-stove', 'DH')}
 HOUSES = ('base', 'heavy', 'large-windows')
 # The same for --doubts, with one house each: more homes, and the results that a building of year/buildings gives
@@ -56,6 +61,35 @@ def value(found, name):
     return next(float(l.split(' = ')[1].split(',')[int(at.rstrip(']') or 0)]) for l in found if l.startswith(f'{name} = '))
 
 
+def changed(found, usual, name):
+    """What an option does to the result `name`: a number, or `other-result` if it changes only other results of the year."""
+    change = max((round(value(found, n) - value(usual, n), 4) for n in (name, BOTH.get(name)) if n), key=abs)
+    return change or ('other-result' if results_of(found) != results_of(usual) else change)
+
+
+def results_of(found):
+    """Every result of the year that the program prints, rounded as the effects are. Without the values that only tell how the year went."""
+    told = ('DH_h', 'changes_of_season', 'first_hour_with_a_window_open', 'reached ')
+    return [(l.split(' = ')[0], [round(float(x), 4) for x in l.split(' = ')[1].split(',')]) for l in found if ' = ' in l and not l.startswith(told)]
+
+
+@cache
+def takers(program, run, folder):
+    """(the address of every result, the results that something in this house takes)."""
+    names = [l[5:] for l in lines(program, run, folder, 'names') if l.startswith('name ')]
+    return names, {name for l in lines(program, run, folder, 'links') if l.startswith('link ') for name in l.split(' <- ')[1].split()}
+
+
+def not_used(program, run, folder, options):
+    """Whether these options change only values that nothing in the house takes, such as the flow for a heat pump on extracted air in a house without one."""
+    components, (every, taken) = {o.split('.')[0] for o in options}, takers(program, run, folder)
+    names = [n for n in every if n.split('.')[0].split('@')[0] in components]
+    if not names:
+        return False            # it runs at the end of the year only
+    hours, others = ([l for l in lines(program, run, folder, 'rows=' + ','.join(names), *of) if ' = ' not in l] for of in ((), options))
+    return not taken & {name for a, b in zip(hours, others) if a != b for name, x, y in zip(names, a.split(' '), b.split(' ')) if x != y}
+
+
 def together(option, components):
     """The option, and those that its `with` names."""
     member, choice = option.split('=')
@@ -82,13 +116,13 @@ def answers(questions, components):
 def measure(program, data, result, components, questions, only_questions, folder, houses=HOUSES, wanted=None):
     """(the usual result per house, {option: {house: change}}, {answer: {house: change}}) for one result. `wanted` leaves out all other options and answers."""
     run, name = {**RUNS, **OTHER_RUNS}[result]
-    usual, reached, possible = {}, {}, set()
+    usual, year, reached, possible = {}, {}, {}, set()
     for house in houses:
         data.write(SPEC, Path(folder) / f'{run}-{house}', run, house)
         found = lines(program, run, Path(folder) / f'{run}-{house}', 'reached')
         if found is None:
             sys.exit(f'{result}: the house {house} has no result. Does run.sh end without an error?')
-        usual[house] = value(found, name)
+        usual[house], year[house] = value(found, name), found
         for l in found:
             if l.startswith('reached '):
                 _, component, reading, option, times = l.split()
@@ -101,7 +135,9 @@ def measure(program, data, result, components, questions, only_questions, folder
         if not any(reached.get((o, house)) for o in known):
             return 'not-reached'
         found = lines(program, run, Path(folder) / f'{run}-{house}', *known)
-        return 'no-result' if found is None else round(value(found, name) - usual[house], 4)
+        if found is None:
+            return 'no-result'
+        return changed(found, year[house], name) or ('not-used' if not_used(program, run, Path(folder) / f'{run}-{house}', known) else 0.0)
 
     chosen = {f'{c}.{k}={r["chosen"]}' for c, d in components.items() for k, r in (d.get('readings') or {}).items()}
     singles = {} if only_questions else {o: together(o, components) for o in sorted(possible - chosen) if wanted is None or o in wanted}
@@ -299,7 +335,9 @@ def compare(options, some):
     components, wrong = load_components(), 0
     for option in options or random.Random(1).sample(sorted(measured), min(some, len(measured))):
         run, _ = year.whole_year(year.Components(year.options_of(together(option, components))))
-        found = run.result()['year']['Bbio_pts'] - data['results']['Bbio']['base']
+        result = run.result()
+        points = result['year']['Bbio_pts'], run.run('bbio-of-a-group', {}, **result['months'])['Bbio_pts_annuel']
+        found = max((x - data['results']['Bbio']['base'] for x in points), key=abs)
         good = abs(found - measured.get(option, 0)) < 1e-3
         wrong += not good
         print(f'{option}: {found:+.4f} here, {measured.get(option, 0):+.4f} in the file' + ('' if good else '  DIFFERENT'), flush=True)
