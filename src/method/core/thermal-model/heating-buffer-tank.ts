@@ -1,6 +1,7 @@
 /**
  * AMB-632. A tank with water of the heating circuit between a heat pump and the rooms (Annexe III §9.9 and §9.14, service 1).
  * The heat pump keeps the tank at its set temperature. The circuit takes its warm water from the top and gives it back at the bottom.
+ * AMB-633: the cold from the ground goes past it to the floor, because such a tank never serves cooling.
  */
 import { celsius, celsiusToKelvin, kelvinToCelsius, kelvin, watts, wattHours, type Celsius, type Kelvin, type Watts } from '../../utils/units.js';
 import { scenarioTime } from '../calendar/conventional-calendar.js';
