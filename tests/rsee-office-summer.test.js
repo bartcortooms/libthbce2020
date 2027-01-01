@@ -206,7 +206,10 @@ describe('the rule closest to official results', () => {
   // AMB-397. Without the rule the tanks that the text assumes warm the rooms.
   it('leaves out the hot water that the project does not have, in the fast calculation too', async () => {
     const none = { hotWater: { kind: 'NONE_IN_THE_PROJECT' } }, profile = { ...none, comfortProfile: 'hypotheses:no-assumed-water' }
-    const [assumed, left, without] = [await run(none), await run(profile), await run({ hotWater: undefined })].map(({ value }) => value)
+    const equipment = { ...declaration.officeEquipment }
+    delete equipment.hotWater
+    const undeclared = compileBioclimatic({ ...declaration, officeEquipment: equipment }, climate)
+    const [assumed, left, without] = [await run(none), await run(profile), (await simulate(undeclared, { indicators: ['dh'] })).dh].map(({ value }) => value)
     expect(left).toBe(without)
     expect(left).toBeLessThan(assumed)
     const study = compileBioclimatic({ ...declaration, officeEquipment: { ...declaration.officeEquipment, ...profile } }, climate), fast = await loadFast()
