@@ -97,6 +97,12 @@ export function withUnits(seed, part) {
   officeEquipment.heating = { kind: 'REVERSIBLE_AIR_TO_AIR', restart: officeEquipment.heating.restart, machine, cooling: { restart: 'FIXED_CLOCK' },
     units: sets.map(servedAreaRatio => ({ ceilingBand: 'BELOW_4', heating: { servedAreaRatio, spatialClass: 'C', temporalControl: { status: 'CERTIFIED', variationK: 0.4 } }, cooling: { servedAreaRatio, temporalControl: { status: 'SOURCE_DEFAULT', shutoff: 'NO_TOTAL_SHUTOFF' } }, ...(fanned ? { fans: fans() } : {}) })),
     ...(chance(0.4) ? { heaters: [{ servedAreaRatio: 0.1, nominalPowerW: 1000, convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: 'TOTAL_SHUTOFF' }] } : {}) }
+  // The coil of some follows the need, with the air of each speed (AMB-270).
+  const other = dice(seed + 14e6)
+  for (const unit of officeEquipment.heating.units) if (unit.fans && other.chance(0.5)) {
+    const highSpeedM3PerHour = other.between(600, 4000)
+    Object.assign(unit.fans, { highSpeedM3PerHour, middleSpeedM3PerHour: 0.7 * highSpeedM3PerHour, lowSpeedM3PerHour: 0.4 * highSpeedM3PerHour })
+  }
   return declaration
 }
 export const handling = (from, number) => rooms(from, number, seed => randomOffices(seed, withRecirculation))

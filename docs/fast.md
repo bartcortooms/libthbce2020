@@ -158,7 +158,7 @@ The tank of a machine that also heats the rooms is refused.
 
 The Cep knows the same ventilation, lamps and hot water, and besides:
 
-- **Heating** by electric heaters or by equal air-to-air machines with one indoor unit or several, which may also cool. The fans of these units may be declared by their power, for all units or for none, but not with the air that they move.
+- **Heating** by electric heaters or by equal air-to-air machines with one indoor unit or several, which may also cool. The fans of these units may be declared by their power, for all units or for none, and with the air that they move, so that their coils follow the need for cold (AMB-270).
 - **Machines on outdoor air whose water** warms, and may cool, fan coils of one kind, or warms a floor. Each water has one circuit and may have pipes that lie outside the rooms or are shared.
 - **A heat network** that warms radiators through pipes and pumps, and the coil that warms the fresh air of a ventilation unit. In 22 invented offices and schools the Cep is within 1e-8 kWh/m².
 - **Lifts and car parks** of the project, and solar panels.
