@@ -149,12 +149,11 @@ export function numbersOfCep(prepared, climate) {
     ...fansOf(thc.cooling === undefined ? thc.ceilingFan : 'NONE')])
 }
 
-/** kWh/m² of final and of primary energy, from Wh of the year. Whether the altitude matters is known only with the DH. */
+/** kWh/m² of final and of primary energy, from Wh of the year. */
 export function cepOf({ building, thc }, dh, { used, bought, fuel, panels }) {
   const { altitude, climateZone } = building.location, area = 1000 * building.regulatoryReferenceSurface.value
   // A house that is cooled gets no lump sum (§13.3.3).
   const cooled = thc.cooling !== undefined
-  refuse(!cooled && dh > 350 && (altitude === 400 || altitude === 800), 'ALTITUDE')
   const coolingLumpSum = cooled ? 0 : lib.calculateResidentialCoolingForfait(dh, climateZone, altitude).finalKwhPerM2
   const [heating, hotWater, lighting, fans, pumps, cooling] = bought.map(wh => wh / area), [heatingFuel, hotWaterFuel] = fuel.map(wh => wh / area)
   // A stove or a wood boiler burns wood, and another boiler gas. No house has both for its rooms. A stove makes no hot water, so a gas heater may stand beside it.

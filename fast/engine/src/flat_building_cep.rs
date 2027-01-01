@@ -65,7 +65,7 @@
 //!    - the number of the cooler in the group: 0 for what cools it first, a machine in its item 4 or one of 8, or the water of its item 9 with the coil 2; then 1 and so on for the other parts of its cooling (5 in its item 9) with the coil 2, which all need their place here; then the next number for the first equipment of 16 in this group, in the order of that list. If only equipment of 16 cools the group it still begins with 1;
 //!    - the list of its fans: their places, from 0, in the list of this group in 9. Each has a share of the cooling above 0 there, a part of that of its cooler, and belongs to one cooler.
 //!
-//!    Each of these emitters dries the air of its own part of the rooms with the air of its own fan, at a temperature that follows its need and is never below 9 °C with a refrigerant. What they leave of the cooling of a machine is for units that keep 9 °C, which need no flow of air,
+//!    Each of these emitters dries the air of its own part of the rooms with the air of its own fan, at a temperature that follows its need and is never below 9 °C with a refrigerant. What they leave of the cooling of a machine is for units that keep 9 °C, which need no flow of air (with the option only-with-declared-fans they dry nothing),
 //!    as all units of a machine do that does not stand here. The water of item 9 with the coil 2 needs no place here if all other fans of the group only heat.
 //! 18. May be left out, after 17: the list of shares of losses. What the equipment of a group and its tank lose in the heated volume warms that group. If tanks in several groups together serve them all, the text shares the losses of all of them by floor area
 //!    (`Rat_surf`, Eq. 988, p. 666, and Eq. 2362, p. 1339), wherever each stands. Each has: the group; 0 for its first equipment, or 1, 2 and so on for that beside it in 14, in the order of that list; and the factor on the losses that warm the group, 0 or more, 1 without this list.
@@ -194,6 +194,8 @@
 //!     What equipment of 16 uses for its cold stands with the cooling in 2.
 //! 13. If asked, for every hour `LOOK_BUILDING` numbers in Wh: the eight uses of 2 as used, the six energies of 3, where the wood is that for heating and hot water together, and the two numbers of 5. Then for each group every hour with `LOOK_GROUP` numbers: air and operative temperature, need of heat and of cold in Wh,
 //!     and flags: the heating may run, and the cooling.
+//! 14. Only if it happens in a group, as the last numbers: for each group the hours in which water in pipes for it was colder than -50 or warmer than 100 °C, such as the water of a floor at a constant flow after a weekend. The method has no limit there: the power of the emitters
+//!     counts as infinite (p. 576), and Table 95 (p. 571) prints no highest temperature. A boiler has one, 100 °C for the mean of its water (pp. 699 and 704), and there the year still stops.
 //!
 //! # What is refused
 //!
@@ -1126,16 +1128,14 @@ impl Plant for GroupPlant<'_> {
             // Components temperatures-of-the-heating-pipes and losses-of-the-heating-pipes.
             let need = if a.need.q_sys_ch > 0.0 { self.of.asked * (a.need.conv + a.need.rad) } else { 0.0 };
             self.water = pipes.hour(need, theta_i, air.t_e, *coldest);
-            possible("the water of the heating", self.water.departure)?;
-            possible("the water of the heating", self.water.ret)?;
+            out.extreme |= extreme("the water of the heating", &self.water)?;
             out.used[2] += self.water.w_pump;
             warm_up(&mut out, recovered(self.water.lost_inside + 0.6 * 0.5 * self.water.w_pump));
         }
         if let Some((pipes, _)) = &self.of.cold_pipes {
             // Components temperatures-of-the-cooling-pipes and losses-of-the-cooling-pipes, with the cold that dries the air.
             self.cold_water = pipes.hour(self.of.asks_for_cold(a), theta_i, air.t_e);
-            possible("the cold water in a group", self.cold_water.departure)?;
-            possible("the cold water in a group", self.cold_water.ret)?;
+            out.extreme |= extreme("the cold water in a group", &self.cold_water)?;
             out.used[2] += self.cold_water.w_pump;
             warm_up(&mut out, recovered(0.6 * 0.5 * self.cold_water.w_pump - self.cold_water.lost_inside));
         }
@@ -1162,6 +1162,8 @@ pub struct GroupCep {
     pub hours_water_missing: u32,
     pub restarts: u32,
     pub cold_tank: bool,
+    /// Hours with water in pipes for it that `room::extreme` names.
+    pub hours_extreme: u32,
 }
 
 /// Wh of the year, if nothing else stands there.
@@ -1503,8 +1505,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
             }
             for c in &m.c.coils {
                 let w = c.pipes.hour(asks[c.system][1], 26.0, air.t_e);
-                possible("the cold water for a ventilation unit", w.departure)?;
-                possible("the cold water for a ventilation unit", w.ret)?;
+                let too_far = extreme("the cold water for a ventilation unit", &w)?;
                 let (first, s) = walk.system(x, c.system);
                 // A unit serves one zone.
                 book.used[at[first]][DISTRIBUTION] += w.w_pump;
@@ -1515,6 +1516,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
                     let k = first + g;
                     (m.asks.season, m.asks.restart) = (m.asks.season || gs[k].may_cool(), m.asks.restart || plants[k].restarts());
                     let g = &mut given[k];
+                    g.extreme |= too_far;
                     g.q_req_gen_fr += w.q * if w.runs { flow } else { size };
                     warm_up(g, recovered(0.6 * size * (0.5 * w.w_pump - w.lost_inside)));
                 }
@@ -1538,6 +1540,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
             water_part.clear();
             for c in m.g.heat.iter().flat_map(|h| &h.coils) {
                 let w = c.hour(asks[c.system][0], air.t_e)?;
+                let too_far = extreme("the water for a ventilation unit", &w)?;
                 a.restart |= behind_unit(c.system).any(|k| plants[k].restarts());
                 let (first, s) = walk.system(x, c.system);
                 book.used[at[first]][DISTRIBUTION] += w.w_pump;
@@ -1546,6 +1549,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
                 }
                 for (g, size, flow) in shares_of_a_unit(s) {
                     let g = &mut given[first + g];
+                    g.extreme |= too_far;
                     g.q_req_gen_ch += w.q * if w.runs { flow } else { size };
                     warm_up(g, recovered(0.6 * size * (w.lost_inside + 0.5 * w.w_pump)));
                 }
@@ -1683,6 +1687,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
             let y = &mut out.groups[k];
             y.cold_tank |= cold[k] > 168;
             y.hours_of_season += g.may_heat() as u32;
+            y.hours_extreme += given[k].extreme as u32;
             g.end(i, given[k], plants[k].has_pipes() || linked[k], tank, &mut |t: &Trace| {
                 book.used[at[k]][LIGHT] += t.asked.lamps;
                 book.used[at[k]][VENTILATION] += t.fans;
@@ -1912,6 +1917,9 @@ impl Desk {
             out.extend(a.buildings.iter().filter(|_| b.buildings.given).map(|y| y.fuels[6] / (1000.0 * y.reference)));
         }
         out.extend(hours.into_iter().flatten());
+        if a.groups.iter().any(|g| g.hours_extreme > 0) {
+            out.extend(a.groups.iter().map(|g| g.hours_extreme as f64));
+        }
         Ok(out)
     }
 }

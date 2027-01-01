@@ -270,7 +270,6 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
     if (heatingOperatingWaterC === undefined || !Number.isFinite(heatingOperatingWaterC) || !Number.isFinite(input.outdoorAirC)) {
       throw new Error('Shared HP storage requires actual finite heating and outdoor operating temperatures.');
     }
-    celsius(heatingOperatingWaterC);
     celsius(input.outdoorAirC);
     const dispatch = input.ambientDispatch;
     if (!dispatch || (dispatch.kind !== 'TH_C' && dispatch.kind !== 'TH_D_ISOLATED_SHARED_HP')) {

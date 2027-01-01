@@ -19,7 +19,7 @@ use crate::seasons::Calc;
 use crate::tank::*;
 use crate::ventilation::*;
 use crate::year::*;
-use crate::room::{possible, HourBalance};
+use crate::room::{extreme, HourBalance};
 
 /// Where a heater stands. The factor is that of the space around it, 1 outdoors.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -233,6 +233,8 @@ pub struct Counts {
     pub water_asked: f64,
     pub water_given: f64,
     pub restarts: u32,
+    /// With water in the pipes that `room::extreme` names.
+    pub hours_extreme: u32,
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -584,6 +586,7 @@ impl Plant for HousePlant<'_> {
         }
 
         // The heating, one generation after the other.
+        let mut too_far = false;
         let makes_water = matches!(e.water, WaterSource::BoilerTank { .. } | WaterSource::BoilerDirect { .. });
         for (k, s) in e.systems.iter().enumerate() {
             let demand = &mut self.demands[k];
@@ -594,8 +597,7 @@ impl Plant for HousePlant<'_> {
                 let (mut resid, mut top) = (0.0, f64::MIN);
                 for (pipes, list) in &s.nets {
                     let n = pipes.hour(need_of(list), theta_i, theta_e, base);
-                    possible("the water of the heating", n.departure)?;
-                    possible("the water of the heating", n.ret)?;
+                    too_far |= extreme("the water of the heating", &n)?;
                     recup_pipes += n.lost_inside;
                     recup_pumps += 0.5 * n.w_pump;
                     month.pumps += n.w_pump;
@@ -745,6 +747,7 @@ impl Plant for HousePlant<'_> {
         } else {
             recup_pipes + 0.6 * (recup_pumps + w_in + recup_gen * self.warms)
         };
-        Ok(Given { recup_conv: 0.5 * recup, recup_rad: 0.5 * recup, q_req_gen_ch: asked_of_all, q_req_gen_fr: cold_asked, used: [month.ch[0] - before[0], month.ecs[0] - before[1], month.pumps - before[2], month.ch[1] - before[3], month.ecs[1] - before[4], month.fr - before[5]] })
+        self.counts.hours_extreme += too_far as u32;
+        Ok(Given { extreme: too_far, recup_conv: 0.5 * recup, recup_rad: 0.5 * recup, q_req_gen_ch: asked_of_all, q_req_gen_fr: cold_asked, used: [month.ch[0] - before[0], month.ecs[0] - before[1], month.pumps - before[2], month.ch[1] - before[3], month.ecs[1] - before[4], month.fr - before[5]] })
     }
 }

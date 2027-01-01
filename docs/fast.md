@@ -70,7 +70,7 @@ The file has 1200 kB, or 450 kB with gzip. The main entry of the library neither
 
 ## What it refuses
 
-It refuses a study before it calculates anything, except for `ALTITUDE` and `STOPPED`, with a code that stays the same between versions. It never leaves something out in silence: a field of a declaration that nobody told it about is refused too. Nor does it answer where the library does not. For that it lets the library begin the year and calculate its first hour, which takes about 1 ms for the Bbio and 6 to 10 ms for the DH and the Cep.
+It refuses a study before it calculates anything, except for `STOPPED`, with a code that stays the same between versions. It never leaves something out in silence: a field of a declaration that nobody told it about is refused too. Nor does it answer where the library does not. For that it lets the library begin the year and calculate its first hour, which takes about 1 ms for the Bbio and 6 to 10 ms for the DH and the Cep.
 
 | Code | Why |
 | --- | --- |
@@ -98,13 +98,12 @@ It refuses a study before it calculates anything, except for `ALTITUDE` and `STO
 | `VENTILATION` | DH and Cep: the ventilation is not in the list below |
 | `EQUIPMENT` | DH and Cep: the heating, the hot water or another use has equipment outside the list below |
 | `COOLING` | Cep: the machine that cools the rooms is not in the list below |
-| `ALTITUDE` | Cep: at exactly 400 or 800 m the method gives two values for the lump sum for cooling. Only with a DH above 350 |
 | `FANS` | DH and Cep: ceiling fans of several homes, or described in another way than the library does |
 | `OPENING` | DH and Cep: the windows open in a way that it does not know |
 | `UNKNOWN_FIELD` | The study has a field that it was never told about |
 | `INCOMPLETE` | A number that it needs is missing |
 | `LIBRARY` | The library itself does not calculate this study, and `reason` has its words. `study.preflight` cannot tell, because the library finds it at the start of the year: a machine that contradicts another, or a state before the first hour that is not possible |
-| `STOPPED` | The calculation stops on a value of this house, and `reason` says on which. The library mostly stops there too: a temperature of the rooms or of the heating water outside the range from -50 to 100 °C, or windows that lose more heat with open shutters than the rooms can give them |
+| `STOPPED` | The calculation stops on a value of this house, and `reason` says on which. The library mostly stops there too: a temperature of the rooms outside the range from -50 to 100 °C, or windows that lose more heat with open shutters than the rooms can give them |
 
 Boxes of roller shutters count in all three, by their area and U-value: `building.envelope.vrBoxes` of a full declaration, in a window or behind the lintel.
 
@@ -151,17 +150,17 @@ For the DH of offices and teaching it knows, in one group or in several:
 - **Windows** that people open, or a control with the settings of the text or with its own for each season.
 - **Ventilation:** one or several balanced units, with or without an exchanger and a bypass, with a coil against frost, and with stronger ventilation against heat. Water may evaporate in their stale air. In the DH they may also have a coil that warms the fresh air. A unit can blow air of the rooms in again (type 2), and in the DH also follow the need of the rooms (types 3 and 4). Systems that only extract. Rooms that are aired by hand.
 - **Hot water:** electric tanks, the tank of a machine that also heats the rooms, or the heaters that the text assumes in a project without any.
-- **Heating** through one kind of electric heater, indoor unit, radiator or heated floor, or through the emitters that air-to-air machines and machines on water describe themselves. What makes the heat does not count.
+- **Heating** through one kind of electric heater, indoor unit, radiator or heated floor, or through the emitters that air-to-air machines and machines on water describe themselves. With a heat network or a machine that warms water the pipes count, and nothing else of what makes the heat does.
 
 The Cep knows the same ventilation, lamps and hot water, and besides:
 
-- **Heating** by electric heaters or by equal air-to-air machines with one indoor unit or several, which may also cool. The fans of these units may be declared by their power, for all units or for none, and with the air that they move, so that their coils follow the need for cold (AMB-270).
+- **Heating** by electric heaters or by equal air-to-air machines with one indoor unit or several, which may also cool. The fans of these units may be declared by their power, for some units and not for others, and with the air that they move, so that their coils follow the need for cold (AMB-270).
 - **Machines on outdoor air whose water** warms, and may cool, fan coils, and warms floors, each on a circuit of its own, with electric heaters beside them. Each circuit may have pipes that lie outside the rooms or are shared. The machines may also warm the fresh air of a ventilation unit, against frost or to a set temperature, and cool it in the Cep, through pipes and a pump of their own.
-- **One machine on outdoor air for a floor and a tank,** which may cool the floor (AMB-415). In an hour in which the floor would need water above 100 °C after a weekend, the engine stops (`STOPPED`), and the library goes on (AMB-419).
+- **One machine on outdoor air for a floor and a tank,** which may cool the floor (AMB-415). After a weekend the floor can need water above 100 °C for an hour, and the calculation goes on, as in the library (AMB-419).
 - **A heat network** that warms radiators through pipes and pumps, and the coil that warms the fresh air of a ventilation unit. In 22 invented offices and schools the Cep is within 1e-8 kWh/m².
 - **Lifts and car parks** of the project, and solar panels.
 
-Machines that only cool are refused, and so are indoor units with fans of their own beside others without.
+Machines that only cool are refused.
 
 **Several groups of one zone** of offices or teaching: `fast.dhGroups(studies)` and `fast.cepGroups(studies)` take them as `simulateGroups` does, with one of them as the hall or without, and all four uses that have a DH (3, 4, 5 and 7) go the same way. Each group has the ventilation, the heaters or machines and the tanks of its own, and some may be cooled and others not. Several groups can also have one ventilation unit together, one set of electric heaters, also beside a machine that heats and cools one of them, or one or more equal electric tanks (`sharedAs`, AMB-486 and AMB-492). They can also have the tanks that the text assumes for a zone without hot water. A group in the middle of the building, without a wall outside, is taken too, if air leaks into another. Lifts, car parks and solar panels are those of the zone. A common ventilation unit with a coil is refused (`VENTILATION`). In 47 invented zones of two to four groups, with both sets of rules, each DH is within 1e-9 °C·h. The Cep of the 44 that it does not refuse is within 1e-11 kWh/m². In 60 other zones, each with something in common, the DH is within 3e-8 °C·h, and in one zone within 3e-5, where the library moves as much by itself when a wall gets larger by one part in 10¹². The Cep of the 56 that it does not refuse is within 1e-7 kWh/m².
 
