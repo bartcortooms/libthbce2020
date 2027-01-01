@@ -478,6 +478,40 @@ pub fn plant_of_several_uses(groups: &[f64], connected: bool) -> Vec<f64> {
     }
     joined(&[&[1.0], &v])
 }
+/// A heat pump on outdoor air for several circuits and a tank of 500 litres of hot water, for tests by hand: outdoors it gives the same at every temperature, it uses nothing at rest, and a part load costs nothing.
+pub struct PlainPump<'a> {
+    /// kW absorbed for heating and its COP with water of 42.5 °C, and the part by which each falls for a kelvin more.
+    pub kw: f64,
+    pub cop: f64,
+    pub falls: [f64; 2],
+    /// Constant temperature of the water for the rooms.
+    pub constant: Option<f64>,
+    /// The groups, and the parts of groups, that its heating circuits serve; its pipes to ventilation units; and the groups of the tank.
+    pub rooms: &'a [f64],
+    pub units: &'a [f64],
+    pub water: &'a [f64],
+}
+/// For hot water it absorbs 4 kW and gives 12 kW.
+#[allow(dead_code)]
+impl PlainPump<'_> {
+    /// The list of generations, outdoors. `apart`: a second machine with the same table for hot water warms the tank. `times`: in front of the kind of the hot water.
+    pub fn plant(&self, apart: bool, times: &[f64]) -> Vec<f64> {
+        let plain = [0.0, 1e12, 0.3, 1.0];
+        let no_limit = [0.0, 0.0, 0.0];
+        let rooms = lines(&[23.5, 32.5, 42.5, 51.0, 60.0], &[-15.0, -7.0, 2.0, 7.0, 20.0], (7.0, 42.5), [self.cop, 0.0, -self.falls[0]], [self.kw, 0.0, -self.falls[1]]);
+        let water = lines(&[5.0, 15.0, 25.0, 35.0, 45.0, 55.0, 65.0], &[-7.0, 2.0, 7.0, 20.0, 35.0], (7.0, 45.0), [3.0, 0.0, 0.0], [4.0, 0.0, 0.0]);
+        let tank = [500.0, 2.0, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 1.0, 0.3, 3000.0];
+        let heats = joined(&[&[0.0, 1.0, 1.0, self.rooms.len() as f64], self.rooms, &[0.0; 7], &[0.0, self.constant.is_none() as u8 as f64, self.constant.unwrap_or(0.0)], self.units]);
+        let taps = joined(&[&[1.0, self.water.len() as f64], self.water, &[0.0; 8]]);
+        let machine = joined(&[&[30000.0, 2.0], &rooms, &plain, &no_limit]);
+        if apart {
+            joined(&[&[2.0], &heats, &[0.0, 0.0, 1.0], &machine, &[0.0, 1.0, 0.0], &taps, &[3.0], &tank, &water, &plain, &no_limit, &[0.0, 0.0]])
+        } else {
+            joined(&[&[1.0], &heats, &taps, times, &[2.0], &tank, &water, &no_limit, &[1.0, 1.0], &machine])
+        }
+    }
+}
+
 /// An electric heater outside for the rooms, and a tank with an element, so large that it stays at 55 °C. It loses 10 W/K, so 320 W. It stands inside, or else a loop of these metres does, whose water of 53 °C comes back at 48 °C: each metre loses 30.5 W.
 pub fn quiet_plant(groups: &[f64], inside: bool, metres: f64) -> Vec<f64> {
     let groups = joined(&[&[groups.len() as f64], groups]);
