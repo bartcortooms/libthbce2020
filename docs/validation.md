@@ -166,6 +166,7 @@ A study file gives the insulation class of a substation as a number, and its for
 
 - **What decides is `rset-f`, not its Cep.** Hour by hour, the substation for its hot water loses what class 4 loses. Its Cep was right by chance: other parts that are too high and too low made up for each other.
 - **`rset-g` was too low already,** because of [its exchanger](#frost-in-the-exchanger-of-rset-g), so smaller losses move it further away.
+- **`rset-g` moved once more before the release.** These figures were measured before the last changes of version 0.25.0 came in. With all of them its two offices are 9.9 and 10.2 % too low with the closest rules, and 7.7 and 7.9 % as published. Version 0.25.0 itself refused the heating of these files, and 0.26.0 reads it again.
 
 ### Fifteen buildings, Cep calculated first
 
@@ -751,6 +752,24 @@ The table of uses was made before version 0.23.0. Since then the motor of the he
 - **Cooling was 15 % too high in two offices, for two reasons.** In `rset-ao` the rooms ask for nearly the same cold as in the file, in the same season and in about as many hours. The machines give it with the same power, but used too much at rest. With the [rule for homes](interpretations/air-to-air.md) they take the power at rest of their cooling mode, and the electricity is 2 % too high instead of 15. In `rset-an` only June differs: our season of cooling starts three weeks earlier. The other months agree, in cold and in electricity. Its file has one entered share of power at rest for all modes, and the machine keeps it (AMB-560), so the rule changes nothing there. It changes nothing in `rset-am` either, where both ways give the same power. We knew all these results, so this is no test.
 - <a id="the-planted-roofs-of-rset-am"></a>**`rset-am` is the only study with plants on a roof, and it cannot test them.** It gives them a season from hour 0 to hour 0, which is none, so they count as bare and our results are what they were before plants could be read ([AMB-657](interpretations/walls.md)). With leaves, from April to September or all year, the DH of the large group by the text would go from 16 to 15 % above the file, and with the closest rules from 5 to 6 %, where we had expected it to come closer. Bbio and Cep move by less than 0.1 %. The other differences in this study are larger, so it does not say which is right.
 - **What stays unexplained:** the start of cooling in `rset-an` and the DH of one group of higher education.
+
+## The legal limits, against the national database
+
+On 1 January 2027 we compared the maxima of the annex to article R. 172-4 with those that the ministry publishes for real buildings in the [OPEE database](https://www.data.gouv.fr/datasets/opee-observatoire-des-performances-energetiques-et-environnementales-des-batiments-neufs) (Observatoire des performances énergétiques et environnementales des bâtiments neufs, Licence Ouverte 2.0, edition of August 2026). The comparison covers 113,016 zones with a permit of 2022 to 2025. It tests the limits only, and says nothing about the results that are set against them.
+
+| Use | Zones | Limits | Same within rounding |
+| --- | ---: | --- | ---: |
+| Houses | 107,945 | Bbio, Cep and Cep,nr, all three | 107,718 (99.8 %) |
+| Houses | 107,945 | DH | 107,883 (99.9 %) |
+| Flats | 2,963 | Bbio, Cep and Cep,nr, all three | 2,946 (99.4 %) |
+| Flats | 2,963 | DH | 2,963 |
+| Primary and secondary schools | 285 | Bbio, DH | 285 |
+| Offices | 1,823 | DH | 1,823 |
+
+- **The area is worked back.** The database gives areas as ranges, so we took the area of houses and flats from the published adjustments for area. The check covers the formula and its tables, and not the choice of the area.
+- **What is left.** Of the 227 houses, 86 agree with the other edition of the annex. Most others, and most of the 17 flats, stand in category 2 while their published adjustment for noise or category is zero, which contradicts itself. For 62 houses we give no DH limit: their file states category 2 without the cooling or the climate that it requires, or no category.
+- **No limit is a limit too.** Offices in category 3 have no maximum for DH, and the database and the library agree on all 58.
+- **Not compared:** the Bbio and Cep limits of offices. They depend on the area of the whole building, which the ranges of the database do not give for a building with several zones. The library gives no Cep limit for schools yet.
 
 ## Imported study files
 
