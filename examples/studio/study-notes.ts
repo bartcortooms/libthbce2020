@@ -345,6 +345,7 @@ const read: Partial<Record<Code, string>> = {
   SCHOOL_YEAR_NOT_COMPARED:
     'Aucun DH ni Cep d’une école, d’un collège ou d’un lycée n’a encore été comparé avec ce calcul (AMB-570).',
   CANTEEN_YEAR_NOT_COMPARED: 'Aucun DH ni Cep d’une cantine scolaire n’a encore été comparé avec ce calcul (AMB-642).',
+  SPORTS_HALL_YEAR_NOT_COMPARED: 'Aucun DH ni Cep d’un gymnase n’a encore été comparé avec ce calcul (AMB-644).',
   NO_NOISE_CATEGORY:
     'Le fichier ne donne pas la catégorie de contraintes extérieures (Categorie_CE) : le DH maximal n’est donc pas connu. La date du permis sert quand même (AMB-571).',
   NO_CEP_OF_GROUPS:
@@ -1124,7 +1125,8 @@ const silent = new Set([
   'TEACHING_ONE_STUDY',
   'TEACHING_DH_ONE_STUDY',
   'SCHOOL_YEAR_NOT_COMPARED',
-  'CANTEEN_YEAR_NOT_COMPARED'
+  'CANTEEN_YEAR_NOT_COMPARED',
+  'SPORTS_HALL_YEAR_NOT_COMPARED'
 ])
 /** Without homes these only stand for the conventional building of Bbio. DH and Cep have what is installed. */
 const conventional = new Set([

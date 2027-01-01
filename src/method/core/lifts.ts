@@ -63,8 +63,8 @@ const nightS = 8 * daysInYear * secondsInHour
 export const OFFICE_LIFT_NIGHT_S = (12 * daysInYear + 52 * 48 + 9 * 24) * secondsInHour
 /** Table 310, pp. 1300 and 1301: trips that one person makes in a year, by the use of the zone. */
 export const TRIPS_OF_USE = { [UsageType.COLLECTIVE_HOUSING]: 1582.4, [UsageType.OFFICE]: 1731.9, [UsageType.PRIMARY_EDUCATION]: 804, [UsageType.SECONDARY_EDUCATION_DAY]: 1206, [UsageType.HIGHER_EDUCATION]: 1608,
-  [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: 402, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: 1206 } as const
-/** The same in the editions before that of 19 March 2026 (AMB-491). Higher education and canteens came with the new one. */
+  [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: 402, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: 1206, [UsageType.SPORTS_FACILITY]: 2680 } as const
+/** The same in the editions before that of 19 March 2026 (AMB-491). Higher education, canteens and sports halls came with the new one. */
 const TRIPS_BEFORE_2026: Partial<Record<UsageType, number>> = { [UsageType.COLLECTIVE_HOUSING]: 1600, [UsageType.OFFICE]: 1700, [UsageType.PRIMARY_EDUCATION]: 800, [UsageType.SECONDARY_EDUCATION_DAY]: 1200 }
 export const tripsOf = (usage: keyof typeof TRIPS_OF_USE, edition?: AnnexEdition): number => (edition === 'BEFORE_MAY_2026' ? TRIPS_BEFORE_2026[usage] : undefined) ?? TRIPS_OF_USE[usage]
 export const TRIPS_IN_OFFICES = TRIPS_OF_USE[UsageType.OFFICE]

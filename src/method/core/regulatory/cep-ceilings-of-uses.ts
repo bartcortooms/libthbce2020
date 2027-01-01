@@ -1,7 +1,7 @@
 /**
- * The highest Cep and Cep,nr of school canteens, for permits from 1 May 2026. That of homes is in the calculators of their maxima.
- * @source ✅ Annexe à l'article R.172-4, II.II and III.II.26 and 27: the table of the means, and Mcgéo of each use. Mccombles, Mcsurf_moy, Mcsurf_tot, Mccat and, from July 2026, McHSP are 0.
- * The edition from 1 May 2026 and the one from 1 July 2026 have the same values (AMB-641).
+ * The highest Cep and Cep,nr of sports halls and school canteens, for permits from 1 May 2026. That of homes is in the calculators of their maxima.
+ * @source ✅ Annexe à l'article R.172-4, II.II and III.II.25 to 27: the table of the means, and Mcgéo of each use. Mccombles, Mcsurf_moy, Mcsurf_tot, Mccat and, from July 2026, McHSP are 0.
+ * The edition from 1 May 2026 and the one from 1 July 2026 have the same values (AMB-641 and AMB-643).
  */
 import { UsageType } from '../building/types.js';
 import { getAltitudeBand } from './climate-zones.js';
@@ -17,6 +17,14 @@ interface Means {
   readonly geography: Record<AltitudeBand, readonly number[]>;
 }
 const ceilings: Partial<Record<UsageType, Means>> = {
+  [UsageType.SPORTS_FACILITY]: {
+    cep: 116, cepNr: 94,
+    geography: {
+      '<400m': [0, 0.1, 0.1, -0.1, 0, 0, 0.4, 0.25],
+      '400-800m': [0.05, 0.1, 0.05, -0.05, 0, -0.05, 0.2, 0.05],
+      '>800m': [0.1, 0.15, 0.1, 0.05, 0.1, 0, 0.1, 0],
+    },
+  },
   [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: {
     cep: 251, cepNr: 119,
     geography: {

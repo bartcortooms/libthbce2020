@@ -32,8 +32,8 @@ export function crossedAsEntered(building, indicator, profile) {
 /** The ids of the rules that a study asks for in place of the published ones. */
 export function rulesOf({ building, bbio }) {
   const ids = rulesOfProfile('bbio', bbio.comparisonProfile, supported)
-  // The first was found in homes, and the library keeps it for homes. It has the two others for homes, offices and teaching (AMB-531).
-  const keptOut = building?.zones.some(({ usage }) => lib.hasRooms(usage) && !lib.hasSummer(usage)) ? ['COOLING_START_THRESHOLD', 'HEATING_START_SUM', 'AIR_DENSITY_WITHOUT_HUMIDITY'] : ['COOLING_START_THRESHOLD']
+  // The library keeps this one for homes, in which it was found.
+  const keptOut = ['COOLING_START_THRESHOLD']
   return building?.zones.some(({ usage }) => lib.hasRooms(usage)) ? [...ids.filter(id => !keptOut.includes(id)), ...rulesOfRooms(building, namesOf('bbio', bbio.comparisonProfile))] : ids
 }
 const has500Lux = ({ usage, groups }) => {

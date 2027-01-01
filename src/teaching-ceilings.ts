@@ -122,12 +122,23 @@ export type SportsHallBbioFacts = Pick<HouseCeilingFacts, 'permitDepositDate' | 
  */
 export function sportsHallBbioCeiling(facts: SportsHallBbioFacts): Ceiling<'points', { readonly geography: number }> {
   return guarded(() => {
-    const input = snapshot(facts, 'ceilings')
-    requireKeys(input, ['permitDepositDate', 'climateZone', 'altitude'], 'ceilings')
-    const { permitDepositDate, climateZone, altitude } = input
-    if (!isPermitDate(permitDepositDate) || permitDepositDate < '2026-05-01') invalid('ceilings.permitDepositDate', 'Give the date of the permit as YYYY-MM-DD. Sports halls have a maximum from 1 May 2026.')
-    requirePlace(climateZone, altitude)
-    const { base, exact, geography } = bbioCeilingOfUse(UsageType.SPORTS_FACILITY, { climateZone, altitude })!
+    const { base, exact, geography } = bbioCeilingOfUse(UsageType.SPORTS_FACILITY, hallOf(facts))!
     return { maximum: project(exact), unit: 'points', base, coefficients: { geography } }
   })
+}
+
+/** ✅ The same annexe, II.II and III.II.25 (AMB-643): the highest Cep and Cep,nr allowed for that hall, the same in the editions from 1 May and from 1 July 2026. Only the place counts. */
+export function sportsHallCepCeilings(facts: SportsHallBbioFacts): CepCeilings {
+  return guarded(() => {
+    const { cep, cepNr } = cepCeilingsOfUse(UsageType.SPORTS_FACILITY, hallOf(facts))!
+    return { cep: energyCeiling(cep), cepNr: energyCeiling(cepNr) }
+  })
+}
+function hallOf(facts: SportsHallBbioFacts): Pick<SportsHallBbioFacts, 'climateZone' | 'altitude'> {
+  const input = snapshot(facts, 'ceilings')
+  requireKeys(input, ['permitDepositDate', 'climateZone', 'altitude'], 'ceilings')
+  const { permitDepositDate, climateZone, altitude } = input
+  if (!isPermitDate(permitDepositDate) || permitDepositDate < '2026-05-01') invalid('ceilings.permitDepositDate', 'Give the date of the permit as YYYY-MM-DD. Sports halls have a maximum from 1 May 2026.')
+  requirePlace(climateZone, altitude)
+  return { climateZone, altitude }
 }

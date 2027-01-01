@@ -34,7 +34,7 @@ describe('the daylight of a room', () => {
     const own = { controlPowerWPerM2: 0, presenceControl: 1, daylightControl: 1, separateDaylightControl: false }
     input.locals[0].lamps = { ...own, powerWPerM2: 10, desk: { illuminanceLux: 500, wattsPerM2PerLux: 0.02 } }
     input.locals[1].lamps = { ...own, powerWPerM2: 4 }
-    const installed = rule => installedLampsWPerM2(input, UsageType.OFFICE, 200, 1, 'a', rule), toilets = 0.5 * 4 * 0.7
+    const installed = rule => installedLampsWPerM2(input, UsageType.OFFICE, { large: 0, others: 200 }, 1, 'a', rule), toilets = 0.5 * 4 * 0.7
     expect(installed()).toBeCloseTo(0.5 * 9 * (1 - 0.7 / 6) + toilets, 12)
     expect(installed(RULE)).toBeCloseTo(0.5 * 9 * 0.65 + toilets, 12)
   })

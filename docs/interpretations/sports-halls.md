@@ -2,7 +2,7 @@
 
 Section and equation numbers are those of Annexe III unless another source is named. The interpretations have no official standing. [Every AMB number and its page](README.md).
 
-The Bbio is calculated for municipal and school sports halls (use 25). **No study has checked them.** They have no DH and no Cep here. A sports hall is declared, by itself or as another [part](../parts.md#sports-halls) of a school, or read from a [study file](../rsee/import.md#canteens-and-sports-halls). Private sports buildings (28) and changing rooms alone (18) are uses of their own, and not here yet.
+The Bbio is calculated for municipal and school sports halls (use 25). **No study has checked them.** Their [DH and Cep](#dh-and-cep-of-sports-halls) are calculated too. A sports hall is declared, by itself or as another [part](../parts.md#sports-halls) of a school, or read from a [study file](../rsee/import.md#canteens-and-sports-halls). Private sports buildings (28) and changing rooms alone (18) are uses of their own, and not here yet.
 
 ## Bbio of sports halls
 
@@ -25,6 +25,29 @@ The Bbio is calculated for municipal and school sports halls (use 25). **No stud
 - **AMB-503 · Highest Bbio of sports halls** (annex to article R. 172-4, II.I, III.I and III.I.25). `sportsHallBbioCeiling` gives 94 points with the term for the place. In zones H2d and H3 below 400 m that term adds 55 %. Area, noise and the category of external constraints change nothing. The use is in the annex from 1 May 2026 on and not in the one before, so there is no maximum for an earlier permit.
   - *Doubt:* none for the values.
 
+## DH and Cep of sports halls
+
+- **AMB-643 · DH and Cep of sports halls** (§13.5, §13.3.3, §4.1.3 and chapter 15, §5.9.3.6, §7.1.3, §9.5, §9.6, §9.24 and §10.1; annex to article R. 172-4, II.II, III.II.25 and III.IV). Use 25 has the DH and the Cep of [offices](offices.md#dh-of-offices), as teaching and [canteens](teaching.md) have (AMB-641), with the same `officeEquipment` and the numbers of its own use. **No study of a sports hall has been compared with any of this.**
+
+  | | Sports hall (25) | Where |
+  | --- | ---: | --- |
+  | Highest DH in category 1, °C·h | 2000 | III.IV |
+  | The same when air-conditioned in H2d or H3 | 4600 | III.IV |
+  | The same in category 2 | 5000 | III.IV |
+  | Cep and Cep,nr before the term for the place, kWh of primary energy per m² | 116 and 94 | II.II |
+  | Hot water at 40 °C, litres per m² and week | 13.2 | Tableau 277, p. 1054 |
+  | Cold plugs in an hour with a draw | 2 | Tableau 279, p. 1072 |
+  | Trips in a lift for each person in a year | 2680 | Tableau 310, p. 1301 |
+  | Lump sum for cooling, kWh of primary energy per m² and °C·h | 0.009 | Tableau 335, pp. 1383 and 1384 |
+
+  - *Maxima.* They hold for permits from 1 May 2026. The edition from that day and the one from 1 July 2026 have the same values. The annexe has no column for category 3, so there is no highest DH there. `sportsHallCepCeilings` gives the two of the energy, in which only the place counts.
+  - *Hot water.* No part of it is for showers (« Autres usages » in Tableau 274, p. 1047), although a hall has showers. §9.24.2 (p. 1294) lists the uses that get small electric heaters in a project without hot water, and it names no sports hall. So such a project is refused, as for canteens.
+  - *Lamps in a room of large volume.* The lamps of the hall follow the daylight of its own windows, and those of the other rooms the daylight of theirs (Eqs. 783 and 784, p. 483), as in the Bbio (AMB-501). C1 is the one of each room in Tableau 78 (p. 490).
+  - *Shutters and blinds after a hot day* have the column « Autres » in Tableau 34 (p. 218): at least 70 % closed by day when people are there and 60 % when nobody is, with a motor or without. At night they are 70 % closed, the one value printed, also for roller blinds, which are 20 % closed on other nights.
+  - *Closest rules* are those of offices and teaching (AMB-531), now also the two of the Bbio from version 0.25.0 (AMB-625 and AMB-626). The physics is the same. Nothing supports or contradicts them in a sports hall. In two invented halls they move the closest Bbio by −0.01 and +0.03 %. The rule for rooms that daylight does not reach altogether stays out of halls (AMB-510).
+  - *Checked.* The calculation in Rust was written from the specification alone. In nine invented halls whose windows stay shut, its DH and Cep are those of the library within 1e-7, published and closest. With windows that open the two can drift apart, as the library drifts from itself: in one hall a wall that loses one part in ten billion more or less moves the DH of the library by up to 2.4 °C·h of 2896 ([AMB-217](openings.md)).
+  - *Doubt: medium.* The numbers are printed, and no result has confirmed them.
+
 ## Sports halls and canteens in a study file
 
 We have seen no study file with a sports hall or a canteen. What follows rests on the published format and on the text. The tests use invented files.
@@ -40,6 +63,8 @@ We have seen no study file with a sports hall or a canteen. What follows rests o
     - Room 4 has the weak or rarely used lamps of a service room, and room 2 has not.
     - The light of our Bbio is about half of that in the results of the file. With the floor shares of chapter 15 and no daylight, the wrong order gives 1.8 W/m² for the lamps in place of 4.0.
   - *Doubt:* small for canteens, medium for sports halls until a real file has shown its numbers. *Effect:* large if the order is wrong, because the hall is most of the building.
+- **AMB-644 · Equipment of a sports hall in a study file** (`importRseeOfficeGroups`). It is read as that of a school (AMB-570) and of a canteen (AMB-642): the format has one description of equipment for every use. A file without hot water has a DH and no Cep (AMB-643).
+  - *Doubt: medium.* We have seen no file of a sports hall, so neither the codes nor a result has been checked. The note `SPORTS_HALL_YEAR_NOT_COMPARED` says so.
 - **AMB-505 · Which rooms a window lights in a study file** (Tableau 35, pp. 229, 230 and 242). `Baie/Type_volume` and `Baie/Type_Baie` have the names and the codes of Tableau 35, and the format allows exactly those numbers. Type_volume 1 is another room, and the text then sets Type_baie to 2 whatever was entered, so we do not read it. With Type_volume 0 the window belongs to the hall: Type_Baie 0 is `LARGE_ROOM` and 1 is `LARGE_ROOM_EVENLY` (AMB-501 and AMB-502).
   - *Refused:* a missing or unknown Type_volume, and a window of the hall whose Type_Baie is missing or 2. So is what a declaration refuses, such as a wall window that lights the hall evenly.
   - *A hall that no window lights* is read as written, with the note `HALL_WITHOUT_DAYLIGHT`. It can be true, but also a field that somebody left at its default.

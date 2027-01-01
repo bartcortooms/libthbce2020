@@ -418,7 +418,7 @@ const startOfCooling =
       )
     )
 
-/** Homes, offices, teaching and canteens: the uses that take these two rules. */
+/** Homes, offices, teaching, canteens and sports halls: the uses that take these two rules. */
 const takesBoth = (zone: Zones[number]) => isOfHomes(zone) || hasSummer(zone.usage)
 const startOfHeating = ({ building }: Ruled) =>
   rule(

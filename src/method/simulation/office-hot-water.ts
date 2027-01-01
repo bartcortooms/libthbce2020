@@ -31,8 +31,8 @@ export interface OfficeHotWaterPipes {
 }
 /** ✅ Table 279 (p. 1072): cold plugs in an hour with a draw. Offices have 2. */
 const COLD_PLUGS: Partial<Record<UsageType, 2 | 3>> = { [UsageType.PRIMARY_EDUCATION]: 2, [UsageType.SECONDARY_EDUCATION_DAY]: 3, [UsageType.HIGHER_EDUCATION]: 3,
-  [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: 2, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: 2 };
-/** ✅ §9.24.2 (p. 1294): the uses here for which the text assumes heaters when the project has none. It names no canteen (AMB-641). */
+  [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: 2, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: 2, [UsageType.SPORTS_FACILITY]: 2 };
+/** ✅ §9.24.2 (p. 1294): the uses here for which the text assumes heaters when the project has none. It names no canteen and no sports hall (AMB-641 and AMB-643). */
 const withAssumedHeaters: ReadonlySet<UsageType> = new Set([UsageType.OFFICE, UsageType.PRIMARY_EDUCATION, UsageType.SECONDARY_EDUCATION_DAY, UsageType.HIGHER_EDUCATION]);
 /** What the pipes and taps of a use need beside those of offices. */
 export interface WaterOfUse { readonly emitter: { readonly usage?: UseWithSummer }; readonly network: { readonly coldPlugsPerHour?: 2 | 3 } }
@@ -157,7 +157,7 @@ export function* hotWaterHour({ shared, advance }: PreparedOfficeHotWater, endHo
 
 function requireKind(declared: OfficeHotWater, usage: UsageType): asserts declared is AssumedOfficeHotWater | OfficeElectricTanks {
   if (declared?.kind !== 'NONE_IN_THE_PROJECT' && declared?.kind !== 'ELECTRIC_TANKS') throw new Error("Hot water of offices is 'NONE_IN_THE_PROJECT', 'ELECTRIC_TANKS' or 'TANK_OF_THE_MACHINE'.");
-  if (declared.kind === 'NONE_IN_THE_PROJECT' && !withAssumedHeaters.has(usage)) throw new Error('Annexe III assumes no hot water for a school canteen without any (§9.24.2, p. 1294), and its need for hot water is large. Declare what makes its hot water.');
+  if (declared.kind === 'NONE_IN_THE_PROJECT' && !withAssumedHeaters.has(usage)) throw new Error('Annexe III assumes no hot water for a school canteen or a sports hall without any (§9.24.2, p. 1294), and its need for hot water is large. Declare what makes its hot water.');
 }
 
 /** Prepares the hot water of a group. The heat of an hour reaches the rooms in the next one (§11.1.1). */

@@ -56,6 +56,12 @@ export function randomPart(seed, given) {
 }
 /** A school canteen with one meal a day or three, in turn. */
 export const randomCanteen = seed => randomPart(seed, 26 + seed % 2)
+/** A sports hall, in every second one with a window of the other rooms. */
+export function randomHall(seed) {
+  const hall = randomPart(seed, 25), { windows } = hall.building.envelope
+  if (seed % 2 === 1 && windows.length > 1) windows.at(-1).lights = 'OTHER_ROOMS'
+  return hall
+}
 /** Water that evaporates in the stale air, in every second office, and windows that a control opens. Dice of its own: the rest of an office stays as it was. */
 function againstHeat(seed, { building, officeEquipment }) {
   const { chance, between, one } = dice(seed + 9e6), { unit } = officeEquipment.ventilation
@@ -90,6 +96,7 @@ export async function* rooms(from = 0, number = 5, of = randomPart) {
 export const handling = (from, number) => rooms(from, number, seed => withRecirculation(seed, seed % 2 === 1))
 export const blinds = (from, number) => rooms(from, number, blinded(randomPart))
 export const canteens = (from, number) => rooms(from, number, seed => seed % 3 === 2 ? blinded(randomCanteen)(seed) : randomCanteen(seed))
+export const halls = (from, number) => rooms(from, number, seed => seed % 3 === 2 ? blinded(randomHall)(seed) : randomHall(seed))
 const homes = study => profile => T.withComfortProfile(study, profile)
 export async function* flats(from = 0, number = 5) {
   for (const seed of count(from, +number)) {
@@ -111,7 +118,7 @@ export async function* imported(weather, by, ...files) {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [kind, ...rest] = process.argv.slice(2), from = { rooms, canteens, blinds, handling, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
+  const [kind, ...rest] = process.argv.slice(2), from = { rooms, canteens, halls, blinds, handling, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
   for await (const [name, studyBy] of from(...rest)) for (const profile of ['published', 'closest']) {
     let line
     try { line = await compareDhBuilding(studyBy(profile)) } catch (error) { line = { library: String(error.stack ?? error).slice(0, 300) } }

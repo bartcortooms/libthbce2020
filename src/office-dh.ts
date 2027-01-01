@@ -97,7 +97,7 @@ const hasOwnEmitters = (heating: OfficeHeating | undefined) => heating?.kind ===
 export function prepareOfficeDh(input: BioclimaticDeclaration, building: Building): OfficeDhPlan | undefined {
   const { officeEquipment, dhFiling } = input
   for (const [path, value] of Object.entries({ officeEquipment, dhFiling })) {
-    if (value !== undefined && !hasDhWithRooms(input)) invalid(path, 'Only a study of offices, teaching or a school canteen has this field. A home declares its installation in a whole study.')
+    if (value !== undefined && !hasDhWithRooms(input)) invalid(path, 'Only a study of offices, teaching, a school canteen or a sports hall has this field. A home declares its installation in a whole study.')
   }
   if (officeEquipment === undefined) {
     if (dhFiling !== undefined) invalid('dhFiling', 'Declare officeEquipment too. Without it there is no DH to compare.')

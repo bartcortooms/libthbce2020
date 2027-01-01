@@ -62,22 +62,6 @@ describe('the DH of teaching', () => {
   }, 60_000)
 })
 
-describe('several groups of a zone', () => {
-  it('are refused for sports halls, which have a Bbio only', async () => {
-    const hall = id => {
-      const { officeEquipment, ...rest } = teaching(7, { id, factor: 0.5 }), [zone] = rest.building.zones
-      delete rest.dhFiling
-      zone.usage = 25
-      zone.groups[0].roomLighting.locals = [['SPORTS_HALL', 0.7], ['SHOWERS', 0.2], ['SERVICE_ROOM', 0.1]].map(([type, areaRatio]) => ({ id: type, type, areaRatio, daylightAccessRatio: 0.5 }))
-      for (const window of rest.building.envelope.windows) window.lights = 'LARGE_ROOM'
-      return { officeEquipment, rest }
-    }
-    const { officeEquipment, rest } = hall('a')
-    expect(() => study({ ...rest, officeEquipment })).toThrow(/Only a study of offices, teaching or a school canteen has this field/)
-    await expect(together([rest, hall('b').rest])).rejects.toThrow(/Sports halls \(use 25\) have a Bbio only/)
-  })
-})
-
 describe('one ventilation unit for several groups', () => {
   let whole
   beforeAll(async () => { whole = await simulate(study(teaching(7, { water: false })), { indicators: ['dh'] }) }, 60000)

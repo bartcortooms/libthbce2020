@@ -56,6 +56,7 @@ const wording = {
   TEACHING_DH_ONE_STUDY: 'The DH of only one building for higher education has been compared with this calculation (AMB-485).',
   SCHOOL_YEAR_NOT_COMPARED: 'No DH or Cep of a school has been compared with this calculation yet (AMB-570).',
   CANTEEN_YEAR_NOT_COMPARED: 'No DH or Cep of a school canteen has been compared with this calculation yet (AMB-642).',
+  SPORTS_HALL_YEAR_NOT_COMPARED: 'No DH or Cep of a sports hall has been compared with this calculation yet (AMB-644).',
   NO_NOISE_CATEGORY: 'The file does not give the category of external constraint (Categorie_CE), so the highest DH allowed is not known. The date of the permit is still used (AMB-571).',
   NO_CEP_OF_GROUPS: 'Another group of the zone has equipment whose energy is not calculated. The groups share their air and perhaps their equipment, so none of them has a Cep.',
   SHARED_PLANT: 'Electric heaters or a hot water tank that serve several groups. Each group has its part of the electricity by what it asks for in the hour, and of the heat that a tank loses by floor area (Annexe III Eqs. 988 to 998, AMB-492).',
@@ -80,7 +81,7 @@ const wording = {
   // No Cep.
   OFFICE_HEATING: 'Heating by something else than one sort of electric heaters, of air-to-air machines, of radiators on a heat network, of one machine that warms a floor and the taps, or of machines on outdoor air behind fan coils and floors, or with values that are missing.',
   OFFICE_PREHEATING: 'A coil that warms the supplied air, without the circuit of a heat network or of machines on outdoor air behind it, or without its temperatures. Coils in more than one ventilation unit of a group have this code too (AMB-573).',
-  OFFICE_WATER: 'Hot water from something else than electric tanks in the heated rooms or the machine of the heating, or with values that are missing. Or offices of more than 750 m² without hot water, for which the text needs the area of each storey, or a school canteen without any, for which the text assumes none (AMB-641).',
+  OFFICE_WATER: 'Hot water from something else than electric tanks in the heated rooms or the machine of the heating, or with values that are missing. Or offices of more than 750 m² without hot water, for which the text needs the area of each storey, or a school canteen or sports hall without any, for which the text assumes none (AMB-641 and AMB-643).',
   OFFICE_COOLING: 'Cooling of the supplied air, or of the rooms, by something else than machines on outdoor air that also heat them.',
   OFFICE_AIR_TREATMENT: 'A ventilation unit that humidifies the air in winter, or that protects its exchanger from frost without a circuit of warm water that can be calculated.',
   OFFICE_UNIT_COILS: 'An air handling unit that heats or cools the rooms by their need. The second calculation of the hour, with its coils, is not there yet (Annexe III §6.3.3.5, AMB-595).',
@@ -400,7 +401,7 @@ function ventilationOf(reading: Reading, common: Lines): OfficeVentilation | und
 
 /** The hot water of the group. What several groups share is left out of all when it cannot be read for one of them. */
 function hotWaterOf(reading: Reading, usage: number, areaM2: number, zoneAreaM2: number): Pick<OfficeEquipment, 'hotWater'> {
-  const { approximated, inGroups } = reading, hotWater = officeHotWaterOf(reading, areaM2, isCanteen(usage) ? 'NOT_ASSUMED' : zoneAreaM2, code => approximated.add(code))
+  const { approximated, inGroups } = reading, hotWater = officeHotWaterOf(reading, areaM2, isCanteen(usage) || usage === 25 ? 'NOT_ASSUMED' : zoneAreaM2, code => approximated.add(code))
   if (hotWater === 'UNKNOWN') return {}
   const own = hotWater.kind === 'ELECTRIC_TANKS' && hotWater.sharedAs === undefined
   return own || inGroups?.tanks !== false ? { hotWater } : {}
@@ -509,7 +510,7 @@ const areaOf = ({ declaration }: RseeImport) => declaration.building.zones[0]!.g
 export function importRseeOffice(xml: string, options: RseeImportOptions = {}): RseeOfficeImport {
   const envelope = importRsee(xml, options)
   const rooms = roomsOf(envelope.report.building.usage)
-  if (rooms !== 3) refuse('UNSUPPORTED_ELEMENT', (rooms ? 'This building is for ' + saidOf(rooms) + '.' : 'This building has homes.') + ' importRseeOffice reads offices, importRseeOfficeGroups schools, school canteens and higher education too, and importRseeSummer the DH of homes.')
+  if (rooms !== 3) refuse('UNSUPPORTED_ELEMENT', (rooms ? 'This building is for ' + saidOf(rooms) + '.' : 'This building has homes.') + ' importRseeOffice reads offices, importRseeOfficeGroups schools, school canteens, sports halls and higher education too, and importRseeSummer the DH of homes.')
   if (envelope.declaration.building.zones[0]!.groups.length > 1) {
     const blockers = new OfficeLines()
     blockers.add('OFFICE_GROUPS', envelope.declaration.building.zones[0]!.groups.length)
@@ -532,6 +533,7 @@ function studyOf(envelope: RseeImport, simulation: XmlNode, records: Records, zo
   if (usage === 7) reading.approximated.add('TEACHING_DH_ONE_STUDY')
   if (isSchool(usage)) reading.approximated.add('SCHOOL_YEAR_NOT_COMPARED')
   if (isCanteen(usage)) reading.approximated.add('CANTEEN_YEAR_NOT_COMPARED')
+  if (usage === 25) reading.approximated.add('SPORTS_HALL_YEAR_NOT_COMPARED')
   const inertia = inertiaOf({ ...shared, records: reading.records, shab: group.area }, { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) })
   for (const bay of building.envelope.windows as { hasSecondPM?: boolean, protectedAssembledSolarFactors?: { c?: object, e?: object } }[]) {
     bay.hasSecondPM ??= false
@@ -563,9 +565,6 @@ export interface RseeOfficeGroupsImport {
   readonly options: Pick<GroupsOptions, 'hall'>
 }
 
-/** The uses with a DH and a Cep: offices, primary and secondary schools, higher education, and school canteens. */
-const withYear: ReadonlySet<number> = new Set([3, 4, 5, 7, 26, 27])
-
 /** The envelope of one group as that of a whole building. Cooling belongs to a group (i_clim, §8.4, AMB-495). */
 function envelopeOfGroup(whole: RseeImport, place: number, isCooled: boolean): RseeImport {
   const { declaration, report } = whole, { building, bbio } = declaration, zone = building.zones[0]!, group = zone.groups[place]!, { envelope: surfaces } = building
@@ -587,12 +586,12 @@ function envelopeOfGroup(whole: RseeImport, place: number, isCooled: boolean): R
 }
 
 /**
- * Import a building of offices, a school, a school canteen or a building for higher education in one or several groups, for the DH of each and for the Cep. Give the declarations of all groups together to
+ * Import a building of offices, a school, a school canteen, a sports hall or a building for higher education in one or several groups, for the DH of each and for the Cep. Give the declarations of all groups together to
  * `simulateGroups` with `options`: they share the air of their zone, and perhaps a ventilation unit, heaters or a tank. The envelope is the one of `importRsee`, and the same options apply.
  */
 export function importRseeOfficeGroups(xml: string, options: RseeImportOptions = {}): RseeOfficeGroupsImport {
   const envelope = importRsee(xml, options), rooms = roomsOf(envelope.report.building.usage)
-  if (!rooms || !withYear.has(rooms)) refuse('UNSUPPORTED_ELEMENT', (rooms ? 'This building is for ' + saidOf(rooms) + '. Only its Bbio is calculated, which importRsee reads.' : 'This building has homes.') + ' importRseeOfficeGroups reads offices, schools, school canteens and higher education.')
+  if (!rooms) refuse('UNSUPPORTED_ELEMENT', 'This building has homes. importRseeOfficeGroups reads offices, schools, school canteens, sports halls and higher education.')
   const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!, nodes = groupsOf(ledger, zone)
   const read = (among: AmongGroups) => nodes.map((group, i) => {
     const records = new Records(source.input, node, zone, group)

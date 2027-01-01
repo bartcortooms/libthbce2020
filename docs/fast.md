@@ -2,7 +2,7 @@
 
 The library takes about half a second for the Bbio of a house. `libthbce2020/fast` takes 6 to 8 ms for the same house. That is fast enough for a slider that answers at once, or for a hundred variants of a wall. It is a second calculation, written in Rust and compiled to WebAssembly. **It is experimental, and the library stays the reference.**
 
-It has the Bbio of houses, flats and offices, in one or several zones and thermal groups. It has the Bbio of teaching, canteens and sports halls too, and the DH, Cep and Cep,nr of a house, flats, offices, teaching and canteens with the most common equipment, also in several thermal groups of one zone. The DH takes about 15 ms and the Cep about 25 ms, with the DH that it needs. Hours and explanations come from `simulate`.
+It has the Bbio of houses, flats and offices, in one or several zones and thermal groups. It has the Bbio of teaching, canteens and sports halls too, and the DH, Cep and Cep,nr of a house, flats, offices, teaching, canteens and sports halls with the most common equipment, also in several thermal groups of one zone. The DH takes about 15 ms and the Cep about 25 ms, with the DH that it needs. Hours and explanations come from `simulate`.
 
 ## Use it
 
@@ -144,12 +144,12 @@ The DH and the Cep of flats are those of the mean home, as in the library: one z
 
 ### Offices, teaching, canteens and sports halls
 
-For the DH of offices, teaching and canteens it knows, in one group or in several:
+For the DH of offices, teaching, canteens and sports halls it knows, in one group or in several:
 
 - **Lamps** with their controls by presence and daylight, and lamps on the desks.
 - **Windows** that people open, or a control with the settings of the text or with its own for each season.
 - **Ventilation:** one or several balanced units, with or without an exchanger and a bypass, with a coil against frost, and with stronger ventilation against heat. Water may evaporate in their stale air. In the DH they may also have a coil that warms the fresh air. A unit can blow air of the rooms in again (type 2), and in the DH also follow the need of the rooms (types 3 and 4). Systems that only extract. Rooms that are aired by hand.
-- **Hot water:** electric tanks, the tank of a machine that also heats the rooms, or the heaters that the text assumes in a project without any, but for canteens.
+- **Hot water:** electric tanks, the tank of a machine that also heats the rooms, or the heaters that the text assumes in a project without any, but for canteens and sports halls.
 - **Heating** through one kind of electric heater, indoor unit, radiator or heated floor, or through the emitters that air-to-air machines and machines on water describe themselves. With a heat network or a machine that warms water the pipes count, and nothing else of what makes the heat does.
 
 The Cep knows the same ventilation, lamps and hot water, and besides:
@@ -162,7 +162,7 @@ The Cep knows the same ventilation, lamps and hot water, and besides:
 
 Machines that only cool are refused.
 
-**Several groups of one zone** of offices or teaching: `fast.dhGroups(studies)` and `fast.cepGroups(studies)` take them as `simulateGroups` does, with one of them as the hall or without, and all six uses that have a DH (3, 4, 5, 7, 26 and 27) go the same way. Each group has the ventilation, the heaters or machines and the tanks of its own, and some may be cooled and others not. Several groups can also have one ventilation unit together, one set of electric heaters, also beside a machine that heats and cools one of them, or one or more equal electric tanks (`sharedAs`, AMB-486 and AMB-492). They can also have the tanks that the text assumes for a zone without hot water. A group in the middle of the building, without a wall outside, is taken too, if air leaks into another. Lifts, car parks and solar panels are those of the zone. A common ventilation unit with a coil is refused (`VENTILATION`). In 47 invented zones of two to four groups, with both sets of rules, each DH is within 1e-9 °C·h. The Cep of the 44 that it does not refuse is within 1e-11 kWh/m². In 60 other zones, each with something in common, the DH is within 3e-8 °C·h, and in one zone within 3e-5, where the library moves as much by itself when a wall gets larger by one part in 10¹². The Cep of the 56 that it does not refuse is within 1e-7 kWh/m².
+**Several groups of one zone** of offices or teaching: `fast.dhGroups(studies)` and `fast.cepGroups(studies)` take them as `simulateGroups` does, with one of them as the hall or without, and all seven uses with rooms (3, 4, 5, 7, 25, 26 and 27) go the same way. Each group has the ventilation, the heaters or machines and the tanks of its own, and some may be cooled and others not. Several groups can also have one ventilation unit together, one set of electric heaters, also beside a machine that heats and cools one of them, or one or more equal electric tanks (`sharedAs`, AMB-486 and AMB-492). They can also have the tanks that the text assumes for a zone without hot water. A group in the middle of the building, without a wall outside, is taken too, if air leaks into another. Lifts, car parks and solar panels are those of the zone. A common ventilation unit with a coil is refused (`VENTILATION`). In 47 invented zones of two to four groups, with both sets of rules, each DH is within 1e-9 °C·h. The Cep of the 44 that it does not refuse is within 1e-11 kWh/m². In 60 other zones, each with something in common, the DH is within 3e-8 °C·h, and in one zone within 3e-5, where the library moves as much by itself when a wall gets larger by one part in 10¹². The Cep of the 56 that it does not refuse is within 1e-7 kWh/m².
 
 ## How close it is
 

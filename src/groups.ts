@@ -1,5 +1,5 @@
 import { version, type SimulationOptions } from './simulate.js'
-import { bioclimaticDeclaration, declaration, planOf, type Study } from './study.js'
+import { declaration, planOf, type Study } from './study.js'
 import { check, checkSettle, same, type SettleOption } from './common-plant.js'
 import type { StudyDeclaration } from './house.js'
 import type { Indicator, Report } from './report.js'
@@ -53,7 +53,6 @@ export function declarationsOf(studies: readonly Study[]): readonly StudyDeclara
   check(Array.isArray(studies) && studies.length > 0, 'groups', 'Give the study of each group of the zone.')
   studies.forEach((study, i) => {
     if (planOf(study).kind === 'house') return
-    check(!bioclimaticDeclaration(study).building.zones.some(({ usage }) => usage === UsageType.SPORTS_FACILITY), `groups[${i}].building.zones[0].usage`, 'Sports halls (use 25) have a Bbio only. Give simulateGroups offices, teaching, school canteens or homes.')
     check(false, `groups[${i}]`, 'Each group needs its installed equipment.')
   })
   const declared = studies.map(declaration) as StudyDeclaration[], [first] = declared as [StudyDeclaration]

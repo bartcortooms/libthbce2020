@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { BUREAUX_LIGHTING_PARAMETERS, roomsOf } from '../dist/method/core/lighting/room-lighting.js'
+import { roomsOf } from '../dist/method/core/lighting/room-lighting.js'
 import { installedLampPower, installedLampsWPerM2, lampFactorsOf } from '../dist/method/core/lighting/office-lamps.js'
 import { coolByEvaporation, pumpOfHumidifierW } from '../dist/method/core/ventilation/evaporative-cooling.js'
 import { extraVentilationRuns, freshAirOf, prepareOfficeVentilation, staleAirOf } from '../dist/method/core/ventilation/office-ventilation.js'
@@ -25,10 +25,10 @@ describe('installed lamps', () => {
   it('compares some rooms', () => expect(rooms.length).toBeGreaterThan(8))
 
   // Offices in a school have no lamps on the desks (p. 481), so their power is that of the project.
-  const names = { ...types, classroom: 'CLASSROOM', 'computer-classroom': 'COMPUTER_ROOM', 'documentation-centre': 'LIBRARY', 'staff-room': 'STAFF_ROOM', 'rest-room': 'REST_ROOM', 'toilets-and-changing-rooms': 'SANITARY', restaurant: 'RESTAURANT', kitchen: 'KITCHEN' }
-  const typeIn = (use, name) => name === 'conference-room' ? { 5: 'MULTIPURPOSE_ROOM', 7: 'LECTURE_HALL' }[use] : name === 'service-room' ? { 26: 'SERVICE_ROOM', 27: 'SERVICE_ROOM' }[use] : names[name]
-  const taught = cases('rooms-and-lamps-of-other-uses').filter(({ given: g }) => ['4', '5', '7', '26', '27'].includes(g.Usage_number) && g.calculation !== 'Th-B' && g.type_local.every(name => typeIn(g.Usage_number, name)))
-  it.each(taught.map(one => [one.id, one]))('of teaching and canteens have the power, the factor and the light of %s', (_, { given: g, expect: wanted }) => {
+  const names = { ...types, classroom: 'CLASSROOM', 'computer-classroom': 'COMPUTER_ROOM', 'documentation-centre': 'LIBRARY', 'staff-room': 'STAFF_ROOM', 'rest-room': 'REST_ROOM', 'toilets-and-changing-rooms': 'SANITARY', restaurant: 'RESTAURANT', kitchen: 'KITCHEN', 'sports-hall': 'SPORTS_HALL', showers: 'SHOWERS' }
+  const typeIn = (use, name) => name === 'conference-room' ? { 5: 'MULTIPURPOSE_ROOM', 7: 'LECTURE_HALL' }[use] : name === 'service-room' ? { 25: 'SERVICE_ROOM', 26: 'SERVICE_ROOM', 27: 'SERVICE_ROOM' }[use] : names[name]
+  const taught = cases('rooms-and-lamps-of-other-uses').filter(({ given: g }) => ['4', '5', '7', '25', '26', '27'].includes(g.Usage_number) && g.calculation !== 'Th-B' && g.type_local.every(name => typeIn(g.Usage_number, name)))
+  it.each(taught.map(one => [one.id, one]))('of teaching, canteens and sports halls have the power, the factor and the light of %s', (_, { given: g, expect: wanted }) => {
     const use = Number(g.Usage_number)
     g.type_local.forEach((name, i) => {
       const type = typeIn(use, name)
@@ -37,23 +37,28 @@ describe('installed lamps', () => {
       expect(roomsOf(use, undefined, 'test')[type].eiRefLux).toBe(wanted.E_iref[i])
     })
   })
-  it('compares all kinds of rooms of teaching and canteens', () => {
-    expect(new Set(taught.flatMap(({ given: g }) => g.type_local.map(name => `${g.Usage_number} ${name}`))).size).toBe(6 + 9 + 8 + 3 + 3)
+  it('compares all kinds of rooms of teaching, canteens and sports halls', () => {
+    expect(new Set(taught.flatMap(({ given: g }) => g.type_local.map(name => `${g.Usage_number} ${name}`))).size).toBe(6 + 9 + 8 + 5 + 3 + 3)
   })
 
   // A case has the numbers of a room and not its name, so it is one of these rooms with one of these controls, or none.
-  const kinds = Object.keys(BUREAUX_LIGHTING_PARAMETERS).map(type => [type, lampFactorsOf(3, type)]).flatMap(([type, factors]) => factors.map((C1, presenceControl) => ({ type, C1, presenceControl, lux: BUREAUX_LIGHTING_PARAMETERS[type].eiRefLux })))
+  // With a hall of large volume they are the rooms of a sports hall, and that one is the hall. The library refuses evenly spread roof windows whose light does not reach all of it (AMB-502).
+  const kindsOf = use => Object.entries(roomsOf(use, undefined, 'test')).flatMap(([type, { eiRefLux: lux }]) => lampFactorsOf(use, type).map((C1, presenceControl) => ({ type, C1, presenceControl, lux })))
+  const kinds = { 3: kindsOf(3), 25: kindsOf(25) }, useOf = ({ grand_volume: large }) => large.includes('yes') ? 25 : 3
   const lit = cases('artificial-lighting-of-other-uses').map(one => ({ ...one, kinds: one.given.Ratio_local.map((_, i) =>
-    kinds.find(({ C1, lux }) => Math.abs(C1 - one.given.C1[i]) < 1e-9 && lux === one.given.E_iref[i])) }))
-    .filter(({ given: g, kinds: found }) => found.every(Boolean) && g.grand_volume.every(name => name === 'no') && g.baies_type_1 === 'no' && Math.abs(g.Ratio_local.reduce((a, b) => a + b, 0) - 1) < 1e-9 &&
+    kinds[useOf(one.given)].find(({ type, C1, lux }) => (type === 'SPORTS_HALL') === (one.given.grand_volume[i] === 'yes') && Math.abs(C1 - one.given.C1[i]) < 1e-9 && lux === one.given.E_iref[i])) }))
+    .filter(({ given: g, kinds: found }) => found.every(Boolean) && (g.baies_type_1 === 'no' || g.grand_volume.every((large, i) => large === 'no' || g.Ratio_ecl_nat[i] === 1)) && Math.abs(g.Ratio_local.reduce((a, b) => a + b, 0) - 1) < 1e-9 &&
       found.every(({ presenceControl }, i) => g.P_ecl_aux[i] === 0 || presenceControl > 2 || Number(g.Grad_ecl[i]) > 1))
   it.each(lit.map(one => [one.id, one]))('use the electricity of %s', (_, { given: g, expect: wanted, kinds: found }) => {
     const locals = found.map(({ type, presenceControl }, i) => ({ id: String(i), type, areaRatio: g.Ratio_local[i], daylightAccessRatio: g.Ratio_ecl_nat[i],
       lamps: { powerWPerM2: g.P_ecl_tot[i], controlPowerWPerM2: g.P_ecl_aux[i], presenceControl, daylightControl: Number(g.Grad_ecl[i]), separateDaylightControl: g.Fr_Grad_ecl[i] === '2',
         ...(type === 'OFFICE' ? { desk: { illuminanceLux: 0, wattsPerM2PerLux: 1 } } : {}) } }))
-    expect(g.A_gr * installedLampsWPerM2({ kind: 'COMPLETE_GROUP_AREA', locals }, 3, wanted.Einat_2, g.I_ecl, 'test')).toBeCloseTo(wanted.C_ECL_GR, 6)
+    expect(g.A_gr * installedLampsWPerM2({ kind: 'COMPLETE_GROUP_AREA', locals }, useOf(g), { large: wanted.Einat_0 + wanted.Einat_1, others: wanted.Einat_2 }, g.I_ecl, 'test')).toBeCloseTo(wanted.C_ECL_GR, 6)
   })
-  it('compares some electricity', () => expect(lit.length).toBeGreaterThan(20))
+  it('compares some electricity, in halls too', () => {
+    expect(lit.length).toBeGreaterThan(20)
+    expect(lit.filter(({ given }) => useOf(given) === 25).length).toBeGreaterThan(0)
+  })
 })
 
 describe('water that evaporates in the stale air', () => {

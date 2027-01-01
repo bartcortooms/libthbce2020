@@ -134,7 +134,7 @@ A building for higher education, research or unusual kinds of teaching alone (us
 
 ### Canteens and sports halls
 
-School canteens with one meal a day (usage 26) or three (27), and municipal and school sports halls (25), are read for their Bbio in the same way as schools. Canteens are also read [with their equipment](#offices-in-several-groups-schools-and-higher-education) for their DH and Cep, with the note `CANTEEN_YEAR_NOT_COMPARED` ([AMB-642](../interpretations/teaching.md)). Sports halls have neither. The permit has to be from 1 May 2026. **We have seen no real file with these uses.** The import follows the published format and is tested with invented files. The notes `CANTEEN_NOT_COMPARED` and `SPORTS_HALL_NOT_COMPARED` say so.
+School canteens with one meal a day (usage 26) or three (27), and municipal and school sports halls (25), are read for their Bbio in the same way as schools. Both are also read [with their equipment](#offices-in-several-groups-schools-and-higher-education) for their DH and Cep, with the note `CANTEEN_YEAR_NOT_COMPARED` ([AMB-642](../interpretations/teaching.md)) or `SPORTS_HALL_YEAR_NOT_COMPARED` ([AMB-644](../interpretations/sports-halls.md)). The permit has to be from 1 May 2026. **We have seen no real file with these uses.** The import follows the published format and is tested with invented files. The notes `CANTEEN_NOT_COMPARED` and `SPORTS_HALL_NOT_COMPARED` say so.
 
 - The rooms are read as [AMB-504](../interpretations/sports-halls.md) says. A number that the format does not have is refused, with the name of its field.
 - Each window of a sports hall lights the hall or the other rooms. `Baie/Type_volume` and `Baie/Type_Baie` say which ([AMB-505](../interpretations/sports-halls.md)). A file without a usable value is refused. When no window lights the hall, the note `HALL_WITHOUT_DAYLIGHT` says so.
@@ -142,7 +142,7 @@ School canteens with one meal a day (usage 26) or three (27), and municipal and 
 
 ### Offices in several groups, schools, and higher education
 
-`importRseeOfficeGroups` reads a building of offices (usage 3), a school (usages 4 and 5), a building for higher education (usage 7) or a school canteen (usages 26 and 27) with what the DH and the Cep of each group need. It takes one group or several:
+`importRseeOfficeGroups` reads a building of offices (usage 3), a school (usages 4 and 5), a building for higher education (usage 7), a school canteen (usages 26 and 27) or a sports hall (usage 25) with what the DH and the Cep of each group need. It takes one group or several:
 
 ```js
 const { envelope, groups, options } = importRseeOfficeGroups(xml)

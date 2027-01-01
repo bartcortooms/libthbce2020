@@ -46,7 +46,7 @@ A primary school has usage 4 and a secondary school usage 5. Their Bbio works in
 
 ### Sports halls
 
-A municipal or school sports hall has usage 25. It has a Bbio and its maximum, alone or as a part beside a school, and no DH or Cep. No study has checked it. Its rooms are `SPORTS_HALL`, `CIRCULATION`, `SANITARY` (toilets and changing rooms), `SHOWERS` and `SERVICE_ROOM` ([AMB-500](interpretations/sports-halls.md)).
+A municipal or school sports hall has usage 25. It has a Bbio, alone or as a part beside a school, and a DH, a Cep and a Cep,nr with its equipment, each with its maximum ([AMB-643](interpretations/sports-halls.md#dh-and-cep-of-sports-halls)). No study has checked any of them. Its rooms are `SPORTS_HALL`, `CIRCULATION`, `SANITARY` (toilets and changing rooms), `SHOWERS` and `SERVICE_ROOM` ([AMB-500](interpretations/sports-halls.md)).
 
 The hall and the other rooms share no daylight. So every window of a sports hall says in `lights` which rooms it lights ([AMB-501](interpretations/sports-halls.md)):
 
@@ -73,7 +73,7 @@ The same invented office of the specification has a DH too. With the readings of
 
 ### Offices in several groups
 
-`simulateGroups` gives the DH and the Cep of several groups for offices (use 3), schools (uses 4 and 5), higher education (use 7) and school canteens (uses 26 and 27). It refuses sports halls (use 25), which have a Bbio only.
+`simulateGroups` gives the DH and the Cep of several groups for offices (use 3), schools (uses 4 and 5), higher education (use 7), school canteens (uses 26 and 27) and sports halls (use 25).
 
 Offices with a sunny and a shaded side, or with different ventilation, can be several groups of one zone. They share its air.
 

@@ -5,7 +5,7 @@
 import type { AnnexEdition } from '../regulatory/annex-edition.js';
 import { c2Generic, computeC2AePae, ctrlEclEinat, type GradEcl } from './einat.js';
 import { UsageType } from '../building/types.js';
-import { roomDaylightFactor, type RoomDaylight, roomsOf, type RoomLightingInput, type RoomLightingLocal, type RoomLightingLocalType } from './room-lighting.js';
+import { isLargeRoom, roomDaylightFactor, type RoomDaylight, roomsOf, type RoomLightingInput, type RoomLightingLocal, type RoomLightingLocalType } from './room-lighting.js';
 
 /** Codes of the control by presence, Gest_ecl of Table 78. */
 export type PresenceControl = 0 | 1 | 2 | 3 | 4;
@@ -34,13 +34,14 @@ const inTeaching = { CLASSROOM: AS_IN_CLASSROOMS, OFFICE: [1, 0.9, 0.85, 0.8, 0.
 /** ✅ No way to switch the lamps lowers them where people eat and cook (p. 490). */
 const IN_CANTEENS: FactorsOfRooms = { RESTAURANT: [1, 1, 1, 1, 1], KITCHEN: [1, 1, 1, 1, 1], SERVICE_ROOM: [1, 0.06, 0.05, 0.04, 0.02] };
 
-/** ✅ Table 78 (pp. 488 and 490), rows of uses 3, 4, 5, 7, 26 and 27, column C1 by Gest_ecl. */
+/** ✅ Table 78 (pp. 488 and 490), rows of uses 3, 4, 5, 7 and 25 to 27, column C1 by Gest_ecl. */
 const PRESENCE_FACTORS: Partial<Record<UsageType, FactorsOfRooms>> = {
   [UsageType.OFFICE]: { OFFICE: [1, 0.9, 0.85, 0.8, 0.7], MEETING_ROOM: [1, 0.7, 0.65, 0.6, 0.5], CIRCULATION: [1, 0.8, 0.75, 0.7, 0.6], SANITARY: [1, 0.7, 0.65, 0.6, 0.5] },
   // The edition of 2026 prints 0.60 for a switch in a rest room, less than for a switch with a clock. We follow the print from the day on which it holds (AMB-485, AMB-491).
   [UsageType.PRIMARY_EDUCATION]: { ...inTeaching, REST_ROOM: [1, 0.6, 0.75, 0.7, 0.6] },
   [UsageType.SECONDARY_EDUCATION_DAY]: { ...inTeaching, COMPUTER_ROOM: AS_IN_CLASSROOMS, MULTIPURPOSE_ROOM: AS_IN_MEETINGS, LIBRARY: AS_IN_MEETINGS, STAFF_ROOM: AS_IN_MEETINGS },
   [UsageType.HIGHER_EDUCATION]: { ...inTeaching, COMPUTER_ROOM: AS_IN_CLASSROOMS, LECTURE_HALL: AS_IN_MEETINGS, LIBRARY: AS_IN_MEETINGS },
+  [UsageType.SPORTS_FACILITY]: { SPORTS_HALL: [1, 0.9, 0.85, 0.8, 0.7], CIRCULATION: [1, 0.8, 0.75, 0.7, 0.6], SANITARY: [1, 0.7, 0.65, 0.6, 0.5], SHOWERS: [1, 0.7, 0.65, 0.6, 0.5], SERVICE_ROOM: [1, 0.06, 0.05, 0.04, 0.02] },
   [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: IN_CANTEENS, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: IN_CANTEENS,
 };
 
@@ -87,14 +88,15 @@ const controlPower = (lamps: OfficeLamps): number => lamps.presenceControl <= 2 
 
 /**
  * W per m² of the group in this hour, with the control included. Eq. 787 takes the larger of lamps and control.
+ * A sports hall has the daylight of rooms of large volume, Einat(0) + Einat(1), and every other room Einat(2) (Eqs. 783 and 784, p. 483).
  * The printed division by 1000 is left out: the result is in Wh for one hour, so in W (AMB-385).
  */
-export function installedLampsWPerM2(input: RoomLightingInput, usage: UsageType, einat: number, lightingIndicator: number, context: string, hypothesis?: RoomDaylight): number {
-  if (!isAmount(einat)) throw new Error(`${context}: Einat(2) must be finite and nonnegative; received ${einat}.`);
+export function installedLampsWPerM2(input: RoomLightingInput, usage: UsageType, daylightIn: { readonly large: number; readonly others: number }, lightingIndicator: number, context: string, hypothesis?: RoomDaylight): number {
+  for (const einat of [daylightIn.large, daylightIn.others]) if (!isAmount(einat)) throw new Error(`${context}: Einat must be finite and nonnegative; received ${einat}.`);
   const rooms = roomsOf(usage, input.edition, context), factorOf = roomDaylightFactor(input, usage, hypothesis);
   return input.locals.reduce((sum, local) => {
     const lamps = requireLamps(local, usage, context), grad: GradEcl = lamps.daylightControl;
-    const daylight = ctrlEclEinat(local.daylightAccessRatio, computeC2AePae({ einat: einat * factorOf(local), ratioEclNat: local.daylightAccessRatio,
+    const daylight = ctrlEclEinat(local.daylightAccessRatio, computeC2AePae({ einat: (isLargeRoom(local.type) ? daylightIn.large : daylightIn.others) * factorOf(local), ratioEclNat: local.daylightAccessRatio,
       frGradEcl: lamps.separateDaylightControl ? 2 : 1, c2: light => c2Generic(light, grad, rooms[local.type]!.eiRefLux) }));
     const present = lightingIndicator === 0 ? 0 : lampFactorsOf(usage, local.type, input.edition)![lamps.presenceControl];
     return sum + Math.max(installedLampPower(lamps) * present * daylight, controlPower(lamps)) * local.areaRatio;

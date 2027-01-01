@@ -1,5 +1,5 @@
 /**
- * Cep and Cep,nr of offices, teaching and school canteens: the energy of the regulated uses for each m² of useful area, in primary energy.
+ * Cep and Cep,nr of offices, teaching, school canteens and sports halls: the energy of the regulated uses for each m² of useful area, in primary energy.
  * @source ✅ Annexe III §13.2.3.5 (Eqs. 2412 to 2491) and §13.3.3 (Eq. 2493 to 2496, Tables 334 to 336).
  */
 import { UsageType } from '../../core/building/types.js';
@@ -10,12 +10,12 @@ import { climateAltitudeFactor, ELECTRIC_NONRENEWABLE_FACTOR, ELECTRIC_PRIMARY_F
 
 /** ✅ Table 335, pp. 1383 and 1384: primary kWh/m² for each °C·h. The table without a number above it is struck out (AMB-489). */
 const PRIMARY_PER_DEGREE_HOUR = { [UsageType.OFFICE]: 0.009, [UsageType.PRIMARY_EDUCATION]: 0.016, [UsageType.SECONDARY_EDUCATION_DAY]: 0.009, [UsageType.HIGHER_EDUCATION]: 0.009,
-  [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: 0.009, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: 0.009 } as const;
+  [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: 0.009, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: 0.009, [UsageType.SPORTS_FACILITY]: 0.009 } as const;
 /** The table that is struck out held until May 2026, with 0.016 for secondary schools too. The other uses in it have the same number in both (AMB-491). */
 const primaryPerDegreeHourOf = (usage: UseWithSummer, edition: AnnexEdition | undefined) => edition === 'BEFORE_MAY_2026' && usage === UsageType.SECONDARY_EDUCATION_DAY ? 0.016 : PRIMARY_PER_DEGREE_HOUR[usage];
-/** ✅ Annexe R.172-4, Chapter III.IV: the highest DH in category 1, which stands for a study that declares none (AMB-399, AMB-489, AMB-641). */
+/** ✅ Annexe R.172-4, Chapter III.IV: the highest DH in category 1, which stands for a study that declares none (AMB-399, AMB-489, AMB-641, AMB-643). */
 export const HIGHEST_DH: Readonly<Record<UseWithSummer, number>> = { [UsageType.OFFICE]: 1150, [UsageType.PRIMARY_EDUCATION]: 900, [UsageType.SECONDARY_EDUCATION_DAY]: 900, [UsageType.HIGHER_EDUCATION]: 900,
-  [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: 40, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: 260 };
+  [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: 40, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: 260, [UsageType.SPORTS_FACILITY]: 2000 };
 
 export const OFFICE_USES = ['heating', 'cooling', 'hotWater', 'lighting', 'ventilation', 'pumps', 'lifts'] as const;
 export type OfficeUse = typeof OFFICE_USES[number];
