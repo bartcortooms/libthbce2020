@@ -238,7 +238,7 @@ if (!maxima) console.log(missing) // for example [{ fact: 'permitDepositDate', m
 | Venetian blinds worked by hand | Kept: closed U, air-passage class, inside or outside, and the solar and light factors of the slats, at 45° for Bbio and Cep and closed for DH ([AMB-211](../interpretations/shutters.md)). Without usable tables, or in a window that is not vertical, the blind is dropped |
 | Automatic Venetian blinds | Kept with the light and wind limits of their control, from the file or supplied, and with slats that follow the sun or stand at 45° ([AMB-212](../interpretations/shutters.md)). Limits that nobody gives are [assumed](dh-cep.md#automatic-shutters) |
 | Tables of slats on other bays | Unused. Many files fill them for every bay. They describe nothing on a bay without such a blind (Tableau 35 and §5.10) |
-| A second protection | Dropped. The bay is carried without it |
+| A screen against glare (`PM2`) | Kept beside a shutter or a blind: it changes the light alone ([AMB-640](../interpretations/shutters.md#screens-against-glare)). Without one the method has no limit of light for it, so it is dropped |
 | Vertical distant masks, trees without a usable season of leaves, overhangs and fins on a wall, roof or bridge | Dropped. The surface receives more sun |
 | Masks on an element facing an unheated space or on a bridge without orientation | Dropped. The method gives such an element no sun (§5.18.3) |
 | Air inlets | Left out of Bbio, as for a described house ([AMB-165](../interpretations/openings.md)). They count in DH and Cep. The reading is ours: an engine which keeps them in Bbio finds a higher heating need |

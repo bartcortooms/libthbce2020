@@ -13,6 +13,7 @@ import { hasRooms } from './method/core/internal-gains/use-scenarios.js'
 import { FIRST_PERMITS } from './method/core/regulatory/bbio-ceilings-of-uses.js'
 import { isPermitDate } from './method/core/regulatory/residential-edition.js'
 import type { ConstraintCategory } from './method/core/regulatory/types.js'
+import { requireConventionalValues } from './conventional-values.js'
 import { useLightOfPermit, withLightOfMeetingRooms } from './room-light.js'
 import { bbioComparisonBasis, isBbioComparisonProfile, unknownBbioProfile } from './method/simulation/bbio-comparison.js'
 import { kilogramsPerKilogram } from './method/utils/units.js'
@@ -152,6 +153,7 @@ function preparePart(part: BbioPartDeclaration | BbioPartWithoutLimit, index: nu
   const { declaration, regulatoryInput, id } = part
   checkDeclaration(declaration, path, climate)
   const { building } = declaration
+  requireConventionalValues(building, path + '.declaration.building')
   readSavedRooms(declaration)
   readSavedOffice(building.zones[0]!)
   const { usage } = building.zones[0]!, withRooms = hasRooms(usage)

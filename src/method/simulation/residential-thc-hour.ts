@@ -29,7 +29,7 @@ import { type PairedJouleTowelEmitterInput } from '../core/thermal-model/dh-heat
 import { type Building } from '../core/building/types.js';
 import type { AnnualWeatherData } from '../core/climate/types.js';
 import { CalculationMode } from '../utils/constants.js';
-import { isSupportedShutter, isSupportedVenetian } from '../core/solar/shutter-support.js';
+import { isSupportedShutter, isSupportedVenetian, isSecondProtectionKnown } from '../core/solar/shutter-support.js';
 import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { saisonGpmFromSeasonType, type AutoGpmThermalState } from '../core/solar/gpm-control.js';
 import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem } from '../core/ventilation/dh-single-flow.js';
@@ -1440,13 +1440,13 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
     // REQ-024: §5.9.3.4 and §5.10.3.6.2 apply the fixed45° manual law to Th-BC.
     // The actual C products are explicitly declared; B products never supply them.
     const venetian = bay.pmType === 'store_venitien';
-    if (bay.hasSecondPM !== false || (bay.pmType !== undefined &&
+    if (!isSecondProtectionKnown(bay) || (bay.pmType !== undefined &&
         (bay.uValueWithPM === undefined ||
           (venetian ? !isSupportedVenetian(bay, building, 'manualVenetianOpticsThC')
             : !isSupportedShutter(bay) || bay.protectedLightTransmission === undefined)))) {
       throw new Error(venetian
-        ? `Th-C bay '${bay.id}' requires a Venetian blind with a complete control on a vertical window to the outside air, its factors for Th-C and explicit PM2 absence.`
-        : `Th-C bay '${bay.id}' requires a completely declared volet or roller blind, with its PM1 products and explicit PM2 absence.`);
+        ? `Th-C bay '${bay.id}' requires a Venetian blind with a complete control on a vertical window to the outside air, its factors for Th-C and an explicit PM2 or none.`
+        : `Th-C bay '${bay.id}' requires a completely declared volet or roller blind, with its PM1 products and an explicit PM2 or none.`);
     }
   }
   requireCheckpoint(input, checkpoint, tank, cet);

@@ -5,6 +5,7 @@ import { nameInEngine, numbersOfCep, preparedCep, rulesOfCep, supportedCep } fro
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
 import { compareCepBuilding, machines, network, parts } from '../fast/bridge/test/compare-cep-buildings.js'
 import { compareDhBuilding } from '../fast/bridge/test/compare-dh-buildings.js'
+import { withScreens } from '../fast/bridge/test/random-blinds.js'
 import { instantHouse } from '../fast/bridge/test/random-instant.js'
 import { yearsAt } from '../fast/bridge/test/compare-dh.js'
 import { fast } from '../fast/bridge/test/compare.js'
@@ -122,9 +123,9 @@ describe('a cooled house agrees with the library', () => {
     const house = exampleFloorCooling()
     return agree(withEnergyProfile(compile(house, teachingClimate(siteOf(house))), profile))
   })
-  // The heat pump that heats the rooms also cools them, behind Venetian blinds; a machine of its own beside electric heaters, with a speed that varies and without a clock; the same, on or off.
+  // The heat pump that heats the rooms also cools them, behind Venetian blinds with screens against glare; a machine of its own beside electric heaters, with a speed that varies and without a clock; the same, on or off.
   for (const [seed, profile] of inTurn([24, 7, 11])) {
-    it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, undefined, seed === 24 ? 'cooled blinds' : 'cooled'), profile)))
+    it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await (seed === 24 ? random(seed, undefined, 'cooled blinds', full => withScreens(full.building)) : random(seed, undefined, 'cooled')), profile)))
   }
 })
 

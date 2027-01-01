@@ -103,7 +103,7 @@ type WindowType = Pick<Window, 'uValue' | 'assembledSolarFactors' | 'bareLight' 
   'gpmClockType' | 'gpmDaySchedule' | 'gpmAutoController' | 'pmDetecPres' | 'pmStoreIsExterior' |
   'pmMotorized' | 'uValueWithPM' | 'protectedAssembledSolarFactors' | 'protectedLightTransmission' |
   'manualVenetianOptics' | 'manualVenetianOpticsThC' | 'manualVenetianOpticsThD'> & {
-  hasSecondPM: false; source: string; basis: Basis;
+  hasSecondPM: boolean; source: string; basis: Basis;
 };
 type Site = Location & { timeZone: number };
 type RemoveOwner<T, K extends PropertyKey> = T extends unknown ? Omit<T, Extract<keyof T, K>> : never;

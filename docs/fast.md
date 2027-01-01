@@ -84,16 +84,16 @@ It refuses a study before it calculates anything, except for `STOPPED`, with a c
 | `BUFFER_WINDOW` | A window stands towards an unheated space with its own heat balance |
 | `POINT_BRIDGE` | There are point thermal bridges |
 | `VENETIAN_BLIND` | A window with a Venetian blind is not vertical, or its slats or its control are not declared |
-| `SECOND_PROTECTION` | A window has a second protection, against glare. The library refuses it too |
+| `SECOND_PROTECTION` | A window has a second protection, against glare, without a shutter or blind as the first. The library refuses it too |
 | `VEGETATED` | A wall or roof has plants on it |
 | `NEAR_MASKS` | The fins and overhangs of one surface are made for different sizes of it |
-| `SITE_WIND` | The building says that its site is sheltered from the wind or exposed to it. The library knows only the ordinary site too |
+| `SITE_WIND` | The building says that its site is sheltered from the wind or exposed to it. The method knows only the ordinary site (p. 145 of Annexe III), and the library refuses another too |
 | `NO_LEAK` | The envelope lets no air through at all |
 | `SUN_WITHOUT_LOSS` | Walls, roofs, floors and bridges together let no heat through, but the sun warms them |
 | `LOSS` | Walls, roofs, floors and bridges lose more heat than the rooms can give them |
 | `GLASS` | The windows are larger than all inner surfaces of the rooms |
 | `START` | The first hour is not a fixed state |
-| `SETPOINT` | The setpoints are not those of the conventional Bbio |
+| `SETPOINT` | The setpoints are not those of the conventional Bbio. The library refuses them too |
 | `SHUTTER` | A shutter has a control that it does not know |
 | `VENTILATION` | DH and Cep: the ventilation is not in the list below |
 | `EQUIPMENT` | DH and Cep: the heating, the hot water or another use has equipment outside the list below |

@@ -489,4 +489,5 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-636 | Air inlets behind a sunspace | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
 | AMB-638 | Where the heat of a gas boiler in the home goes, closest to official results | [Boilers and stoves of a home](boilers.md#gas-boilers) |
 | AMB-639 | Efficiency of a gas boiler in use, closest to official results | [Boilers and stoves of a home](boilers.md#gas-boilers) |
+| AMB-640 | A window can have a second protection, a screen inside that only takes away glare … | [Shutters and blinds](shutters.md#screens-against-glare) |
 | AMB-645 | What a tank of heating water owes, closest to official results | [Shared boilers and heat networks](shared-boilers.md#heat-networks) |

@@ -10,7 +10,7 @@ export const refusals = {
   BUFFER_WINDOW: 'a window stands towards an unheated space with its own heat balance',
   POINT_BRIDGE: 'there are point thermal bridges',
   VENETIAN_BLIND: 'a window has a Venetian blind that is not complete, or is not vertical',
-  SECOND_PROTECTION: 'a window has a second protection against glare',
+  SECOND_PROTECTION: 'a window has a screen against glare without a shutter or blind before it',
   VEGETATED: 'a wall or roof has plants on it, with factors that change in the year',
   NEAR_MASKS: 'a surface has several fins or overhangs on one edge, or of different sizes',
   SITE_WIND: 'the site is described as sheltered from the wind or exposed to it',
