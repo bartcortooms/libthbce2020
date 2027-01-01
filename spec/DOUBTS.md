@@ -11,7 +11,7 @@ The official text of Th-BCE 2020 leaves questions open. We chose an answer to ea
 
 This page and the folder `doubts` are written by `tools/doubts.py`. Change the component, [questions.yaml](questions.yaml) or the measurement, not these files. [PROCESS.md](PROCESS.md#doubt) has the rule for the levels.
 
-Of 3,105 readings 663 have a doubt: 188 high and 475 medium. Readings that rest on the same question count as one here, which leaves 592.
+Of 3,105 readings 663 have a doubt: 189 high and 474 medium. Readings that rest on the same question count as one here, which leaves 592.
 
 ## Which of these change a result?
 
@@ -56,13 +56,13 @@ The others:
 
 | Level | Sign | Meaning | Readings |
 | --- | --- | --- | --- |
-| high | `second-reader` | A second reader chose otherwise, or we call our own choice uncertain | 55 |
+| high | `second-reader` | A second reader chose otherwise, or we call our own choice uncertain | 56 |
 | high | `probable-misprint` | We follow the print, but something else was probably meant | 30 |
 | high | `conflict` | Another passage in force says otherwise about the same thing, and at most one says what we follow | 103 |
 | medium | `judged-again` | It was a high doubt, and a judge who saw only the pages chose as we do, at least 80 % sure | 70 |
 | medium | `outvoted` | One passage in force says otherwise about the same thing, two or more say what we follow | 227 |
 | medium | `medium-confidence` | We state medium confidence ourselves | 36 |
-| medium | `inferred-both-ways` | No passage says it directly, and one elsewhere points the other way | 138 |
+| medium | `inferred-both-ways` | No passage says it directly, and one elsewhere points the other way | 137 |
 | medium | `other-document` | Only the method of 2012 or the preparatory report of 2019 points to an answer, and to the other one | 4 |
 
 Measured: three invented houses in invented weather. base is the house of YEAR.md, heavy the same with thick walls that store much heat, large-windows the same with windows of twice the size. The results with a stove are those of the home of house-stove.json: a pellet stove, electric radiators, sun for the hot water, and solar panels. And seven more invented buildings in invented weather, for the options with a doubt only: a home with cooling, one with a tank for the heating, a small block of flats (YEAR.md), and the four of year/buildings: an office with electric radiators, and homes with a boiler, a reversible heat pump and a solar tank. In the last three only the doubts that the first three houses do not reach were measured.
@@ -79,7 +79,7 @@ Measured: three invented houses in invented weather. base is the house of YEAR.m
 | --- | --- | --- | --- | --- |
 | 3.1 to 4.7 | [Weather, surroundings, timetables and indoor conditions](doubts/3-weather-and-timetables.md) | 4 | 12 | 15 |
 | 5.3 to 5.21 | [The building](doubts/5-building.md) | 12 | 22 | 33 |
-| 6.1 to 6.5 | [Ventilation: air handling units and fans](doubts/6-air-handling-and-fans.md) | 9 | 6 | 33 |
+| 6.1 to 6.5 | [Ventilation: air handling units and fans](doubts/6-air-handling-and-fans.md) | 10 | 6 | 32 |
 | 6.6 to 6.12 | [Ventilation: natural ventilation, the ground, and extra ventilation](doubts/6-natural-ventilation-and-ground-ducts.md) | 4 | 1 | 20 |
 | 7.1 and 7.2 | [Lighting](doubts/7-lighting.md) | 3 | 3 | 4 |
 | 8.1 to 8.16 | [Heating and cooling: emission, seasons and pipes](doubts/8-emission-and-pipes.md) | 14 | 14 | 23 |
