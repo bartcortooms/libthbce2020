@@ -1294,7 +1294,7 @@ fn homes_and_an_office_on_one_plant() {
     }
 }
 
-/// The office on one heat pump with two circuits and a tank. Its rooms have in every hour of the summer comfort what they have with a machine for the rooms and one for the tank.
+/// The office on one heat pump with two circuits and a tank. Its rooms have in every hour of the summer comfort what they have with a machine for the rooms and one for the tank. With water of a constant 47 °C a machine that gives 2 % less for each kelvin above 42.5 °C is one with 0.91 of its power.
 #[test]
 fn an_office_with_several_circuits_and_a_tank_on_one_heat_pump() {
     let mut s = site();
@@ -1321,6 +1321,9 @@ fn an_office_with_several_circuits_and_a_tank_on_one_heat_pump() {
     assert!(same(&one.0, &two.0) && same(&one.2, &two.2));
     // The two machines stand behind each other in the answer, the one for the tank last.
     assert!(one.1[0] > 1000.0 && one.1[2] > 100.0 && same(&one.1[..2], &two.1[..2]) && same(&one.1[2..4], &two.1[12..14]));
+    let [weak, constant, by_hand] = [year(1.0, 0.0, None, false), year(1.0, 0.02, Some(47.0), false), year(0.91, 0.0, None, false)];
+    assert!(same(&constant.0, &by_hand.0) && same(&constant.1, &by_hand.1) && same(&constant.2, &by_hand.2));
+    assert!(!same(&constant.1, &weak.1));
 }
 
 #[test]

@@ -3021,6 +3021,22 @@ fn an_office_with_several_circuits_and_a_tank_on_one_heat_pump() {
     s.rules = was;
 }
 
+/// Water of a constant 47 °C behind the same machine, whatever the circuits ask for (Eq. 1010, p. 671): its COP falls by 2 % for each kelvin above 42.5 °C, so that it is 3 · 0.91 = 2.73 in every hour. The hot water stays as it was.
+#[test]
+fn an_office_with_water_of_one_temperature() {
+    let mut s = site();
+    let units = warm_pipes();
+    let mut year = |falls: f64, constant: Option<f64>| {
+        let v = office_on_a_plain_pump(&mut s, &PlainPump { kw: 400.0, cop: 3.0, falls: [falls, 0.0], constant, rooms: &[3.0], units: &units, water: &[0.0, 1.0, 2.0] }.plant(false, &[]));
+        s.run(&v)
+    };
+    let [same, constant, follows] = [year(0.0, None), year(0.02, Some(47.0)), year(0.02, None)];
+    println!("constant or not: {:?} {:?} {:?}", &same[..11], &constant[..11], &follows[..11]);
+    near(constant[3], same[3] * 3.0 / 2.73, 1e-9);
+    near(constant[5], same[5], 1e-9);
+    assert!(follows[3] < constant[3] - 0.1);
+}
+
 /// A unit with a varying flow whose air is cold enough without its coil, in front of ducts that lose 10 % of the difference with 28 °C around them (Eqs. 590, 591 and 595, pp. 391 and 392). The coil gives exactly nothing, whatever rounding leaves of the temperature.
 /// With air of 20 °C the outlets get 16 °C, so the coil cools it to (16 - 2.8) / 0.9 = 14.6667 °C, for 1000 / (9 c) of the hour, where c is the heat of its air: 5.3333 · 1000 / 9 = 592.5926 Wh.
 #[test]
