@@ -248,6 +248,8 @@ pub struct HousePlant<'a> {
     cold: Demand,
     again_fr: f64,
     water: Demand,
+    /// What the heat counts for that its tank and heaters lose in the heated volume: a share by floor of the losses of several tanks (Eqs. 988 and 2362), and not only of its own. 1 as a rule.
+    pub warms: f64,
     /// The same of its hot water without these losses, in the hour calculated last.
     pub(crate) q_w_before: f64,
     /// Heat for the hot water of this hour with the losses in its pipes, Wh.
@@ -324,6 +326,7 @@ impl<'a> HousePlant<'a> {
             water: Demand::default(),
             q_w_before: 0.0,
             q_2nd: 0.0,
+            warms: 1.0,
             boiler: BoilerState::default(),
             gas: GasHeaterState::default(),
             again: 0.0,
@@ -400,6 +403,7 @@ impl Plant for HousePlant<'_> {
                 half = 0.5 * 0.6 * heater.ua() * (heater.now[0] - e.water_place.air(false, false, self.climate.air[0].t_e));
             }
         }
+        half *= self.warms;
         Given { recup_conv: conv + half, recup_rad: rad + half, ..Default::default() }
     }
 
@@ -727,7 +731,7 @@ impl Plant for HousePlant<'_> {
         let recup = if self.calc == Calc::ThD && rules.recovery == Recovery::ThCOnly {
             0.0
         } else {
-            recup_pipes + 0.6 * (recup_pumps + w_in + recup_gen)
+            recup_pipes + 0.6 * (recup_pumps + w_in + recup_gen * self.warms)
         };
         Ok(Given { recup_conv: 0.5 * recup, recup_rad: 0.5 * recup, q_req_gen_ch: asked_of_all, q_req_gen_fr: cold_asked, used: [month.ch[0] - before[0], month.ecs[0] - before[1], month.pumps - before[2], month.ch[1] - before[3], month.ecs[1] - before[4], month.fr - before[5]] })
     }

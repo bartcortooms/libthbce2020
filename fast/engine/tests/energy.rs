@@ -731,6 +731,51 @@ fn a_second_heater_in_two_ways() {
     }
 }
 
+/// Half of a group has a heat pump and the other half a gas boiler, each with its tank or its hot water: as equipment of the homes, and as two generations of the building, of which one heats a part of the group.
+#[test]
+fn a_group_on_two_generations() {
+    let mut s = conventional();
+    let rooms = Rooms::of(&s);
+    let (pump, mut boiler) = (home_with_a_heat_pump(), home_with_a_boiler());
+    let half = rooms.emitter[5] / 2.0;
+    let own = joined(&[&rooms.layout(&joined(&[&[1.0, 1.0, 1.0], &pump.own, &[0.0]]), &[0.0], &[0.0]), &[0.0; 6], &[1.0, 0.0, half, 1.0], &boiler.own]);
+    // The part of the boiler is number 1, behind the only group.
+    (boiler.generation[5], boiler.generation[19]) = (1.0, 1.0);
+    let both = joined(&[&[2.0], &pump.generation[1..], &boiler.generation[1..]]);
+    let parts = |part: f64| joined(&[&[4.0, 1.0, part], &boiler.pipes, &[1.0], &boiler.taps, &[0.0, 0.0], &pump.pipes, &pump.taps]);
+    let (a, b) = (s.run(&own), s.run(&rooms.layout(&parts(half), &both, &[0.0])));
+    println!("two kinds in a group: {:?}\n{:?}", &a[..28], &b[..28]);
+    for (x, y) in a[..28].iter().zip(&b) {
+        near(*x, *y, 1e-9);
+    }
+    // Gas for the rooms and for the hot water, and electricity of the heat pump.
+    assert!(a[19] > 1.0 && a[20] > 1.0 && a[11] > 1.0);
+    // Nothing left for the rest, and a part that no generation has.
+    s.refused(&rooms.layout(&parts(2.0 * half), &both, &[0.0]), "leave nothing");
+    s.refused(&rooms.layout(&parts(half), &pump.generation, &[0.0]), "generation");
+}
+
+/// Two equal tanks in a group, of which the first counts for the losses of both, and the other for none.
+#[test]
+fn shares_of_the_losses_of_tanks() {
+    let mut s = conventional();
+    let rooms = Rooms::of(&s);
+    let tank = [0.0, 700.0, 700.0, 53.0, 6.0, 0.0, 1.0, 1.0, 1.0, 0.0, 300.0, 2.0, 0.0, 0.0, 1.0, 80.0, 55.0, 53.0, 0.0, 3000.0];
+    let v = joined(&[&rooms.layout(&joined(&[&[1.0, 1.0, 1.0], &tank, &[3.0, 9000.0, 0.0]]), &[0.0], &[0.0]), &[0.0; 6], &[1.0, 0.0, 0.0, 1.0], &tank, &[0.0]]);
+    let with = |list: &[[f64; 3]]| joined(&[&v, &[0.0; 3], &listed(&list.iter().map(|x| x.to_vec()).collect::<Vec<_>>())]);
+    let [plain, moved, none] = [v.clone(), with(&[[0.0, 0.0, 2.0], [0.0, 1.0, 0.0]]), with(&[[0.0, 0.0, 0.0], [0.0, 1.0, 0.0]])].map(|v| s.run(&v));
+    println!("losses of two tanks: heating {} {}, without them {}", plain[3], moved[3], none[3]);
+    for (x, y) in moved[..28].iter().zip(&plain) {
+        near(*x, *y, 1e-9);
+    }
+    assert!(none[3] > plain[3] + 1.0);
+    // The rooms are then a little colder at times, so the tanks lose a little more.
+    assert!(none[5] > plain[5] && none[5] < plain[5] + 0.05);
+    for wrong in [[0.0, 0.0, -1.0], [0.0, 2.0, 1.0]] {
+        s.refused(&with(&[wrong]), "share of losses");
+    }
+}
+
 /// Three equal heat pumps of a generation warm two tanks. By the rule HOT_WATER_TIME_PER_MACHINE the time of the hot water counts 3 / 2 times before the rooms, as the input of a home says for its own machine. As published the numbers change nothing.
 #[test]
 fn hot_water_that_takes_the_time_of_several_machines() {
