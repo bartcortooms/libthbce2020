@@ -7,7 +7,7 @@
  * Eq174's previous-humidity symbols. Separate Eq130 temperature/humidity
  * means do not generally conserve Eq337 enthalpy for unequal moist donors.
  */
-import { createBbioInternalAirState, createInternalAirState, createInternalAirStateFromPrevious, HumidityAwareAirState } from './air-state.js';
+import { createBbioInternalAirState, createInternalAirState, createInternalAirStateFromPrevious, densityRuleOf, HumidityAwareAirState } from './air-state.js';
 import { BBIO_CALCULATED_WATER_PROVENANCE, bbioCalculatedWater } from '../thermal-model/dh-moisture.js';
 import { GroupAirEndpoint, hasAnalyticalNoExchange, hasNumericalHallResolution, requireZoneMoistAir, ZoneAirflowResult, type NumericalHallResolution } from './zone-airflow.js';
 import { AirStream, VENTILATION_CONSTANTS } from './types.js';
@@ -158,9 +158,11 @@ function mixHallTransfer(
   }
   const temperature = celsius(temperatureMoment / donorMassFlow);
   const humidity = humidityMoment / donorMassFlow;
+  // All groups of a zone are calculated with one density rule.
+  const rule = densityRuleOf([...states.values()][0]!);
   const air = [...states.values()].some(state => state.humidityRatioProvenance === BBIO_CALCULATED_WATER_PROVENANCE)
-    ? createBbioInternalAirState(temperature, bbioCalculatedWater(humidity))
-    : createInternalAirState(temperature, kilogramsPerKilogram(humidity));
+    ? createBbioInternalAirState(temperature, bbioCalculatedWater(humidity), rule)
+    : createInternalAirState(temperature, kilogramsPerKilogram(humidity), rule);
   let mixingEnthalpyResidualW: number | undefined;
   if (donors.length > 1) {
     // Eqs130/337: Cv/M Σ(i<j) mi mj (Ti−Tj)(wi−wj). Pair differences avoid

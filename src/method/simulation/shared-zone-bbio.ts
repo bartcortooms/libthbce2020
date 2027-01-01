@@ -22,14 +22,16 @@ import { validateExteriorAirInlets, validateGroupedPressureRegulatingExteriorAir
   type ExteriorAirInlets, type ExteriorAirInletsDeclaration,
   type GroupedPressureRegulatingExteriorAirInlets } from '../core/ventilation/exterior-inlet.js';
 import { createBbioInternalAirState, createInternalAirState, createInternalAirStateFromPrevious,
-  createSupplyAirStateFromExternal, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
+  createSupplyAirStateFromExternal, createWeatherExternalAirState,
+  densityWithVapour,
+} from '../core/ventilation/air-state.js';
 import { hasAnalyticalNoExchange, hasNumericalHallResolution, requireZoneMoistAir, solveZoneAirflow, type GroupAirEndpoint, type ZoneAirflowResult } from '../core/ventilation/zone-airflow.js';
 import { prepareFictitiousHallTransferFromPreviousHumidity, type FictitiousHallTransfer, type HallDonorThermalEndpoint, type HallReceiverStream } from '../core/ventilation/fictitious-hall.js';
 import { resolveAuthoredResidentialBbioVentilationFlows, resolveResidentialBbioVentilationFlows } from '../core/ventilation/residential-bbio-ventilation.js';
 import { VentilationCalculator } from '../core/ventilation/ventilation-calculator.js';
 import { hasRooms } from '../core/internal-gains/use-scenarios.js';
 import { VENTILATION_CONSTANTS, type AirStream, type VentilationResults, type ResidentialBbioVentilationSystemInput, type ResidentialBbioVentilationFlows } from '../core/ventilation/types.js';
-import { toAirStateDiagnostic } from '../core/ventilation/air-state.js';
+import { toAirStateDiagnostic, type AirDensityRule } from '../core/ventilation/air-state.js';
 import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { celsius, cubicMetersPerHour, getRawValue, kilogramsPerKilogram, metersPerSecond, squareMeters, watts, wattsPerKelvin,
   type KilogramsPerKilogram, type Meters } from '../utils/units.js';
@@ -189,6 +191,7 @@ export class SharedZoneBbioRuntime {
   private readonly airInlets: 'none' | ExteriorAirInlets | GroupedFixedExteriorAirInlets | GroupedPressureRegulatingExteriorAirInlets;
   /** What the use of the zone fixes: the air that each group gets, and the water that people give off. */
   private readonly conventions: ZoneConventions;
+  private readonly density: AirDensityRule | undefined;
   private completedHours = 0;
   private unresolvedHourCount = 0;
   private cumulativeOmittedMassUpperBoundKg = 0;
@@ -196,7 +199,7 @@ export class SharedZoneBbioRuntime {
   private signedMixingResidualWh = 0;
   private absoluteMixingResidualWh = 0;
 
-  constructor(whole: Building, input: SharedZoneBbioInput, airBetweenStoreys = false, roofBySlope = false, openingRules?: OpeningHypotheses) {
+  constructor(whole: Building, input: SharedZoneBbioInput, airBetweenStoreys = false, roofBySlope = false, openingRules?: OpeningHypotheses, densityIn: (zone: Zone) => AirDensityRule | undefined = () => undefined) {
     requireSharedInput(input !== null && typeof input === 'object' && (input.hall === 'FICTITIOUS' || input.hall === 'NONE' || input.hall === 'REAL'),
       'requires explicit FICTITIOUS, NONE or REAL Hall.');
     requireSharedInput(Object.keys(input).every(key => ['zoneId', 'hall', 'hallGroupId', 'hallVentilationSystems', 'airInlets', 'floorAboveGround', 'initialHumidity'].includes(key)),
@@ -207,6 +210,7 @@ export class SharedZoneBbioRuntime {
       'requires exactly one complete source zone with matching zoneId; splitting or relabelling zones is unsupported.');
     this.zone = building.zones[0];
     const zone = this.zone;
+    this.density = densityIn(zone);
     const withRooms = hasRooms(zone.usage);
     requireSharedInput(!withRooms || (input.hall !== 'NONE' && input.airInlets === 'NONE' && input.hallVentilationSystems === undefined),
       'groups of offices, of teaching, of a canteen or of a sports hall share their air through a FICTITIOUS or REAL Hall, without airInlets or hallVentilationSystems (AMB-470).');
@@ -450,11 +454,11 @@ export class SharedZoneBbioRuntime {
       requireShared(water !== undefined && water.endHour === iteration && thermal !== undefined,
         `group '${group.id}' has no actual contiguous humidity/temperature predecessor.`);
       const air = 'humidityProvenance' in water
-        ? createBbioInternalAirState(celsius(thermal.interior), water.humidity)
-        : createInternalAirState(celsius(thermal.interior), water.humidity);
+        ? createBbioInternalAirState(celsius(thermal.interior), water.humidity, this.density)
+        : createInternalAirState(celsius(thermal.interior), water.humidity, this.density);
       return { groupId: group.id, endHour: iteration, air };
     });
-    const external = createWeatherExternalAirState(weather);
+    const external = createWeatherExternalAirState(weather, this.density);
     const time = scenarioTime(iteration);
     const mechanical: SharedZoneMechanical[] = this.zone.groups.map(group => {
       const flows = group.id === this.hallGroupId && this.hallFlows ? this.hallFlows
@@ -806,7 +810,7 @@ export class SharedZoneBbioHour {
         humidityProvenance: BBIO_CALCULATED_WATER_PROVENANCE }
       : { groupId: group.id, endHour: prior.endHour, humidity: kilogramsPerKilogram(getRawValue(prior.air.humidityRatio)) };
     const moisture = calculateBbioMoistureHour({ groupId: group.id, endHour: this.pressure.hour, previous,
-      volume: group.volume, previousAirDensity: prior.air.density, dehumidification: 'NONE',
+      volume: group.volume, previousAirDensity: densityWithVapour(prior.air), dehumidification: 'NONE',
       inlets: streams.map((stream, index) => ({ id: `${stream.type}-${index}`, massFlowKgPerS: stream.massFlow, humidityKgPerKg: stream.humidityRatio })),
       internalProductionKgPerS: this.productionPerArea * group.area });
     // Detached before finish exposes the result. A matching owner/tag alone
