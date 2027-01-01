@@ -191,10 +191,11 @@ impl CarPark {
         if kind == 2 { ParkFans::Homes { power: 40.0, control } } else { ParkFans::Speeds { flows: [450.0 * spaces, 900.0 * spaces], powers: [5.0 * spaces, 40.0 * spaces] } }
     }
 
+    /// The light may have less than the 1 W at which Table 322 (p. 1328) begins: the part of one home in the light of a whole car park.
     pub fn check(&self) -> R<()> {
         let hour = |x: f64| x.fract() == 0.0 && (0.0..=23.0).contains(&x);
-        if self.kind > 2 || !(self.spaces >= 1.0) || !(self.levels >= 1.0 && self.levels.fract() == 0.0) || !(self.light >= 1.0) {
-            return Err("car park: it has one space or more, one level or more, and light of 1 W or more".into());
+        if self.kind > 2 || !(self.spaces >= 1.0) || !(self.levels >= 1.0 && self.levels.fract() == 0.0) || !(self.light > 0.0) {
+            return Err("car park: it has one space or more, one level or more, and light above 0 W".into());
         }
         if self.detection.iter().any(|l| l.len() > 3 || l.iter().any(|r| !hour(r[0]) || !hour(r[1]) || r[1] < r[0])) {
             return Err("car park: at most three ranges of whole hours for the detection, none past midnight (Table 322)".into());

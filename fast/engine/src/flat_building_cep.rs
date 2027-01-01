@@ -18,7 +18,7 @@
 //!    - the list of zones that it serves. For each: the zone; `NB`, the most people in it at any hour, for homes `N_adeq` of the whole zone; and `Q_z`, the load of all lifts that serve it, with this one, in kg.
 //!      The timetables of these zones need `p_mob`.
 //! 5. The list of car parks, `car-park-light` and `car-park-fans` (pp. 1318 to 1333), one for each kind of use. Each has:
-//!    - `Typeusage`: 0 offices, 1 shops, 2 homes; flag: inside; `Npl`; `Net`; W of all its light, `Pecins`, 0 for the default of 75 W inside and 8 W outside for each space; `Ex`, a flag: the light stays on while it is closed;
+//!    - `Typeusage`: 0 offices, 1 shops, 2 homes; flag: inside; `Npl`; `Net`; W of all its light, `Pecins`, any value above 0, also the part of one home, or 0 for the default of 75 W inside and 8 W outside for each space; `Ex`, a flag: the light stays on while it is closed;
 //!    - the list of ranges with detection from Monday to Friday, at most three, each its first legal hour and the hour at which it ends, and that for the weekend;
 //!    - its fans: 0 none, 1 those of the method, and then flag `Reg`; 2 those of the project for homes: `Pvent600` in W for each space and flag `Reg`; 3 those for other uses:
 //!      `Dvent1`, `Dvent2` in m³/h and `Pvent1`, `Pvent2` in W of all fans.
