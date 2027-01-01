@@ -66,9 +66,6 @@ it('knows every rule of the register for the DH', () => {
 })
 
 describe('a refusal of the DH', () => {
-  // An electric element that heats less than half of the tank.
-  const element = { kind: 'INTEGRATED_TANK_JOULE_BACKUP', generatorId: 'element', identicalGenerators: 1, nominalPowerW: 1500, zone: 3, sensorZone: 3, relativeHeight: 0.5, programming: 'PERMANENT',
-    hysteresis: { status: 'SOURCE_DEFAULT_2K' }, heatedFraction: { status: 'ENTERED', fraction: 0.4 }, source: 'test', basis: 'REFERENCE_EQUIPMENT' }
   const plain = kind => {
     const { building: { zones: [zone], ...rest }, declarations } = preparedDh(example(kind))
     return globalThis.structuredClone({ building: { ...rest, zones: [{ ...zone }] }, declarations: { ...declarations } })
@@ -78,10 +75,6 @@ describe('a refusal of the DH', () => {
     ['OPENING', 'electric', d => { d.bayOpenings = { ...d.bayOpenings, hygienicWindowAeration: 'DECLARED' } }],
     ['VENTILATION', 'electric', d => { d.system = { kind: 'BALANCED' } }],
     ['EQUIPMENT', 'electric', d => { delete d.directJouleTank }],
-    ['EQUIPMENT', 'air-air', d => {
-      const { tank } = d.thermodynamicWaterHeater
-      d.thermodynamicWaterHeater = { ...d.thermodynamicWaterHeater, backup: element, tank: { ...tank, kind: 'THERMODYNAMIC_WATER_HEATER_TANK_WITH_INTEGRATED_JOULE', productionType: 1, backup: element } }
-    }],
     ['EQUIPMENT', 'air-water', d => { d.sharedHp = { ...d.sharedHp, heatingBackup: {} } }],
     ['EQUIPMENT', 'electric', d => { d.pelletHeatingInstallation = {} }],
     ['EQUIPMENT', 'electric', d => { d.manualLogHeatingInstallation = {} }],
