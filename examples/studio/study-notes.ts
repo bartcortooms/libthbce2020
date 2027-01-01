@@ -1741,8 +1741,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_PREHEATING: () => [
     L('le préchauffage de l’air soufflé', 'the preheating of the supplied air'),
     L(
-      'Une batterie réchauffe l’air soufflé. Nous ne savons la calculer que si elle est électrique ou sur un réseau de chaleur, sur des chaudières ou sur des machines à circuits d’eau, avec ses températures et son circuit d’eau dans le fichier, et dans une centrale qui ne sert qu’un groupe de locaux.',
-      'A coil warms the supplied air. We can only calculate it if it is electric, or on a heat network, on boilers or on machines with water circuits, with its temperatures and its water circuit in the file, and in a unit that serves only one group of rooms.'
+      'Une batterie réchauffe l’air soufflé. Nous ne savons la calculer que si elle est électrique ou sur un réseau de chaleur, sur des chaudières ou sur des machines à circuits d’eau, avec ses températures et son circuit d’eau dans le fichier. Une batterie à eau ne peut être que dans une centrale qui sert un seul groupe de locaux.',
+      'A coil warms the supplied air. We can only calculate it if it is electric, or on a heat network, on boilers or on machines with water circuits, with its temperatures and its water circuit in the file. A coil on water can only be in a unit that serves one group of rooms.'
     )
   ],
   OFFICE_WATER: () => [
