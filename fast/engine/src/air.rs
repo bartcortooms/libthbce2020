@@ -16,9 +16,16 @@ pub fn density(dry: bool, theta: f64, omega: f64) -> f64 {
     if dry { 1.2 * 292.0 / (273.0 + theta) } else { rho_moist(theta, omega) }
 }
 
-/// Rule `AIR_DENSITY_WITHOUT_HUMIDITY`, for a group of homes or another one.
-pub fn dry_air(rules: &Rules, homes: bool) -> bool {
-    homes && rules.air_density == AirDensity::Closest
+/// Rule `SUPPLY_AIR_DENSITY_AT_20C`: the same for the air that a unit with supply and extraction blows in, at its own temperature in this hour. `closest`: without moisture and with 1.2 kg/m³ at 20 °C, as the unit itself counts it (Eqs. 412 and 564), and not at 19 °C.
+/// The Bbio has no such unit, and does not ask for it.
+#[inline]
+pub fn supply_density(rules: &Rules, dry: bool, theta: f64, omega: f64) -> f64 {
+    if rules.supply_density == SupplyDensity::Closest { 1.2 * 293.0 / (273.0 + theta) } else { density(dry, theta, omega) }
+}
+
+/// Rule `AIR_DENSITY_WITHOUT_HUMIDITY`, for every use.
+pub fn dry_air(rules: &Rules) -> bool {
+    rules.air_density == AirDensity::Closest
 }
 
 /// What the leaks and the wind have the whole year.
@@ -236,7 +243,14 @@ impl AirBalance {
     /// ventilation blows in less what it draws out, kg/s. `guess` is any pressure to start from.
     #[inline]
     pub fn solve(&self, theta_ext: f64, we: f64, wind: f64, theta_i: f64, omega_i: f64, mech: f64, guess: f64) -> AirFlows {
-        let o = self.openings(density(self.dry, theta_ext, we), wind, theta_i, omega_i);
+        self.solve_behind(None, theta_ext, we, wind, theta_i, omega_i, mech, guess)
+    }
+
+    /// The same with the temperature `theta_an` of the air at the inlets, if they take it from a sunspace.
+    #[inline]
+    #[allow(clippy::too_many_arguments)]
+    pub fn solve_behind(&self, theta_an: Option<f64>, theta_ext: f64, we: f64, wind: f64, theta_i: f64, omega_i: f64, mech: f64, guess: f64) -> AirFlows {
+        let o = self.openings(density(self.dry, theta_ext, we), theta_an.map(|t| density(self.dry, t, we)), wind, theta_i, omega_i);
         let p = pressure(
             |p| {
                 let mut net = (mech, 0.0);
@@ -248,9 +262,10 @@ impl AirBalance {
         o.flows(p)
     }
 
-    /// The openings of a group in one hour, with the pressures outside them.
+    /// The openings of a group in one hour, with the pressures outside them. `rho_an`: the density of the air at the inlets if it is not that of outdoors (Eq. 134, p. 142). The pressures keep the full wind and the outdoor air
+    /// (reading inlets-behind-a-buffer-space).
     #[inline(always)]
-    fn openings(&self, rho_e: f64, wind: f64, theta_i: f64, omega_i: f64) -> Openings<'_> {
+    fn openings(&self, rho_e: f64, rho_an: Option<f64>, wind: f64, theta_i: f64, omega_i: f64) -> Openings<'_> {
         let rho_i = density(self.dry, theta_i, omega_i);
         let q = 0.5 * rho_e * wind * wind;
         let g = 9.81 * (rho_i - rho_e);
@@ -260,6 +275,7 @@ impl AirBalance {
         Openings {
             b: self,
             rho_e,
+            rho_an: rho_an.unwrap_or(rho_e),
             rho_i,
             rho_int: if self.dry { rho_moist(theta_i, omega_i) } else { rho_i },
             leak: [v + g * z[0], v + g * z[1], s + g * z[0], s + g * z[1], t + g * z[2]],
@@ -274,6 +290,8 @@ impl AirBalance {
 struct Openings<'a> {
     b: &'a AirBalance,
     rho_e: f64,
+    /// Density of the air that enters through the inlets.
+    rho_an: f64,
     rho_i: f64,
     /// Density of the air indoors with its moisture, for the balance of water.
     rho_int: f64,
@@ -300,7 +318,7 @@ impl Openings<'_> {
         for pn in &self.inlet[..self.n_in] {
             let dp = pn - p;
             let (q, s) = b.inlet(dp);
-            let rho = if dp > 0.0 { self.rho_e } else { self.rho_i };
+            let rho = if dp > 0.0 { self.rho_an } else { self.rho_i };
             net.0 += self.twice * rho * q;
             net.1 -= self.twice * rho * s;
         }
@@ -321,7 +339,7 @@ impl Openings<'_> {
         }
         for pn in &self.inlet[..self.n_in] {
             let dp = pn - p;
-            let m = self.twice * if dp > 0.0 { self.rho_e } else { self.rho_i } * b.inlet(dp).0;
+            let m = self.twice * if dp > 0.0 { self.rho_an } else { self.rho_i } * b.inlet(dp).0;
             out.q_m_ea += m;
             out.q_m_neuf_ea += m.max(0.0);
         }
@@ -370,13 +388,17 @@ fn pressure(net: impl Fn(f64) -> (f64, f64), guess: f64) -> f64 {
     p
 }
 
+/// What `zone_air_balance` needs of a group: its openings, its air in °C and its moisture at the end of the hour before, the air that the ventilation blows in less what it draws out in kg/s, and the temperature of the air at its inlets if it
+/// comes from a sunspace.
+pub type GroupAir<'a> = (&'a AirBalance, f64, f64, f64, Option<f64>);
+
 /// Component `zone-air-balance`, pp. 142 to 160, for a zone of several groups: one pressure for all of them (Eq. 167, p. 157).
 /// `groups`: the balance of each, its air temperature and moisture at the end of the hour before, and what ventilation blows in less what
 /// it draws out, kg/s. Into `flows` come those of each group and into `hall` q_m_hall (Eqs. 168 and 170): kg/s that the group takes from the hall, negative if it gives.
-pub fn zone_air_balance(groups: &[(&AirBalance, f64, f64, f64)], theta_ext: f64, we: f64, wind: f64, guess: f64, flows: &mut Vec<AirFlows>, hall: &mut Vec<f64>) {
+pub fn zone_air_balance(groups: &[GroupAir], theta_ext: f64, we: f64, wind: f64, guess: f64, flows: &mut Vec<AirFlows>, hall: &mut Vec<f64>) {
     // All groups of a zone have the same use.
     let rho_e = density(groups.first().is_some_and(|g| g.0.dry), theta_ext, we);
-    let openings: Vec<Openings> = groups.iter().map(|(b, theta, omega, _)| b.openings(rho_e, wind, *theta, *omega)).collect();
+    let openings: Vec<Openings> = groups.iter().map(|(b, theta, omega, _, theta_an)| b.openings(rho_e, theta_an.map(|t| density(b.dry, t, we)), wind, *theta, *omega)).collect();
     let mech: f64 = groups.iter().map(|g| g.3).sum();
     let p = pressure(
         |p| {

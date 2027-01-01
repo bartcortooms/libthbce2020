@@ -1,8 +1,9 @@
 // A boiler, a heat pump or the substation of a heat network that several homes share, as a generation of the building in the words of the engine. Each home has its own radiators and taps behind the common pipes.
 import { coldPipesOf, commonOf } from './circuits.js'
-import { besideWater, boilerOf, burnsWood, CLOCKS, coldEmitterNumbers, heatingPumpOf, networkOf, PUMPS, sharedHeatPump, ownHeatPump, plantForRooms, substationOf, tankBehind, warmedTank, waterCoolingOf, waterOf, woodBoilerOf } from './plant.js'
+import { besideWater, boilerOf, burnsWood, CLOCKS, coldEmitterNumbers, hasCoils, heatingPumpOf, networkOf, PUMPS, sharedHeatPump, ownHeatPump, plantForRooms, substationOf, tankBehind, warmedTank, waterCoolingOf, waterOf, woodBoilerOf } from './plant.js'
 import * as lib from './library.js'
 import { refuse } from './refusal.js'
+import { systemsOfFlats } from './systems.js'
 
 /** The part of a home in a common boiler or heat pump, or nothing: its circuit, its taps, and where the plant stands. A heat pump for the rooms alone has no taps: the homes have water heaters of their own. */
 export function plantIn(declared) {
@@ -47,18 +48,38 @@ const metresOf = ({ kind, heatedLengthM, heatedLinearUWattsPerMK, unheatedLength
 const pumpOf = ({ kind, pumpControl, pumpPowerW }) => kind === 'SHARED_PIPES' ? [PUMPS.indexOf(pumpControl), pumpPowerW] : [0, 0]
 const loopIn = ({ secondary: { primaryNetwork: loop } = {} }) => loop === undefined || loop === 'NONE' ? undefined : loop
 
-/** For the DH: the common pipes alone, because no heat of a plant outside reaches the rooms, or the whole generation where it stands inside. `groups` are the places of the groups behind it. */
-export function plantInSummer(declared, groups, given) {
-  return plantIn(declared).inside ? { heating: [], water: [], generations: generationsOf(declared, groups, given) } : { ...commonPipesInSummer(declared, groups), generations: [] }
+/**
+ * The networks of a plant, each with the places of its groups and the pipes as one of them declares them. Every study has the whole of the pipes that it hangs on, and their homes say whose they are:
+ * all on the plant, one building or the group alone. `members`: the declaration, the place, the homes and the building of each. Heating pipes without a common branch are a branch for each (AMB-623).
+ */
+function networksOf(members, pipesOf) {
+  const sum = all => all.reduce((total, { homes }) => total + homes, 0), found = new Map()
+  for (const member of members) {
+    const pipes = pipesOf(plantIn(member.declared)), building = members.filter(other => member.building !== undefined && other.building === member.building)
+    const whose = pipes === undefined || pipes.homes === sum(members) ? 'all' : pipes.homes !== undefined && pipes.homes === sum(building) ? `building ${member.building}` : `group ${member.place}`
+    found.set(whose, { pipes, places: [...found.get(whose)?.places ?? [], member.place] })
+  }
+  return [...found.values()]
 }
-function commonPipesInSummer(declared, groups) {
-  const plant = plantIn(declared), { hydraulic: { intergroup } } = plant, loop = loopIn(plant)
-  return { heating: intergroup.kind === 'SHARED_PIPES' ? [[groups.length, ...groups, ...metresOf(intergroup)]] : [],
-    water: loop ? [[groups.length, ...groups, 0, loop.linearLossWPerMK, loop.heatedLength]] : [] }
-}
+/** Several networks beside each other in the words of the engine: behind the groups and the metres of the first a mark, the others, and the rest of the first. */
+const besideEachOther = ([first, ...others], mark) => [first.places.length, ...first.places, ...first.metres, ...(others.length ? [mark, others.length, ...others.flatMap(({ places, metres, rest }) => [places.length, ...places, ...metres, ...rest])] : []), ...first.rest]
+const heatingNetworks = members => networksOf(members, ({ hydraulic }) => hydraulic.intergroup)
+const loopsOf = members => networksOf(members, loopIn)
 
-/** A boiler as a heater of a generation: its power for the rooms, its kind and its numbers up to the flue. */
-const boilerIn = (boiler, rules) => [boiler.generator.count * boiler.generator.nominalPower, ...(burnsWood(boiler) ? [5, ...woodBoilerOf(boiler, rules)] : [1, ...boilerOf(boiler, true).slice(0, 9)])]
+/** For the DH: the common pipes alone, because no heat of a plant outside reaches the rooms, or the whole generation where it stands inside. `members` are the groups behind it, as for `networksOf`. */
+export function plantInSummer(members, given) {
+  return plantIn(members[0].declared).inside ? { heating: [], water: [], generations: generationsOf(members, given) } : { ...commonPipesInSummer(members), generations: [] }
+}
+const commonPipesInSummer = members => ({
+  heating: heatingNetworks(members).flatMap(({ pipes, places }) => pipes.kind === 'SHARED_PIPES' ? [[places.length, ...places, ...metresOf(pipes)]] : []),
+  water: loopsOf(members).flatMap(({ pipes: loop, places }) => loop ? [[places.length, ...places, 0, loop.linearLossWPerMK, loop.heatedLength]] : [])
+})
+
+/** A boiler as a heater of a generation: its power for the rooms, its kind and its numbers up to the flue. Equal boilers are one heater: their number, and the numbers of one of them. */
+function boilerIn(boiler, rules) {
+  const { generator } = boiler, { count, nominalPower } = generator, one = { ...boiler, generator: { ...generator, count: 1 } }
+  return [count * nominalPower, ...(count > 1 ? [6, count] : []), ...(burnsWood(boiler) ? [5, ...woodBoilerOf(one, rules)] : [1, ...boilerOf(one, true).slice(0, 9)])]
+}
 /** A boiler or the substation of a heat network: the space around it, what makes the hot water, and the list of heaters. */
 function boilerParts({ boiler, secondary }, rules) {
   const { generator, unlikeHomes, tank, ecsOperatingWaterC, unheatedBufferFactor } = boiler, water = tank ? [1, ...tankBehind(boiler, secondary)] : [4, ecsOperatingWaterC]
@@ -88,18 +109,19 @@ function pumpParts({ pump, hydraulic }, { thc, group, timePerMachine, ...rules }
   refuse(storage.position.lossShare !== undefined, 'EQUIPMENT', 'a tank whose loss other homes share')
   const machine = sharedHeatPump(pump, { groupId: group.id, generationId: hydraulic.generationId, emitter: besideWater(thc.emitter) ? lib.hydronicMember(thc.emitter) : thc.emitter, hydraulic }, rules, true)
   // Each of the equal tanks has machines of its own, and only those count together.
-  refuse(timePerMachine && machine.heating.identicalMachines !== tanks, 'RULE', 'HOT_WATER_TIME_PER_MACHINE beside several homes')
+  const perTank = timePerMachine ? [9, machine.heating.identicalMachines, tanks] : []
   const heaters = [[1, 2, ...heatingPumpOf(machine)], ...(boiler ? [boilerIn(boiler, rules)] : backupOf(backup))]
-  return { b: storage.position.bufferThermalCoefficient, water: [2, ...warmedTank(storage, lib.prepareIndirectHpStorage(storage), machine, pump.secondary.distributionTemperature, tanks)], heaters: [1, heaters.length, ...heaters.flat()] }
+  return { b: storage.position.bufferThermalCoefficient, water: [...perTank, 2, ...warmedTank(storage, lib.prepareIndirectHpStorage(storage), machine, pump.secondary.distributionTemperature, tanks)], heaters: [1, heaters.length, ...heaters.flat()] }
 }
 /** The generation, or two when hot water has a substation of its own. `given`: the group that declares it, and the rules for its machine. The DH has no connection of the homes, because their seasons stay their own there. */
-export function generationsOf(declared, groups, given) {
-  const plant = plantIn(declared), { hydraulic: { intergroup }, generationControl: control } = plant, loop = loopIn(plant), served = [groups.length, ...groups]
+export function generationsOf(members, given) {
+  const [{ declared }] = members, plant = plantIn(declared), { generationControl: control } = plant
   const { b, water, heaters, heatersOfWater } = plant.boiler ? boilerParts(plant, given) : (plant.rooms ? roomPumpParts : pumpParts)(plant, { ...given, thc: declared })
   const place = plant.inside ? [1, 0] : [0, b]
-  const rooms = [1, ...served, ...metresOf(intergroup), ...pumpOf(intergroup), declared.seasonalNetworkConnections?.connection === 'PERMANENT' ? 1 : 0, ...(control.kind === 'CONSTANT' ? [0, control.constantWaterC] : [1, 0]), 0]
+  const rooms = [1, ...besideEachOther(heatingNetworks(members).map(({ pipes, places }) => ({ places, metres: metresOf(pipes), rest: pumpOf(pipes) })), 4), declared.seasonalNetworkConnections?.connection === 'PERMANENT' ? 1 : 0, ...(control.kind === 'CONSTANT' ? [0, control.constantWaterC] : [1, 0]), 0]
   if (plant.rooms) return [[...place, ...rooms, 0, ...heaters]]
-  const taps = [1, ...served, ...(loop ? [1, loop.linearLossWPerMK, loop.heatedLength, loop.outsideLength, loop.bufferThermalCoefficient, loop.pumpPowerW, 0, 0] : [0, 0, 0, 0, 1, 0, 0, 0]), ...water]
+  const loop = of => of ? [1, of.linearLossWPerMK, of.heatedLength, of.outsideLength, of.bufferThermalCoefficient, of.pumpPowerW, 0, 0] : [0, 0, 0, 0, 1, 0, 0, 0]
+  const taps = [1, ...besideEachOther(loopsOf(members).map(({ pipes, places }) => ({ places, metres: [], rest: loop(pipes) })), 3), ...water]
   return heatersOfWater ? [[...place, ...rooms, 0, ...heaters], [...place, 0, ...taps, ...heatersOfWater]] : [[...place, ...rooms, ...taps, ...heaters]]
 }
 
@@ -114,4 +136,21 @@ export function coolerOf(declared, groups, given, { place, at }) {
   const { heatingInstallation: installation, seasonalNetworkConnections: { connection } } = declared, { cooling } = installation, pump = ownHeatPump(installation, given), both = lib.prepareReversibleWaterMachine(pump, cooling.machine, given.standby)
   return { machine: [0, ...(cooling.constantWaterC === undefined ? [1, 0] : [0, cooling.constantWaterC]), 0, ...waterCoolingOf(both)],
     rooms: [at, groups.length, ...groups, ...commonOf(cooling.commonPipes, cooling.commonPipes?.bufferFactor ?? 1), connection === 'PERMANENT' ? 1 : 0, 1, place] }
+}
+
+/** Electric heaters have no pipes, but behind a generation the engine wants them: without length or pump they lose nothing. The flow is large enough for any heaters. */
+export const WIRES = [0, 0, 0, 40, 30, 10, 0, 1, 0, 1e5, 0, 0, 0, 0, 0, 0, 1]
+/** More W than any coil asks for. */
+const PLENTY = 1e6
+/**
+ * The electric coils in the units for the air of homes. In the engine the heat of a coil comes through pipes from a generation, so each unit gets one with an electric heater and wires.
+ * `systems`: those of all groups in turn. The engine counts a unit and the extraction beside it as two.
+ */
+export function heatOfCoils(systems) {
+  let next = 0
+  return systems.flatMap(system => {
+    const place = next
+    next += systemsOfFlats(system).length
+    return hasCoils(system) ? [[1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 20, 1, place, ...WIRES, 0, 0, 1, PLENTY, 0, PLENTY]] : []
+  })
 }

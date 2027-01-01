@@ -54,6 +54,8 @@ describe('the heat stored over two weeks and over the year', () => {
   for (const { id, given } of all.filter(item => !item.readings && item.expect === 'refused')) {
     // The library checks the hours in its history class, which cannot be given a wrong list.
     if (['refused-missing-hour', 'refused-repeated-hour', 'refused-half-hour'].includes(id)) continue
+    // AMB-634: the library takes the other reading, no-extra-capacity, and has a test of its own below.
+    if (['refused-two-week-capacity-below-the-daily-one', 'refused-yearly-capacity-below-the-two-week-one'].includes(id)) continue
     it(`refuses ${id}`, () => { expect(() => inertia(given)).toThrow() })
   }
 
@@ -89,6 +91,19 @@ describe('the heat stored over two weeks and over the year', () => {
   it('refuses a daily class medium with a two-week class heavy, and says why', () => {
     const { given } = all.find(item => item.id === 'two-week-mass-with-more-exchange-area')
     expect(() => inertia(given)).toThrow('larger exchange area')
+  })
+
+  // AMB-634. A daily class very heavy has 370 kJ/(K·m²), and a two-week class light 260.
+  it('stores nothing more over two weeks than over a day when the two-week class is the lighter one', () => {
+    const inertiaOf = type => resolveDhGroupInertia({ area: 104, daily: { inertiaClass: 5 }, sequential: { type }, annual: { type: 1 },
+      sequentialExchangeAreaRatio: 1.9, annualExchangeAreaRatio: 1.3 })
+    // The default of Table 54 takes the capacity of the day, so it adds nothing either.
+    expect(inertiaOf(3)).toEqual(inertiaOf(1))
+    // The specification has a case of this reading, with the 250 of Table 54.
+    const { given, intermediate, expect: wanted } = all.find(item => item.id === 'reader-negative-difference-set-to-zero')
+    const { sequential, annual } = inertia({ ...given, inertia_seq: 'custom', C_ms_surf_custom: 250 })
+    expect(sequential.capacityDifference).toBe(0)
+    expect(step(annual, given.theta_ma_previous, intermediate.theta_mq_NBjseq).flow).toBeCloseTo(wanted.phi_mq_ann, 6)
   })
 
   // Issue 128. Two heavy walls on each level give these classes. Both have 260, so the two weeks add nothing.

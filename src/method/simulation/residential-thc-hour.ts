@@ -33,7 +33,7 @@ import { isSupportedShutter, isSupportedVenetian } from '../core/solar/shutter-s
 import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { saisonGpmFromSeasonType, type AutoGpmThermalState } from '../core/solar/gpm-control.js';
 import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem } from '../core/ventilation/dh-single-flow.js';
-import { hasNoAirInlets } from '../core/ventilation/dh-double-flow.js';
+import { hasNoAirInlets, heatOfCoils } from '../core/ventilation/dh-double-flow.js';
 import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, requirePreviousSupply, type DhInstalledVentilation, type PreviousSupply } from '../core/ventilation/dh-supply-flow.js';
 import { createBbioInternalAirState, createWeatherExternalAirState, densityWithVapour } from '../core/ventilation/air-state.js';
 import { prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
@@ -1423,6 +1423,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   const heatPump = airToAir && !reversibleHeating ? prepareAirToAirHeatPump(generators.heating as AirToAirHeatPumpGenerator) : undefined;
   const bothSeasons = usesEnergyRule(input.comparisonProfile, 'WINDOWS_WITH_BOTH_SEASONS');
   const density = usesEnergyRule(input.comparisonProfile, 'AIR_DENSITY_WITHOUT_HUMIDITY') ? 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY' : undefined;
+  const takesUnitMass = usesEnergyRule(input.comparisonProfile, 'DOUBLE_FLOW_AIR_MASS');
   // REQ-089: the cooled group's machine, prepared once: one reversible generator for both services, or a mono-service cooler.
   const standby = usesEnergyRule(input.comparisonProfile, 'STANDBY_OF_COOLING_MODE') ? 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE' : undefined;
   const reversible = reversibleHeating ? prepareAirToAirGroup(generators.heating as AirToAirReversibleGenerator, standby) : undefined;
@@ -1572,10 +1573,10 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       const ventilation = blowsAirIn(input.system)
         ? calculateBlowingHour(input.system, { hour, groupId: group.id, externalAir,
           previousGroup: { endHour: state.endHour, air: previousAir }, previousSupply: state.previousSupply!,
-          heatingAuthorized: effectiveHeating.authorized })
+          heatingAuthorized: effectiveHeating.authorized, takesUnitMass })
         : calculateDhSingleFlowExtractionHour(input.system, { hour, groupId: group.id,
           previousGroup: { endHour: state.endHour, air: previousAir } });
-      const balance = yield* airOfHour({ comparisonMassFlows: undefined, zone: { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
+      const balance = yield* airOfHour({ zone: { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
         siteAltitude: input.siteAltitude, floorAboveGround: input.floorAboveGround, externalAir,
         windSpeed: metersPerSecond(CVENT_LOCAL_WIND_CORRECTION * climate.windSpeed),
         groups: [{ geometry, previous: { groupId: group.id, endHour: state.endHour, air: previousAir }, mechanical: ventilation.pressureMechanical }] } });
@@ -1846,7 +1847,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       // §4.6.3.1.3: fresh authorized heating needs including the source-zero fictitious distribution loss.
       // Backlog and capacity-limited electricity are never the history operand.
       season.append({ iteration, occupied: control.occupied, thetaOpZeroPowerC: heating.behaviorLine.thetaSd0,
-        qSysChWh: groupHeatingNeed,
+        qSysChWh: groupHeatingNeed + heatOfCoils(ventilation),
         // REQ-089 §4.6.3.2.4: MG_bfr on the fresh effective Q_req_gen_fr(h) (`closeCooledGroupHour`).
         ...(cooledClosing === undefined ? {} : { qReqGenFrWh: cooledClosing.qReqGenFrWh }) });
       integrator.commitSolarizedBufferHour(iteration);

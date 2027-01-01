@@ -8,7 +8,7 @@ import { steeredFlow, steeredPower, type FlowByTemperature } from './unit-by-nee
 import { validateExteriorAirInlets, type PressureRegulatingExteriorAirInlets } from './exterior-inlet.js';
 import type { FixedExteriorAirInlets } from './fixed-exterior-inlet.js';
 import { celsius, cubicMetersPerHour, kilogramsPerKilogram, meters, type CubicMetersPerHour } from '../../utils/units.js';
-import { createCtaDryAirState, createSupplyAirState, createSupplyAirStateFromExternal, densityRuleOf, type HumidityAwareAirState } from './air-state.js';
+import { blownByUnit, createCtaDryAirState, createSupplyAirState, createSupplyAirStateFromExternal, densityRuleOf, type HumidityAwareAirState } from './air-state.js';
 import { coolByEvaporation, LOWEST_BASE_TEMPERATURE_C, pumpOfHumidifierW, saturatedKgPerKg } from './evaporative-cooling.js';
 import { NETWORK_LEAKAGE } from './residential-installed-mouth.js';
 import { VENTILATION_CONSTANTS } from './types.js';
@@ -270,6 +270,8 @@ export interface OfficeVentilationHour {
   readonly neededBefore?: boolean;
   /** i_clim of the group: beside a group with cooling, one without has no season for the unit (Eq. 410). */
   readonly isCooled?: boolean;
+  /** Our hypothesis DOUBLE_FLOW_AIR_MASS: see blownByUnit. */
+  readonly takesUnitMass?: boolean;
 }
 
 type Side = ReturnType<typeof prepareSide>;
@@ -529,24 +531,26 @@ type UnitHour = ReturnType<ReturnType<typeof prepareUnit>['advance']>;
 type Mechanical = { readonly kind: 'extraction-only'; readonly extractFlow: CubicMetersPerHour } |
   { readonly kind: 'explicit'; readonly supplyFlow: CubicMetersPerHour; readonly supplyAir: HumidityAwareAirState<'supply'>; readonly extractFlow: CubicMetersPerHour };
 
+type BlownInto = Pick<OfficeVentilationHour, 'externalAir' | 'takesUnitMass'>;
 /** Whether the water in the blown air is no longer that of the outdoor air. */
 const hasOwnWater = ({ precoolingW, freshShare }: UnitHour) => precoolingW > 0 || freshShare < 1;
-const airOfUnit = (unit: UnitHour, externalAir: OfficeVentilationHour['externalAir']) =>
-  hasOwnWater(unit) ? createSupplyAirState(celsius(unit.supplied), kilogramsPerKilogram(unit.humidity), densityRuleOf(externalAir)) : createSupplyAirStateFromExternal(celsius(unit.supplied), externalAir);
+const airOfUnit = (unit: UnitHour, { externalAir, takesUnitMass }: BlownInto) => blownByUnit(hasOwnWater(unit)
+  ? createSupplyAirState(celsius(unit.supplied), kilogramsPerKilogram(unit.humidity), densityRuleOf(externalAir)) : createSupplyAirStateFromExternal(celsius(unit.supplied), externalAir), takesUnitMass);
 
 /**
  * ✅ Eqs. 156 and 159, p. 155: what the air balance of the rooms loses to the unit, m³/h of their air. A unit with a variable flow draws out the mass that it blows in,
  * whatever its outlets draw for its own fan and exchanger (Eq. 451). AMB-595.
  */
-const drawnFromRooms = (unit: UnitHour, { recirculation }: OfficeBalancedUnit, { externalAir, previousAir }: OfficeVentilationHour) => recirculation?.follows !== 'FLOW' ? unit.drawn.group
-  : unit.blown.group === 0 ? 0 : unit.blown.group * airOfUnit(unit, externalAir).density / previousAir.density;
+const drawnFromRooms = (unit: UnitHour, { recirculation }: OfficeBalancedUnit, { previousAir, ...into }: OfficeVentilationHour) => recirculation?.follows !== 'FLOW' ? unit.drawn.group
+  : unit.blown.group === 0 ? 0 : unit.blown.group * airOfUnit(unit, into).density / previousAir.density;
 
 /**
  * ✅ Eqs. 157, 167, 173 and 174, pp. 155 to 160: each unit brings its own mass of air, with its own temperature and water, and the group takes their sums. One flow of
  * air with the same mass, heat and water stands for all of them. AMB-573.
  */
-function suppliedBy(units: readonly UnitHour[], externalAir: OfficeVentilationHour['externalAir']) {
-  const flows = units.filter(({ blown }) => blown.group > 0).map(unit => ({ volume: unit.blown.group, air: airOfUnit(unit, externalAir), ownWater: hasOwnWater(unit) }));
+function suppliedBy(units: readonly UnitHour[], into: BlownInto) {
+  const { externalAir } = into;
+  const flows = units.filter(({ blown }) => blown.group > 0).map(unit => ({ volume: unit.blown.group, air: airOfUnit(unit, into), ownWater: hasOwnWater(unit) }));
   const [first] = flows;
   if (first === undefined) return undefined;
   if (flows.length === 1) return { supplyFlow: cubicMetersPerHour(first.volume), supplyAir: first.air };
@@ -593,7 +597,7 @@ export function prepareOfficeVentilation(declaration: OfficeVentilation) {
       });
       const others = extractions.map(system => ({ flow: system.flow(now.inUse, false).group, fanW: fanPower(system.fan, now.inUse, false) }));
       const extractFlow = cubicMetersPerHour(others.reduce((sum, { flow }) => sum + flow, sumOf(machines.map((unit, i) => drawnFromRooms(unit, balanced[i]!, now)))));
-      const supply = suppliedBy(machines, now.externalAir), mechanical: Mechanical = supply === undefined ? { kind: 'extraction-only', extractFlow } : { kind: 'explicit', extractFlow, ...supply };
+      const supply = suppliedBy(machines, now), mechanical: Mechanical = supply === undefined ? { kind: 'extraction-only', extractFlow } : { kind: 'explicit', extractFlow, ...supply };
       return { mechanical, /** The first balanced unit, and all of them. */ unit: machines.at(0), units: machines,
         /** Eqs. 162 and 413: outdoor air through windows that people open for fresh air, kg/s. */
         airingKgPerS: airingByHand === 'NONE' ? 0 : now.externalAir.density * AIRING_FACTOR * (now.inUse ? airingByHand.flowInUse : airingByHand.flowWhenEmpty) / 3600,

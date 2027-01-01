@@ -29,7 +29,8 @@ export function preparedCep(study, ofGroup) {
 const ofPermit = ({ plan, request }) => plan.thc?.value && { ...plan.thc.value, edition: lib.annexEditionOf(request.permitDepositDate) }
 /** Offices and teaching, with the edition of the text that holds for their permit and the DH above which their lump sum for cooling stays the same. */
 function officesOf({ input, prepared, office }) {
-  if (!office || !prepared.building) return undefined
+  // The library has no Cep without the heating and the hot water.
+  if (!office?.equipment.heating || !office.equipment.hotWater || !prepared.building) return undefined
   const filing = input.dhFiling, { building } = prepared
   return { building, equipment: office.equipment, edition: lib.annexEditionOf(filing?.permitDepositDate), highest: lib.highestDegreeHours(office, filing, building.zones[0].usage) }
 }

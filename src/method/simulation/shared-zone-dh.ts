@@ -10,7 +10,7 @@ import { createInternalAirStateFromPrevious, type HumidityAwareAirState } from '
 import type { GroupOnUnit, GroupsOnUnit } from '../core/ventilation/office-ventilation.js';
 import type { ExteriorAirInlets } from '../core/ventilation/exterior-inlet.js';
 import { prepareFictitiousHallTransferFromPreviousHumidity } from '../core/ventilation/fictitious-hall.js';
-import { hasAnalyticalNoExchange, hasNumericalHallResolution, solveZoneAirflow, type DhComparisonMassFlows,
+import { hasAnalyticalNoExchange, hasNumericalHallResolution, solveZoneAirflow, 
   type GroupAirEndpoint, type ZoneAirflowGroup, type ZoneAirflowInput, type ZoneAirflowResult, type ZoneGroupAirflow } from '../core/ventilation/zone-airflow.js';
 import { AT_REST, hourTogether, type OthersOnPlantHour, type PlantRequest } from '../core/thermal-model/zones-on-one-plant.js';
 import { allTogether, type AskOfGroup, type PlantOfOfficesRequest } from './shared-plant-of-offices.js';
@@ -18,7 +18,7 @@ import type { SolarizedBufferGroupHour } from '../core/building/solarized-buffer
 import { celsius, cubicMetersPerHour, kelvin, kelvinToCelsius, type Celsius, type Kelvin } from '../utils/units.js';
 
 /** What the balance of air of one hour needs from a group: its mechanical flows, its leaks and the air it had an hour before. */
-export interface AirBalanceRequest { readonly zone: ZoneAirflowInput; readonly comparisonMassFlows: DhComparisonMassFlows | undefined }
+export interface AirBalanceRequest { readonly zone: ZoneAirflowInput }
 
 /** Air that enters a group from the Hall, or the Hall from another group. */
 export interface AirFromGroups { readonly id: string; readonly massFlowKgPerS: number; readonly air: HumidityAwareAirState<'internal'> }
@@ -76,7 +76,7 @@ function requireAir<R>(step: Step<R>): AirBalanceRequest {
 }
 
 /** A group that is alone in its zone settles the balance itself. */
-export const balanceAlone = ({ zone, comparisonMassFlows }: AirBalanceRequest): AirOfHour => ({ pressure: solveZoneAirflow(zone, comparisonMassFlows) });
+export const balanceAlone = ({ zone }: AirBalanceRequest): AirOfHour => ({ pressure: solveZoneAirflow(zone) });
 
 /** The whole year of a group that is alone in its zone. */
 export function yearAlone<R>(year: GroupYear<R>): R {
@@ -85,10 +85,13 @@ export function yearAlone<R>(year: GroupYear<R>): R {
   return step.value;
 }
 
-/** Its first hour alone, with all that is checked before it. The rest of the year is not calculated. */
-export function firstHourAlone(year: GroupYear<unknown>): void {
+/** Its first hour alone, with all that is checked before it. The rest of the year is not calculated. `beside`: the groups of other studies around its sunlit spaces, which all begin as this one does. */
+export function firstHourAlone(year: GroupYear<unknown>, beside: readonly string[] = []): void {
   let step = year.next();
-  if (step.done !== true && 'season' in step.value) step = year.next(undefined);
+  while (step.done !== true && ('season' in step.value || 'besideSpace' in step.value)) {
+    const { value } = step;
+    step = year.next('besideSpace' in value ? beside.map(groupId => ({ ...value.besideSpace, groupId })) : undefined);
+  }
   if (step.done !== true) year.next(balanceAlone(requireAir(step)));
   year.return(undefined);
 }
@@ -151,7 +154,6 @@ export function balanceOfZone(requests: readonly AirBalanceRequest[], homes: rea
       zone.externalAir.temperature !== first.externalAir.temperature || zone.externalAir.humidityRatio !== first.externalAir.humidityRatio)) {
     throw new Error('The groups of a zone need the same hour, weather, altitude and floor height.');
   }
-  if (requests.some(({ comparisonMassFlows }) => comparisonMassFlows !== undefined)) throw new Error('Compared air masses are for one group alone in its zone.');
   return solveZoneAirflow({ ...first, airInlets: inletsOfZone(zones, homes), groups: zones.map((zone, i) => wholeGroup(zone.groups[0]!, homes[i]!)),
     ...(hallGroupId === undefined ? { hall: 'fictitious' as const } : { hall: 'real' as const, hallGroupId }) });
 }

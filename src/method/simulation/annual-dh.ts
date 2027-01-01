@@ -37,11 +37,11 @@ import { RCNetwork3Node } from '../core/thermal-model/rc-network.js';
 import { runningMeanByDay } from '../core/climate/running-mean.js';
 import { SeasonAuthorizationThD } from '../core/seasonal/season-authorization-thd.js';
 import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, previousSupply, type DhBlowingHourResult, type DhBlowingSystem, type DhInstalledVentilation } from '../core/ventilation/dh-supply-flow.js';
-import { hasNoAirInlets, type DhDoubleFlowHourResult } from '../core/ventilation/dh-double-flow.js';
+import { hasNoAirInlets, heatOfCoils } from '../core/ventilation/dh-double-flow.js';
 import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem, type DhResidentialExtractionSystem, type DhSingleFlowExtractionHourResult } from '../core/ventilation/dh-single-flow.js';
 import { createBbioInternalAirState, createWeatherExternalAirState, type HumidityAwareAirState, densityWithVapour } from '../core/ventilation/air-state.js';
-import { indoorDensityDryApproximation, prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
-import type { DhComparisonMassFlows, ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
+import { prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
+import type { ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
 import { airOfHour, balanceAlone, groupsAroundSpaces, yearAlone, type AirBalanceRequest, type AirOfHour, type GroupYear } from './shared-zone-dh.js';
 import { validateExteriorAirInlets, type ExteriorAirInletsDeclaration } from '../core/ventilation/exterior-inlet.js';
 import { openingHypotheses, windowHypotheses } from '../core/ventilation/opening-hypotheses.js';
@@ -94,7 +94,7 @@ import { ModuleIntegrator } from './module-integrator.js';
 import { calculateEq361SurfaceLossFactor } from './annual-simulation.js';
 import { prepareResidentialDhHourlyControls } from './dh-hourly-controls.js';
 import { ceilingFanEligibleInMode, prepareDhCoolingContext, type DhInstalledCoolingService } from './dh-cooling-context.js';
-import { dhSeasonHour, isForOneHouse, takesAirOfUnit, usesDhRule, type DhComparisonProfile } from './dh-comparison.js';
+import { dhSeasonHour, isForOneHouse, usesDhRule, type DhComparisonProfile } from './dh-comparison.js';
 import {
   type Length, type Celsius, type Kelvin, type Watts, celsius, kilogramsPerKilogram, kelvin, celsiusToKelvin, kelvinToCelsius, metersPerSecond, watts, wattsPerKelvin, wattHours,
 } from '../utils/units.js';
@@ -763,30 +763,19 @@ interface VentilationHourContext {
   readonly externalAir: HumidityAwareAirState<'external'>;
   readonly previousGroup: { readonly endHour: number; readonly air: HumidityAwareAirState<'internal'> };
   readonly heatingAuthorized: boolean;
+  readonly takesUnitMass: boolean;
 }
 interface DhVentilationDriver<S extends DhExtractionStartupState, V extends { pressureMechanical: Mechanical }, R> {
   readonly calculate: (context: VentilationHourContext, previous: S) => V;
-  /** 🔧 Our own hypothesis, for a comparison only. Published §5.6 Eqs. 154, 156–157 use moist air for the mechanical masses. */
-  readonly comparisonMassFlows: (kind: DhComparisonMassFlows['kind'], ventilation: V,
-    previousAir: HumidityAwareAirState<'internal'>) => DhComparisonMassFlows;
   readonly supplyInlets: (ventilation: V, massFlowKgPerS: number) => readonly {
     id: string; path: 'mechanical-supply'; massFlowKgPerS: number; air: HumidityAwareAirState<'supply'> }[];
   readonly nextState: (common: DhExtractionStartupState, ventilation: V) => S;
   readonly solveStartup: (seeds: readonly S[], evaluate: (state: Readonly<S>) => S) => DhStartupResult<S, R>;
 }
-const dryExtractKgPerS = ({ pressureMechanical }: Pick<DhSingleFlowExtractionHourResult, 'pressureMechanical'>, previousAir: HumidityAwareAirState<'internal'>) =>
-  -indoorDensityDryApproximation(previousAir.temperature) * pressureMechanical.extractFlow / 3600;
 function doubleFlowDriver(system: DhBlowingSystem): DhVentilationDriver<DhStationaryStartupState, DhBlowingHourResult, DhStationaryStartupResidual> {
   return {
     calculate: (context, previous) => calculateBlowingHour(system, { ...context,
       previousSupply: previousSupply(system, context.hour - 1, previous.previousSupplyDensity) }),
-    // Hypothesis DOUBLE_FLOW_AIR_MASS: the signed §6.3 group masses (Eqs. 429, 451), excluding leaks outside the heated volume.
-    // Extraction beside the unit follows its own hypothesis, EXTRACT_AIR_DENSITY.
-    comparisonMassFlows: (kind, ventilation, previousAir) => {
-      const { groupId, systemMassFlows } = ventilation, { besideExtraction } = ventilation as Pick<DhDoubleFlowHourResult, 'besideExtraction'>;
-      return { kind, groupId, supplyKgPerS: systemMassFlows.supplyGroupMassKgPerS,
-        extractKgPerS: systemMassFlows.extractGroupMassKgPerS + (besideExtraction ? dryExtractKgPerS(besideExtraction, previousAir) : 0) };
-    },
     supplyInlets: (ventilation, massFlowKgPerS) => [{ id: 'DF-supply', path: 'mechanical-supply', massFlowKgPerS, air: ventilation.supplyAir }],
     nextState: (common, ventilation) => ({ ...common, previousSupplyDensity: ventilation.nextSupply.density }),
     solveStartup: solveDhStationaryStartup,
@@ -796,10 +785,6 @@ function extractionDriver(system: DhResidentialExtractionSystem): DhVentilationD
   return {
     calculate: context => calculateDhSingleFlowExtractionHour(system, {
       hour: context.hour, groupId: context.groupId, previousGroup: context.previousGroup }),
-    // Hypothesis EXTRACT_AIR_DENSITY: only the dry 19 °C temperature factor of Eq. 132 for fixed group extraction.
-    comparisonMassFlows: (kind, { groupId, pressureMechanical }, previousAir) => ({
-      kind, groupId, supplyKgPerS: 0, extractKgPerS: dryExtractKgPerS({ pressureMechanical }, previousAir),
-    }),
     supplyInlets: () => [], // Actual absence of supply: no fabricated air state.
     nextState: common => common,
     solveStartup: solveDhExtractionStartup,
@@ -951,16 +936,13 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   const group = actualZone.groups[0];
   // AMB-180: the equipment of a home serves one house or one flat. Stoves stay with houses.
   const oneHome = isOneHome(actualZone);
-  const airOfUnit = takesAirOfUnit(comfortProfile);
   // AMB-402: also for a thermostat. A fully automatic control has a temperature of its own and does not read this limit.
   const density = usesDhRule(comfortProfile, 'AIR_DENSITY_WITHOUT_HUMIDITY') ? 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY' : undefined;
+  const takesUnitMass = usesDhRule(comfortProfile, 'DOUBLE_FLOW_AIR_MASS');
   const fansAtSetpoint = usesDhRule(comfortProfile, 'FANS_AT_SETPOINT');
   if (isForOneHouse(comfortProfile)) {
     if (actualZone.usage !== UsageType.SINGLE_FAMILY_HOUSE || system.usage !== 'INDIVIDUAL_HOUSE') {
-      throw new Error('A comfortProfile with vent-air or tank-room requires an individual house. Collective housing is unsupported.');
-    }
-    if (system.kind !== 'FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' && system.kind !== 'FIXED_RESIDENTIAL_DOUBLE_FLOW') {
-      throw new Error('A comfortProfile with vent-air requires fixed single-flow extraction or double flow. Assessed hygro is unsupported.');
+      throw new Error('A comfortProfile with tank-room requires an individual house. Collective housing is unsupported.');
     }
   }
   // AMB-106: fans in several rooms are admitted wherever a single fan is.
@@ -1419,17 +1401,13 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     const previousAir = createBbioInternalAirState(kelvinToCelsius(previous.air), bbioCalculatedWater(previous.groupHumidity), density);
     const ventilation = ventilationDriver.calculate({ hour, groupId: group.id, externalAir,
       previousGroup: { endHour: hour - 1, air: previousAir },
-      heatingAuthorized: forcing.heatingAuthorized }, previous);
-    // Keep the actual volumes, thermal state and water history in every pressure solve,
-    // including the stationary first-hour trials.
-    const comparisonMassFlows = airOfUnit
-      ? ventilationDriver.comparisonMassFlows('OWN_HYPOTHESIS:VENT_AIR', ventilation, previousAir) : undefined;
+      heatingAuthorized: forcing.heatingAuthorized, takesUnitMass }, previous);
     const zoneAir: ZoneAirflowInput = { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
       siteAltitude: input.siteAltitude, floorAboveGround: input.floorAboveGround, externalAir,
       windSpeed: metersPerSecond(CVENT_LOCAL_WIND_CORRECTION * forcing.climate.windSpeed),
       groups: [{ geometry, previous: { groupId: group.id, endHour: hour - 1, air: previousAir },
         mechanical: ventilation.pressureMechanical }] };
-    return { hour, externalAir, previousAir, ventilation, request: { zone: zoneAir, comparisonMassFlows } satisfies AirBalanceRequest };
+    return { hour, externalAir, previousAir, ventilation, request: { zone: zoneAir } satisfies AirBalanceRequest };
   };
   /** The second half, from the balance of air on. */
   const advance = function* (forcing: Forcing, previous: S,
@@ -1961,7 +1939,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
       : heatingOnly !== undefined ? result.seasonHeatingOnlyNeed! : result.heating.ungatedEmitterEnergyRequest;
     season.pushHour({ iteration, occupied: dh.zoneOccupied,
       thetaOpZeroPowerC: result.heating.thermal.behaviorLine.thetaSd0,
-      qSysChWh: seasonHeatingNeedWh });
+      qSysChWh: seasonHeatingNeedWh + heatOfCoils(result.ventilation) });
     if (onHour !== undefined) {
       onHour(comfortHour(forcing, result, dh, contribution, seasonHeatingNeedWh,
         ceilingFanEnsemble === undefined ? ceilingFan : ceilingFanEnsemble));

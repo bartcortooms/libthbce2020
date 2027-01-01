@@ -221,7 +221,7 @@ impl StartOfCooling {
     }
 }
 
-/// Rule `HEATING_START_SUM`: the sum of cold that starts the heating of homes again, in the Bbio and in the Cep. The published text is that of `season-running-sums`
+/// Rule `HEATING_START_SUM`: the sum of cold that starts the heating again, for every use, in the Bbio and in the Cep. The published text is that of `season-running-sums`
 /// (p. 86, Eqs. 68 to 70, with Eq. 60, p. 77), and the limit stays that of `season-of-the-day`.
 /// The sum has 28 days more after its first, and only then does the day leave that began 28 days before the newest decision. So its first two days stay for good beside the last 27.
 /// An hour compares its own setpoint with the temperature of the hour before, and the sum of cold ends an hour before the decision: its days run from 8 h to 8 h, those of the occupied hours from 9 h to 9 h.

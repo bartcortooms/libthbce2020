@@ -328,7 +328,7 @@ impl Engine {
             windows: &shell.windows,
             panes: &panes,
             room: Room::new(shell.area, a_mq, c_mq, opaque_year.h, glass)?,
-            balance: AirBalance::new(rules, leaks, inlets, shell.site.altitude, shell.above_ground, shell.height)?.with_dry_air(dry_air(rules, true)),
+            balance: AirBalance::new(rules, leaks, inlets, shell.site.altitude, shell.above_ground, shell.height)?.with_dry_air(dry_air(rules)),
             volume: shell.volume,
             n_adeq,
             lamps: None,

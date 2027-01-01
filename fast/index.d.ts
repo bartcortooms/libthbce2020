@@ -13,7 +13,6 @@ export type FastRefusalCode =
   | 'POINT_BRIDGE'
   | 'VENETIAN_BLIND'
   | 'SECOND_PROTECTION'
-  | 'PRODUCT_WINDOW'
   | 'VEGETATED'
   | 'NEAR_MASKS'
   | 'SITE_WIND'

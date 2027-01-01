@@ -179,6 +179,10 @@ describe('the electric coils of balanced ventilation (AMB-435, AMB-436)', () => 
     const climate = teachingClimate(siteOf(read.declaration))
     const [own, plain] = await Promise.all([read, importRseeEnergy(house())].map(({ declaration }) => simulate(compileDeclaration(declaration, climate), { indicators: ['dh', 'cep'], hours: 'all' })))
     expect([own.dh.status, own.cep.status]).toEqual(['computed', 'computed'])
+    const fast = await loadFast(), study = compileDeclaration(read.declaration, climate)
+    expect(fast.dh(study).dh).toBeCloseTo(own.dh.value, 2)
+    // The heat of the coils counts in the need that decides on the season (pp. 610, 656 and 1389). Without it the heating would stop earlier.
+    expect(Math.abs(fast.cep(study).cep - own.cep.value)).toBeLessThan(2e-3)
     // An electric heater turns each Wh into heat, so what is left of the electricity for heating is that of the coils.
     const coilsOf = ({ ventilationCoils: { frostWh, preheatingWh } }) => frostWh + preheatingWh, sum = (rows, of) => rows.reduce((total, row) => total + of(row), 0), rooms = row => row.services.heating.suppliedWh
     for (const row of own.hours.energy) if (Math.abs(row.electricityWh.heating - rooms(row) - coilsOf(row)) > 1e-6) throw new Error('hour ' + row.hour)
@@ -237,11 +241,6 @@ describe('the electric coils of balanced ventilation (AMB-435, AMB-436)', () => 
     expect([codes(found.summer.blockers), codes(found.blockers).includes('AIR_UNIT_COIL'), found.declaration]).toEqual([[], true, undefined])
     expect(codes(found.summer.approximated)).toContain('AIR_UNIT_IN_WINTER')
   })
-
-  it('are refused by the fast calculation, which does not have them', async () => {
-    const { refused, library } = await compareCep(compileDeclaration(read.declaration, teachingClimate(siteOf(read.declaration))), 1e-6)
-    expect([library, refused]).toEqual([undefined, expect.stringContaining('coil')])
-  }, 60000)
 
   it('refuse a declaration without their temperatures', () => {
     for (const preheating of [undefined, { kind: 'ELECTRIC_COIL', outdoorBelowC: 15 }, { kind: 'WATER_COIL', outdoorBelowC: 15, supplyC: 19 }, { kind: 'ELECTRIC_COIL', outdoorBelowC: 15, supplyC: -1 }])
