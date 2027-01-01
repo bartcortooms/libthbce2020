@@ -33,6 +33,7 @@ import { L, n } from './i18n.ts'
 import { answerName, checkNumber, checkWord, inRange, unknown, unreadable } from './wrong-setting.ts'
 import { airLimits } from './air-living.ts'
 import { groundTrouble, groundValues } from './ground-values.ts'
+import { machineValues } from './machine-values.ts'
 import { mostLiving, roomsBy, usualLiving } from './rooms.ts'
 import type {
   HouseShape,
@@ -43,6 +44,7 @@ import type {
   ShapeSurfaces
 } from '../../dist/index.js'
 import type { GroundAnswers } from './ground-values.ts'
+import type { MachineAnswers } from './machine-values.ts'
 import type { Floor, Level, Opening, Plan as DrawnPlan, XY } from './plan-house.ts'
 import type { LowerFacts } from './plan-upper.ts'
 import type { Inputs, Zone } from './types.ts'
@@ -76,7 +78,7 @@ export type Wet =
 export type Recharge = 'any' | 'night' | 'day'
 
 /** Everything a visitor can say of the house itself. Lengths are in metres, outside. */
-export interface Answers extends GroundAnswers {
+export interface Answers extends GroundAnswers, MachineAnswers {
   place: string
   /** The three classes of altitude of the method (Annexe III §3.1.3.4). */
   altitude: 'low' | 'middle' | 'high'
@@ -201,7 +203,13 @@ export const limits: Record<NumberAnswer, readonly [min: number, max: number, st
   groundWinter: [0, 25, 0.1],
   groundSummer: [0, 25, 0.1],
   floorWater: [15, 25, 0.1],
-  floorLimit: [5, 24.5, 0.1]
+  floorLimit: [5, 24.5, 0.1],
+  // The data sheet of a heat pump on outdoor air. A COP has two decimals there.
+  airCop: [2.5, 6.5, 0.01],
+  airKw: [2, 20, 0.1],
+  tapCop: [1.8, 4.5, 0.01],
+  splitCop: [2.5, 6.5, 0.01],
+  splitKw: [1.5, 12, 0.1]
 }
 const besides: readonly Beside[] = ['open', 'joined', 'house', 'trees']
 export const words: { readonly [Key in WordAnswer]: readonly Answers[Key][] } = {
@@ -556,6 +564,7 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
     answers: Answers = {
       ...plan,
       ...groundValues(own),
+      ...machineValues(own),
       place,
       altitude,
       roof,

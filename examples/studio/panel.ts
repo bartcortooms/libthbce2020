@@ -19,6 +19,7 @@ import { lossOf } from './losses.ts'
 import { sizeOffer } from './equipment.ts'
 import { oldWindows } from './glazing.ts'
 import { groundForm } from './ground-form.ts'
+import { machineForm } from './machine-form.ts'
 import { rangeOf } from './ranges.ts'
 import { exacts, titles, wordsFor } from './options.ts'
 import { answered, canAssume, hasKinds, kindsOf, knownOf, questionsOf } from './kinds.ts'
@@ -926,6 +927,7 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
     redNote(seen),
     exactly(key, onScreen),
     groundForm(key, onScreen),
+    machineForm(key, onScreen),
     key === 'size' ? part(AnySize, { start: inputs, size: onScreen.size }) : null,
     key === 'filing' ? part(FilingDate, { filing: inputs.filing }) : null
   )

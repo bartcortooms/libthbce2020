@@ -5,6 +5,7 @@ import { L, n } from './i18n.ts'
 import { coldIn, margin } from './air-living.ts'
 import { isGround } from './ground.ts'
 import { groundOf } from './own-ground.ts'
+import { tooSmall } from './product-words.ts'
 import { computed, visible } from './figures.ts'
 import { cepParts } from './lessons.ts'
 import { garagePipeM, inGarage } from './garage-water.ts'
@@ -161,7 +162,7 @@ export function noteUnder(key: string, inputs: Inputs, correct: () => void, befo
       ? cooledFloorWords(inputs) + allowanceWords(before, after)
       : groundWords(inputs)
   const cold = key === 'heat' ? coldOf(inputs) : undefined
-  if (!cold) return null
+  if (!cold) return key === 'heat' ? tooSmall(inputs, after) : null
   if (!isDescribed(inputs)) return unitWords(cold)
   return [
     unitWords(cold) + ' ',

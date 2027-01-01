@@ -8,6 +8,7 @@ import { airRefusal, besideHeating, fanW, onExtract } from './extract-water.ts'
 import { garaged, garagePipeM, inGarage } from './garage-water.ts'
 import { grounds, isGround, type Ground } from './ground.ts'
 import { groundOf } from './own-ground.ts'
+import { sheetWords } from './product-words.ts'
 import { reach } from './rooms.ts'
 import { isDescribed } from './house-kind.ts'
 import type { GroundKey } from './ground-values.ts'
@@ -232,7 +233,7 @@ export function equipmentWords(key: EquipmentKey, inputs: Inputs): Words {
   switch (key) {
     case 'heat': {
       const [words, fixed] = heats()[inputs.heat],
-        value = isGround(inputs.heat) ? onGround(inputs.heat, inputs) : fixed,
+        value = isGround(inputs.heat) ? onGround(inputs.heat, inputs) : (sheetWords(inputs) ?? fixed),
         floors = storeyed(inputs) ? onTwoStoreys(inputs) : undefined
       return [words, [value, floors, farRooms(inputs)].filter(Boolean).join(L(' ; ', '; '))]
     }

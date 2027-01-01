@@ -73,8 +73,8 @@ import { garageLine, guessesOf, lostWords, placesWindows, wallsLine, windowsLine
 import { rangeBox, undecided } from './own-range.ts'
 import { asksRecharge, hasTank, hoursOpen, rechargeable, rechargeHours } from './own-water.ts'
 import { airLimits } from './air-living.ts'
-import { groundTrouble, type GroundKey } from './ground-values.ts'
-import { groundOf } from './own-ground.ts'
+import { groundQuestions, groundTrouble } from './ground-values.ts'
+import { openProducts, productQuestions } from './own-machine.ts'
 import { coldOf, garageWords, unitWords } from './equipment-notes.ts'
 import { inGarage } from './garage-water.ts'
 import { extractWords, onExtract } from './extract-water.ts'
@@ -617,7 +617,6 @@ function checkApart(own: Own, inputs: Inputs) {
       L(`Au moins ${n(apart.least, 1)} m² : la zone de l’unité a ${reach} m² au plus.`, `At least ${n(apart.least, 1)} m²: the unit can serve ${reach} m² at most.`) // prettier-ignore
     )
 }
-export const groundQuestions: readonly GroundKey[] = ['pumpCop', 'probeM', 'groundWinter', 'groundSummer', 'floorWater', 'floorLimit'] // prettier-ignore
 /** Refuses temperatures that do not go together. */
 function checkGround(own: Own) {
   const why = groundTrouble(own)
@@ -910,15 +909,13 @@ const ofEquipment: Partial<Record<Answer, (inputs: Inputs) => boolean>> = {
 export function assumed(inputs: Inputs) {
   const described = describedBy(inputs),
     { own, answers, plan } = described,
-    // Counted apart: what the plan says, on the plan, and the questions about a heat pump on the ground, which depend on
-    // the answers.
+    // Counted apart: what the plan says, on the plan, and the questions about a product, under its setting.
     elsewhere: readonly string[] = [
-      ...groundQuestions,
+      ...productQuestions,
       ...(plan ? lengthKeys : []),
       ...(placesWindows(described) ? glassKeys : [])
     ],
-    slopes = answers.storeys === 'slopes',
-    ground = groundOf(inputs)
+    slopes = answers.storeys === 'slopes'
   const asked = answerKeys.filter(key => {
     // How the roof ends is no question of the form: only the plan offers it, and gables are the usual answer.
     if (key === 'ends' || elsewhere.includes(key)) return false
@@ -934,8 +931,7 @@ export function assumed(inputs: Inputs) {
   return (
     asked.filter(key => own[key] === undefined).length +
     guessesOf(described) +
-    ground.keys.length -
-    ground.given +
+    openProducts(inputs) +
     decisions.filter(key => relevant(key, inputs) && !own.decided?.includes(key)).length
   )
 }
