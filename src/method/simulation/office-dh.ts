@@ -30,6 +30,7 @@ import { prepareResidentialDhHourlyControls } from './dh-hourly-controls.js';
 import { emittersOfUnits } from './office-air-units.js';
 import { emittersOfCircuits } from './office-circuits.js';
 import { boilersOf, emitterOf, prepareOfficeHeating, type OfficeHeating, type WarmWaterNeed } from './office-heating.js';
+import type { LiftInstallation } from '../core/lifts.js';
 import type { OfficeLift } from './office-lifts.js';
 import { hotWaterHour, isAssumed, prepareOfficeHotWater, type OfficeHotWater } from './office-hot-water.js';
 import type { BuildingPhotovoltaicInstallation } from '../core/generation/photovoltaic-field.js';
@@ -75,8 +76,8 @@ export interface OfficeEquipment {
   readonly hotWater?: OfficeHotWater;
   /** What heats the rooms. DH counts no hour with heating, but the losses of its warm pipes count for the season and warm the rooms. */
   readonly heating?: OfficeHeating;
-  /** Lifts of the building. They serve these offices only (§10.1). Omit for none. */
-  readonly lifts?: readonly OfficeLift[];
+  /** Lifts of these offices (§10.1), or those of the building with all zones that they serve, in the same words in every use (AMB-652). Omit for none. */
+  readonly lifts?: readonly OfficeLift[] | LiftInstallation;
   /** Car parks and bicycle parks of the project. Their light and fans count in Cep, by the share of the floor area (§§10.3 and 10.4). Omit for none. */
   readonly carParks?: CarParkInstallation;
   /** Solar panels on the building. They cover a part of every use of electricity, that of the appliances too, in the hour in which they make it (§13.4.3). Omit for none. */

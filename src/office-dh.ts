@@ -26,7 +26,7 @@ import type { OfficeReversibleAirMachine } from './method/simulation/office-air-
 import { sharedHeatersOf } from './method/simulation/shared-heaters-of-offices.js'
 import type { OfficeAirWaterCircuits, OfficeRoomEmitter } from './method/simulation/office-circuits.js'
 import { prepareOfficeHeating, type OfficeHeating } from './method/simulation/office-heating.js'
-import { prepareLiftsOfOffices } from './method/simulation/office-lifts.js'
+import { liftsOfGroup } from './method/simulation/office-lifts.js'
 import { officeEnergyIssues } from './office-energy.js'
 import type { Admission } from './study.js'
 import { firstHourAlone, yearAlone, type GroupYear } from './method/simulation/shared-zone-dh.js'
@@ -112,7 +112,7 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
   if ((equipment.heatingEmitter === undefined) !== hasOwnEmitters(equipment.heating)) {
     invalid('officeEquipment.heatingEmitter', "Say how the heating gives its heat to the rooms. Only a heating of the kind 'AIR_TO_WATER_CIRCUITS' or 'REVERSIBLE_AIR_TO_AIR' describes its own emitters, and then this field must be absent.")
   }
-  checked('lifts', () => equipment.lifts && prepareLiftsOfOffices(equipment.lifts, group.area, zone.usage as UseWithSummer))
+  checked('lifts', () => liftsOfGroup(equipment.lifts, { id: zone.id, usage: zone.usage as UseWithSummer }, group.area))
   if (equipment.heating !== undefined) requireHeating(equipment.heating, equipment.heatingEmitter, group, building.location)
   checked('hotWater', () => equipment.hotWater && prepareOfficeHotWater(equipment.hotWater, group, 'TH_D', equipment.heating, zone.usage, zoneOfStoreys(equipment, group.area)))
   checked('carParks', () => equipment.carParks && prepareCarParks(equipment.carParks, group.area))

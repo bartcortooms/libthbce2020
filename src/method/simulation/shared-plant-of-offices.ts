@@ -13,7 +13,7 @@ export interface AmongGroups {
   readonly onTanksM2: number;
   readonly onHeatersM2: number;
   /** Under common panels: Wh of electricity for all uses in each hour, that of this group to fill in, and that of the others, which is there when all years have ended. */
-  readonly panels?: { readonly own: number[]; readonly others: readonly (readonly number[])[] };
+  readonly panels?: { readonly own: number[]; readonly others: readonly (readonly number[])[]; /** Reference area of all that is under them, m². */ readonly areaM2: number };
 }
 /** What a group asks of common heaters or tanks in an hour, without what was left over from before. `on` when the season of the group asks for them. */
 export interface AskOfGroup { readonly askedWh: number; readonly on: boolean }

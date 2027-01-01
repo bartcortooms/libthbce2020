@@ -144,7 +144,7 @@ export function* officeEnergyYear({ building: actual, weather, equipment, editio
   const integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_C, undefined, undefined, undefined, profile), rooms = prepareOfficeRooms(building, resolveThCDailyInertia(inertia), equipment);
   const windows = openingWindows(building.envelope.windows, groupId);
   const openings = prepareThCBayOpenings(building, windows, { endHour: 0, states: windows === 'NONE' ? [] : windows.bayIds.map(bayId => ({ groupId, bayId, endHour: 0, interval: { lower: 0, upper: 0 } })) }, { ...windowHypotheses(false, takes), ...openingHypotheses(takes) }, equipment.automaticWindows);
-  const ventilation = prepareOfficeVentilation(equipment.ventilation, unitRules(takes)), dayMaximum = new DhOperativeDayMaximum({ groupId }), water = prepareOfficeHotWater(hotWater, group, 'TH_C', declared, usage, among, usesEnergyRule(profile, 'TANK_ROOM_20C'), boilers), liftsOf = liftsOfGroup(equipment.lifts, group.area, among?.zoneAreaM2, usage, edition, takes('LIFT_TRIPS'));
+  const ventilation = prepareOfficeVentilation(equipment.ventilation, unitRules(takes)), dayMaximum = new DhOperativeDayMaximum({ groupId }), water = prepareOfficeHotWater(hotWater, group, 'TH_C', declared, usage, among, usesEnergyRule(profile, 'TANK_ROOM_20C'), boilers), liftsOf = liftsOfGroup(equipment.lifts, { id: building.zones[0]!.id, usage }, group.area, among?.zoneAreaM2, edition, takes('LIFT_TRIPS'));
 
   const from = equipment.start ?? startOfRooms(weather);
   let thermal = { endHour: 0, air: celsiusToKelvin(celsius(from.airC)), resolution: celsiusToKelvin(celsius(from.surfaceC)), mass: celsiusToKelvin(celsius(from.massC)) };

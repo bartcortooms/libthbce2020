@@ -52,6 +52,12 @@ function liftsOf(lifts, served, byRule) {
     ...(standby === 'DEFAULT' ? [0] : [1, standby.powerW, standby.first?.dropW ?? 0, standby.first?.afterS ?? LONG, standby.second?.dropW ?? 0, standby.second?.afterS ?? LONG]), ...list(served.filter(([, , zone]) => serves(zones, zone)).map(([place, people, zone]) => [place, people, load(zone)]))])
 }
 
+/** The lifts of offices or teaching. Given with their zones, they serve other uses too (AMB-652). */
+function liftsOfOneUse(lifts) {
+  refuse(!Array.isArray(lifts), 'EQUIPMENT', 'lifts that serve several zones')
+  return lifts
+}
+
 const PARKS = ['OFFICES', 'SHOPS', 'DWELLINGS']
 /** The fans of a car park with the part of their power that goes to the group. Their flow stays that of the whole. */
 function fansOfPark({ ventilation, places, position }, share) {
@@ -205,7 +211,7 @@ export function numbersOfOffices(members, climate, timetables, { air = 0 } = {})
   })
   const { heaters, tanks, ...others } = all, generations = [...all.generations, ...gather(heaters).map(electricHeaters), ...gather(tanks).map(commonTank)]
   return buildingOf({ building, ...others, generations, systems: withElectricity(systems, electricity), wet, highest: members.map(({ highest }) => Math.min(highest, 1e9)), before: zoneBefore(building, { timetables: timetables(timetablesOfUse(usage, lifts !== undefined)), floorAboveGround, air, groups: members.length }),
-    lifts: list(lifts === undefined ? [] : liftsOf(lifts, [[0, peopleOnLifts(area * lib.mostPeoplePerM2(usage), usage, edition)]], rules.has('LIFT_TRIPS'))), parks: list(parksOf(carParks, area, rules.has('CAR_PARK_DETECTED_ALL_DAY'))), panels: panelsOf(photovoltaic, climate, rules) })
+    lifts: list(lifts === undefined ? [] : liftsOf(liftsOfOneUse(lifts), [[0, peopleOnLifts(area * lib.mostPeoplePerM2(usage), usage, edition)]], rules.has('LIFT_TRIPS'))), parks: list(parksOf(carParks, area, rules.has('CAR_PARK_DETECTED_ALL_DAY'))), panels: panelsOf(photovoltaic, climate, rules) })
 }
 
 /** Every number of flats, offices or teaching for the Cep, or a refusal. `withDh` has to follow. `timetables` is that of `numbersOfDhBuilding`. */

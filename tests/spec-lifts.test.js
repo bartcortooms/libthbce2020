@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { liftYear, OFFICE_LIFT_NIGHT_S, prepareOfficeLifts, TRIPS_IN_OFFICES } from '../dist/method/core/lifts.js'
+import { HOME_LIFT_NIGHT_S, liftYear, OFFICE_LIFT_NIGHT_S, prepareOfficeLifts, TRIPS_IN_OFFICES, TRIPS_OF_USE, yearOfZones } from '../dist/method/core/lifts.js'
 import { getBureauxMovement } from '../dist/method/core/internal-gains/bureaux-scenario.js'
 import { prepareLiftsOfOffices } from '../dist/method/simulation/office-lifts.js'
 import { scenarioTime } from '../dist/method/core/calendar/conventional-calendar.js'
@@ -44,6 +44,17 @@ describe('lifts', () => {
     // The year of the case has its own sum of the use of lifts, so hour 0 has the use of the case and hour 1 the rest.
     const hour = prepareOfficeLifts([liftOf(given)], given.NB[z], i => i === 0 ? given.Uk[z] : i === 1 ? given.Uk_annuel[z] - given.Uk[z] : 0).hour(0).liftsWh
     expect(Math.abs(hour - wanted.Pcab)).toBeLessThan(absolute * Math.max(1, Math.abs(wanted.Pcab)))
+  })
+
+  // A lift of several uses, such as flats above offices (AMB-652): the trips of each use, and the mean of their nights.
+  const ofUses = cases.filter(({ readings, given, expect: wanted }) => !readings && wanted !== 'refused' && given.Usage.every((usage, z) => TRIPS_OF_USE[usage] || !given.C[z]) && new Set(given.Usage.filter((_, z) => given.C[z])).size > 1)
+  it('compares enough cases of several uses', () => expect(ofUses.length).toBeGreaterThan(3))
+  it.each(ofUses.map(item => ({ name: item.id, ...item })))('agrees for several uses on $name', ({ given, expect: wanted }) => {
+    const served = given.Usage.flatMap((usage, z) => given.C[z] ? [{ part: given.Q / (given.Q + given.Q_autres[z]), trips: TRIPS_OF_USE[usage] * given.NB[z], nightsS: usage === '2' ? HOME_LIFT_NIGHT_S : OFFICE_LIFT_NIGHT_S }] : [])
+    const year = yearOfZones(liftOf(given), served)
+    for (const [ours, theirs] of [[year.starts, wanted.Ndem], [year.movingHoursPerDay, wanted.Tmobh], [year.movingWh, wanted.Etm], [year.stillWh, wanted.Eti]]) {
+      expect(Math.abs(ours - theirs)).toBeLessThan(absolute * Math.max(1, Math.abs(theirs)))
+    }
   })
 
   const plain = { id: 'a', kind: 'GEARLESS', loadKg: 630, speedMPerS: 1, travelM: 6, floors: 2, balance: 0.5, standby: { powerW: 100 } }

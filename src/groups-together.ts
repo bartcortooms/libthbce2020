@@ -9,6 +9,7 @@ import { needsYear, panelsIn, usesOf } from './zones.js'
 import { UsageType } from './method/core/building/types.js'
 import { OccupancyCalculator } from './method/core/internal-gains/occupancy-calculator.js'
 import { seasonsTogether, yearsTogether, type BesideOthers } from './years-together.js'
+import type { PanelsOfUses } from './method/simulation/photovoltaic-self-consumption.js'
 import { runZonesOfGroups } from './method/simulation/shared-zone-dh.js'
 
 /** The groups of one zone, each declared as the only group of its study. */
@@ -111,7 +112,7 @@ export function peopleOfZone({ declared: own, homes: count, areas: floor }: Zone
 }
 
 /** One year of all groups side by side. What they ask of one plant, each hour knows of all (AMB-233). */
-async function yearOfAll(zones: readonly ZoneOfGroups[], members: Members, asked: Asked, { seasons, plants, air, circles, panels }: Shared): Promise<Report[]> {
+async function yearOfAll(zones: readonly ZoneOfGroups[], members: Members, asked: Asked, { seasons, plants, air, circles, panels }: Shared, beyond?: PanelsOfUses): Promise<Report[]> {
   const { onProgress, ...each } = asked, { studies, declared, homes, areas, places, sharers } = members
   const spaces = spacesBeside(studies, declared, sharers.pathOf, homes.map((count, i) => count / zoneOf(declared[i]!).dwellingInfo!.numberOfDwellings))
   const groups = zones.flatMap(zone => {
@@ -125,27 +126,35 @@ async function yearOfAll(zones: readonly ZoneOfGroups[], members: Members, asked
   const year = async (options: SimulationOptions, used: readonly (readonly number[])[]) => {
     const { onProgress: progress, ...rest } = options, season = seasonsTogether(seasons, cooledWith(declared, seasons)), uses: number[][] = studies.map(() => [])
     // What all others use in an hour, for their part of the panels (AMB-224).
-    const others = (i: number) => (used[i] ?? []).map((_, hour) => total(used.map((of, k) => k === i ? 0 : of[hour]!)))
+    const others = (i: number) => (used[i] ?? []).map((_, hour) => total(used.map((of, k) => k === i ? 0 : of[hour]!)) + (beyond?.others[hour] ?? 0))
     const reports = await yearsTogether(studies, rest, { word: zones.length === 1 ? 'group' : 'member', ids: zones.flatMap(({ ids }) => ids), homes,
       run: years => runZonesOfGroups(years, zones.map(({ hallGroupId }, z) => ({ places: places[z]!, ...(hallGroupId === undefined ? {} : { hallGroupId }) })), circles), groupOf: i => groups[i]!,
       // All are in the same hour, so the first tells how far they are.
       progressOf: i => i === 0 ? progress : undefined,
       beside: i => ({ ...season.of(i), ...(spaces[i] && { spaces: spaces[i] }), ...plantOf(i), ...(air && { airMachines: { homes: homes[i]! } }),
-        ...(panels && { panels: { homes: homes[i]!, homesTogether: total(homes), areaShare: areas[i]! / total(areas), other: others(i), own: uses[i]! } }) }) })
+        ...(panels && { panels: { homes: homes[i]!, homesTogether: total(homes), areaShare: areas[i]! / (beyond?.areaM2 ?? total(areas)), other: others(i), own: uses[i]! } }) }) })
     return { reports, uses }
   }
   // What a group uses does not depend on the panels, so one year before gives what the others use.
-  const before = panels && needsYear(asked.indicators) ? (await year({ indicators: ['finalEnergy'] }, [])).uses : []
-  return (await year({ ...each, ...(onProgress && { onProgress }) }, before)).reports
+  // With other uses under them that year may be there already, or be the one that is asked for (AMB-652).
+  const isBefore = beyond !== undefined && beyond.others.length === 0
+  const before = beyond?.known ?? (panels && !isBefore && needsYear(asked.indicators) ? (await year({ indicators: ['finalEnergy'] }, [])).uses : [])
+  const { reports, uses } = await year({ ...each, ...(onProgress && { onProgress }) }, before)
+  beyond?.own.push(...uses)
+  return reports
 }
 
-/** The year of every group of these zones, for each zone. */
-export async function yearsOfGroups(zones: readonly ZoneOfGroups[], asked: Asked): Promise<readonly (readonly Report[])[]> {
+/** The year of every group of these zones, for each zone. `beyond`: the other uses of the building under the same panels (AMB-652). */
+export async function yearsOfGroups(zones: readonly ZoneOfGroups[], asked: Asked, beyond?: PanelsOfUses): Promise<readonly (readonly Report[])[]> {
   const members = membersOf(zones), { studies, declared, homes, places } = members
-  if (studies.length === 1) return [[await simulateBeside(studies[0]!, asked)]]
+  if (studies.length === 1) {
+    const own: number[] = [], [count, area] = [homes[0]!, members.areas[0]!]
+    beyond?.own.push(own)
+    return [[await simulateBeside(studies[0]!, asked, beyond && { panels: { homes: count, homesTogether: count, areaShare: area / beyond.areaM2, other: beyond.others, own } })]]
+  }
   // For DH alone each study may still describe the part of the plant that serves its own homes (AMB-231).
   const whole = () => namedTogether(members).some(own => own.every(i => homesOnPlant(declared[i]!) === total(own.map(k => homes[k]!))))
   const shared = needsYear(asked.indicators) || whole() ? sharedBy(members) : { ...NOTHING, seasons: declared.map(() => []) }
-  const reports = await yearOfAll(zones, members, asked, shared)
+  const reports = await yearOfAll(zones, members, asked, shared, beyond)
   return places.map(own => own.map(i => reports[i]!))
 }

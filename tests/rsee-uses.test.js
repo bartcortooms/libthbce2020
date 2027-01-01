@@ -163,18 +163,20 @@ describe('the equipment of several uses in one building of a study file (AMB-649
     expect(read).not.toHaveProperty('studies')
   })
 
-  it('has no Cep with solar panels or a lift for several uses, and names them', () => {
-    const lifts = zones => importRseeUses(lift(zones)(both))
-    expect(codes(lifts('1 2').withoutCep)).toEqual(['SHARED_LIFTS'])
-    expect(codes(importRseeUses(withPanels(both)).withoutCep)).toEqual(['SHARED_SOLAR_PANELS'])
-    for (const read of [lifts('1 2'), importRseeUses(withPanels(both))]) {
-      expect(blocked(read)).toEqual({ 'secondary-school': [], canteen: [] })
-      for (const { rooms: { groups: [{ declaration }] } } of read.uses) expect(declaration.officeEquipment).not.toMatchObject({ lifts: expect.anything() })
-    }
-    // A lift in one zone is that of its use.
-    const [school, canteen] = lifts('2').studies.map(({ zones: [{ groups: [{ officeEquipment }] }] }) => officeEquipment.lifts)
-    expect([school, canteen?.length]).toEqual([undefined, 1])
-  })
+  it('gives the panels and a lift for several uses to each of them (AMB-652)', async () => {
+    const lifts = zones => importRseeUses(lift(zones)(both)), equipmentIn = ({ studies }) => studies.map(({ zones: [{ groups: [{ officeEquipment }] }] }) => officeEquipment)
+    const common = importRseeUses(withPanels(lift('1 2')(both))), [school, canteen] = equipmentIn(common)
+    expect([common.withoutCep, blocked(common)]).toEqual([[], { 'secondary-school': [], canteen: [] }])
+    expect(school.lifts.zones.map(({ usage, areaM2 }) => [usage, areaM2])).toEqual([[5, 100], [26, 100]])
+    expect(school.lifts.lifts.map(({ zones }) => zones)).toEqual([school.lifts.zones.map(({ id }) => id)])
+    expect([canteen.lifts, canteen.photovoltaic]).toEqual([school.lifts, school.photovoltaic])
+    const { cep, uses } = await simulateUses(compiled(common)), ofLifts = uses.map(({ zones: [{ groups: [{ office }] }] }) => office.finalEnergy.detail.uses.lifts)
+    expect(cep.status).toBe('computed')
+    expect(Math.min(...ofLifts)).toBeGreaterThan(0)
+    // A lift in one zone is that of its use. One that lacks a value leaves the building without a Cep.
+    expect(equipmentIn(lifts('2')).map(own => own.lifts?.length)).toEqual([undefined, 1])
+    expect(codes(importRseeUses(lift('1 2')(both).replace(/<TechMac>\d<\/TechMac>/, '')).withoutCep)).toEqual(['SHARED_LIFTS'])
+  }, 60000)
 
   it('has a Cep of offices without hot water below flats only closest to official results (AMB-648)', async () => {
     const read = importRseeUses(mixed)

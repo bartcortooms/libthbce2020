@@ -69,6 +69,17 @@ export interface ZoneOnPanels {
   /** Receives that of this zone. */
   readonly own: number[];
 }
+/** What one use of a building knows of the others under the same panels (AMB-652). */
+export interface PanelsOfUses {
+  /** The reference area of the whole building, m². */
+  readonly areaM2: number;
+  /** `W_elec_tous_usages` of all other uses together in each hour (Eq. 2519). Empty before their years are known. */
+  readonly others: readonly number[];
+  /** Receives that of each group of this use, for all its homes. */
+  readonly own: number[][];
+  /** The same from an earlier year, because the panels change nothing in it. */
+  readonly known?: readonly (readonly number[])[];
+}
 /**
  * The part of the panels of a building that one home gets in an hour (AMB-224). Equal homes get equal parts. In a building of two zones each
  * gets its part by use, because the same fraction of every use is covered, TAP of the building (Eqs. 2529 and 2536). If nobody uses anything, the floor area decides.

@@ -3,6 +3,7 @@
  * stages so a refusal in one year cannot turn into a zero in another.
  */
 import { woodBoilerStatements } from '../core/generation/wood-boiler.js';
+import { flatsOnLifts } from '../core/lifts.js';
 import type { SimulationConfig } from '../simulation/types.js';
 import type { ComfortRecording } from '../simulation/annual-dh.js';
 import type { EnergyTrace } from '../simulation/annual-thc.js';
@@ -129,7 +130,7 @@ function requireComposedHome(building: Building, whole: Building, graph: Install
 
 /** The lifts count the flats of the whole building, which the calculation of the mean flat no longer has. */
 function requireLiftsOfBuilding({ zones: [zone] }: Building, uses: ResidentialThCAnnualInput['installedUses'], flatsOfZone?: FlatsOfZone): void {
-  const flats = uses?.lifts?.zones?.find?.(({ id }) => id === zone.id)?.numberOfDwellings;
+  const flats = flatsOnLifts(uses?.lifts, zone.id)?.numberOfDwellings;
   requireInput(flats === undefined || flats === (flatsOfZone ?? zone.dwellingInfo)?.numberOfDwellings, 'INVALID_DECLARATION',
     ['installation.house.thc.installedUses.lifts.zones', 'building.zones[0].dwellingInfo.numberOfDwellings'], 'The number of flats is the same in the lifts and in the zone.');
 }

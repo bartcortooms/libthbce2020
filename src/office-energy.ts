@@ -164,7 +164,7 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
       const row = year.data.getHour(hour - 1), allPanelsWh = panels?.reduce((sum, field) => sum + calculatePhotovoltaicFieldHour(field, hour - 1, row).production, 0) ?? 0
       const allWh = allUsesOf(used, appliances), usedByAll = allWh + othersWh, covered = usedByAll > 0 ? Math.min(allPanelsWh, usedByAll) / usedByAll : 0
       // AMB-493: a group has its part of what the panels make by what it uses, or by floor area when nobody uses anything.
-      const producedWh = among?.panels ? allPanelsWh * partOf(allWh, usedByAll, group.area / among.zoneAreaM2) : allPanelsWh
+      const producedWh = among?.panels ? allPanelsWh * partOf(allWh, usedByAll, group.area / among.panels.areaM2) : allPanelsWh
       ofPanels.producedKWh += producedWh / 1000
       ofPanels.exportedKWh += (producedWh - covered * allWh) / 1000
       ofPanels.coveredAppliancesKWh += covered * appliances / 1000
@@ -191,7 +191,7 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
       common.own.push(allUsesOf(hour.uses, hour.uses.appliances) + lightingWh + ventilationWh)
       waiting.push(hour)
     }))
-    waiting.forEach((hour, i) => { count(hour, common!.others.reduce((sum, uses) => sum + uses[i]!, 0)) })
+    waiting.forEach((hour, i) => { count(hour, common!.others.reduce((sum, uses) => sum + (uses[i] ?? 0), 0)) })
     const total = OFFICE_USES.reduce((sum, use) => sum + annual.uses[use], 0)
     return { ...annual, totalKWh: total, heatingKWh, ...(isCooled && { coolingKWh }), monthly: months, ...(parks && { carParks: ofParks }),
       ...(heating?.kind === 'HEAT_NETWORK' && { networkHeatKWh }), ...(heating?.kind === 'BOILER' && { fuel: { carrier: carrierOf(heating), ...burnt } }), ...(panels && { photovoltaic: ofPanels }), weather: { ...year.provenance, scenario: 'Th-BC' }, officeEquipment: structuredClone(equipment), ...comparisonOf(equipment) }

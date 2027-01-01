@@ -443,7 +443,7 @@ function heatingOf({ records, mapped, approximated, withoutCep, inGroups }: Read
   mapped.add(notes[found.heating!.kind])
   if (sharedHeatersOf(found.heating)) mapped.add('SHARED_PLANT')
   if (records.list(records.group, 'Emetteur_Collection', 'Emetteur').reduce((sum, item) => sum + (records.number(item, 'Rat_s_ch') ?? 0), 0) < 0.999) approximated.add('ROOMS_WITHOUT_EMITTER')
-  if (found.lifts) mapped.add('OFFICE_LIFTS_COUNTED', found.lifts.length)
+  if (Array.isArray(found.lifts)) mapped.add('OFFICE_LIFTS_COUNTED', found.lifts.length)
   if (found.photovoltaic) mapped.add('OFFICE_PANELS')
   if (found.carParks) mapped.add('OFFICE_CAR_PARKS', found.carParks.parks.length)
   return found

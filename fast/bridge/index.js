@@ -209,6 +209,8 @@ export async function fastBbio(wasm) {
   /** Several uses of a building, each by itself with the calculation of its zones. The mean of their Cep by floor area is that of the building (AMB-647). */
   const ofUses = (indicator, { groups: ofGroups, zones: ofZones }) => given => {
     const checked = accepted(() => lib.checkedUses(given, indicator === 'cep')), all = checked.reduce((sum, { areaM2 }) => sum + areaM2, 0)
+    // The engine could take the zones of all uses at once, as it has lifts and panels of a whole building. This hands it one use after the other.
+    if (indicator === 'cep' && checked.some(({ panels }) => panels)) throw new Refused('EQUIPMENT', 'solar panels of several uses')
     const uses = checked.map(({ id, areaM2, zones }) => {
       try {
         const [{ groups, houses, ...options }] = zones

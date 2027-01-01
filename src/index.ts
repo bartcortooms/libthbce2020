@@ -98,4 +98,4 @@ export { importRseeEnergy, type RseeEnergyImport, type RseeEnergyOptions, type R
 export { importRseeBuildings, importRseeZones, type RseeBuildingsImport, type RseeZonesImport } from './rsee-zones.js'
 export { importRseeGroups, type RseeGroupsImport, type RseeZoneOfGroups } from './rsee-groups.js'
 export type { CarPark, CarParkFanSpeed, CarParkHours, CarParkInstallation, CarParkUse } from './method/core/car-park.js'
-export type { Lift, LiftInstallation, LiftKind, LiftStandbyStep, LiftZone } from './method/core/lifts.js'
+export type { Lift, LiftInstallation, LiftKind, LiftStandbyStep, LiftZone, LiftZoneOfRooms } from './method/core/lifts.js'
