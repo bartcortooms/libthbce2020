@@ -1,4 +1,4 @@
-/** What this calculation refuses, before it begins but for ALTITUDE and STOPPED. The codes stay the same from version to version: a caller then takes the library. */
+/** What this calculation refuses, before it begins but for STOPPED. The codes stay the same from version to version: a caller then takes the library. */
 export const refusals = {
   NOT_PREPARED: 'the library has not prepared the indicator for this study',
   NO_WEATHER: 'the climate of the study has no year for the indicator',
@@ -24,7 +24,6 @@ export const refusals = {
   VENTILATION: 'the air is not simply extracted from the rooms, with inlets that this calculation knows',
   EQUIPMENT: 'the heating or the hot water comes from equipment that this calculation does not know',
   COOLING: 'the rooms are cooled in a way that is not in the list',
-  ALTITUDE: 'the method gives two values for the lump sum for cooling at exactly 400 or 800 m',
   FANS: 'the ceiling fans are described in a way that this calculation does not know',
   OPENING: 'the windows open in a way that this calculation does not know',
   UNKNOWN_FIELD: 'the study has a field that this calculation was never told about',
