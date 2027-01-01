@@ -10,6 +10,7 @@ import { climateOf, compare } from '../fast/bridge/test/compare.js'
 import { compareBuilding } from '../fast/bridge/test/compare-buildings.js'
 import { examples } from '../fast/bridge/test/examples.js'
 import { randomRooms } from '../fast/bridge/test/random-building.js'
+import { withScreens } from '../fast/bridge/test/random-blinds.js'
 import { randomHouse } from '../fast/bridge/test/random-house.js'
 import { yearOf } from '../fast/bridge/test/weather.js'
 import {
@@ -23,6 +24,12 @@ const base = bioclimaticDeclaration(compile(house, climate))
 const randomStudy = async seed => {
   const { house } = randomHouse(seed, base)
   return compileBioclimatic(house, await climateOf(house))
+}
+
+const screened = async seed => {
+  const { house } = randomHouse(seed, base)
+  expect(withScreens(house.building)).toBeGreaterThan(0)
+  return [house, await climateOf(house)]
 }
 
 /** Points of Bbio between the two when each runs by itself. The worst of 330 random houses was 0.044. */
@@ -47,6 +54,7 @@ describe('the fast Bbio agrees with the library', () => {
   for (let seed = 1000; seed < 1008; seed++) for (const profile of both) {
     it(`random house ${seed}, ${profile}`, async () => agree(withBbioProfile(await randomStudy(seed), profile)))
   }
+  it('random house 2 with screens against glare, closest', async () => agree(withBbioProfile(compileBioclimatic(...await screened(2)), 'closest')))
   // The two days that stay in the sum of cold (AMB-625) give it another day in autumn: 309 and not 308.
   it('random house 27, closest', async () => agree(withBbioProfile(await randomStudy(27), 'closest')))
   // Offices have a conventional ventilation by the hours of use, with a density of its own in the engine (AMB-626).
@@ -82,9 +90,9 @@ describe('a refusal', () => {
     BUFFER_WINDOW: window({ buffered: true }),
     POINT_BRIDGE: ({ envelope }) => { envelope.pointThermalBridges = [{}] },
     VENETIAN_BLIND: window({ pmType: 'store_venitien' }),
-    SECOND_PROTECTION: window({ pmType: 'volet', hasSecondPM: true }),
+    SECOND_PROTECTION: window({ pmType: undefined, hasSecondPM: true }),
     VEGETATED: ({ envelope }) => { envelope.walls.find(wall => wall.opaqueSolar.exposure === 'EXTERIOR').opaqueSolar.factorSource = 'VEGETATED' },
-    NEAR_MASKS: ({ envelope }) => { envelope.windows[0].baySolar.nearMasks = [1, 2].map(depth => ({ kind: 'vertical-left', depth, clearance: 0, width: 1 })) },
+    NEAR_MASKS: ({ envelope }) => { envelope.walls.find(wall => wall.opaqueSolar.exposure === 'EXTERIOR').opaqueSolar.nearMasks = [1, 2].map(width => ({ kind: 'vertical-left', depth: 1, clearance: 0, width })) },
     SITE_WIND: ({ envelope }) => { envelope.windExposure = 'sheltered' },
     NO_LEAK: ({ envelope }) => { envelope.q4PaSurf = 0 },
     // Without a conductance the heat balance has no place for the sun on the bridges.

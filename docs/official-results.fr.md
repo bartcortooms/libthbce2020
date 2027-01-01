@@ -107,6 +107,10 @@ Ces cas sont absents des études comparées, ou n’y figurent qu’une à trois
 - les toits nettement inclinés, au-delà de 10° ;
 - les brasseurs d’air.
 
+## Un écart qu’aucune règle ne suit
+
+Dans le calcul du DH aussi, le chauffage redémarre 2 ou 4 heures avant le retour des occupants. Nous l’avons vu dans les heures de quatre bureaux et de deux groupes de logements. Le texte n’applique cette relance qu’à un calcul de consommation (§8.5, p. 556), et le DH n’en est pas un. Avec elle, le DH des bureaux et de l’enseignement change de 0,02 % au plus. Celui des logements change de 0,3 % au plus, sauf dans un immeuble dont le DH bouge au moindre changement. La bibliothèque ne la suit donc pas, même au plus proche des résultats officiels.
+
 ## Ce que donne la comparaison
 
 Comparaison du 30 décembre 2026, en écart avec les résultats inscrits dans les fichiers. « Au plus proche » désigne le calcul qui applique les règles de cette page.

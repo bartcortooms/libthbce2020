@@ -76,6 +76,10 @@ The effects are for the electric example house with the teaching climate. They d
 
 Official results have about 1 to 2 % less electricity from panels than this library. The two rules for solar panels above explain it together to within about 0.3 % of the year, for each status of the values and with and without an effect of temperature. Every case compared has a tilt of 30°. Cep only counts the part that the building uses itself, so it hardly changes.
 
+### One difference that no rule follows
+
+In DH the heating also restarts 2 or 4 hours before people come back. We saw it in the hours of four offices and of two groups of flats. The text applies this restart only to a calculation of energy use (§8.5, p. 556), and DH is none. With it the DH of offices and teaching changes by at most 0.02 %. That of homes changes by at most 0.3 %, except in one building whose DH any tiny change moves. So the library does not follow it, not even closest to official results.
+
 ## Calculate with these rules
 
 `closestToOfficialResults(study)` gives the same study with those of these rules that can be calculated. The DH and the Cep of offices and teaching get a part of them ([AMB-531](interpretations/offices.md#dh-of-offices)). The published method stays the default.

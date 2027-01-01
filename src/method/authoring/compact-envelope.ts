@@ -1,3 +1,4 @@
+import { isSecondProtectionKnown } from '../core/solar/shutter-support.js';
 import { isRecord, named, positive, nonnegative, type NeedWithExpertReason } from './compact-input.js';
 import { protectedFactorPaths, protectedFactorsOf, requireProtectedFactors, requireShutterControl, shutterControlOf } from './compact-shutters.js';
 import { captureOwnedField } from '../core/own-data.js';
@@ -775,7 +776,7 @@ export function buildCompactEnvelope(selected: CompactEnvelopeInput, facts: Capt
   for (const [key, type] of Object.entries(e.windowTypes)) {
     need(named(type.source) && positive(type.uValue) && type.assembledSolarFactors?.c !== undefined &&
       type.assembledSolarFactors?.e !== undefined && type.bareLight !== undefined && type.revealNearMask !== undefined &&
-      nonnegative(type.aouvMaxFraction) && type.hasSecondPM === false, `envelope.windowTypes.${key}`,
+      nonnegative(type.aouvMaxFraction) && isSecondProtectionKnown(type), `envelope.windowTypes.${key}`,
     'Declare attributable bare c/e, light, reveal, thermal and opening data.');
     if (type.pmType !== undefined) {
       const path = `envelope.windowTypes.${key}`;

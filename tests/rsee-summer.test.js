@@ -151,6 +151,13 @@ describe('reading what DH depends on from a study file', () => {
     expect((await run(blinds.declaration)).dh.status).toBe('computed')
   }, 60000)
 
+  it('reads a screen against glare beside a shutter, and leaves out one without (AMB-640)', async () => {
+    const { declaration, blockers } = importRseeSummer(xml.replace('<PM2>0<', '<PM2>1<')), [bay, other] = declaration.building.envelope.windows
+    expect(blockers).toEqual([])
+    expect([bay, other]).toMatchObject([{ pmType: 'volet', hasSecondPM: true }, { hasSecondPM: false }])
+    expect((await run(declaration)).dh.status).toBe('computed')
+  }, 60000)
+
   it('gives no study when the file leaves something open or the library cannot calculate it', () => {
     expect(blockedBy('<Choix_PM_GPM>2<', '<Choix_PM_GPM>1<')).toEqual(['AUTOMATIC_SETTINGS'])
     expect(blockedBy('<PM2>0<', '<PM2>1<')).toContain('PROTECTION')

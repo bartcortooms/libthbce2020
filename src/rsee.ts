@@ -1046,7 +1046,7 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
   const settingsMissing = () => approximated.add('AUTOMATIC_PROTECTION', 'Automatically managed shutters or blinds without usable controller settings: the method gives their limits for light, temperature and wind no conventional value (Annexe III Tableau 33) and the file does not hold them. Carried as manual motorised protections. Pass automaticProtection to compute them as automatic.', 1)
   const ownMatrix = () => approximated.add('AUTOMATIC_MATRIX', 'Automatically managed shutters or blinds with their own closure matrix in the file: the conventional matrix of Annexe III Figure 44, or Figure 46 for a Venetian blind, is used instead.', 1)
   /** A Venetian blind (AMB-211, AMB-212). `usable`: the window is vertical and the class of the passage of air is known. */
-  const venetian = (item: XmlNode, where: string, code: number, usable: boolean, { uValueWithPM, ...common }: { hasSecondPM: false, pmAirPassageClass: number, uValueWithPM: () => number }) => {
+  const venetian = (item: XmlNode, where: string, code: number, usable: boolean, { uValueWithPM, ...common }: { hasSecondPM: boolean, pmAirPassageClass: number, uValueWithPM: () => number }) => {
     const exterior = choice(item, 'Prot_Ext', [0, 1], where) === 1
     const light = code === workedByHand ? undefined : optional(item, 'Eclim_Auto'), wind = code === workedByHand ? undefined : optional(item, 'Vvent_Lim_Auto')
     const clock = code === workedByHand ? undefined : choice(item, 'Type_Horl', [0, 1, 2])
@@ -1114,13 +1114,15 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
     const isOpenest = airClassOfFile === 5 && protectionKind >= 1 && protectionKind <= 9
     const airClass = isOpenest ? 4 : airClassOfFile
     if (isOpenest) mapped.add('PROTECTION_AIR_CLASS', 'Mobile protections with the air-passage class of a window without one (5). They have the most open class of a protection, which lets 75 % of the air through when it is closed (Annexe III Tableau 40, AMB-600).', 1)
+    // §5.9.3.1 (p. 179): a screen against glare beside the first protection.
+    const screen = choice(item, 'PM2', [0, 1]) === 1
     let protection = {}
     let suppliedSettings = false
     if (behindGlass && protectionKind >= 7 && protectionKind <= 9) {
       refuse('UNSUPPORTED_ELEMENT', where + ' has a Venetian blind and faces a sunlit space (Espace_Tampon_Solarise). The light on its slats is not calculated there.')
     }
     if (protectionKind >= 7 && protectionKind <= 9) protection = venetian(item, where, protectionKind, beta === 90 && [0, 1, 2, 3, 4].includes(airClass), {
-      hasSecondPM: false, pmAirPassageClass: airClass, uValueWithPM: () => inclinedBayU(read('Uap_Vert'), read('Uap_Horiz'), beta) })
+      hasSecondPM: screen, pmAirPassageClass: airClass, uValueWithPM: () => inclinedBayU(read('Uap_Vert'), read('Uap_Horiz'), beta) })
     else if (protectionKind >= 1 && protectionKind <= 6 && Number.isInteger(protectionKind) && Number.isInteger(airClass) && airClass >= 0 && airClass <= 4) {
       const family = protectionKind <= 3 ? 'volet' : 'store_enroulable'
       const mode = (protectionKind - 1) % 3
@@ -1156,7 +1158,7 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
       }
       protectedBays++
       protection = {
-        pmType: family, ...management, hasSecondPM: false, pmAirPassageClass: airClass,
+        pmType: family, ...management, hasSecondPM: screen, pmAirPassageClass: airClass,
         ...(family === 'store_enroulable' ? { pmStoreIsExterior: exterior } : {}),
         uValueWithPM: inclinedBayU(read('Uap_Vert'), read('Uap_Horiz'), beta),
         protectedAssembledSolarFactors: { c: { sw1: read('Sw1_ap'), sw2: read('Sw2_ap'), sw3: read('Sw3_ap') } },
@@ -1168,7 +1170,8 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
       else ledger.unknownValue(item, 'Choix_PM_GPM', String(protectionKind))
       dropped.add('UNKNOWN_PROTECTION', 'Mobile protections with an unrecognised type or air-passage class. These bays are carried without protection.', 1)
     }
-    if (choice(item, 'PM2', [0, 1]) === 1) dropped.add('SECOND_PROTECTION', 'A second mobile protection on the same bay.', 1)
+    if (screen && 'pmType' in protection) mapped.add('GLARE_SCREENS', 'Screens inside against glare, beside a shutter or blind: they change the light alone (Annexe III §5.9.3.5).', 1)
+    else if (screen) dropped.add('SECOND_PROTECTION', 'A screen against glare on a bay without a first protection. Annexe III has no limit of light for it there (p. 215).', 1)
     // §5.13.1: people open only the bays that give straight on the open air.
     const openable = choice(item, 'Baie_ouvrable', [0, 1], where) === 1 && !behindGlass
     const written = read('Rouv_Max'), openShare = openable ? openShareOf(ledger, approximated, item) ?? written : 0
