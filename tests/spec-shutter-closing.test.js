@@ -3,17 +3,15 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { computeDhManualShutterRprot } from '../dist/method/core/solar/dh-manual-shutter.js'
-import { figure34UsageParameters, TOPJ1_LIM_MANU_C } from '../dist/method/core/solar/gpm-constants.js'
+import { figure34UsageParameters } from '../dist/method/core/solar/gpm-constants.js'
 import { computeAutoRprot, computeManualRprot, saisonGpmFromSeasonType } from '../dist/method/core/solar/gpm-control.js'
 
 const cases = name => JSON.parse(readFileSync(new URL(`../spec/vectors/${name}.json`, import.meta.url), 'utf8'))
 
 const adaptive = g => g.calculation === 'Th-D' && g.is_confort_adaptatif === 1
 
-/** The library has the tables for homes and offices. By hand it has Table 34 for homes only, without a second protection. */
-const covered = g => ['1', '2', '3'].includes(g.Usage_number) && (g.Usage_number !== '3' || !adaptive(g)) && (g.i_occ_zone === 1) === (g.i_occ_gpm === 1) &&
-  (!adaptive(g) || g.Topj_1_max < TOPJ1_LIM_MANU_C || g.management === 'automatic' ||
-    g.second_protection === 'absent')
+/** The library has the tables for homes and offices. By hand it has Table 34 for homes only here. */
+const covered = g => ['1', '2', '3'].includes(g.Usage_number) && (g.Usage_number !== '3' || !adaptive(g)) && (g.i_occ_zone === 1) === (g.i_occ_gpm === 1)
 
 function closing (g) {
   const { pocc: poccZ, pderog: pderogZ } = figure34UsageParameters(Number(g.Usage_number))
@@ -34,9 +32,9 @@ function closing (g) {
     })
     return { partGPM: found.partGpm, Rprot1_partGPM: found.rprotDerogationShare }
   }
-  const found = adaptive(g) && g.second_protection === 'absent'
+  const found = adaptive(g)
     ? computeDhManualShutterRprot({
-      mode: 'TH_D', usage: Number(g.Usage_number), pmType: common.pmType, gpmControl: 'manual', pmMotorized: g.drive === 'motor', hasSecondPM: false,
+      mode: 'TH_D', usage: Number(g.Usage_number), pmType: common.pmType, gpmControl: 'manual', pmMotorized: g.drive === 'motor', hasSecondPM: common.hasSecondPM,
       storeIsExterior: common.storeIsExterior, windSpeedMs: common.windSpeedMs,
       etpLux: common.etpLux, ioccGpm: g.i_occ_gpm, saisonGpm: common.saisonGpm, adaptiveComfortPeriod: true, previousDayMaxOperativeC: g.Topj_1_max
     })

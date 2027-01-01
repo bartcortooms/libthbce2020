@@ -12,6 +12,13 @@ export function isSupportedShutter(bay: Pick<Window, 'pmType' | 'gpmControl' | '
     bay.gpmClockType !== undefined && bay.gpmAutoController !== undefined && typeof bay.pmDetecPres === 'boolean';
 }
 
+/**
+ * Whether the window says if it has a second protection, and has none without a first one. ✅ Annexe III p. 179: the screen against glare
+ * comes beside the first protection, and Figures 56 to 58 (p. 215) have no limit for a window without one.
+ */
+export const isSecondProtectionKnown = ({ hasSecondPM, pmType }: Pick<Window, 'hasSecondPM' | 'pmType'>): boolean =>
+  hasSecondPM === false || (hasSecondPM === true && pmType !== undefined);
+
 type VenetianControl = Pick<Window, 'pmType' | 'gpmControl' | 'gpmClockType' | 'gpmAutoController' | 'pmStoreIsExterior'>;
 /**
  * A Venetian blind managed by hand, or automatically with the clock and the limits that Table 33 gives no conventional value for.

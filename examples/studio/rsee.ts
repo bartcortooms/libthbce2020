@@ -119,6 +119,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   AUTOMATIC_PROTECTIONS: () =>
     'Gestion automatique des volets et stores enroulables : type d’horloge, détecteur de présence de la dérogation manuelle et réglages de l’automate, avec la matrice de fermeture conventionnelle (annexe III, figure 44).',
   NEAR_MASKS: () => 'Débords et joues des baies.',
+  GLARE_SCREENS: () =>
+    'Écrans intérieurs contre l’éblouissement, derrière un volet ou un store : ils ne changent que la lumière (annexe III, § 5.9.3.5).',
   SUNLIT_SPACE: () =>
     'Un local non chauffé où le soleil entre, comme une véranda : son sol, ses parois extérieures avec leur vitrage, leurs masques et leurs ouvertures, et ce qui donne sur lui dans le bâtiment. Il a sa propre température à chaque heure et part de 10 °C (annexe III, § 5.3 et 5.4). Ce qui donne sur lui perd sa chaleur vers lui et reçoit le soleil à travers son vitrage. Les baies qui donnent sur lui ne sont pas parmi celles que les occupants ouvrent sur l’extérieur (§ 5.13.1).',
   SUNLIT_SPACE_AIR: () =>
@@ -237,7 +239,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     'Stores vénitiens dont les tableaux de lames manquent, sont vides ou impossibles, ou sur une baie non verticale, où la méthode n’a pas de tel store (annexe III, p. 234). Ces baies sont portées sans protection.',
   UNKNOWN_PROTECTION: () =>
     'Protections mobiles de type ou de classe de passage d’air non reconnus. Ces baies sont portées sans protection.',
-  SECOND_PROTECTION: () => 'Seconde protection mobile sur une même baie.',
+  SECOND_PROTECTION: () =>
+    'Écran contre l’éblouissement sur une baie sans volet ni store. L’annexe III n’a pas de seuil de lumière pour lui dans ce cas (p. 215).',
   EQUIPMENT: () =>
     'Tous les équipements : générateurs, distribution, émetteurs, eau chaude, caissons et conduits de ventilation, photovoltaïque, ascenseurs, parkings. Le Bbio se calcule avec la ventilation et l’émetteur conventionnels de la méthode (annexe III, § 6.1.3 et § 8.1.3.1.1). Ce qui sert au DH et au Cep est lu à part.',
   ARTIFICIAL_LIGHTING: () => 'Les fiches d’éclairage : Th-B utilise l’éclairage conventionnel du logement.',

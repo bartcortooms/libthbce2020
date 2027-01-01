@@ -1,25 +1,19 @@
+import type { UsageType } from '../building/types.js';
+import { secondBlindLimit } from './gpm-families.js';
+import type { SaisonGpm } from './gpm-control.js';
+
 /**
- * REQ-024: Second protection mobile (PM2, anti-glare) — Annexe III §5.9.3.5.
- * PM2 is luminous-only: it affects daylight/lighting, never the thermal path.
- *
- * Spec: if Etp** < Ecl2_occ1 → Rprot2 = Rprot2occ0 + (1 − Rprot2occ0)·(Etp** ÷ Ecl2_occ1);
- * else Rprot2 = 1. Convention Rprot2occ0 = 0; in inoccupation Rprot2 = 0.
- * PM2 applies only to the unshaded portion of PM1.
- *
- * The caller selects the Ecl2 column in Figures 35 and 38. A branch without
- * a threshold returns undefined.
+ * ✅ REQ-024, Annexe III §5.9.3.5, Eqs. 198 to 201 (pp. 214 to 216): how far people close the screen inside against glare, as a part of
+ * what the first protection leaves bare. It closes evenly with the light on the window, `etpLux` (Eq. 176), and fully from Ecl2 on.
+ * In an empty room it is open, and so it is in Th-D after a hot day of the adaptive comfort period. It changes the light alone.
+ * 🔧 AMB-640: that last rule holds beside a Venetian blind too.
  */
-export function computeRprot2LuminousOnly(
-  etpLux: number,
-  options: { occupied: boolean; ecl2?: number }
-): number | undefined {
-  if (!options.occupied) return 0;
-  const ecl2 = options.ecl2;
-  if (ecl2 === undefined) return undefined;
-  if (!isFinite(etpLux) || etpLux < 0) return 0;
-  if (!isFinite(ecl2) || ecl2 <= 0) return undefined;
-  const ratio = etpLux / ecl2;
-  if (ratio >= 1) return 1;
-  if (ratio <= 0) return 0;
-  return ratio; // Rprot2occ0 = 0 conventionally, so the law reduces to the ratio
+export function screenAgainstGlare({ window, usage, saisonGpm, etpLux, occupied, hotDay }: {
+  readonly window: Parameters<typeof secondBlindLimit>[1], readonly usage: UsageType, readonly saisonGpm: SaisonGpm,
+  readonly etpLux: number, readonly occupied: boolean, readonly hotDay: boolean
+}): number {
+  if (!Number.isFinite(etpLux) || etpLux < 0) throw new Error('A second protection needs the light on the window, in lux from 0 on.');
+  const limit = secondBlindLimit(usage, window, saisonGpm === 'summer' ? 'summer_below' : saisonGpm);
+  if (limit === undefined) throw new Error('A second protection comes beside a first one: for a window without it the text has no limit (Annexe III p. 215).');
+  return occupied && !hotDay ? Math.min(1, etpLux / limit) : 0;
 }

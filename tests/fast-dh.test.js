@@ -4,6 +4,7 @@ import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
 import { nameInEngine, numbersOfDh, preparedDh, rulesOfDh, supportedDh } from '../fast/bridge/index.js'
+import { withScreens } from '../fast/bridge/test/random-blinds.js'
 import { instantHouse } from '../fast/bridge/test/random-instant.js'
 import { compareDh, randomFull, summerAt } from '../fast/bridge/test/compare-dh.js'
 import {
@@ -24,8 +25,9 @@ describe('the fast DH agrees with the library', () => {
   for (const kind of systems) for (const profile of both) it(`${kind}, ${profile}`, () => agree(withComfortProfile(example(kind), profile)))
   // Electric heaters, a heat pump on radiators and on a floor, a gas boiler; an electric tank and a heat pump for the water.
   for (const [i, seed] of [2, 5, 8, 11, 14, 27, 28].entries()) for (const profile of [both[i % 2]]) it(`random house ${seed}, ${profile}`, async () => {
-    // The last one has Venetian blinds of every kind.
+    // The last one has Venetian blinds of every kind. Two have screens against glare.
     const full = randomFull(seed, undefined, seed === 28 ? 'blinds' : '')
+    if (seed === 2 || seed === 28) expect(withScreens(full.building)).toBeGreaterThan(0)
     await agree(withComfortProfile(compileDeclaration(full, await summerAt(full)), profile))
   })
   it.each(both)('a heat pump for a heated floor, and an element in the tank of another, %s', async profile => {
