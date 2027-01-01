@@ -123,7 +123,7 @@ async function yearOfAll(zones: readonly ZoneOfGroups[], members: Members, asked
   })
   const plantOf = (i: number): Pick<BesideOthers, 'plant'> => {
     const own = plants.find(set => set.includes(i)), networks = (k: number) => networksOfHomes(declared[k]!, areas[k]!)
-    if (beyond?.plant) return { plant: { homes: homes[i]!, homesTogether: total(homes), areaShare: areas[i]! / beyond.plant.areaM2, idle: idleSharesOf(networks(i), beyond.plant.networks), inBuilding: { homes: total(homes), areaShare: areas[i]! / total(areas) }, withUses: true } }
+    if (beyond?.plant) return { plant: { homes: homes[i]!, homesTogether: total(homes), areaShare: areas[i]! / beyond.plant.areaM2, idle: idleSharesOf(networks(i), beyond.plant.networks), inBuilding: { homes: total(homes), areaShare: areas[i]! / total(areas), idle: idleSharesOf(networks(i), floorTogether(homes.map((_, k) => networks(k)))) }, withUses: true } }
     return own ? { plant: { homes: homes[i]!, homesTogether: total(own.map(k => homes[k]!)), areaShare: areas[i]! / total(own.map(k => areas[k]!)), idle: idleSharesOf(networks(i), floorTogether(own.map(networks))) } } : {}
   }
   const inZones = zones.map(({ hallGroupId }, z) => ({ places: places[z]!, ...(hallGroupId === undefined ? {} : { hallGroupId }) }))
