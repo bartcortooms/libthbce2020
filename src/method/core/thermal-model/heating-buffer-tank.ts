@@ -178,8 +178,9 @@ export function bufferTankIssue(plant: PlantWithBufferTank): { readonly at: stri
   return undefined;
 }
 /** The departure temperature of a circuit on the coldest days. */
-export const highestDepartureOf = ({ temperatureControl: control, nominalEmitterDropK }: Pick<SharedHpGroupHydraulicCircuit, 'temperatureControl' | 'nominalEmitterDropK'>): number =>
-  control.kind === 'CONSTANT_RETURN' ? control.designReturnC + nominalEmitterDropK : control.designDepartureC;
+type DesignWater = Pick<SharedHpGroupHydraulicCircuit, 'temperatureControl' | 'nominalEmitterDropK'>;
+export const highestDepartureOf = ({ temperatureControl: control, nominalEmitterDropK, radiators }: DesignWater & { readonly radiators?: DesignWater }): number =>
+  Math.max(control.kind === 'CONSTANT_RETURN' ? control.designReturnC + nominalEmitterDropK : control.designDepartureC, radiators === undefined ? -Infinity : highestDepartureOf(radiators));
 
 /** The tank of the heating circuit of a house, or undefined when there is none. */
 export function prepareBufferTankOf(plant: PlantWithBufferTank, circuit: SharedHpGroupHydraulicCircuit | undefined) {

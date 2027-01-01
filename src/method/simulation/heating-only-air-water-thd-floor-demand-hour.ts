@@ -2,7 +2,7 @@ import { emitterClassFits, resolveHeatingEmitterTypology, type HydronicHeatingHe
 import type { ExteriorBaseTemperatureSite } from '../core/climate/site-base-temperature.js';
 import { prepareAirWaterHeatPump, type AirWaterHeatPumpInput, type SmallHeatPumpInFrost } from '../core/generation/air-water-heat-pump.js';
 /** REQ-098 / AMB-061: declaration-only heating machine; actual matched hydronic emitter/network/recovery/history only. */
-import { calculateDhSingleEmitterHeatingStep, hydronicMember, resolveDhSingleHeatingEmitter, shareGroupHeating, type DhWaterGroupEmitterInput, type RadiatorsWithElectricEmitterInput,
+import { calculateDhSingleEmitterHeatingStep, hydronicMember, resolveDhSingleHeatingEmitter, partOfRadiators, shareGroupHeating, type DhWaterGroupEmitterInput, type RadiatorsWithElectricEmitterInput,
   type DhSingleEmitterHeatingStepInput, type DhSingleUnderfloorEmitterInput, type DhSingleHydronicRadiatorEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { resolveDhGroupInertia } from '../core/thermal-model/dh-inertia.js';
 import { calculateSharedHpGroupHydraulicHour, deriveUnderfloorIntergroupMaximum, requireSharedHpHydronicPairing,
@@ -13,6 +13,7 @@ import type { PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
 import { requireCoolingWithWater, type CoolingWithWater } from './cooling-with-water.js';
 import { prepareReversibleWaterMachine } from '../core/generation/reversible-water-machine.js';
 import type { DhInstalledCoolingService } from './dh-cooling-context.js';
+import { NOT_COOLED_BESIDE_RADIATORS } from '../authoring/floor-and-radiators.js';
 import { requireHomesOnHeatingPump } from './homes-on-heating-pump.js';
 import { type Meters, type Celsius, type Kelvin, type WattHours, celsius, kelvinToCelsius, watts, wattHours } from '../utils/units.js';
 
@@ -89,7 +90,7 @@ export function calculateHeatingOnlyAirWaterThDFloorDemandHour(input: HeatingOnl
   });
   const { emission: physical, historyTrial } = known ?? { emission: emission(input.effectiveHeatingAuthorized), historyTrial: emission(true) };
   const network = (room: typeof physical) => calculateSharedHpGroupHydraulicHour(hydraulic, {
-    groupId: thermal.groupId, emitterWaterRequest: shareGroupHeating(input.emitter, room.emitterEnergyRequest).hydronic,
+    groupId: thermal.groupId, ...partOfRadiators(input.emitter), emitterWaterRequest: shareGroupHeating(input.emitter, room.emitterEnergyRequest).hydronic,
     meanIndoorAirC: kelvinToCelsius(room.thermal.meanTemperatures.air),
     outdoorAirC: input.outdoorAirC,
     unheatedBufferFactor: input.unheatedBufferFactor, relaunch: false, beside: input.beside,
@@ -233,6 +234,7 @@ export function prepareHeatingOnlyAirWaterInstallation(input: HeatingOnlyAirWate
 function requireOwnCooling({ cooling, emitter }: HeatingOnlyAirWaterHydronicInstallation, generator: ReturnType<typeof prepareAirWaterHeatPump>): void {
   if (cooling === undefined) return;
   if (emitter.kind !== 'SINGLE_HYDRONIC_UNDERFLOOR') throw new Error('cooling.emitter: cooling with water is calculated through a floor only.');
+  if (emitter.radiators !== undefined) throw new Error('cooling.emitter: ' + NOT_COOLED_BESIDE_RADIATORS);
   requireCoolingWithWater(cooling);
   prepareReversibleWaterMachine(generator, cooling.machine);
 }

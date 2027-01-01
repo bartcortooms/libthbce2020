@@ -13,7 +13,7 @@ export type ShapedFloors<I> = I extends { floorEmitter: infer F } ? Omit<I, 'flo
 const path = 'installation.floorEmitter.otherFloors'
 /** Takes the heated floors out of the house that the compact route takes, if one of them lies over the garage. `placeFloors` puts them back. */
 export function floorsOverGarage(house: object, garageCeilingU: () => number | undefined): readonly OtherHeatedFloor[] | undefined {
-  const { floorEmitter } = (house as { installation?: { floorEmitter?: { otherFloors?: readonly (FloorOverHeatedRooms | FloorOverGarage)[], storeyPlacement?: string } } }).installation ?? {}
+  const { floorEmitter } = (house as { installation?: { floorEmitter?: { otherFloors?: readonly (FloorOverHeatedRooms | FloorOverGarage)[], storeyPlacement?: string, radiators?: unknown } } }).installation ?? {}
   const floors = floorEmitter?.otherFloors
   if (!floorEmitter || !Array.isArray(floors) || !floors.some(floor => floor?.backLoss?.boundary === 'EXTERIOR_OR_UNHEATED')) return undefined
   if (floorEmitter.storeyPlacement !== undefined) invalid('installation.floorEmitter.storeyPlacement', 'With otherFloors the ground slab does not heat alone. Leave storeyPlacement out.')
@@ -29,7 +29,7 @@ export function floorsOverGarage(house: object, garageCeilingU: () => number | u
     return { servedAreaRatio, backLoss: { boundary: backLoss.boundary, internalResistanceM2KPerW, equivalentFloorUValueWPerM2K: u } }
   })
   delete floorEmitter.otherFloors
-  floorEmitter.storeyPlacement = 'GROUND_SLAB_ONLY'
+  if (!floorEmitter.radiators) floorEmitter.storeyPlacement = 'GROUND_SLAB_ONLY'
   return read
 }
 
