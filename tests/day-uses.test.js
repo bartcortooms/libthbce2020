@@ -86,9 +86,12 @@ it('has the maxima of the regulation from 1 May 2026', () => {
 it.each([LIBRARY, CRECHE, CHANGING])('has a DH and a Cep with installed equipment (use %i), and the fast calculation refuses it by name', async use => {
   const declared = more => { const own = part(use, more); delete own.officeEquipment.start; for (const window of own.building.envelope.windows) window.aouvMaxFraction = 0; return own }
   const declaration = declared(), climate = teachingClimate(siteOf(declaration)), study = own => compileBioclimatic(own, climate), fast = await loadFast()
+  // The workbook has no hour for a lift beside changing rooms (AMB-666).
+  if (use === CHANGING) declaration.officeEquipment.lifts = [{ id: 'lift', kind: 'OTHER', loadKg: 630, speedMPerS: 1, travelM: 6, floors: 2, balance: 'DEFAULT', standby: 'DEFAULT' }]
   const { bbio, dh, limits, office: { cep } } = await simulate(study(declaration), { indicators: ['bbio', 'dh', 'cep'] })
   const highest = { [LIBRARY]: 900, [CRECHE]: 550, [CHANGING]: 1000 }[use]
   expect([bbio.value > 0, limits.dh.value.dhMaxRaw ?? limits.dh.value]).toEqual([true, highest])
+  if (use === CHANGING) expect(cep.detail.finalKWhPerM2.lifts).toBeGreaterThan(0)
   // By hand, Eq. 2493 and Tableau 335: 0.009 for each °C·h from 350 up to the highest DH, and 2.3 for electricity.
   expect(cep.detail.coolingLumpSum.finalKWhPerM2 * 2.3).toBeCloseTo(0.009 * Math.max(0, Math.min(dh.value, highest) - 350), 6)
   for (const figure of ['bbio', 'dh', 'cep']) expect(fast[figure](study(declaration)), figure).toMatchObject({ refused: 'NOT_A_HOUSE', reason: expect.stringContaining(`use ${use}`) })
