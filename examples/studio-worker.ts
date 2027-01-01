@@ -2,6 +2,7 @@ import {
   closestToOfficialResults,
   explainBalance,
   explainComfort,
+  isShell,
   loadClimate,
   simulate,
   siteOf,
@@ -9,8 +10,9 @@ import {
 } from '../dist/index.js'
 import { readGbxml } from '../dist/gbxml/index.js'
 import { loadFast } from '../fast/index.js'
-import { hasOfficeCep, hasOfficeDh, prepare } from './studio/compile.ts'
+import { hasOfficeCep, hasOfficeDh, isExpanded, prepare } from './studio/compile.ts'
 import { isInParts } from './studio/parts.ts'
+import { inTurn } from './studio/in-turn.ts'
 import { yearOfParts } from './studio/parts-year.ts'
 import { plantOf, yearOnPlant } from './studio/plant-year.ts'
 import { amountsOfOffices, energyOfOffices } from './studio/office-energy.ts'
@@ -29,6 +31,7 @@ import type {
   ClimateInput,
   ClimateCsv,
   ClimateLocation,
+  DesignInput,
   HourlyResults,
   Progress
 } from '../dist/index.js'
@@ -108,7 +111,8 @@ async function yearOfOffices(
   climate: Climate,
   rules: Rules,
   figs: readonly Figure[],
-  tell?: { progress: (progress: Progress) => void; early: (figures: Figures) => void }
+  /** With `early` the hours are wanted for a picture. */
+  tell?: { progress: (progress: Progress) => void; early?: (figures: Figures) => void }
 ) {
   const study = assume(prepare(house, climate), rules),
     own = figs.filter(fig => fig !== 'cep'),
@@ -116,15 +120,22 @@ async function yearOfOffices(
       own.length > 0
         ? await simulate(study, {
             indicators: own,
-            ...(tell && { hours: 'all', heatBudget: true, heatBudgetDays: legalDays, onProgress: tell.progress })
+            ...(tell && {
+              hours: 'all',
+              heatBudget: true,
+              heatBudgetDays: legalDays,
+              progressEvery: 'day',
+              onProgress: tell.progress
+            })
           })
         : undefined
   if (!figs.includes('cep')) return { report: first!, hours: first!.hours, curves: {} }
-  if (first) tell?.early(figuresOf(first))
+  if (first) tell?.early?.(figuresOf(first))
   const second = await simulate(study, {
     indicators: ['finalEnergy', 'cep', 'cepNr'],
+    ...(tell?.early && { hours: 'all' }),
     ...(tell && {
-      hours: 'all',
+      progressEvery: 'day',
       // The year of the allowance follows that of the energy. The page is told of one.
       onProgress: ({ mode, completed, total }: Progress) =>
         tell.progress({ mode: 'thc', completed: (completed + (mode === 'dh' ? total : 0)) / 2, total })
@@ -138,11 +149,21 @@ async function yearOfOffices(
   }
 }
 /** The Bbio of a building with several uses: each part that is not on screen takes a year of Bbio too. */
-async function addBbioBeside(report: AnnualReport, beside: readonly Beside[], climate: Climate, rules: Rules) {
+async function addBbioBeside(
+  report: AnnualReport,
+  beside: readonly Beside[],
+  climate: Climate,
+  rules: Rules,
+  tell?: (share: number) => void
+) {
   if (!computed(report.bbio)) return
-  const all = [report.bbio]
+  const all = [report.bbio],
+    onProgress = tell && inTurn(beside.length, tell)
   for (const { declaration } of beside) {
-    const { bbio } = await simulate(assume(prepare(declaration, climate), rules), { indicators: ['bbio'] })
+    const { bbio } = await simulate(assume(prepare(declaration, climate), rules), {
+      indicators: ['bbio'],
+      ...(onProgress && { progressEvery: 'day', onProgress })
+    })
     if (!computed(bbio)) return
     all.push(bbio)
   }
@@ -153,11 +174,32 @@ const cepIn = (report: AnnualReport, house: Pick<BioclimaticDeclaration, 'buildi
   computed(report.cep) && computed(report.cepNr)
     ? { cep: report.cep.value, cepNr: report.cepNr.value, areaM2: areaOfPart(house) }
     : undefined
-async function yearOfCep(house: BioclimaticDeclaration, climate: Climate, rules: Rules): Promise<AnnualReport> {
-  if (isInParts(house))
-    return (await yearOfParts(house, climate, { figs: ['cep'], assume: study => assume(study, rules) })).report
-  if (hasOfficeDh(house)) return (await yearOfOffices(house, climate, rules, ['cep'])).report
-  return simulate(assume(prepare(house, climate), rules), { indicators: indicators.cep })
+async function yearOfCep(
+  house: BioclimaticDeclaration,
+  climate: Climate,
+  rules: Rules,
+  tell?: (share: number) => void
+): Promise<AnnualReport> {
+  const told = (years: number) => tell && inTurn(years, tell),
+    offices = hasOfficeDh(house)
+  if (isInParts(house)) {
+    // The Bbio comes first, then the summer and the energy. Of offices the last two are one.
+    const progress = told(offices ? 2 : 3)
+    return (
+      await yearOfParts(house, climate, {
+        figs: ['cep'],
+        assume: study => assume(study, rules),
+        ...(progress && { progress })
+      })
+    ).report
+  }
+  const onProgress = told(offices ? 1 : 2)
+  if (offices)
+    return (await yearOfOffices(house, climate, rules, ['cep'], onProgress && { progress: onProgress })).report
+  return simulate(assume(prepare(house, climate), rules), {
+    indicators: indicators.cep,
+    ...(onProgress && { progressEvery: 'day', onProgress })
+  })
 }
 /** The Cep of a building with several uses. Without the year of each there is none, and then that of one part is not shown either. */
 async function addCepBeside(
@@ -166,7 +208,7 @@ async function addCepBeside(
   beside: readonly Beside[],
   climate: Climate,
   rules: Rules,
-  tell?: (progress: Progress) => void
+  tell?: (share: number) => void
 ): Promise<Curves> {
   if (hasCepBeside(house) && !isLeftOpen(house, rules) && isUnderPanels(report)) {
     const year = await yearUnderPanels([house, ...beside.map(({ declaration }) => declaration)], climate, {
@@ -186,13 +228,23 @@ async function addCepBeside(
   if (hasCepBeside(house) && !isLeftOpen(house, rules))
     for (const [i, { declaration }] of beside.entries()) {
       if (!all.every(Boolean)) break
-      all.push(cepIn(await yearOfCep(declaration, climate, rules), declaration))
-      tell?.({ mode: 'thc', completed: (8760 * (i + 2)) / (beside.length + 1), total: 8760 })
+      const told = tell && ((share: number) => tell((i + share) / beside.length))
+      all.push(cepIn(await yearOfCep(declaration, climate, rules, told), declaration))
     }
   const known = all.filter(item => item !== undefined)
   if (known.length === beside.length + 1) report.cepOfBuilding = cepOfBuilding(known)
   else Object.assign(report, { cep: undefined, cepNr: undefined, finalEnergy: undefined })
   return {}
+}
+/**
+ * How much of the last figure of the part on screen is its own, for a building with several uses: then come the Bbio of the
+ * others, and their Cep, which takes their summer too. A year of Bbio takes about half as long as another.
+ */
+function sharesOf(house: Declared, rules: Rules) {
+  const others = besideOf(house)?.length ?? 0,
+    bbio = others / 2,
+    all = 1 + bbio + (hasCepBeside(house) && !isLeftOpen(house, rules) ? 2 * others : 0)
+  return { own: 1 / all, bbio: bbio / all }
 }
 /** Puts the figures of a building with several uses in the report of the part on screen, and gives the curves that change with them. */
 async function addBeside(
@@ -201,7 +253,7 @@ async function addBeside(
   climate: Climate,
   rules: Rules,
   figs: readonly Figure[] = mains,
-  tell?: (progress: Progress) => void
+  tell?: (share: number) => void
 ): Promise<Curves> {
   const beside = besideOf(house)
   if (!beside) return {}
@@ -209,12 +261,28 @@ async function addBeside(
   const limits = { ...report.limits } as Record<string, unknown>
   for (const fig of ['bbio', 'cep', 'cepNr']) delete limits[fig]
   Object.assign(report, { limits })
-  if (figs.includes('bbio')) await addBbioBeside(report, beside, climate, rules)
-  return figs.includes('cep') ? addCepBeside(report, house, beside, climate, rules, tell) : {}
+  const { own, bbio } = sharesOf(house, rules)
+  if (figs.includes('bbio'))
+    await addBbioBeside(report, beside, climate, rules, tell && (share => tell(own + share * bbio)))
+  return figs.includes('cep')
+    ? addCepBeside(
+        report,
+        house,
+        beside,
+        climate,
+        rules,
+        tell && (share => tell(own + bbio + share * (1 - own - bbio)))
+      )
+    : {}
 }
 /** The figures of offices for which their declaration has the equipment. */
 const ofOffices = (house: Declared, rules: Rules): Figure[] =>
   hasOfficeCep(house) && !isLeftOpen(house, rules) ? mains : ['bbio', 'dh']
+/** The last year of a house: that of the last figure that the page waits for. */
+function lastOf(house: Declared, rules: Rules): Progress['mode'] {
+  if (hasOfficeDh(house)) return ofOffices(house, rules).includes('cep') ? 'thc' : 'dh'
+  return isShell(house as DesignInput) || isExpanded(house) ? 'bbio' : 'thc'
+}
 
 // ---- The fast calculation: figures alone, for what stands beside a choice
 let engine: Uint8Array<ArrayBuffer> | undefined, fast: FastCalculator | undefined
@@ -301,6 +369,21 @@ async function probe({ house, fig, parts: madeOf, thBC, thD, rules }: Extract<Or
   return withParts(figuresOfRun({ report }), report)
 }
 
+/** The page gets a step at most this often, in ms: a day of the year can take less than one. */
+const often = 80
+/** Passes on the first step of each figure, its last one, and between them no more than the page can show. */
+function teller(send: (progress: Progress) => void) {
+  let mode: Progress['mode'] | undefined,
+    last = 0
+  return (progress: Progress) => {
+    const now = performance.now()
+    if (progress.mode === mode && progress.completed < progress.total && now - last < often) return
+    mode = progress.mode
+    last = now
+    send(progress)
+  }
+}
+
 type Made = Pick<Run, 'shell' | 'report' | 'curves' | 'parts'>
 /** The year goes to the page. Its curves are handed over and not copied. */
 const send = (run: number, year: Made) =>
@@ -332,11 +415,16 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       self.postMessage({ type: 'probe', figures: await probe(data) })
       return
     }
+    if (data.type === 'weather') {
+      await climateFor(siteOf(data.house), data.thBC, data.thD)
+      return
+    }
     if (data.type === 'shape') {
       self.postMessage({ type: 'shape', reading: readGbxml(data.source) })
       return
     }
-    if (data.type !== 'run') throw new TypeError('Expected a run, a day, a probe, a quick request or a shape.')
+    if (data.type !== 'run')
+      throw new TypeError('Expected a run, a day, a probe, a quick request, a weather or a shape.')
     const { house, thBC, thD } = data
     const climate = await climateFor(siteOf(house), thBC, thD)
     const early = (figures: Figures) => {
@@ -348,11 +436,13 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
           figures: besideOf(house) ? { ...figures, values: dh === undefined ? {} : { dh } } : figures
         })
       },
-      tell = (progress: Progress) => self.postMessage({ type: 'progress', run: data.run, ...progress }),
-      // The year of the energy is that of every use of the building, one after the other.
-      uses = hasCepBeside(house) ? (besideOf(house)?.length ?? 0) + 1 : 1,
+      tell = teller(progress => self.postMessage({ type: 'progress', run: data.run, ...progress })),
+      // The other uses of a building come after the last figure of the part on screen, and count with it.
+      { own } = sharesOf(house, data.rules),
+      last = lastOf(house, data.rules),
       onProgress = ({ mode, completed, total }: Progress) =>
-        tell({ mode, completed: mode === 'thc' ? completed / uses : completed, total })
+        tell({ mode, completed: mode === last ? completed * own : completed, total }),
+      beside = (share: number) => tell({ mode: last, completed: share * 8760, total: 8760 })
     if (isInParts(house)) {
       const year = await yearOfParts(house, climate, {
         figs: mains,
@@ -363,7 +453,7 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       })
       hours = year.hours
       summers = year.summers
-      const common = await addBeside(year.report, house, climate, data.rules, mains, tell)
+      const common = await addBeside(year.report, house, climate, data.rules, mains, beside)
       return send(data.run, {
         shell: false,
         report: year.report,
@@ -380,7 +470,7 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       summers = []
       const report: AnnualReport & { hours?: HourlyResults } = { ...year.report }
       delete report.hours
-      const common = await addBeside(report, house, climate, data.rules, mains, tell)
+      const common = await addBeside(report, house, climate, data.rules, mains, beside)
       return send(data.run, {
         shell: false,
         report,
@@ -393,6 +483,7 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       heatBudget: true,
       heatBudgetDays: legalDays,
       onIndicator: report => early(figuresOf(report)),
+      progressEvery: 'day',
       onProgress
     })
     hours = rows
@@ -402,7 +493,7 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       progress: onProgress,
       figures: amounts => early(figuresOf({ ...report, ...amounts }))
     })
-    const common = await addBeside(report, house, climate, data.rules, mains, tell)
+    const common = await addBeside(report, house, climate, data.rules, mains, beside)
     send(data.run, {
       shell: study.kind === 'bioclimatic',
       report,

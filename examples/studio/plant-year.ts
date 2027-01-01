@@ -58,6 +58,7 @@ export async function yearOnPlant(
       // Cep takes the summer of every building too.
       whole = await simulateBuildings(studies, {
         indicators: ['finalEnergy', 'cep', 'cepNr'],
+        progressEvery: 'day',
         onProgress: from(0)
       }),
       amounts = amountsOf(whole.buildings[here], membersOf(whole.buildings)[here], true)
@@ -68,6 +69,7 @@ export async function yearOnPlant(
     const hours = await simulateBuildings(studies, {
         indicators: ['finalEnergy'],
         hours: 'all',
+        progressEvery: 'day',
         onProgress: from(2)
       }),
       members = membersOf(hours.buildings)

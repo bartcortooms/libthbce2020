@@ -117,7 +117,7 @@ describe('preparing a year before any simulation', () => {
     const model = compile(house(), climate)
     for (const options of [{ indicators: [] }, { indicators: ['dh', 'dh'] }, { indicators: ['unknown'] },
       { indicators: Array(1) }, { hours: [0, 0] }, { hours: [8760] }, { hours: [-1] }, { hours: [0.5] },
-      { hours: [NaN] }, { hours: 'every' }, { ledger: true }, { onProgress: true }]) {
+      { hours: [NaN] }, { hours: 'every' }, { ledger: true }, { onProgress: true }, { progressEvery: 'week' }]) {
       await expect(simulate(model, options)).rejects.toThrow()
     }
     await expect(simulate({ ...model })).rejects.toThrow(/compiled study/)

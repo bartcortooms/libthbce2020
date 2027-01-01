@@ -50,8 +50,10 @@ export interface Recording {
    * because a civil day does not start at midnight UTC. Needs heatBudget.
    */
   readonly heatBudgetDays?: readonly number[]
-  /** A synchronous observer, once per month of each year actually run. */
+  /** A synchronous observer, once per month of each year actually run, or as often as `progressEvery` says. */
   readonly onProgress?: (progress: Progress) => void
+  /** How often `onProgress` is called: at the end of each UTC month, which is the default, or of each UTC day. */
+  readonly progressEvery?: 'month' | 'day'
 }
 
 function hourFilter(hours: Recording['hours']) {
@@ -77,7 +79,14 @@ function checkDays(days: Recording['heatBudgetDays'], heatBudget: boolean | unde
   }
 }
 
-export function record({ hours, ledger, heatBudget, heatBudgetDays, onProgress }: Recording, requested: readonly Indicator[]) {
+/** Whether `onProgress` is called after an hour: the last one of a month or of a day. */
+function reportsAt({ onProgress, progressEvery = 'month' }: Pick<Recording, 'onProgress' | 'progressEvery'>) {
+  if (onProgress !== undefined && typeof onProgress !== 'function') throw new TypeError('onProgress must be a function.')
+  if (progressEvery !== 'month' && progressEvery !== 'day') throw new TypeError('progressEvery must be "month" or "day".')
+  return (hour: number) => hour === 8759 || (progressEvery === 'day' ? hour % 24 === 23 : monthOfHour(hour) !== monthOfHour(hour + 1))
+}
+
+export function record({ hours, ledger, heatBudget, heatBudgetDays, onProgress, progressEvery }: Recording, requested: readonly Indicator[]) {
   const wants = hourFilter(hours)
   const capture = hours !== undefined && hours.length > 0
   if (ledger !== undefined && typeof ledger !== 'boolean') throw new TypeError('ledger must be a boolean.')
@@ -85,7 +94,7 @@ export function record({ hours, ledger, heatBudget, heatBudgetDays, onProgress }
   if (heatBudget !== undefined && typeof heatBudget !== 'boolean') throw new TypeError('heatBudget must be a boolean.')
   checkDays(heatBudgetDays, heatBudget)
   const budget = heatBudget ? budgetRecorder(heatBudgetDays) : undefined
-  if (onProgress !== undefined && typeof onProgress !== 'function') throw new TypeError('onProgress must be a function.')
+  const closes = reportsAt({ onProgress, progressEvery })
 
   const discomfort = Array.from({ length: 12 }, comfortMonth)
   const thermal: BbioHour[] = [], comfort: ComfortHour[] = [], energy: EnergyHour[] = [], offices: OfficeEnergyRow[] = [], flows: LedgerEntry[] = []
@@ -96,7 +105,7 @@ export function record({ hours, ledger, heatBudget, heatBudgetDays, onProgress }
     if (hour !== counts[mode]) throw new Error('Out-of-order ' + mode + ' observation at hour ' + hour)
     counts[mode]++
     const month = monthOfHour(hour)
-    if (onProgress && (hour === 8759 || month !== monthOfHour(hour + 1))) {
+    if (onProgress && closes(hour)) {
       try {
         onProgress({ mode, completed: hour + 1, total: 8760 })
       } catch (cause) {

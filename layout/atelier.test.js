@@ -3900,6 +3900,19 @@ describe('Another house', () => {
       await page.evaluate(() => window.release())
       await calculated(page)
       expect(await page.locator('.absent').count()).toBe(0)
+      // A house without figures of its own has the lines, and the first one shows that it is starting.
+      if (await page.locator('#sheet').evaluate(sheet => sheet.open)) await page.keyboard.press('Escape')
+      await page.evaluate(() => (window.mode = 'hold'))
+      await fromMenu(page, 'entry')
+      await page.locator('.coming').first().waitFor()
+      expect(
+        await page.evaluate(() => {
+          const look = part => getComputedStyle(document.getElementById('tab-bbio'), part)
+          return [document.getElementById('tabs').className, look('::before').height, look('::after').transform]
+        })
+      ).toEqual(['starting', '2px', 'matrix(0, 0, 0, 1, 0, 0)'])
+      await page.evaluate(() => window.release())
+      await calculated(page)
       await context.close()
     })
   it(
@@ -3974,6 +3987,22 @@ describe('While a year is calculated', () => {
   it('the new year is written across the strip, once', { timeout: 60000 }, async () => {
     const { page, errors, close } = await visit(widths[2], 'fr', 'no-preference')
     await page.locator('.strip .sweep').waitFor({ state: 'hidden' })
+    // At every frame: how far each line is, and how much of its figure was calculated.
+    await page.evaluate(() => {
+      window.lines = []
+      const look = () => {
+        if (document.body.dataset.work === 'done') return
+        if (document.body.dataset.work)
+          window.lines.push(
+            ['bbio', 'dh', 'cep'].map(key => [
+              new DOMMatrix(getComputedStyle(document.getElementById('tab-' + key), '::after').transform).a,
+              Number(document.getElementById('tabs').style.getPropertyValue('--' + key))
+            ])
+          )
+        requestAnimationFrame(look)
+      }
+      look()
+    })
     await change(page)
     await page.evaluate(() => {
       window.seen = []
@@ -3987,6 +4016,14 @@ describe('While a year is calculated', () => {
     const seen = await page.evaluate(() => window.seen)
     expect(seen.length).toBeGreaterThan(3)
     expect(seen).toEqual([...seen].sort((a, b) => a - b))
+    const lines = await page.evaluate(() => window.lines)
+    for (const key of [0, 1, 2]) {
+      const shown = lines.map(line => line[key][0])
+      expect(shown).toEqual(shown.toSorted((a, b) => a - b))
+      // It moves between the steps, and is never ahead of them.
+      expect(new Set(shown).size).toBeGreaterThan(new Set(lines.map(line => line[key][1])).size)
+      expect(Math.max(...lines.map(line => line[key][0] - line[key][1]))).toBeLessThan(0.001)
+    }
     expect(errors).toEqual([])
     await close()
   })

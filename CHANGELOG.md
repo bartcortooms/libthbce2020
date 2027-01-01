@@ -80,6 +80,7 @@ Twenty-six cases change for a declaration that 0.24.0 accepts, the first twenty-
 - **The heat budget has a line for each window that has a shutter or a blind too.** Its loss is that of its own conductance in each hour, open or closed. The hours of a home with shutters gave one line for all windows together. The sum is the same, and so is every other figure. The hourly ledger has the same lines.
 - **The Bbio of three or more groups of which one is the hall** no longer stops with « Hvent took a third value » or « Hvent changed during the run ». The groups were added up in the order in which the air passed in the hour, so the last digit of the same sum could differ. They are now added in the order of the declaration. A building that was refused for this now calculates, and no other Bbio changes.
 - **DH and Cep of a home that is very heavy by day and light over two weeks** (daily class 5 with sequential class 3). Equation 331 of Annexe III gives a negative extra capacity there, which the page excludes, so these were refused. The extra capacity is now zero. (AMB-634)
+- **`progressEvery: 'day'`** calls `onProgress` at the end of each day, for a bar that moves evenly. Without it nothing changes: once a month.
 
 ## 0.24.0
 

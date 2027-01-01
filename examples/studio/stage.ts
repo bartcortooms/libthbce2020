@@ -464,21 +464,49 @@ function stand(run: Run, other: Run | undefined, study: unknown, parts: Node[]) 
 }
 
 let leaving: ReturnType<typeof setTimeout> | undefined, coming: ReturnType<typeof setTimeout> | undefined
-/** A year that is there within this time changes the figures without a flicker. */
+/** A year that is there within this time changes the picture without a flicker. */
 const patience = 500
+/** What the lines show, when the last step came, and how long the last ones took, in ms. */
+let filled = 0,
+  stepped = 0,
+  lately: number[] = []
+/**
+ * How long a line takes to what was calculated: a little longer than the last steps took, so that it has not stopped when
+ * the next one comes.
+ */
+function pace() {
+  const now = performance.now(),
+    full = mains.reduce((sum, key) => sum + (state.done[key] ?? 0), 0)
+  if (full < filled || isStarting()) lately = []
+  else if (full > filled) lately = [...lately, now - stepped].slice(-4)
+  else return
+  // Back to the start it goes at once.
+  const time = lately.length ? (1.3 * lately.reduce((sum, step) => sum + step, 0)) / lately.length : 0
+  el('tabs').style.setProperty('--pace', Math.round(Math.min(2000, time)) + 'ms')
+  filled = full
+  stepped = now
+}
+/** The worker has the order, and no day is calculated yet. */
+const isStarting = () => state.busy && mains.every(key => state.done[key] === state.progress)
 /** Each figure is a calculation of its own: the line in its tab fills while it is made. See `.tab::after`. */
 function showWork() {
   const { dataset } = document.body
+  if (state.busy) pace()
+  else el('tabs').style.setProperty('--pace', '150ms')
   for (const key of mains) el('tabs').style.setProperty('--' + key, String(state.busy ? (state.done[key] ?? 0) : 1))
+  el('tabs').classList.toggle('starting', isStarting())
   if (state.busy) {
     clearTimeout(leaving)
     leaving = undefined
-    if (dataset.work !== 'on') coming ??= setTimeout(renderSlow, patience)
+    if (dataset.work !== 'on') {
+      dataset.work = 'line'
+      coming ??= setTimeout(renderSlow, patience)
+    }
     return
   }
   clearTimeout(coming)
   coming = undefined
-  if (dataset.work === 'on') {
+  if (dataset.work === 'on' || dataset.work === 'line') {
     dataset.work = 'done'
     leaving = setTimeout(() => delete dataset.work, 600)
   }

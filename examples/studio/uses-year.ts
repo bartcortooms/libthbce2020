@@ -7,12 +7,12 @@ import { hasOfficeDh, prepare } from './compile.ts'
 import { amountsOfOfficeGroups, amountsOfOffices, energyOfOfficeGroups, energyOfOffices } from './office-energy.ts'
 import { isInParts, partsInZones, prepareParts } from './parts.ts'
 import { isOneMachine } from './parts-year.ts'
+import { inTurn } from './in-turn.ts'
 import type {
   BioclimaticDeclaration,
   Climate,
   GroupsReport,
   HourlyResults,
-  Progress,
   Report,
   Study,
   StudyDeclaration,
@@ -29,7 +29,8 @@ interface Asked {
   assume: (study: Study) => Study
   /** The hours of the part on screen are wanted for a picture. */
   hours: boolean
-  progress?: ((progress: Progress) => void) | undefined
+  /** How much of all uses together is calculated. */
+  progress?: ((share: number) => void) | undefined
 }
 interface PanelsYear {
   /** The figures of the part on screen. */
@@ -92,19 +93,18 @@ export async function yearUnderPanels(
   climate: Climate,
   { assume, hours, progress }: Asked
 ): Promise<PanelsYear | undefined> {
-  const count = houses.length
-  let done = 0
+  // Each use has a year of its summer and one of its energy, which a zone announces for itself.
+  const told = houses.map((house, i) =>
+    inTurn(isInParts(house) ? 2 * partsInZones(house).length : 2, share => progress?.((i + share) / houses.length))
+  )
   try {
     const { uses, cep, cepNr, areaM2 } = await simulateUses(
       houses.map((house, i) => useFrom(house, climate, assume, String(i))),
       {
         indicators: ['finalEnergy', 'cep', 'cepNr'],
         ...(hours ? { hours: 'all' as const } : {}),
-        // Each use has several years, which are one to the page.
-        onProgress({ completed, total }, use) {
-          done = Math.max(done, (Number(use) + completed / total) / count)
-          progress?.({ mode: 'thc', completed: done * total, total })
-        }
+        progressEvery: 'day',
+        onProgress: (step, use) => told[Number(use)](step)
       }
     )
     const [mine] = uses,
