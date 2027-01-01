@@ -484,4 +484,5 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-632 | Buffer tank for heating | [Heat pumps on water and on the ground](heat-pumps.md#a-buffer-tank-in-the-heating-circuit) |
 | AMB-633 | The cold from the ground goes past the buffer tank | [Heat pumps on water and on the ground](heat-pumps.md#a-buffer-tank-in-the-heating-circuit) |
 | AMB-634 | A two-week class that stores less than the daily one | [Heat balance, people and heat storage](heat-balance.md#heat-storage) |
+| AMB-635 | A heated floor and radiators on two circuits | [Radiators, electric heaters and heating pipes](emitters.md#radiators-beside-electric-heaters) |
 | AMB-636 | Air inlets behind a sunspace | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
