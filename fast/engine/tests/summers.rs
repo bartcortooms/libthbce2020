@@ -909,6 +909,19 @@ fn hot_water_from_the_stale_air_by_a_generation() {
     // One exchanger beside the tank loses no heat, and the tank stands at other temperatures. A module in the home gives half of its losses to the rooms, and outside nothing.
     let pipes = |p: &[f64], more: &[f64]| joined(&[&generation[..7], p, more, &generation[15..]]);
     let plate = s.run(&with(&pipes(&[0.0; 8], &[10.0, 35.0, 1.0, 0.0, 0.0, 0.3, 40.0, 0.0, 0.0])))[0];
+    // With a loop of 10 W/K in the home. The heaters may wait for the sensor after it. The rule for what is owed is for the energy use alone. An exchanger that is too small ends the calculation.
+    let looped = |kw: f64| with(&pipes(&[1.0, 1.0, 10.0, 0.0, 1.0, 20.0, 0.0, 0.0], &[10.0, kw, 1.0, 1.0, 0.0, 0.3, 40.0, 0.0, 15.0]));
+    let text = s.rules;
+    let [by_the_text, waits, owes] = ["", ",tank-thermostat.water-for-a-loop=does-not-count", ",TANK_EXCHANGER_BY_WHAT_IS_OWED=closest"].map(|r| {
+        s.rules = s.desk.rules(&format!("specification{r}")).unwrap();
+        s.run(&looped(35.0))[0]
+    });
+    s.rules = text;
+    println!("behind an exchanger with a loop: {by_the_text}, with heaters that wait {waits}");
+    assert!(by_the_text == owes && waits != by_the_text);
+    near(waits, by_the_text, 0.02);
+    let e = s.desk.building_dh(s.place, s.rules, &looped(5.0), &[], false).unwrap_err();
+    assert!(e.starts_with("TANK_OWES_HEAT"), "{e}");
     let mut module = |place: [f64; 2]| {
         let p = joined(&[&[4.0], &place, &[1.0, 54.0, 0.0, 0.0, 9000.0, 1.0, 0.01, 45.0, 0.0, 1.0, 0.24, 1.4, 0.0, 2.0, 2.0], &[0.0; 13]]);
         s.run(&with(&pipes(&p, &[])))[0]

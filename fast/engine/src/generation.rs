@@ -355,6 +355,11 @@ pub struct Running<'a> {
     pub theta: f64,
     boilers: Vec<BoilerState>,
     cold: u32,
+    /// By the rule TANK_EXCHANGER_BY_WHAT_IS_OWED, for one tank: the heat owed to the taps and to the loop, Wh, and the most that its heat pump could give in the hour before, W.
+    owed: [f64; 2],
+    could: Option<f64>,
+    /// Hours on end in which a tank with an exchanger beside it owes heat.
+    owing: u32,
 }
 
 impl<'a> Running<'a> {
@@ -394,6 +399,9 @@ impl<'a> Running<'a> {
             theta: 50.0,
             boilers: vec![BoilerState::default(); g.heaters.len()],
             cold: 0,
+            owed: [0.0; 2],
+            could: None,
+            owing: 0,
             g,
         }
     }
@@ -515,6 +523,8 @@ impl<'a> Running<'a> {
         let own_pump = matches!(self.g.water, Some((_, WaterBy::OwnPump(..))));
         let cool = own_pump && rules.tank_room == TankRoom::Closest || self.electric_tank_at_20();
         let need = self.theta_taps;
+        let owes = self.g.plate.is_some() && rules.tank_exchanger == TankExchanger::Closest && self.calc == Calc::ThC;
+        let counts = rules.loop_water == LoopWater::Counts;
         if let Some(tank) = self.g.water.as_mut().and_then(|w| w.1.tank_mut()) {
             let around = self.g.place.air(season || cool, summer, o.theta_e);
             let lost = tanks * tank.begin(around);
@@ -525,6 +535,11 @@ impl<'a> Running<'a> {
             let need = tank.data.departure.max(need);
             left = match &mut self.g.plate {
                 None => tanks * tank.draw(rules, w_req / tanks, 3, 0, need, enters),
+                Some(plate) if owes => {
+                    let keeps = keeps.max(0.0);
+                    out.electricity[1] += tanks * plate.hour_by_what_is_owed(tank, [(asked - keeps) / tanks, keeps / tanks], &mut self.owed, o.theta_cw, need, returns, counts);
+                    tanks * (self.owed[0] + self.owed[1])
+                }
                 Some(plate) => {
                     // The heat for the loops comes after the draws (Eq. 1883).
                     let keeps = keeps.max(0.0);
@@ -534,7 +549,7 @@ impl<'a> Running<'a> {
                     let mut left = tank.draw_through(&through, (w_req - keeps) / tanks);
                     if keeps > 0.0 {
                         out.electricity[1] += tanks * plate.pumps_for_the_loop(&draws);
-                        left += tank.keeps_a_loop_warm(keeps / tanks, returns, plate.loop_apart);
+                        left += tank.keeps_a_loop_warm(keeps / tanks, returns, plate.loop_apart, counts);
                     }
                     tanks * left
                 }
@@ -557,7 +572,10 @@ impl<'a> Running<'a> {
                     let at = source.map(|s| s.0);
                     let am = from(at, sources);
                     let t = tank.at_exchanger(exchanger.zone, exchanger.height);
-                    let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, full(at, sources, &m.table, t).1, tank.data.litres) } else { t };
+                    let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, self.could.filter(|_| owes && tank.has_a_second_heater()).unwrap_or_else(|| full(at, sources, &m.table, t).1), tank.data.litres) } else { t };
+                    if owes {
+                        self.could = Some(full(at, sources, &m.table, aval).1);
+                    }
                     let m = in_an_hour(rules, &m.part, &m.limits, full(at, sources, &m.table, aval), am, aval, tank_heat, true, 1.0)?;
                     if let Some((s, nominal)) = *source {
                         sources[s].loads.push(Load { nominal: tanks * nominal, does: [false, true, false], water: m.tau, left: 1.0 - m.tau, into: -tanks * m.taken, ..Default::default() });
@@ -573,7 +591,10 @@ impl<'a> Running<'a> {
                     let Some((Heater::Pump(first, source), _)) = self.g.heaters.first() else { return Err("building: the first heater has no heat pump".into()) };
                     let am = from(*source, sources);
                     let t = tank.at_exchanger(exchanger.zone, exchanger.height);
-                    let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, full(*source, sources, table, t).1, tank.data.litres) } else { t };
+                    let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, self.could.filter(|_| owes && tank.has_a_second_heater()).unwrap_or_else(|| full(*source, sources, table, t).1), tank.data.litres) } else { t };
+                    if owes {
+                        self.could = Some(full(*source, sources, table, aval).1);
+                    }
                     // Its power at rest counts once: outside the seasons of the rooms with the hot water (p. 819), also while it keeps a buffer tank warm.
                     rests_elsewhere = !(season || cold_season && rules.water_alone == WaterAlone::NeitherSeason);
                     let m = hot_water_first(first.part.w_aux, limits, full(*source, sources, table, aval), am, aval, tank_heat, !rests_elsewhere);
@@ -741,6 +762,13 @@ impl<'a> Running<'a> {
         }
         self.heat.set(all, given);
         self.water.set(w_req, w_req - left);
+        // §9.12.3.2.4.3 (p. 1140), `tank-that-keeps-a-loop-warm`: the calculation ends with an error if such a tank owes heat for more than 12 hours on end.
+        if self.g.plate.is_some() {
+            self.owing = if self.water.rest() > 0.0 { self.owing + 1 } else { 0 };
+            if self.owing > 12 {
+                return Err("TANK_OWES_HEAT: a tank with an exchanger beside it lacks heat for the hot water for more than 12 hours on end, and the method ends the calculation (p. 1140)".into());
+            }
+        }
         let y = &mut self.year;
         y.heat_asked += q;
         y.heat_given += given;

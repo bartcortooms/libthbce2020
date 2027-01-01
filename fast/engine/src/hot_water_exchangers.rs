@@ -6,6 +6,7 @@
 
 use crate::generation::{LoopHour, Outside};
 use crate::pipes::{Pump, C_W};
+use crate::tank::Tank;
 
 /// kg for each m³ of water in sheet 9.12. Its specific heat is `C_W`.
 const RHO: f64 = 998.0;
@@ -112,10 +113,45 @@ impl Plate {
         Through { qv_prim, eps, needs: d.cold + d.qv / (eps * min) * (d.warm - d.cold), cools: eps * min / qv_prim, cold: d.cold, mixed: self.least.is_none(), electricity: if asked { part * self.pump * d.time } else { 0.0 } }
     }
 
+    /// Rule `TANK_EXCHANGER_BY_WHAT_IS_OWED`: an hour of sheet 9.12 (pp. 1129 to 1139) with the heat that is owed in two accounts, `owed` for the taps and for the loop, Wh. `asked`: the new heat for both, for one tank. `cold` and `need`: the water before the exchanger and as it must leave. `back`: the water that comes back from the loop.
+    /// The number of draws follows from the heat for the taps with all that is owed (Eqs. 1867 to 1873). The taps get their heat as long as the top of the tank is warm enough, in as many passes as that takes. Then the loop gets what the top zone can give. What it does not get stays heat for the loop.
+    /// Gives the electricity of the pump, Wh. `counts` as in `Tank::keeps_a_loop_warm`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn hour_by_what_is_owed(&self, tank: &mut Tank, asked: [f64; 2], owed: &mut [f64; 2], cold: f64, need: f64, back: f64, counts: bool) -> f64 {
+        let draws = draws_for(asked[0] + owed[0] + owed[1], cold, need);
+        let [taps, of_the_loop] = [asked[0] + owed[0], asked[1] + owed[1]];
+        *owed = [taps, of_the_loop];
+        let (mut electricity, mut busy) = (0.0, 0.0);
+        if taps > 0.0 {
+            let through = self.hour(&draws, true);
+            owed[0] = tank.draw_all_through(&through, taps);
+            if tank.drawn > 0.0 {
+                (electricity, busy) = (through.electricity, draws.time);
+            }
+        }
+        if of_the_loop > 0.0 {
+            owed[1] = tank.gives_a_loop(of_the_loop, back, need, self.loop_apart, counts);
+            electricity += self.pump_of_the_loop * (1.0 - busy);
+        }
+        electricity
+    }
+
     /// Eq. 1912 (p. 1139): the pump warms the loop in the rest of the hour, Wh.
     pub fn pumps_for_the_loop(&self, d: &Draws) -> f64 {
         self.pump_of_the_loop * (1.0 - d.time)
     }
+}
+
+/// The draws by the rule `TANK_EXCHANGER_BY_WHAT_IS_OWED` for `q` Wh: their number to the nearest whole one, at least 1, and 8 minutes for each. Nothing flows for 0 Wh.
+pub fn draws_for(q: f64, cold: f64, warm: f64) -> Draws {
+    let hot = (40.0 - cold) / (warm - cold);
+    let litres = q / (C_W * (warm - cold));
+    if !(litres > 0.0) {
+        return Draws { qv: 0.0, cold, warm, time: 0.0 };
+    }
+    let n = (litres / (48.0 * hot)).round().max(1.0);
+    let y = if n > 1.0 { 0.8 / (n - 1.0).sqrt() } else { 1.0 };
+    Draws { qv: n * 0.36 * hot * y, cold, warm, time: (n * y * 8.0 / 60.0).min(1.0) }
 }
 
 /// The equal modules of a network with their pipes.
