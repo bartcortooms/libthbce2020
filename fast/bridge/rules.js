@@ -1,10 +1,8 @@
 // Which rules of the library's register `officialDifferences` this calculation knows, by their id. A test compares the two:
 // a new rule in the register is in neither list, so the test fails until somebody decides.
 
-/** Readings of the library for every calculation that the engine does not have as its own. AMB-219: people who overrule the control of a Venetian blind see night when no light falls on the window. AMB-499: the heat that a tank of heating water gives to a loop does not start its heaters in the same hour. */
-/** AMB-168: an exchanger that no coil warms stops in frost by the text, and never by the rule EXCHANGER_RUNS_IN_FROST, which is what the engine does by itself. */
-export const inFrost = ids => ids.includes('EXCHANGER_RUNS_IN_FROST') ? [] : ['balanced-ventilation-of-a-dwelling.frost-without-a-coil=stops']
-export const READINGS = ['venetian-blinds.day-of-an-overruled-window=the-light', 'tank-thermostat.water-for-a-loop=does-not-count']
+/** Readings of the library for every calculation that the engine does not have as its own. AMB-219: people who overrule the control of a Venetian blind see night when no light falls on the window. AMB-499: the heat that a tank of heating water gives to a loop does not start its heaters in the same hour. AMB-168: an exchanger that no coil keeps from freezing stops in frost. */
+export const READINGS = ['venetian-blinds.day-of-an-overruled-window=the-light', 'tank-thermostat.water-for-a-loop=does-not-count', 'balanced-ventilation-of-a-dwelling.frost-without-a-coil=stops']
 
 /** Known, for the Bbio. The engine has a field with the same id for each (`engine/src/rules.rs`), but for those with a reason and for `bridge`: that asks the engine for an option under another name, or changes what goes in. */
 export const supported = {
@@ -51,7 +49,7 @@ export const supportedDh = {
   EVAPORATION_AS_PRINTED: 'engine',
   EXCHANGER_WITHOUT_BYPASS_STAYS_ON: 'bridge',
   DUCTS_LEAK_IN_EXTRA_VENTILATION: 'bridge',
-  EXCHANGER_RUNS_IN_FROST: 'bridge',
+  EXCHANGER_RUNS_IN_FROST: 'engine',
   NO_ASSUMED_HOT_WATER: 'bridge',
   CROSSING_AS_ENTERED: 'bridge',
   ROOF_BY_SLOPE: 'engine',
@@ -86,7 +84,7 @@ export const supportedCep = {
   EVAPORATION_AS_PRINTED: 'engine',
   EXCHANGER_WITHOUT_BYPASS_STAYS_ON: 'bridge',
   DUCTS_LEAK_IN_EXTRA_VENTILATION: 'bridge',
-  EXCHANGER_RUNS_IN_FROST: 'bridge',
+  EXCHANGER_RUNS_IN_FROST: 'engine',
   NO_ASSUMED_HOT_WATER: 'bridge',
   ROOF_BY_SLOPE: 'engine',
   ASSUMED_SHUTTER_LIMITS: 'engine',

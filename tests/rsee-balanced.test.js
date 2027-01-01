@@ -1,6 +1,6 @@
 // Balanced ventilation in homes from a study file: what is read, one hour by hand, and what is refused. The files are invented.
 import { describe, expect, it } from 'vitest'
-import { compileDeclaration, importRseeEnergy, importRseeGroups, importRseeSummer, simulate, simulateGroups, siteOf, teachingClimate } from 'libthbce2020'
+import { compileDeclaration, importRseeEnergy, importRseeGroups, importRseeSummer, simulate, simulateGroups, siteOf, teachingClimate, withComfortProfile, withEnergyProfile } from 'libthbce2020'
 import { calculateDhDoubleFlowHour } from '../dist/method/core/ventilation/dh-double-flow.js'
 import { calculateDhSingleFlowExtractionHour } from '../dist/method/core/ventilation/dh-single-flow.js'
 import { createInternalAirState, createWeatherExternalAirState } from '../dist/method/core/ventilation/air-state.js'
@@ -177,7 +177,9 @@ describe('the electric coils of balanced ventilation (AMB-435, AMB-436)', () => 
 
   it('count as electricity for heating, and leave the heaters less to do', async () => {
     const climate = teachingClimate(siteOf(read.declaration))
-    const [own, plain] = await Promise.all([read, importRseeEnergy(house())].map(({ declaration }) => simulate(compileDeclaration(declaration, climate), { indicators: ['dh', 'cep'], hours: 'all' })))
+    // Without the coils the exchanger would stop in frost (AMB-168). One that goes on shows what the coils do.
+    const without = compileDeclaration(importRseeEnergy(house()).declaration, climate), goesOn = withComfortProfile(withEnergyProfile(without, 'hypotheses:frost'), 'hypotheses:frost')
+    const [own, plain, stops] = await Promise.all([compileDeclaration(read.declaration, climate), goesOn, without].map(study => simulate(study, { indicators: ['dh', 'cep'], hours: 'all' })))
     expect([own.dh.status, own.cep.status]).toEqual(['computed', 'computed'])
     const fast = await loadFast(), study = compileDeclaration(read.declaration, climate)
     expect(fast.dh(study).dh).toBeCloseTo(own.dh.value, 2)
@@ -188,6 +190,7 @@ describe('the electric coils of balanced ventilation (AMB-435, AMB-436)', () => 
     for (const row of own.hours.energy) if (Math.abs(row.electricityWh.heating - rooms(row) - coilsOf(row)) > 1e-6) throw new Error('hour ' + row.hour)
     const coils = sum(own.hours.energy, coilsOf), saved = sum(plain.hours.energy, rooms) - sum(own.hours.energy, rooms)
     expect(coils).toBeGreaterThan(100000)
+    expect(stops.cep.value).toBeGreaterThan(plain.cep.value + 1)
     // The rooms need less from the heaters, but not by all of it: the air is also warm when they need nothing, and the ducts outside lose a part.
     expect(saved).toBeGreaterThan(0.6 * coils)
     expect(saved).toBeLessThan(coils)
@@ -225,7 +228,12 @@ describe('the electric coils of balanced ventilation (AMB-435, AMB-436)', () => 
     expect(importRseeEnergy(coiled(both, network(1, { Is_Prechaud: 1 }) + network(2, { Is_Antigel: 1 }))).declaration).toEqual(read.declaration)
   })
 
-  it('has a note for a frost limit of 0 °C, which may be no value', () => {
+  it('takes a frost limit of 0 °C for no value without a coil, and then has that of Tableau 62 (AMB-168)', () => {
+    const limits = [0, 3].map(T_sec_h_rep_LIM => systemOf(importRseeEnergy(house({ T_sec_h_rep_LIM })).declaration).exchanger.exhaustFrostLimit)
+    expect(limits).toEqual([5, 3])
+  })
+
+  it('has a note for a frost limit of 0 °C with a coil, which may be no value', () => {
     const zero = importRseeEnergy(coiled({ ...both, T_sec_h_rep_LIM: 0 }))
     expect(codes(zero.approximated)).toContain('FROST_LIMIT_ZERO')
     expect(systemOf(zero.declaration).exchanger.exhaustFrostLimit).toBe(0)

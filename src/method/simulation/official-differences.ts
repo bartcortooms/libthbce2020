@@ -327,8 +327,8 @@ export const officialDifferences = {
     source: 'Annexe III §6.3.3.4.6.4, equations 506 and 509 to 511, and table 62, p. 379',
     appliesTo: 'Homes, offices and teaching with balanced ventilation through a heat exchanger that no coil keeps from freezing',
     words: { dh: 'frost', cep: 'frost' }, closest: ['dh', 'cep'], offices: ['dh', 'cep'], confidence: 'MEDIUM',
-    evidence: 'Studies written by later versions of the official program do not show the stop. Those of its version of 2024 contain it.',
-    effect: '@@EFFECT@@'
+    evidence: 'Studies written by later versions of the official program do not show the stop.',
+    effect: 'None: its exchanger of 50 % would stop only below −10 °C. With one of 85 % the Cep by the text is 10 % higher than with the rule'
   },
   LIFT_TRIPS: {
     subject: 'How far and how often a lift moves, Cep',
