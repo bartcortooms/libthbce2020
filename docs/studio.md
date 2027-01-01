@@ -32,6 +32,7 @@ This guide has a page for each subject.
 | <a id="a-plan-from-sweet-home-3d"></a>A plan from Sweet Home 3D | [The plan of your house in the Atelier](studio/plan.md#a-plan-from-sweet-home-3d) |
 | <a id="a-plan-from-gbxml"></a>A plan from gbXML | [The plan of your house in the Atelier](studio/plan.md#a-plan-from-gbxml) |
 | <a id="try-a-change-1"></a>Try a change | [Changes, variants and settings](studio/changes.md#try-a-change-1) |
+| <a id="the-effect-of-each-change"></a>The effect of each change | [Changes, variants and settings](studio/changes.md#the-effect-of-each-change) |
 | <a id="variants-of-a-house"></a>Variants of a house | [Changes, variants and settings](studio/changes.md#variants-of-a-house) |
 | <a id="the-settings"></a>The settings | [Changes, variants and settings](studio/changes.md#the-settings) |
 | <a id="equipment"></a>Equipment | [Heating, hot water and ventilation in the Atelier](studio/equipment.md#equipment) |

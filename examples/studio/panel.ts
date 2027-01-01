@@ -11,6 +11,7 @@ import { L, fixed, inFull, n, rich, upper } from './i18n.ts'
 import { attempt, change, describe, go, goOn, shown, startOf, state, yearBefore } from './store.ts'
 import { lossNames, monthsIn } from './budget.ts'
 import { changesBetween, inertiaNames, relevant } from './changes.ts'
+import { sideReason } from './side-reason.ts'
 import { classWith, isLight, outsideOf } from './wall-side.ts'
 import { hasJoint, usual } from './own-junctions.ts'
 import { readPsi } from './psi.ts'
@@ -40,7 +41,7 @@ import type { Path } from './budget.ts'
 import type { Decision } from './own.ts'
 import type { Choice, Exact, Offered } from './options.ts'
 import { isDeclaration, isDescribed } from './house-kind.ts'
-import type { Figure, Figures, Future, Inputs, NeedRun, Patch, Setting } from './types.ts'
+import type { Figure, Figures, Future, Inputs, NeedRun, Patch, Setting, WeatherFiles } from './types.ts'
 
 /** The arrows go from choice to choice, and Enter or the space bar takes one: each is a year to calculate. */
 interface Radios {
@@ -777,6 +778,11 @@ function massNote(seen: Inputs) {
     act(other.inertia, L(`Prendre « ${name(other)} »`, `Take “${name(other)}”`))
   ]
 }
+/** Why insulation outside can make this house lose more. */
+function sideNote(key: Offered, start: Inputs, files: WeatherFiles, tried: Inputs | undefined) {
+  const said = key === 'wallSide' ? sideReason(start, files, tried) : []
+  return said.length ? h('p.sideReason', said.join(' ')) : null
+}
 /** What holds for the choice in use, with the questions about it. They stand in the box of the choice, as the reason of a
  * change does. On a phone the question stands under the row of choices, and what is said under the answer. */
 function notesOn(key: Offered, form: Child, inputs: Inputs, small: boolean) {
@@ -963,6 +969,7 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
     answer,
     chosenAt < 0 ? why : null,
     small ? [note, words] : null,
+    sideNote(key, start, files, tried),
     key === 'future'
       ? h(
           'button.second.under',
