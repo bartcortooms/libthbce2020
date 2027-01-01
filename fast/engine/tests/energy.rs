@@ -1,7 +1,7 @@
 //! The use of energy of buildings with several groups: whole years of the specification. Everything goes in as numbers, by the layout of `flat_building_cep.rs`.
 
 mod common;
-use common::{a_network_for_each, air_unit_rooms, air_units, block_boiler, block_generation, boiler_behind, cells, heat_pump, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, joined, lines, list, listed, near, num, one_machine_for_air_and_water, plant_of_several_uses, quiet_plant, part_unit, read, room_kinds, second_heaters, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use common::{a_network_for_each, air_unit_rooms, air_units, block_boiler, block_generation, boiler_behind, cells, heat_pump, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, joined, lines, list, listed, near, num, own_timetables, one_machine_for_air_and_water, plant_of_several_uses, quiet_plant, part_unit, read, room_kinds, second_heaters, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, CHANGING_ROOMS, FLOOR_AIR, OFFICE_ROOMS, RESTAURANT_ROOMS, SCHOOL_ROOMS, SHOP_ROOMS, SPORTS_ROOMS};
 use thbce::air_units::{coil, supply_air, Active};
 use thbce::{boiler::*, flat::Desk, flat_building_cep::{LOOK_BUILDING, LOOK_GROUP, VERSION}, heat_pump::*, json::Json, pipes::{tap_correction, weekly_litres, Bath}, schedule};
 
@@ -2163,6 +2163,8 @@ fn what_is_refused() {
 /// A building of another use with one group, the walls of the office, its electric radiators and a small tank with an element.
 struct Work<'a> {
     usage: u8,
+    /// Those of the office if it has none.
+    timetables: Option<String>,
     rooms: Kinds<'a>,
     spread: bool,
     q4: f64,
@@ -2183,10 +2185,10 @@ struct Work<'a> {
 }
 fn office() -> Work<'static> {
     let litres = 1.25 * 480.0 * (1.0 - 0.5 * 0.05) * (1.0 - 0.05);
-    Work { usage: 3, rooms: OFFICE_ROOMS, spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, fans: vec![], aired: vec![], litres, plugs: 2.0, system: joined(&[&work_unit([0.0; 2], [0.0; 2], &[0.0]), &[0.0]]), generations: vec![0.0; 2], lifts: vec![0.0], dh: 420.314169643 }
+    Work { usage: 3, timetables: None, rooms: OFFICE_ROOMS, spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, fans: vec![], aired: vec![], litres, plugs: 2.0, system: joined(&[&work_unit([0.0; 2], [0.0; 2], &[0.0]), &[0.0]]), generations: vec![0.0; 2], lifts: vec![0.0], dh: 420.314169643 }
 }
 fn work(s: &mut Site, j: &Json, w: &Work) -> Vec<f64> {
-    let t = s.desk.timetables(&std::fs::read_to_string(format!("{BUILDINGS}/{OFFICE}-timetables.json")).unwrap()).unwrap();
+    let t = s.desk.timetables(&w.timetables.clone().unwrap_or_else(|| std::fs::read_to_string(format!("{BUILDINGS}/{OFFICE}-timetables.json")).unwrap())).unwrap();
     let house = j.get("house").unwrap();
     let area = num(house, "A_gr");
     let numbers = Numbers {
@@ -2285,7 +2287,7 @@ fn other_work(name: &str, changes: impl FnOnce(&mut Work)) -> (Vec<f64>, Json) {
     let own = found.get("house").unwrap().get("house").unwrap();
     let Json::Obj(mut j) = read(&format!("{BUILDINGS}/{OFFICE}-house.json")) else { panic!() };
     j.iter_mut().find(|x| x.0 == "house").unwrap().1 = own.clone();
-    let mut w = Work { usage: own.get("Usage_number").unwrap().str().unwrap().parse().unwrap(), litres: 480.0 * 0.92625, dh: 500.0, ..office() };
+    let mut w = Work { usage: own.get("Usage_number").unwrap().str().unwrap().parse().unwrap(), timetables: own_timetables(name), litres: 480.0 * 0.92625, dh: 500.0, ..office() };
     changes(&mut w);
     let v = work(&mut s, &Json::Obj(j), &w);
     let a = s.run(&v);
@@ -2361,6 +2363,35 @@ fn a_sports_hall() {
         w.rooms = SPORTS_ROOMS;
         w.litres *= 13.2;
         w.fans = vec![vec![6.0, 0.45 * 480.0, 1.0, 1.0, 1.0, 2.0, 0.0, 0.0, 90.0, 0.0, 25000.0, 1.0], vec![3.0, 0.2 * 480.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 60.0, 2.0, 16000.0, 2.0]];
+    });
+}
+
+/// Use 16: 4.7 litres a week for each m², the number of the workbook that the reading restaurant-open-six-days takes, and pipes that fill three times in an hour with draws (Table 279, p. 1072).
+#[test]
+fn a_restaurant() {
+    other_work("restaurant", |w| {
+        w.rooms = RESTAURANT_ROOMS;
+        w.litres *= 4.7;
+        w.plugs = 3.0;
+    });
+}
+
+/// Use 17: lamps of 3 W/m² in a sales area count as 4.5 (p. 481), and an hour with half of the light and the ventilation has the fans of an occupied one.
+#[test]
+fn a_shop() {
+    other_work("shop", |w| {
+        w.rooms = SHOP_ROOMS;
+        w.q4 = 3.0;
+        w.litres *= 0.24;
+    });
+}
+
+/// Use 18: much hot water from a small tank, which is often too cold.
+#[test]
+fn changing_rooms() {
+    other_work("changing-rooms", |w| {
+        w.rooms = CHANGING_ROOMS;
+        w.litres *= 79.0;
     });
 }
 

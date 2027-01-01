@@ -24,10 +24,12 @@
 //! A zone:
 //! 1. Its use, `Usage_number` of Table 4 (p. 57): 1 houses, 2 collective housing (component `kind-of-residential-building`), 3 offices, 4 primary and 5 secondary
 //!    schools, 6 libraries, 7 universities, 12 nurseries, 25 municipal and school and 28 private sports halls, 26 school
-//!    canteens with one meal a day and 27 with three.
+//!    canteens with one meal a day and 27 with three, 13 restaurants that are open all day, 14 with one meal on five days, 15 with two on seven days and 16 with two on six days,
+//!    17 shops, 18 changing rooms alone. Most of what differs between them is input: the timetables of 2, the kinds of rooms in 4, leaks (Table 30, `air::q_4pa_surf`) and hot water (Table 277, pp. 1053 and 1054, where
+//!    use 16 has the 4.7 litres of the workbook by the reading `restaurant-open-six-days` of `hot-water-needs-of-other-uses`).
 //! 2. Its timetables: 0 for those of the method, which are built in, or the number that `Desk::timetables` gave. They hold the setpoints, the hours, the heat of
 //!    people and appliances, and the kinds of rooms with their shares (`zone-schedules`, `occupants-and-internal-gains`). A use from 3 on needs timetables of
-//!    its own, never 0, with `is_hab` 0 for each kind of rooms.
+//!    its own, never 0, with `is_hab` 0 for each kind of rooms. The workbook of p. 1409 has the text `0;5` in one cell of the sheets of the uses 18, 25 and 28, the third week of August of the changing rooms: that is 0.5, and this program refuses a text.
 //! 3. How the groups share their air (`zone-air-balance`). 1 through an imaginary hall (`imaginary-hall`), which is what the text says of every zone without a real one. From 2 on through a real hall, a group for circulation
 //!    (pp. 133, 134 and 158): 2 for the first group of the zone, 3 for the second, and so on. It is a group like the others. 0 gives each group a balance of
 //!    its own and no hall, for which the specification has no component.

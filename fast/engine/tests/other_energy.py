@@ -13,7 +13,7 @@ from pathlib import Path
 
 import yaml
 
-from other_summers import BLOCK, FLOWS, HERE, OFFICE, SPEC, UNIT, canteen, change, row, rule, school, sports_hall
+from other_summers import BLOCK, FLOWS, HERE, OFFICE, SPEC, UNIT, a_shop, canteen, change, changing_rooms, rooms, row, rule, school, sports_hall, times_of
 from two_of_a_kind import FLOOR, SPLIT, one_machine_for_air_and_water, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters
 
 DH = 500          # °C·h in place of the summer comfort, for each group
@@ -619,6 +619,15 @@ BUILDINGS = {'flats-on-wood': on_wood, 'reversible-heat-pump-on-ground-water': o
              'office-with-water-in-its-air': with_water_in_its_air, 'office-with-venetian-blinds': venetian_blinds, 'two-kinds-of-water-heater': two_kinds_of_water_heater, 'one-machine-for-air-and-water': one_machine_for_air_and_water, 'warm-floor-and-electric-heaters': warm_floor_and_electric_heaters}
 
 
+def a_restaurant(plan, year, house, things):
+    """Two meals on six days (use 16), whose hot water pipes fill three times an hour (Table 279)."""
+    house['house'] |= {'Usage_number': '16', 'Pocc': 0.9, 'h_zone': 3.2, 'V': 1500}
+    rooms(plan, ['restaurant', 0.66, 0.8, 9, 0.2, '4', '4', '1'], ['kitchen', 0.24, 0.2, 11, 0.1, '1', '2', '2'], ['service-room', 0.1, 0, 5, 0.1, '3', '0', '1'])
+
+
+BUILDINGS |= {'restaurant': a_restaurant, 'shop': a_shop, 'changing-rooms': changing_rooms}
+
+
 def calculated(there, name, plan, about):
     """The answer of the program of the specification for a building, or nothing if it refuses."""
     data = there / 'year' / 'buildings'
@@ -667,6 +676,7 @@ def main():
         for part in ('has_none', 'left_out', 'expected'):      # what they say is about the first building
             about[part] = []
         BUILDINGS[name](plan, year, house, about['things'])
+        times_of(name, plan, data)
         groups = [g['name'] for g in house.get('groups', [])]
         year['checks'] += [{'name': ', '.join(['hours in which heating may run', *g]), 'rule': 'hours at 1', 'of': [f'running-season-of-a-group@{"".join(g) or "building"}.Aut_ch_eff']} for g in ([[g] for g in groups] or [[]])]
         if groups:
