@@ -206,6 +206,12 @@ fn a_private_sports_hall() {
     other("private-sports-hall", 0.0);
 }
 
+/// Use 17: half of the light and half of the ventilation in one hour of the day, and a large sales area as a hall of large volume beside ordinary rooms.
+#[test]
+fn a_shop() {
+    other("shop", 0.0);
+}
+
 /// Flats above an office: `bbio-of-a-zone-or-building` takes the mean by reference area, and the zones do not touch each other.
 #[test]
 fn flats_above_an_office() {

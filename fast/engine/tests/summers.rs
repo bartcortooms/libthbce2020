@@ -2,7 +2,7 @@
 //! calculated with the program of the specification. Everything goes in as numbers, by the layout of `flat_building_dh.rs`.
 
 mod common;
-use common::{a_network_for_each, boilers_for_the_hot_water, air_unit_rooms, air_units, block_boiler, block_generation, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, hot_weather, joined, list, listed, near, num, own_timetables, one_machine_for_air_and_water, plant_of_several_uses, quiet_plant, read, second_heaters, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, RESTAURANT_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use common::{a_network_for_each, boilers_for_the_hot_water, air_unit_rooms, air_units, block_boiler, block_generation, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, hot_weather, joined, list, listed, near, num, own_timetables, one_machine_for_air_and_water, plant_of_several_uses, quiet_plant, read, second_heaters, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, RESTAURANT_ROOMS, SCHOOL_ROOMS, SHOP_ROOMS, SPORTS_ROOMS};
 use thbce::flat_dh::LOOK_DH;
 use thbce::{flat::Desk, flat_building_dh::VERSION, json::Json, pipes::{tap_correction, Bath}, schedule};
 
@@ -576,6 +576,16 @@ fn a_restaurant() {
         w.noise = 1.0;
         w.litres *= 19.5;
         w.fans = vec![vec![6.0, 0.45 * 480.0, 1.0, 1.0, 1.0, 2.0, 0.0, 0.0, 90.0, 0.0, 25000.0, 1.0], vec![3.0, 0.2 * 480.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 60.0, 2.0, 16000.0, 2.0]];
+    });
+}
+
+/// Use 17: lamps of 3 W/m² in a sales area count as 4.5 (p. 481), an hour with half of the light and the ventilation, default leaks and windows with air through the group.
+#[test]
+fn a_shop() {
+    other_work("shop", |w| {
+        w.rooms = SHOP_ROOMS;
+        w.q4 = 3.0;
+        w.litres *= 0.24;
     });
 }
 

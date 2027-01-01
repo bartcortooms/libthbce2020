@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 
-from times_of_uses import restaurant
+from times_of_uses import restaurant, shop
 from two_of_a_kind import venetian_blinds
 
 HERE = Path(__file__).resolve().parent
@@ -83,6 +83,14 @@ BUILDINGS['private-sports-hall'] = {
     'house': {'Usage_number': '28', 'Pocc': 0.9, 'h_zone': 7.0, 'V': 2600, 'origine_Q_4Pa': 'default'},
     'windows': {'south': {'type_baie_l': 0}},
     'rooms': [['sports-hall', 0.65, 0.7], ['toilets-and-changing-rooms', 0.15, 0.2], ['showers', 0.05, 0], ['circulation', 0.1, 0.5], ['service-room', 0.05, 0]],
+}
+# The large sales area is a hall of large volume with one of the façades, and the small one an ordinary room.
+BUILDINGS['shop'] = {
+    'house': {'Usage_number': '17', 'Pocc': 0.7, 'h_zone': 4.5, 'V': 2000, 'origine_Q_4Pa': 'default'},
+    'every_window': {'drive': 'motor'},
+    'windows': {'south': {'type_baie_l': 0}},
+    'rooms': [['sales-area-above-300-m2', 0.5, 0.4], ['sales-area-up-to-300-m2', 0.2, 0.7], ['circulation', 0.2, 0.3], ['service-room', 0.06, 0], ['toilets', 0.04, 0]],
+    'times': shop,
 }
 
 

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 
-from times_of_uses import restaurant
+from times_of_uses import restaurant, shop
 from two_of_a_kind import FLOOR, SPLIT, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters
 
 HERE = Path(__file__).resolve().parent
@@ -205,8 +205,15 @@ def restaurant_with_fans(plan, year, house, things):
     rooms(plan, ['restaurant', 0.66, 0.8, 9, 0.2, '4', '4', '1'], ['kitchen', 0.24, 0.2, 11, 0.1, '1', '2', '2'], ['service-room', 0.1, 0, 5, 0.1, '3', '0', '1'])
 
 
+def a_shop(plan, year, house, things):
+    """Sales areas with less than 4.5 W/m² and with more (p. 481), one of them a hall of large volume, and the default leaks."""
+    house['house'] |= {'Usage_number': '17', 'Pocc': 0.7, 'h_zone': 4.5, 'V': 2000, 'origine_Q_4Pa': 'default'}
+    rooms(plan, ['sales-area-above-300-m2', 0.5, 0.4, 3, 0.1, '1', '3', '2'], ['sales-area-up-to-300-m2', 0.2, 0.7, 12, 0.2, '2', '2', '1'], ['circulation', 0.2, 0.3, 3, 0.1, '3', '0', '1'],
+          ['service-room', 0.06, 0, 4, 0.1, '1', '1', '1'], ['toilets', 0.04, 0, 4, 0.1, '3', '0', '1'])
+
+
 # Buildings with timetables of their own.
-TIMES = {'restaurant': restaurant}
+TIMES = {'restaurant': restaurant, 'shop': shop}
 
 
 def times_of(name, plan, data):
@@ -368,7 +375,7 @@ def main():
     data = there / 'year' / 'buildings'
     file = HERE / 'other-summers.json'
     out = json.loads(file.read_text()) if len(sys.argv) > 2 and file.exists() else {'about': 'Written by other_summers.py. All values are invented.', 'buildings': {}}
-    for name, base, build in [('school', OFFICE, school), ('canteen', OFFICE, canteen), ('sports-hall', OFFICE, sports_hall), ('flats', BLOCK, flats), ('block-with-its-boiler-inside', BLOCK, with_its_boiler_inside), ('nursery', OFFICE, nursery), ('restaurant', OFFICE, restaurant_with_fans), ('office-with-mixed-air', OFFICE, with_mixed_air),
+    for name, base, build in [('school', OFFICE, school), ('canteen', OFFICE, canteen), ('sports-hall', OFFICE, sports_hall), ('flats', BLOCK, flats), ('block-with-its-boiler-inside', BLOCK, with_its_boiler_inside), ('nursery', OFFICE, nursery), ('restaurant', OFFICE, restaurant_with_fans), ('shop', OFFICE, a_shop), ('office-with-mixed-air', OFFICE, with_mixed_air),
                               ('office-with-windows-that-open-by-themselves', OFFICE, with_windows_that_open_by_themselves), ('office-with-venetian-blinds', OFFICE, venetian_blinds),
                               ('office-with-a-hall-and-a-sunspace', 'office-heated-and-cooled-by-its-air-units', with_a_hall_and_a_sunspace),
                               ('office-with-an-extraction-beside-its-unit', 'office-heated-and-cooled-by-its-air-units', with_an_extraction_beside_its_unit),
