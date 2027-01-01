@@ -104,7 +104,8 @@
 //!      and the limits of use (0 none, 1 either, 2 both; the two temperatures). 3 a heat pump for hot water alone: the tank, the exchanger, and the machine as `flat_plant::pump_use` reads it. 4 the only heater of the list, a boiler or a heat network, or the second behind a heat pump, warms the water while it is drawn, with
 //!      water of this mean temperature. 5 an electric heater without a tank, W. 6 as 2 for a first heater of kind 4: behind the 6 the same number for what it stands on. 7 as 3 with a source: behind the 7 the three numbers of kind 4 below
 //!      with its nominal power in W behind them. 8 a number of equal tanks (`Nb_assembl`, pp. 1153, 1159 and 1163): behind the 8 that number, from 1, then 0, 3 or 7 and the numbers of one of them, with its own heater and, with 7, the nominal power of its own machine.
-//!      Each gets the same part of the demand. What they use and lose, and the hot water that is missing, is that of all. Together they serve all groups of the list, also of several zones.
+//!      9 as 2 or 6 for n equal machines that warm t tanks: behind the 9 the whole numbers n and t, and then 2 or 6 with its numbers, which stay those of all machines and of the tank as without the 9. Only the rule HOT_WATER_TIME_PER_MACHINE looks at n and t.
+//!      Of the tanks of 8 each gets the same part of the demand. What they use and lose, and the hot water that is missing, is that of all. Together they serve all groups of the list, also of several zones.
 //!
 //!    A tank may have a second heater: an element, or a boiler, in it or in a second tank behind it, as `flat_plant::tank` reads them. With the kinds 2 and 6 and the boiler of 2 and 4 there the second heater of the list below must be a boiler, 1 or 5, 4 must be 1,
 //!    and the generation heats rooms: the first heater warms the tank from below, the boiler adds what is missing in it, and then both heat the rooms one after the other (pp. 678 to 681 and 1160 to 1163).
@@ -114,7 +115,7 @@
 //!    with that boiler, which is then the first boiler of the list, alone or behind a heat pump for the rooms.
 //!    A generation that heats rooms cannot have the kinds 0 and 5, nor 3 and 7 without such a boiler: they are a generation of their own.
 //! 4. Flag: the heaters start one after the other (`cascade`). 0 all together, each with its part of the nominal power, or one heater alone. It must be 1 with a tank that a heater of the list warms, and with a backup.
-//! 5. The list of its heaters, the first one first. Give equal heaters one by one. Each has `P_ngen`, its nominal power in W, which only counts if they start together or stand on a source of 11, and its kind:
+//! 5. The list of its heaters, the first one first. Give equal heaters one by one, or equal boilers as kind 6. Each has `P_ngen`, its nominal power in W, which only counts if they start together or stand on a source of 11, and its kind:
 //!    - 0 electric: W;
 //!    - 1 a gas boiler (`combustion-boiler`, pp. 695 to 708): kW at full and at part load, two efficiencies in percent of the higher heating value, W lost at rest, W at rest, at full and at part load; 0 to 2 for no fan, a fan and a damper;
 //!    - 2 a heat pump on outdoor air that warms the water of the heating, as `flat_plant::pump_use` reads it: 25 COP, 25 kW absorbed, W at rest, `D_fou0`, `LR`, `Ccp`, and its limits;
@@ -122,7 +123,9 @@
 //!      `P_Ess` of one substation in kW, `R_dim`, how many equal ones there are, and `RatENR_rdch`, the renewable share of its heat from 0 to 1. The sheet has one share for the building: give the same one everywhere;
 //!    - 4 a heat pump on a source of 11 of the building: the number of the source, from 0; what it stands on, 1 water in probes, 2 ground water, 3 refrigerant in the soil; and the machine as with 2, with the COP and the kW of its own table:
 //!      with 1 for -6.5, -1.5, 3.5, 8.5 and 13.5 °C, with 2 for 3.5, 8.5, 13.5 and 18.5 °C, and with 3 for a bath of -4, 1.5, 4 and 6.5 °C (pp. 770, 772 and 778). The tables for hot water have the same temperatures (pp. 788, 790 and 792).
-//!    - 5 a wood boiler: the numbers of `flat_plant::wood_boiler`. It counts as a boiler wherever this text asks for one.
+//!    - 5 a wood boiler: the numbers of `flat_plant::wood_boiler`. It counts as a boiler wherever this text asks for one;
+//!    - 6 several equal boilers as one heater (`R_dim`, pp. 695 and 704 to 708): their number, from 1, and then 1 or 5 and the numbers of one of them. They share the demand equally and always work together. All that follows from the power is that of one boiler: the default
+//!      efficiencies, loss and electricity of Tables 118 and 119 (p. 701), and the part load. `P_ngen` in front is that of all of them. Boilers that start one after the other are given one by one.
 //!
 //! A generation that only cools, `generation.rs` (pp. 664 to 680). It stands outdoors, or with the machine of 10:
 //! 1. The list of its pipes to the cold coils of ventilation units. Each has the number of its unit; flow (0 continuous, 1 intermittent, 2 variable), regulation (0 constant departure, 1 constant return), pump as above; departure and return at design
@@ -396,7 +399,7 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
     };
     // What the first heater stands on, by its hot water and by itself. 0 is outdoor air.
     let (mut water_from, mut first_from) = (0, None);
-    let mut tanks = 1.0;
+    let (mut tanks, mut machines_for_a_tank) = (1.0, 1.0);
     let water = if r.flag()? {
         let list = members(r, tapped.len(), watered)?;
         if list.iter().any(|k| !tapped[*k]) {
@@ -406,10 +409,17 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
         let [u, inside, outside, b, pump] = r.list()?;
         not_below(&[u, inside, outside, pump])?;
         let (stops, own_heater) = (r.flag()?, r.flag()?);
-        let mut by = r.index(8)?;
+        let mut by = r.index(9)?;
         if by == 8 {
             tanks = r.index(100_000)? as f64;
             by = r.index(7)?;
+        } else if by == 9 {
+            let [machines, warmed] = [r.index(100_000)?, r.index(100_000)?];
+            by = r.index(6)?;
+            if machines == 0 || warmed == 0 || by != 2 && by != 6 {
+                return heaters_error("the number of equal machines and that of their tanks are 1 or more, for a heat pump that heats rooms and warms tanks");
+            }
+            machines_for_a_tank = machines as f64 / warmed as f64;
         }
         let by = match by {
             0 => WaterBy::Element(tank(r)?, r.num()?),
@@ -438,17 +448,26 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
     let heaters = r.many(100, |r| {
         let nominal = r.num()?;
         let mut from = 0;
-        let h = match r.index(5)? {
+        let mut kind = r.index(6)?;
+        let mut count = 1.0;
+        if kind == 6 {
+            count = r.index(100_000)? as f64;
+            kind = r.index(5)?;
+            if count < 1.0 || kind != 1 && kind != 5 {
+                return heaters_error("equal boilers are 1 or more, for gas or for wood");
+            }
+        }
+        let h = match kind {
             0 => Heater::Joule(r.num()?),
             1 => {
-                let of: [f64; 8] = r.list()?;
+                let b = Boiler::of(r.list()?, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])?.times(count);
                 if first_power == 0.0 {
-                    first_power = 1000.0 * of[0];
+                    first_power = b.power();
                 }
-                Heater::Boiler(Boiler::of(of, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])?)
+                Heater::Boiler(b)
             }
             5 => {
-                let b = wood_boiler(r)?;
+                let b = wood_boiler(r)?.times(count);
                 if first_power == 0.0 {
                     first_power = b.power();
                 }
@@ -471,7 +490,7 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
         first_from.get_or_insert(from);
         Ok((h, nominal))
     })?;
-    let mut g = Generation { place, heat, water, tanks, in_turn, heaters };
+    let mut g = Generation { place, heat, water, tanks, machines_for_a_tank, in_turn, heaters };
     if tanks != 1.0 && !(tanks > 1.0 && matches!(&g.water, Some((_, WaterBy::Element(..) | WaterBy::OwnPump(..)))) && g.heaters.is_empty() && g.heat.is_none()) {
         return heaters_error("equal tanks are 1 or more, each with an element or a heat pump of its own. The text does not say how they share a heater of the generation");
     }

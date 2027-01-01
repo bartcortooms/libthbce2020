@@ -189,6 +189,9 @@ rules! {
     tank_refill: TankRefill = "TANK_REFILLED_COLD" { Published = "published", Closest = "closest" }
     /// `closest`: `Boiler::with_the_loss_of_2012`, for a wood boiler without a declared loss at rest.
     wood_boiler_loss: WoodBoilerLoss = "WOOD_BOILER_LOSS_OF_2012" { Published = "published", Closest = "closest" }
+    /// Equal heat pumps of a generation that heat rooms and warm tanks: Eq. 1293 (p. 813) gives the heating what hot water leaves of the hour of each. `closest`: that time counts as many times as there are machines for each tank, `Generation::machines_for_a_tank`.
+    /// A machine of one home has that number in its own input, `counted`, without this rule.
+    water_time: WaterTime = "HOT_WATER_TIME_PER_MACHINE" { Published = "published", Closest = "closest" }
     /// `closest`: `Tank::in_steps_of_the_second`, for two tanks one behind the other.
     draw_steps: DrawSteps = "DRAW_BY_THE_SECOND_TANK" { Published = "published", Closest = "closest" }
 }

@@ -711,6 +711,59 @@ fn a_second_heater_in_two_ways() {
     }
 }
 
+/// Three equal heat pumps of a generation warm two tanks. By the rule HOT_WATER_TIME_PER_MACHINE the time of the hot water counts 3 / 2 times before the rooms, as the input of a home says for its own machine. As published the numbers change nothing.
+#[test]
+fn hot_water_that_takes_the_time_of_several_machines() {
+    let mut s = conventional();
+    let rooms = Rooms::of(&s);
+    let (own, shared) = (home_with_a_heat_pump(), home_with_a_heat_pump());
+    let at = shared.generation.windows(4).position(|x| x == [0.0, 2.0, 200.0, 1.4]).unwrap() + 1;
+    let counted = |list: &[f64]| OneHome { generation: joined(&[&shared.generation[..at], list, &shared.generation[at..]]), own: own.own.clone(), pipes: own.pipes.clone(), taps: own.taps };
+    let once = rooms.shared(&mut s, &shared);
+    assert_eq!(rooms.shared(&mut s, &counted(&[9.0, 3.0, 2.0])), once);
+    let mut of_the_home = own.own.clone();
+    let k = of_the_home.windows(5).position(|x| x == [1.0, 1.0, 2.0, 2.0, 2.0]).unwrap();
+    of_the_home[k] = 1.5;
+    let was = s.rules;
+    s.rules = s.desk.rules("specification,HOT_WATER_TIME_PER_MACHINE").unwrap();
+    assert_eq!(rooms.shared(&mut s, &shared), once);
+    let [home, generation] = [rooms.own(&mut s, &of_the_home), rooms.shared(&mut s, &counted(&[9.0, 3.0, 2.0]))];
+    s.rules = was;
+    println!("time of three machines: {:?} {:?}", &once[..11], &generation[..11]);
+    for (x, y) in home[..28].iter().zip(&generation) {
+        near(*x, *y, 1e-9);
+    }
+    // The hot water stays, and the rooms get more from the backup.
+    near(generation[5], once[5], 1e-3);
+    assert!(generation[3] > once[3] + 0.001);
+    for bad in [[9.0, 0.0, 1.0], [9.0, 1.0, 0.0]] {
+        s.refused(&rooms.layout(&joined(&[&[0.0, 0.0], &shared.pipes, &shared.taps]), &counted(&bad).generation, &[0.0]), "the number of equal machines");
+    }
+}
+
+/// Two equal wood boilers of a generation with known values are one of twice the size.
+#[test]
+fn two_equal_wood_boilers() {
+    let mut s = conventional();
+    let rooms = Rooms::of(&s);
+    let home = home_with_a_boiler();
+    let at = home.generation.windows(4).position(|x| x == [4.0, 53.0, 0.0, 1.0]).unwrap() + 4;
+    let with = |boilers: &[f64]| joined(&[&home.generation[..at], &[20000.0], boilers]);
+    let behind = joined(&[&[0.0, 0.0], &home.pipes, &home.taps]);
+    let [one, two, none] = [
+        joined(&[&[5.0, 0.0, 1.0], &[20.0, 6.0, 85.0, 83.0, 800.0, 20.0, 200.0, 100.0], &[1.0]]),
+        joined(&[&[6.0, 2.0, 5.0, 0.0, 1.0], &[10.0, 3.0, 85.0, 83.0, 400.0, 10.0, 100.0, 50.0], &[1.0]]),
+        joined(&[&[6.0, 0.0, 5.0, 0.0, 1.0], &[10.0, 3.0, 85.0, 83.0, 400.0, 10.0, 100.0, 50.0], &[1.0]]),
+    ].map(|b| with(&b));
+    s.refused(&rooms.layout(&behind, &none, &[0.0]), "equal boilers are 1 or more");
+    let [one, two] = [one, two].map(|g| rooms.building(&mut s, &behind, &g, &[0.0]));
+    println!("two wood boilers: {two:?}");
+    assert!(two[21] > 1.0);
+    for (x, y) in two.iter().zip(&one) {
+        near(*x, *y, 1e-10);
+    }
+}
+
 /// Two equal groups with a tank each have the year of one generation with two such tanks for both, which share the hot water of both groups.
 #[test]
 fn equal_tanks_for_several_groups() {

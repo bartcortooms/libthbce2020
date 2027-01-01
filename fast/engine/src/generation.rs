@@ -154,6 +154,8 @@ pub struct Generation {
     pub water: Option<(Loop, WaterBy)>,
     /// So many equal tanks, each with its own heater as in `water`: `Nb_assembl` of `tank-draw` and `tank-totals` (pp. 1159 and 1163). 1 without a tank.
     pub tanks: f64,
+    /// Equal machines for each tank, by the rule HOT_WATER_TIME_PER_MACHINE: their number divided by that of the tanks.
+    pub machines_for_a_tank: f64,
     /// One after the other, or all together, each with its part of the nominal power.
     pub in_turn: bool,
     /// With their nominal power, W.
@@ -425,7 +427,7 @@ impl<'a> Running<'a> {
                     let t = tank.at_exchanger(exchanger.zone, exchanger.height);
                     let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, table.full_load(am, t).1, tank.data.litres) } else { t };
                     let m = hot_water_first(first.part.w_aux, limits, table.full_load(am, aval), am, aval, tank_heat, season || cold_season && rules.water_alone == WaterAlone::NeitherSeason);
-                    free = 1.0 - m.tau;
+                    free = if rules.water_time == WaterTime::Closest && self.calc == Calc::ThC { (1.0 - m.tau * self.g.machines_for_a_tank).max(0.0) } else { 1.0 - m.tau };
                     first_load = Load { does: [true, true, first_load.does[2]], water: m.tau, left: free, into: -m.taken, ..first_load };
                     out.electricity[1] += m.q_cons + tank.end([m.q_fou, 0.0, 0.0, 0.0]);
                 }
