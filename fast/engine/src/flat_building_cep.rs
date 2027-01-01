@@ -124,6 +124,8 @@
 //!    - flag: the temperature in the heaters follows the pipes. With 0 it is constant, the number behind the flag. That number has no effect with 1;
 //!    - the list of its pipes to ventilation units, for a warm coil, one against frost and one that warms the fresh air, `pipes-to-an-air-handling-unit` and `losses-of-the-pipes-to-an-air-handling-unit` (pp. 610 to 620). Each has the number of its unit, counted through the systems of the whole
 //!      building, and the numbers of `flat_plant::network`. A unit with such a coil needs exactly one. For an electric coil make a generation with an electric heater, and pipes with lengths and a pump of 0.
+//!      If the coils of a unit have different sources, each has pipes of its own in the list of its generation (p. 615: one network for each function). Add to the number of the unit 100,000 for its coil against frost, 200,000 for that which warms the supplied air, 400,000 for a
+//!      humidifier with steam, or the sum for those that share pipes. Each that the unit has then needs them exactly once, and each network has its own losses, pump and generation;
 //! 3. Flag: it makes hot water. With 1:
 //!    - the list of its groups, each with 0 as its second flag;
 //!    - the shared pipes, `hot-water-pipes-between-groups` (pp. 1078 to 1085): 0 none, 1 a loop, 2 a pipe with an electric wire; `U_prim_e`, length inside and outside, `b_therm`, W of the pumps of the loop,
@@ -234,7 +236,7 @@ use crate::envelope::{heat_on_facets, Opaque};
 use crate::fans::Fans;
 use crate::flat::*;
 use crate::flat_building::{make_schedules, zone, ZonePart};
-use crate::flat_building_dh::{groups_of_units, members, school_days, served_by_units, shares_of_a_unit, some_members, system, times, ventilators, warm_coils, water_in_units, warm_up, AirPower, SharedPipes, UnitPipes};
+use crate::flat_building_dh::{groups_of_units, members, school_days, served_by_units, shares_of_a_unit, some_members, system, times, ventilators, water_in_units, warm_up, AirPower, SharedPipes, UnitHeat, UnitPipes};
 use crate::flat_plant::*;
 use crate::buffer::Buffer;
 use crate::generation::*;
@@ -486,7 +488,7 @@ fn modules(r: &mut Reader) -> R<Modules> {
 }
 
 /// `piped`, `tapped`: whether each group has heating pipes, and hot water pipes, that wait for a generation. `heated`, `watered`: whether it has one.
-pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated: &mut [bool], watered: &mut [bool], units: &mut [(bool, bool)], on: &mut Vec<(usize, usize)>) -> R<Generation> {
+pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated: &mut [bool], watered: &mut [bool], units: &mut [UnitHeat], on: &mut Vec<(usize, usize)>) -> R<Generation> {
     let place = place(r)?;
     let not_below = |l: &[f64]| if l.iter().all(|x| *x >= 0.0) { Ok(()) } else { Err("building: a length, a loss or a power of shared pipes is below 0".to_string()) };
     let rooms = r.index(2)?;
@@ -935,7 +937,7 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
     let (piped, tapped): (Vec<bool>, Vec<bool>) = groups.iter().map(|g| (g.pipes.is_some(), g.taps.is_some())).chain(links).unzip();
     let (mut heated, mut watered) = (vec![false; piped.len()], vec![false; piped.len()]);
     let systems = || zones.iter().flat_map(|z| &z.systems).map(|s| &s.0);
-    let mut units = warm_coils(systems());
+    let mut units = vec![UnitHeat::default(); systems().count()];
     let mut on = Vec::new();
     let mut generations = r.many(1000, |r| generation(r, &piped, &tapped, &mut heated, &mut watered, &mut units, &mut on))?;
     let mut cold_units: Vec<(bool, bool)> = systems().map(|s| (s.handler.as_ref().is_some_and(|h| h.cold.is_some()) || s.treatment().cold.is_some(), false)).collect();
@@ -969,10 +971,10 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
         water_in_units(r, zones.iter_mut().flat_map(|z| &mut z.systems).map(|s| &mut s.0).collect())?;
     }
     let systems = || zones.iter().flat_map(|z| &z.systems).map(|s| &s.0);
-    if systems().zip(&units).any(|(s, u)| !u.1 && s.unit.is_some_and(|u| u.exchanger.coil && u.treatment.warm.is_none())) {
+    if systems().zip(&units).any(|(s, u)| !u.piped[0] && s.unit.is_some_and(|x| x.exchanger.coil && (x.treatment.warm.is_none() || u.piped[1]))) {
         return Err("CEP-FROST-COIL: a coil against frost in a ventilation unit has no pipes from a generation".into());
     }
-    if systems().zip(&units).any(|(s, u)| s.takes_heat() != u.1) || cold_units.iter().any(|u| u.0 != u.1) {
+    if systems().zip(&units).any(|(s, u)| !u.fits(s) || s.takes_heat().iter().zip(u.piped).any(|(takes, piped)| *takes && !piped)) || cold_units.iter().any(|u| u.0 != u.1) {
         return Err("CEP-COIL: a coil or a humidifier of a ventilation unit has no pipes from a generation, or pipes without a coil".into());
     }
     for c in &coolers {
@@ -1404,16 +1406,17 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
         })
         .collect();
     let mut machines: Vec<RunningAir> = b.machines.iter().map(|m| RunningAir::new(rules, m)).collect();
+    // What could not be given is asked again by the coils that follow the need, so the source of a coil against frost alone does not count.
     let (mut warmed_by, mut cooled_by) = (vec![None; units.len()], vec![None; units.len()]);
     for (m, g) in b.generations.iter().enumerate() {
-        g.heat.iter().flat_map(|h| &h.coils).for_each(|c| warmed_by[c.system] = Some(m));
+        g.heat.iter().flat_map(|h| &h.coils).filter(|c| c.warms()).for_each(|c| warmed_by[c.system] = Some(m));
     }
     for (m, g) in b.coolers.iter().enumerate() {
         g.coils.iter().for_each(|c| cooled_by[c.system] = Some(m));
     }
     let with_coils = units.iter().any(|u| u.1.handler.is_some());
-    // Heat and cold that the coils of each system ask of their pipes.
-    let mut asks = vec![[0.0; 2]; units.len()];
+    // Heat for each of `AirSystem::takes_heat` and cold that the coils of each system ask of their pipes.
+    let mut asks = vec![([0.0; 3], 0.0); units.len()];
     let mut nets: Vec<(CoolingPipes, Water)> = Vec::new();
 
     let count = b.buildings.count;
@@ -1481,13 +1484,13 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
             for (n, yes) in out.systems[place].iter_mut().zip([a.runs, a.past, a.extra]) {
                 *n += yes as u32;
             }
-            asks[place] = [a.heat, a.cold];
+            asks[place] = (a.heat, a.cold);
         })?;
         if with_coils {
             let left = |place: usize| [warmed_by[place].is_some_and(|m| makers[m].left_over()), cooled_by[place].is_some_and(|m| coolers[m].left_over())];
             walk.coils(x, i, &mut gs, left, |k| parts[k].of_the_units(), true, |place, _, _, w| {
                 book.used[at[units[place].0]][VENTILATION] += w.fans;
-                asks[place] = [w.heat + w.frost, w.cold];
+                asks[place] = (w.heat, w.cold);
             });
             for (g, _) in gs.iter_mut().zip(&plants).filter(|x| x.1.dries_later() && x.1.dries()) {
                 g.dries_after_the_unit();
@@ -1543,7 +1546,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
                 m.asks.nets.push(y.water);
             }
             for c in &m.c.coils {
-                let w = c.pipes.hour(asks[c.system][1], 26.0, air.t_e);
+                let w = c.pipes.hour(asks[c.system].1, 26.0, air.t_e);
                 let too_far = extreme("the cold water for a ventilation unit", &w)?;
                 let (first, s) = walk.system(x, c.system);
                 // A unit serves one zone.
@@ -1578,7 +1581,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
             warm_part.clear();
             water_part.clear();
             for c in m.g.heat.iter().flat_map(|h| &h.coils) {
-                let w = c.hour(asks[c.system][0], air.t_e)?;
+                let w = c.hour(c.asked(asks[c.system].0), air.t_e)?;
                 let too_far = extreme("the water for a ventilation unit", &w)?;
                 a.restart |= behind_unit(c.system).any(|k| plants[k].restarts());
                 let (first, s) = walk.system(x, c.system);

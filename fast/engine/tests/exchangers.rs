@@ -63,6 +63,23 @@ fn frost_in_an_exchanger() {
     }
 }
 
+/// The same coil in a unit without fans, for 0.12 kg/s of fresh air at -5 °C, and one behind it that warms the air to 18 °C. The heat of each stands apart (Eq. 939, p. 615):
+/// 1006 · 0.12 · (1.25 + 5) = 754.5 Wh against frost, and 1006 · 0.12 · (18 - 16.25) = 211.26 Wh behind the exchanger.
+#[test]
+fn the_heat_of_two_coils() {
+    let side = Side { flows: [360.0; 2], ..Side::default() };
+    let served = Served { group: 0, extract: side, supply: side, h_extract: 0.0, h_supply: 0.0, rho: 1.2, most: 360.0, blown: 0.0, heats: false, cools: false };
+    let exchanger = AirExchanger { efficiency: 0.8, coldest: 5.0, coil: true, bypass: None };
+    let treatment = Treatment { warm: Some(WarmCoil { below: 15.0, to: 18.0 }), ..Treatment::default() };
+    let unit = Unit { fans: [[0.0; 2]; 2], fans_extra: [0.0; 2], b_et: 0.0, exchanger, treatment };
+    let rooms = [Before { theta_i: 20.0, omega: 0.007, operative: 20.0, cooling_season: false, cooled: false, cools: false, restarts: false, dry: false }];
+    let air = Air { t_e: -5.0, we: 0.002, theta_cw: 10.0, t_sky: -10.0, wind: 0.0 };
+    let y = AirSystem { groups: vec![served], extra: None, unit: Some(unit), handler: None }.hour(&Rules::default(), &air, 12, true, true, &rooms, &mut [Moved::default()]);
+    for (a, b) in y.heat.into_iter().zip([754.5, 211.26, 0.0]) {
+        near(a, b, 1e-9);
+    }
+}
+
 /// A night with stronger ventilation, 800 m³/h each way, and nobody there, in rooms of 25 °C with 15 °C outdoors. Two fans of 150 W, whose heat counts for 120, and an exchanger of 0.8 with 20 W.
 /// - By the text nothing leaks, as the usual flow is 0, and the air passes the exchanger: 800 · 1.2 / 3600 = 0.26667 kg/s come in at 15 + 120 / (1006 · 0.26667) = 15.4473 °C.
 /// - The exchanger stays on: 800 · 1.179866 / 3600 kg/s are 25.4550 °C behind their fan, so 15 + 0.8 · 10.4550 + 0.4473 = 23.8113 °C.
