@@ -68,7 +68,7 @@ const TRIPS_BEFORE_2026: Partial<Record<UsageType, number>> = { [UsageType.COLLE
 export const tripsOf = (usage: keyof typeof TRIPS_OF_USE, edition?: AnnexEdition): number => (edition === 'BEFORE_MAY_2026' ? TRIPS_BEFORE_2026[usage] : undefined) ?? TRIPS_OF_USE[usage]
 export const TRIPS_IN_OFFICES = TRIPS_OF_USE[UsageType.OFFICE]
 
-/** Our hypothesis LIFT_TRIPS (AMB-640), for a comparison with official results: how far a lift moves, and how often in flats. */
+/** Our hypothesis LIFT_TRIPS (AMB-641), for a comparison with official results: how far a lift moves, and how often in flats. */
 export type LiftTrips = 'OWN_HYPOTHESIS:LIFT_TRIPS'
 /** Ch of Eq. 2286: the height of a mean trip as a share of the whole. With our hypothesis it is that of trips between the lowest stop and any of the floors above it, each as often. */
 export const meanTripShare = (floors: number, rule?: LiftTrips) => (floors + 1) / (rule === undefined ? floors + 2 : 2 * floors) * meanTrip

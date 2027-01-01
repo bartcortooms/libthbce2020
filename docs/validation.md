@@ -257,7 +257,7 @@ The rules `boiler-heat` and `boiler-efficiency` ([AMB-638 and AMB-639](interpret
 
 ### The trips of lifts
 
-The rule `lift-trips` ([AMB-640](interpretations/flats.md)) came with version 0.25.0. A mean trip of a lift then gets shorter when it serves more floors, and people in flats make 1,582.4 trips a year whatever the date of the permit. It fits every hour that we compared, in one building. What we expected of the studies was written down before they ran with it, and `rset-ak` and `rset-x` were kept for the end.
+The rule `lift-trips` ([AMB-641](interpretations/flats.md)) came with version 0.25.0. A mean trip of a lift then gets shorter when it serves more floors, and people in flats make 1,582.4 trips a year whatever the date of the permit. It fits every hour that we compared, in one building. What we expected of the studies was written down before they ran with it, and `rset-ak` and `rset-x` were kept for the end.
 
 | 24 results of flats with a lift, closest, against their files | Before | With the rule |
 | --- | ---: | ---: |

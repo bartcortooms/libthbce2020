@@ -50,7 +50,7 @@ describe('the electricity of a lift (Annexe III §10.1)', () => {
     expect(liftYear(lift({ standby: never }), 10000).stillWh).toBeCloseTo(100 * still / 3600, 6)
   })
 
-  it('makes the trips of a taller lift shorter, closest to official results (Eq. 2286, AMB-640)', () => {
+  it('makes the trips of a taller lift shorter, closest to official results (Eq. 2286, AMB-641)', () => {
     // 1.1 · 5/8 of 12 m is 8.25 m, where the text has 11. The machine and its doors are those of the first test.
     const year = liftYear(lift(), 10000, undefined, 'OWN_HYPOTHESIS:LIFT_TRIPS'), moving = (8.25 / 1 + 1 / 0.5) * starts, waiting = 323
     expect(year.movingWh).toBeCloseTo((10.26 * 1400 * 8.25 / 0.29 * 0.9 * starts / 2 + 1188 * starts + waiting * moving) / 3600, 6)
