@@ -190,7 +190,7 @@ In 400 other houses, with the rules of `closest`, the Bbio differed by at most 0
 
 The rules of version 0.25.0 for the density of the air and the start of heating were written in the engine from a description in words, by someone who had not seen those of the library. In 60 random houses for the Bbio, 38 for the DH and 62 for the Cep, with the rules of `closest`, each hour agrees to 1e-7 from the state of the library. In eleven of them the days that stay in the sum of cold decide when the heating starts in autumn. In 25 invented buildings with flats or a house beside offices, teaching, a canteen or sports, each part agrees to 0.001 points of Bbio by itself.
 
-Offices and teaching have these rules too since that version, and the mass of supplied air has one of its own. One difference is known and not corrected yet: in the Bbio of offices and teaching, the air of the conventional ventilation keeps its water vapour in the density. In five invented buildings the Bbio differs by 0.02 to 0.07 points with that rule alone.
+Offices and teaching have these rules too since that version, and the mass of supplied air has one of its own.
 
 In 35 invented homes where one air-to-air machine warms the rooms and the tank, and cools or stands beside another that cools, the Cep agrees to 1e-9 from the state of the library with both sets of rules, and to 0.002 kWh/m² by itself.
 
