@@ -318,6 +318,7 @@ impl Engine {
             fans: &[],
             local: &[],
             coil: Coil::REFRIGERANT,
+            coolers: &[],
             rules,
             calc,
             hours: &self.hours,

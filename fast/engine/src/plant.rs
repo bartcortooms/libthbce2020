@@ -294,9 +294,9 @@ impl<'a> HousePlant<'a> {
 }
 
 impl HousePlant<'_> {
-    /// The setpoint of a restart of the group, for equipment beside its first.
-    pub fn restarts_with(&mut self, again: f64) {
-        self.again = again;
+    /// The setpoints of a restart of the group, for heating and for cooling, for equipment beside its first.
+    pub fn restarts_with(&mut self, [again, again_fr]: [f64; 2]) {
+        (self.again, self.again_fr) = (again, again_fr);
     }
     /// The clock of the cooling, if something cools.
     pub fn cooling_clock(&self) -> Option<crate::emitters::CoolingClock> {

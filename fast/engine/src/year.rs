@@ -49,6 +49,8 @@ pub struct Rooms<'a> {
     pub local: &'a [LocalFan],
     /// The coil that dries the air while it cools, if there is one.
     pub coil: Coil,
+    /// If more than one source cools the group: each with its part, the first the one of `coil`. Empty for one source.
+    pub coolers: &'a [ColdPart],
     pub storage: Option<Storage>,
     /// Moisture indoors before the first hour, kg/kg. `None` takes that of the first hour outdoors.
     pub omega_first: Option<f64>,
@@ -110,13 +112,24 @@ impl Moved {
     }
 }
 
+/// One of several coolers of a group: `equivalent-cooling-emitter-of-a-group` (Eqs. 796 and 797, pp. 519 and 520) and `water-balance-with-drying` (pp. 544 to 550).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ColdPart {
+    /// `Rat_eff_fr`: its part of the cooling, and of the rooms whose air it dries. The parts add up to 1.
+    pub rooms: f64,
+    /// Its part of the cold that is asked for, with what is lost behind the emitters (Eq. 810, p. 524). These add up to 1 too.
+    pub cold: f64,
+    /// `None` for one that dries no air, such as a cooled floor.
+    pub coil: Option<Coil>,
+}
+
 /// What an hour of the rooms gives to the equipment.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Asked {
     /// Hour of the year from 0.
     pub i: usize,
     pub need: Need,
-    /// Cold for the water that condenses, beside that of `need`, Wh, 0 or below.
+    /// Cold for the water that condenses, beside that of `need`, Wh, 0 or below. In a group with several coolers that of the first: `Group::latent` has the others.
     pub latent: f64,
     pub now: Temperatures,
     pub aut_ch_eff: bool,
@@ -387,6 +400,8 @@ pub struct Group<'a> {
     two_before: Option<f64>,
     three_before: Option<f64>,
     omega: f64,
+    /// Cold for the water that condenses on each of `Rooms::coolers`, Wh, 0 or below.
+    latents: Vec<f64>,
     given: Given,
     topj: f64,
     topj_1: f64,
@@ -468,7 +483,7 @@ impl<'a> Group<'a> {
         Group {
             r, out: RoomsResult::default(), kinds, kind_of, shutters, parts, inner, opening, rouv, branch, bays,
             theta_i, theta_rm_fin, mq, op1: r.op_start, op2: r.op_start, two_before: None, three_before: None, omega, given,
-            topj: 0.0, topj_1: 0.0, storage, fans: AllFans::new(r.fans, r.room.a_gr, r.volume, r.usage.fan_shares, r.usage.sleeps), fan_heat: 0.0, speeds: vec![Speed::Stopped; r.local.len()], occupied: false, lamps_before: 0.0, passive_season: false,
+            topj: 0.0, topj_1: 0.0, storage, fans: AllFans::new(r.fans, r.room.a_gr, r.volume, r.usage.fan_shares, r.usage.sleeps), fan_heat: 0.0, speeds: vec![Speed::Stopped; r.local.len()], occupied: false, lamps_before: 0.0, latents: vec![0.0; r.coolers.len()], passive_season: false,
             season: Season::FIRST, eff: [true; 367], aut_ch_eff: true, aut_fr_eff: false, sums: Sums::default(), past: Vec::with_capacity(400),
             hourly: if by_hours { Past::new(!at_once) } else { Past::default() }, by_hours, at_once, start_of_cooling: (calc != Calc::ThD && r.usage.homes && rules.cooling_start == CoolingStart::Closest).then(StartOfCooling::default), today: Day::default(), opened: false, behind: None, b: Begun::default(), w: Warmed::default(),
         }
@@ -543,6 +558,11 @@ impl<'a> Group<'a> {
     /// The same for the cooling.
     pub fn cools_with(&mut self, season: bool) {
         self.aut_fr_eff = season;
+    }
+
+    /// The cold that dries the air for each of `Rooms::coolers`, Wh, 0 or below.
+    pub fn latents(&self) -> &[f64] {
+        &self.latents
     }
 
     /// What the equipment is asked for in this hour. Known after `temperatures`.
@@ -930,8 +950,24 @@ impl<'a> Group<'a> {
         let made = r.usage.moisture(i, r.n_adeq, r.room.a_gr);
         // What dries the air changes neither the temperatures nor the need of this hour (component cooling-need-with-drying, p. 528).
         let (water, latent) = if r.i_clim && n.q_sys_fr < 0.0 && plant.dries() && (rules.drying == Drying::EveryCoil || r.local.iter().any(|f| f.shares[1] > 0.0)) {
-            water_balance_with_drying(&e, made, r.volume, flows.rho_int, omega, 1.0, r.coil.air(n.q_sys_fr, now.i_mean, flows.rho_int * blown / 3600.0), true)
+            let dried = |part: f64, coil: &Coil, cold: f64| water_balance_with_drying(&e, made, r.volume, flows.rho_int, omega, part, coil.air(cold, now.i_mean, flows.rho_int * blown / 3600.0), true);
+            if r.coolers.is_empty() {
+                dried(1.0, &r.coil, n.q_sys_fr)
+            } else {
+                // Each cools rooms of its own for the hour, and the next one begins with the mean of all (Eq. 837, p. 550).
+                let mut mean = 0.0;
+                for (c, latent) in r.coolers.iter().zip(&mut self.latents) {
+                    let (end, cold) = match &c.coil {
+                        Some(coil) if c.rooms > 0.0 => dried(c.rooms, coil, c.cold * n.q_sys_fr),
+                        _ => (water_balance(&e, made, r.volume, flows.rho_int, omega), 0.0),
+                    };
+                    mean += c.rooms * end;
+                    *latent = cold;
+                }
+                (mean, self.latents[0])
+            }
         } else {
+            self.latents.fill(0.0);
             (water_balance(&e, made, r.volume, flows.rho_int, omega), 0.0)
         };
 
