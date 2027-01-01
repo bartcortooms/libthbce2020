@@ -181,6 +181,8 @@ export function coolerOf(declared, groups, given, { place, at }) {
 export const WIRES = [0, 0, 0, 40, 30, 10, 0, 1, 0, 1e5, 0, 0, 0, 0, 0, 0, 1]
 /** More W than any coil asks for. */
 const PLENTY = 1e6
+/** A generation that gives heat to the coils of one ventilation unit and to nothing else. `place`: that of the unit among the systems. */
+export const heaterOfCoils = place => [1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 20, 1, place, ...WIRES, 0, 0, 1, PLENTY, 0, PLENTY]
 /**
  * The electric coils in the units for the air of homes. In the engine the heat of a coil comes through pipes from a generation, so each unit gets one with an electric heater and wires.
  * `systems`: those of all groups in turn. The engine counts a unit and the extraction beside it as two.
@@ -190,6 +192,6 @@ export function heatOfCoils(systems) {
   return systems.flatMap(system => {
     const place = next
     next += systemsOfFlats(system).length
-    return hasCoils(system) ? [[1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 20, 1, place, ...WIRES, 0, 0, 1, PLENTY, 0, PLENTY]] : []
+    return hasCoils(system) ? [heaterOfCoils(place)] : []
   })
 }

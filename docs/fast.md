@@ -76,7 +76,7 @@ It refuses a study before it calculates anything, except for `ALTITUDE` and `STO
 | --- | --- |
 | `NOT_PREPARED` | The library has not prepared the indicator. `study.preflight.bbio`, `.dh` or `.cep` says why |
 | `NO_WEATHER` | The climate has no typical year (Th-BC), or none for the DH (Th-D), or no cold water for the Cep |
-| `RULE` | The profile has a rule that this calculation does not know, or the library reads the text in a way that this calculation does not have about [some rooms](#offices-teaching-canteens-and-sports-halls) |
+| `RULE` | The profile has a rule that this calculation does not know |
 | `SEVERAL_ZONES` | DH and Cep: the building has more than one zone or thermal group. The groups of one zone go to `dhGroups` and `cepGroups`, one study for each, and two zones of homes to `dhZones` and `cepZones`. Several buildings go to `dhBuildings` and `cepBuildings` |
 | `NOT_A_HOUSE` | The use is none that the library has for this indicator |
 | `SHARED_AIR` | The groups of a zone share their air in a way that it does not know |
@@ -150,23 +150,20 @@ For the DH of offices and teaching it knows, in one group or in several:
 - **Lamps** with their controls by presence and daylight, and lamps on the desks.
 - **Windows** that people open, or a control with the settings of the text or with its own for each season.
 - **Ventilation:** one or several balanced units, with or without an exchanger and a bypass, with a coil against frost, and with stronger ventilation against heat. Water may evaporate in their stale air. In the DH they may also have a coil that warms the fresh air. A unit can blow air of the rooms in again (type 2), and in the DH also follow the need of the rooms (types 3 and 4). Systems that only extract. Rooms that are aired by hand.
-- **Hot water:** electric tanks, or the heaters that the text assumes in a project without any.
+- **Hot water:** electric tanks, the tank of a machine that also heats the rooms, or the heaters that the text assumes in a project without any.
 - **Heating** through one kind of electric heater, indoor unit, radiator or heated floor, or through the emitters that air-to-air machines and machines on water describe themselves. What makes the heat does not count.
-
-The tank of a machine that also heats the rooms is refused.
 
 The Cep knows the same ventilation, lamps and hot water, and besides:
 
-- **Heating** by electric heaters or by equal air-to-air machines with one indoor unit or several, which may also cool. The fans of these units may be declared by their power, for all units or for none, but not with the air that they move.
-- **Machines on outdoor air whose water** warms, and may cool, fan coils of one kind, or warms a floor. Each water has one circuit and may have pipes that lie outside the rooms or are shared.
+- **Heating** by electric heaters or by equal air-to-air machines with one indoor unit or several, which may also cool. The fans of these units may be declared by their power, for all units or for none, and with the air that they move, so that their coils follow the need for cold (AMB-270).
+- **Machines on outdoor air whose water** warms, and may cool, fan coils, and warms floors, each on a circuit of its own, with electric heaters beside them. Each circuit may have pipes that lie outside the rooms or are shared. The machines may also warm the fresh air of a ventilation unit, against frost or to a set temperature, and cool it in the Cep, through pipes and a pump of their own.
+- **One machine on outdoor air for a floor and a tank,** which may cool the floor (AMB-415). In an hour in which the floor would need water above 100 °C after a weekend, the engine stops (`STOPPED`), and the library goes on (AMB-419).
 - **A heat network** that warms radiators through pipes and pumps, and the coil that warms the fresh air of a ventilation unit. In 22 invented offices and schools the Cep is within 1e-8 kWh/m².
 - **Lifts and car parks** of the project, and solar panels.
 
-Emitters of several kinds behind machines that heat water, a coil in a ventilation unit without a heat network that warms it, coils that cool the air, machines that only cool, and the tank of a machine that also heats the rooms are refused.
+Machines that only cool are refused, and so are indoor units with fans of their own beside others without.
 
-**Several groups of one zone** of offices or teaching: `fast.dhGroups(studies)` and `fast.cepGroups(studies)` take them as `simulateGroups` does, with one of them as the hall or without, and all four uses that have a DH (3, 4, 5 and 7) go the same way. Each group has the ventilation, the heaters or machines and the tanks of its own, and some may be cooled and others not. A group in the middle of the building, without a wall outside, is taken too, if air leaks into another. Lifts, car parks and solar panels are those of the zone. A ventilation unit for several groups is refused (`VENTILATION`), and so are common tanks and heaters, and the tanks that the text assumes for a zone without hot water (`EQUIPMENT`). In 47 invented zones of two to four groups, with both sets of rules, each DH is within 1e-9 °C·h. The Cep of the 44 that it does not refuse is within 1e-11 kWh/m².
-
-Two things of the library are missing here for a permit before May 2026, and a study that needs one is refused with `RULE`: **the rest room of a primary school**, in the DH and the Cep, and the lump sum for cooling of a secondary school of that time that has no cooling (AMB-491).
+**Several groups of one zone** of offices or teaching: `fast.dhGroups(studies)` and `fast.cepGroups(studies)` take them as `simulateGroups` does, with one of them as the hall or without, and all four uses that have a DH (3, 4, 5 and 7) go the same way. Each group has the ventilation, the heaters or machines and the tanks of its own, and some may be cooled and others not. Several groups can also have one ventilation unit together, one set of electric heaters, also beside a machine that heats and cools one of them, or one or more equal electric tanks (`sharedAs`, AMB-486 and AMB-492). They can also have the tanks that the text assumes for a zone without hot water. A group in the middle of the building, without a wall outside, is taken too, if air leaks into another. Lifts, car parks and solar panels are those of the zone. A common ventilation unit with a coil is refused (`VENTILATION`). In 47 invented zones of two to four groups, with both sets of rules, each DH is within 1e-9 °C·h. The Cep of the 44 that it does not refuse is within 1e-11 kWh/m². In 60 other zones, each with something in common, the DH is within 3e-8 °C·h, and in one zone within 3e-5, where the library moves as much by itself when a wall gets larger by one part in 10¹². The Cep of the 56 that it does not refuse is within 1e-7 kWh/m².
 
 ## How close it is
 
@@ -214,7 +211,7 @@ npm run fast:compare-buildings -- rooms 0 7 # the Bbio of the other uses
 npm run fast:compare-dh -- 0 60 # the DH, with equipment at random; about four minutes
 npm run fast:compare-dh-buildings -- rooms 0 16 # the DH of offices and teaching; `flats 0 20` for flats
 npm run fast:compare-cep -- 0 45 # the Cep, the same; about five minutes
-npm run fast:compare-office-groups -- 0 20 # the DH and Cep of offices and teaching in several groups
+npm run fast:compare-office-groups -- 0 20 # the DH and Cep of offices and teaching in several groups; `0 20 shared` for groups with common equipment
 npm run fast:compare-plants # the DH and Cep of homes on one boiler, heat pump or heat network, in and outside the heated volume
 npm run fast:compare-several-buildings # the DH and Cep of several buildings on one plant; `"" closest` for the other rules
 npm run fast:compare-cep-buildings -- rooms 0 20 # the Cep of offices and teaching; `flats 0 20` for flats

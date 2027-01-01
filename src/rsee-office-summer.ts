@@ -298,6 +298,8 @@ function unitOf(reading: Reading, system: XmlNode, mouthsOf: (direction: Directi
   const evaporativeCooling = evaporationOf(records, system, recirculation)
   if (ductAmbientReductionFactor === undefined || ductAmbientReductionFactor > 1) return undefined
   if (!supply || !extract || !exchanger || !extraVentilation || !evaporativeCooling) return undefined
+  // Annexe III refuses a unit with both (Eq. 388, AMB-388).
+  if (evaporativeCooling !== 'NONE' && !records.off(system, 'Is_Prefroid')) return undefined
   noteAirTreatment(reading, system)
   if (recirculation) noteRecirculation(reading, system, supply, recirculation)
   const plain = extraVentilation === 'NONE' ? withoutExtra : (side: OfficeAirSide) => side

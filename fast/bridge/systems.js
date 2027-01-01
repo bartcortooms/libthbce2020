@@ -1,4 +1,4 @@
-// The ventilation of the project, for each system the numbers that `system` in `engine/src/flat_building_dh.rs` reads. Every system here serves the only group of its zone.
+// The ventilation of the project, for each system the numbers that `system` in `engine/src/flat_building_dh.rs` reads. A unit can serve several groups of its zone, each with its own outlets and ducts.
 import * as lib from './library.js'
 import { list } from './layout.js'
 import { refuse } from './refusal.js'
@@ -50,11 +50,9 @@ const REDUCTION = { NONE: 1, PRESENCE: 0.9, COUNT_OR_CO2: 0.8 }
 /** The project gives the area of all ducts of a side together, so each terminal gets its part by flow. */
 function sideOf({ terminals, ducts }, recirculates = false) {
   const byFlow = ducts.areaM2 === 'DEFAULT', share = ducts.shareInHeatedVolume === 'DEFAULT' ? 0.75 : ducts.shareInHeatedVolume
-  const wider = terminals.some(({ extraFlow = 0, flowInUse }) => extraFlow > flowInUse), most = ({ extraFlow = 0, flowInUse }) => Math.max(extraFlow, flowInUse)
-  const all = terminals.reduce((sum, terminal) => sum + most(terminal), 0)
-  // The engine takes the larger of the two for each terminal and the library for all together.
-  refuse(!byFlow && wider && terminals.length > 1, 'VENTILATION', 'ducts of a given area for terminals of which some have more air against heat than in use')
-  const area = terminal => byFlow ? 0.05 * most(terminal) : wider ? Math.max(ducts.areaM2, 0.05 * all) : all === 0 ? ducts.areaM2 / terminals.length : ducts.areaM2 * most(terminal) / all
+  const all = terminals.reduce((sum, { flowInUse }) => sum + flowInUse, 0)
+  // The engine gives those with more air against heat than in use the area of Eqs. 760 and 761 by itself.
+  const area = ({ flowInUse, extraFlow = 0 }) => byFlow ? 0.05 * Math.max(extraFlow, flowInUse) : all === 0 ? ducts.areaM2 / terminals.length : ducts.areaM2 * flowInUse / all
   return [DUCTS.indexOf(ducts.leakageClass), 1, share, ...list(terminals.map(terminal => [terminal.flowInUse, ...(recirculates ? [terminal.freshFlowInUse ?? terminal.flowInUse] : []), terminal.flowWhenEmpty, recirculates ? 1 : factorOf(REDUCTION, terminal.control), factorOf(EXCESS, terminal.excess), terminal.extraFlow ?? 0, area(terminal)]))]
 }
 const WHEN = ['SUMMER_NIGHTS', 'NIGHTS', 'SUMMER', 'ALWAYS']
@@ -63,18 +61,40 @@ const extraOf = extra => extra === 'NONE' ? [0] : [1 + WHEN.indexOf(extra.when),
 const OFFICE_UNIT = new Set(['sharedAs', 'supply', 'extract', 'ductAmbientReductionFactor', 'fans', 'exchanger', 'evaporativeCooling', 'extraVentilation', 'preheating', 'frostProtection', 'precooling', 'recirculation'])
 /** `Type_ventilation_mecaniq` of a unit that blows air of the rooms in again. */
 const kindOf = ({ follows }) => follows === undefined ? 2 : follows === 'TEMPERATURE' ? 3 : 4
-function unitOf(unit, place) {
+/** `served`: the place of each group of the unit, with the unit as that group declares it. The library has seen that they declare the same machine. */
+function unitOf(served, { inCep }) {
+  const [[, unit]] = served
   for (const name of Object.keys(unit)) refuse(!OFFICE_UNIT.has(name), 'UNKNOWN_FIELD', 'ventilation: ' + name)
-  const { supply, extract, fans, exchanger, extraVentilation, frostProtection: frost } = unit, bypass = exchanger.bypass ?? 'NONE', pair = name => [fans.extract[name] ?? 0, fans.supply[name] ?? 0]
-  refuse(unit.sharedAs !== undefined, 'VENTILATION', 'a unit for several groups')
-  const { recirculation: again, preheating: warm } = unit, recirculates = again !== undefined, atFresh = ['extract', 'supply'].map(side => fans[side].freshInUseW ?? fans[side].inUseW)
-  return [recirculates ? kindOf(again) : 1, 0, ...extraOf(extraVentilation), 1, place, ...sideOf(extract, recirculates), ...sideOf(supply, recirculates), extract.ducts.resistanceM2KPerW, supply.ducts.resistanceM2KPerW,
+  const { fans, exchanger, extraVentilation, frostProtection: frost } = unit, bypass = exchanger.bypass ?? 'NONE', pair = name => [fans.extract[name] ?? 0, fans.supply[name] ?? 0]
+  refuse(unit.sharedAs !== undefined && served.length === 1, 'VENTILATION', 'a unit for several groups, in a study of one')
+  const { recirculation: again, preheating: warm, precooling: cold } = unit, recirculates = again !== undefined, atFresh = ['extract', 'supply'].map(side => fans[side].freshInUseW ?? fans[side].inUseW)
+  return [recirculates ? kindOf(again) : 1, 0, ...extraOf(extraVentilation), ...list(served.map(([place, { supply, extract }]) => [place, ...sideOf(extract, recirculates), ...sideOf(supply, recirculates), extract.ducts.resistanceM2KPerW, supply.ducts.resistanceM2KPerW])),
     ...(recirculates ? [...pair('inUseW'), ...atFresh, ...pair('whenEmptyW')] : [...pair('whenEmptyW'), ...pair('inUseW')]), ...pair('extraW'), unit.ductAmbientReductionFactor, ...(exchanger === 'NONE' ? [0, 2] : [exchanger.efficiency, PROVEN.indexOf(exchanger.efficiencyStatus)]),
     frost === undefined ? -10 : frost.staleAirAboveC, frost === undefined ? 0 : 1,
     ...(bypass === 'NONE' ? [0] : [1, bypass.heatingSeason.outdoorAboveC, bypass.heatingSeason.indoorAboveC, bypass.restOfYear.outdoorAboveC, bypass.restOfYear.indoorAboveC]),
-    ...(recirculates ? [1, again.control === 'OPTIMISED' ? 1 : 0, again.leastFreshAirUpToC, again.allFreshAirAtC] : []), ...(warm === undefined ? [0] : [1, warm.outdoorBelowC, warm.supplyC]), 0]
+    ...(recirculates ? [1, again.control === 'OPTIMISED' ? 1 : 0, again.leastFreshAirUpToC, again.allFreshAirAtC] : []), ...(warm === undefined ? [0] : [1, warm.outdoorBelowC, warm.supplyC]), ...(cold === undefined || !inCep ? [0] : [1, cold.outdoorAboveC, cold.supplyC, cold.coilWaterC])]
 }
-/** The units and extractions of offices and teaching, for the group with this place in its zone. A cold coil does not work in the DH. */
-export const systemsOfOffices = (ventilation, place = 0) => [...lib.unitsOf(ventilation).map(unit => unitOf(unit, place)), ...ventilation.extractOnly.map(side => [0, 0, 0, 1, place, ...sideOf(side)])]
-/** The units in whose stale air water evaporates in summer, each with its place among the systems of the zone, of which `before` come first. The library has no humidifier for winter, and no water in the supply air. */
-export const waterInUnits = (ventilation, before = 0) => lib.unitsOf(ventilation).flatMap(({ evaporativeCooling: water }, k) => water === 'NONE' ? [] : [[before + k, 0, 0, 2, water.roomsAboveC, water.flow?.startsAfterK ?? 0, water.flow?.overK ?? 0]])
+/** In whose stale air water evaporates in summer. The library has no humidifier for winter, and no water in the supply air. */
+const waterIn = ({ evaporativeCooling: water }, place) => water === 'NONE' ? [] : [[place, 0, 0, 2, water.roomsAboveC, water.flow?.startsAfterK ?? 0, water.flow?.overK ?? 0]]
+/** W of an exchanger while the air does not go past it, or the three powers of a fan that only draws air out. Those of a unit are in the unit. */
+const electricityOf = ({ served, side }) => served ? [served[0][1].exchanger === 'NONE' ? 0 : served[0][1].exchanger.electricalPowerW] : [side.fan.whenEmptyW, side.fan.inUseW, side.fan.extraW ?? 0]
+/**
+ * The units and extractions of one zone of offices or teaching, from the ventilation of each of its groups. A unit that several of them name (`sharedAs`) is there once. A cold coil works in the Cep alone (`inCep`).
+ * `units`: for each group the places of its units among `systems`. `wet`: the units with water in their air. `warmed`: those with a coil that warms the fresh air. `electricity`: what follows each system in the Cep.
+ */
+export function systemsOfOffices(ventilations, { inCep = false } = {}) {
+  const found = [], named = new Map()
+  const units = ventilations.map((ventilation, place) => {
+    const own = lib.unitsOf(ventilation).map(unit => {
+      const known = named.get(unit.sharedAs)
+      if (known !== undefined) { found[known].served.push([place, unit]); return known }
+      if (unit.sharedAs !== undefined) named.set(unit.sharedAs, found.length)
+      return found.push({ served: [[place, unit]] }) - 1
+    })
+    found.push(...ventilation.extractOnly.map(side => ({ side, place })))
+    return own
+  })
+  return { units, systems: found.map(({ served, side, place }) => served ? unitOf(served, { inCep }) : [0, 0, 0, 1, place, ...sideOf(side)]), electricity: found.map(electricityOf),
+    warmed: found.flatMap(({ served }, k) => served && (served[0][1].preheating ?? served[0][1].frostProtection) ? [k] : []),
+    wet: found.flatMap(({ served }, k) => served ? waterIn(served[0][1], k) : []) }
+}
