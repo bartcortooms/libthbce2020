@@ -2,8 +2,8 @@
  * Non-ducted air/air heat pump for heating (REQ-083/084) or reversible operation
  * with whole-house cooling (REQ-088–090).
  *
- * Declare the 7 °C / 20 °C heating pivot, its COP status and Pabs, nominal power at
- * 7 °C, Rdim, Fonc_compr, operating limits, indoor-unit class, ceiling band and
+ * Declare the 7 °C / 20 °C heating pivot, its COP status and Pabs, or the certified or
+ * justified values of the table, nominal power at 7 °C, Rdim, Fonc_compr, operating limits, indoor-unit class, ceiling band and
  * shut-off. Confirm non-ducted units and outdoor air / recycled air operation.
  * Adding cooling requires the 35 °C / 27 °C cooling pivot and status, nominal
  * cooling power, operating limits, Typepgrm_fr and cooling shut-off.
@@ -15,8 +15,8 @@ import { assessAirToAirHeatPumpDeclaration, type AirToAirHeatPumpConventionalGen
   type AirToAirHeatingLimits } from '../core/generation/air-to-air-heat-pump.js';
 import { assessAirToAirCoolingDeclaration, type AirToAirCoolingLimits,
   type AirToAirReversibleGenerator } from '../core/generation/air-to-air-cooling.js';
-import type { CompressorControl, ConventionalCoolingPerformance,
-  ConventionalHeatingPerformance } from '../core/generation/heating-thermodynamic-matrix.js';
+import type { CompressorControl, ConventionalCoolingPerformance, ConventionalHeatingPerformance, MeasuredCoolingCells,
+  MeasuredHeatingCells } from '../core/generation/heating-thermodynamic-matrix.js';
 import { assessNonDuctedAirServedAreaEntries, type DhEmitterCeilingBand,
   type DhSingleAirEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import type { ThCSingleAirCoolingEmitterInput } from '../core/thermal-model/thc-cooling-emission.js';
@@ -29,17 +29,24 @@ import { celsius, wattHours, type Watts } from '../utils/units.js';
 export const AIR_TO_AIR_INSTALLATION = 'AIR_TO_AIR_HEAT_PUMP' as const;
 export type CompactAirToAirShutoff = 'TOTAL_SHUTOFF' | 'NO_TOTAL_SHUTOFF';
 
-/** The heating mode of the machine: Statut_données_PC = 2, the pivot at θamont 7 °C / θaval 20 °C (A:27401). */
+/** The heating mode of the machine. Its pivot is at θamont 7 °C / θaval 20 °C (A:27401). */
 export interface CompactAirToAirHeating {
-  /** SOURCE_DEFAULT_COP (Statut_val_pivot_ch = 2, 0,8 × 3,5 = 2,8) or DECLARED_COP (= 1), each with Pabs and Pnom at 7 °C. */
-  performance: ConventionalHeatingPerformance;
+  /**
+   * SOURCE_DEFAULT_COP (Statut_val_pivot_ch = 2, 0,8 × 3,5 = 2,8) or DECLARED_COP (= 1), each with Pabs and Pnom at 7 °C.
+   * MEASURED_CELLS (Statut_données_PC = 1) has certified values, which count in full, and values justified by the test of an
+   * accredited laboratory, which count for 0,9 (Eq1238). They stand at the temperatures of Tableau 153, at least at the pivot.
+   */
+  performance: ConventionalHeatingPerformance | MeasuredHeatingCells;
   /** Lim_θ in heating (none, either or both); no conventional value. */
   limits: AirToAirHeatingLimits;
 }
 /** Present only for the reversible machine cooling the whole house (REQ-090). */
 export interface CompactAirToAirCooling {
-  /** SOURCE_DEFAULT_EER (Statut_val_pivot_fr = 2, 0,8 × 2,7 = 2,16) or DECLARED_EER, with Pabs at θamont 35 °C / θaval 27 °C. */
-  performance: ConventionalCoolingPerformance;
+  /**
+   * SOURCE_DEFAULT_EER (Statut_val_pivot_fr = 2, 0,8 × 2,7 = 2,16) or DECLARED_EER, with Pabs at θamont 35 °C / θaval 27 °C.
+   * MEASURED_CELLS as in heating, at the temperatures of Tableau 198. Each mode has its own status.
+   */
+  performance: ConventionalCoolingPerformance | MeasuredCoolingCells;
   /** Pngen_fr (Eqs1017–1018, A 23367–23368): « deux puissances nominales différentes sont nécessaires ». */
   nominalCoolingPowerW: Watts;
   /** Lim_θ_fr (none, either or both); no conventional value. */
@@ -137,8 +144,7 @@ const CEILING_BANDS: readonly string[] = ['BELOW_4', 'FROM_4_TO_BELOW_6', 'FROM_
 
 const TAUX = 'Taux is the route\'s « Statut_taux = 2 » default (0,02 in heating; one Waux,0 common to both modes of a ' +
   'reversible machine, A:29508–29518); a certified or justified Taux requires an expanded installation declaration.';
-const MEASURED_GRID = 'A full measured Figure 118/133 grid (Statut_données_PC = 1) requires an expanded installation declaration; ' +
-  'the compact route takes the pivot declaration (Statut_données_PC = 2).';
+const MEASURED_GRID = 'Certified or justified values (Statut_données_PC = 1) belong to a performance of kind MEASURED_CELLS, in the mode that they are for.';
 const WIRING = 'The route names the generator, generation and group; they are not caller inputs.';
 const KIND_BY_VARIANT = 'The route derives the machine kind, service and category from the presence of installation.heatPump.cooling: ' +
   'heating-only AIR_OUTDOOR_RECYCLED_AIR_HEATING / NON_REVERSIBLE_HEATING (Tableau 145) without it, the reversible ' +
@@ -158,20 +164,24 @@ function closed(record: Record<string, unknown>, path: string, allowed: readonly
 }
 
 function validatePivot(value: unknown, path: string, mode: 'HEATING' | 'COOLING', need: Need, reasons: Reasons): void {
-  const [defaultKind, declaredKind, declaredKey, extra] = mode === 'HEATING'
-    ? ['SOURCE_DEFAULT_COP', 'DECLARED_COP', 'declaredCopPivot', ['nominalHeatingPowerAt7W']]
-    : ['SOURCE_DEFAULT_EER', 'DECLARED_EER', 'declaredEerPivot', []];
+  const [defaultKind, declaredKind, declaredKey, coefficient, extra] = mode === 'HEATING'
+    ? ['SOURCE_DEFAULT_COP', 'DECLARED_COP', 'declaredCopPivot', 'cop', ['nominalHeatingPowerAt7W']]
+    : ['SOURCE_DEFAULT_EER', 'DECLARED_EER', 'declaredEerPivot', 'eer', []];
   const point = mode === 'HEATING' ? '7 °C outdoor / 20 °C indoor air (A:27401)' : '35 °C outdoor / 27 °C indoor air (A 28889)';
-  need(isRecord(value), path, `Declare the ${mode.toLowerCase()} pivot at ${point} with its status: ${defaultKind} or ${declaredKind}.`);
+  need(isRecord(value), path, `Declare the ${mode.toLowerCase()} pivot at ${point} with its status: ${defaultKind}, ${declaredKind} or MEASURED_CELLS.`);
   if (!isRecord(value)) return;
-  need(value.kind === defaultKind || value.kind === declaredKind, `${path}.kind`,
-    `Declare the pivot status ${defaultKind} (no information available: the default pivot) or ${declaredKind} (declared pivot).`);
-  const allowed = ['kind', 'absorbedPowerPivotW', ...extra, ...(value.kind === declaredKind ? [declaredKey] : [])];
+  const measured = value.kind === 'MEASURED_CELLS', grid = ['outdoorAirTemperaturesC', 'indoorAirTemperaturesC', coefficient, 'absorbedPowerW', 'performanceStatus'];
+  need(measured || value.kind === defaultKind || value.kind === declaredKind, `${path}.kind`,
+    `Declare the status ${defaultKind} (no information available: the default pivot), ${declaredKind} (declared pivot) or MEASURED_CELLS (certified or justified values).`);
+  const allowed = measured ? ['kind', ...grid, ...extra] : ['kind', 'absorbedPowerPivotW', ...extra, ...(value.kind === declaredKind ? [declaredKey] : [])];
   closed(value, path, allowed, { [declaredKey]: `${defaultKind} imposes the default pivot; a declared value belongs to ${declaredKind}.`,
     ...(mode === 'COOLING' ? { nominalHeatingPowerAt7W: 'The cooling pivot carries no heating class; the nominal cooling power is installation.heatPump.cooling.nominalCoolingPowerW.' } : {}),
-    status: MEASURED_GRID, cop: MEASURED_GRID, eer: MEASURED_GRID, absorbedPowerW: MEASURED_GRID }, reasons, () => 'Unknown pivot field.');
+    ...(measured ? { absorbedPowerPivotW: 'A measured value has its Pabs in absorbedPowerW, at the same temperatures.' }
+      : { status: MEASURED_GRID, cop: MEASURED_GRID, eer: MEASURED_GRID, absorbedPowerW: MEASURED_GRID }) }, reasons, () => 'Unknown pivot field.');
   if (value.kind === declaredKind) need(positive(value[declaredKey]), `${path}.${declaredKey}`, 'Declare the finite positive declared pivot.');
-  need(positive(value.absorbedPowerPivotW), `${path}.absorbedPowerPivotW`, `Declare the finite positive Pabs at the pivot, W; it is a product value.`);
+  // The values themselves are checked where the table is completed.
+  if (measured) for (const key of grid) need(Array.isArray(value[key]), `${path}.${key}`, 'Declare this for every measured pair of temperatures.');
+  else need(positive(value.absorbedPowerPivotW), `${path}.absorbedPowerPivotW`, `Declare the finite positive Pabs at the pivot, W; it is a product value.`);
   if (mode === 'HEATING') need(positive(value.nominalHeatingPowerAt7W), `${path}.nominalHeatingPowerAt7W`,
     'Declare the finite positive nominal heating power at 7 °C, W (the « inférieure à 100 kW » class test, A:27432).');
 }
