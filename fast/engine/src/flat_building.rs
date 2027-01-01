@@ -96,6 +96,8 @@ pub struct GroupPart {
 #[derive(Clone, Debug)]
 pub struct ZonePart {
     pub usage: u8,
+    /// The number of its own set of rules. `None`: that of the call.
+    pub set: Option<usize>,
     pub timetables: usize,
     pub exchange: Exchange,
     pub crossed: bool,
@@ -173,9 +175,18 @@ fn group(rules: &Rules, r: &mut Reader, usage: u8, installed: bool) -> R<GroupPa
     Ok(GroupPart { crossed, inlets: Inlets { self_regulating, m, m_prime, dp_1, dp_2, r: back }, flat, lamps })
 }
 
-/// `more` reads what follows each group. The Bbio needs nothing there.
-pub(crate) fn zone(rules: &Rules, r: &mut Reader, installed: bool, more: &mut impl FnMut(&mut Reader, u8, &mut GroupPart) -> R<()>) -> R<ZonePart> {
-    let usage = r.index(28)? as u8;
+/// What the number of a use adds for the set of rules of its zone.
+const SET: usize = 100;
+
+/// The first number of a zone: its use, and 100 times k more if it follows set `k - 1` of `sets`. Without that it follows `rules`, those of the call.
+pub(crate) fn use_of_a_zone<'a>(rules: &'a Rules, sets: &[&'a Rules], r: &mut Reader) -> R<(u8, Option<usize>, &'a Rules)> {
+    let n = r.index(28 + SET * sets.len())?;
+    let set = (n / SET).checked_sub(1);
+    Ok(((n % SET) as u8, set, set.map_or(rules, |k| sets[k])))
+}
+
+/// `usage`, `set`, `rules`: from `use_of_a_zone`. `more` reads what follows each group. The Bbio needs nothing there.
+pub(crate) fn zone((usage, set, rules): (u8, Option<usize>, &Rules), r: &mut Reader, installed: bool, more: &mut impl FnMut(&mut Reader, u8, &mut GroupPart) -> R<()>) -> R<ZonePart> {
     if !KNOWN.iter().any(|x| x.0 == usage) {
         let known: Vec<String> = KNOWN.iter().map(|x| format!("{} ({})", x.0, x.1)).collect();
         return Err(format!("building: this program does not calculate use {usage}, only {}", known.join(", ")));
@@ -203,7 +214,7 @@ pub(crate) fn zone(rules: &Rules, r: &mut Reader, installed: bool, more: &mut im
         n if n - 2 < groups.len() => Exchange::Real(n - 2),
         _ => return Err("building: the hall of a zone is not one of its groups".into()),
     };
-    Ok(ZonePart { usage, timetables, exchange, crossed, z, h_plancher, groups })
+    Ok(ZonePart { usage, set, timetables, exchange, crossed, z, h_plancher, groups })
 }
 
 pub fn read(rules: &Rules, v: &[f64]) -> R<(Vec<ZonePart>, Vec<Sunspace>)> {
@@ -211,7 +222,10 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<(Vec<ZonePart>, Vec<Sunspace>)> {
     if r.num()? != VERSION {
         return Err(format!("building: this program reads layout {VERSION}"));
     }
-    let mut zones = r.many(1000, |r| zone(rules, r, false, &mut |_, _, _| Ok(())))?;
+    let mut zones = r.many(1000, |r| {
+        let of_it = use_of_a_zone(rules, &[], r)?;
+        zone(of_it, r, false, &mut |_, _, _| Ok(()))
+    })?;
     if zones.is_empty() {
         return Err("building: there is no zone".into());
     }
@@ -221,6 +235,11 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<(Vec<ZonePart>, Vec<Sunspace>)> {
 }
 
 impl ZonePart {
+    /// The number of its set of rules. `call`: that of the call.
+    pub(crate) fn rules(&self, call: usize) -> usize {
+        self.set.unwrap_or(call)
+    }
+
     /// The balance of the air of each group, with its share of the leaks of the zone: `zone-wind-leaks`.
     /// `inlets`: those in the façade count.
     pub(crate) fn balances(&self, rules: &Rules, inlets: bool) -> R<Vec<AirBalance>> {

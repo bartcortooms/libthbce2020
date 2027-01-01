@@ -1190,6 +1190,27 @@ fn homes_and_an_office_on_one_plant() {
     for connected in [false, true] {
         assert_eq!(run(&[&below, &above], &plant_of_several_uses(&[0.0, 1.0, 2.0], connected)), apart);
     }
+    // The flats by other rules, such as another first hour and other hours for the seasons: what they give alone by these rules, and the office stays as it was.
+    let (call, other) = (s.rules, s.desk.rules("specification,SEASON_AT_8_UTC,window-opening.start-of-opening=one-degree,group-heat-balance.start-of-the-summer-year=steady-in-the-first-hour").unwrap());
+    let by_rules = |s: &mut Site, zones: &[&[f64]], groups: &[f64], rules: usize| {
+        let a = s.desk.building_dh(s.place, rules, &joined(&[&[VERSION, zones.len() as f64], &zones.concat(), &[0.0; 6], &plant_of_several_uses(groups, false)]), &[], true).unwrap();
+        (a[2..2 + 7 * groups.len()].to_vec(), a[a.len() - 8760 * LOOK_DH * groups.len()..].to_vec())
+    };
+    let alone = [by_rules(&mut s, &[&below], &[0.0, 1.0], other), by_rules(&mut s, &[&above], &[0.0], call)];
+    let own = joined(&[&[below[0] + 100.0 * (other + 1) as f64], &below[1..]]);
+    let both = by_rules(&mut s, &[&own, &above], &[0.0, 1.0, 2.0], call);
+    // The first hour is repeated until no zone changes any more, so a little more often with the office beside them, and slow masses come a little closer to their end.
+    for (x, y) in both.0.iter().chain(&both.1).zip(alone[0].0.iter().chain(&alone[1].0).chain(&alone[0].1).chain(&alone[1].1)).filter(|(x, y)| !(x.is_nan() && y.is_nan())) {
+        // NaN is what an hour has no number for.
+        near(*x, *y, 1e-6);
+    }
+    assert!((both.0[0] - apart[0]).abs() > 1.0 && both.0[14..] == apart[14..]);
+
+    let mut run = |zones: &[&[f64]], plant: &[f64]| {
+        let a = s.run(&joined(&[&[VERSION, zones.len() as f64], &zones.concat(), &[0.0; 6], plant]));
+        let groups: usize = zones.iter().map(|z| if z.len() == below.len() { 2 } else { 1 }).sum();
+        a[2..2 + 7 * groups].to_vec()
+    };
     let (below_at_rest, above_at_rest) = (common::without_draws(&below), common::without_draws(&above));
     assert!(below_at_rest != below && above_at_rest != above);
     let inside = run(&[&below_at_rest, &above_at_rest], &quiet_plant(&[0.0, 1.0, 2.0], true, 0.0));
