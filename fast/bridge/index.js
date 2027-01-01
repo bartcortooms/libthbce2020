@@ -233,7 +233,7 @@ export async function fastBbio(wasm) {
       requireLibrary(study, 'cep')
       if (several) {
         // Rooms that are cooled get no lump sum, and their DH may need what only the DH has not.
-        const { dh } = prepared.building.zones[0].isCooled && !prepared.thc ? { dh: 0 } : dhOf(study, { anyway: options?.anyway }, true)
+        const { dh } = prepared.building.zones[0].isCooled && !prepared.thc ? { dh: 0 } : dhOf(study, {}, true)
         return cepOfBuilding(prepared, dh, calculateCepBuilding(study.climate, [...rules, ...rulesOfCepBuilding(prepared)], withDh(numbers, dh), options), options?.hours)
       }
       const { dh } = dhOf(study, {}, true), year = calculateCep(study.climate, rules, numbers, options)

@@ -139,13 +139,17 @@ function storageOf({ volumeL, loss, maximumTemperatureC, controller, exchangerHe
     heatedFraction: { status: 'ENTERED', fraction: heatedFraction }, source: 'officeEquipment.hotWater', basis: 'ACTUAL_DECLARATION' } };
 }
 
+/** The machine as it heats the rooms and warms the tank, and that tank. */
+export function machineWithTank(tank: OfficeMachineTank, declared: OfficeAirWaterMachine, groupId: string) {
+  const { machine: { hotWater, ...rooms } } = declared;
+  return { tank: storageOf(tank, declared, groupId), machine: prepareSharedAirWaterHeatPump({ kind: 'SHARED_AIR_OUTDOOR_WATER', generatorId, generationId, groupId, heating: modeOf({ hotWater, ...rooms }, groupId),
+    ecs: { kind: 'AIR_OUTDOOR_WATER_ECS', service: 'ECS', limits: hotWater.limits, performance: hotWater.performance } as SharedAirWaterHeatPumpInput['ecs'] }) };
+}
+
 /** The tank that the machine warms, with the pipes to the taps. `lengthM` is the length of these pipes. */
 export function prepareMachineTank(tank: OfficeMachineTank, declared: OfficeAirWaterMachine, { id: groupId, area }: Pick<ThermalGroup, 'id' | 'area'>, lengthM: number, ofUse: WaterOfUse): PreparedOfficeHotWater {
   requirePlace(declared);
-  const { machine: { hotWater, ...rooms } } = declared, { pipes, taps, needAreaM2 = area } = tank;
-  const machine = prepareSharedAirWaterHeatPump({ kind: 'SHARED_AIR_OUTDOOR_WATER', generatorId, generationId, groupId, heating: modeOf({ hotWater, ...rooms }, groupId),
-    ecs: { kind: 'AIR_OUTDOOR_WATER_ECS', service: 'ECS', limits: hotWater.limits, performance: hotWater.performance } as SharedAirWaterHeatPumpInput['ecs'] });
-  const storage = prepareIndirectHpStorage(storageOf(tank, declared, groupId));
+  const { pipes, taps, needAreaM2 = area } = tank, { machine, tank: declaredTank } = machineWithTank(tank, declared, groupId), storage = prepareIndirectHpStorage(declaredTank);
   const demandOf = prepareOfficeEcsDemand({ kind: 'OFFICE_ECS_EMITTER', emitterId: names.emitterId, groupId, generationId, secondaryNetworkId: names.networkId, servedArea: squareMeters(needAreaM2), ...taps, ...ofUse.emitter });
   // ✅ Eq. 1948: the tank is at 55 °C, so its water cannot leave warmer.
   if (!(pipes.temperatureC <= 55)) throw new Error('The water leaves the tank of the machine at 55 °C at the most (Annexe III Eq. 1948).');

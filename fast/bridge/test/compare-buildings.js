@@ -15,7 +15,7 @@ import { randomBuilding, randomRooms } from './random-building.js'
 /** `points`: of Bbio, for the whole. `groups`: the largest difference of one group. `needs`: of the three needs of the whole, in kWh/m². */
 export async function compareBuilding(study, tolerance = 1e-7) {
   let own
-  try { own = fast.bbio(study, { hours: true, anyway: true }) } catch (error) { return { refused: error.code ?? String(error), reason: error.message } }
+  try { own = fast.bbio(study, { hours: true }) } catch (error) { return { refused: error.code ?? String(error), reason: error.message } }
   const report = await T.simulate(study, { indicators: ['bbio'], hours: 'all' })
   if (report.bbio?.value === undefined) return { library: JSON.stringify(report.bbio).slice(0, 300) }
   const { value, detail: { components } } = report.bbio, hours = report.hours.bbio

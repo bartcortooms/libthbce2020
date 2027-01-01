@@ -830,6 +830,32 @@ fn shares_of_the_losses_of_tanks() {
     }
 }
 
+/// The same factor for the tank of a home and for that of a generation that serves this home alone, by 0 and by the number of the generation.
+#[test]
+fn a_share_of_losses_for_a_generation() {
+    let mut s = conventional();
+    let rooms = Rooms::of(&s);
+    let home = home_with_a_heat_pump();
+    let with = |v: &[f64], which: f64, factor: f64| joined(&[v, &[0.0; 10], &[1.0, 0.0, which, factor]]);
+    let own = rooms.layout(&joined(&[&[1.0, 1.0, 1.0], &home.own, &[0.0]]), &[0.0], &[0.0]);
+    let shared = rooms.layout(&joined(&[&[0.0, 0.0], &home.pipes, &home.taps]), &home.generation, &[0.0]);
+    let plain = s.run(&shared);
+    assert_eq!(s.run(&with(&shared, 0.0, 1.0)), plain);
+    for factor in [0.0, 1.5] {
+        let [a, b, c] = [with(&own, 0.0, factor), with(&shared, 0.0, factor), with(&shared, 1000.0, factor)].map(|v| s.run(&v));
+        println!("share of losses of {factor}: heating {} {}, plain {}", a[3], b[3], plain[3]);
+        for (x, y) in a[..28].iter().zip(&b) {
+            near(*x, *y, 1e-9);
+        }
+        assert_eq!(b, c);
+        // Less heating with more of the losses in the rooms.
+        assert!((b[3] - plain[3]) * (1.0 - factor) > 0.01);
+    }
+    for (which, factor) in [(0.0, -1.0), (1.0, 1.0), (1001.0, 1.0)] {
+        s.refused(&with(&shared, which, factor), "share of losses");
+    }
+}
+
 /// Three equal heat pumps of a generation warm two tanks. By the rule HOT_WATER_TIME_PER_MACHINE the time of the hot water counts 3 / 2 times before the rooms, as the input of a home says for its own machine. As published the numbers change nothing.
 #[test]
 fn hot_water_that_takes_the_time_of_several_machines() {
@@ -1115,6 +1141,23 @@ fn a_boiler_behind_a_heat_pump_for_hot_water() {
     // One that works saves gas and takes electricity.
     assert!(all[0][20] < 0.9 * alone[20] && all[0][5] > alone[5] + 1.0);
 
+    // Substations of a heat network in the place of the boiler, for the tank alone: behind a heat pump that never works they give what they give as its only heater, and behind one that works they have less to give.
+    let substations = [16000.0, 3.0, 0.0, 2.0, 8.0, 2.0, 0.4];
+    let mut network = |water: &[f64]| {
+        let none = [0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 2000.0, 3.0, 9000.0];
+        rooms.building(&mut s, &joined(&[&[1.0, 0.0, 1.0], &none, &[0.0], &of.taps]), &joined(&[&start(false), water, &[1.0, 1.0], &substations]), &[0.0])
+    };
+    let [only, never, works, apart] = [joined(&[&[1.0], &tank, &[0.0, 1.0, 0.3, 1200.0]]), tank_of(&whole, true)[1].clone(), tank_of(&upper, false)[1].clone(), tank_of(&behind, false)[1].clone()].map(|w| network(&w));
+    println!("a heat network in the tank: {} alone, {} behind nothing, {} and {} behind a heat pump", only[23], never[23], works[23], apart[23]);
+    for (x, y) in never[..28].iter().zip(&only) {
+        near(*x, *y, 1e-9);
+    }
+    for y in [&works, &apart] {
+        assert!(y[23] > 0.0 && y[23] < 0.9 * only[23] && y[5] > only[5] + 1.0 && y[22] == 0.0);
+    }
+    let rooms_too = joined(&[&start(true), &tank_of(&upper, false)[1], &[1.0, 1.0], &substations]);
+    s.refused(&rooms.layout(&joined(&[&[0.0, 0.0], &of.pipes, &of.taps]), &rooms_too, &[0.0]), "CEP-HEATER");
+
     // A heat pump for hot water in a generation that heats rooms without such a boiler, or with the heaters all together.
     let [_, shared] = tank_of(&[0.0], false);
     for generation in [joined(&[&start(true), &shared, &[1.0, 1.0], &boiler[1]]), joined(&[&start(true), &tank_of(&upper, false)[1], &[0.0, 1.0], &boiler[1]]), joined(&[&start(false), &tank_of(&upper, false)[1], &[0.0, 0.0]])] {
@@ -1396,19 +1439,27 @@ fn that_cools() -> Vec<f64> {
 }
 /// The house of `year/house.json` as a building of one group whose rooms generations heat and cool through pipes: `heat` and `cold` are its emitters and pipes, `coil` as in item 9 of a group.
 fn cooled_home(s: &Site, heat: &[[f64; 6]; 2], warm_pipes: [f64; 4], coil: f64, cold_pipes: [f64; 4], behind: &[f64]) -> Vec<f64> {
+    home_in_parts(s, &heat[0], &joined(&[&[0.0, 0.0], &warm_circuit(warm_pipes, 1.0)]), &joined(&[&[3.0], &heat[1], &[0.0, coil], &cold_circuit(cold_pipes, 1.0)]), behind)
+}
+/// Pipes in a group with a part of the flows, the lengths and the W of one that is as large as the home.
+fn warm_circuit([departure, ret, drop, flow]: [f64; 4], part: f64) -> Vec<f64> {
+    vec![2.0, 2.0, 2.0, departure, ret, drop, 20.0, 15.0, -9.5, flow * part, 0.05 * part, 30.0 * part, 40.0 * part, 0.25, 0.0, 0.0, 1.0]
+}
+fn cold_circuit([departure, ret, rise, flow]: [f64; 4], part: f64) -> Vec<f64> {
+    vec![2.0, 0.0, 2.0, departure, ret, rise, flow * part, 0.05 * part, 30.0 * part, 40.0 * part, 0.25, 0.0, 0.0, 1.0]
+}
+/// That home with `warm` from the kind of its heaters to their pipes, and `cold` as item 9.
+fn home_in_parts(s: &Site, emitter: &[f64; 6], warm: &[f64], cold: &[f64], behind: &[f64]) -> Vec<f64> {
     let j = read("../../spec/year/house.json");
     let numbers = Numbers { adults: schedule::adult_equivalents(&Default::default(), 100.0, 1.0), ..HOUSE };
     let part = common::part(j.get("house").unwrap(), &j, s.moisture, &numbers);
-    let [departure, ret, drop, flow] = warm_pipes;
-    let [cold_departure, cold_ret, rise, cold_flow] = cold_pipes;
     // The litres of a house, and not those of flats.
     let mut taps = hot_water(100.0, 1.0, Bath::Standard);
     taps[0] = weekly_litres(100.0) * tap_correction(1.0, 0.0, 0.0, Bath::Standard).unwrap();
     let group = joined(&[
-        &[0.0, 1.0, 120.0, 60.0, 20.0, 100.0, 1.0], &part, &heat[0], &[0.0, -9.5, 0.0, 0.0],
-        &[2.0, 2.0, 2.0, departure, ret, drop, 20.0, 15.0, -9.5, flow, 0.05, 30.0, 40.0, 0.25, 0.0, 0.0, 1.0],
+        &[0.0, 1.0, 120.0, 60.0, 20.0, 100.0, 1.0], &part, emitter, &[0.0, -9.5], warm,
         &taps, &[0.0],
-        &[3.0], &heat[1], &[0.0, coil, 2.0, 0.0, 2.0, cold_departure, cold_ret, rise, cold_flow, 0.05, 30.0, 40.0, 0.25, 0.0, 0.0, 1.0],
+        cold,
     ]);
     let outlets = [(120.0, 45.0), (30.0, 30.0), (15.0, 15.0)].map(|(high, normal)| vec![high, 0.0, normal, 1.0, 0.0, 1.15, 0.0, 0.0]);
     let fan = joined(&[&[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 3.0, 0.0, 0.0], &listed(&outlets), &[15.0, 25.0, 0.0]]);
@@ -1463,6 +1514,10 @@ fn a_network_of_cold_for_each_home() {
     let two = |part: f64, second: &[f64]| joined(&[&[2.0], &network(&[0.0], part, &flags), &network(&[1.0], 1.0 - part, second)]);
     let common = homes(&joined(&[&[1.0], &network(&[0.0, 1.0], 1.0, &flags)]));
     let [halves, first, other] = [two(0.5, &flags), two(1.0, &flags), two(0.5, &[0.0; 3])].map(|n| homes(&n));
+    // A generation of both homes has no factor for one of them.
+    for which in [0.0, 1000.0] {
+        s.refused(&joined(&[&common, &[0.0, 0.0, 1.0, 0.0, which, 0.5]]), "serves several groups");
+    }
     let [common, halves, first] = [common, halves, first].map(|v| s.run(&v));
     println!("networks of cold: {:?}\n{:?}", &common[..11], by_building(&first, 2));
     for (x, y) in halves.iter().zip(&common) {
@@ -1513,6 +1568,97 @@ fn a_home_with_several_fan_coils() {
         let v = home(&s, fans);
         s.refused(&v, "stand in emitters with fans");
     }
+}
+
+/// A circuit of a home: its part of the heat or of the cold, and the number of its network.
+type Circuits<'a> = &'a [(f64, usize)];
+
+/// The home with fan coils, with each set of them on a circuit of its own, warm and cold, on one machine that heats and cools. The circuits join in common pipes, all in one network or in several, and an electric heater beside them has a part of the heat (pp. 519 to 524, 588, 603 and 656).
+/// Circuits with their part of the flows, the lengths and the W are one circuit as large as all, and so are networks.
+#[test]
+fn a_home_with_circuits_of_several_emitters() {
+    let mut s = site();
+    const FANS: [f64; 4] = [50.0, 42.0, 8.0, 0.55];
+    const HEATER: f64 = 0.2;
+    // `floor`: the water of the last warm circuit.
+    let home = |s: &Site, warm: Circuits, cold: Circuits, floor: [f64; 4], coils: usize, apart: bool| {
+        let (emitter, cooler) = ([0.95, 0.5, 0.0, 1.8, 0.0, 1.0], [0.95, 0.5, 0.0, -1.8, 0.0, 1.1]);
+        let water = |k: usize| if k + 1 == warm.len() { floor } else { FANS };
+        let links: Vec<Vec<f64>> = warm.iter().enumerate().skip(1).map(|(k, (part, _))| joined(&[&[part * (1.0 - HEATER)], &warm_circuit(water(k), *part), &[0.0]])).collect();
+        let warm_side = joined(&[&[4.0], &listed(&links), &[0.0, 0.0], &warm_circuit(water(0), warm[0].0)]);
+        let chilled = [7.0, 12.0, 5.0, 1.0];
+        let links: Vec<Vec<f64>> = cold.iter().skip(1).map(|(part, _)| joined(&[&[*part, 1.1 * part, 2.0], &cold_circuit(chilled, *part)])).collect();
+        let cold_side = joined(&[&[5.0], &cooler, &[0.0], &listed(&links), &[2.0], &cold_circuit(chilled, cold[0].0)]);
+        // The networks: their groups, and the common pipes and the pump by their part.
+        let networks = |circuits: Circuits| -> Vec<(Vec<f64>, f64)> {
+            (0..=circuits.iter().map(|c| c.1).max().unwrap()).map(|n| {
+                let its = || circuits.iter().enumerate().filter(move |c| c.1.1 == n);
+                let groups: Vec<f64> = its().map(|c| c.0 as f64).collect();
+                (joined(&[&[groups.len() as f64], &groups]), its().map(|c| c.1.0).sum())
+            }).collect()
+        };
+        let pipes = |part: f64| [20.0 * part, 0.25, 10.0 * part, 0.25, 1.0];
+        let warm_nets = networks(warm);
+        let others: Vec<Vec<f64>> = warm_nets[1..].iter().map(|(groups, part)| joined(&[groups, &pipes(*part), &[1.0, 40.0 * part]])).collect();
+        let machines = if apart { warm_nets.len() } else { 1 };
+        let shared = joined(&[&warm_nets[0].0, &pipes(warm_nets[0].1), &[4.0], &listed(&others), &[1.0, 40.0 * warm_nets[0].1]]);
+        let cold_nets: Vec<Vec<f64>> = networks(cold).iter().enumerate().map(|(n, (groups, part))| {
+            let machine = if apart { n as f64 } else { 0.0 };
+            joined(&[&[machine], groups, &pipes(*part), &[1.0, 40.0 * part, 1.0, 1.0, machine]])
+        }).collect();
+        let fans: Vec<Vec<f64>> = cold.iter().map(|(w, _)| vec![*w, *w, 3.0, 0.0, 90.0 * w, 60.0 * w, 35.0 * w, 0.0, 1500.0 * w, 1100.0 * w, 750.0 * w]).collect();
+        let by_need: Vec<Vec<f64>> = (0..coils).map(|k| vec![0.0, k as f64, 1.0, k as f64]).collect();
+        let none = [0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 2000.0];
+        let (mut machine, mut chiller) = (heat_pump(3).0, that_cools());
+        // The W at rest are those of the heating.
+        chiller[50] = machine[50];
+        // kW and W of each of several equal machines.
+        for m in [&mut machine, &mut chiller] {
+            m[25..51].iter_mut().for_each(|x| *x /= machines as f64);
+        }
+        let heats = |shared: &[f64]| joined(&[&[1.0, 0.0, 1.0], shared, &[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 6900.0, 2.0], &machine]);
+        let heating = if apart { warm_nets.iter().flat_map(|(groups, part)| heats(&joined(&[groups, &pipes(*part), &[1.0, 40.0 * part]]))).collect() } else { heats(&shared) };
+        let cooling = vec![joined(&[&[0.0, 1.0, 0.0, 0.0], &chiller]); machines];
+        let behind = joined(&[
+            &[1.0 + machines as f64], &heating,
+            &[1.0, 0.0, 0.0, 1.0, 1.0, 0.0], &NO_SHARED_PIPES, &[0.0, 0.0], &[200.0, 1.4, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 2000.0, 0.0, 0.0],
+            &listed(&cooling), &[0.0; 3], &[1.0, 469.15, 1250.0], &[0.0],
+            &[1.0, 0.0], &listed(&fans), &listed(&cold_nets), &[0.0; 3],
+            &[1.0, 0.0, HEATER, 1.0], &none, &[3.0, 9000.0], &[0.0; 2],
+            &listed(&by_need),
+        ]);
+        home_in_parts(s, &emitter, &warm_side, &cold_side, &behind)
+    };
+    let one = [(1.0, 0)];
+    let v = home(&s, &one, &one, FANS, 1, false);
+    let whole = s.run(&v);
+    println!("one circuit: {whole:?}");
+    assert!(whole[3] > 1.0 && whole[4] > 0.5);
+    for (warm, cold) in [
+        (&[(0.1, 0), (0.3, 0), (0.2, 0), (0.4, 0)][..], &[(0.1, 0), (0.3, 0), (0.2, 0), (0.4, 0)][..]),
+        (&[(0.3, 0), (0.3, 0), (0.4, 1)][..], &[(0.6, 1), (0.4, 0)][..]),
+    ] {
+        let v = home(&s, warm, cold, FANS, cold.len(), false);
+        for (x, y) in s.run(&v).iter().zip(&whole) {
+            near(*x, *y, 1e-8);
+        }
+    }
+    // Two equal machines of half the size, each with half of every circuit.
+    let halves = [(0.3, 0), (0.2, 0), (0.3, 1), (0.2, 1)];
+    let v = home(&s, &halves, &halves, FANS, 4, true);
+    for (x, y) in s.run(&v)[..28].iter().zip(&whole) {
+        near(*x, *y, 1e-8);
+    }
+    // The floor has cooler water, in a network of its own: less is lost in its pipes.
+    let (warm, cold) = ([(0.3, 0), (0.3, 0), (0.4, 1)], [(0.6, 0), (0.4, 0)]);
+    let v = home(&s, &warm, &cold, [35.0, 28.0, 7.0, 0.55], 2, false);
+    let floor = s.run(&v);
+    println!("with a floor: {floor:?}");
+    assert!(floor[35] < whole[35] - 1.0);
+    let v = home(&s, &warm, &cold, FANS, 1, false);
+    s.refused(&v, "no fans in 17");
+    let v = home(&s, &warm, &[(0.1, 0), (1.0, 0)], FANS, 2, false);
+    s.refused(&v, "leave nothing");
 }
 
 /// `reversible-heat-pump-with-a-tank.json`: a heat pump that also warms the tank, and heats and cools the floor.

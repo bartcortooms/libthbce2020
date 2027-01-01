@@ -100,7 +100,13 @@ pub fn installed_lamps(rules: &Rules, usage: u8, room: usize, share: f64, daylig
     };
     let power = if usage == 17 && matches!(room, 19 | 20) { l.power.max(4.5) } else { l.power + added };
     let idle = if l.presence <= 2 && l.control <= 1 { 0.0 } else { l.idle };
-    Some(Lit { power, idle, c1: if l.presence == 0 { 1.0 } else { c1[l.presence as usize] }, control: l.control, divided: l.divided, ..of_the_bbio })
+    let c1 = match (usage, room, l.presence) {
+        (_, _, 0) => 1.0,
+        // A rest room with a switch alone.
+        (4, 5, 1) if rules.school_rest == SchoolRest::AsOthers => 0.8,
+        (_, _, p) => c1[p as usize],
+    };
+    Some(Lit { power, idle, c1, control: l.control, divided: l.divided, ..of_the_bbio })
 }
 
 /// Use of the lamps that remains with the light `e` of the day: Table 79, pp. 496 and 497.

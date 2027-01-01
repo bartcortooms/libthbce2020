@@ -48,12 +48,22 @@ const kilowatts = (table, machines = 1) => table.flat().map(watts => machines * 
 
 /** Hot water of offices or teaching: one of several tanks that are the same, with its part of the taps and pipes. */
 export function tankOfOffices(tanks, { usage, area }) {
-  const { count, pipes, taps, needAreaM2 = area, outsideBufferFactor: b, controller } = tanks, { emitter, network: { coldPlugsPerHour = 2 } } = lib.waterOfUse(usage), KIND = 'OFFICE_ECS_EMITTER'
-  const demand = lib.prepareOfficeEcsDemand({ kind: KIND, emitterId: 'taps', groupId: 'g', generationId: 'g', secondaryNetworkId: 'n', servedArea: needAreaM2 / count, ...taps, ...emitter })
-  const loss = length => pipeLoss(length / count, pipes.internalDiameterM, coldPlugsPerHour), length = pipes.lengthM === 'DEFAULT' ? lib.PIPE_M_PER_M2 * area : pipes.lengthM
+  const { outsideBufferFactor: b, controller, pipes } = tanks
   const storage = lib.prepareDhDirectJouleStorage(lib.storageOfOffices(tanks, { groupId: 'g', generationId: 'g', tankId: 't' }))
-  return [demand.correctedWeeklyMixed40Litres, demand.nominalWeeklyMixed40Litres, pipes.temperatureC, loss(length), loss(pipes.outside?.lengthM ?? 0), pipes.outside?.bufferFactor ?? 0, ...(b === undefined ? [1, 0] : [0, b]), 0,
+  return [...tapsOfOffices(tanks, { usage, area }), ...(b === undefined ? [1, 0] : [0, b]), 0,
     ...tankOf({ volume: tanks.volumeL, maximumTemperature: tanks.maximumTemperatureC + KELVIN }, raw(storage.effectiveLossCoefficient), controller, controller.sensorZone, pipes.temperatureC), tanks.nominalPowerW]
+}
+/** Litres a week, the temperature of the water and what its pipes lose inside and outside, for one of `count` equal tanks. */
+function tapsOfOffices({ count = 1, pipes, taps, needAreaM2 }, { usage, area }) {
+  const { emitter, network: { coldPlugsPerHour = 2 } } = lib.waterOfUse(usage), KIND = 'OFFICE_ECS_EMITTER'
+  const demand = lib.prepareOfficeEcsDemand({ kind: KIND, emitterId: 'taps', groupId: 'g', generationId: 'g', secondaryNetworkId: 'n', servedArea: (needAreaM2 ?? area) / count, ...taps, ...emitter })
+  const loss = length => pipeLoss(length / count, pipes.internalDiameterM, coldPlugsPerHour), length = pipes.lengthM === 'DEFAULT' ? lib.PIPE_M_PER_M2 * area : pipes.lengthM
+  return [demand.correctedWeeklyMixed40Litres, demand.nominalWeeklyMixed40Litres, pipes.temperatureC, loss(length), loss(pipes.outside?.lengthM ?? 0), pipes.outside?.bufferFactor ?? 0]
+}
+/** The tank that a machine for the rooms of offices also warms, as a generation has it, and the taps behind it. */
+export function tankOfMachine(tank, heating, { usage, area }) {
+  const { tank: declared, machine } = lib.machineWithTank(tank, heating, 'g')
+  return { taps: tapsOfOffices(tank, { usage, area }), water: [2, ...warmedTank(declared, lib.prepareIndirectHpStorage(declared), machine, tank.pipes.temperatureC)], pump: machine }
 }
 
 /** Litres a week, the pipes to the taps and where the tank stands: the same for every tank. */
