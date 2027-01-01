@@ -711,6 +711,37 @@ fn a_second_heater_in_two_ways() {
     }
 }
 
+/// Two equal groups with a tank each have the year of one generation with two such tanks for both, which share the hot water of both groups.
+#[test]
+fn equal_tanks_for_several_groups() {
+    let mut s = conventional();
+    let rooms = Rooms::of(&s);
+    let radiators = [1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 2000.0, 3.0, 9000.0, 0.0];
+    let group = joined(&[&[0.0], &rooms.inlets, &rooms.part, &rooms.emitter, &[0.0, -9.5], &radiators, &[900.0, 53.0, 5.0, 0.0, 1.0], &[0.0; 2]]);
+    let tank = [200.0, 1.4, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 2000.0];
+    let generation = |groups: &[f64], by: &[f64]| joined(&[&[1.0, 0.0, 0.0, 1.0, groups.len() as f64], groups, &[0.0; 8], by, &tank, &[0.0; 2]]);
+    let building = |generations: &[Vec<f64>]| joined(&[&[VERSION, 1.0, 1.0, 0.0, 1.0, 0.0, 100.0, 0.3, 2.0], &group, &group, &[0.0], &listed(generations), &[0.0; 4], &[1.0, 600.0, 1250.0, 600.0, 1250.0]]);
+    let each = s.run(&building(&[generation(&[0.0], &[0.0]), generation(&[1.0], &[0.0])]));
+    let both = s.run(&building(&[generation(&[0.0, 1.0], &[8.0, 2.0, 0.0])]));
+    println!("two tanks: {each:?}\n{both:?}");
+    for (x, y) in both[..42].iter().zip(&each) {
+        near(*x, *y, 1e-10);
+    }
+    // Hot water asked, given, and the losses of the tanks: the sum of the two.
+    for k in [44, 45, 50] {
+        near(both[k], each[k] + each[k + 10], 1e-10);
+    }
+    assert!(both[5] > 5.0 && both[50] > 100.0);
+    // The number 1 changes nothing, and 0 is refused, as are tanks that share one heater.
+    let [one, same] = [&[0.0][..], &[8.0, 1.0, 0.0]].map(|by| s.run(&building(&[generation(&[0.0, 1.0], by)])));
+    assert_eq!(one, same);
+    s.refused(&building(&[generation(&[0.0, 1.0], &[8.0, 0.0, 0.0])]), "equal tanks are 1 or more");
+    let home = home_with_a_heat_pump();
+    let at = home.generation.windows(4).position(|x| x == [0.0, 2.0, 200.0, 1.4]).unwrap() + 1;
+    let shared = joined(&[&home.generation[..at], &[8.0, 2.0], &home.generation[at..]]);
+    s.refused(&rooms.layout(&joined(&[&[0.0, 0.0], &home.pipes, &home.taps]), &shared, &[0.0]), "share a heater");
+}
+
 /// A wood boiler of a home for the rooms and a tank gives the same as one of a generation, burns wood for both, and with the losses and the efficiencies of a gas boiler of the same proof it still works with water of 70 °C.
 /// Behind a heat pump it is a second heater as a gas boiler is.
 #[test]
