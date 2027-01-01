@@ -5,6 +5,7 @@ const copy = value => globalThis.structuredClone(value)
 const dining = ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM', 'SERVICE_ROOM'], sports = ['SPORTS_HALL', 'SHOWERS', 'CIRCULATION', 'SERVICE_ROOM'], selling = ['LARGE_SALES_AREA', 'SALES_AREA', 'CIRCULATION', 'SANITARY']
 const kinds = { 3: undefined, 4: ['CLASSROOM', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY'], 5: ['CLASSROOM', 'LIBRARY', 'CIRCULATION', 'SANITARY'], 7: ['CLASSROOM', 'LECTURE_HALL', 'CIRCULATION', 'SANITARY'],
   13: dining, 14: dining, 15: dining, 16: dining, 17: selling,
+  10: ['BREAKFAST_ROOM', 'OFFICE', 'CIRCULATION', 'SANITARY'], 11: ['MEETING_ROOM', 'BAR', 'CIRCULATION', 'SANITARY'], 21: ['WAITING_ROOM', 'PRODUCTION_AREA', 'CIRCULATION', 'SANITARY'], 22: ['PASSENGER_AREA', 'SECURITY_CHECK', 'SHOP', 'SANITARY'],
   6: ['LIBRARY', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY'], 12: ['PLAYROOM', 'REST_ROOM', 'CIRCULATION', 'SANITARY'], 18: ['SHOWERS', 'SANITARY', 'CIRCULATION', 'SANITARY'], 25: sports, 26: dining, 27: dining, 28: sports }
 const surfaces = ['walls', 'roofs', 'floors', 'windows', 'linearThermalBridges']
 /** The offices of the specification in this use, `factor` times as large with heaters and a tank `factor` times as large. The fans of a shared unit stay those of the whole. */

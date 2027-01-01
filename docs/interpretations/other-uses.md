@@ -2,7 +2,7 @@
 
 Section and equation numbers are those of Annexe III unless another source is named. The interpretations have no official standing. [Every AMB number and its page](README.md).
 
-The Bbio, DH, Cep and Cep,nr are calculated for the four kinds of restaurants (uses 13 to 16 of Annexe III Tableau 4), for private sports buildings (use 28), for shops (use 17), for libraries (use 6), for crèches (use 12) and for changing rooms on their own (use 18). **No study has checked them.** A restaurant goes the same way as a [school canteen](teaching.md#dh-and-cep-of-school-canteens), and a private sports building the same way as a [school sports hall](sports-halls.md). A shop goes the way of [offices](offices.md), and its large sales area that of a sports hall. So do libraries, and crèches with the blinds of teaching. What is said there holds here too, with the numbers of this page. They are declared as in the guide ([restaurants](../parts.md#restaurants), [shops](../parts.md#shops), [libraries, crèches and changing rooms](../parts.md#libraries-crèches-and-changing-rooms)), or read from a [study file](../rsee/import.md#canteens-restaurants-and-sports-halls).
+The Bbio, DH, Cep and Cep,nr are calculated for the four kinds of restaurants (uses 13 to 16 of Annexe III Tableau 4), for private sports buildings (use 28), for shops (use 17), for libraries (use 6), for crèches (use 12), for changing rooms on their own (use 18), for the day parts of hotels (uses 10 and 11) and of health establishments (use 21) and for airports (use 22). **No study has checked them.** A restaurant goes the same way as a [school canteen](teaching.md#dh-and-cep-of-school-canteens), and a private sports building the same way as a [school sports hall](sports-halls.md). A shop goes the way of [offices](offices.md), and its large sales area that of a sports hall. So do libraries, hotels, health establishments and airports, and crèches with the blinds of teaching. What is said there holds here too, with the numbers of this page. They are declared as in the guide ([restaurants](../parts.md#restaurants), [shops](../parts.md#shops), [libraries, crèches and changing rooms](../parts.md#libraries-crèches-and-changing-rooms), [hotels, health establishments and airports](../parts.md#hotels-and-health-establishments-by-day-and-airports)), or read from a [study file](../rsee/import.md#canteens-restaurants-and-sports-halls).
 
 ## Bbio, DH and Cep
 
@@ -98,5 +98,34 @@ The Bbio, DH, Cep and Cep,nr are calculated for the four kinds of restaurants (u
   - *Windows.* In a group with a large sales area, `Type_volume` and `Type_Baie` say which rooms each window lights, as in a sports hall (AMB-505). In a group without one, a window that the file gives to a large volume lights the other rooms, with the note `NO_LARGE_ROOM`. Otherwise its light would be lost.
   - *Default airtightness* (`Valeur_Saisie_Defaut_Q4PaSurf` 0) is 3 m³/(h·m²) (AMB-572).
   - *Doubt:* medium. We have seen no file with a shop.
+- **AMB-668 · Hotels and health establishments by day, and airports** (§4.1.3, chapter 15, and the tables below). The text splits a hotel and a health establishment into a day part and a night part, each a use of its own. Here are the day parts.
+
+  | | Hotel, 0 to 2 stars (10) | Hotel, 3 to 5 stars (11) | Health (21) | Airport (22) | Source |
+  | --- | --- | --- | --- | --- | --- |
+  | People | 6 to 20 h, every day | 6 to 20 h, every day | 7 to 18 h, not on Sunday | 6 to 24 h, every day | chapter 15 |
+  | Normal and lowered heating | 19, 16 and 7 °C | 19, 16 and 7 °C | 21, 18 and 7 °C | 19, 16 and 16 °C | chapter 15 |
+  | Fresh air with and without people, m³/h per m² | 8 and 0 | 7 and 0 | 4.5 and 0 | 4 and 0.3 | Tableau 56-1, pp. 334 and 335 |
+  | Highest Bbio before the other terms | 134 | 163 | 133 | 248 | II.I and III.I.10, 11, 21 and 22 |
+  | Highest DH in category 1, with cooling in H2d and H3, and in category 2 | 1300, 3300 and 3400 °C·h | 1300, 3300 and 3400 °C·h | 1250, 3000 and 3300 °C·h | 12 100, 21 500 and 21 500 °C·h | III.III and III.IV |
+  | Cep and Cep,nr before the other terms | 252 and 235 | 281 and 234 | 180 and 165 | 253 and 191 | II.II and III.II.10, 11, 21 and 22 |
+  | Hot water at 40 °C, L per m² and week | 5.694 | 4.76 | 25.2 | 0.24 | Tableau 277, pp. 1053 and 1054 |
+  | Cold plugs | 2 | 2 | 2 | 2 | Tableau 279, p. 1072 |
+  | Trips in a lift for each person in a year | 2920 | 2920 | 2920 | 7665 | Tableau 310, pp. 1300 and 1301 |
+  | Part of the floor with people by day, for ceiling fans | 0.5179 | 0.79 | 0.65 | 1 | Tableau 257, pp. 995 and 996 |
+  | Shutters: family, Pocc and Pderog | offices, 0.8 and 0.25 | offices, 0.8 and 0.25 | offices, 0.5 and 0.25 | « autres usages », 0.9 and 0 | Figure 34, pp. 195 and 196 |
+  | Air crosses the building through open windows | no | no | no | yes | Tableau 43, pp. 265 and 266 |
+
+  - *Maxima.* They hold for permits from 1 May 2026, and category 3 has no highest DH. In category 3 a hotel gets 0.3 of its Bbio more, and nothing more for its Cep. The maxima of a health establishment depend on its area S. Its Bbio has 22 − 0.008 S points more up to 2000 m². Its Cep,nr has nothing more up to 2000 m², 49 − 0.026 S kWh/m² from there to 5000 m², and 78 less above. At 2000 and at 5000 m² these steps do not meet, by up to 6 points and 3 kWh/m². We follow the print. The Cep has the same share of its own mean.
+  - *Nobody stays the night.* Tableau 4 (p. 57) gives the indicator of lodging to the night parts only. So air can move between the storeys, and the windows follow the rules of offices.
+  - *People in the circulation of an airport.* Page 26 has 0.08 of them for each m², and so has the workbook, which then multiplies them by 0 in every week of the year. We follow the workbook, as for the hours of the other uses. With page 26 alone, people would give up to 1.1 W/m² more, averaged over the floor. *Doubt:* medium.
+  - *Hot water of a health establishment.* Its day part uses 25.2 L, and its night part 1.68 L, which looks exchanged. Chapter 15, Tableau 277 and the workbook agree, so we take it. *Doubt:* medium, and it weighs on the Cep.
+  - *The office of a small hotel* has 0.75 in Tableau 78, where every other use has 0.85 for an office. We take it as printed.
+  - *The workshop of a health establishment* (« aire de production ») is no room of large volume: the list on p. 482 names those of industry only. Nor do the lamps of shops in an airport count at least 4.5 W/m², which p. 481 says of shops as a building.
+  - *No hot water* in the project: heaters are assumed in an airport, and not in the other three, which the list of §9.24.2 (p. 1294) leaves out. Without hot water these have no Cep.
+  - *Closest rules* are those of offices, as the same physics. Nothing supports or contradicts them here.
+
 - **AMB-667 · Libraries, crèches and changing rooms in a study file** (Tableau 78 and chapter 15). `Locaux_Mediatheque` numbers the rooms of a library from 0 to 6, `Locaux_Creche_Garderie_Pouponieres` those of a crèche from 0 to 5, and `Locaux_Vestiaires` those of changing rooms from 0 to 2. The format does not explain the numbers. We read them in the order of the workbook: circulation, offices, toilets, service rooms, meeting rooms, reading rooms and multi-purpose rooms. In a crèche they are offices, circulation, meeting rooms, playrooms, rest rooms and toilets, and in changing rooms showers, toilets with changing rooms, and circulation.
   - *Doubt:* medium. We have seen no file of these uses.
+
+- **AMB-669 · Hotels and health establishments by day, and airports in a study file** (Tableau 78 and chapter 15). `Locaux_Hotel_1_ou_2etoiles_Jour` numbers the rooms of a small hotel from 0 to 3, `Locaux_Hotel_3_ou_4etoiles_Jour` those of a larger one from 0 to 5, `Locaux_Hopital_partie_jour` those of a health establishment from 0 to 6 and `Locaux_Transport_Aerogare` those of an airport from 0 to 5. The format does not explain the numbers. We read them in the order of the workbook. In a hotel: offices, circulation, toilets, breakfast rooms, and then seminar rooms and bars. In a health establishment: meeting rooms, showers, toilets, circulation, offices, production areas, and waiting and consulting rooms. In an airport: passenger areas, circulation, shops, offices, toilets with changing rooms, and security checks.
+  - *Doubt:* medium. We have seen no file of these uses, and Tableau 78 has another order for all four.

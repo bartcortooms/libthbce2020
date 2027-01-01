@@ -1,5 +1,5 @@
 /**
- * Explicit lighting locals of offices, teaching, canteens, shops, sports halls, libraries, crèches and changing rooms, Annexe III §7.1.
+ * Explicit lighting locals of offices, teaching, canteens, shops, sports halls, libraries, crèches, changing rooms, hotels and health establishments by day, and airports, Annexe III §7.1.
  *
  * The project integration ratios in §7.1.2 / §7.1.3.3 are distinct from
  * ch.15's conventional occupant/equipment scenario shares (REQ-039).
@@ -15,7 +15,8 @@ import type { OfficeLamps } from './office-lamps.js';
 export type OfficeRoomType = 'OFFICE' | 'MEETING_ROOM' | 'CIRCULATION' | 'SANITARY';
 /** The rooms of the uses in the library. Which of them a use has follows from Tableau 78. */
 export type RoomLightingLocalType = OfficeRoomType | 'CLASSROOM' | 'LECTURE_HALL' | 'COMPUTER_ROOM' | 'LIBRARY' | 'REST_ROOM' | 'STAFF_ROOM' | 'MULTIPURPOSE_ROOM'
-  | 'RESTAURANT' | 'KITCHEN' | 'SERVICE_ROOM' | 'SPORTS_HALL' | 'SHOWERS' | 'SALES_AREA' | 'LARGE_SALES_AREA' | 'PLAYROOM';
+  | 'RESTAURANT' | 'KITCHEN' | 'SERVICE_ROOM' | 'SPORTS_HALL' | 'SHOWERS' | 'SALES_AREA' | 'LARGE_SALES_AREA' | 'PLAYROOM'
+  | 'BREAKFAST_ROOM' | 'BAR' | 'PRODUCTION_AREA' | 'WAITING_ROOM' | 'PASSENGER_AREA' | 'SHOP' | 'SECURITY_CHECK';
 
 /** ✅ §7.1.3.3 (p. 482): of the rooms here, only the hall of a sports building and a sales area of more than 300 m² count as a large volume (AMB-664). */
 export const isLargeRoom = (type: RoomLightingLocalType): boolean => type === 'SPORTS_HALL' || type === 'LARGE_SALES_AREA';
@@ -155,6 +156,45 @@ const CHANGING_ROOMS_LIGHTING_PARAMETERS: RoomRows = {
   CIRCULATION: { eiRefLux: 100, c1: 0.75 },
 };
 
+/** @source ✅ The same table (p. 489), rows of use 10. An office has less here than in any other use (AMB-668). */
+const HOTEL_DAY_LIGHTING_PARAMETERS: RoomRows = {
+  OFFICE: { eiRefLux: 500, c1: 0.75 },
+  CIRCULATION: { eiRefLux: 100, c1: 0.75 },
+  SANITARY: { eiRefLux: 200, c1: 0.65 },
+  BREAKFAST_ROOM: { eiRefLux: 200, c1: 1.00 },
+};
+
+/** @source ✅ The same table (p. 489), rows of use 11. MEETING_ROOM is « salle de séminaires réunion » (AMB-668). */
+const LARGE_HOTEL_DAY_LIGHTING_PARAMETERS: RoomRows = {
+  OFFICE: { eiRefLux: 500, c1: 0.85 },
+  CIRCULATION: { eiRefLux: 100, c1: 0.75 },
+  SANITARY: { eiRefLux: 200, c1: 0.65 },
+  BREAKFAST_ROOM: { eiRefLux: 200, c1: 1.00 },
+  MEETING_ROOM: { eiRefLux: 500, c1: 0.75 },
+  BAR: { eiRefLux: 200, c1: 1.00 },
+};
+
+/** @source ✅ The same table (p. 490), rows of use 21. PRODUCTION_AREA is « Aire de production » and WAITING_ROOM « Salle d'attente et de consultation » (AMB-668). */
+const HEALTH_DAY_LIGHTING_PARAMETERS: RoomRows = {
+  MEETING_ROOM: { eiRefLux: 500, c1: 0.65 },
+  SHOWERS: { eiRefLux: 200, c1: 0.65 },
+  SANITARY: { eiRefLux: 200, c1: 0.65 },
+  CIRCULATION: { eiRefLux: 200, c1: 1.00 },
+  OFFICE: { eiRefLux: 500, c1: 0.85 },
+  PRODUCTION_AREA: { eiRefLux: 500, c1: 0.95 },
+  WAITING_ROOM: { eiRefLux: 500, c1: 1.00 },
+};
+
+/** @source ✅ The same table (p. 490), rows of use 22. PASSENGER_AREA is « Espace voyageurs », SHOP « Commerces » and SECURITY_CHECK « Inspection filtrage » (AMB-668). */
+const AIRPORT_LIGHTING_PARAMETERS: RoomRows = {
+  PASSENGER_AREA: { eiRefLux: 200, c1: 1.00 },
+  CIRCULATION: { eiRefLux: 150, c1: 0.75 },
+  SHOP: { eiRefLux: 300, c1: 1.00 },
+  OFFICE: { eiRefLux: 500, c1: 0.85 },
+  SANITARY: { eiRefLux: 200, c1: 0.65 },
+  SECURITY_CHECK: { eiRefLux: 500, c1: 1.00 },
+};
+
 const parametersByUse: Partial<Record<UsageType, RoomRows>> = {
   [UsageType.SPORTS_FACILITY]: SPORTS_FACILITY_LIGHTING_PARAMETERS,
   [UsageType.PRIVATE_SPORTS_FACILITY]: SPORTS_FACILITY_LIGHTING_PARAMETERS,
@@ -162,6 +202,10 @@ const parametersByUse: Partial<Record<UsageType, RoomRows>> = {
   [UsageType.LIBRARY]: LIBRARY_LIGHTING_PARAMETERS,
   [UsageType.DAY_NURSERY]: DAY_NURSERY_LIGHTING_PARAMETERS,
   [UsageType.CHANGING_ROOMS]: CHANGING_ROOMS_LIGHTING_PARAMETERS,
+  [UsageType.HOTEL_DAY]: HOTEL_DAY_LIGHTING_PARAMETERS,
+  [UsageType.LARGE_HOTEL_DAY]: LARGE_HOTEL_DAY_LIGHTING_PARAMETERS,
+  [UsageType.HEALTH_DAY]: HEALTH_DAY_LIGHTING_PARAMETERS,
+  [UsageType.AIRPORT]: AIRPORT_LIGHTING_PARAMETERS,
   [UsageType.RESTAURANT_ALL_DAY]: RESTAURANT_LIGHTING_PARAMETERS,
   [UsageType.RESTAURANT_ONE_MEAL]: RESTAURANT_LIGHTING_PARAMETERS,
   [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: RESTAURANT_LIGHTING_PARAMETERS,

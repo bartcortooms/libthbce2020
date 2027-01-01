@@ -13,6 +13,7 @@ export const FIRST_PERMITS: Partial<Record<UsageType, string>> = {
   [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: '2026-05-01', [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: '2026-05-01', [UsageType.SPORTS_FACILITY]: '2026-05-01',
   [UsageType.RESTAURANT_ALL_DAY]: '2026-05-01', [UsageType.RESTAURANT_ONE_MEAL]: '2026-05-01', [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: '2026-05-01', [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: '2026-05-01', [UsageType.PRIVATE_SPORTS_FACILITY]: '2026-05-01', [UsageType.SHOP]: '2026-05-01',
   [UsageType.LIBRARY]: '2026-05-01', [UsageType.DAY_NURSERY]: '2026-05-01', [UsageType.CHANGING_ROOMS]: '2026-05-01',
+  [UsageType.HOTEL_DAY]: '2026-05-01', [UsageType.LARGE_HOTEL_DAY]: '2026-05-01', [UsageType.HEALTH_DAY]: '2026-05-01', [UsageType.AIRPORT]: '2026-05-01',
 };
 
 const ZONES = ['H1a', 'H1b', 'H1c', 'H2a', 'H2b', 'H2c', 'H2d', 'H3'];
@@ -22,13 +23,14 @@ export function placeInZones(climateZone: string): number {
   if (place < 0) throw new Error(`Unknown climate zone: ${climateZone}`);
   return place;
 }
-/** Mbsurf_tot or Mcsurf_tot up to an area of `upToM2`: (amount − perM2 × Sref) / `of`, and nothing above it. */
-export interface AreaTerm { readonly amount: number; readonly perM2: number; readonly upToM2: number }
+/** Mbsurf_tot or Mcsurf_tot: (amount − perM2 × Sref) / `of` up to an area of `upToM2`, and `beyond` / `of` above it. Nothing counts up to `aboveM2`. Both are 0 when left out. */
+export interface AreaTerm { readonly amount: number; readonly perM2: number; readonly upToM2: number; readonly aboveM2?: number; readonly beyond?: number }
 /** @internal Without the term for a use that has none. Sref is the area of all parts with this use. */
 export function areaTermOf(term: AreaTerm | undefined, of: number, areaM2: number | undefined, usage: UsageType): ExactRegulatoryValue {
   if (term === undefined) return decimal(0);
   if (areaM2 === undefined || !(areaM2 > 0) || !Number.isFinite(areaM2)) throw new Error(`The maxima of usage ${usage} depend on its useful area in m²; received ${String(areaM2)}.`);
-  return areaM2 > term.upToM2 ? decimal(0) : divide(subtract(decimal(term.amount), multiply(decimal(term.perM2), decimal(areaM2))), decimal(of));
+  if (areaM2 <= (term.aboveM2 ?? 0)) return decimal(0);
+  return divide(areaM2 > term.upToM2 ? decimal(term.beyond ?? 0) : subtract(decimal(term.amount), multiply(decimal(term.perM2), decimal(areaM2))), decimal(of));
 }
 interface Ceiling {
   /** Bbio_maxmoyen, in points. */
@@ -98,6 +100,45 @@ const ceilings: Partial<Record<UsageType, Ceiling>> = {
       '<400m': [0.05, 0.1, 0.1, -0.05, 0, -0.1, 0, -0.1],
       '400-800m': [0.3, 0.3, 0.25, 0.2, 0.25, 0.05, 0.1, 0],
       '>800m': [0.55, 0.55, 0.5, 0.45, 0.5, 0.3, 0.25, 0.15],
+    },
+  },
+  // III.I.10 (AMB-668).
+  [UsageType.HOTEL_DAY]: {
+    mean: 134,
+    geography: {
+      '<400m': [0.1, 0.15, 0.25, -0.1, 0, 0, 0.35, 0.25],
+      '400-800m': [0.25, 0.3, 0.35, 0.05, 0.15, 0.05, 0.3, 0.15],
+      '>800m': [0.45, 0.55, 0.5, 0.3, 0.35, 0.2, 0.35, 0.15],
+    },
+    noise: [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3],
+  },
+  // III.I.11 (AMB-668).
+  [UsageType.LARGE_HOTEL_DAY]: {
+    mean: 163,
+    geography: {
+      '<400m': [0.05, 0.15, 0.2, -0.1, 0, -0.05, 0.25, 0.1],
+      '400-800m': [0.25, 0.3, 0.3, 0.1, 0.15, 0.05, 0.25, 0.1],
+      '>800m': [0.45, 0.5, 0.45, 0.3, 0.35, 0.2, 0.3, 0.15],
+    },
+    noise: [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3],
+  },
+  // III.I.21 (AMB-668).
+  [UsageType.HEALTH_DAY]: {
+    mean: 133,
+    geography: {
+      '<400m': [0.05, 0.15, 0.2, -0.05, 0, 0, 0.25, 0.2],
+      '400-800m': [0.15, 0.2, 0.2, 0.05, 0.05, 0, 0.2, 0.1],
+      '>800m': [0.25, 0.3, 0.25, 0.15, 0.2, 0.1, 0.15, 0.1],
+    },
+    area: { amount: 22, perM2: 0.008, upToM2: 2000 },
+  },
+  // III.I.22 (AMB-668).
+  [UsageType.AIRPORT]: {
+    mean: 248,
+    geography: {
+      '<400m': [0.05, 0.1, 0.15, -0.05, 0, 0.05, 0.2, 0.2],
+      '400-800m': [0.1, 0.15, 0.2, 0, 0.1, 0.05, 0.2, 0.15],
+      '>800m': [0.05, 0.15, -0.05, 0, 0.1, 0.25, 0.25, 0.05],
     },
   },
   // III.I.13 (AMB-662).

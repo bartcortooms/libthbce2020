@@ -1,7 +1,7 @@
 /**
- * The highest Cep and Cep,nr of restaurants, shops, libraries, crèches, changing rooms, sports halls and school canteens, for permits from 1 May 2026. That of homes is in the calculators of their maxima.
- * @source ✅ Annexe à l'article R.172-4, II.II and III.II.6, 12 to 18 and 25 to 28: the table of the means, and Mcgéo, Mcsurf_tot and Mccat of each use. Mccombles, Mcsurf_moy and, from July 2026, McHSP are 0.
- * The edition from 1 May 2026 and the one from 1 July 2026 have the same values (AMB-646, AMB-643, AMB-662, AMB-664 and AMB-666).
+ * The highest Cep and Cep,nr of restaurants, shops, libraries, crèches, changing rooms, the day parts of hotels and health establishments, airports, sports halls and school canteens, for permits from 1 May 2026. That of homes is in the calculators of their maxima.
+ * @source ✅ Annexe à l'article R.172-4, II.II and III.II.6, 10 to 18, 21, 22 and 25 to 28: the table of the means, and Mcgéo, Mcsurf_tot and Mccat of each use. Mccombles, Mcsurf_moy and, from July 2026, McHSP are 0.
+ * The edition from 1 May 2026 and the one from 1 July 2026 have the same values (AMB-646, AMB-643, AMB-662, AMB-664, AMB-666 and AMB-668).
  */
 import { UsageType } from '../building/types.js';
 import { getAltitudeBand } from './climate-zones.js';
@@ -77,6 +77,39 @@ const ceilings: Partial<Record<UsageType, Means>> = {
       '<400m': [0.05, 0.1, 0.05, 0, 0, -0.05, 0, -0.05],
       '400-800m': [0.15, 0.15, 0.15, 0.1, 0.15, 0.05, 0.05, -0.05],
       '>800m': [0.3, 0.3, 0.3, 0.25, 0.25, 0.15, 0.15, 0.05],
+    },
+  },
+  [UsageType.HOTEL_DAY]: {
+    cep: 252, cepNr: 235,
+    geography: {
+      '<400m': [0.05, 0.1, 0.1, -0.05, 0, 0.05, 0.15, 0.1],
+      '400-800m': [0.1, 0.15, 0.15, 0, 0.05, 0.05, 0.15, 0.1],
+      '>800m': [0.2, 0.2, 0.2, 0.1, 0.15, 0.1, 0.15, 0.05],
+    },
+  },
+  [UsageType.LARGE_HOTEL_DAY]: {
+    cep: 281, cepNr: 234,
+    geography: {
+      '<400m': [0.05, 0.1, 0.1, 0, 0, 0, 0.1, 0.1],
+      '400-800m': [0.1, 0.15, 0.15, 0.05, 0.05, 0.05, 0.1, 0.05],
+      '>800m': [0.2, 0.25, 0.2, 0.15, 0.15, 0.1, 0.15, 0.05],
+    },
+  },
+  [UsageType.HEALTH_DAY]: {
+    cep: 180, cepNr: 165,
+    geography: {
+      '<400m': [0.05, 0.1, 0.1, -0.05, 0, -0.05, 0.1, 0.1],
+      '400-800m': [0.15, 0.15, 0.15, 0.1, 0.1, 0.05, 0.15, 0.1],
+      '>800m': [0.3, 0.35, 0.3, 0.25, 0.25, 0.15, 0.2, 0.2],
+    },
+    area: { amount: 49, perM2: 0.026, aboveM2: 2000, upToM2: 5000, beyond: -78 },
+  },
+  [UsageType.AIRPORT]: {
+    cep: 253, cepNr: 191,
+    geography: {
+      '<400m': [-0.05, 0, 0.05, -0.05, 0, 0, 0.1, 0.1],
+      '400-800m': [-0.05, 0, 0.05, -0.1, 0.1, 0.2, 0.25, 0],
+      '>800m': [0.05, 0.1, -0.05, 0, 0.05, 0.15, 0.15, 0],
     },
   },
   [UsageType.SHOP]: {

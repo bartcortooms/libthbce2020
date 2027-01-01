@@ -22,6 +22,10 @@ const codes: Record<number, Use> = {
   6: 'library',
   12: 'creche',
   18: 'changing-rooms',
+  10: 'hotel-day',
+  11: 'large-hotel-day',
+  21: 'health-day',
+  22: 'airport',
   25: 'sports-hall',
   26: 'canteen',
   27: 'canteen-three-meals',
@@ -46,6 +50,10 @@ const uses: readonly Use[] = [
   'library',
   'creche',
   'changing-rooms',
+  'hotel-day',
+  'large-hotel-day',
+  'health-day',
+  'airport',
   'sports-hall',
   'private-sports'
 ]
@@ -288,6 +296,45 @@ const names: Record<Use, () => UseNames> = {
     ofArea: L('de vestiaires', 'of changing room'),
     among: L('des vestiaires', 'changing rooms'),
     masculine: L('ce vestiaire', 'this changing room')
+  }),
+  'hotel-day': () => ({
+    title: L('Hôtel, partie jour', 'Hotel, day part'),
+    the: L('la partie jour de l’hôtel', 'the day part of the hotel'),
+    of: L('de la partie jour de l’hôtel', 'of the day part of the hotel'),
+    own: L('de la partie jour de l’hôtel', 'of the day part of the hotel'),
+    inStudy: L('La partie jour de l’hôtel de l’étude', 'The day part of the hotel of the study'),
+    ofArea: L('d’hôtel, partie jour', 'of hotel, day part'),
+    among: L('un hôtel de 0 à 2 étoiles, partie jour', 'a hotel of 0 to 2 stars, day part')
+  }),
+  'large-hotel-day': () => ({
+    title: L('Hôtel, partie jour', 'Hotel, day part'),
+    the: L('la partie jour de l’hôtel', 'the day part of the hotel'),
+    of: L('de la partie jour de l’hôtel', 'of the day part of the hotel'),
+    own: L('de la partie jour de l’hôtel', 'of the day part of the hotel'),
+    inStudy: L('La partie jour de l’hôtel de l’étude', 'The day part of the hotel of the study'),
+    ofArea: L('d’hôtel, partie jour', 'of hotel, day part'),
+    among: L('un hôtel de 3 à 5 étoiles, partie jour', 'a hotel of 3 to 5 stars, day part')
+  }),
+  'health-day': () => ({
+    title: L('Santé, partie jour', 'Health, day part'),
+    the: L('la partie jour de l’établissement de santé', 'the day part of the health establishment'),
+    of: L('de la partie jour de l’établissement de santé', 'of the day part of the health establishment'),
+    own: L('de la partie jour de l’établissement de santé', 'of the day part of the health establishment'),
+    inStudy: L(
+      'La partie jour de l’établissement de santé de l’étude',
+      'The day part of the health establishment of the study'
+    ),
+    ofArea: L('d’établissement de santé, partie jour', 'of health establishment, day part'),
+    among: L('un établissement de santé, partie jour', 'a health establishment, day part')
+  }),
+  airport: () => ({
+    title: L('Aérogare', 'Airport terminal'),
+    the: L('l’aérogare', 'the airport terminal'),
+    of: L('de l’aérogare', 'of the airport terminal'),
+    own: L('de l’aérogare', 'of the airport terminal'),
+    inStudy: L('L’aérogare de l’étude', 'The airport terminal of the study'),
+    ofArea: L('d’aérogare', 'of airport terminal'),
+    among: L('une aérogare', 'an airport terminal')
   }),
   'private-sports': () => ({
     title: L('Établissement sportif privé', 'Private sports building'),

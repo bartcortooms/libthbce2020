@@ -1,11 +1,12 @@
-// The uses of a building without homes that the page shows, from a study: offices, schools, restaurants, shops, libraries, crèches, changing rooms, canteens, sports halls and higher education. All that
+// The uses of a building without homes that the page shows, from a study: offices, schools, restaurants, shops, libraries, crèches, changing rooms, hotels and health establishments by day, airports, canteens, sports halls and higher education. All that
 // is said of one use and not of the others stands in this record: a new use needs its words here and nothing else. What
 // holds for each of them says « le bâtiment » and stands where it is said.
 import { L } from './i18n.ts'
 import type { Figure } from './types.ts'
 
 /** Annexe III, Tableau 4. */
-export type UseWithoutHomes = 3 | 4 | 5 | 6 | 7 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 25 | 26 | 27 | 28
+export type UseWithoutHomes =
+  3 | 4 | 5 | 6 | 7 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 21 | 22 | 25 | 26 | 27 | 28
 /** On how little the figures rest: `few` stands beside them, `far` has the amounts, for who asks why there are two. */
 interface Compared {
   few: string
@@ -62,7 +63,7 @@ const noHall = (): Compared => ({
     'We have not opened or compared any study of a sports hall yet.'
   )
 })
-/** Nor of a use that stands in the text alone (AMB-664 and AMB-666). */
+/** Nor of a use that stands in the text alone (AMB-664, AMB-666 and AMB-668). */
 const noStudyOf = (fr: string, en: string): UseWords['compared'] => {
   const found = {
     few: L(
@@ -358,6 +359,78 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
       'playrooms, rest rooms, offices, meeting rooms, circulation, toilets'
     ),
     compared: noStudyOf('de crèche', 'a crèche')
+  }),
+  10: () => ({
+    title: L('Un hôtel de 0 à 2 étoiles, partie jour.', 'A hotel of 0 to 2 stars, its day part.'),
+    kind: L('hôtel de 0 à 2 étoiles, partie jour', 'hotel of 0 to 2 stars, day part'),
+    ofArea: L('d’hôtel, partie jour', 'of hotel, day part'),
+    ofOne: L('d’un hôtel', 'of a hotel'),
+    the: L('l’hôtel', 'the hotel'),
+    of: L('de l’hôtel', 'of the hotel'),
+    inside: L('dans l’hôtel', 'in the hotel'),
+    this: L('cet hôtel', 'this hotel'),
+    assumedEmpty: L('hôtel supposé vide', 'hotel assumed empty'),
+    empty: L('hôtel vide', 'empty hotel'),
+    occupied: L('hôtel occupé', 'hotel in use'),
+    rooms: L(
+      'bureaux, circulations, sanitaires, salle des petits déjeuners',
+      'offices, circulation, toilets, breakfast room'
+    ),
+    compared: noStudyOf('d’hôtel', 'a hotel')
+  }),
+  11: () => ({
+    title: L('Un hôtel de 3 à 5 étoiles, partie jour.', 'A hotel of 3 to 5 stars, its day part.'),
+    kind: L('hôtel de 3 à 5 étoiles, partie jour', 'hotel of 3 to 5 stars, day part'),
+    ofArea: L('d’hôtel, partie jour', 'of hotel, day part'),
+    ofOne: L('d’un hôtel', 'of a hotel'),
+    the: L('l’hôtel', 'the hotel'),
+    of: L('de l’hôtel', 'of the hotel'),
+    inside: L('dans l’hôtel', 'in the hotel'),
+    this: L('cet hôtel', 'this hotel'),
+    assumedEmpty: L('hôtel supposé vide', 'hotel assumed empty'),
+    empty: L('hôtel vide', 'empty hotel'),
+    occupied: L('hôtel occupé', 'hotel in use'),
+    rooms: L(
+      'bureaux, circulations, sanitaires, salle des petits déjeuners, salles de séminaires, bar',
+      'offices, circulation, toilets, breakfast room, seminar rooms, bar'
+    ),
+    compared: noStudyOf('d’hôtel', 'a hotel')
+  }),
+  21: () => ({
+    title: L('Un établissement de santé, partie jour.', 'A health establishment, its day part.'),
+    kind: L('établissement de santé, partie jour', 'health establishment, day part'),
+    ofArea: L('d’établissement de santé, partie jour', 'of health establishment, day part'),
+    ofOne: L('d’un établissement de santé', 'of a health establishment'),
+    the: L('l’établissement de santé', 'the health establishment'),
+    of: L('de l’établissement de santé', 'of the health establishment'),
+    inside: L('dans l’établissement de santé', 'in the health establishment'),
+    this: L('cet établissement de santé', 'this health establishment'),
+    assumedEmpty: L('établissement supposé vide', 'building assumed empty'),
+    empty: L('établissement vide', 'empty building'),
+    occupied: L('établissement occupé', 'building in use'),
+    rooms: L(
+      'salles d’attente et de consultation, bureaux, salles de réunion, aire de production, circulations, sanitaires, douches',
+      'waiting and consulting rooms, offices, meeting rooms, production area, circulation, toilets, showers'
+    ),
+    compared: noStudyOf('d’établissement de santé', 'a health establishment')
+  }),
+  22: () => ({
+    title: L('Une aérogare.', 'An airport terminal.'),
+    kind: L('aérogare', 'airport terminal'),
+    ofArea: L('d’aérogare', 'of airport terminal'),
+    ofOne: L('d’une aérogare', 'of an airport terminal'),
+    the: L('l’aérogare', 'the airport terminal'),
+    of: L('de l’aérogare', 'of the airport terminal'),
+    inside: L('dans l’aérogare', 'in the airport terminal'),
+    this: L('cette aérogare', 'this airport terminal'),
+    assumedEmpty: L('aérogare supposée vide', 'airport terminal assumed empty'),
+    empty: L('aérogare vide', 'empty airport terminal'),
+    occupied: L('aérogare occupée', 'airport terminal in use'),
+    rooms: L(
+      'espaces voyageurs, circulations, commerces, bureaux, sanitaires, inspection filtrage',
+      'passenger areas, circulation, shops, offices, toilets, security check'
+    ),
+    compared: noStudyOf('d’aérogare', 'an airport terminal')
   }),
   18: () => ({
     title: L('Des vestiaires seuls.', 'Changing rooms on their own.'),

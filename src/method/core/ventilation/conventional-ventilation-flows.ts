@@ -252,7 +252,7 @@ export function residentialOutletPeakFlow(rooms: ResidentialDwellingWetRoomInven
 // ---------------------------------------------------------------------------
 
 /** Tertiary usages with in-method conventional Bbio flows (§6.2.3.1.3). */
-export type TertiaryVentilationUsage = 'office' | 'primary_education' | 'secondary_education' | 'higher_education' | 'restaurant' | 'school_canteen' | 'sports_facility' | 'shop' | 'library' | 'day_nursery' | 'changing_rooms';
+export type TertiaryVentilationUsage = 'office' | 'primary_education' | 'secondary_education' | 'higher_education' | 'restaurant' | 'school_canteen' | 'sports_facility' | 'shop' | 'library' | 'day_nursery' | 'changing_rooms' | 'hotel_day' | 'large_hotel_day' | 'health_day' | 'airport';
 
 export interface TertiaryConventionalFlows {
   /** Occupied (Ivent = vrai) flow q_max (m³/h) — Eqs 399 and 402. */
@@ -281,6 +281,10 @@ const TERTIARY_FLOW_COEFFS: Record<
   library: { occupiedRate: 5.6, unoccupiedRate: 0.46 }, // Table 56-1, use 6
   day_nursery: { occupiedRate: 4.7, unoccupiedRate: 0.75 }, // Table 56-1, use 12
   changing_rooms: { occupiedRate: 6.7, unoccupiedRate: 6.7 }, // Table 56-1 (p. 335), use 18: as much at night
+  hotel_day: { occupiedRate: 8, unoccupiedRate: 0 }, // Table 56-1, use 10: 60 m³/h without people
+  large_hotel_day: { occupiedRate: 7, unoccupiedRate: 0 }, // Table 56-1, use 11: the same
+  health_day: { occupiedRate: 4.5, unoccupiedRate: 0 }, // Table 56-1, use 21: the same
+  airport: { occupiedRate: 4, unoccupiedRate: 0.3 }, // Table 56-1, use 22
   sports_facility: { occupiedRate: 3, unoccupiedRate: 0 }, // Table 56-1, uses 25 and 28: 60 m³/h without people, whatever the area
 };
 
