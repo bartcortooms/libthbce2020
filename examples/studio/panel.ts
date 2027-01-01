@@ -20,6 +20,7 @@ import { sizeOffer } from './equipment.ts'
 import { oldWindows } from './glazing.ts'
 import { countsOf, countWords, panesOf, withPaneU } from './pane-words.ts'
 import { paneKeys } from './panes.ts'
+import { groundForm } from './ground-form.ts'
 import { rangeOf } from './ranges.ts'
 import { exacts, titles, wordsFor } from './options.ts'
 import { answered, canAssume, hasKinds, kindsOf, knownOf, questionsOf } from './kinds.ts'
@@ -824,6 +825,7 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
     { trial, fig } = state,
     tried = trial?.setting === key ? trial.to : undefined,
     inputs = beside(key, start, tried),
+    onScreen = tried ?? inputs,
     name = titles(inputs)[key],
     list = kindsOf(key, inputs, tried)
   const after = (item: Choice) => ({ ...inputs, ...item.patch }),
@@ -899,7 +901,7 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
         'aria-disabled': item.blocked ? 'true' : undefined,
         'aria-label': [words, value, item.blocked, item.follows, ...spoken(item)].filter(Boolean).join(', '),
         onclick: () => {
-          if (!item.blocked && !on(item)) take(key, item, inputs, tried ?? inputs)
+          if (!item.blocked && !on(item)) take(key, item, inputs, onScreen)
         }
       },
       h(
@@ -930,10 +932,10 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
   const dh = (i: number) => (list[i] ? figures(list[i], 'dh') : undefined),
     intro = introOf(key, inputs, key === 'future' ? coolerWhenWarmer(list, inputs, dh) : ''),
     seen = list.flatMap(item => mains.map(k => near(item, k))).filter(item => item?.over)
-  const words = [intro ? h('p', rich(intro)) : null, asThickness(key, tried ?? inputs), lossHere(key), knownHere(key)],
+  const words = [intro ? h('p', rich(intro)) : null, asThickness(key, onScreen), lossHere(key), knownHere(key)],
     small = phone(),
-    asks = askKind(key, inputs, tried ?? inputs, { cells: item => mains.map(k => cell(item, k)), spoken }),
-    { form, note } = notesOn(key, asks, tried ?? inputs, small)
+    asks = askKind(key, inputs, onScreen, { cells: item => mains.map(k => cell(item, k)), spoken }),
+    { form, note } = notesOn(key, asks, onScreen, small)
   return h(
     'section.house.choose',
     small
@@ -953,9 +955,7 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
                 why
               ),
             notes: list.map(item => item.blocked ?? item.follows),
-            chosen: wordsFor(key, tried ?? inputs)
-              .filter(Boolean)
-              .join(L(' : ', ': '))
+            chosen: wordsFor(key, onScreen).filter(Boolean).join(L(' : ', ': '))
           })
         ]
       : null,
@@ -971,8 +971,9 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
         )
       : null,
     redNote(seen),
-    exactly(key, tried ?? inputs),
-    key === 'size' ? part(AnySize, { start: inputs, size: (tried ?? inputs).size }) : null,
+    exactly(key, onScreen),
+    groundForm(key, onScreen),
+    key === 'size' ? part(AnySize, { start: inputs, size: onScreen.size }) : null,
     key === 'filing' ? part(FilingDate, { filing: inputs.filing }) : null
   )
 }

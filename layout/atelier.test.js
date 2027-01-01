@@ -2906,6 +2906,8 @@ describe('The plan of the visitor’s house', () => {
       expect((await letters()).toSorted()).toEqual(['A', 'B', 'B', 'B'])
       await calculated(page)
       await sound(page, 'the plan with two kinds of glazing')
+      // On a phone this stands under the plan, once however often it is drawn.
+      expect(await page.locator('.uncounted').count()).toBe(1)
       const old = await figure()
       await page.locator('[data-key="plan-done"]').click()
       await page.locator('[data-key="described"]').click()
@@ -4111,6 +4113,39 @@ describe('A phone', () => {
         await close()
       }
     )
+  it('takes the values of a heat pump on the ground, and gives them back', { timeout: 120000 }, async () => {
+    for (const [size, language] of both) {
+      const inputs = { ...describedInputs({ storeys: 'two' }), heat: 'ground-cooled', water: 'same' },
+        link =
+          '#study=' + encodeURIComponent(JSON.stringify(snapshot(true, { inputs, fig: 'dh', near: 0, hour: null }))),
+        { page, errors, close } = await visit(size, language, 'reduce', link),
+        dh = () => page.locator('#value-dh').innerText(),
+        before = await dh(),
+        say = async (key, value) => {
+          await page.locator('#own-' + key).fill(value)
+          await page.keyboard.press('Tab')
+          await calculated(page)
+        }
+      if (isPhone(size[0])) await openSettings(page)
+      await openRow(page, 'heat')
+      await page.locator('[data-key="ground-own"]').click()
+      await say('groundSummer', '15')
+      expect(await dh()).not.toBe(before)
+      // The limit follows the water of the floor, and what does not go together leaves the figures alone.
+      await say('floorWater', '20')
+      expect(await page.locator('#own-floorLimit').inputValue()).toBe('18')
+      await say('groundWinter', '17')
+      await page.locator('.probeRow [role="alert"]').waitFor()
+      await sound(page, [language, 'ground'].join(' '))
+      await page.locator('[data-key="unknown-floorWater"]').click()
+      await page.locator('[data-key="unknown-groundSummer"]').click()
+      await page.locator('[data-key="unknown-groundSummer"]').waitFor({ state: 'detached' })
+      await calculated(page)
+      expect(await dh()).toBe(before)
+      expect(errors).toEqual([])
+      await close()
+    }
+  })
   it('has room for whose figures those of a study are', { timeout: 240000 }, async () => {
     for (const [results, language] of [
       [false, 'fr'],
