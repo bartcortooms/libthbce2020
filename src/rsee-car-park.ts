@@ -7,7 +7,7 @@ const uses = ['OFFICES', 'SHOPS', 'DWELLINGS'] as const
 const positive = (value: number | undefined): value is number => value !== undefined && value > 0
 
 /** SREF of the whole project: SHAB for houses and collective housing, SU for every other use (§1.3.2). Undefined when an area is missing. */
-function projectArea(records: Records): number | undefined {
+export function projectArea(records: Records): number | undefined {
   let total = 0
   const buildings = records.list(records.input, 'Batiment_Collection', 'Batiment')
   for (const building of buildings) {

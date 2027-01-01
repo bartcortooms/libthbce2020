@@ -154,7 +154,7 @@ const { groups: [first] } = await simulateGroups(studies, options)
 
 ### Homes and offices in one building
 
-`importRseeParts` reads a building with homes and offices as two parts. It gives the Bbio of the building and the DH of each part, and no Cep yet ([AMB-460 to AMB-464](../interpretations/zones.md#homes-and-offices-in-one-building)):
+`importRseeParts` reads a building with homes and offices as two parts. It gives the Bbio of the building and the DH of each part. For the Cep of the building use [`importRseeUses`](#several-uses-in-one-building), which reads homes beside offices too ([AMB-460 to AMB-464](../interpretations/zones.md#homes-and-offices-in-one-building)):
 
 ```js
 const { bbio, homes, offices, blockers } = importRseeParts(xml, { building: 0 })
@@ -174,15 +174,27 @@ if (offices.groups.length && offices.groups.every(group => group.declaration)) a
 
 ### Several uses in one building
 
-`importRseeUses` reads a building with several uses, such as a school with its canteen and its sports hall, for the Bbio of the building and of each part ([AMB-506](../interpretations/sports-halls.md)). The uses can be homes, offices, schools, higher education, canteens and sports halls, with one zone each, or two zones of flats:
+`importRseeUses` reads a building with several uses, such as a school with its canteen and its sports hall: the Bbio of the building and of each part ([AMB-506](../interpretations/sports-halls.md)), the DH of each use and the Cep of the building ([AMB-647 to AMB-649](../interpretations/zones.md#several-uses-in-one-building)). The uses can be homes, offices, schools, higher education, canteens and sports halls, with one zone each, or two zones of flats:
 
 ```js
-const { bbio, uses, fileResults } = importRseeUses(xml, { building: 0 })
-const { totalBbio, parts } = await simulateBbioParts(bbio, teachingClimate(siteOf(bbio.parts[0].declaration)))
+const { bbio, uses, studies, withoutCep, fileResults } = importRseeUses(xml, { building: 0 })
+const climate = teachingClimate(siteOf(bbio.parts[0].declaration))
+const { totalBbio, parts } = await simulateBbioParts(bbio, climate)
 console.log(fileResults?.bbio, totalBbio, uses.map(({ use }) => use)) // for example secondary-school, canteen, sports-hall
+if (studies) {
+  const compiled = own => (own.installation ? compileDeclaration : compileBioclimatic)(own, climate)
+  const report = await simulateUses(studies.map(({ id, zones }) => ({ id, zones: zones.map(zone => ({ ...zone, groups: zone.groups.map(compiled) })) })))
+  console.log(report.cep.value, report.uses.map(({ id, zones }) => [id, zones[0].groups[0].dh.value]))
+} else console.log(withoutCep)
 ```
 
-`uses` has the envelope and the report of each part, as `importRsee` gives them. There is no DH, no Cep and no highest Bbio, and `notCalculated` says so. For the DH of homes beside offices use [`importRseeParts`](#homes-and-offices-in-one-building). Several zones of one use beside other uses are refused.
+- `uses` has the envelope and the report of each part, as `importRsee` gives them. `homes` has the groups of the homes as `importRseeGroups` reads them, and `rooms` those of another use as `importRseeOfficeGroups` reads them.
+- `blockers` of a use says what it shares with another use or building, or may share: a boiler, a tank, a ventilation system. It then has no DH, and the uses that do not depend on it keep theirs.
+- `withoutCep` says why the building has no Cep: a use whose equipment is not calculated, a lift for several uses, or solar panels. `studies` is then absent.
+- `withoutPublishedCep` names a use without hot water. Only the calculation [closest to official results](../official-results.md) then has a Cep ([AMB-648](../interpretations/zones.md#several-uses-in-one-building)).
+- The highest Bbio, Cep and Cep,nr of the building are not calculated. Those in the file are in `fileResults`.
+- Several zones of one use beside other uses are refused, and so is a sunlit space that touches several uses.
+- We have compared no study with several uses.
 
 ### Several buildings on one plant
 

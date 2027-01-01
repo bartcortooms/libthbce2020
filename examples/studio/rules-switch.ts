@@ -6,7 +6,7 @@ import { el } from './dom.ts'
 import { L } from './i18n.ts'
 import { segment } from './picture-words.ts'
 import { withoutHomes } from './use-words.ts'
-import { noYearHere } from './offices.ts'
+import { noCepOfUses, noYearHere } from './offices.ts'
 import { figureOf, otherAssumption } from './other-assumption.ts'
 import { ofStudy } from './rsee.ts'
 import { rulesFor, type Ruled } from './rule-words.ts'
@@ -55,11 +55,13 @@ function inside() {
     less = fig === 'bbio' ? 0 : loweredIn(zone, run.inputs, 'closest')
   if (fig !== 'bbio' && withoutHomes(run.house) && !(fig === 'cep' ? hasOfficeCep : hasOfficeDh)(run.house))
     return h('p', noYearHere(run.house, fig))
+  const ofUses = fig === 'cep' ? noCepOfUses(run.house) : undefined
+  if (ofUses) return h('p', ofUses)
   let list: readonly string[]
   try {
     const { house } = run.whole ?? run,
-      // The Bbio of a building with several uses follows the rules of each.
-      beside = fig === 'bbio' ? besideOf(house) : undefined
+      // The Bbio and the Cep of a building with several uses follow the rules of each.
+      beside = fig === 'dh' ? undefined : besideOf(house)
     list = [
       ...new Set(
         [house, ...(beside ?? []).map(({ declaration }) => declaration)].flatMap(each => rulesFor(fig, ruledOf(each)))

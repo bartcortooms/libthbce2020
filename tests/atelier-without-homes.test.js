@@ -21,7 +21,7 @@ import { indoorsOf, supposedEmpty, wholeOf } from '../examples/studio/home-words
 import { adopt } from '../examples/studio/house-list.ts'
 import { setLanguage } from '../examples/studio/i18n.ts'
 import { defaults } from '../examples/studio/model.ts'
-import { hasBbioAlone, holdsNoHomes, lacksCepHere, noYearHere } from '../examples/studio/offices.ts'
+import { holdsNoHomes, lacksCepHere, noYearHere } from '../examples/studio/offices.ts'
 import { maker } from '../examples/studio/energy.ts'
 import { homesTogether, kindOf, openStudy, reportBox, resultsOf, studySize } from '../examples/studio/rsee.ts'
 import { cepAccount } from '../examples/studio/accounts.ts'
@@ -140,11 +140,7 @@ describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french,
   })
   it('speaks of no home, and of offices only when it has them', () => {
     show(study)
-    expect([holdsNoHomes(state.inputs), hasBbioAlone(state.inputs), lacksCepHere(state.inputs)]).toEqual([
-      true,
-      false,
-      true
-    ])
+    expect([holdsNoHomes(state.inputs), lacksCepHere(state.inputs)]).toEqual([true, true])
     expect(shapeOfStudy(house)).toMatchObject({ block: true, homes: 1 })
     for (const words of inBoth(() =>
       [
@@ -222,11 +218,7 @@ describe.each([
     expect(en).toMatch(english)
     for (const words of [fr, en, ...inBoth(() => sizeOfPart(study, 1))]) expect(words).not.toMatch(ofHomes)
     expect(inBoth(() => sizeOfPart(study, 1))).toEqual(['75\u00a0m²', '75\u00a0m²'])
-    expect([holdsNoHomes(state.inputs), hasBbioAlone(state.inputs), lacksCepHere(state.inputs)]).toEqual([
-      true,
-      false,
-      true
-    ])
+    expect([holdsNoHomes(state.inputs), lacksCepHere(state.inputs)]).toEqual([true, true])
     const said = inBoth(() =>
       [
         wordsOf(homesTogether(study, 'bbio', true)),

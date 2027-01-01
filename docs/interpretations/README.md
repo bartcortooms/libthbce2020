@@ -403,7 +403,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-460 | Homes and offices are calculated apart and added up | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-461 | Unheated spaces beside homes and offices | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-462 | Equipment that serves homes and offices | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
-| AMB-463 | No Cep of the building or of its offices | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
+| AMB-463 | No Cep from a part alone | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-464 | No highest Bbio from the file | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-470 | Groups of offices that share their air | [Zones and groups that share their air](zones.md#pressure-and-height-of-a-zone) |
 | AMB-471 | Timetables of teaching | [Teaching](teaching.md#bbio-of-teaching) |
@@ -496,4 +496,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-644 | Equipment of a sports hall in a study file | [Sports halls](sports-halls.md#sports-halls-and-canteens-in-a-study-file) |
 | AMB-645 | What a tank of heating water owes, closest to official results | [Shared boilers and heat networks](shared-boilers.md#heat-networks) |
 | AMB-646 | DH and Cep of school canteens | [Teaching](teaching.md#dh-and-cep-of-school-canteens) |
+| AMB-647 | Each use by itself, and Cep and Cep,nr as the sum over all areas | [Zones and groups that share their air](zones.md#several-uses-in-one-building) |
+| AMB-648 | Hot water of a building of which one use has none | [Zones and groups that share their air](zones.md#several-uses-in-one-building) |
+| AMB-649 | The equipment of several uses in a study file | [Zones and groups that share their air](zones.md#several-uses-in-one-building) |
 | AMB-657 | The season of plants on walls and of trees | [Walls, ground and unheated spaces](walls.md#walls-and-what-meets-them) |

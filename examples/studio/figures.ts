@@ -112,16 +112,21 @@ export function figuresOf(report: AnnualReport | EarlyReport): Figures {
   return { values, limits, over, ...(fallsBehind(report) ? { tooLow: true as const } : {}) }
 }
 /**
- * The same of a year that was calculated. A building in parts has the DH of each beside the highest. The Bbio of homes and offices in one
- * building is that of both together, as in a study.
+ * The same of a year that was calculated. A building in parts has the DH of each beside the highest. The Bbio and the Cep of a
+ * building with several uses are those of all together, as in a study.
  */
 export function figuresOfRun({ report, parts, whole }: Pick<Run, 'report' | 'parts' | 'whole'>): Figures {
   if (whole) return figuresOfRun(whole)
   const own = figuresOf(report),
-    bbio = report.ofBuilding?.value
+    bbio = report.ofBuilding?.value,
+    { cep, cepNr } = report.cepOfBuilding ?? {}
   return {
     ...own,
-    ...(bbio === undefined ? {} : { values: { ...own.values, bbio } }),
+    values: {
+      ...own.values,
+      ...(bbio === undefined ? {} : { bbio }),
+      ...(cep === undefined ? {} : { cep, cepNr: cepNr! })
+    },
     ...(parts ? { dhOf: parts.map(part => (computed(part?.report.dh) ? part.report.dh.value : undefined)) } : {})
   }
 }

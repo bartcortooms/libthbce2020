@@ -7,7 +7,6 @@ import {
   importRseeGroups,
   importRseeOffice,
   importRseeOfficeGroups,
-  importRseeParts,
   importRseeUses,
   importRseeZones,
   siteOf,
@@ -16,11 +15,11 @@ import {
 import { assumedVenetianLimits } from '../../dist/rsee-venetian.js'
 import { assumedShutterLimits } from '../../dist/method/core/solar/assumed-shutter-limits.js'
 import { requireOffice } from '../../dist/method/simulation/office-hour.js'
-import { whyBbioOnly, withoutHomes } from './use-words.ts'
+import { withoutHomes } from './use-words.ts'
 import { rules } from './rules.ts'
 import { prepare } from './compile.ts'
 import { divisionOf, hasParts, isCrossed } from './parts.ts'
-import { besideOf, inOrder, isHomesAndOffices, useOf, useOfUsage } from './uses.ts'
+import { besideOf, inOrder, useOf, useOfUsage } from './uses.ts'
 import type {
   BioclimaticDeclaration,
   RseeAutomaticProtection,
@@ -29,8 +28,7 @@ import type {
   RseeEnergyOptions,
   RseeOfficeGroupsImport,
   RseeOfficeImport,
-  RseePartsImport,
-  RseeSummerImport,
+  RseeUse,
   RseeUsesImport,
   RseeZonesImport,
   StudyDeclaration
@@ -160,13 +158,12 @@ function equipmentOf(text: string, position: number, energy: ReturnType<typeof i
     dated
   }
 }
-export function jsonOf({
-  last,
-  equipment,
-  parts,
-  together,
-  zones
-}: Pick<OpenedStudy, 'last' | 'equipment' | 'parts' | 'together' | 'zones'>) {
+type Read = Pick<OpenedStudy, 'last' | 'equipment' | 'parts' | 'together' | 'zones'>
+/** The declaration that is calculated: the building and each of its parts, or the building with its equipment. */
+function declaredOf({ last, equipment, parts, together, zones }: Read): {
+  declared: Declared | InParts
+  brief: boolean
+} {
   const own = parts?.map(
       part => (part.equipment.declaration as StudyDeclaration | BioclimaticDeclaration | undefined) ?? null
     ),
@@ -175,20 +172,26 @@ export function jsonOf({
       ...(equipment?.onePlant ? { onePlant: equipment.onePlant } : {}),
       ...(beside ? { beside } : {})
     }
-  // It holds the building and each of its parts, so it is written without room between the lines.
   return own?.some(Boolean)
-    ? JSON.stringify({
-        ...last.declaration,
-        parts: own,
-        ...(together ? { together } : {}),
-        ...(zones ? { zones } : {}),
-        ...more
-      } satisfies InParts)
-    : JSON.stringify(
-        { ...(equipment?.declaration ?? last.declaration), ...more } satisfies Declared,
-        null,
-        Object.keys(more).length ? 0 : 1
-      )
+    ? {
+        declared: {
+          ...last.declaration,
+          parts: own,
+          ...(together ? { together } : {}),
+          ...(zones ? { zones } : {}),
+          ...more
+        } satisfies InParts,
+        brief: true
+      }
+    : {
+        declared: { ...(equipment?.declaration ?? last.declaration), ...more } satisfies Declared,
+        brief: Object.keys(more).length > 0
+      }
+}
+export function jsonOf(read: Read) {
+  const { declared, brief } = declaredOf(read)
+  // With parts or other buildings in it there is no room between its lines.
+  return JSON.stringify(declared, null, brief ? 0 : 1)
 }
 
 // ---- A building in parts
@@ -436,8 +439,8 @@ function wholeOf(text: string, position: number, options: RseeEnergyOptions) {
   return common && zone ? servedOf(text, position, zone, common) : equipmentOf(text, position, alone)
 }
 
-// ---- A building with several uses: one of them at a time (AMB-460 and AMB-506)
-type Results = NonNullable<RseePartsImport['fileResults']>
+// ---- A building with several uses: one of them at a time (AMB-460, AMB-506 and AMB-649)
+type Results = NonNullable<RseeUsesImport['fileResults']>
 /** The uses of a building, each once. */
 export const usesIn = ({ usages }: RseeBuilding) => inOrder(usages.map(useOfUsage))
 /** Whether a building has several uses, all of which the page knows. */
@@ -445,7 +448,7 @@ export const isMixed = (building: RseeBuilding) =>
   usesIn(building).length > 1 && building.usages.every(usage => useOfUsage(usage) !== undefined)
 /** What the file says of the building, with the DH of the zones or groups of one part. */
 function resultsOfUse(
-  { fileResults: file }: Pick<RseePartsImport, 'fileResults'>,
+  { fileResults: file }: Pick<RseeUsesImport, 'fileResults'>,
   { usages }: RseeBuilding,
   use: Use
 ): Results | undefined {
@@ -466,36 +469,34 @@ function resultsOfUse(
   const [{ dh, dhMax } = {}] = own
   return { ...building, ...(dh === undefined ? {} : { dh }), ...(dhMax === undefined ? {} : { dhMax }) }
 }
-const noCep = ({ notCalculated }: RseePartsImport) => notCalculated.filter(({ code }) => code === 'CEP_NOT_CALCULATED')
-/** A study for DH as one that has no Cep, for the reason that holds for the whole building. */
-const summerAlone = (summer: RseeSummerImport, read: RseePartsImport): RseeEnergyImport => ({
-  summer,
-  mapped: summer.mapped,
-  approximated: summer.approximated,
-  blockers: noCep(read) as unknown as RseeEnergyImport['blockers']
-})
-/** Equipment of which nothing is read, because it serves both parts or may do so. */
-const sharedByBoth = (read: RseePartsImport, dated: boolean): StudyEquipment => ({
+/** Equipment of which nothing is read, because it serves several uses or may do so. */
+const sharedByUses = (blockers: readonly EquipmentNote[]): StudyEquipment => ({
   declaration: undefined,
-  blocked: { dh: read.blockers, cep: noCep(read) },
+  blocked: { dh: blockers, cep: blockers },
   mapped: [],
   approximated: [],
   machines: [],
-  dated
+  dated: true
 })
-/** The homes with their results in the file, and the equipment for their DH. */
-function homesOf(text: string, position: number, read: RseePartsImport, last: OpenedStudy['last'], dated: boolean) {
-  if (read.blockers.length) return { equipment: sharedByBoth(read, dated) }
-  const zones = read.homes.zones.map(({ groups, options }) => ({
-      energy: groups.map(summer => summerAlone(summer, read)),
+/** The machines are listed by building, and the file does not list them by use. */
+const unlisted = <Own extends { equipment: StudyEquipment }>(part: Own): Own => ({
+  ...part,
+  equipment: { ...part.equipment, machines: [] }
+})
+/** The homes with their results in the file, and their equipment: that of the year, or that of DH alone. */
+function homesOf(
+  text: string,
+  position: number,
+  homes: NonNullable<RseeUse['homes']>,
+  last: OpenedStudy['last'],
+  dhAlone: boolean
+) {
+  const zones = homes.map(({ energy: groups, options }) => ({
+      energy: dhAlone ? groups.map(withoutEquipment) : groups,
       options: options as Parameters<typeof groupsOf>[2][number]['options']
     })),
     [{ energy }] = zones,
-    // The machines are listed by building, and the file does not list them by part.
-    plain = <Own extends { equipment: StudyEquipment }>(part: Own): Own => ({
-      ...part,
-      equipment: { ...part.equipment, machines: [], dated }
-    })
+    plain = unlisted
   if (!hasParts(last.declaration)) return plain({ equipment: equipmentOf(text, position, energy[0]) })
   const groups = divisionOf(last.declaration) === 'groups' ? groupsOf(text, position, zones) : undefined,
     printed = last.report.fileResults?.groups ?? last.report.fileResults?.zones ?? [],
@@ -510,64 +511,108 @@ function homesOf(text: string, position: number, read: RseePartsImport, last: Op
     .toSorted((a, b) => (groups ? 0 : Number(isCrossed(b.last.declaration)) - Number(isCrossed(a.last.declaration))))
   return { parts, equipment: together(parts), shared: groups?.shared }
 }
+/** What holds for the use on screen in the same words as for another. */
+const saidOnce: ReadonlySet<string> = new Set([
+  'AUTOMATIC_SETTINGS',
+  'PERMIT_DATE',
+  'SHARED_GENERATION',
+  'SHARED_VENTILATION',
+  'UNCLEAR_GENERATION'
+])
+/** What stands in the way of the Cep of a use that is not on screen. Of its shutters it asks when it is shown, and the date of the permit holds for all. */
+const ofOtherUse = ({ use, equipment }: EquippedUse, mine: readonly EquipmentNote[]): readonly EquipmentNote[] => {
+  const notes = equipment.blocked.cep.filter(
+      ({ code }) => !(saidOnce.has(code) && mine.some(own => own.code === code))
+    ),
+    questions = notes.filter(({ code }) => code === 'PERMIT_DATE' && asked(code, equipment.dated)),
+    rest = notes.filter(note => !questions.includes(note))
+  return [
+    ...questions,
+    ...(rest.length
+      ? [
+          {
+            code: 'OTHER_USE' as const,
+            message: 'The Cep of another use of the building is not calculated.',
+            use,
+            notes: rest
+          }
+        ]
+      : [])
+  ]
+}
 const withResults = (last: OpenedStudy['last'], fileResults: Results | undefined): OpenedStudy['last'] =>
   fileResults ? { ...last, report: { ...last.report, fileResults } } : last
-/** One part of a building as a building of its own, with the others beside it. Each is calculated, for the Bbio of the building. */
-function partOf(
-  read: Pick<RseePartsImport, 'fileResults'>,
-  building: RseeBuilding,
-  { use, envelope }: RseeUsesImport['uses'][number],
-  others: RseeUsesImport['uses']
-) {
-  const beside: Beside[] = others.map(other => ({ use: other.use, declaration: other.envelope.declaration }))
-  for (const other of others) calculable(other.envelope)
-  return calculable(
-    withResults(
-      { ...envelope, declaration: { ...envelope.declaration, beside } as typeof envelope.declaration },
-      resultsOfUse(read, building, use)
-    )
-  )
+interface EquippedUse extends ReadBuilding {
+  use: Use
 }
-/** One use of a building that has several. Only of homes beside offices more than the Bbio is calculated. */
-function readUse(text: string, building: RseeBuilding, options: RseeEnergyOptions, chosen: Use | undefined) {
-  const uses = usesIn(building),
-    use = chosen && uses.includes(chosen) ? chosen : uses[0]
-  if (isHomesAndOffices(uses)) return readHomesOrOffices(text, building, options, use as 'homes' | 'offices')
-  const read = importRseeUses(text, options),
-    own = read.uses.find(item => item.use === use)!,
-    last = partOf(
-      read,
-      building,
-      own,
-      read.uses.filter(item => item !== own)
-    )
-  return { last, equipment: bbioAlone(whyBbioOnly(last.declaration)!) }
-}
-/** The homes or the offices of a building that has both, as a building of its own. */
-function readHomesOrOffices(
+/** One use of a building as a building of its own, with its equipment. */
+function equippedUse(
   text: string,
   building: RseeBuilding,
   options: RseeEnergyOptions,
-  use: 'homes' | 'offices'
-) {
-  const read = importRseeParts(text, options),
-    other = use === 'homes' ? 'offices' : 'homes',
-    last = partOf(read, building, { use, envelope: read[use].envelope }, [
-      { use: other, envelope: read[other].envelope }
+  read: RseeUsesImport,
+  { use, envelope, homes, blockers }: RseeUse,
+  dhAlone = false
+): EquippedUse {
+  const last = calculable(withResults(envelope, resultsOfUse(read, building, use)))
+  if (blockers.length) return { use, last, equipment: sharedByUses(blockers) }
+  if (homes) return { use, last, ...homesOf(text, building.position, homes, last, dhAlone) }
+  // The other uses are read again with the settings of their shutters, when these are supposed.
+  const roomsWith = (own: RseeEnergyOptions) =>
+      (own === options ? read : importRseeUses(text, own)).uses.find(item => item.use === use)!.rooms!,
+    { parts, together: shared } = officeGroupsOf(text, building.position, options, last, roomsWith)
+  return { use, ...officesOf(last, { parts: parts.map(unlisted), together: shared }) }
+}
+/** One use of a building that has several, with the others beside it. Cep is that of all, so what one of them lacks stands in the way of it. */
+function readUse(
+  text: string,
+  building: RseeBuilding,
+  options: RseeEnergyOptions,
+  chosen: Use | undefined
+): ReadBuilding {
+  const read = importRseeUses(text, options),
+    uses = usesIn(building),
+    use = chosen && uses.includes(chosen) ? chosen : uses[0],
+    all = read.uses.map(own => equippedUse(text, building, options, read, own)),
+    mine = all.find(own => own.use === use)!,
+    others = all.filter(own => own !== mine),
+    cep = once([
+      ...mine.equipment.blocked.cep,
+      ...others.flatMap(own => ofOtherUse(own, mine.equipment.blocked.cep)),
+      ...read.withoutCep.filter(({ code }) => code !== 'USE_WITHOUT_CEP')
     ]),
-    dated = true
-  if (use === 'homes') return { last, ...homesOf(text, building.position, read, last, dated) }
-  if (read.blockers.length) return { last, equipment: sharedByBoth(read, dated) }
-  // Without a common machine the file always gives the equipment of the offices, or what stands in its way.
-  const groups = officeGroupsOf(text, building.position, options, last, own => {
-      const { groups: offices, options: shared } = importRseeParts(text, own).offices
-      return { groups: offices.map(group => ({ ...group, withoutCep: [] })), options: shared }
+    dated = all.every(({ equipment }) => equipment.dated),
+    open = !cep.length,
+    // Without a Cep the year of DH is that of the equipment which DH needs.
+    { last, equipment, parts, shared } =
+      open || use !== 'homes'
+        ? mine
+        : equippedUse(
+            text,
+            building,
+            options,
+            read,
+            read.uses.find(own => own.use === use)!,
+            true
+          ),
+    told = (own: StudyEquipment): StudyEquipment => ({
+      ...own,
+      blocked: { dh: own.blocked.dh, cep },
+      dated,
+      ...(read.withoutPublishedCep.length ? { byText: read.withoutPublishedCep } : {})
     }),
-    parts = groups.parts.map(({ last: own, equipment }) => ({
-      last: own,
-      equipment: { ...equipment, blocked: { dh: equipment.blocked.dh, cep: noCep(read) }, machines: [] }
+    beside: Beside[] = others.map(own => ({
+      use: own.use,
+      ...(open
+        ? { declaration: declaredOf({ ...own, ...own.shared }).declared as BioclimaticDeclaration, equipped: true }
+        : { declaration: own.last.declaration })
     }))
-  return officesOf(last, { parts, together: groups.together })
+  return {
+    last: { ...last, declaration: { ...last.declaration, beside } as typeof last.declaration },
+    equipment: told(equipment),
+    parts: parts?.map(part => ({ ...part, equipment: told(part.equipment) })),
+    shared
+  }
 }
 /** The buildings of a file with those of several uses that the library reads among the ones that open. */
 export const withMixed = (text: string, buildings: readonly RseeBuilding[]): readonly RseeBuilding[] =>
@@ -576,8 +621,7 @@ export const withMixed = (text: string, buildings: readonly RseeBuilding[]): rea
     const rest = { ...building }
     delete rest.refusal
     try {
-      const read = isHomesAndOffices(usesIn(building)) ? importRseeParts : importRseeUses
-      read(text, { building: building.position })
+      importRseeUses(text, { building: building.position })
       return { ...rest, importable: true }
     } catch (error) {
       const { code, message } = error as Error & { code?: NonNullable<RseeBuilding['refusal']>['code'] }
@@ -586,20 +630,9 @@ export const withMixed = (text: string, buildings: readonly RseeBuilding[]): rea
     }
   })
 
-/** A building of which nothing but the Bbio is calculated, with why. Its equipment is not read. */
-const bbioAlone = (why: string): StudyEquipment => ({
-  declaration: undefined,
-  blocked: { dh: [{ code: 'BBIO_ALONE', message: why }], cep: [{ code: 'BBIO_ALONE', message: why }] },
-  mapped: [],
-  approximated: [],
-  machines: [],
-  dated: true
-})
 /** A building with one use. */
 function readWhole(text: string, position: number, options: RseeEnergyOptions): ReadBuilding {
-  const last = calculable(importRsee(text, options)),
-    alone = whyBbioOnly(last.declaration)
-  if (alone) return { last, equipment: bbioAlone(alone) }
+  const last = calculable(importRsee(text, options))
   if (withoutHomes(last.declaration)) {
     return officesOf(
       last,
@@ -685,13 +718,16 @@ export type Standing = 'ready' | 'asks' | 'blocked'
 export function standingOf({ equipment }: OpenedStudy, fig: Figure): Standing {
   if (fig === 'bbio') return 'ready'
   if (!equipment) return 'blocked'
-  const { blocked, dated } = equipment
-  if (!blocked[fig].length) return 'ready'
-  return blocked[fig].every(({ code }) => asked(code, dated)) ? 'asks' : 'blocked'
+  const blocked = inTheWay(equipment, fig)
+  if (!blocked.length) return 'ready'
+  return blocked.every(({ code }) => asked(code, equipment.dated)) ? 'asks' : 'blocked'
 }
+/** By the rules that are chosen now. */
+const inTheWay = ({ blocked, byText = [] }: StudyEquipment, fig: Exclude<Figure, 'bbio'>) =>
+  fig === 'cep' && rules() === 'text' ? [...blocked.cep, ...byText] : blocked[fig]
 /** What stands in the way of a figure, without what the visitor can answer. */
 export const obstacles = ({ equipment }: OpenedStudy, fig: Exclude<Figure, 'bbio'>) =>
-  equipment?.blocked[fig].filter(({ code }) => !asked(code, equipment.dated)) ?? []
+  equipment ? inTheWay(equipment, fig).filter(({ code }) => !asked(code, equipment.dated)) : []
 
 interface Question {
   /** How many bays have an automatic shutter or blind without settings. */

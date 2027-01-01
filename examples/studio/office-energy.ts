@@ -32,7 +32,7 @@ export interface OfficeMachines extends Machines {
   /** How many machines warm the rooms, where they can be counted, and how many tanks there are. */
   offices: { heaters?: number; tanks: number }
 }
-function machinesOf({ officeEquipment: { heating, hotWater } }: OfficeEnergyDetail): OfficeMachines {
+function machinesOf({ officeEquipment: { heating, hotWater }, uses }: OfficeEnergyDetail): OfficeMachines {
   const { kind } = heating!,
     several = 'machine' in heating! && 'identicalMachines' in heating.machine ? heating.machine.identicalMachines : 0
   return {
@@ -43,8 +43,8 @@ function machinesOf({ officeEquipment: { heating, hotWater } }: OfficeEnergyDeta
     stored: true,
     offices: {
       ...(several ? { heaters: several } : {}),
-      // Without hot water in the project the method assumes one tank in offices of this size.
-      tanks: hotWater?.kind === 'ELECTRIC_TANKS' ? hotWater.count : 1
+      // Without hot water in the project the text assumes one tank in offices of this size, and the rules close to official none.
+      tanks: hotWater?.kind === 'ELECTRIC_TANKS' ? hotWater.count : uses.hotWater > 0 ? 1 : 0
     }
   }
 }
@@ -73,16 +73,15 @@ function machinesOfGroups(details: readonly OfficeEnergyDetail[]): OfficeMachine
 }
 /** The name of the machines of offices in the picture. */
 export function makerOfOffices({ heating: [heating, other], offices: { heaters = 1, tanks } }: OfficeMachines) {
-  const many = tanks > 1,
-    [water, inEnglish] = many ? ['ballons', 'tanks'] : ['ballon', 'tank']
+  const [water, inEnglish] = tanks > 1 ? [' et ballons', ' and tanks'] : tanks ? [' et ballon', ' and tank'] : ['', '']
   // Groups can have different machines.
-  if (other) return L(`Chauffage et ${water}`, `Heating and ${inEnglish}`)
-  if (heating === 'HEAT_NETWORK') return L(`Échangeur et ${water}`, `Heat exchanger and ${inEnglish}`)
+  if (other) return L(`Chauffage${water}`, `Heating${inEnglish}`)
+  if (heating === 'HEAT_NETWORK') return L(`Échangeur${water}`, `Heat exchanger${inEnglish}`)
   if (heating === 'HEAT_PUMP')
     return heaters > 1
-      ? L(`Pompes à chaleur et ${water}`, `Heat pumps and ${inEnglish}`)
-      : L(`Pompe à chaleur et ${water}`, `Heat pump and ${inEnglish}`)
-  return L(`Radiateurs et ${water}`, `Heaters and ${inEnglish}`)
+      ? L(`Pompes à chaleur${water}`, `Heat pumps${inEnglish}`)
+      : L(`Pompe à chaleur${water}`, `Heat pump${inEnglish}`)
+  return L(`Radiateurs${water}`, `Heaters${inEnglish}`)
 }
 
 const electricity = 2.3

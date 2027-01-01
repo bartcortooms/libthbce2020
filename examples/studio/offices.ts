@@ -4,7 +4,9 @@ import { hasOfficeCep } from './compile.ts'
 import { saidOf } from './home-words.ts'
 import { isDeclaration } from './house-kind.ts'
 import { L } from './i18n.ts'
-import { useWords, whyBbioOnly, withoutHomes } from './use-words.ts'
+import { rules } from './rules.ts'
+import { useWords, withoutHomes } from './use-words.ts'
+import { besideOf, hasCepBeside, isLeftOpen, leftOpenWords } from './uses.ts'
 import type { BioclimaticDeclaration } from '../../dist/index.js'
 import type { Declared, Figure, Inputs } from './types.ts'
 
@@ -37,15 +39,24 @@ export const holdsNoHomes = (inputs: Holding) => held(inputs).house !== undefine
 /** Whether some equipment of it is not calculated, or none of it, so that it has no Cep. */
 export const lacksCepHere = (inputs: Holding) => {
   const { house, cep } = held(inputs)
-  return house !== undefined && !cep
+  return house !== undefined && (!cep || isLeftOpen(house, rules()))
 }
-/** Whether only its Bbio can be calculated. */
-export const hasBbioAlone = (inputs: Holding) => whyBbioOnly(held(inputs).house) !== undefined
 /** The words for the building of these settings, in the sentences that call every home a house. */
 export const buildingWords = (inputs: Holding) => saidOf(holdsNoHomes(inputs) ? 'building' : 'homes')
 
 /** Why a declaration without homes has no DH, or no Cep. */
-export const noYearHere = (house: unknown, fig: Figure) => whyBbioOnly(house) ?? withoutEquipment(house, fig)
+export const noYearHere = (house: unknown, fig: Figure) =>
+  (fig === 'cep' && besideOf(house) ? noCepOfUses(house) : undefined) ?? withoutEquipment(house, fig)
+/** Why a part of a building with several uses shows no Cep, where the reason is not its own equipment. */
+export function noCepOfUses(house: unknown) {
+  if (isLeftOpen(house, rules())) return leftOpenWords()
+  return hasCepBeside(house)
+    ? undefined
+    : L(
+        'Le Cep est celui du bâtiment entier. La déclaration n’a pas tous les équipements qu’il demande.',
+        'Cep is that of the whole building. The declaration does not have all the equipment that it needs.'
+      )
+}
 function withoutEquipment(house: unknown, fig: Figure) {
   const { of } = useWords(house)!
   return fig === 'cep'

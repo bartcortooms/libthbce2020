@@ -1,4 +1,4 @@
-import type { BbioPartsDeclaration, BbioPartsWithoutLimit, Climate, Study } from '../dist/index.js'
+import type { BbioPartsDeclaration, BbioPartsWithoutLimit, Climate, Study, UseOfBuilding } from '../dist/index.js'
 
 /** Why the fast calculation leaves a study to the library. docs/fast.md says what each code means. */
 export type FastRefusalCode =
@@ -126,6 +126,20 @@ export interface FastCepZones {
   readonly zones: readonly { readonly groups: readonly { readonly dh: number, readonly coldTank?: true, readonly extremeWaterHours?: number }[] }[]
 }
 
+/** The DH of each group of each use of a building, in the order in which they were given. */
+export interface FastDhUses {
+  readonly refused?: undefined
+  readonly uses: readonly { readonly id: string, readonly areaM2: number, readonly zones: FastDhZones['zones'] }[]
+}
+/** The Cep and the Cep,nr of a building with several uses, `report.cep.value` and `report.cepNr.value` of `simulateUses`, and what each use adds to them for each m² of its own. */
+export interface FastCepUses {
+  readonly refused?: undefined
+  readonly cep: number
+  readonly cepNr: number
+  readonly areaM2: number
+  readonly uses: readonly { readonly id: string, readonly areaM2: number, readonly cep: number, readonly cepNr: number, readonly zones: readonly { readonly groups: FastCepGroups['groups'] }[] }[]
+}
+
 /** The same for each of several buildings on one plant or on common electric heaters, in the order in which they were given: `report.buildings` of `simulateBuildings`. They have no result together. */
 export interface FastDhBuildings {
   readonly refused?: undefined
@@ -164,6 +178,10 @@ export interface FastCalculator {
   dhZones(zones: readonly FastZone[]): FastDhZones | FastRefusal
   /** Their Cep together. The zones have equipment of their own, or share a plant, electric heaters, lifts and solar panels. */
   cepZones(zones: readonly FastZone[]): FastCepZones | FastRefusal
+  /** The DH of each use of a building with several, each with its own equipment, as `simulateUses` takes them. A refusal names the use. */
+  dhUses(uses: readonly UseOfBuilding[]): FastDhUses | FastRefusal
+  /** The Cep and the Cep,nr of that building. Maxima that are given are not read. */
+  cepUses(uses: readonly UseOfBuilding[]): FastCepUses | FastRefusal
   /** The DH in several buildings that share a plant or electric heaters, from the studies of the one or two zones of each, as `simulateBuildings` takes them. */
   dhBuildings(buildings: readonly (readonly Study[])[]): FastDhBuildings | FastRefusal
   /** The Cep and the Cep,nr of each of them. */

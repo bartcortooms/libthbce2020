@@ -1,6 +1,6 @@
 // The large picture: the chosen figure seen as a year, as three days or as one hour. The sum under it leads to the
 // figure, and the band of the year under both says when.
-import { buildingWords, hasBbioAlone, holdsNoHomes, lacksCepHere, noYearHere } from './offices.ts'
+import { buildingWords, holdsNoHomes, lacksCepHere, noCepOfUses, noYearHere } from './offices.ts'
 import { withoutHomes } from './use-words.ts'
 import { notCalculated, wholeOf } from './home-words.ts'
 import { columnsNow } from './comparison.ts'
@@ -73,13 +73,21 @@ const withoutCep = ({ house }: Run) =>
 /** What stands in the place of a picture that cannot be drawn. */
 function absent(run: Run) {
   const { name } = names()[state.fig]
-  if (state.fig === 'cep' && lacksCep(run)) return withoutCep(run)
+  const ofUses = state.fig === 'cep' ? noCepOfUses(run.house) : undefined
+  if (state.fig === 'cep' && !ofUses && lacksCep(run)) return withoutCep(run)
   return h(
     'div.absent',
-    h('h2', name + L(' : pas calculé pour ', ': not calculated for ') + wholeOf(run.house).this),
-    withoutHomes(run.house) && (state.fig === 'cep' || !hasOfficeDh(run.house))
-      ? h('p', noYearHere(run.house, state.fig))
-      : whyNodes(run.report[state.fig] as Unavailable | undefined, run.shell),
+    h(
+      'h2',
+      name +
+        L(' : pas calculé pour ', ': not calculated for ') +
+        (ofUses ? L('ce bâtiment', 'this building') : wholeOf(run.house).this)
+    ),
+    ofUses
+      ? h('p', ofUses)
+      : withoutHomes(run.house) && (state.fig === 'cep' || !hasOfficeDh(run.house))
+        ? h('p', noYearHere(run.house, state.fig))
+        : whyNodes(run.report[state.fig] as Unavailable | undefined, run.shell),
     run.inputs.example === 'shell'
       ? h(
           'button.primary',
@@ -107,20 +115,15 @@ const toEarlier = () => {
 }
 const waitingWords = () =>
   state.notice ||
-  (hasBbioAlone(state.inputs)
+  (lacksCepHere(state.inputs)
     ? L(
-        '8 760 heures, un calcul : il demande quelques secondes.',
-        '8,760 hours, one calculation: it takes a few seconds.'
+        '8 760 heures, deux calculs : le premier demande quelques secondes.',
+        '8,760 hours, two calculations: the first one takes a few seconds.'
       )
-    : lacksCepHere(state.inputs)
-      ? L(
-          '8 760 heures, deux calculs : le premier demande quelques secondes.',
-          '8,760 hours, two calculations: the first one takes a few seconds.'
-        )
-      : L(
-          '8 760 heures, trois calculs : le premier demande quelques secondes.',
-          '8,760 hours, three calculations: the first one takes a few seconds.'
-        ))
+    : L(
+        '8 760 heures, trois calculs : le premier demande quelques secondes.',
+        '8,760 hours, three calculations: the first one takes a few seconds.'
+      ))
 
 // The year under the picture stays where it is when the picture gives way to a shorter one.
 let tallest = 0,
@@ -301,8 +304,8 @@ function drawStage() {
   const study = studyOnScreen()
   if (study && state.fig !== 'bbio' && !isOurs(state.fig)) {
     leave()
-    // Cep is that of the whole building, whichever part is on screen.
-    fill(root, state.fig === 'dh' ? useSwitch() : null, studyPicture(state.fig))
+    // Another part can have this figure, or the question that it waits for.
+    fill(root, useSwitch(), studyPicture(state.fig))
     steady(root)
     return renderYear()
   }
@@ -415,12 +418,13 @@ function gone() {
 /** A study says over its picture that it shows one part of a building. Its declaration alone, from a saved file, says it here. */
 export function ofOnePart({ house }: Pick<Run, 'house'>) {
   const use = useOf(house)
-  return use && state.fig === 'bbio'
-    ? L(
-        `Le Bbio du bâtiment réunit ${listOf(usesOf(house).map(own => useNames(own).the))}. L’image montre seulement ${useNames(use).the}.`,
-        `The Bbio of the building is that of ${listOf(usesOf(house).map(own => useNames(own).the))} together. The picture shows only ${useNames(use).the}.`
-      )
-    : ''
+  if (!use || state.fig === 'dh') return ''
+  const { short } = names()[state.fig],
+    all = listOf(usesOf(house).map(own => useNames(own).the))
+  return L(
+    `Le ${short} du bâtiment réunit ${all}. L’image montre seulement ${useNames(use).the}.`,
+    `The ${short} of the building is that of ${all} together. The picture shows only ${useNames(use).the}.`
+  )
 }
 /** All that the page says and shows of a figure, from the switch down to what stands under the picture. */
 function stand(run: Run, other: Run | undefined, study: unknown, parts: Node[]) {

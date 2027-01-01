@@ -18,15 +18,25 @@ import type { Amounts } from './studio/building-energy.ts'
 import { curvesOf } from './studio/curves.ts'
 import { computed, figuresOf, figuresOfRun, indicators, mains } from './studio/figures.ts'
 import { makeUpOf } from './studio/make-up.ts'
-import { bbioOfBuilding, besideOf } from './studio/uses.ts'
+import { areaOfPart, bbioOfBuilding, besideOf, cepOfBuilding, hasCepBeside, isLeftOpen } from './studio/uses.ts'
 import { legal } from './studio/tools.ts'
 import { ceilingsKey } from './studio/ceilings-key.ts'
 import type { FastCalculator } from '../fast/index.js'
-import type { Climate, ClimateInput, ClimateCsv, ClimateLocation, HourlyResults, Progress } from '../dist/index.js'
+import type {
+  BioclimaticDeclaration,
+  Climate,
+  ClimateInput,
+  ClimateCsv,
+  ClimateLocation,
+  HourlyResults,
+  Progress
+} from '../dist/index.js'
 import type { Quick } from './studio/quick.ts'
+import type { Beside } from './studio/uses.ts'
 import type {
   AnnualReport,
   AnyFigure,
+  BuildingCep,
   Curves,
   Declared,
   Figure,
@@ -126,10 +136,9 @@ async function yearOfOffices(
     curves: energy ? { energy } : {}
   }
 }
-/** Puts the Bbio of a building with several uses in the report of the part on screen: each other part takes a year of Bbio too. */
-async function addBeside(report: AnnualReport, house: Declared, climate: Climate, rules: Rules) {
-  const beside = besideOf(house)
-  if (!beside || !computed(report.bbio)) return
+/** The Bbio of a building with several uses: each part that is not on screen takes a year of Bbio too. */
+async function addBbioBeside(report: AnnualReport, beside: readonly Beside[], climate: Climate, rules: Rules) {
+  if (!computed(report.bbio)) return
   const all = [report.bbio]
   for (const { declaration } of beside) {
     const { bbio } = await simulate(assume(prepare(declaration, climate), rules), { indicators: ['bbio'] })
@@ -138,8 +147,58 @@ async function addBeside(report: AnnualReport, house: Declared, climate: Climate
   }
   report.ofBuilding = bbioOfBuilding(all)
 }
+/** The Cep of a house of any kind, with its floor area. */
+const cepIn = (report: AnnualReport, house: Pick<BioclimaticDeclaration, 'building'>): BuildingCep | undefined =>
+  computed(report.cep) && computed(report.cepNr)
+    ? { cep: report.cep.value, cepNr: report.cepNr.value, areaM2: areaOfPart(house) }
+    : undefined
+async function yearOfCep(house: BioclimaticDeclaration, climate: Climate, rules: Rules): Promise<AnnualReport> {
+  if (isInParts(house))
+    return (await yearOfParts(house, climate, { figs: ['cep'], assume: study => assume(study, rules) })).report
+  if (hasOfficeDh(house)) return (await yearOfOffices(house, climate, rules, ['cep'])).report
+  return simulate(assume(prepare(house, climate), rules), { indicators: indicators.cep })
+}
+/** The Cep of a building with several uses. Without the year of each there is none, and then that of one part is not shown either. */
+async function addCepBeside(
+  report: AnnualReport,
+  house: Declared,
+  beside: readonly Beside[],
+  climate: Climate,
+  rules: Rules,
+  progress?: (progress: Progress) => void
+) {
+  const all = [cepIn(report, house as BioclimaticDeclaration)]
+  if (hasCepBeside(house) && !isLeftOpen(house, rules))
+    for (const [i, { declaration }] of beside.entries()) {
+      if (!all.every(Boolean)) break
+      all.push(cepIn(await yearOfCep(declaration, climate, rules), declaration))
+      progress?.({ mode: 'thc', completed: (8760 * (i + 2)) / (beside.length + 1), total: 8760 })
+    }
+  const known = all.filter(item => item !== undefined)
+  if (known.length === beside.length + 1) report.cepOfBuilding = cepOfBuilding(known)
+  else Object.assign(report, { cep: undefined, cepNr: undefined, finalEnergy: undefined })
+}
+/** Puts the figures of a building with several uses in the report of the part on screen. */
+async function addBeside(
+  report: AnnualReport,
+  house: Declared,
+  climate: Climate,
+  rules: Rules,
+  figs: readonly Figure[] = mains,
+  progress?: (progress: Progress) => void
+) {
+  const beside = besideOf(house)
+  if (!beside) return
+  // The ceilings of a part are not those of the building, which are not calculated.
+  const limits = { ...report.limits } as Record<string, unknown>
+  for (const fig of ['bbio', 'cep', 'cepNr']) delete limits[fig]
+  Object.assign(report, { limits })
+  if (figs.includes('bbio')) await addBbioBeside(report, beside, climate, rules)
+  if (figs.includes('cep')) await addCepBeside(report, house, beside, climate, rules, progress)
+}
 /** The figures of offices for which their declaration has the equipment. */
-const ofOffices = (house: Declared): Figure[] => (hasOfficeCep(house) ? mains : ['bbio', 'dh'])
+const ofOffices = (house: Declared, rules: Rules): Figure[] =>
+  hasOfficeCep(house) && !isLeftOpen(house, rules) ? mains : ['bbio', 'dh']
 
 // ---- The fast calculation: figures alone, for what stands beside a choice
 let engine: Uint8Array<ArrayBuffer> | undefined, fast: FastCalculator | undefined
@@ -163,10 +222,11 @@ async function quickOf({ house, thBC, thD, rules }: { house: Declared } & Worker
   if (!thD || thBC.bbioOnly || isInParts(house) || plantOf(house)) return {}
   const study = assume(prepare(house, await climateFor(siteOf(house), thBC, thD)), rules)
   fast ??= await loadFast(engine)
-  // The Bbio of a building with several uses is not that of the part on screen.
-  const need = besideOf(house) ? undefined : fast.bbio(study),
+  // The Bbio and the Cep of a building with several uses are not those of the part on screen.
+  const mixed = besideOf(house) !== undefined,
+    need = mixed ? undefined : fast.bbio(study),
     // The equipment of offices can be enough for the DH alone.
-    year = hasOfficeDh(house) && !hasOfficeCep(house) ? undefined : fast.cep(study),
+    year = mixed || (hasOfficeDh(house) && !hasOfficeCep(house)) ? undefined : fast.cep(study),
     summer = !year || year.refused ? fast.dh(study) : year,
     limits = await ceilingsOf(house, thD),
     of = (values: Partial<Record<AnyFigure, number>>) =>
@@ -210,18 +270,18 @@ async function probe({ house, fig, parts: madeOf, thBC, thD, rules }: Extract<Or
       figs: fig ? [fig] : mains,
       assume: study => assume(study, rules)
     })
-    await addBeside(report, house, climate, rules)
+    await addBeside(report, house, climate, rules, fig && [fig])
     return withParts(figuresOfRun({ report, parts }), report)
   }
   if (hasOfficeDh(house)) {
-    const { report } = await yearOfOffices(house, climate, rules, fig ? [fig] : ofOffices(house))
-    await addBeside(report, house, climate, rules)
+    const { report } = await yearOfOffices(house, climate, rules, fig ? [fig] : ofOffices(house, rules))
+    await addBeside(report, house, climate, rules, fig && [fig])
     return withParts(figuresOfRun({ report }), report)
   }
   // Without a choice an envelope gets its Bbio, and a house all three.
   const report = await simulate(assume(prepare(house, climate), rules), fig ? { indicators: indicators[fig] } : {})
   if ((fig ?? 'cep') === 'cep') await addPlant(report, house, climate, rules)
-  await addBeside(report, house, climate, rules)
+  await addBeside(report, house, climate, rules, fig && [fig])
   return withParts(figuresOfRun({ report }), report)
 }
 
@@ -264,15 +324,19 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
     const { house, thBC, thD } = data
     const climate = await climateFor(siteOf(house), thBC, thD)
     const early = (figures: Figures) => {
-        const { bbio, ...others } = figures.values
-        // The Bbio of a building is there once that of its other part is.
+        const { dh } = figures.values
+        // The Bbio and the Cep of a building are there once those of its other parts are.
         self.postMessage({
           type: 'early',
           run: data.run,
-          figures: besideOf(house) && bbio !== undefined ? { ...figures, values: others } : figures
+          figures: besideOf(house) ? { ...figures, values: dh === undefined ? {} : { dh } } : figures
         })
       },
-      onProgress = (progress: Progress) => self.postMessage({ type: 'progress', run: data.run, ...progress })
+      tell = (progress: Progress) => self.postMessage({ type: 'progress', run: data.run, ...progress }),
+      // The year of the energy is that of every use of the building, one after the other.
+      uses = hasCepBeside(house) ? (besideOf(house)?.length ?? 0) + 1 : 1,
+      onProgress = ({ mode, completed, total }: Progress) =>
+        tell({ mode, completed: mode === 'thc' ? completed / uses : completed, total })
     if (isInParts(house)) {
       const year = await yearOfParts(house, climate, {
         figs: mains,
@@ -283,7 +347,7 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       })
       hours = year.hours
       summers = year.summers
-      await addBeside(year.report, house, climate, data.rules)
+      await addBeside(year.report, house, climate, data.rules, mains, tell)
       return send(data.run, {
         shell: false,
         report: year.report,
@@ -292,12 +356,15 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       })
     }
     if (hasOfficeDh(house)) {
-      const year = await yearOfOffices(house, climate, data.rules, ofOffices(house), { progress: onProgress, early })
+      const year = await yearOfOffices(house, climate, data.rules, ofOffices(house, data.rules), {
+        progress: onProgress,
+        early
+      })
       hours = year.hours
       summers = []
       const report: AnnualReport & { hours?: HourlyResults } = { ...year.report }
       delete report.hours
-      await addBeside(report, house, climate, data.rules)
+      await addBeside(report, house, climate, data.rules, mains, tell)
       return send(data.run, { shell: false, report, curves: { ...curvesOf(hours!), ...year.curves } })
     }
     const study = assume(prepare(house, climate), data.rules)
@@ -315,7 +382,7 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       progress: onProgress,
       figures: amounts => early(figuresOf({ ...report, ...amounts }))
     })
-    await addBeside(report, house, climate, data.rules)
+    await addBeside(report, house, climate, data.rules, mains, tell)
     send(data.run, {
       shell: study.kind === 'bioclimatic',
       report,

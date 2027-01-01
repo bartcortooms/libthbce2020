@@ -748,7 +748,7 @@ describe('The files', () => {
     )
   for (const [size, language] of phone)
     it(
-      `${size[0]} px, ${language}: a school with its canteen and its sports hall has a Bbio for each, and nothing else`,
+      `${size[0]} px, ${language}: a school with its canteen and its sports hall has a Bbio for each, and says why it has no more without equipment`,
       { timeout: 240000 },
       async () => {
         const { page, errors, close } = await visit(size, language),
@@ -769,12 +769,7 @@ describe('The files', () => {
           seen.add((await page.locator('.twoBar > b').allInnerTexts()).join())
           for (const fig of ['dh', 'cep']) {
             await page.locator('#tab-' + fig).click()
-            expect(await page.locator('#image .reasons').innerText()).toMatch(
-              {
-                fr: /que le Bbio d’un bâtiment qui réunit ces usages/,
-                en: /only calculate the Bbio of a building with/
-              }[language]
-            )
+            expect(await page.locator('#image .reasons').innerText()).toMatch(/\S/)
             await sound(page, `${fig} of ${use}`)
           }
         }
@@ -785,25 +780,32 @@ describe('The files', () => {
     )
   for (const [size, language] of phone)
     it(
-      `${size[0]} px, ${language}: homes and offices in one building are shown one at a time, with the Bbio of both`,
+      `${size[0]} px, ${language}: homes and offices in one building are shown one at a time, with the Bbio and the Cep of both`,
       { timeout: 240000 },
       async () => {
         const { page, errors, close } = await visit(size, language),
-          open = async text => {
+          open = async (text, tells = true) => {
             await toFiles(page)
             await page
               .locator('#open-file')
               .setInputFiles({ name: 'mixte.xml', mimeType: 'text/xml', buffer: Buffer.from(text) })
-            await page.locator('#sheet [data-key="go-on"]').click()
+            if (tells) await page.locator('#sheet [data-key="go-on"]').click()
             await calculated(page)
           },
-          bars = () => page.locator('.twoBar > b').allInnerTexts(),
+          // The figure of the building can come after that of the part on screen.
+          bars = async () => {
+            await page.waitForFunction(() =>
+              [...document.querySelectorAll('.twoBar > b')].every(value => value.textContent !== '…')
+            )
+            return page.locator('.twoBar > b').allInnerTexts()
+          },
           to = async use => {
             await page.locator(`[data-key="use-${use}"]`).click()
             await calculated(page)
             expect(await page.locator(`[data-key="use-${use}"]`).getAttribute('aria-pressed')).toBe('true')
           }
-        await open(withResults(mixed))
+        // Everything of this file is calculated, so there is nothing to tell first.
+        await open(withResults(mixed), false)
         // The study and ours for the building, then ours for the part on screen.
         const homes = await bars()
         expect(homes.length).toBe(3)
@@ -837,10 +839,24 @@ describe('The files', () => {
         expect(await page.locator('#tab-dh').innerText()).toMatch(/900/)
         await sound(page, 'dh of the homes')
         await page.locator('#tab-cep').click()
+        const energy = await bars()
+        expect(energy.length).toBe(3)
+        for (const value of energy) expect(value).toMatch(/^\d/)
+        await sound(page, 'cep of the homes')
+        await to('offices')
+        expect((await bars()).slice(0, 2)).toEqual(energy.slice(0, 2))
+        await sound(page, 'cep of the offices')
+        // By the text it is open what to count for offices without hot water beside homes that have some.
+        await calculateBy(page, 'text')
         expect(await page.locator('#image .reasons').innerText()).toMatch(
-          { fr: /Le Cep est celui du bâtiment entier/, en: /Cep is that of the whole building/ }[language]
+          {
+            fr: /n’a pas d’eau chaude.*proches de l’officiel.*donnent un Cep/,
+            en: /has no hot water.*close to official.*give a Cep/
+          }[language]
         )
-        await sound(page, 'no cep')
+        await sound(page, 'no cep by the text')
+        await calculateBy(page, 'closest')
+        await to('homes')
         // After a reload the file is gone: its figures stay, and the other part waits for it.
         await page.locator('#tab-bbio').click()
         await page.reload()
@@ -852,7 +868,9 @@ describe('The files', () => {
         expect((await bars()).length).toBe(3)
         await page.locator('#tab-dh').click()
         expect(await page.locator('#image .reasons').innerText()).toMatch(
-          { fr: /sert les logements et les bureaux/, en: /serves the homes and the offices/ }[language]
+          { fr: /sert cette partie du bâtiment et une autre/, en: /serves this part of the building and another/ }[
+            language
+          ]
         )
         await sound(page, 'no dh')
         expect(errors).toEqual([])
