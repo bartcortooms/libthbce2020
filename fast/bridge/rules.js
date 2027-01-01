@@ -61,8 +61,14 @@ export const supportedDh = {
   ROOM_DAYLIGHT_DIVIDED_TWICE: 'bridge',
   MEETING_ROOM_AT_500_LUX: 'bridge',
   BLIND_AS_IN_BBIO: 'engine',
-  BLIND_KEEPS_U_VALUE: 'bridge'
+  BLIND_KEEPS_U_VALUE: 'bridge',
+  HOT_WATER_AT_FULL_LOAD: 'refused with a boiler',
+  BOILER_HEAT_BY_SERVICE: 'refused with a boiler',
+  BOILER_EFFICIENCY_IN_USE: 'refused with a boiler'
 }
+/** Rules that change nothing without a boiler. With one of these kinds the study is refused, until the engine has the rule. */
+const gas = ['NATURAL_GAS_CONDENSING_BOILER']
+export const boilerRules = { dh: { HOT_WATER_AT_FULL_LOAD: [...gas, 'WOOD_BOILER'], BOILER_HEAT_BY_SERVICE: gas, BOILER_EFFICIENCY_IN_USE: gas }, cep: { BOILER_HEAT_BY_SERVICE: gas, BOILER_EFFICIENCY_IN_USE: gas } }
 /** Known, for the Cep. `bridge`: it changes a product or a part of the building, before the engine begins. */
 export const supportedCep = {
   WINDOWS_ON_RETURN: 'engine',
@@ -102,7 +108,9 @@ export const supportedCep = {
   CAR_PARK_DETECTED_ALL_DAY: 'bridge',
   GAS_HEATER_WITHOUT_DEFAULT_LOSS: 'bridge',
   WOOD_BOILER_LOSS_OF_2012: 'engine',
-  DRAW_BY_THE_SECOND_TANK: 'engine'
+  DRAW_BY_THE_SECOND_TANK: 'engine',
+  BOILER_HEAT_BY_SERVICE: 'refused with a boiler',
+  BOILER_EFFICIENCY_IN_USE: 'refused with a boiler'
 }
 const dh = 'only in DH'
 const cep = 'only in Cep', year = 'only in DH and Cep'
@@ -111,6 +119,6 @@ export const unsupported = {
   OPAQUE_WINTER_FACTOR: dh, WINDOW_FACTORS_BY_SEASON: dh, SHUTTER_DAY_ENDS_AT_21_UTC: dh, BLIND_AS_IN_BBIO: dh, WINDOWS_AT_SETPOINT: dh,
   WINDOWS_FOLLOW_NIGHT: year, WINDOWS_IN_HEATING_SEASON: year, FANS_AT_SETPOINT: dh, SLOW_STORAGE_STANDS_STILL: dh,
   TANK_REFILLED_COLD: cep, NO_HALL_LIGHT: cep, DOUBLE_FLOW_AIR_MASS: year, NO_ASSUMED_HOT_WATER: year, TANK_ROOM_20C: cep,
-  HOT_WATER_TIME_PER_MACHINE: cep, CAR_PARK_DETECTED_ALL_DAY: cep, SMALL_HEAT_PUMP_IN_FROST: cep, GAS_HEATER_WITHOUT_DEFAULT_LOSS: cep, HOT_WATER_AT_FULL_LOAD: cep,
+  HOT_WATER_TIME_PER_MACHINE: cep, CAR_PARK_DETECTED_ALL_DAY: cep, SMALL_HEAT_PUMP_IN_FROST: cep, GAS_HEATER_WITHOUT_DEFAULT_LOSS: cep, HOT_WATER_AT_FULL_LOAD: year, BOILER_HEAT_BY_SERVICE: year, BOILER_EFFICIENCY_IN_USE: year,
   EQUIPMENT_FOLLOWS_AT_ONCE: cep, SUMMER_SEASON_WITHOUT_COOLING: cep, STANDBY_OF_COOLING_MODE: cep, INVERTER_CURVE_POINTS: cep, PANEL_TILT_AS_RADIANS: cep, WOOD_BOILER_LOSS_OF_2012: cep, BOILER_ELECTRICITY_ON_ONE_LINE: cep, DRAW_BY_THE_SECOND_TANK: cep
 }

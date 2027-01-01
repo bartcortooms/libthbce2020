@@ -642,6 +642,26 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
           'Outside the heating season the boiler makes hot water at full power and then rests. In the text it runs at part load and loses less heat.'
         )
       ),
+    BOILER_HEAT_BY_SERVICE: study =>
+      rule(
+        hasPart(
+          study,
+          ({ kind, service, location }) =>
+            kind === 'NATURAL_GAS_CONDENSING_BOILER' && service === 'HEATING_AND_ECS' && location === 'HEATED_VOLUME'
+        ),
+        L(
+          'Quand la chaudière fait l’eau chaude, une plus grande part de ses pertes réchauffe les pièces. Dans le texte, cette part est la même que pour le chauffage : 30 %.',
+          'When the boiler makes hot water, a larger part of its losses warms the rooms. In the text that part is the same as for the heating: 30 %.'
+        )
+      ),
+    BOILER_EFFICIENCY_IN_USE: study =>
+      rule(
+        hasPart(study, ({ kind }) => kind === 'NATURAL_GAS_CONDENSING_BOILER'),
+        L(
+          'Le rendement de la chaudière suit un peu autrement la température de l’eau et la puissance. L’eau peut être aussi peu chaude que le fabricant l’indique. Dans le texte, elle a au moins 30 °C.',
+          'The efficiency of the boiler follows the temperature of the water and the load a little differently. The water may be as cool as the maker states. In the text it has at least 30 °C.'
+        )
+      ),
     BOILER_ELECTRICITY_ON_ONE_LINE: study =>
       rule(
         hasPart(study, ({ kind }) => boilers.includes(kind)),
