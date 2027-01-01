@@ -164,6 +164,13 @@ pub fn part(house: &Json, g: &Json, moisture: f64, n: &Numbers) -> Vec<f64> {
     v
 }
 
+/// A building whose roof of `year/house.json`, 100 m² with a factor of 0.008, has plants with these numbers: `flat::facet`.
+pub fn planted_roof(v: &[f64], plants: [f64; 4]) -> Vec<f64> {
+    let roof = [0.8, 13.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+    let at = v.windows(7).position(|x| x.iter().zip(&roof).all(|(a, b)| (a - b).abs() < 1e-9)).unwrap();
+    joined(&[&v[..at + 5], &[2.0], &plants, &v[at + 6..]])
+}
+
 /// The list of a building of `flat_building.rs`.
 /// Gives each window of an office its venetian blind, as `office-with-venetian-blinds` of `other-uses.json` describes it: `flat::slatted`. `v` is a building with these windows, `opens` the share of them that opens. `heights`: with the 6 x 14 factors, which the summer comfort has no use for
 /// without the rule BLIND_AS_IN_BBIO.

@@ -455,6 +455,13 @@ fn a_home_with_two_kinds_of_water_heater() {
     assert_eq!(a[29], checks("hours in which heating may run"));
     // The kind that has the most of them.
     assert_eq!(a[32], checks("hours with hot water missing").max(checks("hours with hot water missing, the second kind")));
+    // Plants on its roof, with a season of no hour and with leaves from April to September, which take the sunlight from the rooms. The factor of the adaptive comfort period has no part in it.
+    assert_eq!(s.run(&common::planted_roof(&v, [0.0, 9.0, 3000.0, 3000.0])), a);
+    let green = s.run(&common::planted_roof(&v, [0.0, 9.0, 2161.0, 6553.0]));
+    println!("with plants on its roof: {green:?}");
+    assert!(green[3] > a[3]);
+    assert_eq!(s.run(&common::planted_roof(&v, [0.0, 0.0, 2161.0, 6553.0])), green);
+    s.refused(&common::planted_roof(&v, [0.0, 0.0, 2161.0, 8761.0]), "PLANTED_WALL");
 }
 
 const SPLIT_COLD: [f64; 9] = [1.0, 0.95, 0.5, 0.0, -1.8, 0.0, 1.0, 0.0, 1.0];

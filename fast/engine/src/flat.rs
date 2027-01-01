@@ -192,6 +192,23 @@ fn opening(r: &mut Reader) -> R<OpeningKind> {
     Ok(OpeningKind { automatic: who > 0, override_possible: who == 1 || who == 3, br: 1 + (n % 3) as u8, own })
 }
 
+/// What stands behind the numbers of a facet: the flag `around`; 0 a wall or a roof, 1 a thermal bridge, 2 a wall or a roof with plants; its mask. Behind the 2, before the mask, four numbers (`opaque-walls`, Table 48, p. 289):
+/// area times `S_f_c_v_k` and area times `S_f_e_v_k` in m², in every calculation though only the summer comfort reads the second, and the hours `T_simul_deb_veg` and `T_simul_fin_veg` from 0 to 8760, 2161 and 6553 by convention. The factors without leaves, `S_f_c_k` and `S_f_e_k`, stand where every wall has them.
+pub(crate) fn facet([sun, sky, alpha, beta]: [f64; 4], r: &mut Reader, mask: impl Fn(&mut Reader) -> R<Masks>) -> R<Facet> {
+    let around = r.flag()?;
+    let kind = r.index(2)?;
+    let planted = if kind == 2 {
+        let [sun, summer, from, to] = r.list()?;
+        if around || ![from, to].iter().all(|h| (0.0..=8760.0).contains(h)) {
+            return Err("PLANTED_WALL: without a direction, or with a season outside the year (Table 48, p. 289)".into());
+        }
+        Some(Planted { sun, summer, from, to })
+    } else {
+        None
+    };
+    Ok(Facet { sun, sky, alpha, beta, around, bridge: kind == 1, planted, masks: mask(r)? })
+}
+
 impl Flat {
     pub fn read(v: &[f64]) -> R<Flat> {
         let r = &mut Reader { v, at: 0 };
@@ -216,8 +233,8 @@ impl Flat {
             Ok(if i == 0 { Masks::default() } else { known[i - 1].clone() })
         };
         let facets = r.many(10_000, |r| {
-            let [sun, sky, alpha, beta] = r.list()?;
-            Ok(Facet { sun, sky, alpha, beta, around: r.flag()?, bridge: r.flag()?, masks: mask(r)? })
+            let of = r.list()?;
+            facet(of, r, mask)
         })?;
         let windows = r.many(10_000, |r| {
             let [area, alpha, beta, u_sp, u_ap] = r.list()?;
