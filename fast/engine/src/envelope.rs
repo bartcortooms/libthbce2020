@@ -351,6 +351,8 @@ pub struct WindowYear {
     pub panes: Vec<Pane>,
     /// Conductance with the shutter open and closed, W/K.
     pub h: [f64; 2],
+    /// Light in the rooms for each lx on the window behind a screen against glare. It lets 0.1 through and diffuses all of it, `Tli2` and `Tlid2` (Eqs. 234 to 237, p. 244).
+    pub screen: f64,
 }
 
 /// Where the light of a window goes: `type_baie_l` of `light_weights`, and the floor in m² over which it counts.
@@ -416,7 +418,7 @@ pub fn window_year(rules: &Rules, suns: &mut Suns, climate: &Climate, calc: Calc
             pane
         })
         .collect();
-    WindowYear { panes, h: [w.area * u[0], w.area * u[1]] }
+    WindowYear { panes, h: [w.area * u[0], w.area * u[1]], screen: k * k2 * 0.1 }
 }
 
 /// Conductance of a window in an hour (Eqs. 206 and 207, p. 232). An automatic protection counts as open

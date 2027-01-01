@@ -705,6 +705,39 @@ impl Rooms {
     }
 }
 
+/// The rules for the boiler of a home, each alone and then together, over a year: the same as equipment of the home and as a generation. The flue 4 is the fan with the lowest temperature of the water behind it: 30 °C is what holds without it, and cooler water saves gas.
+#[test]
+fn a_gas_boiler_with_the_rules_closest_to_official_results() {
+    let mut s = conventional();
+    let rooms = Rooms::of(&s);
+    let home = home_with_a_boiler();
+    let lowest = |at: f64| {
+        let mut with = home_with_a_boiler();
+        for list in [&mut with.own, &mut with.generation] {
+            let boiler = list.windows(7).position(|x| x == &block_boiler()[2..9]).unwrap();
+            list.splice(boiler + 8..boiler + 9, [4.0, at]);
+        }
+        with
+    };
+    let mut years = Vec::new();
+    for rule in ["", ",BOILER_HEAT_BY_SERVICE=closest", ",BOILER_EFFICIENCY_IN_USE=closest", ",BOILER_HEAT_BY_SERVICE=closest,BOILER_EFFICIENCY_IN_USE=closest"] {
+        s.rules = s.desk.rules(&format!("specification{rule}")).unwrap();
+        for with in [&home, &lowest(30.0), &lowest(20.0)] {
+            let (own, shared) = (rooms.own(&mut s, &with.own), rooms.shared(&mut s, with));
+            println!("boiler{rule}: {:?}", &own[..11]);
+            for (a, b) in own[..28].iter().zip(&shared) {
+                near(*a, *b, 1e-9);
+            }
+            years.push(own);
+        }
+        let [none, same, cool] = &years[years.len() - 3..] else { unreachable!() };
+        assert_eq!(none, same);
+        assert!(if rule.contains("IN_USE") { cool[0] < none[0] } else { cool == none });
+    }
+    // What the boiler loses for hot water in the hours that also heat counts for 0.75 of it and not for 0.3, which saves gas.
+    assert!(years[3][0] < years[0][0] && years[6][0] != years[0][0] && years[9][0] < years[6][0]);
+}
+
 /// The year of each second heater is the same as equipment of the home and as a generation.
 #[test]
 fn a_second_heater_in_two_ways() {
@@ -1556,7 +1589,7 @@ fn hot_water_behind_an_exchanger() {
 }
 
 /// The heat pump for the rooms and the tank on the stale air. With a table that says the same at every temperature of the air it is the machine outdoors. With its own table it meets air of 20 °C, and uses less.
-/// Its hot water may have the table from stale air, whose flow limits it, and its rooms that of sheet 16.6.
+/// Its hot water may have the table from stale air, whose flow limits it, and its rooms that of sheet 16.6. The machine of that sheet may also add outdoor air, and has a second table for the hours in which it does.
 #[test]
 fn rooms_and_hot_water_from_the_stale_air() {
     let mut s = conventional();
@@ -1589,6 +1622,32 @@ fn rooms_and_hot_water_from_the_stale_air() {
     assert!(limited[5] != stale[5]);
     let v = homes_on_stale_air(&rooms, &behind, 1, &build(Some([4.0, 5.0]), true), 1.0);
     s.refused(&v, "sheet 16.6");
+    // Each table with one value for each temperature of the water, and the COP of the mixture times a number.
+    let mixing = |times: f64, wet: f64, machines: f64| {
+        let both = |t: &[f64], alone: usize, mixed: usize| {
+            let (cop, kw) = t.split_at(t.len() / 2);
+            joined(&[&flat(cop, alone), &flat(kw, alone), &flat(cop, mixed).iter().map(|x| x * times).collect::<Vec<_>>(), &flat(kw, mixed)])
+        };
+        let (mut w, h) = (both(&g[water + 12..water + 82], 6, 7), both(&g[heater + 1..heater + 51], 5, 6));
+        if wet == 6.0 {
+            w.truncate(2 * 42);
+        }
+        let g = joined(&[&g[..water - 1], &[6.0, wet], &tank, &w, &g[water + 82..heater], &[4.0, 0.0, 7.0], &h, &g[heater + 51..]]);
+        let mut v = homes_on_stale_air(&rooms, &behind, 1, &g, machines);
+        // The kind of the only source, whose eleven numbers stand last with that of the list.
+        let at = v.len() - 10;
+        assert_eq!(v[at], 5.0);
+        v[at] = 6.0;
+        v
+    };
+    let [same, more] = [1.0, 1.5].map(|times| s.run(&mixing(times, 7.0, 1.0)));
+    println!("with outdoor air added, and a better table for it: {:?} {:?}", &same[3..6], &more[3..6]);
+    for k in 0..28 {
+        near(same[k], outdoors[k], 1e-9);
+    }
+    assert!(more[3] < 0.9 * same[3] && more[5] < same[5]);
+    s.refused(&mixing(1.0, 6.0, 1.0), "CEP-HEATER");
+    s.refused(&mixing(1.0, 7.0, 2.0), "for one machine");
 }
 
 /// A heat pump that never works, as it needs 60 °C outdoors, and a boiler behind it that warms the whole tank: that is the boiler alone.
@@ -2142,6 +2201,10 @@ fn an_office_with_venetian_blinds() {
     let a = s.run(&v);
     println!("office with venetian blinds: {a:?}");
     compare(&a, found.get("year").unwrap(), found.get("checks").unwrap());
+    // A screen against glare inside takes light away, and with these blinds nothing else: the lamps burn longer.
+    let b = s.run(&common::with_screens(&v));
+    println!("lamps {} and with screens {}", a[6], b[6]);
+    assert!(b[6] > a[6] + 0.01);
 }
 
 /// The unit warms the fresh air to 18 °C and keeps frost out of its exchanger, with water of an electric boiler outdoors.
@@ -2639,6 +2702,10 @@ fn office_with_air_units(second: bool, water: bool) {
     let a = s.run(&v);
     println!("office with air units: {a:?}");
     timed("office with air units", || drop(s.run(&v)));
+    // The rules for the boilers of homes leave an office alone.
+    let text = std::mem::replace(&mut s.rules, s.desk.rules("specification,BOILER_HEAT_BY_SERVICE=closest,BOILER_EFFICIENCY_IN_USE=closest").unwrap());
+    assert_eq!(s.run(&v), a);
+    s.rules = text;
     let j = if second || water { read("tests/other-energy.json") } else { read(&format!("{BUILDINGS}/{AIR_UNITS}.json")) };
     let d = if second || water { j.get("buildings").unwrap().get(if water { "office-with-water-in-its-air" } else { "office-with-a-second-air-unit" }).unwrap() } else { j.get("calculations").unwrap().get("Th-C").unwrap() };
     let year = d.get("year").unwrap().get("cep-of-a-building@building").unwrap();
@@ -2668,4 +2735,19 @@ fn timed(name: &str, mut f: impl FnMut()) {
         .collect();
     t.sort_by(f64::total_cmp);
     println!("{name}: {:.2} ms", t[4]);
+}
+
+/// A solar water heater whose collectors have no obstacle before them, a flat horizon, a hill all around, and one that stands there only for a part of the year, as the trees do.
+/// Behind a hill of 90° only the sky and the ground are left.
+#[test]
+fn collectors_behind_a_hill() {
+    let mut s = conventional();
+    let rooms = Rooms::of(&s);
+    let hill = |height: f64| joined(&[&[height; 36], &[0.0]]);
+    let trees = joined(&[&[0.0; 36], &[1.0, -1.0, 9000.0], &[90.0; 36]]);
+    let [open, flat, closed, seasonal] = [(1.0, vec![]), (2.0, hill(0.0)), (2.0, hill(90.0)), (2.0, trees)].map(|(kind, more)| rooms.own(&mut s, &common::home_with_collectors(kind, &more)));
+    println!("hot water with collectors: {} open, {} behind a hill", open[5], closed[5]);
+    assert_eq!(open, flat);
+    assert_eq!(closed, seasonal);
+    assert!(closed[5] > open[5] + 1.0);
 }

@@ -358,19 +358,18 @@ pub struct Running<'a> {
 }
 
 impl<'a> Running<'a> {
-    /// `nets`: the pipes of its groups, in the order of `Generation::heated`. `taps`: the warmest hot water of the groups of each network for it, °C.
-    pub fn new(rules: &'a Rules, calc: Calc, g: &Generation, nets: &[HeatingPipes], taps: &[f64]) -> Self {
+    /// `nets`: the pipes of its groups, in the order of `Generation::heated`. `taps`: the warmest hot water of the groups of each network for it, °C. `homes`: all that it serves are homes, the uses 1 and 2. Some rules for boilers hold only there.
+    pub fn new(rules: &'a Rules, calc: Calc, homes: bool, g: &Generation, nets: &[HeatingPipes], taps: &[f64]) -> Self {
         let mut g = g.clone();
         if calc == Calc::ThC {
             if rules.draw_steps == DrawSteps::Closest {
                 g.water.iter_mut().filter_map(|w| w.1.tank_mut()).for_each(Tank::in_steps_of_the_second);
             }
-            if rules.wood_boiler_loss == WoodBoilerLoss::Closest {
-                for h in &mut g.heaters {
-                    if let Heater::Boiler(b) = &mut h.0 {
-                        *b = b.with_the_loss_of_2012();
-                    }
-                }
+        }
+        let behind_a_pump = g.heaters.iter().any(|h| matches!(h.0, Heater::Pump(..))) || matches!(&g.water, Some((_, WaterBy::OwnPump(tank, ..))) if tank.backup_asks().is_some());
+        for h in &mut g.heaters {
+            if let Heater::Boiler(b) = &mut h.0 {
+                *b = b.with_rules(rules, calc, homes, behind_a_pump);
             }
         }
         let mut left = nets;
@@ -652,7 +651,7 @@ impl<'a> Running<'a> {
                         out.electricity[0] += if service && cold.rests && !(left_out && from_tank.is_some()) { m.part.w_aux * free } else { 0.0 };
                     } else if !left_out && free > 0.0 {
                         let am = from(*source, sources);
-                        let m = in_an_hour(rules, &m.part, &m.limits, m.table.full_load(am, at), am, at, asks, service, free)?;
+                        let m = in_an_hour(rules, &m.part, &m.limits, full(*source, sources, &m.table, at), am, at, asks, service, free)?;
                         gives = m.q_fou;
                         out.electricity[0] += m.q_cons;
                         // Out of season it may still warm the buffer tank.
@@ -702,7 +701,6 @@ impl<'a> Running<'a> {
                             theta_amb: self.g.place.air(season, summer, o.theta_e),
                             aut_ch: season,
                             inside,
-                            full_load: rules.summer_boiler == SummerBoiler::Closest,
                             one_line: rules.boiler_electricity == BoilerElectricity::Closest,
                             loss_at_70: rules.wood_loss == WoodLoss::At70Degrees,
                         },
