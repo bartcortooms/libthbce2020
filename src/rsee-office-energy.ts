@@ -73,7 +73,10 @@ function amongGroups(records: Records, found: Heating, generations: readonly Xml
   // One generation may stand beside a machine of its own in the other group. Several are one plant, and then the other group has exactly these.
   const sharing = records.others().map(behindRooms).filter(others => generations.some(item => others.has(item))), alike = generations.length === 1 || sharing.every(others => others.size === generations.length && generations.every(item => others.has(item)))
   if (!sharing.length) return found
-  const { heating } = found, separate = generations.every(item => records.off(item, 'Idraccord_Reseau_Gen'))
+  const { heating } = found
+  // Boilers or a network that also serve another use serve every group of this one (AMB-462).
+  if (records.onCommonPlant && (heating.kind === 'BOILER' || heating.kind === 'HEAT_NETWORK') && alike) return found
+  const separate = generations.every(item => records.off(item, 'Idraccord_Reseau_Gen'))
   return heating.kind === 'ELECTRIC' && alike && separate ? { ...found, heating: { ...heating, sharedAs: 'heaters-' + generations.map(item => records.number(item, 'Index')).join('-') } } : undefined
 }
 function circuitsOf(records: Records, note: NoteOfPlant): Heating | undefined {

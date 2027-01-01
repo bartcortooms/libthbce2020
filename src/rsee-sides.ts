@@ -48,6 +48,33 @@ export function sharedBy(site: Site, own: Side): Shared {
   }
 }
 
+/** The generations that serve this use and another, with the uses behind each. */
+export function commonGenerations(site: Site): { readonly index: number, readonly isAlwaysConnected: boolean | undefined, readonly sides: readonly Side[] }[] {
+  const { sides, ledger } = site
+  return generationsIn(site).flatMap(item => {
+    const index = optionalOf(ledger, item, 'Index')!, behind = sides.filter(side => side.generations.has(index)), connection = optionalOf(ledger, item, 'Idraccord_Reseau_Gen') ?? 0
+    return behind.length > 1 ? [{ index, isAlwaysConnected: connection === 0 || connection === 1 ? connection === 1 : undefined, sides: behind }] : []
+  })
+}
+
+/** The pipes that lead to the emitters and the taps of a use, by their side and Index, when they have a length or a pump. */
+function pipesTo({ input, building, ledger }: Site, { zones }: Side): string[] {
+  return zones.flatMap(zone => groupsOf(ledger, zone).flatMap(group => {
+    const records = new Records(input, building, zone, group)
+    const named = (side: string, emitters: readonly XmlNode[], link: string) => emitters.flatMap(item => {
+      const index = records.number(records.child(item, 'Distribution_Groupe_' + side), link), branch = index === undefined ? undefined : records.list(input, `Distribution_Intergroupe_${side}_Collection`, 'Distribution_Intergroupe_' + side).find(own => records.number(own, 'Index') === index)
+      return branch && !records.off(branch, ...lengths) ? [side + index] : []
+    })
+    return [...named('Chaud', records.list(group, 'Emetteur_Collection', 'Emetteur'), 'Id_Dist_1re'), ...named('ECS', records.list(group, 'Emetteur_ECS_Collection', 'Emetteur_ECS'), 'Id_Dist_Primaire')]
+  }))
+}
+const lengths = ['Lvc_Prim', 'Lhvc_Prim', 'Pcirc_Prim_Ch', 'l_vc_prim_bcl_e', 'l_hvc_prim_bcl_e', 'l_vc_prim_trac_e', 'l_hvc_prim_trac_e', 'p_circ_prim_e']
+/** Whether the same pipes lead to this use and to another. Each use has pipes of its own in the calculation (AMB-462). */
+export function sharesPipes(site: Site, own: Side): boolean {
+  const mine = new Set(pipesTo(site, own))
+  return site.sides.some(side => side !== own && pipesTo(site, side).some(pipe => mine.has(pipe)))
+}
+
 /**
  * The file as if the building had the zones of one use only, without the generations that serve the others alone and the pipes on them. `keeps`: which
  * of what belongs to the building stays. What serves other buildings stays for homes, whose importers look at it.

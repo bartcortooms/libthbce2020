@@ -198,7 +198,8 @@ async function yearOf({ id, usage, areaM2, zones }: CheckedUse, asked: GroupsOpt
 }
 const hours = Array.from({ length: 8760 }, (_, hour) => hour)
 /** Of each group only what was asked, when more had to be calculated. */
-const withoutDh = ({ zones, ...use }: ReportOfUse): ReportOfUse => ({ ...use, zones: zones.map(zone => ({ ...zone, groups: zone.groups.map(({ dh: _dh, limits: { dh: _limit, ...limits }, ...group }) => ({ ...group, limits })) })) })
+const noDh = <T extends object>(own: T): Omit<T, 'dh'> => Object.fromEntries(Object.entries(own).filter(([key]) => key !== 'dh')) as Omit<T, 'dh'>
+const withoutDh = ({ zones, ...use }: ReportOfUse) => ({ ...use, zones: zones.map(zone => ({ ...zone, groups: zone.groups.map(group => noDh({ ...group, limits: noDh(group.limits) })) })) }) as unknown as ReportOfUse
 
 interface Place { readonly u: number, readonly use: CheckedUse }
 type Askers = (use: CheckedUse) => GroupsOptions & { readonly indicators: readonly Indicator[] }
