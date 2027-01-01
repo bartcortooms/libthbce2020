@@ -362,7 +362,7 @@ const read: Partial<Record<Code, string>> = {
   NO_CEP_OF_GROUPS:
     'Un autre groupe de la zone a des équipements dont l’énergie n’est pas calculée. Les groupes partagent leur air et peut-être leurs équipements : aucun d’eux n’a donc de Cep.',
   PLANT_OF_SEVERAL_USES:
-    'La chaufferie ou la sous-station sert plusieurs usages du bâtiment. Ce qu’elle consomme à chaque heure dépend de ce que tous demandent : nous les calculons ensemble. Chacun compte selon ce qu’il demande, et la chaleur que l’équipement perd dans les locaux se partage selon les surfaces, ce que le texte ne dit pas clairement (annexe III, éq. 988 à 998, AMB-462). Aucune étude avec une telle production n’a encore été comparée.',
+    'La chaufferie, la pompe à chaleur ou la sous-station sert plusieurs usages du bâtiment. Ce qu’elle consomme à chaque heure dépend de ce que tous demandent : nous les calculons ensemble. Chacun compte selon ce qu’il demande, et la chaleur que l’équipement perd dans les locaux se partage selon les surfaces, ce que le texte ne dit pas clairement (annexe III, éq. 988 à 998, AMB-462 et AMB-677). Aucune étude avec une telle production n’a encore été comparée.',
   SHARED_PLANT:
     'Des émetteurs électriques ou un ballon d’eau chaude servent plusieurs groupes. Chaque groupe reçoit sa part de l’électricité selon ce qu’il demande dans l’heure, et de la chaleur que perd un ballon selon sa surface (annexe III, éq. 988 à 998, AMB-492).',
   WATER_PIPE_LENGTHS:
@@ -408,7 +408,7 @@ const readInEnglish: Partial<Record<Code, string>> = {
   MEAN_HOME:
     'Several homes described together. An average home is calculated: its DH and its consumption per m² are those of the whole.',
   PLANT_OF_SEVERAL_USES:
-    'The boiler room or the substation serves several uses of the building. What it uses in each hour depends on what all of them ask for: we calculate them together. Each counts by what it asks for, and the heat that the equipment loses in the rooms is divided by floor area, which the text does not say clearly (Annexe III, Eqs. 988 to 998, AMB-462). No study with such a plant has been compared yet.',
+    'The boiler room, the heat pump or the substation serves several uses of the building. What it uses in each hour depends on what all of them ask for: we calculate them together. Each counts by what it asks for, and the heat that the equipment loses in the rooms is divided by floor area, which the text does not say clearly (Annexe III, Eqs. 988 to 998, AMB-462 and AMB-677). No study with such a plant has been compared yet.',
   BUILDINGS_ON_ONE_PLANT:
     'The heating plant also serves other buildings of the file. What it uses in each hour depends on what all of them ask for: we calculate them together, and each keeps its own Cep (Annexe III, Eqs. 993 to 1004, AMB-256).',
   SHARED_ELECTRIC_GENERATOR:
@@ -1546,8 +1546,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   SHARED_GENERATION: () => [
     L('un équipement commun à plusieurs usages', 'equipment shared by several uses'),
     L(
-      'Ce qui chauffe cette partie du bâtiment en sert aussi une autre. Nous savons le calculer pour des chaudières et des réseaux de chaleur, si le fichier donne tout ce qu’il faut pour chaque partie. Ici, des valeurs manquent ou l’équipement est d’une autre sorte. Le Bbio n’en dépend pas.',
-      'What heats this part of the building also serves another. We can calculate that for boilers and heat networks, if the file gives all that is needed for each part. Here values are missing, or the equipment is of another kind. Bbio does not depend on it.'
+      'Ce qui chauffe cette partie du bâtiment en sert aussi une autre. Nous savons le calculer pour des chaudières, des réseaux de chaleur et des pompes à chaleur sur l’air extérieur, si le fichier donne tout ce qu’il faut pour chaque partie. Ici, des valeurs manquent ou l’équipement est d’une autre sorte. Le Bbio n’en dépend pas.',
+      'What heats this part of the building also serves another. We can calculate that for boilers, heat networks and heat pumps on outdoor air, if the file gives all that is needed for each part. Here values are missing, or the equipment is of another kind. Bbio does not depend on it.'
     )
   ],
   SHARED_PIPES: () => [

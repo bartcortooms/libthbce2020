@@ -58,10 +58,12 @@ export interface OfficeAirWaterMachine {
 
 type Hysteresis = IntegratedTankJouleBackup['hysteresis'];
 /** A machine that also warms a tank, or several equal ones, and where they stand. */
-export interface MachineWithTank { readonly machine: Pick<HeatingMode, 'idleRatio' | 'compressor' | 'limits' | 'performance'> & { readonly identicalMachines?: number; readonly hotWater: HotWaterOfMachine }; readonly location?: 'HEATED_VOLUME' | 'UNHEATED'; readonly bufferFactor?: number }
+export interface MachineWithTank { readonly machine: Pick<HeatingMode, 'idleRatio' | 'compressor' | 'limits' | 'performance'> & { readonly identicalMachines?: number; readonly hotWater: HotWaterOfMachine }; readonly location?: 'HEATED_VOLUME' | 'UNHEATED'; readonly bufferFactor?: number; /** Set when other uses share the machines, which are then calculated in office-common-pumps.ts. */ readonly sharedAs?: string }
 /** A tank that the machine of the heating keeps at 55 °C through an exchanger, with or without an electric element for what is missing. */
 export interface OfficeMachineTank {
   readonly kind: 'TANK_OF_THE_MACHINE';
+  /** The number of equal tanks. Omit for one. Several are calculated only for machines that other uses share (`sharedAs`). */
+  readonly count?: number;
   readonly volumeL: number;
   readonly loss: { readonly status: 'CERTIFIED' | 'JUSTIFIED'; readonly wattsPerKelvin: number };
   readonly maximumTemperatureC: number;
@@ -135,7 +137,8 @@ export function prepareMachineForRooms(declared: OfficeAirWaterMachine, floor: O
 }
 
 const names = { assemblyId: 'tank', tankId: 'tank', networkId: 'taps', emitterId: 'taps' };
-function storageOf({ volumeL, loss, maximumTemperatureC, controller, exchangerHeight, element }: OfficeMachineTank, { location, bufferFactor = 1 }: MachineWithTank, groupId: string): IndirectHpStorageSystem {
+/** That tank in the words of homes. */
+export function tankOfMachine({ volumeL, loss, maximumTemperatureC, controller, exchangerHeight, element }: OfficeMachineTank, { location, bufferFactor = 1 }: Pick<MachineWithTank, 'location' | 'bufferFactor'>, groupId: string): IndirectHpStorageSystem {
   const { sensorZone, programming, hysteresis } = controller, common = { assemblyId: names.assemblyId, tankId: names.tankId, groupId, generationId, generatorId, storageService: 'ECS_ONLY', connection: 'LOWER_INDIRECT_CHARGE_EXCHANGER',
     volume: hotWaterLitres(volumeL), maximumTemperature: celsiusToKelvin(celsius(maximumTemperatureC)), chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: exchangerHeight },
     controller: { baseSensorZone: sensorZone, programming, hysteresis }, standingLossStatus: loss.status, standingLossCoefficient: wattsPerKelvin(loss.wattsPerKelvin),
@@ -149,13 +152,16 @@ function storageOf({ volumeL, loss, maximumTemperatureC, controller, exchangerHe
 /** The machine as it heats the rooms and warms the tank, and that tank. */
 export function machineWithTank(tank: OfficeMachineTank, declared: MachineWithTank, groupId: string) {
   const { machine: { hotWater, ...rooms } } = declared;
-  return { tank: storageOf(tank, declared, groupId), machine: prepareSharedAirWaterHeatPump({ kind: 'SHARED_AIR_OUTDOOR_WATER', generatorId, generationId, groupId, heating: modeOf({ hotWater, ...rooms }, groupId),
+  return { tank: tankOfMachine(tank, declared, groupId), machine: prepareSharedAirWaterHeatPump({ kind: 'SHARED_AIR_OUTDOOR_WATER', generatorId, generationId, groupId, heating: modeOf({ hotWater, ...rooms }, groupId),
     ecs: { kind: 'AIR_OUTDOOR_WATER_ECS', service: 'ECS', limits: hotWater.limits, performance: hotWater.performance } as SharedAirWaterHeatPumpInput['ecs'] }) };
 }
 
 /** The tank that the machine warms, with the pipes to the taps. `lengthM` is the length of these pipes. */
 export function prepareMachineTank(tank: OfficeMachineTank, declared: MachineWithTank, { id: groupId, area }: Pick<ThermalGroup, 'id' | 'area'>, lengthM: number, ofUse: WaterOfUse): PreparedOfficeHotWater {
   requirePlace(declared);
+  const { count = 1 } = tank;
+  if (!(Number.isInteger(count) && count >= 1)) throw new Error('count: give the number of equal tanks, from 1 up.');
+  if (count > 1 && declared.sharedAs === undefined) throw new Error('Several tanks behind the machines of one use are not calculated yet.');
   const { pipes, taps, needAreaM2 = area } = tank, { machine, tank: declaredTank } = machineWithTank(tank, declared, groupId), storage = prepareIndirectHpStorage(declaredTank);
   const demandOf = prepareOfficeEcsDemand({ kind: 'OFFICE_ECS_EMITTER', emitterId: names.emitterId, groupId, generationId, secondaryNetworkId: names.networkId, servedArea: squareMeters(needAreaM2), ...taps, ...ofUse.emitter });
   // ✅ Eq. 1948: the tank is at 55 °C, so its water cannot leave warmer.

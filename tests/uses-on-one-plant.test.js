@@ -147,7 +147,7 @@ describe('a plant that is not described alike', () => {
     const { bbio, dh, cep } = await simulate(study, { indicators: ['bbio', 'dh', 'cep'] })
     expect([bbio.status, fast.bbio(study).bbio]).toEqual(['computed', expect.closeTo(bbio.value, 6)])
     for (const { status, reasons } of [dh, cep]) expect([status, reasons[0].message]).toEqual(['unsupported', expect.stringContaining(alone)])
-    for (const found of [fast.dh(study), fast.cep(study)]) expect(found).toMatchObject({ refused: 'EQUIPMENT', reason: expect.stringContaining('boilers or a heat network of several uses') })
+    for (const found of [fast.dh(study), fast.cep(study)]) expect(found).toMatchObject({ refused: 'EQUIPMENT', reason: expect.stringContaining('of several uses') })
     const silent = homes({ withTank: true })
     delete plantIn(silent).installation.servesOtherUses
     await refused([use('homes', compileDeclaration(silent, climate)), use('school', compileBioclimatic(school(silent), climate))]).toThrow(/Give servesOtherUses: true/)

@@ -24,7 +24,9 @@ function isTheMachine(records: Records, machine: XmlNode, cooled: boolean) {
   const cools = machine.name === reversible && records.number(machine, 'Sys_Thermo_ts') === 1, heats = machine.name === sharedPump && records.number(machine, 'Sys_Thermo_ds') === 1
   return (cools || (heats && !cooled)) && positive(records.number(machine, 'Rdim')) && Number.isInteger(records.number(machine, 'Rdim'))
 }
-const isPlain = (records: Records, tank: XmlNode) => records.number(tank, 'nb_assembl') === 1 && records.number(tank, 'Id_Fou_Sto') === 3 &&
+/** How many equal tanks. Machines of one use alone are calculated with one tank (AMB-677). */
+const tanksAlike = (records: Records, tank: XmlNode) => { const count = records.number(tank, 'nb_assembl'); return count !== undefined && Number.isInteger(count) && count > 0 && (count === 1 || records.onCommonPlant) ? count : undefined }
+const isPlain = (records: Records, tank: XmlNode) => tanksAlike(records, tank) !== undefined && records.number(tank, 'Id_Fou_Sto') === 3 &&
   records.off(tank, 'Type_accumulateur_ECS', 'Is_Retour_Boucle_Separe', 'qv_prim_ECS', 'Pw_circ_prim_ECS', 'Pw_circ_prim_RB')
 /** The one source is outdoor air without ducts. */
 function isOnOutdoorAir(records: Records, generation: XmlNode, machine: XmlNode) {
@@ -95,7 +97,8 @@ export function tankOf(reading: Reading, { generation, tank }: PlantWithTank): O
   if (!taps || !control || !walls?.standingLossCoefficient || ![0, 1].includes(records.number(tank, 'Type_prod_stockage') ?? -1)) return undefined
   const { element, relativeHeight: exchangerHeight, controller: { baseSensorZone, ...controller } } = control
   const { zone, sensorZone, relativeHeight, programming, hysteresis, nominalPowerW, heatedFraction } = element ?? {} as NonNullable<typeof element>
-  return { kind: 'TANK_OF_THE_MACHINE', volumeL: walls.volume, loss: { status: walls.standingLossStatus === 'JUSTIFIED' ? 'JUSTIFIED' : 'CERTIFIED', wattsPerKelvin: walls.standingLossCoefficient },
+  const count = records.number(tank, 'nb_assembl')!
+  return { kind: 'TANK_OF_THE_MACHINE', ...(count > 1 && { count }), volumeL: walls.volume, loss: { status: walls.standingLossStatus === 'JUSTIFIED' ? 'JUSTIFIED' : 'CERTIFIED', wattsPerKelvin: walls.standingLossCoefficient },
     maximumTemperatureC: records.amount(tank, 'Theta_Max'), exchangerHeight, controller: { sensorZone: baseSensorZone, ...controller },
     ...(element ? { element: { nominalPowerW, zone, sensorZone, relativeHeight, programming, hysteresis, heatedFraction: heatedFraction.fraction ?? 0.5 } } : {}), ...taps } as unknown as OfficeMachineTank
 }

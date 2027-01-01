@@ -15,6 +15,8 @@ import { wattHours, watts, type Celsius, type WattHours } from '../utils/units.j
 export interface HomesOnHeatPump {
   /** The number of homes that the heat pump serves. Its powers, tanks and electric backups are those of the building. Without this it is the machine of one home. */
   readonly homes?: number;
+  /** AMB-677: the heat pump also serves other uses of the building. simulateUses then calculates the homes with them. Each use describes the same machine. */
+  readonly servesOtherUses?: true;
   /** `nb_assembl`: the number of equal tanks that divide the draws. `storage` describes one of them. Without this there is one. */
   readonly tanks?: number;
 }
@@ -58,37 +60,38 @@ export const tankOfHome = (checkpoint: { readonly tank: IndirectHpStorageCheckpo
 /** The parts of one home: in the heat for the rooms, in the hot water, and in the floor area. */
 export interface PartsOfHome { readonly heating: number; readonly ecs: number; readonly area: number }
 
+/** What a home, or the rooms of another use, gets of an hour of the whole plant with so many equal tanks. */
+export function partOfPlant(tanks: number, parts: PartsOfHome) {
+  const ofTank = (energy: number): WattHours => wattHours(energy * tanks * parts.ecs);
+  // Eqs. 1961, 1962 and 2362: the losses of the tanks warm the rooms by floor area.
+  const checkpoint = ({ recoveredForNextHour: { convective, radiative }, unservedDrawCarry }: IndirectHpStorageCheckpoint): TankOfHome => Object.freeze({
+    recoveredForNextHour: Object.freeze({ convective: watts(convective * tanks * parts.area), radiative: watts(radiative * tanks * parts.area) }), unservedDrawCarry: ofTank(unservedDrawCarry) });
+  return Object.freeze({
+    checkpoint,
+    /** The part of a home in an energy of one tank. */
+    ofTank,
+    machine: (hour: MachineHour): MachineHour => {
+      const ecs = energies(hour.ecs, parts.ecs), heating = energies(hour.heating, parts.heating), both = (key: 'suppliedEnergy' | 'consumedEnergy' | 'sourceExchangeEnergy') => wattHours(ecs[key] + heating[key]);
+      return { ...energies(hour, parts.area), ecs, heating, totalSuppliedEnergy: both('suppliedEnergy'), totalConsumedEnergy: both('consumedEnergy'), totalSourceExchangeEnergy: both('sourceExchangeEnergy'),
+        electricity: { ...hour.electricity, heatingEnergy: heating.consumedEnergy, ecsEnergy: ecs.consumedEnergy, totalEnergy: both('consumedEnergy') } };
+    },
+    backup: (hour: SharedHpJouleHeatingBackupHour): SharedHpJouleHeatingBackupHour => energies(hour, parts.heating),
+    tank: (hour: FinishedTank): FinishedTank => {
+      const { integratedBackup, suppliedBaseHeat, generatorUnservedCharge, conservationResidual, storedEnergyChange } = hour;
+      return { ...energies(hour, tanks * parts.ecs), suppliedBaseHeat: ofTank(suppliedBaseHeat), generatorUnservedCharge: ofTank(generatorUnservedCharge),
+        conservationResidual: ofTank(conservationResidual), storedEnergyChange: ofTank(storedEnergyChange), recoveredForNextHour: checkpoint(hour.checkpoint).recoveredForNextHour,
+        ...(integratedBackup === undefined ? {} : { integratedBackup: energies(integratedBackup, tanks * parts.ecs) }) };
+    }
+  });
+}
+
 /** Undefined for a machine with one tank for one home, whose results need no part. */
 export function prepareHomesOnHeatPump(system: DeclaredPump, oneEach = false) {
   const issue = homesOnHeatPumpIssue(system, false, oneEach), { homes = 1, tanks = 1 } = system;
   if (issue !== undefined) throw new Error(`Shared heat pump ${issue.at}: ${issue.message}`);
   if (homes === 1 && tanks === 1) return undefined;
   const equal: PartsOfHome = Object.freeze({ heating: 1 / homes, ecs: 1 / homes, area: 1 / homes });
-  /** What a home gets of an hour of the whole plant. */
-  const ofHome = (parts: PartsOfHome) => {
-    const ofTank = (energy: number): WattHours => wattHours(energy * tanks * parts.ecs);
-    // Eqs. 1961, 1962 and 2362: the losses of the tanks warm the rooms by floor area.
-    const checkpoint = ({ recoveredForNextHour: { convective, radiative }, unservedDrawCarry }: IndirectHpStorageCheckpoint): TankOfHome => Object.freeze({
-      recoveredForNextHour: Object.freeze({ convective: watts(convective * tanks * parts.area), radiative: watts(radiative * tanks * parts.area) }), unservedDrawCarry: ofTank(unservedDrawCarry) });
-    return Object.freeze({
-      checkpoint,
-      /** The part of a home in an energy of one tank. */
-      ofTank,
-      machine: (hour: MachineHour): MachineHour => {
-        const ecs = energies(hour.ecs, parts.ecs), heating = energies(hour.heating, parts.heating), both = (key: 'suppliedEnergy' | 'consumedEnergy' | 'sourceExchangeEnergy') => wattHours(ecs[key] + heating[key]);
-        return { ...energies(hour, parts.area), ecs, heating, totalSuppliedEnergy: both('suppliedEnergy'), totalConsumedEnergy: both('consumedEnergy'), totalSourceExchangeEnergy: both('sourceExchangeEnergy'),
-          electricity: { ...hour.electricity, heatingEnergy: heating.consumedEnergy, ecsEnergy: ecs.consumedEnergy, totalEnergy: both('consumedEnergy') } };
-      },
-      backup: (hour: SharedHpJouleHeatingBackupHour): SharedHpJouleHeatingBackupHour => energies(hour, parts.heating),
-      tank: (hour: FinishedTank): FinishedTank => {
-        const { integratedBackup, suppliedBaseHeat, generatorUnservedCharge, conservationResidual, storedEnergyChange } = hour;
-        return { ...energies(hour, tanks * parts.ecs), suppliedBaseHeat: ofTank(suppliedBaseHeat), generatorUnservedCharge: ofTank(generatorUnservedCharge),
-          conservationResidual: ofTank(conservationResidual), storedEnergyChange: ofTank(storedEnergyChange), recoveredForNextHour: checkpoint(hour.checkpoint).recoveredForNextHour,
-          ...(integratedBackup === undefined ? {} : { integratedBackup: energies(integratedBackup, tanks * parts.ecs) }) };
-      }
-    });
-  };
-  return Object.freeze({ homes, tanks, equal, ofHome });
+  return Object.freeze({ homes, tanks, equal, ofHome: (parts: PartsOfHome) => partOfPlant(tanks, parts) });
 }
 
 /** What one home asks of the plant in an hour: for its rooms without and with what was left over, and for hot water with all its pipes. */

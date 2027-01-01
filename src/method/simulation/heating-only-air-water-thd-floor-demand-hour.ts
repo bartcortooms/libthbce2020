@@ -147,6 +147,8 @@ export interface HeatingOnlyAirWaterInstallation {
   readonly unheatedBufferFactor: number;
   /** AMB-348: the number of homes that the heat pump heats. Its powers are those of the machine as it stands. Without this it is the machine of one home. */
   readonly homes?: number;
+  /** AMB-677: the heat pump also heats other uses of the building. simulateUses then calculates the homes with them. Give `homes` too. */
+  readonly servesOtherUses?: true;
   /** AMB-349: electric heaters with a generation of their own in the rooms without the floor or the radiators, such as towel rails. `servedAreaRatio` is their part of the floor area. */
   readonly electricEmitter?: RadiatorsWithElectricEmitterInput['electric'];
   /** AMB-351: the same machine cools the floors in summer. `homes` counts for both. */
@@ -217,7 +219,7 @@ export function prepareHeatingOnlyAirWaterInstallation(input: HeatingOnlyAirWate
       !Number.isFinite(input.unheatedBufferFactor) || input.unheatedBufferFactor < 0 || input.unheatedBufferFactor > 1) {
     throw new Error('Heating-only floor requires complete actual attributed product/circuit owners and buffer factor.');
   }
-  if (Object.keys(input).some(key => !['generator', 'emitter', 'hydraulic', 'generationControl', 'unheatedBufferFactor', 'homes', 'electricEmitter', 'cooling', 'source', 'basis'].includes(key))) {
+  if (Object.keys(input).some(key => !['generator', 'emitter', 'hydraulic', 'generationControl', 'unheatedBufferFactor', 'homes', 'servesOtherUses', 'electricEmitter', 'cooling', 'source', 'basis'].includes(key))) {
     throw new Error('Heating-only installation contains undeclared operands.');
   }
   requireHomesOnHeatingPump(input.homes);
