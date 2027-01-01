@@ -185,6 +185,12 @@ rules! {
     /// On a day with both seasons an hour without cold counts for the heating, by `heat-pump-in-an-hour.rest-of-a-reversible-machine`, with the power of the heating.
     rest_while_cooling: RestWhileCooling = "OWN_REST_WHILE_COOLING" { Published = "published", Closest = "closest" }
     boiler_electricity: BoilerElectricity = "BOILER_ELECTRICITY_ON_ONE_LINE" { Published = "published", Closest = "closest" }
+    /// `closest`: what enters a tank behind a loop with a pump is as cold as the cold water, and not mixed with the water that comes back (Eq. 1951, p. 1159). The heat that the loop loses stays asked of the tank.
+    tank_refill: TankRefill = "TANK_REFILLED_COLD" { Published = "published", Closest = "closest" }
+    /// `closest`: `Boiler::with_the_loss_of_2012`, for a wood boiler without a declared loss at rest.
+    wood_boiler_loss: WoodBoilerLoss = "WOOD_BOILER_LOSS_OF_2012" { Published = "published", Closest = "closest" }
+    /// `closest`: `Tank::in_steps_of_the_second`, for two tanks one behind the other.
+    draw_steps: DrawSteps = "DRAW_BY_THE_SECOND_TANK" { Published = "published", Closest = "closest" }
 }
 
 /// The readings of the library libthbce2020 0.14.0 as published, where they are not those of the specification.

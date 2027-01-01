@@ -744,6 +744,15 @@ fn a_wood_boiler_in_two_ways() {
     println!("already at 70 degrees {:?}", &less[..28]);
     assert!(less[21] < own[21] - 0.1 && *less.last().unwrap() < water - 0.1);
 
+    // Another default loss, in both ways.
+    s.rules = s.desk.rules("specification,WOOD_BOILER_LOSS_OF_2012").unwrap();
+    let [one, other] = [rooms.own(&mut s, &home.own), rooms.shared(&mut s, &home)];
+    s.rules = was;
+    for (a, b) in one[..28].iter().zip(&other) {
+        near(*a, *b, 1e-9);
+    }
+    assert!((one[21] - own[21]).abs() > 0.1);
+
     let of = second_heaters();
     let behind = home_with(of[1].0, &[joined(&[&[3.0], &wood, &[1.0, 0.0]]), joined(&[&[20000.0, 5.0], &wood])], |_| ());
     let [own, shared] = [rooms.own(&mut s, &behind.own), rooms.shared(&mut s, &behind)];

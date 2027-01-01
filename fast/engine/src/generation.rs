@@ -281,6 +281,19 @@ pub struct Running<'a> {
 impl<'a> Running<'a> {
     /// `nets`: the pipes of its groups. `theta_taps`: the warmest hot water of its groups, °C.
     pub fn new(rules: &'a Rules, calc: Calc, g: &Generation, nets: &[HeatingPipes], theta_taps: f64) -> Self {
+        let mut g = g.clone();
+        if calc == Calc::ThC {
+            if rules.draw_steps == DrawSteps::Closest {
+                g.water.iter_mut().filter_map(|w| w.1.tank_mut()).for_each(Tank::in_steps_of_the_second);
+            }
+            if rules.wood_boiler_loss == WoodBoilerLoss::Closest {
+                for h in &mut g.heaters {
+                    if let Heater::Boiler(b) = &mut h.0 {
+                        *b = b.with_the_loss_of_2012();
+                    }
+                }
+            }
+        }
         Running {
             rules,
             calc,
@@ -295,7 +308,7 @@ impl<'a> Running<'a> {
             theta: 50.0,
             boilers: vec![BoilerState::default(); g.heaters.len()],
             cold: 0,
-            g: g.clone(),
+            g,
         }
     }
 
@@ -354,7 +367,10 @@ impl<'a> Running<'a> {
         let (mut asked, mut enters) = (0.0, o.theta_cw);
         if let Some((l, _)) = &self.g.water {
             let y = l.hour(a.water, self.theta_taps, a.on, o);
-            (asked, enters) = (y.asks, y.enters);
+            asked = y.asks;
+            if !(rules.tank_refill == TankRefill::Closest && self.calc == Calc::ThC && l.kind == LoopKind::Loop) {
+                enters = y.enters;
+            }
             (out.water, out.inside[1]) = (y.asks, y.inside);
             // The heater in the loop belongs to the generation (p. 687).
             out.electricity[1] += y.heater;
