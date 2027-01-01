@@ -36,7 +36,7 @@ import { ResidentialSchedule } from '../core/internal-gains/schedules.js';
 import { resolveSiteHeatingCircuit, type SharedHpGroupHydraulicCircuitDeclaration } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import type { HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
 import { indirectHpStorageAmbient } from '../core/thermal-model/dh-indirect-hp-storage.js';
-import { usesEnergyRule, type EnergyComparisonProfile } from './energy-comparison.js';
+import { boilerRulesOf, usesEnergyRule, type EnergyComparisonProfile } from './energy-comparison.js';
 import { prepareResidentialSharedHpConnectedHour, type ResidentialSharedHpConnectedCheckpoint } from './residential-shared-hp-connected-hour.js';
 import type { ResidentialSharedHpStorageSystem } from './residential-shared-hp-storage-hour.js';
 import { RESIDENTIAL_SETPOINTS } from '../utils/residential-setpoints.js';
@@ -376,6 +376,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
       frost: usesEnergyRule(input.comparisonProfile, 'SMALL_HEAT_PUMP_IN_FROST') ? 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' : undefined,
       oneLine: usesEnergyRule(input.comparisonProfile, 'BOILER_ELECTRICITY_ON_ONE_LINE') ? 'OWN_HYPOTHESIS:BOILER_ELECTRICITY_ON_ONE_LINE' : undefined,
       fullLoad: usesEnergyRule(input.comparisonProfile, 'HOT_WATER_AT_FULL_LOAD') ? 'OWN_HYPOTHESIS:HOT_WATER_AT_FULL_LOAD' : undefined,
+      boilerRules: boilerRulesOf(input.comparisonProfile),
       secondTankDraw: usesEnergyRule(input.comparisonProfile, 'DRAW_BY_THE_SECOND_TANK') ? 'OWN_HYPOTHESIS:DRAW_BY_THE_SECOND_TANK' : undefined }, { location: building.location, altitude: input.siteAltitude });
   if (prepared.groupId !== group.id || prepared.generationId !== input.hydraulic.generationId ||
       input.generationControl?.distributionMaximumC === undefined) {

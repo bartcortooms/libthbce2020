@@ -355,7 +355,7 @@ impl Engine {
             for _ in 0..20_000 {
                 rooms.start = Some(state);
                 let mut e = e.clone();
-                let mut plant = HousePlant::new(rules, calc, &self.hours, &self.schedule, &climate, &mut e);
+                let mut plant = HousePlant::new(rules, calc, true, &self.hours, &self.schedule, &climate, &mut e);
                 let end = run(&rooms, &mut plant, |_| {})?.end;
                 let change = (0..4).map(|k| (end[k] - state[k]).abs()).fold(0.0, f64::max);
                 state = end;
@@ -369,7 +369,7 @@ impl Engine {
         rooms.follow = self.follow.as_deref();
         self.loops += 1;
         if let Some(e) = &mut equipment {
-            let mut plant = HousePlant::new(rules, calc, &self.hours, &self.schedule, &climate, e);
+            let mut plant = HousePlant::new(rules, calc, true, &self.hours, &self.schedule, &climate, e);
             let r = run(&rooms, &mut plant, |t| look(t, f64::NAN))?;
             Ok(Year { rooms: r, uses: plant.months, counts: plant.counts })
         } else {

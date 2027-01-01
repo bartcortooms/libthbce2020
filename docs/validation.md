@@ -234,6 +234,27 @@ The rule `boiler-electricity` ([AMB-353](interpretations/boilers.md)) came with 
 
 Most of them move away from the file, `rset-k` the most, by 0.2 %. The rule stays, because the electricity itself agrees better.
 
+### The heat and the efficiency of gas boilers
+
+The rules `boiler-heat` and `boiler-efficiency` ([AMB-638 and AMB-639](interpretations/boilers.md)) came with version 0.25.0. When a boiler in the home makes hot water, more of what it loses warms the rooms, and its efficiency follows the water and the load a little differently. Together they fit every hour that we compared, in two buildings. DH now takes the rule for hot water at full load too.
+
+`rset-r` had a part in finding the rules for the Cep. The DH of no study had, and neither had `rset-k` and `rset-j`. We wrote down beforehand that DH would rise in `rset-r` and `rset-k`, and what both rules would do to the Cep. `rset-j` was kept until the rules were fixed.
+
+| Against the file, closest | Cep before | Cep with the rules | DH before | DH with the rules |
+| --- | ---: | ---: | ---: | ---: |
+| `rset-k`, two buildings | −0.07, −0.16 % | +0.01, −0.03 % | −1.8, −2.0 % | 0.0, 0.0 % |
+| `rset-r` | +0.29 % | −0.06 % | −2.6 % | −0.3 % |
+| `rset-j` | +0.42 % | −0.05 % | +7.6 % | +4.1 % |
+| `rset-ae` | +0.64 % | +0.40 % | 0.0 % | 0.0 % |
+| `rset-aa`, two buildings | −0.75, −0.37 % | −0.88, −0.49 % | no change | no change |
+| `rset-u` | −0.71 % | −0.75 % | no change | no change |
+| `rset-y`, two buildings | +0.20, +0.41 % | +0.22, +0.42 % | no change | no change |
+
+- **Boilers in the homes** are the first four. The mean size of the difference of their Cep goes from 0.23 to 0.04 %. Their gas for heating was 0.3 kWh/m² too high in `rset-k` and `rset-r`, and is now right to the rounding of the file.
+- **One boiler for the building**, outside the heated rooms, is in the other six. Only the efficiency counts there. `rset-ae` comes closer, and the others move away by at most 0.13 %. Something else is in them.
+- **Where we were wrong.** We expected the efficiency to lower the Cep of `rset-k` and `rset-r`. It raises it by 0.1 %. We also expected a larger rise of the DH of `rset-r`: it is 2.3 %, and we had written 3 to 10 %.
+- **`rset-j`** has a small DH, 74.9 °C·h, that falls with more heat from the boilers. A tiny change [moves it between two values](#homes-with-different-equipment-in-one-group-predicted-first), so it says little.
+
 ### Standby of air conditioning
 
 The rule `cooling-standby` ([AMB-318](interpretations/air-to-air.md)) came with version 0.15.0. A reversible machine then takes in cooling the power at rest of its cooling mode. These are the studies with such machines that the library can calculate, with the closest rules, against their files:
@@ -368,7 +389,7 @@ A housing file of `rset-aa` has 12 homes in two zones, with one zone in six grou
 | Lift | about +11 % | its range | Missed |
 
 - **The close total is partly a balance.** The electricity for hot water is about 12 % too high and the lift about 11 %. The coil of the balanced unit is less than half of what the file has, and the heat from the network for hot water is about a quarter too low. These errors go against each other. As published, more light and less heating also partly cancel out.
-- **The hot water is not settled.** The file does not say how slowly the pump of the exchanger can run, so it is the 0.3 of the text. A smaller value moves both figures of the hot water towards the file, but at 0.1 both go past it. The exchanger of the heat pumps in the tank could also be the cause. Nothing was changed for it.
+- **The hot water is not settled.** The file does not say how slowly the pump of the exchanger can run, so it is the 0.3 of the text. A smaller value moves both figures of the hot water towards the file, but at 0.1 both go past it. The exchanger of the heat pumps in the tank could also be the cause. The heat pumps rest in more than a quarter of the hours of the file and in none of ours, where the heat for the loop starts them also when nobody draws water. Their electricity for the same heat fits water that is about 2 to 3 °C colder than ours. No single reading that we tried explains both, so nothing was changed for it.
 - **The tank is kept at 60 °C** in the file, as Tableau 288 has it. At 55 °C our calculation stops, because the tank then owes heat for more than 12 hours on end (p. 1140). At 60 °C it comes to exactly 12.
 - **The coil fits only if the exchanger stops for frost**, as Eq. 509 says (p. 379), with the 5 °C of Tableau 62. The hours of the coil by load then agree within 2 hours in each class. The result in the file comes from the version of 2024 of the official program. Studies written by later versions do not show that stop: the Cep of `rset-am`, for example, is close now and would rise by 8 % with it. We follow the later versions, so the library has no stop ([AMB-168](interpretations/ventilation.md#air-that-is-only-blown-in)). The total in the file is therefore higher than it would be with the later behaviour, and ours would be further above it.
 - **The lift** was compared alone in ten buildings without a car park. In six it is the same after rounding, in three it is 3 to 7 % too high, and here it is 11 %. The power at rest is most of it elsewhere. Here many small flats share one lift, so its motion counts for more. In the eight buildings that we could take apart, about a fifth less motion would fit all of them. No reading of Eqs. 2283 to 2302 that we tried explains it, so it is an open question and not a rule.

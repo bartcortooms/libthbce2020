@@ -705,6 +705,39 @@ impl Rooms {
     }
 }
 
+/// The rules for the boiler of a home, each alone and then together, over a year: the same as equipment of the home and as a generation. The flue 4 is the fan with the lowest temperature of the water behind it: 30 °C is what holds without it, and cooler water saves gas.
+#[test]
+fn a_gas_boiler_with_the_rules_closest_to_official_results() {
+    let mut s = conventional();
+    let rooms = Rooms::of(&s);
+    let home = home_with_a_boiler();
+    let lowest = |at: f64| {
+        let mut with = home_with_a_boiler();
+        for list in [&mut with.own, &mut with.generation] {
+            let boiler = list.windows(7).position(|x| x == &block_boiler()[2..9]).unwrap();
+            list.splice(boiler + 8..boiler + 9, [4.0, at]);
+        }
+        with
+    };
+    let mut years = Vec::new();
+    for rule in ["", ",BOILER_HEAT_BY_SERVICE=closest", ",BOILER_EFFICIENCY_IN_USE=closest", ",BOILER_HEAT_BY_SERVICE=closest,BOILER_EFFICIENCY_IN_USE=closest"] {
+        s.rules = s.desk.rules(&format!("specification{rule}")).unwrap();
+        for with in [&home, &lowest(30.0), &lowest(20.0)] {
+            let (own, shared) = (rooms.own(&mut s, &with.own), rooms.shared(&mut s, with));
+            println!("boiler{rule}: {:?}", &own[..11]);
+            for (a, b) in own[..28].iter().zip(&shared) {
+                near(*a, *b, 1e-9);
+            }
+            years.push(own);
+        }
+        let [none, same, cool] = &years[years.len() - 3..] else { unreachable!() };
+        assert_eq!(none, same);
+        assert!(if rule.contains("IN_USE") { cool[0] < none[0] } else { cool == none });
+    }
+    // What the boiler loses for hot water in the hours that also heat counts for 0.75 of it and not for 0.3, which saves gas.
+    assert!(years[3][0] < years[0][0] && years[6][0] != years[0][0] && years[9][0] < years[6][0]);
+}
+
 /// The year of each second heater is the same as equipment of the home and as a generation.
 #[test]
 fn a_second_heater_in_two_ways() {
@@ -2669,6 +2702,10 @@ fn office_with_air_units(second: bool, water: bool) {
     let a = s.run(&v);
     println!("office with air units: {a:?}");
     timed("office with air units", || drop(s.run(&v)));
+    // The rules for the boilers of homes leave an office alone.
+    let text = std::mem::replace(&mut s.rules, s.desk.rules("specification,BOILER_HEAT_BY_SERVICE=closest,BOILER_EFFICIENCY_IN_USE=closest").unwrap());
+    assert_eq!(s.run(&v), a);
+    s.rules = text;
     let j = if second || water { read("tests/other-energy.json") } else { read(&format!("{BUILDINGS}/{AIR_UNITS}.json")) };
     let d = if second || water { j.get("buildings").unwrap().get(if water { "office-with-water-in-its-air" } else { "office-with-a-second-air-unit" }).unwrap() } else { j.get("calculations").unwrap().get("Th-C").unwrap() };
     let year = d.get("year").unwrap().get("cep-of-a-building@building").unwrap();

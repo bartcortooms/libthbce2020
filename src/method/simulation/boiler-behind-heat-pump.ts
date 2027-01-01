@@ -76,11 +76,11 @@ export interface BoilerHourBehindHeatPump {
   readonly heatingWaterC: Celsius;
 }
 
-export function prepareBoilerBehindHeatPump(system: DeclaredPlant, tanks: number, { oneLine, fullLoad }: Omit<GeneratorRules, 'woodLoss'> = {}) {
+export function prepareBoilerBehindHeatPump(system: DeclaredPlant, tanks: number, { oneLine, fullLoad, boiler: rules }: Omit<GeneratorRules, 'woodLoss'> = {}) {
   const issue = boilerBehindHeatPumpIssue(system);
   if (issue !== undefined) throw new Error(`Shared heat pump ${issue.at}: ${issue.message}`);
   if (system.boilerBackup === undefined) return undefined;
-  const boiler = prepareSharedNaturalGasCondensingBoiler(system.boilerBackup.generator, fullLoad, oneLine), { generatorId, generationId, groupId } = boiler, owner = { generatorId, generationId, groupId };
+  const boiler = prepareSharedNaturalGasCondensingBoiler(system.boilerBackup.generator, fullLoad, oneLine, rules), { generatorId, generationId, groupId } = boiler, owner = { generatorId, generationId, groupId };
   const powerForTank = boiler.declaration.nominalPower * boiler.declaration.count / tanks;
   /** Nothing from before the first hour, as for the boiler of AMB-221. */
   const start = (ambient: Kelvin): BoilerBehindHeatPumpState => {

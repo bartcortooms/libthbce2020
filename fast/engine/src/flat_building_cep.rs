@@ -216,7 +216,7 @@
 use crate::air_machine::*;
 use crate::air_systems::{airing, AirSystem};
 use crate::beside::{self, heats_nothing, warms_no_water, Beside, ColdLink, Cooled, Host, Link};
-use crate::boiler::{Boiler, Flue};
+use crate::boiler::Boiler;
 use crate::buildings::{cep, own_electricity, Book, Buildings, Shares};
 use crate::calendar::HOURS;
 use crate::climate::Climate;
@@ -620,7 +620,7 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
         let h = match kind {
             0 => Heater::Joule(r.num()?),
             1 => {
-                let b = Boiler::of(r.list()?, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])?.times(count);
+                let b = gas_boiler(r)?.times(count);
                 if first_power == 0.0 {
                     first_power = b.power();
                 }
@@ -1307,7 +1307,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
             let schedule = x.rooms[rooms].usage.schedule;
             let homes = parts[k].own.as_ref().map_or(1.0, |o| o.0);
             let own = e.as_mut().map(|e| {
-                let mut plant = HousePlant::new(rules, Calc::ThC, x.hours, schedule, x.climate, e);
+                let mut plant = HousePlant::new(rules, Calc::ThC, x.rooms[rooms].usage.homes, x.hours, schedule, x.climate, e);
                 plant.warms = parts[k].warms;
                 (plant, homes)
             });
@@ -1319,18 +1319,19 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
     let of_groups = b.buildings.of_groups(x.ranges);
     let at: Vec<usize> = host.iter().map(|k| of_groups[*k]).collect();
     let (at, one) = (&at, b.buildings.count == 1);
+    let coils_of = |g: &Generation| g.heat.iter().flat_map(|h| &h.coils).flat_map(|c| behind_unit(c.system)).collect::<Vec<usize>>();
     let mut makers: Vec<Running> = b
         .generations
         .iter()
         .map(|g| {
             let nets: Vec<HeatingPipes> = g.heated().iter().filter_map(|k| parts[*k].pipes.map(|p| p.0)).collect();
             let taps: Vec<f64> = g.water.iter().flat_map(|w| &w.0).map(|l| l.groups.iter().filter_map(|k| parts[*k].taps.map(|t| t.1.theta)).fold(f64::MIN, f64::max)).collect();
-            Running::new(rules, Calc::ThC, g, &nets, &taps)
+            let homes = g.groups(&coils_of(g)).iter().all(|k| x.rooms[host[*k]].usage.homes);
+            Running::new(rules, Calc::ThC, homes, g, &nets, &taps)
         })
         .collect();
     // The groups that each serves with either service, one network after the other, with their part of the floor of that network, and then all of them (Eqs. 988 and 989).
     let shares = |l: &[usize]| beside::shares_of_floor(l, host, |k| area(&k));
-    let coils_of = |g: &Generation| g.heat.iter().flat_map(|h| &h.coils).flat_map(|c| behind_unit(c.system)).collect::<Vec<usize>>();
     let served: Vec<[Vec<(usize, f64)>; 3]> = b.generations.iter().enumerate().map(|(m, g)| [g.heat.iter().flat_map(|h| &h.nets).flat_map(|n| shares(&n.pipes.groups)).collect(), g.water.iter().flat_map(|w| &w.0).flat_map(|l| shares(&l.groups)).collect(), {
         // With those that its heat pump cools.
         let mut all = coils_of(g);

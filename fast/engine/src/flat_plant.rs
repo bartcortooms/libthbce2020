@@ -132,6 +132,14 @@ pub(crate) fn place(r: &mut Reader) -> R<Place> {
     Ok(if inside { Place::Inside } else { Place::Outside(b) })
 }
 
+/// A condensing boiler for natural gas: the eight numbers of `Boiler::of`, and its flue: 0 no fan, 1 a fan, 2 a damper. 3, 4 and 5 are the same three with the lowest temperature of its water in °C behind them, `lowestWaterC`, which only the rule BOILER_EFFICIENCY_IN_USE reads. Without it that is 30 °C.
+pub(crate) fn gas_boiler(r: &mut Reader) -> R<Boiler> {
+    let of = r.list()?;
+    let flue = r.index(5)?;
+    let b = Boiler::of(of, [Flue::NoFan, Flue::Fan, Flue::Damper][flue % 3])?;
+    if flue > 2 { b.with_lowest_water(r.num()?) } else { Ok(b) }
+}
+
 /// A wood boiler (`combustion-boiler` and `boiler-performance`, pp. 694 to 709): 0 logs, 1 pellets, 2 wood chips; how it is loaded, `Alim_Chaudière_Bois` (p. 696), 0 by hand with a natural draught, 1 by hand with a fan,
 /// 2 by itself with a natural draught, 3 by itself with a fan. Then the eight numbers of a gas boiler: kW at full load and at 30 %, efficiencies at both in percent of the higher heating value (a value on the lower one divided by 1.08), and after the
 /// reduction for its proof; W lost at rest with water 30 K above the air; W of electricity at rest, at full and at part load. Each but the first may be -1, for the default: 0.3 of the power, and Tables 118 and 119 (p. 701).
@@ -409,7 +417,7 @@ pub(crate) fn heaters(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equip
         burns_wood = backup == 3;
     }
     if source == 2 || source == 6 || system.then_boiler {
-        let b = if burns_wood { wood_boiler(r)? } else { Boiler::of(r.list()?, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])? };
+        let b = if burns_wood { wood_boiler(r)? } else { gas_boiler(r)? };
         boiler_power = b.power();
         boiler = Some(b);
         boiler_place = place(r)?;
@@ -452,7 +460,7 @@ pub(crate) fn heaters(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equip
         }
         if kind == 1 && tank.backup_asks().is_some() && boiler.is_none() {
             // No boiler heats the rooms.
-            let b = if r.flag()? { wood_boiler(r)? } else { Boiler::of(r.list()?, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])? };
+            let b = if r.flag()? { wood_boiler(r)? } else { gas_boiler(r)? };
             boiler_power = b.power();
             boiler = Some(b);
             boiler_place = place(r)?;
