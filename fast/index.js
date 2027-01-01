@@ -43,6 +43,8 @@ export async function loadFast(source = file()) {
     cepGroups: (studies, options) => orRefusal(() => engine.cepGroups(studies, options)),
     dhZones: zones => orRefusal(() => engine.dhZones(zones)),
     cepZones: zones => orRefusal(() => engine.cepZones(zones)),
+    dhBuildings: buildings => orRefusal(() => engine.dhBuildings(buildings)),
+    cepBuildings: buildings => orRefusal(() => engine.cepBuildings(buildings)),
     cep: study => orRefusal(() => {
       const { cep, cepNr, dh, bought, panels, coldTank } = engine.cep(study)
       return { cep, cepNr, dh, bought, ...(panels ? { panels } : {}), ...(coldTank ? { coldTank } : {}) }

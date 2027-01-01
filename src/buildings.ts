@@ -5,6 +5,8 @@ import { check, checkPlant, checkSettle, generationsOf, haveOnePlant, heaterGene
 import { HouseInputError } from './input.js'
 import { buildingOf, declarationsOf, heatingDaysOf, needsYear, panelsBeside, sharedBy, usesOf, yearsSideBySide, simulateZones, type PanelsOf, type ZonesOptions, type ZonesReport } from './zones.js'
 import { spacesBeside } from './shared-spaces.js'
+import { zoneOfGroups } from './groups.js'
+import type { ZoneOfGroups } from './groups-together.js'
 import type { StudyDeclaration } from './house.js'
 
 /** Buildings on one plant or electric generation. They have no result together, because Cep and its limit belong to each building. */
@@ -72,6 +74,28 @@ function checkTogether(zones: readonly Placed[], buildings: readonly (readonly S
   return true
 }
 
+/** Two buildings or more after their checks: their zones in one list, whether they share a plant, and for each building whether its two zones share its panels. */
+function checkBuildings(buildings: readonly (readonly Study[])[]) {
+  const declared = buildings.map((studies, b) => inBuilding(b, () => zonesOf(studies))), studies = buildings.flat()
+  check(studies.every(({ climate }) => climate === studies[0]!.climate), 'buildings', 'Buildings that share what heats them have one climate.')
+  const zones = declared.flatMap((own, building) => own.map((study, z): Placed => ({ study, building, path: `buildings[${building}].zones[${z}]` })))
+  const panels = declared.map((own, b) => own.length === 2 && inBuilding(b, () => sharedBy(own as readonly [StudyDeclaration, StudyDeclaration], true)).panels), plant = checkTogether(zones, declared)
+  /** A generation that is always connected keeps every zone on it in season as long as one is (Eqs. 839 and 840). */
+  const seasons = zones.map(({ study }, i) => connectionOf(study) !== 'PERMANENT' ? [] : zones.flatMap((other, k) => k === i || !onOneGeneration(study, other.study) ? [] : [k]))
+  return { declared, studies, zones, panels, plant, seasons }
+}
+
+/** @internal The same for the fast calculation: the zones as those of one group, the places of those that share a season, a plant or panels, and the building of each zone. */
+export function sharedInBuildings(buildings: readonly (readonly Study[])[]) {
+  check(Array.isArray(buildings) && buildings.length > 1 && buildings.every(isBuilding), 'buildings', GIVE_BUILDINGS)
+  const { zones, panels, plant, seasons } = checkBuildings(buildings), all = zones.map((_, i) => i)
+  const ofBuilding = (b: number) => all.filter(i => zones[i]!.building === b)
+  return { seasons, plants: plant ? [all] : [], panels: panels.flatMap((shared, b) => shared ? [ofBuilding(b)] : []), buildings: zones.map(({ building }) => building),
+    zones: buildings.flatMap((studies, b): readonly ZoneOfGroups[] => inBuilding(b, () => studies.map((study: Study) => zoneOfGroups([study], {})))) }
+}
+const isBuilding = (studies: unknown) => Array.isArray(studies) && (studies.length === 1 || studies.length === 2)
+const GIVE_BUILDINGS = 'Give each building as a list with the study of its one zone or of its two zones.'
+
 /**
  * Calculate several buildings of flats on one plant, from one study for each zone: one or two for each building. In every hour the plant works for what
  * all of them ask, and each gets its part of what it uses by its demand (AMB-256). Each building has its own Cep.
@@ -80,21 +104,18 @@ function checkTogether(zones: readonly Placed[], buildings: readonly (readonly S
 export async function simulateBuildings(buildings: readonly (readonly Study[])[], options: ZonesOptions = {}): Promise<BuildingsReport> {
   const { settle, ...each } = options
   checkSettle(settle)
-  check(Array.isArray(buildings) && buildings.length > 0 && buildings.every(studies => Array.isArray(studies) && (studies.length === 1 || studies.length === 2)), 'buildings', 'Give each building as a list with the study of its one zone or of its two zones.')
-  const declared = buildings.map((studies, b) => inBuilding(b, () => zonesOf(studies))), studies = buildings.flat()
+  check(Array.isArray(buildings) && buildings.length > 0 && buildings.every(isBuilding), 'buildings', GIVE_BUILDINGS)
   if (buildings.length === 1) {
+    const declared = buildings.map((studies, b) => inBuilding(b, () => zonesOf(studies))), studies = buildings.flat()
     const report = studies.length === 2 ? await simulateZones(studies, options) : buildingOf(declared[0]!, [await simulateBeside(studies[0]!, each)])
     return { version, climate: report.climate, buildings: [report] }
   }
-  check(studies.every(({ climate }) => climate === studies[0]!.climate), 'buildings', 'Buildings that share what heats them have one climate.')
-  const zones = declared.flatMap((own, building) => own.map((study, z): Placed => ({ study, building, path: `buildings[${building}].zones[${z}]` })))
+  const { declared, studies, zones, panels, plant, seasons } = checkBuildings(buildings)
   const starts = declared.map((_, b) => zones.findIndex(({ building }) => building === b)), placeOf = (i: number) => i - starts[zones[i]!.building]!
-  const panelsOfEach = declared.map((own, b): PanelsOf => own.length === 1 ? () => ({}) : panelsBeside(own, inBuilding(b, () => sharedBy(own as readonly [StudyDeclaration, StudyDeclaration], true)).panels))
-  const plant = checkTogether(zones, declared)
+  const panelsOfEach = declared.map((own, b): PanelsOf => own.length === 1 ? () => ({}) : panelsBeside(own, panels[b]!))
   const permanent = connectionOf(zones[0]!.study) === 'PERMANENT' && needsYear(options.indicators)
   const years = await yearsSideBySide({ studies, declarations: zones.map(({ study }) => study),
-    // A generation that is always connected keeps every zone on it in season as long as one is (Eqs. 839 and 840).
-    seasons: zones.map(({ study }, i) => permanent ? zones.flatMap((other, k) => k === i || !onOneGeneration(study, other.study) ? [] : [k]) : []),
+    seasons: permanent ? seasons : zones.map(() => []),
     panels: (i, other) => panelsOfEach[zones[i]!.building]!(placeOf(i), other), partners: zones.map(({ building }, i) => declared[building]!.length === 1 ? undefined : i + 1 - 2 * placeOf(i)),
     plant, spaces: declared.flatMap((own, b) => inBuilding(b, () => spacesBeside(buildings[b]!, own, 'zones'))),
     buildings: zones.map(({ building }) => building) }, each)

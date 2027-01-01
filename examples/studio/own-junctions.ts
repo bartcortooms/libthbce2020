@@ -32,7 +32,7 @@ export const usual = {
 /** The same with the insulation on the outside of the masonry, of R 3 where the tables go by its resistance: they end there. */
 export const usualOutside = {
   /** Slab insulated below, with an insulating break at its edge and near the level of the ground: 0.16 to 0.40, by how far down the insulation of the wall goes. */
-  slab: { psi: 0.28, source: thU + 'p. 13, PB-TP-E4' },
+  slab: { psi: 0.28, range: [0.16, 0.4], source: thU + 'p. 13, PB-TP-E4' },
   /** A floor of 16 to 20 cm, as inside: 0.06 to 0.07. The insulation passes in front of it. */
   heavyFloor: { psi: 0.07, source: thU + 'p. 48, walls insulated outside' },
   eaves: { psi: 0.05, source: thU + 'p. 60' },

@@ -81,6 +81,36 @@ This is the order with a cooled floor. Without one, the winter comes before the 
 - **The cooling may look too good.** The ground beside a probe warms up over a summer of cooling. The method has only its yearly curve, and the page says so.
 - **What does not go together** is refused with a sentence: ground that is colder at the end of summer than at the end of winter, or a limit that is not below the water sent into the floor.
 
+### The data sheet of your heat pump
+
+In a described house with a heat pump on outdoor air, **La fiche technique de votre pompe · The data sheet of your heat pump** is folded under the choice of the heating. It works like [the part about a probe](#your-probe-and-your-heat-pump): each value is assumed until it is given, can be assumed again, and counts in the number of assumed values. The example is known in full and does not ask. Without an answer the machine is the one of before, so older descriptions keep their figures. The rules are in [`machine-values.ts`](../../examples/studio/machine-values.ts).
+
+| Value | What it does to the Cep, closest to official results | Assumed |
+| --- | --- | --- |
+| Air to water: heating COP, air 7 °C, water 35 °C | 54.4 at 4.0, 51.0 at 4.5, 47.5 at 5.2 | 4.5 |
+| Air to water: COP of hot water, air 7 °C. Asked where the machine heats the tank | 53.3 at 2.6, 51.0 at 3.0, 48.6 at 3.6 | 3.0, the [median](#the-hot-water-of-a-described-house) |
+| Air to water: nominal heating power at 7/35 °C | 49.7 at 4 kW, 51.0 at 5.5 kW, 55.1 at 11 kW | 5.5 kW |
+| Split: heating COP, 7 °C outside, 20 °C inside | 67.5 at 3.0, 57.5 at 4.0, 54.8 at 4.5, and 62.4 without one | The default of the method |
+| Split: nominal heating power at 7/20 °C | 59.4 at 2.5 kW, 62.4 at 4 kW, 66.1 at 7 kW | 4 kW, or 4.5 kW in the living room |
+
+The first three rows are a house of 115 m² on two storeys, the last two one of 89 m² on one level, in zone H2b and with nothing else said. Bbio and DH do not move.
+
+- **The COP of a test, and no average of a season.** The method asks for the COP at one point and works out the other temperatures (Annexe III §8.23.3.3, Figures 117 and 118). It is 7/35 °C for radiators too. People often have the SCOP or the ETAS (ηs, in %) instead. Those are averages over a season, and the page says that they do not go there.
+- **Hot water has a COP of its own**, from the test of a day of taps (NF EN 16147, Table 144). The calculation wants the COP at another point. The tank, its losses and the heat of the machine stay those of the assumed one, and then that COP moves in proportion to the one of the test. A check runs the test of sheet 9.22 again and finds the given COP.
+- **The COPs of an air-to-water machine count as certified**, in full. Declared by the maker alone they would count for 80 %, and 3.5 at most for heating or 2.7 for hot water (Eq. 1238). The page says so and does not ask.
+- **A split counts for less.** The library takes a default or a declared COP for it, so 80 % of what is given and 3.5 at most, and no certified one yet. The method would count a certified COP in full. So for a certified split the page gives a Cep that is too high, and it says what it counts.
+- **One unit in the living room** can lose by a better COP alone. The method counts its heat as the reduced COP times the electricity it takes, so a unit of 4.5 kW with a COP of 4.5 gives 3.5 kW. That may be too little to [help the other rooms](#one-unit-in-the-living-room). In our house of two storeys the Cep then goes from 80.6 to 84.8.
+- **A machine that is too small looks good.** The method carries the heat that is missing to the next hours, and drops it after a while. The Cep falls, although the house is not warm. From 1 % of heat that never comes the page says it under the choice, also for the assumed 5.5 kW: a house of 210 m² above 800 m in H1b misses 5 % with that machine. The limit of 1 % is ours.
+
+### The certificate of your heat recovery
+
+**Without a certificate half of the heat counts.** The exchanger of the page is announced at 75 %. The method takes 80 % of what a maker declares, and 50 % at most (Annexe III, Eq. 398), so every exchanger announced at 62.5 % or more counts the same. Nobody expects that, so it stands in the words of **double flux · heat recovery** in every house, and in the box of that choice, where its effect on the Cep is seen.
+
+In a described house **Le certificat de votre échangeur · The certificate of your exchanger** is folded under the choice. It asks whether an accredited body certified the exchanger, by the test of NF EN 13141-7. With yes it asks the percentage, which then counts in full (Eq. 396). Without an answer there is no certificate, as before. In the house of two storeys above, with an air to water heat pump, the Cep closest to official results is 58.5 without a certificate. It is 53.4 with one of 75 %, 51.6 with 85 % and 50.6 with 90 %. DH moves by 15 °C·h at most.
+
+- **A test without a certificate** counts for 90 % when an accredited laboratory made it (Eq. 397). The page does not ask this third case.
+- The fans, the airflow and the missing bypass stay those of the example. The rules are in [`exchanger.ts`](../../examples/studio/exchanger.ts).
+
 ### A fan of its own in a bathroom
 
 In a renovated house a duct cannot always reach every bathroom, and one of them then has [its own fan](../ventilation.md#two-or-more-extraction-systems). The page does not ask for it. We tried the question with the values of the library's guide and the same normal flow for the house: Cep moved by 0.03 at most and DH by 0.1 °C·h, so no figure on the page changed. A question without an effect takes attention and gives nothing back.

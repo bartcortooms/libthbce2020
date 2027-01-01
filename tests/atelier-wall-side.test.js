@@ -7,9 +7,11 @@ import { gbxmlWords } from '../examples/studio/gbxml-write.ts'
 import { n } from '../examples/studio/i18n.ts'
 import { putAside, through } from '../examples/studio/lessons.ts'
 import { declare, describedInputs } from '../examples/studio/model.ts'
-import { choices, settingsOf } from '../examples/studio/options.ts'
+import { choices, settingsOf, signature } from '../examples/studio/options.ts'
 import { decide, describedBy, read, write } from '../examples/studio/own.ts'
 import { floorEdgeInside } from '../examples/studio/panel.ts'
+import { keepQuick } from '../examples/studio/quick.ts'
+import { sideProbes, sideReason } from '../examples/studio/side-reason.ts'
 import { state } from '../examples/studio/store.ts'
 import { readStudy, snapshot } from '../examples/studio/studies.ts'
 import { leanYear } from './atelier-year.js'
@@ -62,6 +64,25 @@ describe('Walls insulated on the outside', () => {
       expect(floorEdgeInside(mine({}, { wallSide, psi: 'intermediateFloor:0.4' }))).toBe('')
       expect(floorEdgeInside(mine({ storeys: 'one' }, { wallSide }))).toBe('')
     }
+  })
+  it('say where the junctions lose more, and what the assumed edge of the slab can make of the result', () => {
+    const said = (inputs, ...more) => sideReason(inputs, {}, ...more).join(' '),
+      one = mine({ storeys: 'one' })
+    // 39.2 m × 0.16 and × 0.28 along the slab, and no upper floor.
+    expect(said(one)).toMatch(/perdent 18\sW\/K, et 9 côté intérieur.*murs et du sol, 11,0 au lieu de 6,3.*pas de plancher d’étage.*0,28 est supposé\s: de 0,16 à 0,40/)
+    expect(said({ ...one, wallSide: 'outside', inertia: 4 })).toBe(said(one))
+    expect(said(mine({}))).not.toContain('pas de plancher d’étage')
+    // Without thermal breaks the insulation outside saves more at the upper floor than it loses elsewhere.
+    expect(said(mine({}, { joint: 0.75 }))).not.toContain('W/K')
+    expect(said({ ...one, psi: 'wallFloor:0.2' })).not.toContain('supposé')
+    expect(said(mine({}, { inertia: 2 }))).toBe('')
+    const bbio = (own, low, high) => {
+      const home = mine({ storeys: 'one', place: '37' }, { width: 10 })
+      for (const [{ inputs }, value] of sideProbes(home, {}).map((probe, i) => [probe, [own, low, high][i]]))
+        keepQuick(signature(inputs, {}), { bbio: { values: { bbio: value }, limits: { bbio: 70 }, over: {} } })
+      return said(home)
+    }
+    expect(bbio(60, 59, 66)).toMatch(/de 59,0 à 66,0, contre 60,0 côté intérieur\s: ce détail peut donc changer le résultat/)
   })
   it('have no effect on a light construction, which is not asked', () => {
     const light = mine({}, { inertia: 2 })
