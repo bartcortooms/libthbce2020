@@ -10,6 +10,7 @@ import { cepOfBuilding, hourColumnsCepBuilding, hourColumnsCepGroup, isCepBuildi
 import { hourColumnsDh, isDhBuilding, numbersOfDh, numbersOfDhBuilding, preparedDh, rulesOfDh, rulesOfDhBuilding } from './dh.js'
 import { plantIn } from './common-plant.js'
 import { cepOfGroups, cepOfZones, dhOfGroups, oneZone, sharedZones, twoZones } from './groups.js'
+import { cepOfOffices, dhOfOffices, officesOfZone } from './office-groups.js'
 import { isBuilding, numbersOf, preparedBbio, rulesOf, rulesOfBuilding, weatherOf } from './layout.js'
 import { Refused, refusals } from './refusal.js'
 import { READINGS } from './rules.js'
@@ -140,13 +141,16 @@ export async function fastBbio(wasm) {
     if (several) return calculateDhBuilding(study.climate, [...rules, ...rulesOfDhBuilding(prepared)], numbers, options)
     return calculateDh(study.climate, rules, numbers, options)
   }
+  /** The DH of each group, from the answer of the engine. Before them it has the highest, and which that is. */
+  const groupsInAnswer = count => {
+    const v = new Float64Array(memory.buffer, out(), 2 + 7 * count)
+    return Array.from({ length: count }, (_, i) => v[2 + 7 * i])
+  }
   /** The DH of every group of all zones, one zone after the other. */
   const dhOfEach = shared => {
     const { studies } = shared, { rules, numbers } = dhOfGroups(shared, timetables)
     checked(runBuildingDh(placeOf(studies[0].climate, 'Th-D'), rulesFor(rules), ...give(numbers), 0))
-    // Before them the answer has the highest, and which that is.
-    const v = new Float64Array(memory.buffer, out(), 2 + 7 * studies.length)
-    return studies.map((_, i) => v[2 + 7 * i])
+    return groupsInAnswer(studies.length)
   }
   /** A block of flats that share a boiler or solar panels: all its homes, because that is what the boiler or the panels serve. */
   const cepOfAllHomes = (study, prepared, options) => {
@@ -157,6 +161,33 @@ export async function fastBbio(wasm) {
   const together = (indicator, zonesOf, calculate) => (given, options) => {
     try {
       return calculate(accepted(() => sharedZones(zonesOf(given, options), indicator)))
+    } catch (error) {
+      if (error instanceof Refused || MISTAKES.some(kind => error instanceof kind)) throw error
+      throw new Refused('STOPPED', error.message)
+    }
+  }
+  /** Offices or teaching in several groups. `begun` as above. */
+  const dhOfOfficesEach = (zone, begun = false) => {
+    const { rules, numbers } = dhOfOffices(zone, timetables)
+    if (!begun) accepted(() => lib.startOffices(zone.studies, zone.options, 'dh'))
+    checked(runBuildingDh(placeOf(zone.studies[0].climate, 'Th-D'), rulesFor(rules), ...give(numbers), 0))
+    return groupsInAnswer(zone.studies.length)
+  }
+  const officesTogether = {
+    dh: zone => ({ groups: dhOfOfficesEach(zone).map(dh => ({ dh })) }),
+    cep: zone => {
+      const { climate } = zone.studies[0], { rules, needsDh, withDhs } = cepOfOffices(zone, timetables, climate)
+      accepted(() => lib.startOffices(zone.studies, zone.options, 'cep'))
+      // Groups that are cooled get no lump sum, and then the DH is not needed.
+      const dhs = needsDh ? dhOfOfficesEach(zone, true) : zone.studies.map(() => 0), answer = calculateCepBuilding(climate, rules, withDhs(dhs)), [cep, cepNr, areaM2] = answer
+      return { cep, cepNr, areaM2, groups: dhs.map((dh, i) => ({ ...(needsDh ? { dh } : {}), ...(answer[34 + 7 * i] ? { coldTank: true } : {}) })) }
+    }
+  }
+  /** Several groups of one zone are all homes, or all of another use. */
+  const groupsOf = (indicator, ofHomes) => (studies, options) => {
+    if (!lib.haveOffices(studies)) return ofHomes(studies, options)
+    try {
+      return officesTogether[indicator](accepted(() => officesOfZone(studies, options, indicator)))
     } catch (error) {
       if (error instanceof Refused || MISTAKES.some(kind => error instanceof kind)) throw error
       throw new Refused('STOPPED', error.message)
@@ -173,9 +204,9 @@ export async function fastBbio(wasm) {
   const ofOneZone = calculate => shared => { const { zones: [{ groups }], ...whole } = calculate(shared); return { ...whole, groups } }
   return {
     calculate,
-    /** The DH of each group of a zone of homes, and the Cep of them together, as `simulateGroups`. `options.hall` as there. */
-    dhGroups: together('dh', oneZone, ofOneZone(dhTogether)),
-    cepGroups: together('cep', oneZone, ofOneZone(cepTogether)),
+    /** The DH of each group of a zone, of homes or of offices or teaching, and the Cep of them together, as `simulateGroups`. `options.hall` as there. */
+    dhGroups: groupsOf('dh', together('dh', oneZone, ofOneZone(dhTogether))),
+    cepGroups: groupsOf('cep', together('cep', oneZone, ofOneZone(cepTogether))),
     /** The same for the two zones of a building of flats, as `simulateZones` and `simulateZonesOfGroups`: for each zone its study, or `{ groups, hall }`. */
     dhZones: together('dh', twoZones, dhTogether),
     cepZones: together('cep', twoZones, cepTogether),

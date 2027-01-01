@@ -1,6 +1,6 @@
 // The energy use and the Cep of an office or a building for teaching in a study.
 import { sharedPart, type OfficeDhFiling, type OfficeDhPlan, type OfficeDhValue } from './office-dh.js'
-import { partOf, type BesideGroups } from './method/simulation/shared-plant-of-offices.js'
+import { partOf, type AmongGroups, type BesideGroups } from './method/simulation/shared-plant-of-offices.js'
 import type { PreparedClimateSource } from './climate.js'
 import type { Admission } from './study.js'
 import { prepareCarParks } from './method/core/car-park.js'
@@ -116,11 +116,17 @@ export function officeEnergyIssues(equipment: OfficeEquipment, building: Buildin
   }
 }
 
-/** @internal The first hour of that year, with all that is checked before it. */
-export function startOfficeEnergy(equipment: OfficeEquipment, building: Building, weather: ResidentialEvaluationWeather, edition?: AnnexEdition): void {
-  const [refused] = officeEnergyIssues(equipment, building) ?? [sharedPart(equipment, ['ventilation.unit', 'hotWater', 'heating'])]
+/** @internal That year before its first hour, for one group among the others of its zone. */
+export function beginOfficeEnergy(equipment: OfficeEquipment, { building, weather, edition, among }: { readonly building: Building; readonly weather: ResidentialEvaluationWeather; readonly edition?: AnnexEdition; readonly among?: AmongGroups }): GroupYear<OfficeEnergyYear> {
+  const [refused] = officeEnergyIssues(equipment, building) ?? []
   if (refused) throw new Error(refused.message)
-  firstHourAlone(officeEnergyYear({ building, weather: preparedWeather({ building }, weather, 'thc').data, equipment, ...(edition && { edition }) }))
+  return officeEnergyYear({ building, weather: preparedWeather({ building }, weather, 'thc').data, equipment, ...(edition && { edition }), ...(among && { among }) })
+}
+/** @internal The first hour of that year for a group alone, with all that is checked before it. */
+export function startOfficeEnergy(equipment: OfficeEquipment, building: Building, weather: ResidentialEvaluationWeather, edition?: AnnexEdition): void {
+  const shared = sharedPart(equipment, ['ventilation.unit', 'hotWater', 'heating']), year = beginOfficeEnergy(equipment, { building, weather, ...(edition && { edition }) })
+  if (shared) throw new Error(shared.message)
+  firstHourAlone(year)
 }
 
 /** The year of the equipment, with the light and the fans of the car parks. */
