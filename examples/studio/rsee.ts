@@ -140,7 +140,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   LATER_PERMIT: () =>
     'Le permis est postérieur au 30 avril 2026. Les valeurs U, les ponts thermiques et l’inertie sont pris tels quels : le fichier ne dit pas s’ils suivent les règles Th-Bat du 29 avril 2026, et nous ne l’avons pas vérifié.',
   GREEN_SURFACE: () =>
-    'Parois végétalisées : portées toute l’année avec leur facteur solaire ordinaire. La méthode en utilise un autre pendant la période de végétation (annexe III, éq. 291-292).',
+    'Parois végétalisées dont le fichier ne donne pas la saison : portées toute l’année avec leur facteur solaire ordinaire. La méthode en utilise un autre pendant la période de végétation (annexe III, éq. 292-293).',
   WINTER_TRAVERSANCE: ({ zones: [{ usage }] }) =>
     `Le fichier déclare la zone non traversante en hiver. La méthode fixe ${wordsOfUsage(usage) ? 'ce bâtiment comme traversant' : 'une maison individuelle comme traversante'} (annexe III, tableau 22) : c’est ce que porte la déclaration.`,
   WINTER_CROSSING_CONTRADICTED: () =>
