@@ -5,7 +5,7 @@ import { useFrom } from './uses-year.ts'
 import { areaOfPart, besideOf, hasCepBeside, hasCommonPlant, isLeftOpen } from './uses.ts'
 import { highest, isInParts } from './parts.ts'
 import type { FastCalculator } from '../../fast/index.js'
-import type { BioclimaticDeclaration, Climate, Study, UseOfBuilding } from '../../dist/index.js'
+import type { Climate, Study, UseOfBuilding } from '../../dist/index.js'
 import type { AnyFigure, Declared, Rules } from './types.ts'
 
 type Values = Partial<Record<AnyFigure, number>>
@@ -17,26 +17,6 @@ export interface QuickOfUses {
   /** The DH of each part of a use in parts. */
   dhOf?: readonly number[]
 }
-type Equipped = Partial<BioclimaticDeclaration> & {
-  installation?: { components?: readonly { installation?: { servesOtherUses?: true; tank?: unknown } }[] }
-  parts?: readonly (Equipped | null)[]
-}
-const some = (own: Equipped, is: (part: Equipped) => boolean): boolean =>
-  (own.parts ?? [own]).some(part => part && is(part))
-/**
- * Whether the two calculations can have the Cep of these homes more than a step apart: the plant heats their water without a
- * tank and not that of another use, and they divide otherwise what it uses while nobody draws any (docs/fast.md).
- */
-const isApart = (homes: Equipped, others: readonly Equipped[]) =>
-  some(homes, ({ installation }) =>
-    Boolean(installation?.components?.some(({ installation: own }) => own?.servesOtherUses && !own.tank))
-  ) &&
-  others.some(other =>
-    some(other, ({ officeEquipment: own }) => {
-      const heating = own?.heating
-      return heating !== undefined && 'connection' in heating && own?.hotWater?.kind !== 'FROM_THE_BOILER'
-    })
-  )
 /** The DH of the part on screen, or of each of its parts. Without a common plant it does not depend on the others, which may have no equipment. */
 function summersOf(fast: FastCalculator, house: Declared, own: Study, uses: () => readonly UseOfBuilding[]) {
   if (!hasCommonPlant(house) && !isInParts(house)) {
@@ -70,7 +50,7 @@ export function quickOfUses(
   if (year && !year.refused) {
     const [{ cep, cepNr }] = year.uses
     Object.assign(found.values, { cep: year.cep, cepNr: year.cepNr })
-    if (!isApart(house as Equipped, houses.slice(1) as Equipped[])) Object.assign(found.ofPart, { cep, cepNr })
+    Object.assign(found.ofPart, { cep, cepNr })
   }
   const summers = summersOf(fast, house, studies[0], uses)
   const top = highest(summers)

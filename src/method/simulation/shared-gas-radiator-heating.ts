@@ -6,7 +6,7 @@ import { partOfBoilerHour, type BoilerParts, type SharedBoilerHour, type SharedN
 import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { loopLossOf, waterEnteringTank, type HotWaterLoopHour, type TankRefilledCold } from '../core/thermal-model/hot-water-loop.js';
 import type { calculateSharedHpGroupHydraulicHour } from '../core/thermal-model/underfloor-hydraulic-hour.js';
-import { demandShare, type OthersCarry, type PlantBeside, type ZoneOnPlantHour } from '../core/thermal-model/zones-on-one-plant.js';
+import { demandShare, idleOf, type OthersCarry, type PlantBeside, type ZoneOnPlantHour } from '../core/thermal-model/zones-on-one-plant.js';
 import { captureOwnData } from '../core/own-data.js';
 import type { ResidentialFuelAnnualEnergy } from '../indicators/cep/residential-carrier-cep.js';
 import { recoverGasGeneration, requireRadiatorsOf,
@@ -107,9 +107,9 @@ export function requireSharedGasHeatingCheckpoint(raw: SharedGasHeatingCheckpoin
 interface AskedOfPlant { readonly heating: SharedBoilerServiceRequest; readonly hotWaterWh: number; readonly parts: BoilerParts; readonly zoneParts?: Omit<BoilerParts, 'area'> }
 
 /** AMB-220: what both zones ask of the boiler, and the part of a home of this zone in it. */
-function withOtherZone({ fresh, heating, hotWaterCarryWh }: PlantRequest, { zone: { homes, areaShare }, other, carry }: PlantBeside): AskedOfPlant {
-  const part = (own: number, others: number) => demandShare(homes * own, others, areaShare);
-  const zoneParts = { heating: part(fresh.heatingWh, other.heatingWh), ecs: part(fresh.hotWaterWh, other.hotWaterWh) };
+function withOtherZone({ fresh, heating, hotWaterCarryWh }: PlantRequest, { zone, other, carry }: PlantBeside): AskedOfPlant {
+  const { homes, areaShare } = zone, idle = idleOf(zone);
+  const zoneParts = { heating: demandShare(homes * fresh.heatingWh, other.heatingWh, idle.heating), ecs: demandShare(homes * fresh.hotWaterWh, other.hotWaterWh, idle.hotWater) };
   return { heating: { ...heating, requestedEnergyIncludingCarry: wattHours(heating.requestedEnergyIncludingCarry * homes + other.heatingWh + carry.heatingWh) },
     hotWaterWh: (fresh.hotWaterWh + hotWaterCarryWh) * homes + other.hotWaterWh + carry.hotWaterWh, zoneParts,
     parts: { heating: zoneParts.heating / homes, ecs: zoneParts.ecs / homes, area: areaShare / homes } };

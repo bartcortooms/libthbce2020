@@ -20,7 +20,7 @@ export function inUse(id, work) {
 
 /** The uses on one plant, homes first, because the plant follows their rules. `place`: that of the use in the building. `accepted`: what the library refuses is a refusal. */
 export function usesOnPlant(plant, checked, indicator, accepted) {
-  const areaM2 = total(plant.uses.map(u => checked[u].areaM2)), meeting = lib.usesTogether(plant, plant.uses.length, areaM2)
+  const meeting = lib.usesTogether(plant, plant.uses.map(u => checked[u]))
   const uses = plant.uses.map(place => {
     const { id, zones } = checked[place], [{ groups, houses, ...options }] = zones
     return inUse(id, () => {

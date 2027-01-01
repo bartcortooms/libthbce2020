@@ -161,18 +161,24 @@ describe('flats with towel rails, on one heat pump (AMB-226)', () => {
       return zones.map(({ hours }) => hours.energy)
     }
     const strong = await year(5000)
-    let compared = 0
+    let compared = 0, idle = 0
     strong[0].forEach((first, hour) => {
       const pair = [first, strong[1][hour]], asked = pair.map((row, i) => counts[i] * row.airWater.requestedWh), used = pair.map((row, i) => counts[i] * row.airWater.consumedWh)
       pair.forEach((row, i) => {
         expect(Math.abs(row.electricEmitter.freshWh - [0.07, 0.3][i] * row.heatingNeed.emitterRequestWh)).toBeLessThan(1e-9)
         expect(Math.abs(row.electricityWh.heating - row.airWater.consumedWh - row.electricEmitter.consumedWh)).toBeLessThan(1e-8)
       })
+      if (asked[0] + asked[1] === 0 && used[0] + used[1] > 0) {
+        // Nobody asks: 2 flats with 93 % of their floor on the heat pump, and 3 that are half as large again with 70 % (Eqs. 890 and 990).
+        expect(Math.abs(used[0] - (used[0] + used[1]) * 1.86 / (1.86 + 3.15)), `idle hour ${hour}`).toBeLessThan(1e-9)
+        idle++
+      }
       if (asked[0] === 0 || asked[1] === 0) return
       compared++
       expect(Math.abs(used[0] - (used[0] + used[1]) * asked[0] / (asked[0] + asked[1])), `hour ${hour}`).toBeLessThan(1e-3)
     })
     expect(compared).toBeGreaterThan(1000)
+    expect(idle).toBeGreaterThan(100)
     // What rails of 100 W cannot give in an hour waits for them, and is not asked of the heat pump.
     const weak = await year(100), most = rows => rows.reduce((peak, row) => Math.max(peak, row.electricEmitter.suppliedWh), 0)
     for (const i of [0, 1]) {
