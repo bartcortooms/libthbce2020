@@ -4,7 +4,7 @@ import { heaterOfCoils, heatOfCoils } from './common-plant.js'
 import { fansOf, officeFansOf } from './fans.js'
 import { blindsIn, checkBuilding, complete, crossedAsEntered, hasNormalWind, inletsOf, isPlainHouse, leaksOf, lightOf, list, namesOf, openedBays, partOf, peopleOf, raw, roomsOf, rulesOfProfile, rulesOfLamps, rulesOfRooms, spacesOf } from './layout.js'
 import { besideOf, emitterOf, equipmentOf, hasBeside, hasCoils, heatersOf, NO_WATER, tankOfOffices } from './plant.js'
-import { refuse, refuseField } from './refusal.js'
+import { refuse, refuseField, refuseWithUses } from './refusal.js'
 import { supportedDh } from './rules.js'
 import { timetablesOf, timetablesOfUse } from './timetables.js'
 import { systemsOfFlats, systemsOfOffices } from './systems.js'
@@ -18,6 +18,7 @@ export const hourColumnsDh = ['heatingAuthorized', 'correctedComfortC', 'shutter
 /** The prepared building and declarations for the DH of a full study. */
 export function preparedDh(study, ofGroup) {
   const plan = ofGroup ? { ...lib.planOf(study), plan: ofGroup } : lib.planOf(study)
+  refuseWithUses(plan)
   const prepared = plan.kind === 'house' ? plan.plan.dh?.value : officesOf(study)
   refuse(!prepared?.building || !(prepared.declarations || prepared.equipment), 'NOT_PREPARED')
   refuse(!study.climate.available.dh, 'NO_WEATHER')

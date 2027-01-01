@@ -4,7 +4,7 @@ import * as lib from './library.js'
 import { fansOf } from './fans.js'
 import { blindsIn, complete, hasColdWater, hasNormalWind, inletsOf, namesOf, openedBays, raw, roomsOf, rulesOfProfile } from './layout.js'
 import { burnsWood, coolingOf, emitterOf, equipmentOf, onRoomMachine } from './plant.js'
-import { refuse, refuseField } from './refusal.js'
+import { refuse, refuseField, refuseWithUses } from './refusal.js'
 import { supportedCep } from './rules.js'
 
 const KELVIN = 273.15
@@ -19,6 +19,7 @@ export const hourColumnsCep = ['heatingAuthorized', 'season', 'openAreaM2', 'air
 /** `ofGroup`: the plan of a group that knows the others of its zone. */
 export function preparedCep(study, ofGroup) {
   const plan = ofGroup ? { ...lib.planOf(study), plan: ofGroup } : lib.planOf(study)
+  refuseWithUses(plan)
   const prepared = plan.kind === 'house' ? ofPermit(plan) : officesOf(plan)
   refuse(!(prepared?.thc || prepared?.equipment) || !prepared.building, 'NOT_PREPARED')
   refuse(!study.climate.available.thc || !hasColdWater(study.climate), 'NO_WEATHER')

@@ -107,7 +107,7 @@ export const withSpaces = (request: Request, spaces: SpacesBeside): Request => (
   solarizedBuffers: request.building.solarizedBuffers?.map(space => ({ ...space, ...(spaces.has(space.id) && { beside: spaces.get(space.id)! }) })) } } as Request)
 /** A study alone refuses a boiler or panels of more homes than its own, a lift of more flats, and a sunlit space of others. */
 const planBeside = ({ plan }: { readonly plan: EvaluationPlan }, request: Request, { plant, panels, spaces, group }: OtherZone) =>
-  plant || panels || spaces || group?.flats ? prepareEvaluation(spaces ? withSpaces(request, spaces) : request, { ...(plant && { onPlant: plant.homesTogether, ...(plant.inBuilding && { inBuilding: plant.inBuilding.homes }) }), ...(panels && { onPanels: panels.homesTogether }) }, group?.flats) : plan
+  plant || panels || spaces || group?.flats ? prepareEvaluation(spaces ? withSpaces(request, spaces) : request, { ...(plant && { onPlant: plant.homesTogether, withUses: plant.withUses === true, ...(plant.inBuilding && { inBuilding: plant.inBuilding.homes }) }), ...(panels && { onPanels: panels.homesTogether }) }, group?.flats) : plan
 
 /** @internal One year of a study, of a zone or a group beside another if `shared` is there. */
 export async function simulateBeside(study: Study, options: SimulationOptions, shared: OtherZone = {}): Promise<Report> {

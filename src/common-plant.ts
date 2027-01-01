@@ -76,8 +76,8 @@ export function boilerIn(study: StudyDeclaration): { readonly path: string, read
 
 /** What all of them say in the same words about their boiler or substation. The circuits and the radiators in the flats are their own. */
 function boilerWords(boiler: Boiler) {
-  const { generator, homes, tank, ecsOperatingWaterC, unheatedBufferFactor, generationControl } = boiler.installation
-  return { 'installation.generator': { ...generator, groupId: undefined }, 'installation.homes': homes, 'installation.tank': tank, 'installation.ecsOperatingWaterC': ecsOperatingWaterC,
+  const { generator, homes, servesOtherUses, tank, ecsOperatingWaterC, unheatedBufferFactor, generationControl } = boiler.installation
+  return { 'installation.generator': { ...generator, groupId: undefined }, 'installation.homes': homes, 'installation.servesOtherUses': servesOtherUses, 'installation.tank': tank, 'installation.ecsOperatingWaterC': ecsOperatingWaterC,
     'installation.unheatedBufferFactor': unheatedBufferFactor, 'installation.generationControl': { ...generationControl, distributionMaximumC: undefined } }
 }
 

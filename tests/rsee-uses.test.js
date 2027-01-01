@@ -170,6 +170,9 @@ describe('the equipment of several uses in one building of a study file (AMB-649
       expect([withoutCep, uses.map(({ onCommonPlant, blockers }) => [onCommonPlant, blockers])]).toEqual([[], [[true, []], [true, []]]])
       expect(heating).toMatchObject({ connection: 'PERMANENT' })
       expect(JSON.stringify(homes)).toContain(`"generationId":"${heating.sharedAs}"`)
+      // The study of the flats says that it is not calculated by itself, and there is none for their DH alone.
+      const { summer, declaration } = homes.homes[0].energy[0]
+      expect([declaration.installation.components.filter(({ installation }) => installation?.servesOtherUses).length, summer.declaration]).toEqual([1, undefined])
     }
     const { uses, cep } = await simulateUses(compiled(importRseeUses(files[0]), closestToOfficialResults)), [flat, rooms] = uses.map(({ zones: [{ groups: [group] }] }) => group)
     expect([flat.dh.status, rooms.dh.status, cep.status]).toEqual(Array(3).fill('computed'))

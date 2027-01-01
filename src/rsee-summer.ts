@@ -35,7 +35,7 @@ export interface RseeSummerNote { readonly code: RseeSummerCode, readonly messag
 export interface RseeSummerImport {
   /** The envelope import of the same house, with its own report. */
   readonly envelope: RseeImport
-  /** A study for DH alone. Absent when `blockers` holds anything. */
+  /** A study for DH alone. Absent when `blockers` holds anything, and for homes on a plant that other uses share. */
   readonly declaration?: StudyDeclaration
   readonly mapped: readonly RseeSummerNote[]
   readonly approximated: readonly RseeSummerNote[]

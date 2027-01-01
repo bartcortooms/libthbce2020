@@ -66,7 +66,7 @@ const HOUSE_ONLY: Partial<Record<ComponentKind, string>> = {
 };
 
 interface SharedPlantOwners {
-  readonly installation?: { readonly homes?: number; readonly hydraulic?: SharedCircuit };
+  readonly installation?: { readonly homes?: number; readonly servesOtherUses?: true; readonly hydraulic?: SharedCircuit };
   readonly hydraulic?: SharedCircuit;
   readonly system?: { readonly kind?: string; readonly homes?: number; readonly secondary?: { readonly primaryNetwork?: 'NONE' | { readonly homes: number } } };
   readonly hotWater?: { readonly declaration?: { readonly primaryNetwork?: 'NONE' | { readonly homes: number } } };
@@ -86,9 +86,10 @@ function homesOfPlant({ installation, hydraulic, hotWater, system }: SharedPlant
 /**
  * AMB-218 and AMB-226: a shared boiler or heat pump and its pipes are declared whole, for all homes of the building. The mean home gets an equal part of them.
  * AMB-220: with a boiler or heat pump of two zones, `onPlant` is the number of homes of both. The pipes then serve both or this zone alone.
+ * AMB-462: when it also serves other uses, the homes are calculated with them (`withUses`) or not at all.
  * AMB-256: when it also serves other buildings, `inBuilding` is the number of homes of this one. Its pipes may serve them alone.
  */
-export function requireSharedPlantOfBuilding(homes: number, components: readonly PlacedDeclaration[], { onPlant = homes, onPanels = homes, inBuilding = homes }: HomesOfBothZones = {}): void {
+export function requireSharedPlantOfBuilding(homes: number, components: readonly PlacedDeclaration[], { onPlant = homes, onPanels = homes, inBuilding = homes, withUses = false }: HomesOfBothZones = {}): void {
   for (const { path, component } of components) {
     if (component.kind === 'BUILDING_PHOTOVOLTAIC') {
       requirePanelsOfBuilding(path, component as BuildingPhotovoltaicComponent, onPanels);
@@ -99,6 +100,8 @@ export function requireSharedPlantOfBuilding(homes: number, components: readonly
       requireInput(fan.usage === 'INDIVIDUAL_HOUSE' || fan.homes === homes, 'INVALID_DECLARATION', [`${path}.fan.homes`], `This zone has ${homes} ${homes === 1 ? 'home' : 'homes'}. Give the same number for its ceiling fans.`);
       continue;
     }
+    requireInput(withUses || (component as SharedPlantOwners).installation?.servesOtherUses === undefined, 'UNSUPPORTED_RESIDENTIAL_SCOPE', [`${path}.installation.servesOtherUses`],
+      'These homes share their boilers or heat network with other uses of the building. simulateUses calculates them together.');
     for (const [found, field] of homesOfPlant(component as SharedPlantOwners)) {
       requireInput(found === undefined || found === onPlant || ((found === homes || found === inBuilding) && field !== 'installation.homes' && field !== 'system.homes'), 'INVALID_DECLARATION', [`${path}.${field}`],
         `The building has ${onPlant} ${onPlant === 1 ? 'home' : 'homes'}. Give the same number here: what other homes ask of a shared plant is not known.`);
@@ -107,7 +110,7 @@ export function requireSharedPlantOfBuilding(homes: number, components: readonly
 }
 
 /** The homes of both zones of a building, where they share a boiler or heat pump (AMB-220) or the panels (AMB-224). */
-export interface HomesOfBothZones { readonly onPlant?: number; readonly onPanels?: number; readonly inBuilding?: number }
+export interface HomesOfBothZones { readonly onPlant?: number; readonly onPanels?: number; readonly inBuilding?: number; readonly withUses?: boolean }
 
 /** AMB-224: the panels are those of the whole building, so the number of homes that use them must be known. */
 function requirePanelsOfBuilding(path: string, { installation: { homes } }: BuildingPhotovoltaicComponent, wanted: number): void {
