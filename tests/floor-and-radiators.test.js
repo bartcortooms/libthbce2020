@@ -2,7 +2,8 @@
 import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { compile, compileDeclaration, declaration, exampleAttic, exampleFloorCooling, exampleGroundCooling, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import { compile, compileDeclaration, declaration, exampleAttic, exampleFloorCet, exampleFloorCooling, exampleGroundCooling, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import { loadFast } from '../fast/index.js'
 import { partOfRadiators, resolveDhSingleUnderfloorEmitter } from '../dist/method/core/thermal-model/dh-heating-emission.js'
 import { calculateSharedHpGroupHydraulicHour, deriveUnderfloorIntergroupMaximum, requireSharedHpHydronicPairing } from '../dist/method/core/thermal-model/underfloor-hydraulic-hour.js'
 
@@ -111,6 +112,12 @@ describe('the year of a house with a floor downstairs and radiators upstairs', (
     expect(Math.max(...residuals)).toBeLessThan(1e-6)
   })
 
+  it('is refused by name in the fast calculation', async () => {
+    const fast = await loadFast()
+    for (const indicator of ['dh', 'cep']) expect(fast[indicator](mixed).reason).toContain('a heated floor and radiators on two circuits')
+    expect(fast.bbio(mixed).bbio).toBeCloseTo(report.bbio.value, 6)
+  })
+
   it('gives the same once saved and read again', async () => {
     const again = await simulate(compileDeclaration(JSON.parse(JSON.stringify(declaration(mixed))), teachingClimate(siteOf(house()))), { indicators: ['cep'] })
     expect(again.cep.value).toBe(report.cep.value)
@@ -127,6 +134,15 @@ describe('what a declaration can say about them', () => {
     expect(refusal({ part: 0.5, circuit: { ...upstairs, feeder: {} } })).toContain('hydraulic.radiators.feeder')
     expect(refusal({ part: 0.5, circuit: { ...upstairs, flowControl: 'VARIABLE' } })).toContain('hydraulic.radiators')
     expect(refusal({ part: 0.5, edit: ({ floorEmitter }) => { floorEmitter.storeyPlacement = 'GROUND_SLAB_ONLY' } })).toContain('Leave storeyPlacement out')
+  })
+
+  it('takes them with a heat pump that only heats the rooms too', () => {
+    const separate = exampleFloorCet(), { installation } = separate
+    installation.floorEmitter.radiators = radiators(0.3)
+    installation.hydraulic.radiators = upstairs
+    installation.generationControl.distributionMaximumC = 41.5
+    const { installation: { components } } = declaration(compile(separate, teachingClimate(siteOf(separate))))
+    expect(components.some(component => component.installation?.emitter?.radiators?.servedAreaRatio === 0.3)).toBe(true)
   })
 
   it('does not cool a floor that has radiators beside it', () => {
