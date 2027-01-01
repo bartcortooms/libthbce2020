@@ -157,7 +157,7 @@ describe('the Bbio comparison', () => {
 
   it('refuses an unknown name, chosen or saved', () => {
     const study = prepare(exampleShell())
-    expect(() => withBbioProfile(study, 'windows')).toThrow('these words with a + between them: windows-all-year, windows-on-return, no-horizon-on-walls, bridge-sun, air-density, air-between-storeys, roof-by-slope, room-daylight, meeting-room-light, blind-u-value, shutter-limits, cooling-start, heating-start, opening-height, buffer-windows, wind-sector-limit, roof-windows-in-wind, lamps-next-hour, windows-both-seasons, season-hour.')
+    expect(() => withBbioProfile(study, 'windows')).toThrow('these words with a + between them: windows-all-year, windows-on-return, no-horizon-on-walls, bridge-sun, air-density, air-between-storeys, crossing, roof-by-slope, room-daylight, meeting-room-light, blind-u-value, shutter-limits, cooling-start, heating-start, opening-height, buffer-windows, wind-sector-limit, roof-windows-in-wind, lamps-next-hour, windows-both-seasons, season-hour.')
     const saved = bioclimaticDeclaration(study)
     saved.bbio.comparisonProfile = 'windows'
     expect(() => compileBioclimatic(saved, study.climate)).toThrow(/bbio\.comparisonProfile/)

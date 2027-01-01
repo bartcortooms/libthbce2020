@@ -860,12 +860,12 @@ function crossingOf(zone: XmlNode, groups: readonly ImportedGroup[], { ledger, a
   if (flats && written === undefined) refuse('INVALID_FILE', 'Zone/Is_Traversant is not 0 or 1. Flats need it (Annexe III Tableau 22).')
   // §5.6.3.1.3: air crosses a zone of flats in winter when it can cross them in summer and there is a gap under their inner doors.
   const { crossing, contradicted } = flats ? crossedInWinter(written, groups.map(({ airing }) => airing)) : { crossing: written, contradicted: false }
-  if (contradicted) approximated.add('WINTER_CROSSING_CONTRADICTED', 'The file says that air crosses these flats in winter (Zone/Is_Traversant 1) and not in summer (Groupe/Delta_trav_surv 0). Annexe III §5.6.3.1.3 (p. 143) allows the first only with the second, and otherwise takes 0. So air does not cross them in either season (AMB-285).')
+  if (contradicted) approximated.add('WINTER_CROSSING_CONTRADICTED', 'The file says that air crosses these flats in winter (Zone/Is_Traversant 1) and not in summer (Groupe/Delta_trav_surv 0). Annexe III §5.6.3.1.3 (p. 143) allows the first only with the second, and otherwise takes 0. So air does not cross them in either season (AMB-285). The Bbio and DH closest to official results take the 1 of the file for winter (AMB-627).')
   if (crossing === 1 && groups.some(({ airing }) => airing === false)) refuse('INVALID_FILE', 'Zone/Is_Traversant is 1, and Groupe/Delta_trav_surv is 0 for some groups of the zone and 1 for others. Air can cross a zone of flats in winter only when it can cross all its flats in summer (Annexe III §5.6.3.1.3, p. 143).')
   if (!flats && crossing === 0) {
     approximated.add('WINTER_TRAVERSANCE', 'The file declares the zone as not through-ventilated in winter. The method fixes a single-family house as through-ventilated (Annexe III Tableau 22), which is what the declaration carries.')
   }
-  return crossing
+  return { crossing, contradicted }
 }
 
 /** One zone with its groups. `name` is empty for the only zone of a building. */
@@ -876,8 +876,10 @@ function importZone(zone: XmlNode, nodes: readonly XmlNode[], context: ZoneConte
   const groups = nodes.map((node, g) => importGroup(node, id + '-group' + (several ? '-' + (g + 1) : ''), zoneId, context,
     { label: several ? (name ? name + ', group ' : 'Group ') + (g + 1) + ': ' : prefix, several, zoneHeight, homes: dwellings > 1 }))
   const shab = groups.reduce((sum, { group }) => sum + group.area, 0)
-  const crossing = crossingOf(zone, groups, context)
-  const winterTraversant = !flats || crossing === 1, pressureHeightBand = windBandOf(zoneBase, zoneHeight, winterTraversant)
+  const { crossing, contradicted } = crossingOf(zone, groups, context)
+  // AMB-627. Above 50 m there is no wind pressure for a zone that air crosses, and only the published reading can be calculated.
+  const keepsCrossing = contradicted && zoneBase + 0.5 * zoneHeight <= 50
+  const winterTraversant = !flats || crossing === 1, pressureHeightBand = windBandOf(zoneBase, zoneHeight, winterTraversant || keepsCrossing)
   if (dwellings > 1) {
     mapped.append('SEVERAL_DWELLINGS', prefix + dwellings + ' homes described together, as one zone and ' + (several ? nodes.length + ' groups' : 'one group') + '. They are calculated together: the results are those of the whole, not of one home. ' +
       'Occupancy follows from the number of homes and their mean area, ' + Number((shab / dwellings).toFixed(1)) + ' m² (Annexe III ' +
@@ -895,7 +897,7 @@ function importZone(zone: XmlNode, nodes: readonly XmlNode[], context: ZoneConte
   return { shab, groupIds: groups.map(({ group }) => group.id), q4s: groups.map(({ q4 }) => q4), crossing, sharedAir,
     zone: {
       id: zoneId, name: dwellings > 1 ? 'Dwellings' : 'Dwelling', usage: flats ? 2 : 1, isHeated: true, isCooled: groups.some(({ cooled }) => cooled),
-      infiltrationGeometry: { hZone: zoneHeight, pressureHeightBand, winterTraversant },
+      infiltrationGeometry: { hZone: zoneHeight, pressureHeightBand, winterTraversant, ...(keepsCrossing && { crossedInFile: true as const }) },
       dwellingInfo: flats ? createStandardCollectiveDwellingInfo(squareMeters(shab), dwellings) : { numberOfDwellings: dwellings, averageDwellingArea: shab / dwellings },
       groups: groups.map(({ group }) => group)
     } }
