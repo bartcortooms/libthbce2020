@@ -1,7 +1,7 @@
 // From a study that the library has prepared to the list of numbers that `engine/src/flat.rs` reads, in the same order.
 import * as lib from './library.js'
 import { Refused, refuse } from './refusal.js'
-import { nameInEngine, supported } from './rules.js'
+import { inFrost, nameInEngine, supported } from './rules.js'
 import { behindGlass, checkSunspaces, envelopeWithout, sunspacesOf } from './sunspaces.js'
 import { timetablesOf, timetablesOfUse } from './timetables.js'
 
@@ -53,11 +53,12 @@ export const rulesOfLamps = ({ zones }) => zones.some(({ usage, groups }) => usa
   ? ['rooms-and-lamps-of-other-uses.rest-room-of-a-primary-school=like-other-rooms'] : []
 export const namesOf = (indicator, profile) => profile === undefined || profile === 'published' ? [] : lib.rulesOfProfile(indicator, profile) ?? []
 export function rulesOfProfile(indicator, profile, known) {
-  if (profile === undefined || profile === 'published') return []
+  const frost = ids => indicator === 'bbio' ? [] : inFrost(ids)
+  if (profile === undefined || profile === 'published') return frost([])
   const ids = lib.rulesOfProfile(indicator, profile)
   refuse(ids === undefined, 'RULE', String(profile))
   for (const id of ids) refuse(!(id in known), 'RULE', id)
-  return ids.filter(id => known[id] === 'engine').map(nameInEngine)
+  return [...ids.filter(id => known[id] === 'engine').map(nameInEngine), ...frost(ids)]
 }
 
 // Annexe III counts directions clockwise from the south.

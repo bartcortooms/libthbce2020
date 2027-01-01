@@ -241,7 +241,9 @@ function exchangerOf(records: Records, system: XmlNode): OfficeBalancedUnit['exc
   const heatingSeason = limits('hiver'), restOfYear = limits('ete')
   if (!efficiency || efficiency > 1 || !efficiencyStatus || !records.off(system, 'Type_Echangeur_Detaille') || ![0, 1].includes(passes)) return undefined
   if (passes === 1 && ![heatingSeason, restOfYear].flatMap(Object.values).every(Number.isFinite)) return undefined
-  return { efficiency, efficiencyStatus, electricalPowerW: records.amount(system, 'P_elec_ech') ?? 0, bypass: passes === 1 ? { heatingSeason, restOfYear } : 'NONE' }
+  // Without a coil a limit of 0 °C is no value, as in homes (AMB-168). The calculation then has that of Tableau 62.
+  const frostLimitC = records.number(system, 'T_sec_h_rep_LIM'), hasLimit = records.off(system, 'Is_Antigel') && frostLimitC !== undefined && frostLimitC !== 0 && Math.abs(frostLimitC) <= 10
+  return { efficiency, efficiencyStatus, electricalPowerW: records.amount(system, 'P_elec_ech') ?? 0, ...(hasLimit ? { frostLimitC } : {}), bypass: passes === 1 ? { heatingSeason, restOfYear } : 'NONE' }
 }
 
 /** The coil that warms the supplied air, when the file says at which temperatures. */

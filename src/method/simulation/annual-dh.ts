@@ -765,6 +765,7 @@ interface VentilationHourContext {
   readonly previousGroup: { readonly endHour: number; readonly air: HumidityAwareAirState<'internal'> };
   readonly heatingAuthorized: boolean;
   readonly takesUnitMass: boolean;
+  readonly runsInFrost: boolean;
 }
 interface DhVentilationDriver<S extends DhExtractionStartupState, V extends { pressureMechanical: Mechanical }, R> {
   readonly calculate: (context: VentilationHourContext, previous: S) => V;
@@ -940,6 +941,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   // AMB-402: also for a thermostat. A fully automatic control has a temperature of its own and does not read this limit.
   const density = usesDhRule(comfortProfile, 'AIR_DENSITY_WITHOUT_HUMIDITY') ? 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY' : undefined;
   const takesUnitMass = usesDhRule(comfortProfile, 'DOUBLE_FLOW_AIR_MASS');
+  const runsInFrost = usesDhRule(comfortProfile, 'EXCHANGER_RUNS_IN_FROST');
   const boilerRules = boilerRulesBy(id => usesDhRule(comfortProfile, id));
   const fansAtSetpoint = usesDhRule(comfortProfile, 'FANS_AT_SETPOINT');
   if (isForOneHouse(comfortProfile)) {
@@ -1405,7 +1407,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     const previousAir = createBbioInternalAirState(kelvinToCelsius(previous.air), bbioCalculatedWater(previous.groupHumidity), density);
     const ventilation = ventilationDriver.calculate({ hour, groupId: group.id, externalAir,
       previousGroup: { endHour: hour - 1, air: previousAir },
-      heatingAuthorized: forcing.heatingAuthorized, takesUnitMass }, previous);
+      heatingAuthorized: forcing.heatingAuthorized, takesUnitMass, runsInFrost }, previous);
     const zoneAir: ZoneAirflowInput = { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
       siteAltitude: input.siteAltitude, floorAboveGround: input.floorAboveGround, externalAir,
       windSpeed: metersPerSecond(CVENT_LOCAL_WIND_CORRECTION * forcing.climate.windSpeed),
