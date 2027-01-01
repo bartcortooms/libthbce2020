@@ -307,11 +307,11 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
       watts(uncorrectedEcsPoint.availableFullLoadPowerPerMachine / tanks), uncorrectedEcsPoint.identicalMachines);
     // AMB-632: a buffer tank asks in the place of the rooms, at any time of the year, and at its own temperature.
     if (buffer !== undefined && beside !== undefined) throw new Error('A buffer tank for heating is calculated for the heat pump of one house.');
-    const buffered = buffer?.plan({ endHour: input.endHour, previous: bufferBefore(input.previous), ambient, requestWh: asked.heatingWh, water: waterOfCircuit(input.heatingDemand) });
+    const buffered = buffer?.plan({ endHour: input.endHour, previous: bufferBefore(input.previous), ambient, requestWh: asked.heatingWh, inSeason: plantHeats, water: waterOfCircuit(input.heatingDemand) });
     const machineHeats = plantHeats || (buffered?.chargeRequestWh ?? 0) > 0;
     const wholeMachine = calculateSharedAirWaterHeatPumpHour(atWork, {
       generatorId: storage.generatorId, generationId: storage.generationId, groupId: storage.groupId,
-      endHour: input.endHour, outdoorAirC: upstreamC, ecsOnly: !machineHeats, ...hotWaterTime,
+      endHour: input.endHour, outdoorAirC: upstreamC, ecsOnly: !machineHeats, ...(machineHeats && !plantHeats ? { outsideHeatingSeason: true as const } : {}), ...hotWaterTime,
       ecs: { generatorId: storage.generatorId, generationId: storage.generationId, groupId: storage.groupId,
         service: 'ECS', storageAssemblyId: storage.assemblyId,
         requestedEnergyIncludingCarry: wattHours(plan.currentControllerChargeRequest * tanks),

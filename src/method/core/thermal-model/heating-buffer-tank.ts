@@ -54,6 +54,8 @@ export interface HeatingBufferHourInput {
   readonly ambient: Kelvin;
   /** What the circuit asks, with what it did not get before. */
   readonly requestWh: number;
+  /** The heat pump may heat the rooms in this hour. The tank itself stays warm all year. */
+  readonly inSeason: boolean;
   /** Its water in this hour. Undefined when it stands still. */
   readonly water: CircuitWater | undefined;
 }
@@ -126,8 +128,10 @@ export function prepareHeatingBufferTank(tank: HeatingBufferTank, highestDepartu
       belowSetpointHours: 0, owedHours: 0, recoveredForNextHour: recovered(lossUa * (start - ambient)) });
   };
   /** The draws of the circuit and what the thermostat then asks of the heat pump. No heat of this hour serves these draws (p. 1160). */
-  const plan = ({ endHour, previous, ambient, requestWh, water }: HeatingBufferHourInput) => {
-    nonnegative(requestWh, 'heating request');
+  const plan = ({ endHour, previous, ambient, requestWh: askedWh, inSeason, water }: HeatingBufferHourInput) => {
+    nonnegative(askedWh, 'heating request');
+    // ✅ P. 677: outside the heating season nothing is made for the rooms. What they are still owed waits for the next season, as without a tank.
+    const requestWh = inSeason ? askedWh : 0, waitingWh = askedWh - requestWh;
     const lastFlow = water ?? previous.lastFlow, before = previous.temperatures, losses = before.map(t => zoneUa * (t - ambient)), lossWh = losses.reduce((a, b) => a + b, 0);
     const drawn = drawForTheRooms(before, requestWh, lastFlow, zoneLitres, maximum);
     const atSensor = before[sensor]!, band = setpoint - hysteresisK;
@@ -137,9 +141,9 @@ export function prepareHeatingBufferTank(tank: HeatingBufferTank, highestDepartu
     const chargeWh = active ? Math.max(0, zoneCapacity * drawn.temperatures.reduce((sum, t) => sum + setpoint - t, 0) + lossWh) : 0; // Eq. 1815
     // The heat pump warms water of the bottom to the set temperature, and works at the mean of the two.
     const operatingWaterC = celsius((kelvinToCelsius(kelvin((before[0] + drawn.temperatures[0]) / 2)) + setpointC) / 2);
-    return Object.freeze({ previous, lastFlow, drawn, losses, lossWh, requestWh, chargeRequestWh: wattHours(chargeWh), operatingWaterC });
+    return Object.freeze({ previous, lastFlow, drawn, losses, lossWh, requestWh, waitingWh, chargeRequestWh: wattHours(chargeWh), operatingWaterC });
   };
-  const finish = ({ previous, lastFlow, drawn, losses, lossWh, requestWh, chargeRequestWh, operatingWaterC }: ReturnType<typeof plan>, suppliedWh: number, restarting: boolean) => {
+  const finish = ({ previous, lastFlow, drawn, losses, lossWh, requestWh, waitingWh, chargeRequestWh, operatingWaterC }: ReturnType<typeof plan>, suppliedWh: number, restarting: boolean) => {
     nonnegative(suppliedWh, 'heat of the heat pump');
     if (suppliedWh > chargeRequestWh + 1e-6) throw new Error(`${LABEL} received more heat than it asked.`);
     const pushed = pushWarmWaterIn(drawn.temperatures.map((t, z) => t - losses[z]! / zoneCapacity), suppliedWh, setpoint, zoneLitres);
@@ -147,10 +151,10 @@ export function prepareHeatingBufferTank(tank: HeatingBufferTank, highestDepartu
     const deliveredWh = requestWh - drawn.left, aboveMaximumWh = drawn.cappedWh + mixed.capRemoved + pushed.withoutPlaceWh;
     const storedChangeWh = temperatures.reduce((sum, t, z) => sum + (t - previous.temperatures[z]!) * zoneCapacity, 0), residualWh = suppliedWh - deliveredWh - lossWh - aboveMaximumWh - storedChangeWh;
     if (Math.abs(residualWh) > 1e-3) throw new Error(`${LABEL} does not close its energy balance: ${residualWh} Wh.`);
-    const owedHours = countUndersizedHours(previous.owedHours, [drawn.left], restarting);
+    const owedWh = drawn.left + waitingWh, owedHours = countUndersizedHours(previous.owedHours, [owedWh], restarting);
     const state: HeatingBufferState = Object.freeze({ temperatures, olderSensorTemperature: previous.temperatures[sensor]!, previousSensorLoss: watts(losses[sensor]!), ...(lastFlow && { lastFlow }),
       belowSetpointHours: temperatures[3] < setpoint ? previous.belowSetpointHours + 1 : 0, owedHours, recoveredForNextHour: recovered(lossWh) });
-    return Object.freeze({ state, hour: Object.freeze({ operatingWaterC, chargeRequestWh, suppliedWh: wattHours(suppliedWh), deliveredWh: wattHours(deliveredWh), owedWh: wattHours(drawn.left), owedHours, lossWh: wattHours(lossWh),
+    return Object.freeze({ state, hour: Object.freeze({ operatingWaterC, chargeRequestWh, suppliedWh: wattHours(suppliedWh), deliveredWh: wattHours(deliveredWh), owedWh: wattHours(owedWh), owedHours, lossWh: wattHours(lossWh),
       aboveMaximumWh: wattHours(aboveMaximumWh), storedChangeWh: wattHours(storedChangeWh), drawnLitres: hotWaterLitres(drawn.litres), topC: kelvinToCelsius(temperatures[3]), residualWh: wattHours(residualWh) }) });
   };
   return Object.freeze({ setpointC, lossUa, initialState, plan, finish });

@@ -29,11 +29,11 @@ This house has a floor with water at 35 °C on a ground-source heat pump. All va
 | Tank | Kept at | Electricity for heating | Lost by the tank | Hours that end with heat owed | Cep | DH |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | None | | 872 kWh | | 0 | 65.4 | 200 |
-| 200 L | 36 °C | 991 kWh | 386 kWh | 2,403 | 68.7 | 206 |
-| 200 L | 40 °C | 1,056 kWh | 497 kWh | 432 | 70.6 | 208 |
-| 200 L | 55 °C | 1,483 kWh | 918 kWh | 5 | 83.1 | 217 |
-| 500 L | 40 °C | 1,094 kWh | 822 kWh | 2 | 71.9 | 214 |
-| 500 L | 55 °C | 1,688 kWh | 1,522 kWh | 0 | 89.5 | 227 |
+| 200 L | 36 °C | 983 kWh | 386 kWh | 2,403 | 68.7 | 206 |
+| 200 L | 40 °C | 1,045 kWh | 497 kWh | 432 | 70.6 | 208 |
+| 200 L | 55 °C | 1,465 kWh | 918 kWh | 5 | 83.0 | 217 |
+| 500 L | 40 °C | 1,086 kWh | 822 kWh | 2 | 71.8 | 213 |
+| 500 L | 55 °C | 1,675 kWh | 1,522 kWh | 0 | 89.5 | 227 |
 
 **The temperature matters more than the volume.** Between 40 and 55 °C the losses do not even double, but the machine makes all its heat for warmer water. The losses in winter are not all wasted, because 60 % of them warm the rooms. In summer they warm the rooms too, and DH rises. Bbio stays the same.
 
@@ -43,7 +43,7 @@ In this method the circuit takes the content of the tank at most once an hour. W
 
 Some hours with heat owed are normal, because the tank gives it in one of the next hours. It goes wrong when they last for days.
 
-With 100 L at 36 °C the tank of this example ends 4,479 hours with heat owed, and 438 kWh are never made. Its Cep of 67.4 is therefore too low. The results then carry a message, in `report.diagnostics.messages`, after more than 72 hours in a row. `longestOwed` has the most hours in a row with heat owed, counted from zero when the heating restarts, as the method does. Read it and `mostOwed` before you compare tanks, or take a larger or warmer one. (AMB-632)
+With 100 L at 36 °C the tank of this example never catches up. At the end of the heating season 392 kWh are still owed. They wait for the next season, because outside it the method makes no heat for the rooms, and at the end of the year 762 kWh are owed. Its Cep of 64.9 is even below that of the house without a tank, and far too low. The results then carry a message, in `report.diagnostics.messages`, after more than 72 hours in a row. `longestOwed` has the most hours in a row with heat owed, counted from zero when the heating restarts, as the method does. The hours in summer in which the heat waits count too. Read it and `mostOwed` before you compare tanks, or take a larger or warmer one. (AMB-632)
 
 ## Declare it
 
