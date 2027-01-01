@@ -5,6 +5,8 @@
 // Every property of an element is asked for by name. One which this writer does not know refuses the
 // export, so that nothing of the declaration is left out without a line in the report.
 import type { BioclimaticDeclaration } from './house.js'
+import { getDailyInertiaParameters } from './method/core/building/thermal-inertia.js'
+import { OccupancyCalculator } from './method/core/internal-gains/occupancy-calculator.js'
 import { calculateOpaqueSurfaceFactor, opaqueSolarAbsorptance, type OpaqueSurfaceColorClass } from './method/core/solar/opaque-surface-solar.js'
 import type { WattsPerSquareMeterKelvin } from './method/utils/units.js'
 import type { RseeEffect } from './rsee-account.js'
@@ -48,6 +50,18 @@ const bearings: Record<string, number> = { S: 0, SW: 45, W: 90, NW: 135, N: 180,
 
 type Item = Record<string, unknown>
 type Leaf = string | number
+
+// The schema of the engine input requires the fields below, also where the Th-B calculation has no use for them. 0 is "none" or "not applicable".
+/** The factors of the decree for wood and heat networks. Status 0: the project asks for no others. */
+const energyFactors = { Statut_PEF_Projet: 0, PEF_bois: 1, PEF_rdch: 1 }
+/** Mode 0 is Th-B alone: the file has no equipment for the other two. */
+const run = { Mode: 0, Avec_Clim_Fictive: 0, Option_Sensibilite: 0 }
+const noNetwork = { Type_Reseau: 0, Is_Reseau_Classe: 0, RatENR_rdch: 0 }
+const noEquipment = { Type_Pgrm_Ch: 0, Type_Pgrm_Fr: 0, Bois_Energie: 0, Is_Reseau_Ch: 0, Contenu_CO2_Reseau_Ch: 0, Is_Reseau_Fr: 0, Contenu_CO2_Reseau_Fr: 0 }
+/** A surface without plants. */
+const noPlants = { Is_Vegetalise: 0, T_Simul_Deb_V: 0, T_Simul_Fin_V: 0, Sfc_Vk: 0, Sfe_Vk: 0 }
+/** A study file numbers the departments 1 to 9 without a zero, and Corsica as 99 (Corse-du-Sud) and 100 (Haute-Corse). */
+const departmentInFile = (department: string) => ({ '2A': '99', '2B': '100' })[department] ?? department.replace(/^0/, '')
 
 const leaves = (record: Record<string, Leaf>) => Object.entries(record).map(([name, value]) => `<${name}>${value}</${name}>`).join('')
 const collection = (name: string, items: readonly string[]) => `<${name}>${items.join('')}</${name}>`
@@ -143,12 +157,16 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
   group.one('coolingSetpoint', 26)
 
   const inertiaClass = group.one('inertiaClass', 0, 1, 2, 3, 4, 5)
-  let inertia: Record<string, Leaf> = { Index: 1, Type_Inertie_Quotidienne: inertiaClass }
+  let customDaily: { amqSurf: number, cmqSurf: number } | undefined
   if (inertiaClass === 0) {
     const custom = group.child('customInertia')
-    inertia = { ...inertia, Amq_surf: custom.number('Amq_surf'), Cmq_surf: custom.number('Cmq_surf') }
+    customDaily = { amqSurf: custom.number('Amq_surf'), cmqSurf: custom.number('Cmq_surf') }
     custom.done()
   }
+  const { amqSurf, cmqSurf } = getDailyInertiaParameters(inertiaClass, customDaily)
+  // Class 1 of the sequential and of the annual inertia adds nothing to the daily one (Annexe III Tableau 54 and p. 313).
+  const inertia = { Index: 1, Type_Inertie_Quotidienne: inertiaClass, Amq_surf: amqSurf, Cmq_surf: cmqSurf,
+    Type_Inertie_Sequentielle: 1, Ams_surf: amqSurf, Cms_surf: cmqSurf, Type_Inertie_Annuelle: 1, Ama_surf: amqSurf, Cma_surf: cmqSurf }
 
   // Annexe III §5.13.3.2.3: 1.5 m in the general case, and the real height of a house above 4 m, up to 15 m.
   const stack = group.child('openingStackHeight')
@@ -185,7 +203,7 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
     const parts: string[] = []
     owner.list('azimuthalMasks').forEach((value, i) => {
       const mask = new Reader(value, owner.path + '.azimuthalMasks[' + i + ']')
-      const season: Record<string, number> = mask.one('kind', 'permanent', 'deciduous') === 'permanent' ? { Vegetation: 0 }
+      const season: Record<string, number> = mask.one('kind', 'permanent', 'deciduous') === 'permanent' ? { Vegetation: 0, Debut_Vegetation: 0, Fin_Vegetation: 0 }
         : { Vegetation: 1, Debut_Vegetation: mask.number('vegetationStart'), Fin_Vegetation: mask.number('vegetationEnd') }
       const horizon = mask.list('horizon')
       if (horizon.length !== 36 || horizon.some(angle => typeof angle !== 'number' || !Number.isFinite(angle))) throw mask.fault('horizon', '36 heights are expected.')
@@ -294,7 +312,7 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
     const alpha = alphaOf(item)
     item.done()
     opaque.push(`<Paroi_Opaque>${leaves({ Index: opaque.length + 1, Alpha: alpha, Beta: beta, Ak: size, Type_Paroi_Inclk: kind, Uk: u,
-      Sf_ck: sfC, Sf_ek: sfE, Is_Vegetalise: 0, Id_Et: buffer })}${masks}</Paroi_Opaque>`)
+      Sf_ck: sfC, Sf_ek: sfE, ...noPlants, Id_Et: buffer })}${masks}</Paroi_Opaque>`)
   }
   envelope.list('walls').forEach((item, i) => surface(item, 'building.envelope.walls[' + i + ']', 1))
   envelope.list('roofs').forEach((item, i) => surface(item, 'building.envelope.roofs[' + i + ']', 2))
@@ -302,7 +320,7 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
 
   // Bays.
   const noise = building.optional('noiseZone')
-  let protections = 0, assumedLimits = 0
+  let protections = 0, assumedLimits = 0, noisiest = 1
   const bays = envelope.list('windows').map((value, i) => {
     const bay = new Reader(value, 'building.envelope.windows[' + i + ']')
     bay.one('type', 'window', undefined)
@@ -323,10 +341,13 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
       Usp_Vert: u, Usp_Horiz: u, Sw1_sp_c: c.number('sw1'), Sw2_sp_c: c.number('sw2'), Sw3_sp_c: c.number('sw3'),
       Sw1_sp_e: e.number('sw1'), Sw2_sp_e: e.number('sw2'), Sw3_sp_e: e.number('sw3'), Tli_sp: light.number('tliSp'), Tlid_sp: light.number('tlidSp'),
       Id_Et: 0, Loc_Occ_Pass: 0, PM2: 0, Exp_BR: Number(own.slice(2)), Baie_ouvrable: share > 0 ? 1 : 0, Valeur_Saisie_Defaut_Rouvmax: 1,
-      Rouv_Max: share, Has_Gestion_Auto_Ouverture: 0 }
+      Rouv_Max: share, Has_Gestion_Auto_Ouverture: 0, Valeur_Declaree_Defaut_Ouverture_Baie_Auto: 0, Type_Ouvrant: 0, Type_Horl: 0, Detec_Pres: 0 }
+    noisiest = Math.max(noisiest, Number(own.slice(2)))
     bay.one('hasSecondPM', false, undefined)
     const family = bay.one('pmType', 'volet', 'store_enroulable', undefined)
-    if (family === undefined) Object.assign(record, { Choix_PM_GPM: 0, Typo_Permea_PM: 5 })
+    // Nothing closes before the glass, so the closed window is the open one.
+    if (family === undefined) Object.assign(record, { Choix_PM_GPM: 0, Typo_Permea_PM: 5, Prot_Ext: 0, Uap_Vert: u, Uap_Horiz: u,
+      Sw1_ap: c.number('sw1'), Sw2_ap: c.number('sw2'), Sw3_ap: c.number('sw3'), Tli_ap: light.number('tliSp'), Tlid_ap: light.number('tlidSp') })
     else {
       protections++
       const automatic = bay.one('gpmControl', 'manual', 'auto') === 'auto'
@@ -425,16 +446,25 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
   if (assumedLimits) omitted.push({ code: 'ASSUMED_LIMITS', effect: 'none', count: assumedLimits, message: 'That the temperature limits of automatic shutters are assumed. The file has them as settings of the control. The published calculation takes them in both cases, the one closest to official results does not (AMB-267).' })
   omitted.push({ code: 'SHAPE', effect: 'none', message: 'Names, plan and positions. The file is an inventory of surfaces and cannot be drawn.' })
 
+  const attic = declaration.bbioFiling?.finishedAtticFloorAreaBelow1p8
+  const occupants = OccupancyCalculator.calculateNadeq(1, area, 1)
+  approximated.push({ code: 'REQUIRED_BY_THE_SCHEMA', effect: 'none', message: 'Fields which the format requires and the Th-B calculation does not use. No equipment, no network, no plants on walls, and the factors of the decree for primary energy. ' +
+    'The number of people is that of the method in adults (Annexe III §4.1.3.6.3.1). The bays have the first type of opening, and their own ratio counts.' })
+  approximated.push({ code: 'LONG_INERTIA', effect: 'none', message: 'The inertia over weeks and over the year: no more than the daily one. The declaration does not give it. It counts for DH, which cannot be computed from this file.' })
+  approximated.push({ code: 'SUMMER_ZONE', effect: 'none', message: 'More than 10 km from the sea. The declaration does not say it. This calculation does not use it.' })
+  if (attic === undefined) approximated.push({ code: 'FINISHED_ATTIC', effect: 'none', message: 'No finished attic floor below 1.8 m. The declaration does not say it. It counts for the maximum Bbio, Cep and Cep,nr only.' })
+
   const spaces = [...buffers].map(([b, Index]) => `<Espace_Tampon_Non_Solarise>${leaves({ Index, b_et_ns: b })}</Espace_Tampon_Non_Solarise>`)
-  const groupXml = `<Groupe>${leaves({ Index: 1, SHAB: area, V: volume, Def_Httf: 0, Httf: openingHeight, Is_Hall: 0, Categorie_CE: 1, Is_Climatise: cooled ? 1 : 0, Qv_occ_BBIO: hygieneFlow })}` +
+  const groupXml = `<Groupe>${leaves({ Index: 1, SHAB: area, V: volume, Def_Httf: 0, Httf: openingHeight, Is_Hall: 0, Categorie_CE: 1, Is_Climatise: cooled ? 1 : 0, Qv_occ_BBIO: hygieneFlow,
+    // The conventional airflow of a home is the same when nobody is there (§6.1.3).
+    Qv_inocc_BBIO: hygieneFlow, SU: 0, S_combles: attic ?? 0, Delta_trav_surv: 1, Is_Surelevation_Clim: 0, Exp_BR_Groupe: noisiest, ...noEquipment })}` +
     collection('Paroi_opaque_Collection', opaque) + collection('Lineaire_Collection', bridges) + `<Inertie>${leaves(inertia)}</Inertie>` +
-    `<Permeabilite>${leaves({ Index: 1, Valeur_Saisie_Defaut_Q4PaSurf: 1, Q4PaSurf: q4, id_echantillonnage_permea: 1 })}</Permeabilite>` + collection('Baie_Collection', bays) + '</Groupe>'
-  const zoneXml = `<Zone>${leaves({ Index: 1, Usage: 1, NB_logement: 1, Hauteur: 0, Hauteur_Zone: zoneHeight, Is_Traversant: 1 })}${collection('Groupe_Collection', [groupXml])}</Zone>`
+    `<Permeabilite>${leaves({ Index: 1, Valeur_Saisie_Defaut_Q4PaSurf: 1, Q4PaSurf: q4, id_echantillonnage_permea: 1, id_travaux_supplementaires: 0 })}</Permeabilite>` + collection('Baie_Collection', bays) + '</Groupe>'
+  const zoneXml = `<Zone>${leaves({ Index: 1, Usage: 1, NB_logement: 1, Hauteur: 0, Hauteur_Zone: zoneHeight, Is_Traversant: 1, Nocc: occupants })}${collection('Groupe_Collection', [groupXml])}</Zone>`
   const xml = '<?xml version="1.0" encoding="utf-8"?>\n' +
     '<!-- Written by libthbce2020, an unofficial and uncertified implementation of Th-BCE 2020. Envelope only: no equipment, no results. Not a regulatory filing. -->\n' +
-    `<projet><RSET><Entree_Projet>${leaves({ Index: 1, Version: edition })}<Batiment_Collection><Batiment>${leaves({ Index: 1 })}` +
+    `<projet><RSET><Entree_Projet>${leaves({ Index: 1, Version: edition, ...energyFactors })}<Batiment_Collection><Batiment>${leaves({ Index: 1, ...noNetwork })}` +
     collection('Espace_Tampon_Collection', spaces) + collection('Zone_Collection', [zoneXml]) + '</Batiment></Batiment_Collection>' +
-    // Departments 1 to 9 have no zero in a study file.
-    `<Simu>${leaves({ Index: 1, Departement: department.replace(/^0/, ''), Altitude: altitudeClass })}</Simu></Entree_Projet></RSET></projet>\n`
+    `<Simu>${leaves({ Index: 1, ...run, Departement: departmentInFile(department), Zone_Ete_Int_Lit: 1, Altitude: altitudeClass })}</Simu></Entree_Projet></RSET></projet>\n`
   return { xml: xml.replace(/></g, '>\n<'), report: { written, approximated, omitted } }
 }

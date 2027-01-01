@@ -307,7 +307,8 @@ export function readStudy(xml: string, ledger: Ledger): Source {
 
 function department(ledger: Ledger, simulation: XmlNode): string {
   const raw = (ledger.text(simulation, 'Departement') ?? '').toUpperCase()
-  const code = /^\d$/.test(raw) ? '0' + raw : raw
+  // Corsica has the numbers 99 and 100 in the format.
+  const code = { 99: '2A', 100: '2B' }[raw] ?? (/^\d$/.test(raw) ? '0' + raw : raw)
   try { climateZoneFor(code) } catch {
     refuse('UNSUPPORTED_ELEMENT', 'Department "' + raw + '" is not a metropolitan department of Chapter IV.')
   }

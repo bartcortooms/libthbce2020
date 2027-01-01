@@ -1049,6 +1049,12 @@ const exported: Record<string, string | undefined> = {
   ALTITUDE_CLASS: 'L’altitude : le fichier ne tient qu’une classe (jusqu’à 400 m, jusqu’à 800 m, au-delà).',
   COLOUR_CLASS:
     'Les teintes des murs et du toit : écrites par les facteurs solaires que le calcul en tire (annexe IV, formules 259-260).',
+  REQUIRED_BY_THE_SCHEMA:
+    'Les champs que le format exige et que le calcul du Bbio n’utilise pas : aucun équipement, aucun réseau, le nombre d’occupants de la méthode, et le premier type d’ouverture pour toutes les baies.',
+  LONG_INERTIA:
+    'L’inertie sur plusieurs semaines et sur l’année : pas plus que l’inertie quotidienne. Elle compte pour le DH, que ce fichier ne permet pas de calculer.',
+  SUMMER_ZONE: 'La zone d’été : à plus de 10 km de la mer. La page ne le demande pas, et le calcul ne l’utilise pas.',
+  FINISHED_ATTIC: 'Les combles aménagés sous 1,80 m : aucun. Ils ne comptent que pour les plafonds du Bbio et du Cep.',
   GROUND_FLOOR: 'Le plancher sur terre-plein : écrit par son U équivalent, sans soleil, comme dans les études.',
   EQUIPMENT:
     'Tous les équipements. Le Bbio ne les utilise pas. Le Cep, le Cep,nr et le DH ne peuvent pas se calculer depuis ce fichier.',
