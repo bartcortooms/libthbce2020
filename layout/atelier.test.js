@@ -22,7 +22,7 @@ import {
 import { besideEachOther, equippedFile, roomsFile } from '../tests/rsee-teaching-file.js'
 import { change, cooledOffice, electricOffice, networkOffice, officeFile, withYear } from '../tests/rsee-office-file.js'
 import { syntheticRsee } from '../tests/rsee-fixture.js'
-import { mixed, onOneHeater, withResults } from '../tests/rsee-mixed-file.js'
+import { mixed, onOneHeater, onOnePlant, withResults } from '../tests/rsee-mixed-file.js'
 import { taught, withUnits } from '../tests/rsee-office-groups-file.js'
 import { file as gbxml, rectangle } from '../tests/gbxml-fixture.js'
 import { box, compass, home, opening, ring, room, zip } from '../tests/sweet-home-fixture.js'
@@ -4040,6 +4040,64 @@ describe('While a year is calculated', () => {
       for (const { words } of waiting) expect(words).toMatch(/^(Début du calcul|Calcul (de |d’)\S+|Après le \S+)$/)
       expect(mine.at(-1).words).toMatch(/plafond/)
     }
+    expect(errors).toEqual([])
+    await close()
+  })
+})
+
+describe('While the year of a study is calculated', () => {
+  /** Opens the file, and gives what its bars said and where they stood, at every frame until the year was there. */
+  async function watched(page, text) {
+    await page.evaluate(() => {
+      window.frames = []
+      const look = () => {
+        const bars = document.querySelector('.studyLead .twoBars')
+        if (bars) {
+          const own = [...bars.querySelectorAll('.twoBar')].at(-1),
+            fill = own.querySelector('.fill')
+          window.frames.push({
+            value: own.querySelector('b').textContent,
+            fill: fill && new DOMMatrix(getComputedStyle(fill).transform).a,
+            month: document.getElementById('month-now')?.textContent,
+            top: Math.round(bars.getBoundingClientRect().top + scrollY),
+            height: Math.round(bars.getBoundingClientRect().height)
+          })
+        }
+        requestAnimationFrame(look)
+      }
+      look()
+    })
+    await toFiles(page)
+    await page
+      .locator('#open-file')
+      .setInputFiles({ name: 'etude.xml', mimeType: 'text/xml', buffer: Buffer.from(text) })
+    await past(page)
+    await calculated(page)
+    const frames = await page.evaluate(() => window.frames),
+      fills = frames.filter(({ fill }) => fill !== null).map(({ fill }) => fill)
+    expect(fills).toEqual(fills.toSorted((a, b) => a - b))
+    expect(new Set(fills).size).toBeGreaterThan(5)
+    // The figures take their place, and nothing moves for them.
+    expect(new Set(frames.map(({ top, height }) => top + ' ' + height)).size).toBe(1)
+    return { said: [...new Set(frames.map(({ value }) => value))], months: new Set(frames.map(({ month }) => month)) }
+  }
+  it('our bar fills up to an estimate, and the exact figure takes its place', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[2], 'fr', 'no-preference'),
+      { said, months } = await watched(page, cooled())
+    expect(said).toEqual(['…', expect.stringMatching(/^≈\s\d+$/), expect.stringMatching(/^\d+,\d$/)])
+    // A quick computer passes over some months.
+    expect([...new Set([...months].map(words => words?.match(/^(\S+), \S+$/)?.[1]))].filter(Boolean)).toEqual([
+      'Bbio',
+      'DH',
+      'Cep'
+    ])
+    expect(errors).toEqual([])
+    await close()
+  })
+  it('390 px: uses on one boiler have no estimate, and their bars fill until the end', { timeout: 60000 }, async () => {
+    const { page, errors, close } = await visit(widths[0], 'fr', 'no-preference'),
+      { said } = await watched(page, withResults(onOnePlant()))
+    expect(said).toEqual(['…', expect.stringMatching(/^\d+,\d$/)])
     expect(errors).toEqual([])
     await close()
   })

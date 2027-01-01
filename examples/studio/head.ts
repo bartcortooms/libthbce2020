@@ -18,6 +18,7 @@ import {
   figuresOfRun,
   mains,
   names,
+  roughly,
   digits,
   visible,
   tightest,
@@ -607,11 +608,6 @@ function gauge(key: Figure, ends: Figures[], before: Figures | undefined, stand:
     was !== undefined && Math.abs(was - value) / top > 0.004 ? h('i.was', { style: { left: at(was) } }) : null,
     limit === undefined ? null : h('i.limit', { style: { left: at(limit) } })
   )
-}
-/** An estimate is rounded: whole points, and tens of degree-hours. The exact figure is within one such step of it. */
-const roughly = (key: Figure, value: number) => {
-  const step = key === 'dh' ? 10 : 1
-  return '≈\u00a0' + n(Math.round(value / step) * step, 0)
 }
 const ofMonth = (month: string) => L(/^[ao]/.test(month) ? 'd’' : 'de ', '') + month
 /** Under a figure that is on its way: the month that is being calculated, or what comes first. A phone has room for a word. */

@@ -1,6 +1,6 @@
 // The figures the regulation judges, named once for the whole page, and where they are read in a report.
 import { distancesToMaxima, type EarlyReport, type Indicator, type Report } from '../../dist/index.js'
-import { L } from './i18n.ts'
+import { L, n } from './i18n.ts'
 import type { AnnualReport, AnyFigure, Entry, Figure, Figures, Judged, Nearest, Run, RunOf } from './types.ts'
 
 export const mains: Figure[] = ['bbio', 'dh', 'cep']
@@ -129,6 +129,11 @@ export function figuresOfRun({ report, parts, whole }: Pick<Run, 'report' | 'par
     },
     ...(parts ? { dhOf: parts.map(part => (computed(part?.report.dh) ? part.report.dh.value : undefined)) } : {})
   }
+}
+/** An estimate is rounded: whole points, and tens of degree-hours. The exact figure is within one such step of it. */
+export const roughly = (key: Judged, value: number) => {
+  const step = key === 'dh' ? 10 : 1
+  return '≈\u00a0' + n(Math.round(value / step) * step, 0)
 }
 /** Which ceilings judge a house, and which of them it is above. */
 export function verdict(item: Figures) {

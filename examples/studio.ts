@@ -14,6 +14,7 @@ import { onPhoneChange, phone } from './studio/screen.ts'
 import { catchDrops, restoreFromLink } from './studio/open.ts'
 import { fillTabs } from './studio/variant-bar.ts'
 import { keepLater, keepOnLeaving, restoreSession } from './studio/session.ts'
+import { renderBesides } from './studio/study.ts'
 import { renderTop, renderVerdict, renderTabs, renderWait } from './studio/head.ts'
 import { renderRules } from './studio/rules-switch.ts'
 import { renderToast } from './studio/houses.ts'
@@ -111,7 +112,11 @@ function figuresSoon() {
 }
 on('figures', figuresSoon)
 // The figures under a slider: they alone move, while it is in the hand.
-on('hand', () => safely('tabs', renderTabs))
+on('hand', () => {
+  safely('tabs', renderTabs)
+  // An estimate, and a figure that comes before the others, are for the bars of a study too.
+  safely('image', renderBesides)
+})
 
 // The pictures are drawn at the room they have: another width or height is another drawing. The width is that of an empty
 // line over them. The pictures themselves change in height all the time, and Safari can report an error when what is
