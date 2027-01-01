@@ -49,10 +49,27 @@ pub(crate) fn limits(r: &mut Reader, cools: bool) -> R<UseLimits> {
     Ok(l)
 }
 
+/// The COP of every cell, a row for each temperature downstream, and then the kW. For a machine that can mix extracted and outdoor air its table for extracted air alone first, and behind it that for the mixture.
 pub(crate) fn table(r: &mut Reader, m: Machine) -> R<Table> {
+    let alone = match m {
+        Machine::HeatingFromMixedAir => Some(Machine::HeatingFromExtractedAir),
+        Machine::HotWaterFromMixedAir => Some(Machine::HotWaterFromExtractedAir),
+        _ => None,
+    };
+    if let Some(alone) = alone {
+        let mut table = one_table(r, alone)?;
+        table.mixed = Some(Box::new(one_table(r, m)?));
+        return Ok(table);
+    }
+    one_table(r, m)
+}
+
+fn one_table(r: &mut Reader, m: Machine) -> R<Table> {
     let n = match m {
         Machine::HotWater | Machine::HotWaterFromProbes => 35,
         Machine::HotWaterFromStaleAir | Machine::HotWaterFromExtractedAir => 42,
+        Machine::HotWaterFromMixedAir => 49,
+        Machine::HeatingFromMixedAir => 30,
         Machine::HotWaterFromSoil | Machine::HotWaterFromGroundWater => 28,
         Machine::HeatingFromSoil | Machine::HeatingFromGroundWater | Machine::CoolingAir | Machine::CoolingToGroundWater => 20,
         _ => 25,

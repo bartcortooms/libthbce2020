@@ -1556,7 +1556,7 @@ fn hot_water_behind_an_exchanger() {
 }
 
 /// The heat pump for the rooms and the tank on the stale air. With a table that says the same at every temperature of the air it is the machine outdoors. With its own table it meets air of 20 °C, and uses less.
-/// Its hot water may have the table from stale air, whose flow limits it, and its rooms that of sheet 16.6.
+/// Its hot water may have the table from stale air, whose flow limits it, and its rooms that of sheet 16.6. The machine of that sheet may also add outdoor air, and has a second table for the hours in which it does.
 #[test]
 fn rooms_and_hot_water_from_the_stale_air() {
     let mut s = conventional();
@@ -1589,6 +1589,32 @@ fn rooms_and_hot_water_from_the_stale_air() {
     assert!(limited[5] != stale[5]);
     let v = homes_on_stale_air(&rooms, &behind, 1, &build(Some([4.0, 5.0]), true), 1.0);
     s.refused(&v, "sheet 16.6");
+    // Each table with one value for each temperature of the water, and the COP of the mixture times a number.
+    let mixing = |times: f64, wet: f64, machines: f64| {
+        let both = |t: &[f64], alone: usize, mixed: usize| {
+            let (cop, kw) = t.split_at(t.len() / 2);
+            joined(&[&flat(cop, alone), &flat(kw, alone), &flat(cop, mixed).iter().map(|x| x * times).collect::<Vec<_>>(), &flat(kw, mixed)])
+        };
+        let (mut w, h) = (both(&g[water + 12..water + 82], 6, 7), both(&g[heater + 1..heater + 51], 5, 6));
+        if wet == 6.0 {
+            w.truncate(2 * 42);
+        }
+        let g = joined(&[&g[..water - 1], &[6.0, wet], &tank, &w, &g[water + 82..heater], &[4.0, 0.0, 7.0], &h, &g[heater + 51..]]);
+        let mut v = homes_on_stale_air(&rooms, &behind, 1, &g, machines);
+        // The kind of the only source, whose eleven numbers stand last with that of the list.
+        let at = v.len() - 10;
+        assert_eq!(v[at], 5.0);
+        v[at] = 6.0;
+        v
+    };
+    let [same, more] = [1.0, 1.5].map(|times| s.run(&mixing(times, 7.0, 1.0)));
+    println!("with outdoor air added, and a better table for it: {:?} {:?}", &same[3..6], &more[3..6]);
+    for k in 0..28 {
+        near(same[k], outdoors[k], 1e-9);
+    }
+    assert!(more[3] < 0.9 * same[3] && more[5] < same[5]);
+    s.refused(&mixing(1.0, 6.0, 1.0), "CEP-HEATER");
+    s.refused(&mixing(1.0, 7.0, 2.0), "for one machine");
 }
 
 /// A heat pump that never works, as it needs 60 °C outdoors, and a boiler behind it that warms the whole tank: that is the boiler alone.

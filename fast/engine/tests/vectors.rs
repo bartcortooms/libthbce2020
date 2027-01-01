@@ -6,7 +6,7 @@ use common::read;
 use std::collections::BTreeMap;
 use thbce::hot_water_exchangers::*;
 use thbce::ground::GroundPump;
-use thbce::source::{through_the_exchanger, Drawn, Flows, GroundWaterExchanger, Load, Source, SourceKind, StaleAirSource};
+use thbce::source::{mixed_air, through_the_exchanger, Drawn, Flows, GroundWaterExchanger, Load, Source, SourceKind, StaleAirSource};
 use thbce::{air::*, air_systems::{self, ColdCoil as FreshCold, Terminal, WarmCoil}, air_units::{coil as active_coil, fresh_air, supply_air, Active, FreshControl}, balanced::*, bbio::*, boiler::*, calendar, fans::*, flat_building_dh::{SharedPipes, SharedTaps}, climate::{self, Sun}, common_parts::*, computers::Computers, generation::{temperature_of_the_cold, ColdBy, Cooler, SharedCold, Loop, LoopKind, Outside}, emitters::*, envelope::*, heat_network::Substation, heat_pump::*, house, json::Json, lighting, openings::*, pipes::*, plant::Place, room::*, rules::*, schedule::*, seasons::*, shutter_tables::*, shutters::*, solar::*, storage::*, summer::*, sunspace::{heated_side, Blinds, Face, Neighbour, Outdoors, State as SpaceState, Sunspace}, table_78::ROOMS, tank::*, usage::{of_homes, Use}, ventilation::*};
 
 enum Stop {
@@ -751,6 +751,34 @@ fn air_limit(g: &G, _: &Rules) -> Out {
     let (_, y) = limited_by_air((g.n("Pabs_pc"), brut), (g.n("theta_amont"), g.n("q_m_air_extrait") / g.n("R_dim")), g.n("T_air_lim"));
     only(y < brut, "the machine is the limit, and not the air")?;
     Ok(vec![("Pfou_source_amont_maxi", v(y))])
+}
+/// What stands before the machine of sheet 16.6, as `Source::breathes` finds it.
+fn air_of_16_6(g: &G, _: &Rules) -> Out {
+    let (theta, omega) = (g.l("theta_i_fin"), g.l("omega_i_fin"));
+    if theta.is_empty() {
+        return Err(Refused("no groups".into()));
+    }
+    let density = theta.iter().zip(&omega).map(|(t, w)| rho_room(*t, *w)).sum::<f64>() / theta.len() as f64;
+    let stale = (g.n("T_air_extrait"), g.n("q_m_air_extrait"));
+    let mixed = if g.w("air") == "mixed" { mixed_air(g.n("theta_ext"), stale, density) } else { None };
+    Ok(vec![("theta_amont", v(mixed.unwrap_or(stale.0))), ("matrice", v(mixed.is_some() as u8 as f64))])
+}
+/// The tables of sheet 16.6, which another program completes from the column of the pivot with the factors of Tables 367, 370, 375 and 378.
+fn load_of_16_6(g: &G, _: &Rules) -> Out {
+    let (heats, mixes) = (g.w("usage") == "heating", g.w("matrice") == "mixed");
+    let machine = [[Machine::HotWaterFromExtractedAir, Machine::HotWaterFromMixedAir], [Machine::HeatingFromExtractedAir, Machine::HeatingFromMixedAir]][heats as usize][mixes as usize];
+    let printed: &[f64] = if heats { &[23.5, 32.5, 42.5, 51.0, 60.0] } else { &[5.0, 15.0, 25.0, 35.0, 45.0, 55.0, 65.0] };
+    let rows = g.l("Val_theta_aval");
+    let order: Option<Vec<usize>> = printed.iter().map(|t| rows.iter().position(|x| x == t)).collect();
+    only(order.is_some() && rows.len() == printed.len(), "rows at other temperatures than the printed ones")?;
+    let (cop, kw): (&[f64], &[f64]) = if mixes { (&[0.9, 0.93, 0.97, 1.0, 1.03, 1.06, 1.09], &[0.3, 0.53, 0.77, 1.0, 1.22, 1.44, 1.66]) } else { (&[0.8, 0.84, 0.86, 1.0, 1.0, 1.0], &[0.67, 0.78, 0.89, 1.0, 1.11, 1.22]) };
+    let columns = cop.len() - heats as usize;
+    let all = |name: &str, factors: &[f64]| {
+        let pivot = g.l(&format!("{name}_{}", if mixes { "melange" } else { "air_extrait" }));
+        order.iter().flatten().flat_map(|r| factors[..columns].iter().map(|f| pivot[*r] * f).collect::<Vec<_>>()).collect::<Vec<f64>>()
+    };
+    let (p, heat) = thbce::heat_pump::Table::of(machine, &all("COP", cop), &all("Pabs", kw))?.full_load(g.n("theta_amont"), g.n("theta_aval"));
+    Ok(vec![("Pabs_pc", v(p)), ("COP_pc", v(heat / p)), ("Pfou_pc_brut", v(heat))])
 }
 fn fan(g: &G, _: &Rules) -> Out {
     if g.len("q_repris_cond") == 0 {
@@ -1959,7 +1987,7 @@ fn vectors() {
         ("shutter-closing", shutter), ("glare-protection-of-a-window", glare), ("venetian-blinds", venetian), ("window-factors", window_factors), ("shutter-automation", automation), ("window-opening", opening), ("window-airflow", airflow), ("buffer-space-heated-side", warm_side), ("glazed-buffer-space-control", space_control), ("glazed-buffer-space", space_balance), ("zone-wind-leaks", leaks),
         ("zone-air-balance", balance), ("imaginary-hall", hall), ("bbio-ventilation-flows", bbio_flows), ("monthly-needs-of-a-group", month), ("bbio-of-a-group", group_year), ("bbio-of-a-zone-or-building", building), ("group-gains", gains), ("occupants-and-internal-gains", people), ("artificial-lighting", lamps), ("artificial-lighting-of-other-uses", other_lamps), ("rooms-and-lamps-of-other-uses", rooms_and_lamps), ("zone-schedules", zone_hour), ("legal-time", time),
         ("occupancy-for-shutters", occupancy), ("season-running-sums", sums), ("season-of-the-day", season), ("long-heat-storage", capacity), ("summer-comfort-limit", comfort),
-        ("bbio-ventilation", blown), ("water-balance-of-a-group", moisture), ("water-balance-with-drying", drying), ("cooling-coils-of-the-emitters", coil), ("extract-ventilation-of-a-dwelling", extract), ("balanced-ventilation-of-a-dwelling", balanced), ("extract-fan", fan), ("heat-pump-extract-air-limit", air_limit),
+        ("bbio-ventilation", blown), ("water-balance-of-a-group", moisture), ("water-balance-with-drying", drying), ("cooling-coils-of-the-emitters", coil), ("extract-ventilation-of-a-dwelling", extract), ("balanced-ventilation-of-a-dwelling", balanced), ("extract-fan", fan), ("heat-pump-extract-air-limit", air_limit), ("extract-air-heat-pump-source", air_of_16_6), ("extract-air-heat-pump-at-full-load", load_of_16_6),
         ("equivalent-emitter-of-a-group", emitter), ("hot-water-taps", taps), ("hot-water-needs", water), ("hot-water-pipes-of-a-group", tap_pipes), ("restart-of-heating", again),
         ("temperatures-of-the-heating-pipes", heating_water), ("losses-of-the-heating-pipes", heating_losses), ("pipes-between-groups", shared), ("temperature-of-a-generation", gen_temperature),
         ("heat-pump-performance-table", table), ("cooling-machine-performance-table", cold_table), ("heat-pump-part-load-data", part), ("heat-pump-in-an-hour", hour_of_pump), ("heat-pump-hot-water-before-heating", water_first),
@@ -2014,6 +2042,8 @@ fn vectors() {
                         let sum = |a: &str, b: &str| Some(Json::Num(expect.get(a)?.num()? + expect.get(b)?.num()?));
                         let both = match *k { "heat" => sum("phi_int_occ_conv", "phi_int_conv"), "coil and steam" => sum("Q_prechaud", "Q_HR"), "moisture" => sum("w_int_occ", "w_int"), _ => None };
                         let Some(e) = both.as_ref().or_else(|| expect.get(k)).or_else(|| c.get("intermediate").and_then(|i| i.get(k))) else { continue };
+                        // A word that says which table holds.
+                        let e = match e.str() { Some("mixed") => &Json::Num(1.0), Some("extract") => &Json::Num(0.0), _ => e };
                         let e: Vec<f64> = e.arr().map_or_else(|| vec![e.num().unwrap()], |a| a.iter().map(|x| x.num().unwrap()).collect());
                         if e.len() != x.len() || e.iter().zip(x).any(|(a, b)| !((a - b).abs() <= abs * a.abs().max(1.0) * 1.01)) {
                             fail(format!("{k} = {x:?} and not {e:?}"));
