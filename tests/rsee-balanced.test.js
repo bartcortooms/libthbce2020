@@ -179,6 +179,10 @@ describe('the electric coils of balanced ventilation (AMB-435, AMB-436)', () => 
     const climate = teachingClimate(siteOf(read.declaration))
     const [own, plain] = await Promise.all([read, importRseeEnergy(house())].map(({ declaration }) => simulate(compileDeclaration(declaration, climate), { indicators: ['dh', 'cep'], hours: 'all' })))
     expect([own.dh.status, own.cep.status]).toEqual(['computed', 'computed'])
+    const fast = await loadFast(), study = compileDeclaration(read.declaration, climate)
+    expect(fast.dh(study).dh).toBeCloseTo(own.dh.value, 2)
+    // In the engine the heat of the coils also counts for the end of the season of heating (pp. 656 and 1389). In the library it does so in offices, and not in homes.
+    expect(fast.cep(study).cep).toBeCloseTo(own.cep.value, 1)
     // An electric heater turns each Wh into heat, so what is left of the electricity for heating is that of the coils.
     const coilsOf = ({ ventilationCoils: { frostWh, preheatingWh } }) => frostWh + preheatingWh, sum = (rows, of) => rows.reduce((total, row) => total + of(row), 0), rooms = row => row.services.heating.suppliedWh
     for (const row of own.hours.energy) if (Math.abs(row.electricityWh.heating - rooms(row) - coilsOf(row)) > 1e-6) throw new Error('hour ' + row.hour)

@@ -1,8 +1,9 @@
 // A boiler, a heat pump or the substation of a heat network that several homes share, as a generation of the building in the words of the engine. Each home has its own radiators and taps behind the common pipes.
 import { coldPipesOf, commonOf } from './circuits.js'
-import { besideWater, boilerOf, burnsWood, CLOCKS, coldEmitterNumbers, heatingPumpOf, networkOf, PUMPS, sharedHeatPump, ownHeatPump, plantForRooms, substationOf, tankBehind, warmedTank, waterCoolingOf, waterOf, woodBoilerOf } from './plant.js'
+import { besideWater, boilerOf, burnsWood, CLOCKS, coldEmitterNumbers, hasCoils, heatingPumpOf, networkOf, PUMPS, sharedHeatPump, ownHeatPump, plantForRooms, substationOf, tankBehind, warmedTank, waterCoolingOf, waterOf, woodBoilerOf } from './plant.js'
 import * as lib from './library.js'
 import { refuse } from './refusal.js'
+import { systemsOfFlats } from './systems.js'
 
 /** The part of a home in a common boiler or heat pump, or nothing: its circuit, its taps, and where the plant stands. A heat pump for the rooms alone has no taps: the homes have water heaters of their own. */
 export function plantIn(declared) {
@@ -135,4 +136,21 @@ export function coolerOf(declared, groups, given, { place, at }) {
   const { heatingInstallation: installation, seasonalNetworkConnections: { connection } } = declared, { cooling } = installation, pump = ownHeatPump(installation, given), both = lib.prepareReversibleWaterMachine(pump, cooling.machine, given.standby)
   return { machine: [0, ...(cooling.constantWaterC === undefined ? [1, 0] : [0, cooling.constantWaterC]), 0, ...waterCoolingOf(both)],
     rooms: [at, groups.length, ...groups, ...commonOf(cooling.commonPipes, cooling.commonPipes?.bufferFactor ?? 1), connection === 'PERMANENT' ? 1 : 0, 1, place] }
+}
+
+/** Electric heaters have no pipes, but behind a generation the engine wants them: without length or pump they lose nothing. The flow is large enough for any heaters. */
+export const WIRES = [0, 0, 0, 40, 30, 10, 0, 1, 0, 1e5, 0, 0, 0, 0, 0, 0, 1]
+/** More W than any coil asks for. */
+const PLENTY = 1e6
+/**
+ * The electric coils in the units for the air of homes. In the engine the heat of a coil comes through pipes from a generation, so each unit gets one with an electric heater and wires.
+ * `systems`: those of all groups in turn. The engine counts a unit and the extraction beside it as two.
+ */
+export function heatOfCoils(systems) {
+  let next = 0
+  return systems.flatMap(system => {
+    const place = next
+    next += systemsOfFlats(system).length
+    return hasCoils(system) ? [[1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 20, 1, place, ...WIRES, 0, 0, 1, PLENTY, 0, PLENTY]] : []
+  })
 }

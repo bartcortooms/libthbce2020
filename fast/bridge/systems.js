@@ -23,17 +23,16 @@ function mouthOf({ ducts, leakageClass, assessment, baseFlow, peakFlow, overrun 
   return [DUCTS.indexOf(leakageClass), byFlow ? 0 : 1, inside, 1, homes * peak, assessed, homes * flow, (assessment?.peakHoursPerWeek ?? hours) / HOURS_OF_A_SWITCH, 0, excess, 0, homes * area]
 }
 const extractionOf = ({ extract, hours }, { place, homes }) => [0, 0, 0, 1, place, ...mouthOf(extract, hours, homes)]
-/** Behind the exchanger: no coil that warms the fresh air, and none that cools it. */
-const NO_COILS = [0, 0]
 const UNIT = new Set(['kind', 'systemId', 'groupId', 'usage', 'supply', 'extract', 'ductAmbientReductionFactor', 'fans', 'exchanger', 'extras', 'besideExtraction'])
 /** A unit that also blows air in, with an exchanger. */
 function balancedOf({ supply, extract, fans, exchanger, extras, ductAmbientReductionFactor: around, ...rest }, { place, homes }) {
   for (const name of Object.keys(rest)) refuse(!UNIT.has(name), 'UNKNOWN_FIELD', 'ventilation: ' + name)
-  refuse(extras.preheating !== 'NONE', 'VENTILATION', 'a coil that warms the air behind the exchanger')
-  const { bypass } = exchanger, hours = fans.peakHoursPerWeek
+  const { bypass } = exchanger, { preheating: warm } = extras, hours = fans.peakHoursPerWeek
   return [1, 0, 0, 1, place, ...mouthOf(extract, hours, homes), ...mouthOf(supply, hours, homes), extract.outsideDuctResistanceM2KPerW, supply.outsideDuctResistanceM2KPerW,
     ...[fans.extractBaseW, fans.supplyBaseW, fans.extractPeakW, fans.supplyPeakW].map(watts => homes * watts), 0, 0, around, exchanger.efficiency, PROVEN.indexOf(exchanger.efficiencyStatus), exchanger.exhaustFrostLimit, exchanger.frostProtection === 'NONE' ? 0 : 1,
-    ...(bypass.kind === 'NONE' ? [0] : [1, bypass.heatingOutdoorThreshold, bypass.heatingIndoorThreshold, bypass.otherOutdoorThreshold, bypass.otherIndoorThreshold]), ...NO_COILS]
+    ...(bypass.kind === 'NONE' ? [0] : [1, bypass.heatingOutdoorThreshold, bypass.heatingIndoorThreshold, bypass.otherOutdoorThreshold, bypass.otherIndoorThreshold]), 
+    // Behind the exchanger: an electric coil that warms the fresh air, and none that cools it.
+    ...(warm === 'NONE' ? [0] : [1, warm.outdoorBelowC, warm.supplyC]), 0]
 }
 /** The systems of a mean home, or of all `homes` that it stands for, in the group with this `place` in its zone. */
 export function systemsOfFlats(system, group = { place: 0, homes: 1 }) {

@@ -10,6 +10,8 @@ import { calculateBuildingThermalBridgeRatio } from './method/indicators/bbio/th
 import { AnnualSimulation } from './method/simulation/annual-simulation.js'
 import type { BuildingPartsBbioInput } from './method/simulation/building-parts-bbio.js'
 import { preflightBuildingPartsBbio } from './method/simulation/building-parts-bbio-preflight.js'
+import { spacesBeside, type SpacesBeside } from './shared-spaces.js'
+import { withSpaces } from './simulate.js'
 import { planOf, type Study } from './study.js'
 
 /**
@@ -30,12 +32,19 @@ function sharedPlacesIn(zones: readonly ZoneOfGroups[]): SharedPlaces {
   const { plants, panels } = sharedInZones(zones)
   return { plants, panels: panels ? [all] : [] }
 }
+/** For each group, what the surfaces of the others in its building conduct to the sunlit spaces that it shares with them (AMB-371). `buildings`: that of each zone. */
+function spacesIn(zones: readonly ZoneOfGroups[], buildings: readonly number[] = zones.map(() => 0)): readonly (SpacesBeside | undefined)[] {
+  return [...new Set(buildings)].flatMap(building => {
+    const own = zones.filter((_, z) => buildings[z] === building), declared = own.flatMap(zone => zone.declared)
+    return spacesBeside(own.flatMap(zone => zone.studies), declared, i => `groups[${i}]`, own.flatMap(zone => zone.homes).map((count, i) => count / (declared[i]!.building.zones[0]!.dwellingInfo?.numberOfDwellings ?? 1)))
+  })
+}
 /**
  * @internal The same for every group of one zone of homes, or of the two zones of a building, with what they know of the others: the people and the flats of
  * their zone, and the common plant and panels. Returns the plan of each, for each zone, which counts them too. `given`: what the zones of several buildings share.
  */
 export function startZones(zones: readonly ZoneOfGroups[], indicator: 'dh' | 'cep', given?: SharedPlaces): EvaluationPlan[][] {
-  const homes = zones.flatMap(zone => zone.homes), areas = zones.flatMap(zone => zone.areas), shared = given ?? sharedPlacesIn(zones), sum = (of: readonly number[], places: readonly number[]) => total(places.map(k => of[k]!))
+  const homes = zones.flatMap(zone => zone.homes), areas = zones.flatMap(zone => zone.areas), shared = given ?? sharedPlacesIn(zones), sum = (of: readonly number[], places: readonly number[]) => total(places.map(k => of[k]!)), spaces = spacesIn(zones, given?.buildings)
   const inBuilding = (place: number) => shared.buildings && { inBuilding: total(homes.filter((_, k) => shared.buildings![k] === shared.buildings![place])) }
   let next = 0
   return zones.map(zone => {
@@ -43,9 +52,10 @@ export function startZones(zones: readonly ZoneOfGroups[], indicator: 'dh' | 'ce
     return zone.studies.map((study, i) => {
       const state = planOf(study), place = next++, [onPlant, onPanels] = [shared.plants, shared.panels].map(sets => sets.find(own => own.includes(place)))
       if (state.kind !== 'house') throw new Error('Each group needs its installed equipment.')
-      const plan = (people && indicator === 'cep') || onPanels || onPlant
-        ? prepareEvaluation(state.request, { ...(onPanels && { onPanels: sum(homes, onPanels) }), ...(onPlant && { onPlant: sum(homes, onPlant), ...inBuilding(place) }) }, people?.flats) : state.plan
-      new SimulationDiagnostics().run(() => { startResidentialYear(indicator, state.request, weatherFor(study.climate), plan, { ...people,
+      const beside = spaces[place], request = beside ? withSpaces(state.request, beside) : state.request
+      const plan = (people && indicator === 'cep') || onPanels || onPlant || beside
+        ? prepareEvaluation(request, { ...(onPanels && { onPanels: sum(homes, onPanels) }), ...(onPlant && { onPlant: sum(homes, onPlant), ...inBuilding(place) }) }, people?.flats) : state.plan
+      new SimulationDiagnostics().run(() => { startResidentialYear(indicator, request, weatherFor(study.climate), plan, { ...people, ...(beside && { aroundSpaces: [...new Set([...beside.values()].flat().map(({ groupId }) => groupId))] }),
         ...(onPanels && { panels: { homes: zone.homes[i]!, homesTogether: sum(homes, onPanels), areaShare: zone.areas[i]! / sum(areas, onPanels), other: [], own: [] } }) }) })
       return plan
     })

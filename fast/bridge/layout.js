@@ -2,7 +2,7 @@
 import * as lib from './library.js'
 import { Refused, refuse } from './refusal.js'
 import { supported } from './rules.js'
-import { behindGlass, checkSunspaces, envelopeWithout, hasSunspace, sunspacesOf } from './sunspaces.js'
+import { behindGlass, checkSunspaces, envelopeWithout, sunspacesOf } from './sunspaces.js'
 import { timetablesOf, timetablesOfUse } from './timetables.js'
 
 const VERSION = 17
@@ -186,7 +186,6 @@ function openerOf(window, noise, automatic = []) {
 
 function windowOf(window, { masks, noise, opens: allowed, automatic, blinds }) {
   const where = `Window ${window.id}`
-  refuse(window.product !== undefined, 'PRODUCT_WINDOW', where)
   refuse(window.buffered === true || window.nonSolarizedBuffer !== undefined, 'BUFFER_WINDOW', where)
   refuse(![undefined, 'window', 'door'].includes(window.type), 'UNKNOWN_FIELD', where + ' ' + window.type)
   const { baySolar, assembledSolarFactors, protectedAssembledSolarFactors, protectedLightTransmission: covered } = window
@@ -304,9 +303,9 @@ function surfacesOf(building, group, { noise, opens, automatic, blinds }) {
   const windows = building.envelope.windows.filter(({ groupId }) => groupId === group.id).map(window => windowOf(window, { masks, noise, automatic, blinds, opens: behind.has(window.id) ? [] : opens }))
   return { masks, windows, facets: facetsOf(envelope, group.id, counts, masks), ...lossesOf(building, envelope, group.id, counts) }
 }
-/** The list of glazed spaces of a building, each as the engine reads it. */
-export const spacesOf = building => sunspacesOf(building, { newMasks: () => new Masks(), facets: (envelope, groupId, ids, masks) => facetsOf(envelope, groupId, ({ id }) => ids.has(id), masks),
-  conducts: (envelope, groupId, ids) => lossesOf(building, envelope, groupId, ({ id }) => ids.has(id)).opaque })
+/** The list of glazed spaces of a building, in one study or in one for each group, each as the engine reads it. */
+export const spacesOf = (...buildings) => sunspacesOf(buildings, { newMasks: () => new Masks(), facets: (envelope, groupId, ids, masks) => facetsOf(envelope, groupId, ({ id }) => ids.has(id), masks),
+  conducts: (building, envelope, groupId, ids) => lossesOf(building, envelope, groupId, ({ id }) => ids.has(id)).opaque })
 
 /** `people`: adult equivalents in the group. `windowsBy`: the noise at each window, and which open or have a control. `numbers` and `summer` are those of `roomsOf`. */
 export function partOf(building, zone, group, { people, reference, ...windowsBy }) {
@@ -404,9 +403,9 @@ export function checkRooms({ zones }) {
 }
 
 /** How the groups of a zone share their air: 0 not, 1 through an imaginary hall, and from 2 on the group that is the hall. */
-function airOf(building, zone, shared) {
+function airOf(zone, shared) {
   if (shared?.hall === 'REAL') return 2 + zone.groups.findIndex(({ id }) => id === shared.hallGroupId)
-  return shared || hasSunspace(building, zone) ? 1 : 0
+  return shared ? 1 : 0
 }
 
 function zoneOf(building, bbio, zone, { noise, timetables }) {
@@ -422,7 +421,7 @@ function zoneOf(building, bbio, zone, { noise, timetables }) {
     return [flats && group.surventilationTraversant ? 1 : 0, ...inletsOfGroup(shared?.airInlets ?? 'NONE', group),
       ...numbers(rooms ? [0, 0] : flowsOf(group, group.id === shared?.hallGroupId ? shared.hallVentilationSystems : undefined), startOf(bbio, group, shared ? shared.initialHumidity : bbio.initialHumidity)), ...(rooms ? lightOf(building, zone, group) : [])]
   })
-  return [zone.usage, flats ? timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction, true)) : rooms ? timetables(timetablesOfUse(zone.usage)) : 0, airOf(building, zone, shared), zone.infiltrationGeometry.winterTraversant ? 1 : 0,
+  return [zone.usage, flats ? timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction, true)) : rooms ? timetables(timetablesOfUse(zone.usage)) : 0, airOf(zone, shared), zone.infiltrationGeometry.winterTraversant ? 1 : 0,
     ...(shared ? [raw(building.location.altitude), raw(shared.floorAboveGround)] : [0, 0]), ...list(groups)]
 }
 

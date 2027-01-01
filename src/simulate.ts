@@ -100,8 +100,8 @@ function joinZone(observations: Observations, { season, plant, panels, group }: 
   if (group) observations.groupOfZone = group
 }
 type Request = Parameters<typeof prepareEvaluation>[0]
-/** The building with what the surfaces of the others conduct to the sunlit spaces that it shares with them. */
-const withSpaces = (request: Request, spaces: SpacesBeside): Request => ({ ...request, building: { ...request.building,
+/** @internal The building with what the surfaces of the others conduct to the sunlit spaces that it shares with them. */
+export const withSpaces = (request: Request, spaces: SpacesBeside): Request => ({ ...request, building: { ...request.building,
   solarizedBuffers: request.building.solarizedBuffers?.map(space => ({ ...space, ...(spaces.has(space.id) && { beside: spaces.get(space.id)! }) })) } } as Request)
 /** A study alone refuses a boiler or panels of more homes than its own, a lift of more flats, and a sunlit space of others. */
 const planBeside = ({ plan }: { readonly plan: EvaluationPlan }, request: Request, { plant, panels, spaces, group }: OtherZone) =>

@@ -417,6 +417,8 @@ export const waterHeaterOf = (declarations, given) => heatersOf({ ...declaration
 export const besideWater = emitter => emitter?.kind === 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER' || emitter?.kind === 'HYDRONIC_UNDERFLOOR_AND_ELECTRIC_EMITTER'
 /** All emitters of a home. The Cep keeps the electric heaters beside a heat pump that only heats with that machine. */
 const emitterIn = ({ emitter, heatingInstallation: own }) => own?.electricEmitter === undefined || besideWater(emitter) ? emitter : lib.emittersOfInstallation(own, own.generator.groupId)
+/** Whether the unit for the air of homes has an electric coil, against frost or behind the exchanger. Then it is calculated as a building of its own. */
+export const hasCoils = system => system?.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' && (system.exchanger.frostProtection !== 'NONE' || system.extras.preheating !== 'NONE')
 /** Whether a home has equipment that only the list of a building has a place for. */
 export const hasBeside = declarations => declarations?.thermodynamicWaterHeater?.others?.length > 0 || (declarations !== undefined && besideWater(emitterIn(declarations)))
 const NO_WATER = [0, 0, 55, 0, 0, 0, 1, 0, 4, 1e9]

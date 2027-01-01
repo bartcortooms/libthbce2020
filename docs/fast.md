@@ -80,12 +80,11 @@ It refuses a study before it calculates anything, except for `ALTITUDE` and `STO
 | `SEVERAL_ZONES` | DH and Cep: the building has more than one zone or thermal group. The groups of one zone go to `dhGroups` and `cepGroups`, one study for each, and two zones of homes to `dhZones` and `cepZones`. Several buildings go to `dhBuildings` and `cepBuildings` |
 | `NOT_A_HOUSE` | The use is none that the library has for this indicator |
 | `SHARED_AIR` | The groups of a zone share their air in a way that it does not know |
-| `SOLARIZED_BUFFER` | A veranda or another sunlit unheated space touches two zones, or a window behind it has a box for its shutter |
+| `SOLARIZED_BUFFER` | A window behind a veranda or another sunlit unheated space has a box for its shutter, or a bridge there has no radiation in detail |
 | `BUFFER_WINDOW` | A window stands towards an unheated space with its own heat balance |
 | `POINT_BRIDGE` | There are point thermal bridges |
 | `VENETIAN_BLIND` | A window with a Venetian blind is not vertical, or its slats or its control are not declared |
 | `SECOND_PROTECTION` | A window has a second protection, against glare |
-| `PRODUCT_WINDOW` | A window has light factors that belong to a product declaration |
 | `VEGETATED` | A wall or roof has plants on it |
 | `NEAR_MASKS` | A surface has several fins or overhangs on one edge, or of different sizes |
 | `SITE_WIND` | The building says that its site is sheltered from the wind or exposed to it. The library knows only the ordinary site too |
@@ -111,7 +110,7 @@ Boxes of roller shutters count in all three, by their area and U-value: `buildin
 
 A described house (`compileShape`) may have overhangs, fins, a pergola, a garage and soil against its walls (`shape.earth`).
 
-A veranda counts in all three, with its blinds and with walls that open. So do Venetian blinds, worked by hand or by a control, with slats that are fixed or follow the sun. A second protection against glare is refused.
+A veranda counts in all three, with its blinds and with walls that open. So do Venetian blinds, worked by hand or by a control, with slats that are fixed or follow the sun.
 
 For the DH and the Cep it knows this equipment:
 
@@ -119,7 +118,7 @@ For the DH and the Cep it knows this equipment:
 - **Cooling:** one air conditioner on outdoor air, or several equal ones, that serve all rooms through units without ducts. They can be the air-to-air heat pumps that also heat, or machines of their own beside any other heating. The DH is calculated without it, as the method asks. Indoor units with fans of their own are refused (`EQUIPMENT`), so their Cep is not compared with the library. Or a heated floor that the water from the ground cools through an exchanger, which counts for the DH too. Or a heated floor that its heat pump on outdoor air also cools, in one home or for all homes of a building, with pipes in common or not (AMB-351). The rule `STANDBY_OF_COOLING_MODE` for that machine is refused (`RULE`) if it has another power at rest while it cools.
 - **Ceiling fans:** one type, or several types in rooms for the day and for the night, each with any of the three controls. In a house with cooling they count for the DH only, as the method asks.
 - **Hot water:** the tank of that air-to-water heat pump, an electric tank, an electric heater without a tank, a heat pump water heater on outdoor air or on the air that the ventilation throws out, with a compressor that goes on and off or has a variable speed, a gas water heater without a tank, a solar water heater that was tested as a whole, with an electric element, or the gas boiler of the rooms without a tank. The tank of a heat pump may have an electric element that warms its upper half. Homes of one group may have water heaters of several kinds, on outdoor air or on that of the ventilation, or with an element alone, and more or fewer tanks than homes (AMB-193, AMB-213). The air-to-air heat pump that heats the rooms may also heat the tank of its home, and cool or not (AMB-291, AMB-300). In the DH an element alone among heat pumps is refused with the rule `TANK_ROOM_20C` (`RULE`).
-- **Ventilation:** extraction with fixed flows or with the flows of an assessment (humidity-controlled), through inlets with a fixed or a self-regulating flow, and balanced ventilation with a heat exchanger, without electric coils.
+- **Ventilation:** extraction with fixed flows or with the flows of an assessment (humidity-controlled), through inlets with a fixed or a self-regulating flow, and balanced ventilation with a heat exchanger, also with electric coils against frost and behind the exchanger. The heat of these coils also counts for the end of the season of heating in the engine (Annexe III, pp. 656 and 1389), and not in the library. That changed the Cep of one invented house by 0.007.
 - **Solar panels** on the house, for the Cep.
 - **A car park that several houses share,** for the Cep: its light and its fans.
 
@@ -134,7 +133,7 @@ A tank that stays below 55 °C for more than a week gives a result with `coldTan
 **Two zones of homes:** `fast.dhZones(zones)` and `fast.cepZones(zones)` take for each zone its study, as `simulateZones` does, or `{ groups, hall }`, as `simulateZonesOfGroups`. The zones can have equipment of their own, or share a boiler, a heat pump, a heat network, electric heaters, lifts and solar panels. The engine gives the Cep of the building only, and not that of each zone.
 
 - **Electric heaters for several groups or zones that are always connected** are one generation in the engine. It heats all of them for as long as one is in its season, as the library does (Annexe III, Eqs. 839 and 840). It has the power of all together, where the library gives each group its part of it (AMB-233). That differs only in an hour in which one part is not enough.
-- **A sunlit unheated space that touches both zones** is refused (`SOLARIZED_BUFFER`).
+- **A sunlit unheated space that touches both zones,** or several groups of one, takes the heat of all of them.
 
 The DH and the Cep of flats are those of the mean home, as in the library: one zone with one group, with the equipment of one home. The Cep has the lifts of one zone, the car parks and the light of halls and stairs. Solar panels that serve several homes, also beside their lift, are calculated with all those homes in the engine.
 
