@@ -89,6 +89,10 @@ describe('the rules of the equipment', () => {
     expect(said(built(exampleHouse('electric')))).toEqual([])
     // This boiler heats the rooms only.
     expect(said(built(exampleHouse('gas')))).toEqual(['BOILER_ELECTRICITY_ON_ONE_LINE'])
+    // In the DH only a boiler that stands in the heated rooms.
+    const inDh = study => namedIn('dh', ruled(study)).filter(id => id.startsWith('BOILER_') || id === 'HOT_WATER_AT_FULL_LOAD'), outside = globalThis.structuredClone(combi)
+    outside.installation.components.find(({ installation }) => installation?.generator).installation.generator.location = 'UNHEATED'
+    expect([combi, outside, built(exampleHouse('air-water'))].map(inDh)).toEqual([['HOT_WATER_AT_FULL_LOAD', 'BOILER_HEAT_BY_SERVICE', 'BOILER_EFFICIENCY_IN_USE'], [], []])
     expect(said(combi)).toEqual(['HOT_WATER_AT_FULL_LOAD', 'BOILER_ELECTRICITY_ON_ONE_LINE'])
     expect(said(pellets)).toEqual(['HOT_WATER_AT_FULL_LOAD', 'BOILER_ELECTRICITY_ON_ONE_LINE'])
     const unknown = onWood(flatsOf(combi, 4), ({ installation }) => { installation.generator.standbyLoss = { status: 'SOURCE_DEFAULT', source: 'test' } })

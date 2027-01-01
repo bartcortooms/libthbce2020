@@ -316,7 +316,7 @@ describe('what the equipment gets without data of the maker', () => {
 
     it('follows its water and its load in another way', () => {
       const gas = (given, water, rules, lowest = {}) => calculateNaturalGasCondensingBoilerHour(prepareNaturalGasCondensingBoiler({ ...machine, ...lowest, service: 'HEATING_ONLY' }, undefined, rules), { ...owner, endHour: 1, enabled: true,
-        requestedEnergyIncludingCarry: given, waterTemperatureC: water, ambientTemperatureC: 20, previous: { ...owner, endHour: 0, suppliedEnergy: 0, waterTemperatureC: 20, runtimeRatio: 0 } }).gasEnergy
+        requestedEnergyIncludingCarry: given, waterTemperatureC: water, ambientTemperatureC: 20, previous: { ...owner, endHour: 0, suppliedEnergy: 0, waterTemperatureC: 20 } }).gasEnergy
       const rules = { efficiency: 'OWN_HYPOTHESIS:BOILER_EFFICIENCY_IN_USE' }, full = 88 + 0.2 / 1.11 * (70 - 50), part = 97 + 0.2 / 1.11 * (33 - 50)
       // Half of the hour at 6000 W as entered, and half at rest with water 30 K above the air: 40 W over 88 % × 1.11.
       near(gas(3000, 50, rules), (3000 / (part / 100) + 0.5 * 40 / 0.9768) / 1.11, 'up to part load')
