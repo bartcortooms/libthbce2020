@@ -19,7 +19,7 @@ import { floorTogether, type FloorOfNetworks } from './method/core/thermal-model
 import type { SharedGenerationSeason } from './method/simulation/thc-hourly-controls.js'
 
 type Declared = StudyDeclaration | BioclimaticDeclaration
-/** The class of radiators in Table 216 (§8.23.3.6.2). */
+/** The emitter class of radiators in Table 216 (§8.23.3.6.2). */
 const RADIATORS = 2
 /** What one study says of boilers, a network or heat pumps that can serve other uses too. */
 interface Said { readonly name: string, readonly path: string, readonly machines: CommonMachines, readonly connection: string | undefined, readonly constantWaterC: number | undefined,
