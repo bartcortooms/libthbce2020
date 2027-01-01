@@ -29,7 +29,7 @@ import { resolveGroupDailyInertia } from '../core/building/thermal-inertia.js';
 import type { AnnualWeatherData } from '../core/climate/types.js';
 import { SimulationMode } from '../core/modes/types.js';
 import { CalculationMode } from '../utils/constants.js';
-import { isSupportedShutter, isSupportedVenetian } from '../core/solar/shutter-support.js';
+import { isSupportedShutter, isSupportedVenetian, isSecondProtectionKnown } from '../core/solar/shutter-support.js';
 import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { saisonGpmFromSeasonType } from '../core/solar/gpm-control.js';
 import { DhOperativeDayMaximum, DH_FIRST_DAY_PREVIOUS_MAX_OPERATIVE_C } from '../core/solar/dh-manual-shutter.js';
@@ -94,6 +94,7 @@ import { ModuleIntegrator } from './module-integrator.js';
 import { calculateEq361SurfaceLossFactor } from './annual-simulation.js';
 import { prepareResidentialDhHourlyControls } from './dh-hourly-controls.js';
 import { ceilingFanEligibleInMode, prepareDhCoolingContext, type DhInstalledCoolingService } from './dh-cooling-context.js';
+import { boilerRules as boilerRulesBy } from './energy-comparison.js';
 import { dhSeasonHour, isForOneHouse, usesDhRule, type DhComparisonProfile } from './dh-comparison.js';
 import {
   type Length, type Celsius, type Kelvin, type Watts, celsius, kilogramsPerKilogram, kelvin, celsiusToKelvin, kelvinToCelsius, metersPerSecond, watts, wattsPerKelvin, wattHours,
@@ -939,6 +940,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   // AMB-402: also for a thermostat. A fully automatic control has a temperature of its own and does not read this limit.
   const density = usesDhRule(comfortProfile, 'AIR_DENSITY_WITHOUT_HUMIDITY') ? 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY' : undefined;
   const takesUnitMass = usesDhRule(comfortProfile, 'DOUBLE_FLOW_AIR_MASS');
+  const boilerRules = boilerRulesBy(id => usesDhRule(comfortProfile, id));
   const fansAtSetpoint = usesDhRule(comfortProfile, 'FANS_AT_SETPOINT');
   if (isForOneHouse(comfortProfile)) {
     if (actualZone.usage !== UsageType.SINGLE_FAMILY_HOUSE || system.usage !== 'INDIVIDUAL_HOUSE') {
@@ -951,7 +953,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   const circuitResolution = shared ? resolveSiteHeatingCircuit(input.hydraulic, actualBuilding.location, input.siteAltitude) : undefined;
   const installationResolution = heatingOnly === undefined ? undefined
     : resolveHeatingOnlyAirWaterInstallation(heatingOnly.heatingInstallation, actualBuilding.location, input.siteAltitude);
-  const gasPrepared = gasInput === undefined ? undefined : prepareGasRadiatorHeating(gasInput.gasHeatingInstallation, group.id);
+  const gasPrepared = gasInput === undefined ? undefined : prepareGasRadiatorHeating(gasInput.gasHeatingInstallation, group.id, undefined, boilerRules);
   if (gasInput !== undefined && (!(((!directTank && !cetTank) && !directTank && !cetTank && ('domesticHotWater' in gasInput ? gasInput.domesticHotWater.kind : undefined) === 'SINGLE_DWELLING_INSTANTANEOUS_JOULE') ||
         (directTank && directTank && !cetTank && (!('domesticHotWater' in gasInput) || gasInput.domesticHotWater === undefined)) ||
         (cetTank && cetTank && !directTank && (!('domesticHotWater' in gasInput) || gasInput.domesticHotWater === undefined))) || !oneHome || (actualZone.isCooled && input.installedCooling?.kind !== 'INDEPENDENT_COOLING_ONLY') ||
@@ -959,7 +961,8 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
       (input.installedCooling !== undefined && input.installedCooling.kind !== 'INDEPENDENT_COOLING_ONLY') ||
       !sameHeatingOnlyEmitterDeclaration(gasPrepared!.installation.emitter, input.emitter) ||
       gasInput.ecsEmitter?.generationId === gasPrepared!.boiler.generationId)) throw new Error('Gas radiator DH requires actual uncooled MI/fixed SF or DF or assessed hygro/actual independent instantaneous, storage or CET ECS and exact owned radiator installation.');
-  const sharedGasPrepared = sharedGasInput === undefined ? undefined : prepareBoilersOfGroup(sharedGasInput.sharedGasHeatingInstallation, group.id, { taps: sharedGasInput.ecsEmitter, mode: 'TH_D' });
+  const sharedGasPrepared = sharedGasInput === undefined ? undefined : prepareBoilersOfGroup(sharedGasInput.sharedGasHeatingInstallation, group.id, { taps: sharedGasInput.ecsEmitter, mode: 'TH_D' }, undefined,
+    { boiler: boilerRules, fullLoad: usesDhRule(comfortProfile, 'HOT_WATER_AT_FULL_LOAD') ? 'OWN_HYPOTHESIS:HOT_WATER_AT_FULL_LOAD' : undefined });
   // REQ-106: a cooled zone is admitted beside the combi boiler with its independent split only (disabled, §13.5.3.1).
   const independentGasCooling = actualZone.isCooled ? input.installedCooling?.kind === 'INDEPENDENT_COOLING_ONLY'
     : input.installedCooling === undefined;
@@ -1258,13 +1261,13 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   }
   for (const bay of building.envelope.windows) {
     const venetian = bay.pmType === 'store_venitien';
-    if (bay.hasSecondPM === true ||
-        (bay.pmType !== undefined && (bay.hasSecondPM !== false ||
+    if ((bay.hasSecondPM === true && bay.pmType === undefined) ||
+        (bay.pmType !== undefined && (!isSecondProtectionKnown(bay) ||
           (venetian ? !isSupportedVenetian(bay, building, 'manualVenetianOpticsThD')
             : !isSupportedShutter(bay))))) {
       throw new Error(venetian
-        ? `Annual DH protected bay '${bay.id}' requires a Venetian blind with a complete control on a vertical window to the outside air, its factors for Th-D and explicit no PM2.`
-        : `Annual DH protected bay '${bay.id}' requires one completely declared volet or roller blind, and explicit no PM2.`);
+        ? `Annual DH protected bay '${bay.id}' requires a Venetian blind with a complete control on a vertical window to the outside air, its factors for Th-D and an explicit PM2 or none.`
+        : `Annual DH protected bay '${bay.id}' requires one completely declared volet or roller blind, and an explicit PM2 or none.`);
     }
   }
   // REQ-055/078: bounded shared composition reuses the same native DAY law and first-OFF heat lag.

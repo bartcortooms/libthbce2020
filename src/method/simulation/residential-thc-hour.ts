@@ -29,7 +29,7 @@ import { type PairedJouleTowelEmitterInput } from '../core/thermal-model/dh-heat
 import { type Building } from '../core/building/types.js';
 import type { AnnualWeatherData } from '../core/climate/types.js';
 import { CalculationMode } from '../utils/constants.js';
-import { isSupportedShutter, isSupportedVenetian } from '../core/solar/shutter-support.js';
+import { isSupportedShutter, isSupportedVenetian, isSecondProtectionKnown } from '../core/solar/shutter-support.js';
 import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { saisonGpmFromSeasonType, type AutoGpmThermalState } from '../core/solar/gpm-control.js';
 import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem } from '../core/ventilation/dh-single-flow.js';
@@ -77,7 +77,7 @@ import { SeasonType, type SeasonalAuthorization } from '../core/seasonal/types.j
 import { prepareDirectJouleTankHour, type DhDirectJouleTankSystem,
   type DhDirectJouleTankCheckpoint } from './dh-direct-joule-tank-hour.js';
 import { type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
-import { usesEnergyRule, type EnergyComparisonProfile } from './energy-comparison.js';
+import { boilerRulesOf, usesEnergyRule, type EnergyComparisonProfile } from './energy-comparison.js';
 import { prepareAirOfTankPump } from './heat-pump-before-substation.js';
 import { prepareExtractedAirOf, prepareWaterHeatersHour } from './water-heaters-hour.js';
 import type { TankHeater } from '../core/generation/tank-element.js';
@@ -1343,7 +1343,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
     throw new Error('Manual log family requires exact independent finite heating owners and a separate electric tank, without cooling.');
   }
   const oneLine = usesEnergyRule(input.comparisonProfile, 'BOILER_ELECTRICITY_ON_ONE_LINE') ? 'OWN_HYPOTHESIS:BOILER_ELECTRICITY_ON_ONE_LINE' : undefined;
-  const gasPrepared = gasInput === undefined ? undefined : prepareGasRadiatorHeating(gasInput.gasHeatingInstallation, group.id, oneLine);
+  const gasPrepared = gasInput === undefined ? undefined : prepareGasRadiatorHeating(gasInput.gasHeatingInstallation, group.id, oneLine, boilerRulesOf(input.comparisonProfile));
   if (gasInput !== undefined && (
       !((gasInput.domesticHotWater.kind === 'SINGLE_DWELLING_INSTANTANEOUS_JOULE' && input.domesticHotWater.kind === 'SINGLE_DWELLING_INSTANTANEOUS_JOULE' && tank === undefined && cet === undefined) ||
         (gasInput.domesticHotWater.kind === 'DIRECT_JOULE_STORAGE' && storageSelected && tank !== undefined && cet === undefined) ||
@@ -1356,7 +1356,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   const sharedGasPrepared = sharedGasInput === undefined ? undefined : prepareBoilersOfGroup(sharedGasInput.sharedGasHeatingInstallation, group.id, { taps: input.ecsEmitter, mode: 'TH_C', room20C: usesEnergyRule(input.comparisonProfile, 'TANK_ROOM_20C') },
     usesEnergyRule(input.comparisonProfile, 'TANK_REFILLED_COLD') ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined,
     { fullLoad: usesEnergyRule(input.comparisonProfile, 'HOT_WATER_AT_FULL_LOAD') ? 'OWN_HYPOTHESIS:HOT_WATER_AT_FULL_LOAD' : undefined,
-      woodLoss: usesEnergyRule(input.comparisonProfile, 'WOOD_BOILER_LOSS_OF_2012') ? 'OWN_HYPOTHESIS:WOOD_BOILER_LOSS_OF_2012' : undefined, oneLine });
+      woodLoss: usesEnergyRule(input.comparisonProfile, 'WOOD_BOILER_LOSS_OF_2012') ? 'OWN_HYPOTHESIS:WOOD_BOILER_LOSS_OF_2012' : undefined, oneLine, boiler: boilerRulesOf(input.comparisonProfile) });
   // REQ-106: a cooled group is admitted beside the combi boiler (assessResidentialCooledThC above); the boiler's Eq839 Aut_fr^gen
   // stays 0, so its §8.17.3.5.8 ambient reads its heating season only (`ambientsOf`).
   if (sharedGasInput !== undefined && (input.domesticHotWater.kind !== 'SINGLE_DWELLING_INSTANTANEOUS_SHARED_GAS' ||
@@ -1439,13 +1439,13 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
     // REQ-024: §5.9.3.4 and §5.10.3.6.2 apply the fixed45° manual law to Th-BC.
     // The actual C products are explicitly declared; B products never supply them.
     const venetian = bay.pmType === 'store_venitien';
-    if (bay.hasSecondPM !== false || (bay.pmType !== undefined &&
+    if (!isSecondProtectionKnown(bay) || (bay.pmType !== undefined &&
         (bay.uValueWithPM === undefined ||
           (venetian ? !isSupportedVenetian(bay, building, 'manualVenetianOpticsThC')
             : !isSupportedShutter(bay) || bay.protectedLightTransmission === undefined)))) {
       throw new Error(venetian
-        ? `Th-C bay '${bay.id}' requires a Venetian blind with a complete control on a vertical window to the outside air, its factors for Th-C and explicit PM2 absence.`
-        : `Th-C bay '${bay.id}' requires a completely declared volet or roller blind, with its PM1 products and explicit PM2 absence.`);
+        ? `Th-C bay '${bay.id}' requires a Venetian blind with a complete control on a vertical window to the outside air, its factors for Th-C and an explicit PM2 or none.`
+        : `Th-C bay '${bay.id}' requires a completely declared volet or roller blind, with its PM1 products and an explicit PM2 or none.`);
     }
   }
   requireCheckpoint(input, checkpoint, tank, cet);

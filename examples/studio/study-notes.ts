@@ -628,7 +628,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Volets de type inconnu', 'Shutters of an unknown type'),
     L('non comptés', 'not counted')
   ],
-  SECOND_PROTECTION: () => [L('Second volet ou store', 'Second shutter or blind'), L('non compté', 'not counted')],
+  SECOND_PROTECTION: () => [
+    L('Écran contre l’éblouissement, sans volet', 'Screen against glare, without a shutter'),
+    L('non compté', 'not counted')
+  ],
   INITIAL_STATE: () => [
     L('Température de départ, le 1er janvier', 'Temperature at the start, on 1 January'),
     L('murs à 18 °C', 'walls at 18 °C')

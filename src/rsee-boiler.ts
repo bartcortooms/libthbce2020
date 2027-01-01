@@ -61,11 +61,13 @@ export function boilerValues(records: Records, { generation, record }: Boiler, h
     intermediateAuxiliary: { status: 'SOURCE_DEFAULT', source: file },
     nominalAuxiliary: powerOf(records, record, 'Valeur_Mesuree_Defaut_Q_aux_nom', 'Q_aux_nom')
   }
+  // A value of its own, used only closest to official results. The published method takes 30 °C for a condensing boiler.
+  const lowestWaterC = higherOverLower === ofGas && records.number(record, 'Valeur_Mesuree_Defaut_Theta_Min') === 1 ? records.amount(record, 'Theta_Fonc_Min') : undefined
   // The three lines of Tableau 121: no fan, a fan, a damper.
   const ventilation = records.number(record, 'Ventilation')
   if (!positive(nominal) || !positive(intermediate) || intermediate >= nominal || waterC === undefined || waterC < 30 || waterC > 100 ||
       ventilation === undefined || ![0, 1, 2].includes(ventilation) || Object.values(values).includes(undefined)) return undefined
-  return { ecsOperatingWaterC: waterC, generator: { nominalPower: 1000 * nominal, intermediatePower: 1000 * intermediate, wallLossCategory: ventilation + 1, ...values } }
+  return { ecsOperatingWaterC: waterC, generator: { nominalPower: 1000 * nominal, intermediatePower: 1000 * intermediate, wallLossCategory: ventilation + 1, ...(positive(lowestWaterC) ? { lowestWaterC } : {}), ...values } }
 }
 
 /**

@@ -5,6 +5,7 @@ import { nameInEngine, numbersOfCep, preparedCep, rulesOfCep, supportedCep } fro
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
 import { compareCepBuilding, machines, network, parts } from '../fast/bridge/test/compare-cep-buildings.js'
 import { compareDhBuilding } from '../fast/bridge/test/compare-dh-buildings.js'
+import { withScreens } from '../fast/bridge/test/random-blinds.js'
 import { instantHouse } from '../fast/bridge/test/random-instant.js'
 import { yearsAt } from '../fast/bridge/test/compare-dh.js'
 import { fast } from '../fast/bridge/test/compare.js'
@@ -122,9 +123,9 @@ describe('a cooled house agrees with the library', () => {
     const house = exampleFloorCooling()
     return agree(withEnergyProfile(compile(house, teachingClimate(siteOf(house))), profile))
   })
-  // The heat pump that heats the rooms also cools them, behind Venetian blinds; a machine of its own beside electric heaters, with a speed that varies and without a clock; the same, on or off.
+  // The heat pump that heats the rooms also cools them, behind Venetian blinds with screens against glare; a machine of its own beside electric heaters, with a speed that varies and without a clock; the same, on or off.
   for (const [seed, profile] of inTurn([24, 7, 11])) {
-    it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, undefined, seed === 24 ? 'cooled blinds' : 'cooled'), profile)))
+    it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await (seed === 24 ? random(seed, undefined, 'cooled blinds', full => withScreens(full.building)) : random(seed, undefined, 'cooled')), profile)))
   }
 })
 
@@ -160,9 +161,9 @@ describe('offices and schools on a heat network agree with the library', () => {
 })
 
 describe('a rule of the Cep by itself', () => {
-  // Houses in which the rule makes a difference. 24 has panels and a heat pump water heater, and 17 a boiler that makes the hot water. In 134 the summer season begins while the heating runs, and in 5 the cooling season.
-  const houses = { WINDOWS_ON_RETURN: 23, WINDOWS_IN_HEATING_SEASON: 23, ROOF_BY_SLOPE: 25, SMALL_HEAT_PUMP_IN_FROST: 25, HOUSE_HEIGHT_AS_ENTERED: 5, WINDOWS_TO_UNHEATED_SPACES: 5, ASSUMED_SHUTTER_LIMITS: 41, HOT_WATER_AT_FULL_LOAD: 17, BOILER_ELECTRICITY_ON_ONE_LINE: 17, GAS_HEATER_WITHOUT_DEFAULT_LOSS: 2, HOT_WATER_TIME_PER_MACHINE: 25, WIND_SECTOR_LIMIT: 7, ROOF_WINDOWS_IN_WIND_SECTORS: 50, SEASON_AT_8_UTC: 35, SUMMER_SEASON_WITHOUT_COOLING: 134, WINDOWS_WITH_BOTH_SEASONS: 5, HEATING_START_SUM: 15, DOUBLE_FLOW_AIR_MASS: 3 }
-  const kinds = { 'cooling-standby': 'cooled', 'cooling-start': 'cooled', 'windows-both-seasons': 'cooled', 'hot-water-at-full-load': 'pumps', 'boiler-electricity': 'pumps', 'no-gas-default-loss': 'heater', 'hot-water-time-per-machine': 'several' }
+  // Houses in which the rule makes a difference. 24 has panels and a heat pump water heater, and 17 a boiler that makes the hot water, which stands among the rooms in 47. In 134 the summer season begins while the heating runs, and in 5 the cooling season.
+  const houses = { WINDOWS_ON_RETURN: 23, WINDOWS_IN_HEATING_SEASON: 23, ROOF_BY_SLOPE: 25, SMALL_HEAT_PUMP_IN_FROST: 25, HOUSE_HEIGHT_AS_ENTERED: 5, WINDOWS_TO_UNHEATED_SPACES: 5, ASSUMED_SHUTTER_LIMITS: 41, HOT_WATER_AT_FULL_LOAD: 17, BOILER_HEAT_BY_SERVICE: 47, BOILER_EFFICIENCY_IN_USE: 17, BOILER_ELECTRICITY_ON_ONE_LINE: 17, GAS_HEATER_WITHOUT_DEFAULT_LOSS: 2, HOT_WATER_TIME_PER_MACHINE: 25, WIND_SECTOR_LIMIT: 7, ROOF_WINDOWS_IN_WIND_SECTORS: 50, SEASON_AT_8_UTC: 35, SUMMER_SEASON_WITHOUT_COOLING: 134, WINDOWS_WITH_BOTH_SEASONS: 5, HEATING_START_SUM: 15, DOUBLE_FLOW_AIR_MASS: 3 }
+  const kinds = { 'cooling-standby': 'cooled', 'cooling-start': 'cooled', 'windows-both-seasons': 'cooled', 'hot-water-at-full-load': 'pumps', 'boiler-heat': 'pumps', 'boiler-efficiency': 'pumps', 'boiler-electricity': 'pumps', 'no-gas-default-loss': 'heater', 'hot-water-time-per-machine': 'several' }
   // These change nothing in a house. `npm run fast:compare-cep-buildings` has the first five, in flats and offices. The others are about the common plant of flats.
   const ofBuildings = ['NO_ASSUMED_HOT_WATER', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'NO_HALL_LIGHT', 'CAR_PARK_DETECTED_ALL_DAY',
     'TANK_REFILLED_COLD', 'WOOD_BOILER_LOSS_OF_2012', 'DRAW_BY_THE_SECOND_TANK']
