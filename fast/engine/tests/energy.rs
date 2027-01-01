@@ -1,7 +1,7 @@
 //! The use of energy of buildings with several groups: whole years of the specification. Everything goes in as numbers, by the layout of `flat_building_cep.rs`.
 
 mod common;
-use common::{a_network_for_each, air_unit_rooms, air_units, block_boiler, block_generation, boiler_behind, cells, heat_pump, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, joined, lines, list, listed, near, num, own_timetables, one_machine_for_air_and_water, plant_of_several_uses, quiet_plant, part_unit, read, room_kinds, second_heaters, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, CHANGING_ROOMS, HEALTH_ROOMS, HOTEL_ROOMS, WORKSHOP_ROOMS, FLOOR_AIR, OFFICE_ROOMS, RESTAURANT_ROOMS, SCHOOL_ROOMS, SHOP_ROOMS, SPORTS_ROOMS};
+use common::{a_network_for_each, air_unit_rooms, air_units, block_boiler, block_generation, boiler_behind, cells, heat_pump, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, joined, lines, list, listed, near, num, own_timetables, one_machine_for_air_and_water, plant_of_several_uses, quiet_plant, part_unit, read, room_kinds, second_heaters, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, PlainPump, AIR_UNITS, CANTEEN_ROOMS, FLOOR, CHANGING_ROOMS, HEALTH_ROOMS, HOTEL_ROOMS, WORKSHOP_ROOMS, FLOOR_AIR, OFFICE_ROOMS, RESTAURANT_ROOMS, SCHOOL_ROOMS, SHOP_ROOMS, SPORTS_ROOMS};
 use thbce::air_units::{coil, supply_air, Active};
 use thbce::{boiler::*, flat::Desk, flat_building_cep::{LOOK_BUILDING, LOOK_GROUP, VERSION}, heat_pump::*, json::Json, pipes::{tap_correction, weekly_litres, Bath}, schedule};
 
@@ -2971,6 +2971,54 @@ fn one_machine_for_both_coils_of_air_units() {
     for more in [place(5.0, [0.0, 1.0]), place(0.0, [0.0; 2]), place(0.0, [1.0, 1.0]), twice] {
         s.refused(&ends(&one, &more), "a place without groups");
     }
+}
+
+/// An office on one heat pump: the coils of two ventilation units, radiators for 40 % of the heat of the meeting rooms, and the tank of all groups.
+fn office_on_a_plain_pump(s: &mut Site, plant: &[f64]) -> Vec<f64> {
+    let circuit = [1.0, 0.4, 2.0, 2.0, 2.0, 45.0, 35.0, 10.0, 20.0, 15.0, -9.5, 0.3, 0.05, 20.0, 10.0, 0.2, 0.0, 0.2, 1.0, 0.0];
+    let mut v = air_unit_office(s, &AirOffice { warm: Some(&joined(&[&[4.0], &circuit, &[2.0]])), generations: Some(plant), ..Default::default() });
+    // In the place of equipment that makes no hot water: 300 litres a week for each group, from the generation.
+    let own = [1.0, 1.0, 0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 1.0, 0.0, 0.0];
+    for _ in 0..3 {
+        let at = v.windows(own.len()).position(|w| w == own).unwrap();
+        v.splice(at..at + own.len(), [0.0, 300.0, 53.0, 2.0, 0.0, 1.0]);
+    }
+    v
+}
+
+/// One heat pump for two coils, radiators and a tank. With power enough it uses what two machines use, one for the rooms and one for the tank. With little power the hot water goes first (pp. 667 and 813 to 819):
+/// the shares of the hour for both, each what it absorbs over what it absorbs at full load, are 1 together where heat is missing, and never more. By the rule HOT_WATER_TIME_PER_MACHINE that of the hot water counts 3 / 2 times for three machines and two tanks.
+#[test]
+fn an_office_with_several_circuits_and_a_tank_on_one_heat_pump() {
+    let mut s = site();
+    let units = warm_pipes();
+    let plain = |kw: f64| PlainPump { kw, cop: 3.0, falls: [0.0; 2], constant: None, rooms: &[3.0], units: &units, water: &[0.0, 1.0, 2.0] };
+    let was = s.rules;
+    // With a tank its only machine has a place in an order, and as printed such a machine gives no heat in a restart (p. 670, reading only-heater-in-a-restart). A machine for the rooms alone does.
+    s.rules = s.desk.rules("specification,heat-of-several-heaters.only-heater-in-a-restart=not-for-a-single-heater").unwrap();
+    let [one, two] = [false, true].map(|apart| {
+        let v = office_on_a_plain_pump(&mut s, &plain(40.0).plant(apart, &[]));
+        s.run(&v)
+    });
+    println!("one machine and two: {:?} {:?}", &one[..19], &two[..19]);
+    assert!(one[3] > 1.0 && one[5] > 0.5);
+    for (x, y) in one[..19].iter().zip(&two) {
+        near(*x, *y, 1e-9);
+    }
+
+    for (rule, times, counts) in [("specification", vec![], 1.0), ("specification,HOT_WATER_TIME_PER_MACHINE", vec![9.0, 3.0, 2.0], 1.5)] {
+        s.rules = s.desk.rules(rule).unwrap();
+        let v = office_on_a_plain_pump(&mut s, &plain(3.0).plant(false, &times));
+        let all = s.desk.building_cep(s.place, s.rules, &v, &[], true).unwrap();
+        let hours = &all[all.len() - 8760 * (LOOK_BUILDING + 3 * LOOK_GROUP)..][..8760 * LOOK_BUILDING];
+        // W for the rooms and for the hot water.
+        let shares: Vec<[f64; 2]> = hours.chunks(LOOK_BUILDING).map(|h| [h[0] / 3000.0, counts * h[2] / 4000.0]).collect();
+        assert!(shares.iter().all(|[rooms, water]| rooms + water < 1.0 + 1e-9));
+        let full = shares.iter().filter(|[rooms, water]| *water > 0.01 && (rooms + water - 1.0).abs() < 1e-9).count();
+        println!("{full} full hours with hot water");
+        assert!(full > 100, "{full}");
+    }
+    s.rules = was;
 }
 
 /// A unit with a varying flow whose air is cold enough without its coil, in front of ducts that lose 10 % of the difference with 28 °C around them (Eqs. 590, 591 and 595, pp. 391 and 392). The coil gives exactly nothing, whatever rounding leaves of the temperature.

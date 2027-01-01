@@ -2,7 +2,7 @@
 //! calculated with the program of the specification. Everything goes in as numbers, by the layout of `flat_building_dh.rs`.
 
 mod common;
-use common::{a_network_for_each, boilers_for_the_hot_water, air_unit_rooms, air_units, block_boiler, block_generation, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, hot_weather, joined, list, listed, near, num, own_timetables, one_machine_for_air_and_water, plant_of_several_uses, quiet_plant, read, second_heaters, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, AIRPORT_ROOMS, CARE_ROOMS, HOSPITAL_ROOMS, CHANGING_ROOMS, FLOOR_AIR, OFFICE_ROOMS, RESTAURANT_ROOMS, SCHOOL_ROOMS, SHOP_ROOMS, SPORTS_ROOMS};
+use common::{a_network_for_each, boilers_for_the_hot_water, air_unit_rooms, air_units, block_boiler, block_generation, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, hot_weather, joined, list, listed, near, num, own_timetables, one_machine_for_air_and_water, plant_of_several_uses, quiet_plant, read, second_heaters, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, PlainPump, AIR_UNITS, CANTEEN_ROOMS, FLOOR, AIRPORT_ROOMS, CARE_ROOMS, HOSPITAL_ROOMS, CHANGING_ROOMS, FLOOR_AIR, OFFICE_ROOMS, RESTAURANT_ROOMS, SCHOOL_ROOMS, SHOP_ROOMS, SPORTS_ROOMS};
 use thbce::flat_dh::LOOK_DH;
 use thbce::{flat::Desk, flat_building_dh::VERSION, json::Json, pipes::{tap_correction, Bath}, schedule};
 
@@ -1292,6 +1292,35 @@ fn homes_and_an_office_on_one_plant() {
         near(looped[k], by_hand[k], 1e-9);
         assert!(by_hand[k] > none[k] + 0.5);
     }
+}
+
+/// The office on one heat pump with two circuits and a tank. Its rooms have in every hour of the summer comfort what they have with a machine for the rooms and one for the tank.
+#[test]
+fn an_office_with_several_circuits_and_a_tank_on_one_heat_pump() {
+    let mut s = site();
+    // As printed a machine with a tank gives no heat in a restart (p. 670), and one without a tank does.
+    s.rules = s.desk.rules("specification,heat-of-several-heaters.only-heater-in-a-restart=not-for-a-single-heater").unwrap();
+    let desks = s.timetables(OFFICE);
+    let v = office(&s, desks);
+    let litres = 1.25 * 480.0 * (1.0 - 0.5 * 0.05) * (1.0 - 0.05);
+    let own = joined(&[&[1.0, 1.0], &small_tank_and_radiators(480.0, litres, 2.0)]);
+    let at = v.windows(own.len()).position(|x| x == own).unwrap();
+    let circuit = |part: f64| [2.0, 2.0, 2.0, 50.0, 42.0, 8.0, 20.0, 15.0, -9.5, 1.5 * part, 0.08 * part, 0.0, 50.0 * part, 0.2, 0.0, 0.0, 1.0];
+    let zone = joined(&[&v[2..at], &[4.0, 1.0, 0.4], &circuit(0.4), &[0.0, 0.0, litres, 53.0, 3.0, 0.0, 1.0, 1.0], &circuit(0.6), &v[at + own.len()..v.len() - 3]]);
+    // The seven numbers of the group, what the generation asks, gives and misses, and every hour of the group.
+    let mut year = |kw: f64, falls: f64, constant: Option<f64>, apart: bool| {
+        let plant = PlainPump { kw, cop: 3.0, falls: [0.0, falls], constant, rooms: &[0.0, 1.0], units: &[0.0], water: &[0.0] }.plant(apart, &[]);
+        let mut a = s.desk.building_dh(s.place, s.rules, &joined(&[&[VERSION, 1.0], &zone, &[0.0; 6], &plant]), &[], true).unwrap();
+        let hours = a.split_off(a.len() - 8760 * LOOK_DH);
+        println!("DH on a heat pump: {a:?}");
+        (a[2..9].to_vec(), a[12..].to_vec(), hours)
+    };
+    // NaN is what an hour has no number for.
+    let same = |x: &[f64], y: &[f64]| x.len() == y.len() && x.iter().zip(y).all(|(x, y)| x.is_nan() && y.is_nan() || (x - y).abs() < 1e-6);
+    let [one, two] = [false, true].map(|apart| year(40.0, 0.0, None, apart));
+    assert!(same(&one.0, &two.0) && same(&one.2, &two.2));
+    // The two machines stand behind each other in the answer, the one for the tank last.
+    assert!(one.1[0] > 1000.0 && one.1[2] > 100.0 && same(&one.1[..2], &two.1[..2]) && same(&one.1[2..4], &two.1[12..14]));
 }
 
 #[test]
