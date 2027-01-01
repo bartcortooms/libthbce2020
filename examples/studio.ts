@@ -1,6 +1,8 @@
 // Entry point of the Atelier: the house and its three figures on one side, the picture they come from on the other, with
 // the year under it.
 import { el, h } from './studio/dom.ts'
+import { code } from './studio/pieces.ts'
+import { showsChanges } from './studio/each-change-door.ts'
 import { instead } from './studio/live.ts'
 import { L, language, setLanguage } from './studio/i18n.ts'
 import { dress, onLookChange, onPrint } from './studio/look.ts'
@@ -23,6 +25,9 @@ import { bindLight, letGo, markRows } from './studio/light.ts'
 import { soonNeeded } from './studio/weather-ahead.ts'
 import { keepStep, readAddress } from './studio/nav.ts'
 import { renderSheet, bindSheet, bindTerms, closeTerm } from './studio/sheets.ts'
+
+// The page is a plain script, which can load no module: build.js has import() ask for its code here.
+Object.assign(globalThis, { AtelierCode: code })
 
 /** One part that cannot be drawn says so and leaves the others standing. */
 function safely(id: string, act: () => void) {
@@ -97,7 +102,7 @@ function figuresSoon() {
     safely('rules', renderRules)
     safely('aside', renderSide)
     // The range of what is still to be decided stands with the questions, and the table fills as its years come.
-    if (state.describing || state.comparing) safely('image', renderStage)
+    if (state.describing || state.comparing || showsChanges()) safely('image', renderStage)
     else safely('image', fillTabs)
   }, 200)
 }

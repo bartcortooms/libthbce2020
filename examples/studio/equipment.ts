@@ -9,6 +9,7 @@ import { airRefusal, besideHeating, fanW, onExtract } from './extract-water.ts'
 import { garaged, garagePipeM, inGarage } from './garage-water.ts'
 import { grounds, isGround, type Ground } from './ground.ts'
 import { groundOf } from './own-ground.ts'
+import { exchangerShort, sheetWords } from './product-words.ts'
 import { reach } from './rooms.ts'
 import { isDescribed } from './house-kind.ts'
 import type { GroundKey } from './ground-values.ts'
@@ -113,7 +114,7 @@ const waters = (): Record<Water, Words> => ({
     L('200 L, sans résistance', '200 L, no immersion element')
   ]
 })
-const vents = (flow: number, fanW: number): Record<Vent, Words> => ({
+const vents = (flow: number, fanW: number, exchanger: string): Record<Vent, Words> => ({
   hygro: [
     L('simple flux hygroréglable', 'extraction that follows humidity'),
     L(`hygro B, ventilateur de ${n(fanW, 0)} W`, `hygro B, ${n(fanW, 0)} W fan`)
@@ -124,7 +125,7 @@ const vents = (flow: number, fanW: number): Record<Vent, Words> => ({
   ],
   recovery: [
     L('double flux', 'heat recovery'),
-    L(`échangeur à 75 %, ${flow} m³/h, deux ventilateurs`, `75% exchanger, ${flow} m³/h, two fans`)
+    L(`${exchanger}, ${flow} m³/h, deux ventilateurs`, `${exchanger}, ${flow} m³/h, two fans`)
   ]
 })
 /** What a described house says of its rooms. The other houses have four main rooms, a bathroom and a WC. */
@@ -244,7 +245,7 @@ export function equipmentWords(key: EquipmentKey, inputs: Inputs): Words {
   switch (key) {
     case 'heat': {
       const [words, fixed] = heats()[inputs.heat],
-        value = isGround(inputs.heat) ? onGround(inputs.heat, inputs) : fixed,
+        value = isGround(inputs.heat) ? onGround(inputs.heat, inputs) : (sheetWords(inputs) ?? fixed),
         floors = storeyed(inputs) ? onTwoStoreys(inputs) : undefined
       return [words, [value, bufferWords(inputs), floors, farRooms(inputs)].filter(Boolean).join(L(' ; ', '; '))]
     }
@@ -253,7 +254,7 @@ export function equipmentWords(key: EquipmentKey, inputs: Inputs): Words {
         ? [L('la chaudière', 'the boiler'), L('à la demande, sans ballon', 'on demand, no tank')]
         : waters()[inputs.water]
     case 'vent':
-      return vents(flowOf(inputs), hygroFan(inputs))[inputs.vent]
+      return vents(flowOf(inputs), hygroFan(inputs), exchangerShort(inputs))[inputs.vent]
     case 'cooling':
       return !inputs.cooling
         ? [L('non', 'no'), L('aucun climatiseur', 'no air conditioner')]

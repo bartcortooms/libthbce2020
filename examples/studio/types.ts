@@ -406,8 +406,8 @@ export interface View {
   layers: readonly string[]
   /** The setting that is open beside the picture. */
   panel: Setting | ''
-  /** The figure on screen as its picture, or as the calculation behind it. */
-  view: 'image' | 'calc'
+  /** The figure on screen as its picture, or as the calculation behind it. Or what each change does to all three. */
+  view: 'image' | 'calc' | 'changes'
   /** The questions about the visitor's house stand in the place of the picture. */
   describing: boolean
   /** Its plan is drawn, in the place of those questions. */

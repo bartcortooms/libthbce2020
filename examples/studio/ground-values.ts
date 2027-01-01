@@ -17,6 +17,14 @@ export interface GroundAnswers {
   floorLimit: number
 }
 export type GroundKey = keyof GroundAnswers
+export const groundQuestions: readonly GroundKey[] = [
+  'pumpCop',
+  'probeM',
+  'groundWinter',
+  'groundSummer',
+  'floorWater',
+  'floorLimit'
+]
 type Said = Partial<GroundAnswers>
 
 const { groundSource, groundCooling, heating } = exampleGroundCooling().installation.hp,

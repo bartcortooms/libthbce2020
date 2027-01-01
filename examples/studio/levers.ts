@@ -65,7 +65,7 @@ const nowIn = (key: Offered, inputs: Inputs) => {
 const inSight = 5
 const open = (key: Offered) => () => go({ panel: key })
 /** On the visitor's own house a value that nobody confirmed says so. */
-const assumedMark = (key: Offered, inputs: Inputs) =>
+export const assumedMark = (key: Offered, inputs: Inputs) =>
   isDescribed(inputs) &&
   relevant(key, inputs) &&
   decisions.includes(key as Decision) &&

@@ -7,7 +7,7 @@ Part of [Residential studio](../studio.md).
 **Votre maison · Your house**, next to the example, opens **Décrire votre maison · Describe your house**. Its plan and its questions take the place of the picture, with the settings beside them. **Voir les résultats · See the results** ends it, and **Modifier la description · Edit the description** behind the arrow beside the houses opens it again, as does the number of assumed values under a headline that concludes. On a computer the house stands under its plan, drawn from the answers alone, so a storey, a roof or a window is seen before its year is calculated. It serves someone who has decided the shape and not the insulation or the equipment, and someone who has finished.
 
 - **A figure is there before the first answer.** Every question has an assumed value and says so. An answer replaces it, and the word goes. An emptied number is assumed again. The top of the description and the list count what is still assumed.
-- **Three questions come first**: department, outside dimensions, storeys. Four folded parts hold the rest: orientation, shape and roof; windows and neighbours on each side; shutters and hot water; area, rooms and altitude. Insulation and the other equipment are the settings beside them, and are asked nowhere else: each row says whether its value is assumed, and a choice decides it.
+- **Three questions come first**: department, outside dimensions, storeys. Four folded parts hold the rest: orientation, shape and roof; windows, neighbours on each side and noise; shutters and hot water; area, rooms and altitude. Insulation and the other equipment are the settings beside them, and are asked nowhere else: each row says whether its value is assumed, and a choice decides it.
 - **The plan can be drawn.** See [Draw the plan](plan.md#draw-the-plan).
 - **What is not decided gives a range.** Each open setting is calculated at every choice, then the best of all together and the worst of all together. Both ends are calculated years. The hours of the hot water tank count in the same way ([the hot water of a described house](equipment.md#the-hot-water-of-a-described-house)).
 - **Automatic shutters give a range, never one figure.** They close by a light and a temperature that somebody sets, the method has no usual value for them, and a visitor rarely knows them. The house is calculated at both ends of what products offer: 10 000 lux and 24 °C, or 80 000 lux and 26 °C. The tabs, the list of choices and the answer to a trial give the lowest and the highest. The headline says so when the setting decides whether a ceiling is exceeded. The pictures and the accounts can only show one year: they show shutters that close often, and say it.
@@ -19,6 +19,7 @@ Part of [Residential studio](../studio.md).
 | --- | --- | --- |
 | Department | The 96 of mainland France | Its zone, with the weather and the site of that zone's station |
 | Altitude | Up to 400 m, 400 to 800 m, above 800 m | The three classes of the method |
+| A noisy road, railway or airport nearby | No (BR1), at a distance (BR2), very near (BR3) | How far people open the windows, and some ceilings ([below](#a-noisy-road-railway-or-airport)). Until it is answered BR1 is assumed |
 | Shape | A rectangle or an L here, any outline with right angles on the plan. Sides of 5 to 20 m outside | Walls of 35 cm until the [plan](plan.md#draw-the-plan) says otherwise, areas and junctions from [`measureShape`](../any-shape.md) |
 | Storeys | One, a full upper floor, or rooms under the slopes | Rooms under the slopes: a rectangle, a front that faces a cardinal point, a knee wall of 1 m. Roof windows are placed on the plan |
 | Roof | Flat, or pitched over an unheated attic | |
@@ -145,9 +146,40 @@ The ridge, the edges of a garage and a sunspace and the wall towards the attic k
 | H2b | 64.7 | 63.9 | 685 | 513 |
 | H3 | 73.4 | 62.7 | 1342 | 1136 |
 
+**With one storey it is usually worse in winter.** The edge of the floor between levels is the junction where insulation outside saves most, and such a house has none. Its slab, gables, corners and windows all lose more. A drawn plan of 68 m² with 8 corners (H2b) loses 18 W/K along its junctions in place of 9, and 2.5 W/K more at the edges of its windows. Its Bbio goes from 87.6 to 96.6 with the heavier construction. The slab counts for most, and its value depends on how far down the insulation goes: 0.16 to 0.40.
+
+**The page says why**, with the setting and under the [table of changes](changes.md#the-effect-of-each-change) ([side-reason.ts](../../examples/studio/side-reason.ts)): what the junctions lose on either side and where the difference is largest, when they lose more outside, and that there is no upper floor, when there is none. It also gives the Bbio at both ends of the range for the slab, by the fast calculation, and says whether that can turn the result. Closest to official results, in H2b with the usual answers:
+
+| House | Bbio inside | Outside, slab at 0.16 | Outside, slab at 0.40 |
+| --- | ---: | ---: | ---: |
+| Two storeys, 115 m² | 64.7 | 61.1 | 66.4 |
+| One storey, 89 m² | 67.1 | 68.3 | 77.8 |
+| The drawn plan of 68 m² | 87.6 | 90.5 | 103.1 |
+
+So one storey loses at either end here, and for two storeys this detail decides.
+
 Without thermal breaks the same house has a Bbio of 76.7 in H2b. The sentence beside the choice is written from the two years on screen.
 
 **A light construction is not asked.** Its insulation is in the frame, and these values are those of masonry. If a house becomes light later, the answer stays without effect, and the page says so. Walls of concrete, insulation on both sides and the position of the window are not there yet, and the model does not draw the insulation.
+
+### A noisy road, railway or airport
+
+**Une route, une voie ferrée ou un aéroport bruyants à côté ? · A noisy road, railway or airport nearby?** stands with the windows and the neighbours. Its three answers are the noise classes of the method (Annexe III §5.11). The thermal study of the house gives the class. Without a study it follows from two public documents, which the préfecture has: the noise classes of roads and railways (classement sonore des infrastructures de transport terrestre), and the noise plan of the airport (plan d'exposition au bruit).
+
+- **How the class follows.** A road or railway has a category from 1, the loudest, to 5. A window with a direct view of one of category 1 is in BR3 up to 400 m and in BR2 up to 700 m. For category 5 that is 10 m and 30 m. Zones A, B and C of an airport give BR3, and zone D gives BR2. The form asks for the class only, in plain words, and does not work it out.
+- **What it changes.** Outside the heating season people open their windows to 70 % of what they would in BR1 by day, and to 30 % at night (Table 42). The house cools down less. BR2 and BR3 have the same row, so they give the same figures. The text describes BR2 as a place where bedrooms are not aired at night, but the table lets some air in. The calculation follows the table.
+- **What it does to the ceilings.** In H2d and H3 the Bbio ceiling is higher, in the other zones it is not. In those two zones, with air conditioning and below 400 m, the house is of category 2: its ceilings of Cep and Cep,nr are higher and that of DH is 1 850 instead of 1 250 (annex to article R. 172-4, chapter V). The question says which of these holds for the house on screen.
+
+| House, closest to official results, nothing else said | DH in BR1 | DH in BR2 or BR3 | DH ceiling |
+| --- | ---: | ---: | ---: |
+| Two storeys, H2b | 685 | 859 | 1 250 |
+| One storey, H3 | 1381 | 1866 | 1 250 |
+| One storey, H3, cooled by a split | 1381 | 1866 | 1 250, and 1 850 in BR2 or BR3 |
+
+The Bbio of these houses moves by 1 at most. Their Cep moves by 2 at most, through the allowance for summer in H2b.
+
+- **One class for the whole house is our simplification.** The method gives one to each window, and a façade at the back of a house is often quieter. A house with a quiet side therefore cools down better than the page shows.
+- Older descriptions have no answer and keep BR1, and so their figures. The rules are in [`noise.ts`](../../examples/studio/noise.ts).
 
 ### A joined house that is not in line
 

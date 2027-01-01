@@ -6,10 +6,7 @@ import { colourWords, hasColour } from './colours.ts'
 import { closedBehind } from './glazing.ts'
 import { L, inFull, lower, n } from './i18n.ts'
 import { defaults, houses, isDrawn, isSection, largestBay } from './model.ts'
-import { isGround } from './ground.ts'
-import { groundOf } from './own-ground.ts'
-import { answerName } from './wrong-setting.ts'
-import type { GroundKey } from './ground-values.ts'
+import { productChange } from './product-words.ts'
 import { equipmentKeys, equipmentWords, refusal, sizeOffer } from './equipment.ts'
 import { cityOf } from './weather.ts'
 import { facts, ownWallsOnly, placeName, read } from './own.ts'
@@ -351,13 +348,6 @@ function backTo(
   if (key === 'wallSide' && massed) return picked(before, 'wallSide', 'inertia')
   return picked(before, key)
 }
-/** Another value of a heat pump on the ground, or nothing where the answer is something else. */
-function onGround(key: string, before: Inputs, after: Inputs) {
-  if (!isGround(before.heat) && !isGround(after.heat)) return undefined
-  const [from, to] = [before, after].map(inputs => groundOf(inputs).values),
-    name = key as GroundKey
-  return Object.hasOwn(from, key) ? `${answerName(name)} ${inFull(from[name], 1)} → ${inFull(to[name], 1)}` : undefined
-}
 /** Which answers of a description differ, in words. */
 function ownWords(before: Inputs, after: Inputs) {
   const [a, b] = [before, after].map(({ own }) => ({ ...read(own), decided: undefined, partly: undefined })),
@@ -373,13 +363,15 @@ function ownWords(before: Inputs, after: Inputs) {
           ? L('fenêtres', 'windows')
           : key === 'front'
             ? L('orientation', 'orientation')
-            : key === 'heatedFloors'
-              ? L('plancher chauffant', 'heated floor')
-              : /^buffer/.test(key)
-                ? L('ballon tampon', 'buffer tank')
-                : /(Beside|Away|Shift)$/.test(key)
-                  ? L('ce qui est à côté', 'what stands beside it')
-                  : (onGround(key, before, after) ?? L('réponses', 'answers'))
+            : key === 'noise'
+              ? L('bruit à côté ', 'noise nearby ') + [a, b].map(({ noise = 'BR1' }) => noise).join(' → ')
+              : key === 'heatedFloors'
+                ? L('plancher chauffant', 'heated floor')
+                : /^buffer/.test(key)
+                  ? L('ballon tampon', 'buffer tank')
+                  : /(Beside|Away|Shift)$/.test(key)
+                    ? L('ce qui est à côté', 'what stands beside it')
+                    : (productChange(key, before, after) ?? L('réponses', 'answers'))
     )
   return [...new Set(words)].join(words.some(item => item.includes('→')) ? L(' ; ', '; ') : ', ')
 }
