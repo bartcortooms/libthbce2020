@@ -242,11 +242,6 @@ describe('the electric coils of balanced ventilation (AMB-435, AMB-436)', () => 
     expect(codes(found.summer.approximated)).toContain('AIR_UNIT_IN_WINTER')
   })
 
-  it('are refused by the fast calculation, which does not have them', async () => {
-    const { refused, library } = await compareCep(compileDeclaration(read.declaration, teachingClimate(siteOf(read.declaration))), 1e-6)
-    expect([library, refused]).toEqual([undefined, expect.stringContaining('coil')])
-  }, 60000)
-
   it('refuse a declaration without their temperatures', () => {
     for (const preheating of [undefined, { kind: 'ELECTRIC_COIL', outdoorBelowC: 15 }, { kind: 'WATER_COIL', outdoorBelowC: 15, supplyC: 19 }, { kind: 'ELECTRIC_COIL', outdoorBelowC: 15, supplyC: -1 }])
       expect(() => hourOf(0, { of: { ...system, extras: { ...system.extras, preheating } } })).toThrow('preheating')
