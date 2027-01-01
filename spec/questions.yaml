@@ -814,10 +814,10 @@ share-of-a-group-in-a-shared-network:
   answers:
     whole-groups: 'The whole area of each group.'
     served-area: 'Only the area that the network serves.'
-  follows: whole-groups
+  follows: served-area
   members:
     recovered-losses.area-share-of-heating-networks: { whole-groups: whole-groups, served-area: served-area }
-    recovered-losses.area-share-of-hot-water-networks: { whole-groups: whole-groups, served-area: served-by-hot-water, otherwise: 'The three tables of the hot water sheets (pp. 1033, 1039 and 1076) all define this share with the areas that the hot water taps serve.' }
+    recovered-losses.area-share-of-hot-water-networks: { whole-groups: whole-groups, served-area: served-by-hot-water }
 
 pump-above-its-design-flow:
   question: 'Can the flow, and the electricity of the pump, become larger than the values for which the network was designed?'

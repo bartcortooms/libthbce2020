@@ -98,12 +98,12 @@ things:
     runs: { losses-of-the-heating-pipes: all }
   flats-share-of-the-pump:
     is: 'the part of the flats in the pump of the first shared network'
-    part_of: flats
+    part_of: flats-group
     words: []
     runs: { losses-of-the-shared-heating-pipes: all }
   offices-share-of-the-pump:
     is: 'the part of the offices in the same pump'
-    part_of: offices
+    part_of: offices-group
     words: []
     runs: { losses-of-the-shared-heating-pipes: all }
   first-boiler-room:
