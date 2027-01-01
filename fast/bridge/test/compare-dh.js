@@ -103,8 +103,8 @@ export const randomFull = (seed, air, more = '') => {
   if (more.includes('heater')) return withGasWater(seed, full, examples)
   if (more.includes('stove')) withStove(seed, full, examples)
   const pumped = more.includes('pumps') ? withPumps(seed, full, examples) : full
-  if (more.includes('buffer')) withBuffer(seed, pumped)
   if (more.includes('circuits')) withCircuits(seed, pumped)
+  if (more.includes('buffer')) withBuffer(seed, pumped)
   if (more.includes('fans')) withFans(seed, full)
   const helped = more.includes('backup') ? withBackup(seed, pumped) : pumped
   return more.includes('several') ? withSeveral(seed, helped) : helped
