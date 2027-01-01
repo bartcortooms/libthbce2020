@@ -86,7 +86,9 @@ describe('a value that a caller gives', () => {
 
 describe('a house on which the fast calculation stops', () => {
   it.each([
-    ['a storage of two weeks that holds less than that of a day, before it', 'LIBRARY', 'inertia', ({ house: { dh } }) => { dh.inertia = { ...dh.inertia, sequential: { type: 0, capacityPerArea: 50 } } }]
+    ['a storage of two weeks that gives off heat over a larger area than that of a day', 'LIBRARY', 'heat storage', ({ house: { dh } }) => {
+      dh.inertia = { ...dh.inertia, sequential: { type: 0, capacityPerArea: 900 }, sequentialExchangeAreaRatio: 50 }
+    }]
   ])('is a refusal of the fast calculation with a code, not an error: %s', async (_, code, words, change) => {
     const full = globalThis.structuredClone(declaration(compile(exampleHouse('electric'), teachingClimate(siteOf(exampleHouse('electric'))))))
     change(full.installation)
