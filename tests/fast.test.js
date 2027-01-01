@@ -140,7 +140,7 @@ describe('a refusal', () => {
   it('has a test here for every code, and each stands in the types and the guide', () => {
     const codes = Object.keys(refusals).sort()
     // Those of the equipment, the openings and the Cep are in fast-dh.test.js and fast-cep.test.js, STOPPED is in dry-mountain-air.test.js, and LIBRARY in fast-refusals.test.js.
-    expect([...Object.keys(changes), 'SEVERAL_ZONES', 'RULE', 'COOLING', 'ALTITUDE', 'NO_WEATHER', 'NOT_PREPARED', 'VENTILATION', 'EQUIPMENT', 'FANS', 'OPENING', 'STOPPED', 'LIBRARY'].sort()).toEqual(codes)
+    expect([...Object.keys(changes), 'SEVERAL_ZONES', 'RULE', 'COOLING', 'NO_WEATHER', 'NOT_PREPARED', 'VENTILATION', 'EQUIPMENT', 'FANS', 'OPENING', 'STOPPED', 'LIBRARY'].sort()).toEqual(codes)
     const read = file => readFileSync(new URL(file, import.meta.url), 'utf8')
     expect([...read('../fast/index.d.ts').matchAll(/^ {2}\| '(\w+)'$/gm)].map(([, code]) => code).sort()).toEqual(codes)
     expect([...read('../docs/fast.md').matchAll(/^\| `([A-Z_]+)` \|/gm)].map(([, code]) => code).sort()).toEqual(codes)

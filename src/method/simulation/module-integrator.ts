@@ -1406,7 +1406,7 @@ export class ModuleIntegrator {
           let autoGpmShares: { partGpm: number; derogShare: number; autoShare: number } | undefined;
           let tracedController: BbioBaySolarTrace['controller'] | undefined;
           if (window.pmType !== undefined) {
-            if (window.gpmControl === undefined) {
+            if (window.gpmControl !== 'manual' && window.gpmControl !== 'auto') {
               throw new Error(
                 `Window ${window.id}: pmType='${window.pmType}' requires gpmControl ` +
                   `('manual' or 'auto') — Type-GPM is a required Annexe III input (§5.9.2).`

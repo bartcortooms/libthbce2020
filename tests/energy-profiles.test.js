@@ -1,5 +1,4 @@
 // The comparison of the year of the equipment under our own hypotheses. All values are invented.
-import { loadFast } from '../fast/index.js'
 import { describe, expect, it } from 'vitest'
 import {
   closestToOfficialResults, compare, compile, compileDeclaration, declaration, energyProfileOf, exampleCombi, exampleFloorPv, exampleGasWater, exampleHouse, explain, simulate,
@@ -17,6 +16,7 @@ import { climate as heaterClimate, context, group, heater, outletsOf, studyWith,
 import { prepareWaterHeatersHour } from '../dist/method/simulation/water-heaters-hour.js'
 import { prepareDirectJouleTankHour } from '../dist/method/simulation/dh-direct-joule-tank-hour.js'
 import { startYear } from '../dist/fast-inputs.js'
+import { loadFast } from '../fast/index.js'
 
 const cold = 'hypotheses:cold-water-in-tank', noHalls = 'hypotheses:no-hall-light', storeys = 'hypotheses:air-between-storeys'
 const perMachine = 'hypotheses:hot-water-time-per-machine'
@@ -140,14 +140,17 @@ describe('the other rules', () => {
       const park = { id: 'park', position: 'INTERIOR', use: 'DWELLINGS', places: 10, levels: 1, lighting: { installedPowerW: 1000, presenceDetection, whenClosed: 'ON' }, ventilation: 'NONE' }
       Object.assign(study.installation.house.thc.installedUses, { parkingLighting: 'CAR_PARK', carParks: { projectReferenceAreaM2: 1000, parks: [park] } })
       const own = compileDeclaration(study, climate), area = study.building.regulatoryReferenceSurface.value
-      return (await Promise.all([own, withEnergyProfile(own, allDay)].map(each => year(each)))).map(report => annualOf(report).carParks.lightingWh / area)
+      return [...(await Promise.all([own, withEnergyProfile(own, allDay)].map(each => year(each)))).map(report => annualOf(report).carParks.lightingWh / area), own]
     }
     const [evening, weekdays, never, none] = await Promise.all([{ weekdays: [[0, 2]], weekend: [[0, 2]] }, { weekdays: [[0, 24]], weekend: [] }, { weekdays: [], weekend: [] }, 'NONE'].map(lit))
     // 1 W for each m² all year, and a fifth of it with detection. Of 261 weekdays, one loses an hour to summer time. A day of the weekend gets it back.
     near(evening[0], 365 * (22 + 2 * 0.2), 'two hours a day')
     near(weekdays[0], (261 * 24 - 1) * 0.2 + 104 * 24 + 1, 'weekdays')
     for (const [, compared] of [evening, weekdays]) near(compared, 8760 * 0.2, 'every hour')
-    for (const pair of [never, none]) pair.forEach(each => near(each, 8760, 'no detection'))
+    for (const pair of [never, none]) pair.slice(0, 2).forEach(each => near(each, 8760, 'no detection'))
+    // The fast calculation has the same ranges, up to midnight.
+    const cep = (await loadFast()).cep, [light, unlit] = [weekdays, none].map(([, , own]) => cep(own).bought.lighting)
+    near(unlit - light, (none[0] - weekdays[0]) / 1000, 'fast')
   }, 60000)
 
   it('let air move between storeys from 3 m of zone height, in houses with their own heaters and with a heat pump', async () => {

@@ -1,7 +1,7 @@
 // The fast Cep and Cep,nr of fast/ beside the library (docs/fast.md). `npm run fast:compare-cep` does the same for as many random houses as you like.
 import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
-import { cepOf, nameInEngine, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../fast/bridge/index.js'
+import { nameInEngine, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../fast/bridge/index.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
 import { compareCepBuilding, machines, network, parts } from '../fast/bridge/test/compare-cep-buildings.js'
 import { compareDhBuilding } from '../fast/bridge/test/compare-dh-buildings.js'
@@ -208,19 +208,6 @@ describe('a refusal of the Cep', () => {
     expect(numbersOfCep(prepared, climate).length).toBeGreaterThan(100)
     change(prepared.thc)
     expect(() => numbersOfCep(prepared, climate)).toThrow(expect.objectContaining({ name: 'Refused', code }))
-  })
-  it('EQUIPMENT, a boiler beside homes with other equipment', async () => {
-    const study = await random(17, undefined, 'pumps'), { building, thc } = preparedCep(study), { sharedGasHeatingInstallation: boiler } = thc
-    const beside = unlikeHomes => numbersOfCep({ building, thc: { ...thc, sharedGasHeatingInstallation: { ...boiler, unlikeHomes } } }, study.climate)
-    expect(beside(undefined).length).toBeGreaterThan(100)
-    expect(() => beside({ boilersPerHome: 0.5 })).toThrow(expect.objectContaining({ name: 'Refused', code: 'EQUIPMENT' }))
-  })
-  it('ALTITUDE, only where the lump sum for cooling depends on it', () => {
-    const { building, thc } = preparedCep(example('electric')), at = { building: { ...building, location: { ...building.location, altitude: 400 } }, thc }
-    const year = { used: [0, 0, 0, 0, 0, 0], bought: [0, 0, 0, 0, 0, 0], fuel: [0, 0], panels: [0, 0] }
-    expect(cepOf(at, 350, year).cep).toBe(0)
-    expect(() => cepOf(at, 351, year)).toThrow(expect.objectContaining({ code: 'ALTITUDE' }))
-    expect(cepOf({ ...at, thc: { ...thc, cooling: {} } }, 351, year).cep).toBe(0)
   })
 })
 

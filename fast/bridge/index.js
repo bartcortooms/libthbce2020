@@ -6,7 +6,7 @@
 // All variants of a house that share one climate object share its weather and the sun on their surfaces.
 import * as lib from './library.js'
 import { cepOf, hourColumnsCep, numbersOfCep, preparedCep, rulesOfCep } from './cep.js'
-import { cepOfBuilding, hourColumnsCepBuilding, hourColumnsCepGroup, isCepBuilding, numbersOfCepBuilding, rulesOfCepBuilding, withDh } from './cep-building.js'
+import { cepOfBuilding, endsWithHours, hourColumnsCepBuilding, hourColumnsCepGroup, isCepBuilding, numbersOfCepBuilding, rulesOfCepBuilding, withDh, withoutHotWater } from './cep-building.js'
 import { hourColumnsDh, isDhBuilding, numbersOfDh, numbersOfDhBuilding, preparedDh, rulesOfDh, rulesOfDhBuilding } from './dh.js'
 import { plantIn } from './common-plant.js'
 import { cepOfBuildings, cepOfGroups, cepOfZones, dhOfGroups, oneZone, sharedBuildings, sharedZones, twoZones } from './groups.js'
@@ -110,7 +110,7 @@ export async function fastBbio(wasm) {
     const where = placeOf(climate, 'Th-D'), set = rulesFor(ids)
     const n = checked(runDh(where, set, ...give(house), ...(follow ? give(follow) : [0, 0]), hours ? 1 : 0))
     const v = new Float64Array(memory.buffer, out(), n).slice(), [dh, atLimit, oneAbove, twoAbove, cold] = v
-    return { dh, hoursAtLimit: atLimit, hoursOneAbove: oneAbove, hoursTwoAbove: twoAbove, ...(cold ? { coldTank: true } : {}), ...(hours ? { hours: v.subarray(5) } : {}) }
+    return { dh, hoursAtLimit: atLimit, hoursOneAbove: oneAbove, hoursTwoAbove: twoAbove, ...(cold ? { coldTank: true } : {}), ...(hours ? { hours: v.subarray(5, 5 + 8760 * hourColumnsDh.length) } : {}) }
   }
   /** The same for flats, offices and teaching. The hours are those of each group in turn. */
   const calculateDhBuilding = (climate, ids, building, { hours = false } = {}) => {
@@ -119,14 +119,14 @@ export async function fastBbio(wasm) {
       const [dh, atLimit, oneAbove, twoAbove, cold] = v.subarray(at, at + 7)
       return { dh, hoursAtLimit: atLimit, hoursOneAbove: oneAbove, hoursTwoAbove: twoAbove, ...(cold ? { coldTank: true } : {}) }
     })
-    return { ...groups[0], ...(hours ? { hours: v.subarray(n - 8760 * hourColumnsDh.length) } : {}) }
+    return { ...groups[0], ...(hours ? { hours: withoutHotWater(v, 1, endsWithHours(hourColumnsDh, 'heatingAuthorized')).subarray(-8760 * hourColumnsDh.length) } : {}) }
   }
   /** Wh of the year, with numbers that `numbersOfCep` gave. */
   const calculateCep = (climate, ids, house, { hours = false, follow } = {}) => {
     const where = placeOf(climate, 'Th-BC'), set = rulesFor(ids)
     const n = checked(runCep(where, set, ...give(house), ...(follow ? give(follow) : [0, 0]), hours ? 1 : 0))
     const v = new Float64Array(memory.buffer, out(), n).slice(), part = (from, to) => [...v.subarray(from, to)]
-    return { used: part(0, 6), bought: part(6, 12), fuel: part(12, 14), panels: part(14, 16), ...(v[16] ? { coldTank: true } : {}), ...(hours ? { hours: v.subarray(17) } : {}) }
+    return { used: part(0, 6), bought: part(6, 12), fuel: part(12, 14), panels: part(14, 16), ...(v[16] ? { coldTank: true } : {}), ...(hours ? { hours: v.subarray(17, 17 + 8760 * hourColumnsCep.length) } : {}) }
   }
   /** `begun` when the library has begun a year with this DH in it. */
   /** The same for flats, offices and teaching: the answer of the engine as it is. */
@@ -224,7 +224,7 @@ export async function fastBbio(wasm) {
     calculateDh,
     calculateCep,
     /** Cep and Cep,nr in kWh of primary energy for each m². The DH of the study is a part of them.
-     *  @throws {Refused} where the library has to be used: before any calculation, but for ALTITUDE, which needs the DH, and STOPPED. */
+     *  @throws {Refused} where the library has to be used: before any calculation, but for STOPPED. */
     cep: orStopped('cep', (study, options) => {
       const prepared = preparedCep(study)
       if (prepared.thc && (plantIn(prepared.thc) || prepared.thc.photovoltaic?.homes > 1)) return cepOfAllHomes(study, prepared, options)

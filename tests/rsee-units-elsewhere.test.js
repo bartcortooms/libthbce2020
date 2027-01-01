@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, importRseeEnergy, importRseeGroups, importRseeZones, simulateGroups, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
 import { prepareThermodynamicWaterHeaterStorage } from '../dist/method/core/thermal-model/dh-indirect-hp-storage.js'
+import { expectSameInFast } from './fast-beside-library.js'
 import { codes, component, extracted, inTwoZones, replaced, tied, together } from './rsee-homes.js'
 
 const onAir = (count, options) => tied(count, { water: extracted, ...options })
@@ -71,10 +72,11 @@ describe('one generation with a water heater for each flat, for several groups',
     expect(first.lossShare).toBeCloseTo(1.2, 9)
     expect(second.lossShare).toBeCloseTo(0.6, 9)
     // More heat in the rooms of the first group and less in those of the second, in summer too.
-    const dhOf = async ({ energy, options }) => (await simulateGroups(compiled(energy.map(({ declaration }) => declaration)), { indicators: ['dh', 'cep'], ...options })).groups.map(({ dh }) => dh.value)
-    const [shared, own] = await Promise.all([dhOf(counted), dhOf(apart)])
+    const yearWith = async ({ energy, options }) => (await simulateGroups(compiled(energy.map(({ declaration }) => declaration)), { indicators: ['dh', 'cep'], ...options }))
+    const [both, alone] = await Promise.all([yearWith(counted), yearWith(apart)]), [shared, own] = [both, alone].map(({ groups }) => groups.map(({ dh }) => dh.value))
     expect(shared[0]).toBeGreaterThan(own[0])
     expect(shared[1]).toBeLessThan(own[1])
+    await expectSameInFast(both, counted.energy.map(({ declaration }) => declaration), counted.options)
   }, 120000)
 
   it('multiplies only the heat for the rooms, and needs a part above 0', () => {

@@ -42,7 +42,9 @@ export const rulesOfCep = prepared => [...rulesOfProfile('cep', profileOf(prepar
   ...(rulesHere(prepared).has('STANDBY_OF_COOLING_MODE') ? ['OWN_REST_WHILE_COOLING=closest'] : [])]
 /** AMB-163: with both seasons, a machine that is asked for cold and gives none rests for the heating. */
 /** AMB-300 and AMB-415: the power at rest of a machine that also heats and cools the rooms is that of the hot water only outside both seasons. */
+/** AMB-271: the air at a machine for several groups is their mean by what each asks for. */
 const readingsOf = ({ thc, equipment }) => ['heat-pump-in-an-hour.rest-of-a-reversible-machine=heating-unless-it-gives-cold',
+  'temperature-of-a-generation.one-shared-network-or-several=one-each', 'demand-and-temperature-for-cooling.one-shared-network-or-several=one-each',
   ...(onRoomMachine(thc?.thermodynamicWaterHeater) || equipment?.hotWater?.kind === 'TANK_OF_THE_MACHINE' ? ['heat-pump-hot-water-before-heating.season-for-hot-water-only=neither-season'] : [])]
 export const profileOf = ({ thc, equipment }) => thc ? thc.comparisonProfile : lib.officeProfile('cep', equipment.energyProfile)
 /** Those of them that change a product before the year begins. */
@@ -148,12 +150,11 @@ export function numbersOfCep(prepared, climate) {
     ...fansOf(thc.cooling === undefined ? thc.ceilingFan : 'NONE')])
 }
 
-/** kWh/m² of final and of primary energy, from Wh of the year. Whether the altitude matters is known only with the DH. */
+/** kWh/m² of final and of primary energy, from Wh of the year. */
 export function cepOf({ building, thc }, dh, { used, bought, fuel, panels }) {
   const { altitude, climateZone } = building.location, area = 1000 * building.regulatoryReferenceSurface.value
   // A house that is cooled gets no lump sum (§13.3.3).
   const cooled = thc.cooling !== undefined
-  refuse(!cooled && dh > 350 && (altitude === 400 || altitude === 800), 'ALTITUDE')
   const coolingLumpSum = cooled ? 0 : lib.calculateResidentialCoolingForfait(dh, climateZone, altitude).finalKwhPerM2
   const [heating, hotWater, lighting, fans, pumps, cooling] = bought.map(wh => wh / area), [heatingFuel, hotWaterFuel] = fuel.map(wh => wh / area)
   // A stove or a wood boiler burns wood, and another boiler gas. No house has both for its rooms. A stove makes no hot water, so a gas heater may stand beside it.

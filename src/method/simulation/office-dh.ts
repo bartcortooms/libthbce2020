@@ -29,7 +29,7 @@ import { comfortHour, type ComfortHour, type ComfortRecording } from './comfort-
 import { prepareResidentialDhHourlyControls } from './dh-hourly-controls.js';
 import { emittersOfUnits } from './office-air-units.js';
 import { emittersOfCircuits } from './office-circuits.js';
-import { emitterOf, type OfficeHeating } from './office-heating.js';
+import { emitterOf, prepareOfficeHeating, type OfficeHeating, type WarmWaterNeed } from './office-heating.js';
 import type { OfficeLift } from './office-lifts.js';
 import { hotWaterHour, isAssumed, prepareOfficeHotWater, type OfficeHotWater } from './office-hot-water.js';
 import type { BuildingPhotovoltaicInstallation } from '../core/generation/photovoltaic-field.js';
@@ -72,7 +72,7 @@ export interface OfficeEquipment {
   readonly energyProfile?: EnergyProfile;
   /** Tanks for hot water, or none in the project. They give heat to the rooms. Omit for no such heat (AMB-390). */
   readonly hotWater?: OfficeHotWater;
-  /** What heats the rooms. Only Cep needs it: DH counts no hour with heating. */
+  /** What heats the rooms. DH counts no hour with heating, but the losses of its warm pipes count for the season and warm the rooms. */
   readonly heating?: OfficeHeating;
   /** Lifts of the building. They serve these offices only (§10.1). Omit for none. */
   readonly lifts?: readonly OfficeLift[];
@@ -109,6 +109,13 @@ function emitterOfOffices({ heating, heatingEmitter }: Pick<OfficeEquipment, 'he
   return emitterOf(heatingEmitter);
 }
 
+/** Eq. 2499 (p. 1389), p. 87 and §11.1 (AMB-061 and AMB-412): what the group asks of its generations in an hour, and the heat of its warm pipes for the next one. The season counts what the rooms would ask without it. */
+function warmSideOf({ heating, heatingEmitter }: OfficeEquipment, group: Building['zones'][number]['groups'][number], site: Building['location']) {
+  const pipes = heating && prepareOfficeHeating(heating, heatingEmitter, group, site).pipes;
+  return ({ askedWh, inSeasonWh, airUnitWh, ...around }: Omit<WarmWaterNeed, 'restarting'> & { readonly inSeasonWh: number }) => pipes === undefined ? { seasonWh: inSeasonWh + airUnitWh, recovered: NO_HEAT }
+    : { seasonWh: pipes({ ...around, askedWh: inSeasonWh, airUnitWh, restarting: false }).freshHeatWh, recovered: pipes({ ...around, askedWh, airUnitWh, restarting: false }).recovered };
+}
+
 const firstSlowNode = (parameters: DhAdditionalInertiaParameters, kind: DhAdditionalInertiaKind): DhAdditionalInertiaStepInput =>
   parameters.capacityDifference === 0 && parameters.conductanceDifference === 0 ? { kind: 'INACTIVE' }
     : { kind: 'ACTIVE', previousTemperature: DH_ADDITIONAL_INERTIA_INITIAL_TEMPERATURE, historyMean: initialDhAdditionalInertiaHistoryMean(kind) };
@@ -137,7 +144,7 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
     { ...windowHypotheses(takes('WINDOWS_AT_SETPOINT'), takes), ...openingHypotheses(takes) }, equipment.automaticWindows);
   const rooms = prepareOfficeRooms(building, resolved, equipment);
   const ventilation = prepareOfficeVentilation(equipment.ventilation), use = useScenario(zone.usage);
-  const emitter = emitterOfOffices(equipment);
+  const emitter = emitterOfOffices(equipment), warmSide = warmSideOf(equipment, group, building.location);
 
   const declared = equipment.hotWater, hotWater = declared === undefined || (takes('NO_ASSUMED_HOT_WATER') && isAssumed(declared)) ? undefined : prepareOfficeHotWater(declared, group, 'TH_D', equipment.heating, zone.usage, among);
   let water = hotWater?.start(weather.getHour(0));
@@ -145,7 +152,7 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
   const from = equipment.start ?? startOfRooms(weather);
   let state = { air: celsiusToKelvin(celsius(from.airC)), resolution: celsiusToKelvin(celsius(from.surfaceC)), mass: celsiusToKelvin(celsius(from.massC)) };
   let humidity: Parameters<typeof calculateDhMoistureHour>[0]['previous']['humidity'] = kilogramsPerKilogram(from.humidityKgPerKg);
-  let operative = celsiusToKelvin(celsius(from.operativeC)), neededBefore = false;
+  let operative = celsiusToKelvin(celsius(from.operativeC)), neededBefore = false, pipeHeat: { readonly convective: number; readonly radiative: number } = NO_HEAT;
   const slowHistory = new DhAdditionalInertiaHistory({ groupId, initialDailyMass: state.mass, rule: usesDhRule(profile, 'SLOW_STORAGE_STANDS_STILL') ? 'OWN_HYPOTHESIS:SLOW_STORAGE_STANDS_STILL' : undefined });
   let slow = { sequential: firstSlowNode(resolved.sequential, 'sequential'), annual: firstSlowNode(resolved.annual, 'annual') };
   const nextSlowNode = (result: DhAdditionalInertiaStepResult, kind: DhAdditionalInertiaKind, endHour: number): DhAdditionalInertiaStepInput =>
@@ -162,7 +169,7 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
     const solar = integrator.calculateSolarGains(iteration, climate, new Map([[groupId, saisonGpm]]), { endHour: iteration + 1,
       adaptiveComfortPeriod: control.adaptivePeriod, rollingOutdoorTemperature: control.rollingOutdoorTemperatureKelvin },
     { observeBays: recording?.observeBays?.(iteration) === true }).byGroup.get(groupId)!;
-    const other = water?.recovered ?? NO_HEAT;
+    const ofWater = water?.recovered ?? NO_HEAT, other = { convective: watts(ofWater.convective + pipeHeat.convective), radiative: watts(ofWater.radiative + pipeHeat.radiative) };
     return { climate, control, authorization, solar, other, shutterControl: { previousDayMaxOperativeC, saisonGpm }, heatingAuthorized: authorization.heatingAuthorized, ...rooms.routeGains(iteration, integrator, solar, other) };
   };
 
@@ -198,7 +205,9 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
     const dh: GroupDhHour = { endHour, operativeTemperature: operative, correctedComfortTemperature: control.rawComfortTemperatureKelvin,
       zoneOccupied: control.zoneOccupied, adaptiveComfortPeriod: control.adaptivePeriod };
     const contribution = accumulator.add(dh), need = heating.ungatedEmitterEnergyRequest;
-    season.pushHour({ iteration, occupied: control.zoneOccupied, thetaOpZeroPowerC: heating.thermal.behaviorLine.thetaSd0, qSysChWh: need + warmthOfCoils(air) });
+    const warm = warmSide({ askedWh: heating.emitterEnergyRequest, inSeasonWh: need, airUnitWh: warmthOfCoils(air), outdoorC: climate.temperature, indoorC: kelvinToCelsius(heating.thermal.meanTemperatures.air) });
+    pipeHeat = warm.recovered;
+    season.pushHour({ iteration, occupied: control.zoneOccupied, thetaOpZeroPowerC: heating.thermal.behaviorLine.thetaSd0, qSysChWh: warm.seasonWh });
     recording?.onHour?.({ ventilation: air, row: comfortHour({ ...gains, legalHour: hourOfDay, openingExchange },
       { injectedRecoveredHeat: gains.other, heating, moisture, airflow: flow, heatCapacityFlow, enteringAirCorrectionW, pressureResidualKgPerS: residualKgPerS, ...(balance.fromGroups && { fromGroups: balance.fromGroups }) }, dh, contribution, need, undefined) });
   }

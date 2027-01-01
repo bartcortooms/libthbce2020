@@ -133,8 +133,10 @@ function generatorOf(reading: Reading, { behind, shared }: Plant, names: Names, 
   const [first, ...more] = all
   if (!first || more.includes(undefined)) return undefined
   const { generationId, generatorId, others, ...machine } = first
+  // With several generations each coil names its own (AMB-271).
+  const coils = more.length ? fans?.modulatedCoils?.map((coil, i) => ({ ...coil, generationId: all[behind.findIndex(({ units }) => units.includes(i))]!.generationId })) : undefined
   return { kind: 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE', groupId: names.groupId, generationId, generatorId, service: 'HEATING_AND_COOLING', category: 'REVERSIBLE',
-    technology: 'OUTDOOR_AIR_TO_RECYCLED_AIR', indoorUnits: fans ? 'DUCTED' : 'NON_DUCTED', outdoorUnit: 'NON_DUCTED', ...machine, ...(fans ? { indoorFans: fans } : {}),
+    technology: 'OUTDOOR_AIR_TO_RECYCLED_AIR', indoorUnits: fans ? 'DUCTED' : 'NON_DUCTED', outdoorUnit: 'NON_DUCTED', ...machine, ...(fans ? { indoorFans: coils ? { ...fans, modulatedCoils: coils } : fans } : {}),
     ...(others ? { others } : {}), ...(more.length ? { otherGenerations: more } : {}) }
 }
 
@@ -166,6 +168,7 @@ const same = (items: readonly XmlNode[], others: readonly XmlNode[]) => items.ev
 
 /** One generation behind the units, with the part of the heat and of the cold that its units give (AMB-271). */
 interface Behind { readonly generation: XmlNode, readonly machines: readonly XmlNode[], readonly share: { readonly heating: number, readonly cooling: number }
+  /** The places of its units. */ readonly units: readonly number[]
   /** The homes that its machines serve, as one machine for each or together. */ readonly homes: number, /** Another group hangs on it too. */ readonly toOthers: boolean }
 interface Plant { readonly behind: readonly Behind[], /** One generation whose machines serve all homes of the group, and nobody else (AMB-261). */ readonly shared: boolean
   readonly water: readonly XmlNode[], /** The power of each sort of heater in one home, W. */ readonly powers: readonly number[] }
@@ -176,10 +179,10 @@ const whole = { heating: 1, cooling: 1 }
 /** AMB-271: each generation has the units that hang on it. Several machines of one must have no order. */
 function generationsOfUnits({ records, homes, flats, sharing }: Reading, units: readonly XmlNode[], warm: readonly XmlNode[]): Plant['behind'] | undefined {
   const part = (name: string, items: readonly XmlNode[]) => items.reduce((sum, item) => sum + (records.number(item, name) ?? Number.NaN), 0)
-  const behind = once(warm).map(generation => {
+  const behind = once(warm).map((generation): Behind | undefined => {
     const machines = reversiblesOf(records, generation), own = units.filter((_, i) => warm[i] === generation), toOthers = sharing?.generations.has(generation) ?? false
     const known = machines?.every(item => Number.isInteger(countOf(records, item)) && countOf(records, item) > 0) && (machines.length === 1 || records.number(generation, 'Type_Priorite') === 1)
-    return known && machines ? { generation, machines, toOthers, homes: toOthers ? sharing!.homes : homes, share: { heating: part('Rat_s_ch', own) / part('Rat_s_ch', units), cooling: part('Rat_s_fr', own) / part('Rat_s_fr', units) } } : undefined
+    return known && machines ? { generation, machines, toOthers, homes: toOthers ? sharing!.homes : homes, units: units.flatMap((_, i) => warm[i] === generation ? [i] : []), share: { heating: part('Rat_s_ch', own) / part('Rat_s_ch', units), cooling: part('Rat_s_fr', own) / part('Rat_s_fr', units) } } : undefined
   })
   return flats && behind.every((item): item is Behind => item !== undefined) ? behind : undefined
 }
@@ -189,7 +192,7 @@ function machinesOf(reading: Reading, units: readonly XmlNode[], warm: readonly 
   const { records, homes, flats, sharing } = reading, generations = once(warm), all = generations.map(item => reversiblesOf(records, item)), [machines] = all, generation = generations[0]!
   if (!machines || all.includes(undefined)) return undefined
   if (!generations.some(item => sharing?.generations.has(item))) {
-    const only = { generation, machines, share: whole, homes, toOthers: false }
+    const only = { generation, machines, share: whole, units: units.map((_, i) => i), homes, toOthers: false }
     if (machines.length === 1 && alike(generations) && all.reduce((sum, item) => sum + countOf(records, item![0]!), 0) === homes) return { behind: [only], shared: false }
     // Without priority the machines share each demand by their power. A cascade of several would need their order.
     const together = machines.every(item => Number.isInteger(countOf(records, item)) && countOf(records, item) > 0) && records.number(generation, 'Type_Priorite') === 1
