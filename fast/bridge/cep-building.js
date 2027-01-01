@@ -15,7 +15,7 @@ import { timetablesOf, timetablesOfUse } from './timetables.js'
 
 const sum = values => values.reduce((total, value) => total + value, 0)
 /** Changes with the layout that `engine/src/flat_building_cep.rs` reads. */
-export const VERSION = 2
+export const VERSION = 3
 /** What `hours` holds for each hour of the building, and `groupHours` for each hour of its group, in this order. Energy in Wh as used, with the light of halls, lifts and car parks in it. */
 export const hourColumnsCepBuilding = ['heating', 'cooling', 'hotWater', 'lighting', 'fans', 'pumps', 'lifts', 'appliances', 'heatingGas', 'hotWaterGas', 'heatingWood', 'heatingNetwork', 'hotWaterNetwork', 'coolingNetwork', 'panels', 'panelsUsed']
 export const hourColumnsCepGroup = ['airC', 'operativeC', 'heatingW', 'coolingW', 'heatingAuthorized', 'coolingAuthorized']
@@ -207,28 +207,28 @@ export const numbersOfCepBuilding = (prepared, climate, timetables, options) => 
 
 /** Homes that share the lifts, as the engine gives the electricity of whole lifts. */
 const homesOnLifts = ({ thc, building }) => thc?.installedUses.lifts?.zones.find(({ id }) => id === building.zones[0].id)?.numberOfDwellings ?? 1
-/** The answer of the engine without its very last numbers, one for each group. They are there only if water in pipes was warmer than 100 °C in some hour, and nothing in the answer says so. `fits`: whether an answer has its parts where they belong. */
-export const withoutHotWater = (answer, groups, fits) => fits(answer) ? answer : answer.subarray(0, answer.length - groups)
-/** Whether the hours stand at the end: then the column `flag` holds only 0 and 1. */
-export const endsWithHours = (columns, flag) => answer => {
-  for (let at = answer.length - 8760 * columns.length + columns.indexOf(flag); at < answer.length; at += columns.length) if (answer[at] !== 0 && answer[at] !== 1) return false
-  return true
-}
-/** Wood for hot water stands behind everything but the hours, and only with a wood boiler. It is what the other energies leave of the Cep, and that shows its place. */
-function woodForWater(answer) {
-  const sum = (from, to) => answer.subarray(from, to).reduce((all, kWh) => all + kWh, 0), left = answer[0] - lib.ELECTRIC_PRIMARY_FACTOR * (sum(11, 18) + answer[25]) - sum(19, 25)
-  return withoutHotWater(answer, 1, found => Math.abs(found.at(-1) - left) < 1e-6).at(-1)
+const NUMBERS_OF_A_BUILDING = 28
+/** What a year tells besides its result: a tank that stayed cold (AMB-290), and the hours in which water in pipes was colder than -50 or warmer than 100 °C (AMB-419). */
+export const noticesOf = (cold, extremeWaterHours) => ({ ...(cold ? { coldTank: true } : {}), ...(extremeWaterHours > 0 ? { extremeWaterHours } : {}) })
+/**
+ * The last parts of the answer of the engine, `# The answer` in `engine/src/flat_building_cep.rs`: the notices of each of `groups`, the numbers of each of several `buildings`, and wood for hot water, which is there only if `wood` burns somewhere.
+ * `end`: where the hours begin.
+ */
+export function endOfAnswer(answer, { groups, buildings = 0, wood = false, hours = false }) {
+  const end = answer.length - (hours ? 8760 * (hourColumnsCepBuilding.length + groups * hourColumnsCepGroup.length) : 0), woodAt = end - (wood ? 1 + buildings : 0), first = woodAt - NUMBERS_OF_A_BUILDING * buildings
+  return { end, notices: Array.from({ length: groups }, (_, i) => noticesOf(answer[34 + 7 * i], answer[first - groups + i])),
+    ofBuildings: Array.from({ length: buildings }, (_, b) => answer.subarray(first + NUMBERS_OF_A_BUILDING * b, first + NUMBERS_OF_A_BUILDING * (b + 1))), ...(wood ? { hotWaterWood: answer[woodAt] } : {}) }
 }
 /** kWh/m² of final and of primary energy, from the answer of the engine for one group. It has the lump sum for cooling in it. `whole`: the number of homes, if the engine calculated all of them and not their mean home. */
-export function cepOfBuilding(prepared, dh, given, hours = false, whole = undefined) {
-  const answer = hours ? withoutHotWater(given, 1, endsWithHours(hourColumnsCepGroup, 'coolingAuthorized')) : given, before = hours ? answer.subarray(0, answer.length - 8760 * (hourColumnsCepBuilding.length + hourColumnsCepGroup.length)) : answer
+export function cepOfBuilding(prepared, dh, answer, hours = false, whole = undefined) {
+  const { end, notices: [notices], hotWaterWood } = endOfAnswer(answer, { groups: 1, wood: burnsWood(prepared.thc?.sharedGasHeatingInstallation), hours })
   const [cep, cepNr, area] = answer, homes = whole === undefined ? homesOnLifts(prepared) : 1, part = (from, to) => [...answer.subarray(from, to)]
   const [heating, cooling, hotWater, lighting, fans, pumps, allLifts] = part(11, 19), [heatingGas, hotWaterGas, heatingWood, heatingNetwork] = part(19, 23), [coolingLumpSum, production, used] = part(25, 28), lifts = allLifts / homes
   const beyond = lib.ELECTRIC_PRIMARY_FACTOR * (allLifts - lifts), panels = prepared.thc?.photovoltaic ?? prepared.equipment?.photovoltaic
-  const found = { cep: cep - beyond, cepNr: cepNr - beyond, dh, referenceM2: area, bought: { heating, hotWater, lighting, fans, pumps, cooling, lifts, coolingLumpSum, heatingGas, hotWaterGas, heatingWood, ...(burnsWood(prepared.thc?.sharedGasHeatingInstallation) ? { hotWaterWood: woodForWater(before) } : {}), ...(heatingNetwork ? { heatingNetwork } : {}) },
-    ...(panels ? { panels: { production, used } } : {}), ...(answer[34] ? { coldTank: true } : {}) }
+  const found = { cep: cep - beyond, cepNr: cepNr - beyond, dh, referenceM2: area, bought: { heating, hotWater, lighting, fans, pumps, cooling, lifts, coolingLumpSum, heatingGas, hotWaterGas, heatingWood, ...(hotWaterWood === undefined ? {} : { hotWaterWood }), ...(heatingNetwork ? { heatingNetwork } : {}) },
+    ...(panels ? { panels: { production, used } } : {}), ...notices }
   if (!hours) return found
-  const width = hourColumnsCepBuilding.length, own = answer.length - 8760 * hourColumnsCepGroup.length, ofBuilding = answer.slice(own - 8760 * width, own)
+  const width = hourColumnsCepBuilding.length, own = end + 8760 * width, ofBuilding = answer.slice(end, own)
   for (let hour = 0; hour < 8760; hour++) ofBuilding[hour * width + hourColumnsCepBuilding.indexOf('lifts')] /= homes
   const ofGroup = answer.slice(own)
   if (whole > 1) {

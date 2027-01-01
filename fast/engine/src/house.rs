@@ -543,6 +543,7 @@ fn prepare(rules: &Rules, shell: &Shell, s: &Systems, climate: &Climate, theta_i
             shares,
             asked,
             cooling: None,
+            buffer: None,
             ground: None,
             systems,
             boiler,
