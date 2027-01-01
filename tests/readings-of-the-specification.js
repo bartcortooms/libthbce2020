@@ -31,10 +31,10 @@ export function windowsByHand(real, readings) {
 
 /** An exchanger without a coil stops where its stale air would leave it below 0 °C (AMB-168). */
 export function frost(real, readings) {
-  return { ...real, prepareOfficeVentilation: system => {
-    const running = real.prepareOfficeVentilation(system)
+  return { ...real, prepareOfficeVentilation: (system, ...rules) => {
+    const running = real.prepareOfficeVentilation(system, ...rules)
     if (!readings.ofTheSpecification) return running
-    const stopped = real.prepareOfficeVentilation({ ...system, unit: { ...system.unit, exchanger: 'NONE' } })
+    const stopped = real.prepareOfficeVentilation({ ...system, unit: { ...system.unit, exchanger: 'NONE' } }, ...rules)
     let suppliedK = 293.15
     return { ...running, advance: now => {
       const hour = running.advance(now), without = stopped.advance(now), { stale, drawn, blown, efficiency } = hour.unit

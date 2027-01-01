@@ -52,6 +52,12 @@ it('takes ducts of one unit with other shares in the heated volume as one, by th
   expect(codes(read([mouth, bare(mouth) + bare(other)]).blockers)).toContain('OFFICE_VENTILATION_VALUES')
 })
 
+it('takes the default area of the ducts where the file chooses it, whatever stands beside it (Eq. 424, AMB-656)', () => {
+  const areas = code => { const { supply, extract } = read(...['rep', 'souf'].map(side => [`<A_cond_${side}>20<`, `<valeur_surface_conduit_${side}>${code}</valeur_surface_conduit_${side}><A_cond_${side}>35<`])).declaration.officeEquipment.ventilation.unit; return [supply, extract].map(({ ducts }) => ducts.areaM2) }
+  // 0.05 m² for each of 400 m³/h.
+  expect([0, 1].map(areas)).toEqual([[20, 20], [35, 35]])
+})
+
 it('has the DH and the Bbio of the envelope import, without or with cooling', async () => {
   const { declaration, envelope } = importRseeOffice(file), climate = teachingClimate(siteOf(declaration))
   const { bbio, dh } = await simulate(compileBioclimatic(declaration, climate), { indicators: ['bbio', 'dh'] })
@@ -191,9 +197,10 @@ describe('the rule closest to official results', () => {
     const [published, closest, named] = [await run({}), await run({ comfortProfile: 'closest' }), await run({ comfortProfile: 'hypotheses:' + officeProfileWords('dh').join('+') })].map(({ detail }) => detail)
     expect(published.calculationBasis).toEqual({ kind: 'PUBLISHED_METHOD', profile: 'published' })
     expect([closest.calculationBasis.profile, closest.calculationBasis.rules.map(({ id }) => id).sort()]).toEqual(['closest', ['OPAQUE_WINTER_FACTOR', 'WINDOWS_ON_RETURN', 'NO_HORIZON_ON_WALLS', 'SHUTTER_DAY_ENDS_AT_21_UTC', 'BRIDGE_HORIZONTAL_SUN', 'DOUBLE_FLOW_AIR_MASS', 'AIR_DENSITY_WITHOUT_HUMIDITY', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX',
-      'BLIND_KEEPS_U_VALUE', 'BLIND_AS_IN_BBIO', 'ASSUMED_SHUTTER_LIMITS', 'WINDOWS_AT_SETPOINT', 'WINDOWS_FOLLOW_NIGHT', 'WINDOWS_IN_HEATING_SEASON', 'WINDOWS_TO_UNHEATED_SPACES', 'LAMPS_WARM_NEXT_HOUR', 'SEASON_AT_8_UTC', 'NO_ASSUMED_HOT_WATER', 'SLOW_STORAGE_STANDS_STILL', 'HOT_WATER_AT_FULL_LOAD', 'BOILER_HEAT_BY_SERVICE', 'BOILER_EFFICIENCY_IN_USE'].sort()])
+      'BLIND_KEEPS_U_VALUE', 'BLIND_AS_IN_BBIO', 'ASSUMED_SHUTTER_LIMITS', 'EVAPORATION_AS_PRINTED', 'EXCHANGER_WITHOUT_BYPASS_STAYS_ON', 'DUCTS_LEAK_IN_EXTRA_VENTILATION', 'WINDOWS_AT_SETPOINT', 'WINDOWS_FOLLOW_NIGHT', 'WINDOWS_IN_HEATING_SEASON', 'WINDOWS_TO_UNHEATED_SPACES', 'LAMPS_WARM_NEXT_HOUR', 'SEASON_AT_8_UTC', 'NO_ASSUMED_HOT_WATER', 'SLOW_STORAGE_STANDS_STILL', 'HOT_WATER_AT_FULL_LOAD', 'BOILER_HEAT_BY_SERVICE', 'BOILER_EFFICIENCY_IN_USE'].sort()])
     expect(closest.degreeHours).toBeLessThan(published.degreeHours)
     expect(named.degreeHours).toBe(closest.degreeHours)
+    expect((await run({ comfortProfile: 'hypotheses:evaporation' })).detail.degreeHours).toBeLessThan(published.degreeHours)
   }, 60_000)
   it('goes with windows that open by themselves, which leave less heat than people do', async () => {
     const open = declaration.building.envelope.windows.filter(bay => bay.aouvMaxFraction > 0).map(({ id }) => id)
@@ -355,7 +362,7 @@ describe('the energy', () => {
       expect(codes(approximated)).not.toContain('WINTER_AIR_TREATMENT')
       expect(ventilation.unit.preheating).toEqual({ outdoorBelowC: 14, supplyC: 18 })
       expect(heating).toEqual({ kind: 'HEAT_NETWORK', restart: 'CLOCK_WITH_ROOM_CONTROL', radiators: { ...flow, nominalFlowM3PerHour: 2, pumpPowerW: 20 }, airUnit: { ...flow, nominalFlowM3PerHour: 1, pumpPowerW: 30 },
-        substation: { network: 'LOW_TEMPERATURE_WATER', insulationClass: 2, count: 1, nominalPowerW: 60000, renewableShare: 0.7, location: 'HEATED_VOLUME' },
+        substation: { network: 'LOW_TEMPERATURE_WATER', insulationClass: 3, count: 1, nominalPowerW: 60000, renewableShare: 0.7, location: 'HEATED_VOLUME' },
         sharedPipes: { heatedLengthM: 80, heatedLinearUWattsPerMK: 0.3, unheatedLengthM: 0, unheatedLinearUWattsPerMK: 0, bufferThermalCoefficient: 1, pumpControl: 'VARIABLE_CONSTANT_PRESSURE', pumpPowerW: 100 } })
       expect(photovoltaic.fields[0].inverter.efficiency.points.map(point => point.loadRatio)).toEqual([0.05, 0.1, 0.2, 0.25, 0.5, 0.75, 1])
       const { office } = await simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), { indicators: ['cep', 'finalEnergy'] })

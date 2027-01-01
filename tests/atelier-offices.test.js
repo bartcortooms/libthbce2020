@@ -43,14 +43,15 @@ const closest = async house =>
     })
   ).office
 
+// Without hot water in the project the text assumes a tank, and the rules close to official none.
 // Both sets of rules for the two that differ most: heaters of their own, and one machine for heat, cold and water.
 const either = ['closest', 'text'],
   one = ['closest']
 describe.each([
-  ['electric heaters', electricOffice, 'Radiateurs et ballon', either],
-  ['air-to-air machines', machineOffice(), 'Pompes à chaleur et ballon', one],
-  ['a heat network and panels', networkOffice(), 'Échangeur et ballon', one],
-  ['one machine that also cools', floorOffice(), 'Pompe à chaleur et ballon', either]
+  ['electric heaters', electricOffice, ['Radiateurs', 'Radiateurs et ballon'], either],
+  ['air-to-air machines', machineOffice(), ['Pompes à chaleur'], one],
+  ['a heat network and panels', networkOffice(), ['Échangeur'], one],
+  ['one machine that also cools', floorOffice(), ['Pompe à chaleur et ballon', 'Pompe à chaleur et ballon'], either]
 ])('Offices with %s', (_, file, called, sets) => {
   let known
   const byClosest = () => (known ??= closest(declared(file)))
@@ -77,7 +78,7 @@ describe.each([
         expect(account.total).toBeCloseTo(cep.value, 6)
         expect(account.nr).toBeCloseTo(cepNr.value, 6)
         expect(Math.abs(sum - cep.value)).toBeLessThan(0.2)
-        expect(maker(run)).toBe(called)
+        expect(maker(run)).toBe(called[at])
         // All hours together buy what the year does. The summer allowance is no purchase.
         const hours = cepAccount(run, { from: 0, to: 8760 }),
           allowance = account.rows.find(({ use }) => use === 'allowance')?.points ?? 0

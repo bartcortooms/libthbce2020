@@ -183,9 +183,12 @@ fn work(s: &Site, j: &Json, w: &Work) -> Vec<f64> {
     v
 }
 fn office(s: &Site, timetables: usize) -> Vec<f64> {
+    office_with(s, timetables, work_unit([0.0; 2], [0.0; 2], &[0.0]))
+}
+fn office_with(s: &Site, timetables: usize, system: Vec<f64>) -> Vec<f64> {
     let j = read(&format!("{BUILDINGS}/{OFFICE}-house.json"));
     let litres = 1.25 * 480.0 * (1.0 - 0.5 * 0.05) * (1.0 - 0.05);
-    work(s, &j, &Work { usage: 3, timetables, rooms: OFFICE_ROOMS, spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, fans: vec![], aired: vec![], litres, plugs: 2.0, system: work_unit([0.0; 2], [0.0; 2], &[0.0]) })
+    work(s, &j, &Work { usage: 3, timetables, rooms: OFFICE_ROOMS, spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, fans: vec![], aired: vec![], litres, plugs: 2.0, system })
 }
 
 /// `office-with-electric-radiators.json`, calculation Th-D: a balanced unit with an exchanger and a bypass, and the lamps of the project.
@@ -216,6 +219,27 @@ fn rules_for_an_office() {
     });
     println!("DH of an office: {text} without moisture {dry} supply {supply}");
     assert!(start == text && dry != text && supply != text && supply != dry);
+    // Water in the stale air of its unit from 23 °C in the rooms.
+    let wet = joined(&[&v, &[1.0, 0.0, 0.0, 0.0, 2.0, 23.0, 0.0, 0.0]]);
+    let [water, printed] = ["", ",EVAPORATION_AS_PRINTED"].map(|more| {
+        s.rules = s.desk.rules(&format!("specification{more}")).unwrap();
+        s.run(&wet)[0]
+    });
+    println!("DH of an office with water in its stale air: {water}, as printed {printed}");
+    assert!(water < text && printed < water);
+    // The unit runs faster in summer nights. Without a bypass its exchanger warms the night air with one rule, and with the other one more air comes in through the leaks.
+    let faster = work_unit([2000.0, 2200.0], [700.0, 800.0], &[1.0, 22.0, 6.0, 24.0, 21.0, 2.0, 10.0, 22.0, 6.0, 24.0, 21.0, 2.0, 10.0]);
+    let n = faster.len();
+    let without = joined(&[&faster[..n - 7], &[0.0], &faster[n - 2..]]);
+    let [with_bypass, without] = [faster, without].map(|unit| {
+        let v = office_with(&s, t, unit);
+        ["", ",EXCHANGER_WITHOUT_BYPASS_STAYS_ON", ",DUCTS_LEAK_IN_EXTRA_VENTILATION"].map(|more| {
+            s.rules = s.desk.rules(&format!("specification{more}")).unwrap();
+            s.run(&v)[0]
+        })
+    });
+    println!("DH of an office with air at night: {with_bypass:?}, without a bypass {without:?}");
+    assert!(with_bypass[1] == with_bypass[0] && without[1] > without[0] && without[2] != without[0]);
 }
 
 /// The unit of `an_office_with_mixed_air`. `cold`: the flag of its cold coil, and what follows it.

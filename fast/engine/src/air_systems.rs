@@ -75,6 +75,9 @@ pub struct Side {
     pub flows: [f64; 2],
     pub leaks: [f64; 2],
     pub extra: f64,
+    /// What the ducts lose at the pressure of Table 60, m³/h, and whether they also do so against heat where the usual flow of the hour is 0.
+    pub leak: f64,
+    pub leaks_when_faster: bool,
     /// m² of duct, and the share of it in the heated volume.
     pub area: f64,
     pub inside: f64,
@@ -102,15 +105,17 @@ impl Side {
         };
         let flows = [0, 1].map(|k| terminals.iter().map(|t| t.flows[k]).sum::<f64>());
         // Eqs. 419 and 420. An hour without flow has no pressure in the ducts.
-        let leaks = flows.map(|q| if q == 0.0 { 0.0 } else { 3600.0 * leak * area * pressure.powf(0.667) });
-        Ok(Side { flows, leaks, extra: terminals.iter().map(|t| t.extra).sum(), area, inside: inside.unwrap_or(usual) })
+        let leak = 3600.0 * leak * area * pressure.powf(0.667);
+        let leaks = flows.map(|q| if q == 0.0 { 0.0 } else { leak });
+        Ok(Side { flows, leaks, leak, leaks_when_faster: false, extra: terminals.iter().map(|t| t.extra).sum(), area, inside: inside.unwrap_or(usual) })
     }
 
-    /// Eqs. 428 to 431 and 775: m³/h out of or into the rooms, and through the fan.
+    /// Eqs. 428 to 431 and 775: m³/h out of or into the rooms, and through the fan. By the text the leaks of an hour with stronger ventilation are those of its usual flow.
+    /// With the rule `DUCTS_LEAK_IN_EXTRA_VENTILATION` the stronger flow makes them too.
     #[inline]
     pub fn hour(&self, occupied: bool, extra: bool) -> (f64, f64) {
         let q = if extra { self.extra } else { self.flows[occupied as usize] };
-        let leaks = self.leaks[occupied as usize];
+        let leaks = if extra && self.leaks_when_faster && self.extra > 0.0 { self.leak } else { self.leaks[occupied as usize] };
         (q + self.inside * leaks, q + leaks)
     }
 
@@ -178,7 +183,8 @@ impl AirExchanger {
     #[inline]
     pub fn hour(&self, rules: &Rules, (theta_s, theta_rooms, q_s): (f64, f64, f64), (theta_an, q_n): (f64, f64), aut_ch: bool, extra: bool, wet: bool) -> Exchanged {
         // Eqs. 490 to 495 and 776.
-        let past = extra || !wet && self.bypass.is_some_and(|b| {
+        let stays_on = extra && self.bypass.is_none() && rules.exchanger_stays_on == ExchangerStaysOn::Closest;
+        let past = extra && !stays_on || !wet && self.bypass.is_some_and(|b| {
             let (outdoor, indoor) = if aut_ch { (b[0], b[1]) } else { (b[2], b[3]) };
             theta_an < theta_rooms && theta_an > outdoor && theta_rooms > indoor
         });
@@ -191,9 +197,11 @@ impl AirExchanger {
             }
             // Eqs. 506 to 511.
             let least = theta_s + (self.coldest - theta_s) * ratio / e;
-            if self.coil && aut_ch {
+            if stays_on {
+                // All protection rests (Eq. 778, p. 469).
+            } else if self.coil && aut_ch {
                 warmed = theta_an.max(least);
-            } else if theta_an < least {
+            } else if theta_an < least && (self.coil || rules.exchanger_runs == ExchangerRuns::Published) {
                 let stops = match rules.exchanger_frost {
                     ExchangerFrost::Stops => true,
                     ExchangerFrost::Never => false,
@@ -284,6 +292,16 @@ fn pump_of_a_humidifier(q: f64) -> f64 {
 pub fn evaporated((t, omega): (f64, f64), q: f64) -> (f64, f64, f64) {
     let to = omega.max((omega + 0.8 * most_water(t, omega)).min(0.8 * saturated(t)));
     (t - L_V / C_PA * (to - omega), to, pump_of_a_humidifier(q * (to - omega)))
+}
+
+/// The same in the stale air in front of the exchanger, Eqs. 476 to 486 (pp. 375 and 376).
+/// Rule `EVAPORATION_AS_PRINTED`: Eq. 478 adds the grams of Eq. 476 to kg. The sum is then above the limit of Eq. 479 in practice, so the air always comes out with that limit, 0.8 of saturated air of `t` °C. Air that was more humid comes out drier and warmer, and takes no water from the pump.
+pub fn stale_air_evaporated(rules: &Rules, (t, omega): (f64, f64), q: f64) -> (f64, f64, f64) {
+    if rules.evaporation == Evaporation::Published {
+        return evaporated((t, omega), q);
+    }
+    let to = 0.8 * saturated(t);
+    (t - L_V / C_PA * (to - omega), to, pump_of_a_humidifier(q * (to - omega).max(0.0)))
 }
 
 impl Moistener {
@@ -518,6 +536,16 @@ impl AirSystem {
         self.handler.as_ref().map(|h| h.treatment).or(self.unit.map(|u| u.treatment)).unwrap_or_default()
     }
 
+    /// For the rule `DUCTS_LEAK_IN_EXTRA_VENTILATION`, in a unit that blows in and draws out.
+    pub fn leak_when_faster(&mut self) {
+        if self.unit.is_some() {
+            self.groups.iter_mut().flat_map(|g| [&mut g.extract, &mut g.supply]).for_each(|s| s.leaks_when_faster = true);
+        }
+        if let Some(h) = &mut self.handler {
+            h.sides.iter_mut().flat_map(|s| s.extract.iter_mut().chain(&mut s.supply)).for_each(|s| s.leaks_when_faster = true);
+        }
+    }
+
     /// The air of an hour, added to `moved` for the groups of the zone. `occupied`: `I_vent` is above 0. `aut_ch`: a group of the unit is in its heating season.
     #[inline]
     pub fn hour(&mut self, rules: &Rules, air: &Air, hleg_deb: u8, occupied: bool, aut_ch: bool, rooms: &[Before], moved: &mut [Moved]) -> SystemHour {
@@ -568,7 +596,7 @@ impl AirSystem {
                 sum += m * r.omega;
                 plain += r.omega;
             }
-            (stale.0, _, pump) = evaporated((stale.0, if q > 0.0 { sum / q } else { plain / self.groups.len() as f64 }), stale.2);
+            (stale.0, _, pump) = stale_air_evaporated(rules, (stale.0, if q > 0.0 { sum / q } else { plain / self.groups.len() as f64 }), stale.2);
         }
         let x = u.exchanger.hour(rules, stale, (air.t_e, fresh), aut_ch, extra, works.stale);
         let mut y = Treated { t: behind_the_fan(x.fresh, fan_supply, fresh), omega: air.we, ..Default::default() };

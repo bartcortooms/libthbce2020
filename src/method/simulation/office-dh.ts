@@ -21,7 +21,7 @@ import { createBbioInternalAirState, createWeatherExternalAirState, densityWitho
 import type { AutomaticWindow } from '../core/ventilation/automatic-bay-opening.js';
 import { controlSeasonOf, prepareDhBayOpenings } from '../core/ventilation/dh-bay-opening.js';
 import type { InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
-import { prepareOfficeVentilation, type OfficeVentilation, type OfficeVentilationResult, warmthOfCoils } from '../core/ventilation/office-ventilation.js';
+import { prepareOfficeVentilation, type OfficeVentilation, type OfficeVentilationResult, unitRules, warmthOfCoils } from '../core/ventilation/office-ventilation.js';
 import { createGroupDhAccumulator, type GroupDhHour } from '../indicators/dh/index.js';
 import { CalculationMode } from '../utils/constants.js';
 import { celsius, celsiusToKelvin, kelvinToCelsius, kilogramsPerKilogram, metersPerSecond, watts, wattHours, wattsPerKelvin, type Kelvin, type Length } from '../utils/units.js';
@@ -146,7 +146,7 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
   const openings = prepareDhBayOpenings(building, windows === 'NONE' ? 'NONE' : { ...windows, initialTemperatureOnlyRatios: windows.bayIds.map(bayId => ({ bayId, ratio: 0 })) },
     { ...windowHypotheses(takes('WINDOWS_AT_SETPOINT'), takes), ...openingHypotheses(takes) }, equipment.automaticWindows);
   const rooms = prepareOfficeRooms(building, resolved, equipment);
-  const ventilation = prepareOfficeVentilation(equipment.ventilation), use = useScenario(zone.usage);
+  const ventilation = prepareOfficeVentilation(equipment.ventilation, unitRules(takes)), use = useScenario(zone.usage);
   const emitter = emitterOfOffices(equipment), boilers = boilersOf(equipment.heating, groupId, generatorRulesOf(id => id !== 'WOOD_BOILER_LOSS_OF_2012' && id !== 'WOOD_BOILER_IN_USE_OF_2012' && id !== 'BOILER_ELECTRICITY_ON_ONE_LINE' && takes(id)));
   const warmSide = warmSideOf(equipment, group, building.location, boilers);
 

@@ -25,13 +25,13 @@ export function gasCondensing(records: Records, record: XmlNode) {
   return condenses(records, record) && records.number(record, 'Combustible_Gaz') === 0 && records.number(record, 'Id_Fou_Gen_1') === 4 && Number.isInteger(count) && count >= 1 && records.off(record, 'Is_Cogeneration')
 }
 
-/** The place of a heat carrier in Table 247, and that of a class of insulation: the class itself (AMB-252). */
+/** The place of a heat carrier in Table 247, and the class of insulation by its place there: the table prints class 4 first (AMB-252). */
 const networks: readonly HeatNetworkKind[] = ['LOW_TEMPERATURE_WATER', 'HIGH_TEMPERATURE_WATER', 'LOW_PRESSURE_STEAM', 'HIGH_PRESSURE_STEAM']
-const classes = [1, 2, 3, 4] as const
+const classes = [4, 3, 2, 1] as const
 
 /** What the file says of the substation, or undefined when a value is missing. The renewable part of the network stands with the building. */
 export function substationValues(records: Records, record: XmlNode) {
-  const nominalPower = 1000 * (records.amount(record, 'P_Ess') ?? 0), network = networks[records.number(record, 'Reseau_Chaleur') ?? -1], insulationClass = classes.find(item => item === records.number(record, 'Isolation_Du_Reseau'))
+  const nominalPower = 1000 * (records.amount(record, 'P_Ess') ?? 0), network = networks[records.number(record, 'Reseau_Chaleur') ?? -1], insulationClass = classes[(records.number(record, 'Isolation_Du_Reseau') ?? 0) - 1]
   const renewableShare = records.number(records.building, 'RatENR_rdch')
   return nominalPower > 0 && network && insulationClass && renewableShare !== undefined && renewableShare >= 0 && renewableShare <= 1 ? { network, insulationClass, nominalPower, renewableShare } : undefined
 }

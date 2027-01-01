@@ -303,7 +303,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-312 | No second test beside a backup in the same tank | [Hot water tanks and pipes](hot-water.md#domestic-hot-water-and-storage) |
 | AMB-313 | The bath in a study file | [Hot water tanks and pipes](hot-water.md#domestic-hot-water-and-storage) |
 | AMB-314 | Hot water of a gas boiler outside the heating season | [Boilers and stoves of a home](boilers.md#gas-boilers) |
-| AMB-315 | Hot water on the last day of the year | [Hot water tanks and pipes](hot-water.md#domestic-hot-water-and-storage) |
+| AMB-315 | Hot water of homes on the last day of the year | [Hot water tanks and pipes](hot-water.md#domestic-hot-water-and-storage) |
 | AMB-316 | Heat from the tank before the first hour | [Hot water tanks and pipes](hot-water.md#domestic-hot-water-and-storage) |
 | AMB-317 | The heating clock after 31 December | [Heating and cooling seasons](seasons.md#heating-and-cooling-seasons) |
 | AMB-318 | Power at rest of a reversible machine in cooling | [Air-to-air heat pumps and cooling](air-to-air.md#cooling) |
@@ -501,4 +501,8 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-649 | The equipment of several uses in a study file | [Zones and groups that share their air](zones.md#several-uses-in-one-building) |
 | AMB-650 | Gas and wood boilers of offices and teaching | [Offices](offices.md#cep-of-offices) |
 | AMB-651 | A wood boiler at work, closest to official results | [Shared boilers and heat networks](shared-boilers.md#wood-boilers) |
+| AMB-653 | Water that evaporates in the stale air, closest to official results | [Offices](offices.md#dh-of-offices) |
+| AMB-654 | Extra ventilation in a unit without a bypass | [Offices](offices.md#dh-of-offices) |
+| AMB-655 | Leaks of the ducts during extra ventilation | [Offices](offices.md#dh-of-offices) |
+| AMB-656 | The area of the ducts of offices in a study file | [Offices](offices.md#dh-of-offices) |
 | AMB-657 | The season of plants on walls and of trees | [Walls, ground and unheated spaces](walls.md#walls-and-what-meets-them) |

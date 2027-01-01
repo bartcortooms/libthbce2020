@@ -85,6 +85,9 @@ it('runs the extra ventilation and the evaporative cooling of offices without co
   const [supply, extract] = [unit.fans.supply, unit.fans.extract].map(fan => ({ ...fan, extraW: 400 }))
   const airy = run({ supply: more(unit.supply), extract: more(unit.extract), fans: { supply, extract }, extraVentilation: { when: 'SUMMER_NIGHTS', summer: settings, restOfYear: settings } })
   const damp = run({ evaporativeCooling: { roomsAboveC: 24 } })
+  // The printed unit of the humidity cools more (AMB-653).
+  const printed = calculateOfficeEnergyYear({ ...input, equipment: { ...equipment, energyProfile: 'hypotheses:evaporation', ventilation: { ...equipment.ventilation, unit: { ...unit, evaporativeCooling: { roomsAboveC: 24 } } } } })
+  expect(printed.ventilation).toBeGreaterThan(damp.uses.ventilation)
   const july = found => found.slice(4344, 5088).reduce((sum, { end }) => sum + end.operativeC, 0) / 744
   expect(airy.uses.ventilation).toBeGreaterThan(year.ventilation)
   for (const { found } of [airy, damp]) expect(july(found)).toBeLessThan(july(hours) - 0.1)
@@ -139,7 +142,7 @@ describe('the report', () => {
     const [closest, cepAlone] = [await run({ comfortProfile: 'closest', energyProfile: 'closest', hotWater: { kind: 'NONE_IN_THE_PROJECT' } }), await run({ energyProfile: 'closest' })]
     const rules = ({ office: { cep } }) => cep.detail.comparison?.rules.map(({ id }) => id)
     const ofBoilers = ['HOT_WATER_AT_FULL_LOAD', 'BOILER_ELECTRICITY_ON_ONE_LINE', 'BOILER_HEAT_BY_SERVICE', 'BOILER_EFFICIENCY_IN_USE', 'WOOD_BOILER_LOSS_OF_2012', 'WOOD_BOILER_IN_USE_OF_2012']
-    expect(rules(closest).sort()).toEqual(['WINDOWS_ON_RETURN', 'DOUBLE_FLOW_AIR_MASS', 'AIR_DENSITY_WITHOUT_HUMIDITY', 'TANK_ROOM_20C', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'ASSUMED_SHUTTER_LIMITS', 'HEATING_START_SUM', 'LIFT_TRIPS', 'CAR_PARK_DETECTED_ALL_DAY',
+    expect(rules(closest).sort()).toEqual(['WINDOWS_ON_RETURN', 'DOUBLE_FLOW_AIR_MASS', 'AIR_DENSITY_WITHOUT_HUMIDITY', 'TANK_ROOM_20C', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'ASSUMED_SHUTTER_LIMITS', 'HEATING_START_SUM', 'EVAPORATION_AS_PRINTED', 'EXCHANGER_WITHOUT_BYPASS_STAYS_ON', 'DUCTS_LEAK_IN_EXTRA_VENTILATION', 'LIFT_TRIPS', 'CAR_PARK_DETECTED_ALL_DAY',
       'WINDOWS_FOLLOW_NIGHT', 'WINDOWS_IN_HEATING_SEASON', 'WINDOWS_TO_UNHEATED_SPACES', 'LAMPS_WARM_NEXT_HOUR', 'SEASON_AT_8_UTC', 'NO_ASSUMED_HOT_WATER', 'EQUIPMENT_FOLLOWS_AT_ONCE', 'STANDBY_OF_COOLING_MODE', 'INVERTER_CURVE_POINTS', 'PANEL_TILT_AS_RADIANS',
       ...ofBoilers].sort())
     expect(rules(report)).toBeUndefined()
