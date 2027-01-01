@@ -241,6 +241,8 @@ export interface IndoorUnitFans {
 export interface ModulatedCoil {
   /** The part of this emitter in the cold of the group. All parts add up to one. */
   readonly share: number;
+  /** AMB-271: the generation that this emitter hangs on, where the group has several. That one gives the cold which dries the air at this coil. */
+  readonly generationId?: string;
   readonly highSpeedM3PerHour: number;
   readonly middleSpeedM3PerHour: number;
   readonly lowSpeedM3PerHour: number;
@@ -497,7 +499,7 @@ function modulatedCoilIssue(coils: unknown): Refusal | undefined {
   for (const [index, coil] of coils.entries()) {
     const at = `${path}[${index}]`;
     if (!isRecord(coil)) return missingObject(at, coil);
-    const stray = Object.keys(coil).find(key => !(coilKeys as readonly string[]).includes(key));
+    const stray = Object.keys(coil).find(key => key !== 'generationId' && !(coilKeys as readonly string[]).includes(key));
     if (stray !== undefined) return refuse(`${at}.${stray}`, 'INVALID_DECLARATION', 'undeclared key; nothing installed is ignored.');
     const wrong = coilKeys.find(key => !(typeof coil[key] === 'number' && Number.isFinite(coil[key]) && coil[key] > 0));
     if (wrong !== undefined) return refuse(`${at}.${wrong}`, coil[wrong] === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', 'Declare the part of the cold and the air that the fan moves at each speed, above 0.');
@@ -535,8 +537,18 @@ function otherGenerationIssues(product: AirToAirReversibleGenerator): readonly R
   });
   if (issues.length > 0) return issues;
   const all = [product, ...(more ?? [])];
-  return (['heating', 'cooling'] as const).every(use => addUp(all.map(({ share }) => share === undefined ? 1 : share[use]))) ? []
-    : [refuse('.share', 'INVALID_DECLARATION', 'The parts of all generations in the heat, and in the cold, add up to 1.')];
+  if (!(['heating', 'cooling'] as const).every(use => addUp(all.map(({ share }) => share === undefined ? 1 : share[use])))) return [refuse('.share', 'INVALID_DECLARATION', 'The parts of all generations in the heat, and in the cold, add up to 1.')];
+  const coils = coilsOfGenerationsIssue(product, all);
+  return coils === undefined ? [] : [coils];
+}
+/** AMB-271: each coil names the generation that it hangs on, and those of one generation have its part of the cold. */
+function coilsOfGenerationsIssue({ indoorFans }: AirToAirReversibleGenerator, all: readonly Pick<OtherReversibleGeneration, 'generationId' | 'share'>[]): Refusal | undefined {
+  const coils = indoorFans?.modulatedCoils, path = '.indoorFans.modulatedCoils';
+  if (coils === undefined || (all.length === 1 && coils.every(({ generationId }) => generationId === undefined))) return undefined;
+  const lost = coils.findIndex(({ generationId }) => !all.some(one => one.generationId === generationId));
+  if (lost >= 0) return refuse(`${path}[${lost}].generationId`, coils[lost]!.generationId === undefined ? 'MISSING_INPUT' : 'INVALID_DECLARATION', 'Name the generation of the indoor units that this coil hangs on.');
+  const matches = all.every(({ generationId, share }) => Math.abs(coils.reduce((sum, coil) => sum + (coil.generationId === generationId ? coil.share : 0), 0) - (share?.cooling ?? 1)) <= SHARES_TOLERANCE);
+  return matches ? undefined : refuse(path, 'INVALID_DECLARATION', 'The coils of each generation have together its part of the cold.');
 }
 
 /** AMB-271: another generation as a whole declaration, with what it shares with the first. */
