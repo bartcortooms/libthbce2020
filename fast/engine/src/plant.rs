@@ -303,6 +303,16 @@ fn run_boiler(rules: &Rules, b: &Boiler, e: &Equipment, state: &mut BoilerState,
 impl<'a> HousePlant<'a> {
     pub fn new(rules: &'a Rules, calc: Calc, hours: &'a [Hour], schedule: &'a Schedule, climate: &'a Climate, e: &'a mut Equipment) -> Self {
         let (n, water) = (e.systems.len(), e.first.map_or(50.0, |f| f.1[2]));
+        if calc == Calc::ThC {
+            if rules.draw_steps == DrawSteps::Closest {
+                if let WaterSource::Element { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::BoilerTank { tank, .. } = &mut e.water {
+                    tank.in_steps_of_the_second();
+                }
+            }
+            if rules.wood_boiler_loss == WoodBoilerLoss::Closest {
+                e.boiler = e.boiler.map(Boiler::with_the_loss_of_2012);
+            }
+        }
         HousePlant {
             rules, calc, hours, schedule, climate, e,
             months: Default::default(),
