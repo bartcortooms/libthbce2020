@@ -43,7 +43,9 @@ describe('a heat pump for the rooms of several flats', () => {
   }, 120000)
 
   it('gives the same as two zones that are alike', async () => {
-    const whole = computed(await simulate(compileDeclaration(flats(pump => { equip(pump); pump.installation.homes = homes }), climate)))
+    const study = compileDeclaration(flats(pump => { equip(pump); pump.installation.homes = homes }), climate), whole = computed(await simulate(study)), fast = await loadFast()
+    near(fast.dh(study).dh, whole.dh.value, 'the DH of the fast calculation', 1e-7)
+    near(fast.cep(study).cep, whole.cep.value, 'the Cep of the fast calculation', 1e-5)
     const both = await runZones(zonesOnOneHeatingPump(house, { change: equip, counts }))
     for (const zone of both.zones) for (const key of ['dh', 'cep', 'finalEnergy']) near(zone[key].value, whole[key].value, key, key === 'dh' ? 1e-7 : 1e-5)
   }, 120000)
@@ -117,5 +119,11 @@ describe('what is refused', () => {
   it('is a number of homes that is not that of the building', async () => {
     const wrong = await simulate(compileDeclaration(flats(({ installation }) => { installation.homes = 3 }), climate)).catch(error => error)
     expect(JSON.stringify(wrong.issues ?? wrong)).toMatch(/installation\.homes/)
+  })
+  it('is not a house with `homes: 1`, which is the ordinary machine for the fast calculation too', async () => {
+    const fast = await loadFast()
+    const one = globalThis.structuredClone(house)
+    heatingPumpIn(one).installation.homes = 1
+    near(fast.dh(compileDeclaration(one, climate)).dh, (await simulate(compileDeclaration(house, climate), { indicators: ['dh'] })).dh.value, 'dh', 1e-6)
   })
 })

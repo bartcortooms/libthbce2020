@@ -110,6 +110,7 @@ impl Place {
             fans: &h.fans,
             local: &h.local,
             coil: Coil::REFRIGERANT,
+            coolers: &[],
             storage: None,
             omega_first: None,
             start: Some([air, air, mass, moisture]),

@@ -1,7 +1,7 @@
 // The groups of a zone, or of the two zones of a building, whose years run side by side: what they share, and one year of all (AMB-230, AMB-233, AMB-430).
 import { simulateBeside, type SimulationOptions } from './simulate.js'
 import type { Study } from './study.js'
-import { check, checkAirMachines, checkPlant, generationsOf, GROUPS, haveOnePlant, homesOnPlant, isAirMachines, isPlantKind, plantGenerationOf, same, type Sharers } from './common-plant.js'
+import { check, checkAirMachines, checkPlant, cooledWith, generationsOf, GROUPS, haveOnePlant, homesOnPlant, isAirMachines, isPlantKind, plantGenerationOf, same, type Sharers } from './common-plant.js'
 import { spacesBeside } from './shared-spaces.js'
 import type { StudyDeclaration } from './house.js'
 import type { Indicator, Report } from './report.js'
@@ -123,7 +123,7 @@ async function yearOfAll(zones: readonly ZoneOfGroups[], members: Members, asked
     return own ? { plant: { homes: homes[i]!, homesTogether: total(own.map(k => homes[k]!)), areaShare: areas[i]! / total(own.map(k => areas[k]!)) } } : {}
   }
   const year = async (options: SimulationOptions, used: readonly (readonly number[])[]) => {
-    const { onProgress: progress, ...rest } = options, season = seasonsTogether(seasons), uses: number[][] = studies.map(() => [])
+    const { onProgress: progress, ...rest } = options, season = seasonsTogether(seasons, cooledWith(declared, seasons)), uses: number[][] = studies.map(() => [])
     // What all others use in an hour, for their part of the panels (AMB-224).
     const others = (i: number) => (used[i] ?? []).map((_, hour) => total(used.map((of, k) => k === i ? 0 : of[hour]!)))
     const reports = await yearsTogether(studies, rest, { word: zones.length === 1 ? 'group' : 'member', ids: zones.flatMap(({ ids }) => ids), homes,

@@ -84,8 +84,12 @@ export async function yearsTogether(studies: readonly Study[], asked: Omit<Simul
   }))
 }
 
-/** The own season of a day is known before that day starts, so the years need not be repeated for it (AMB-233). `besides` names those that share a generation with each. */
-export function seasonsTogether(besides: readonly (readonly number[])[]) {
-  const own: boolean[][] = besides.map(() => [])
-  return { own, of: (i: number) => besides[i]!.length ? { season: { own: own[i]!, others: (day: number) => besides[i]!.some(k => own[k]![day] === true) } } : {} }
+/**
+ * All years end an hour before one of them starts the next, so the own seasons of each are known in time and no year is repeated (AMB-233).
+ * `besides` names those that share a generation with each, and `cooled` those that one machine cools with it.
+ */
+export function seasonsTogether(besides: readonly (readonly number[])[], cooled: readonly (readonly number[])[]) {
+  const own: boolean[][] = besides.map(() => []), cooling: boolean[][] = besides.map(() => [])
+  const of = (all: readonly boolean[][], i: number, others: readonly number[]) => ({ own: all[i]!, others: (hour: number) => others.some(k => all[k]![hour] === true) })
+  return { own, of: (i: number) => besides[i]!.length ? { season: { ...of(own, i, besides[i]!), ...(cooled[i]!.length && { cooling: of(cooling, i, cooled[i]!) }) } } : {} }
 }

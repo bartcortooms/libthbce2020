@@ -152,6 +152,8 @@ pub struct Generation {
     pub place: Place,
     pub heat: Option<SharedHeat>,
     pub water: Option<(Loop, WaterBy)>,
+    /// So many equal tanks, each with its own heater as in `water`: `Nb_assembl` of `tank-draw` and `tank-totals` (pp. 1159 and 1163). 1 without a tank.
+    pub tanks: f64,
     /// One after the other, or all together, each with its part of the nominal power.
     pub in_turn: bool,
     /// With their nominal power, W.
@@ -159,6 +161,14 @@ pub struct Generation {
 }
 
 impl Generation {
+    /// The place in the list of the heater that makes the hot water, if it is a boiler or a network: the first one, or behind a heat pump that has no part in it the second (p. 1431).
+    pub fn makes_the_water(&self) -> usize {
+        matches!(self.heaters.first(), Some((Heater::Pump(..), _))) as usize
+    }
+    /// The place of the boiler that is the second heater of a tank. Behind a heat pump for hot water alone it is the only boiler, and else the second heater of the rooms.
+    pub fn helps_the_tank(&self) -> usize {
+        if matches!(self.water, Some((_, WaterBy::OwnPump(..)))) { self.heaters.iter().position(|h| matches!(h.0, Heater::Boiler(_))).unwrap_or(0) } else { 1 }
+    }
     /// Every group that it serves, once. `coils`: those behind ventilation units.
     pub fn groups(&self, coils: &[usize]) -> Vec<usize> {
         let mut l: Vec<usize> = self.heat.iter().flat_map(|h| &h.pipes.groups).chain(self.water.iter().flat_map(|w| &w.0.groups)).chain(coils).copied().collect();
@@ -193,15 +203,18 @@ pub struct Outside {
 /// Wh of an hour.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct GenerationHour {
-    /// Electricity for heating and hot water, gas for both, and electricity for distribution.
+    /// Electricity for heating and hot water, and gas and wood for both.
     pub electricity: [f64; 2],
     pub gas: [f64; 2],
+    pub wood: [f64; 2],
     /// Heat of a network for both, and that of it which is not renewable.
     pub network: [f64; 2],
-    pub network_nr: f64,
-    pub distribution: f64,
-    /// Heat asked of the generation for the pipes of the groups, with the losses of the shared pipes.
+    pub network_nr: [f64; 2],
+    /// Of the shared pipes for heating and for hot water.
+    pub distribution: [f64; 2],
+    /// Heat asked of the generation for the pipes of the groups, with the losses of the shared pipes, and that of the hot water.
     pub heat: f64,
+    pub water: f64,
     /// Lost inside the heated volume: by the shared heating pipes, the loop, and the heaters with their tank.
     pub inside: [f64; 3],
 }
@@ -270,6 +283,19 @@ pub struct Running<'a> {
 impl<'a> Running<'a> {
     /// `nets`: the pipes of its groups. `theta_taps`: the warmest hot water of its groups, °C.
     pub fn new(rules: &'a Rules, calc: Calc, g: &Generation, nets: &[HeatingPipes], theta_taps: f64) -> Self {
+        let mut g = g.clone();
+        if calc == Calc::ThC {
+            if rules.draw_steps == DrawSteps::Closest {
+                g.water.iter_mut().filter_map(|w| w.1.tank_mut()).for_each(Tank::in_steps_of_the_second);
+            }
+            if rules.wood_boiler_loss == WoodBoilerLoss::Closest {
+                for h in &mut g.heaters {
+                    if let Heater::Boiler(b) = &mut h.0 {
+                        *b = b.with_the_loss_of_2012();
+                    }
+                }
+            }
+        }
         Running {
             rules,
             calc,
@@ -284,7 +310,7 @@ impl<'a> Running<'a> {
             theta: 50.0,
             boilers: vec![BoilerState::default(); g.heaters.len()],
             cold: 0,
-            g: g.clone(),
+            g,
         }
     }
 
@@ -301,7 +327,7 @@ impl<'a> Running<'a> {
     /// Heat of a tank in the hour before the first, Wh inside, by the rule `recovered-losses.before-the-first-hour`.
     pub fn before(&self, theta_e: f64) -> f64 {
         match self.g.water.as_ref().and_then(|w| w.1.tank()) {
-            Some(tank) if self.rules.recovery_start == RecoveryStart::Tank && self.g.place.is_inside() => tank.ua * (tank.now[0] - self.g.place.air(self.g.heat.is_some(), false, theta_e)),
+            Some(tank) if self.rules.recovery_start == RecoveryStart::Tank && self.g.place.is_inside() => self.g.tanks * tank.loses(self.g.place.air(self.g.heat.is_some(), false, theta_e)),
             _ => 0.0,
         }
     }
@@ -329,7 +355,7 @@ impl<'a> Running<'a> {
                 let (lost, outside) = h.pipes.losses(on, mean, o.theta_e);
                 q += lost + outside;
                 out.inside[0] = lost;
-                out.distribution += h.pump_power * on * h.pump.share(a.nets.iter().map(|w| w.q_eff).sum::<f64>().max(self.q_resid) / self.q_nom);
+                out.distribution[0] += h.pump_power * on * h.pump.share(a.nets.iter().map(|w| w.q_eff).sum::<f64>().max(self.q_resid) / self.q_nom);
             }
         }
         out.heat = q;
@@ -343,24 +369,29 @@ impl<'a> Running<'a> {
         let (mut asked, mut enters) = (0.0, o.theta_cw);
         if let Some((l, _)) = &self.g.water {
             let y = l.hour(a.water, self.theta_taps, a.on, o);
-            (asked, enters) = (y.asks, y.enters);
-            out.inside[1] = y.inside;
+            asked = y.asks;
+            if !(rules.tank_refill == TankRefill::Closest && self.calc == Calc::ThC && l.kind == LoopKind::Loop) {
+                enters = y.enters;
+            }
+            (out.water, out.inside[1]) = (y.asks, y.inside);
             // The heater in the loop belongs to the generation (p. 687).
             out.electricity[1] += y.heater;
-            out.distribution += y.distribution;
+            out.distribution[1] += y.distribution;
         }
         let w_req = asked + self.water.rest();
+        // Eqs. 1952, 1960 and 1961: each of the equal tanks gets its part of the demand, and what one of them uses, loses and leaves over counts for all.
+        let tanks = self.g.tanks;
         let (mut left, mut tank_heat) = (0.0, 0.0);
         let own_pump = matches!(self.g.water, Some((_, WaterBy::OwnPump(..))));
         let cool = own_pump && rules.tank_room == TankRoom::Closest || self.electric_tank_at_20();
         if let Some(tank) = self.g.water.as_mut().and_then(|w| w.1.tank_mut()) {
             let around = self.g.place.air(season || cool, summer, o.theta_e);
-            let lost = tank.begin(around);
+            let lost = tanks * tank.begin(around);
             self.year.tank_lost += lost;
             if inside {
                 out.inside[2] += lost;
             }
-            left = tank.draw(rules, w_req, 3, 0, tank.data.departure.max(self.theta_taps), enters);
+            left = tanks * tank.draw(rules, w_req / tanks, 3, 0, tank.data.departure.max(self.theta_taps), enters);
             tank_heat = tank.asked(rules, o.hleg_deb);
         }
 
@@ -371,7 +402,7 @@ impl<'a> Running<'a> {
             match by {
                 WaterBy::Element(tank, power) => {
                     let q = tank_heat.min(*power);
-                    out.electricity[1] += q + tank.end([q, 0.0, 0.0, 0.0]);
+                    out.electricity[1] += tanks * (q + tank.end([q, 0.0, 0.0, 0.0]));
                 }
                 WaterBy::OwnPump(tank, exchanger, m, source) => {
                     let am = from(source.map(|s| s.0), sources);
@@ -379,9 +410,9 @@ impl<'a> Running<'a> {
                     let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, m.table.full_load(am, t).1, tank.data.litres) } else { t };
                     let m = in_an_hour(rules, &m.part, &m.limits, m.table.full_load(am, aval), am, aval, tank_heat, true, 1.0)?;
                     if let Some((s, nominal)) = *source {
-                        sources[s].loads.push(Load { nominal, does: [false, true, false], water: m.tau, left: 1.0 - m.tau, into: -m.taken, ..Default::default() });
+                        sources[s].loads.push(Load { nominal: tanks * nominal, does: [false, true, false], water: m.tau, left: 1.0 - m.tau, into: -tanks * m.taken, ..Default::default() });
                     }
-                    out.electricity[1] += m.q_cons + tank.end([m.q_fou, 0.0, 0.0, 0.0]);
+                    out.electricity[1] += tanks * (m.q_cons + tank.end([m.q_fou, 0.0, 0.0, 0.0]));
                 }
                 WaterBy::Instant(power) => {
                     let q = w_req.min(*power);
@@ -427,6 +458,8 @@ impl<'a> Running<'a> {
         let power: f64 = self.g.heaters.iter().skip(cold.asked as usize).map(|h| h.1).sum();
         let mut open = if season { all } else { 0.0 };
         let mut given = 0.0;
+        // The heater of the hot water, if one of these makes it alone, and the one that helps a heat pump in its tank.
+        let (water_at, backup_at) = (self.g.makes_the_water(), self.g.helps_the_tank());
         for (k, (heater, nominal)) in self.g.heaters.iter().enumerate() {
             // The last heater of a cascade, or the only one, does not count in a restart.
             let left_out = self.g.in_turn && a.restart && season && k + 1 == n && (n > 1 || rules.single_restart == SingleRestart::AsPrinted);
@@ -438,7 +471,7 @@ impl<'a> Running<'a> {
             }
             let free = if k == 0 { free } else { 1.0 };
             let mut gives = 0.0;
-            let makes_water = k == 0 && matches!(self.g.water, Some((_, WaterBy::FirstBoiler(..) | WaterBy::Direct(_))));
+            let makes_water = k == water_at && matches!(self.g.water, Some((_, WaterBy::FirstBoiler(..) | WaterBy::Direct(_))));
             match heater {
                 Heater::Joule(w) => {
                     gives = asks.min(*w);
@@ -482,12 +515,18 @@ impl<'a> Running<'a> {
                         gives = y.given;
                         taken[0] = y.taken;
                     }
-                    for (sum, wh) in out.network.iter_mut().zip(taken) {
+                    for ((sum, nr), wh) in out.network.iter_mut().zip(&mut out.network_nr).zip(taken) {
                         *sum += wh;
-                        out.network_nr += (1.0 - n.renewable) * wh;
+                        *nr += (1.0 - n.renewable) * wh;
                     }
                 }
                 Heater::Boiler(b) => {
+                    // This heater may also be the second one of the tank (step 4, p. 1161). The first one has ended its part above.
+                    let backup = if k == backup_at { self.g.water.as_ref().and_then(|w| w.1.tank()).and_then(Tank::backup_asks) } else { None };
+                    if let Some(x) = backup {
+                        first_water = (x.q, if x.q > 0.0 { x.exchanger.water(rules, x.meets, x.q, b.power(), x.litres) } else { x.meets });
+                    }
+                    let makes_water = makes_water || backup.is_some();
                     let y = b.hour(
                         &BoilerInput {
                             heats: self.g.heat.is_some(),
@@ -501,21 +540,26 @@ impl<'a> Running<'a> {
                             inside,
                             full_load: rules.summer_boiler == SummerBoiler::Closest,
                             one_line: rules.boiler_electricity == BoilerElectricity::Closest,
+                            loss_at_70: rules.wood_loss == WoodLoss::At70Degrees,
                         },
                         &mut self.boilers[k],
                     )?;
                     gives = y.q_fou_ch;
                     out.electricity[1] += y.w_ecs;
-                    out.gas[1] += y.fuel_ecs;
+                    let fuel = if b.burns_wood() { &mut out.wood } else { &mut out.gas };
+                    fuel[1] += y.fuel_ecs;
                     if !left_out {
                         out.electricity[0] += y.w_ch;
-                        out.gas[0] += y.fuel_ch;
+                        fuel[0] += y.fuel_ch;
                     }
                     // Reading fuel-at-rest-in-a-restart: nor do its losses for the rooms warm them.
                     out.inside[2] += y.phi_vc - if left_out && rules.restart_losses == RestartLosses::TakenOff { y.phi_vc_ch } else { 0.0 };
+                    if let (Some(_), Some(tank)) = (backup, self.g.water.as_mut().and_then(|w| w.1.tank_mut())) {
+                        tank.backup(y.q_fou_ecs);
+                    }
                     match &mut self.g.water {
-                        Some((_, WaterBy::FirstBoiler(tank, ..))) if k == 0 => out.electricity[1] += tank.end([y.q_fou_ecs, 0.0, 0.0, 0.0]),
-                        Some((_, WaterBy::Direct(_))) if k == 0 => left = w_req - y.q_fou_ecs,
+                        Some((_, WaterBy::FirstBoiler(tank, ..))) if makes_water => out.electricity[1] += tank.end([y.q_fou_ecs, 0.0, 0.0, 0.0]),
+                        Some((_, WaterBy::Direct(_))) if makes_water => left = w_req - y.q_fou_ecs,
                         _ => {}
                     }
                 }
@@ -534,7 +578,7 @@ impl<'a> Running<'a> {
         y.hours_water_missing += (self.water.rest() > 0.0) as u32;
         // p. 1162: more than a week below 55 °C is a message.
         if let Some(tank) = self.g.water.as_ref().and_then(|w| w.1.tank()) {
-            self.cold = if tank.now[3] < 55.0 { self.cold + 1 } else { 0 };
+            self.cold = if tank.last().now[3] < 55.0 { self.cold + 1 } else { 0 };
             y.cold_tank |= self.cold > 168;
         }
         Ok(out)

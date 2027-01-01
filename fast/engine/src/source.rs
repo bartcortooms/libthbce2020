@@ -173,22 +173,25 @@ impl Source {
 
     /// Ends the hour, with a load of every machine in `loads`, always in the same order. Wh of electricity of the pumps for heating, hot water and cooling.
     pub fn end(&mut self, rules: &Rules) -> [f64; 3] {
+        let mut out = [0.0; 3];
+        self.end_with(rules, |_, wh| out.iter_mut().zip(wh).for_each(|(sum, x)| *sum += x));
+        out
+    }
+
+    /// The same, with the part of each machine to `each`, by its place in `loads`.
+    pub fn end_with(&mut self, rules: &Rules, mut each: impl FnMut(usize, [f64; 3])) {
         let nominal: f64 = self.loads.iter().map(|l| l.nominal).sum();
         // Eqs. 1441 and 1444 to 1448. In the soil no pump runs (Eq. 1465).
         self.load = self.loads.iter().map(|l| l.all() * l.nominal / nominal).sum();
         let all = if matches!(self.kind, SourceKind::Soil(_)) { 0.0 } else { (self.powers[0] + self.powers[1]) * self.runs(self.load) };
         let before: f64 = self.before.iter().map(|x| x.abs()).sum();
-        let mut out = [0.0; 3];
         for (k, l) in self.loads.iter().enumerate() {
             // Eq. 1452: by the heat of the hour before, or by power if there was none.
             let share = if before > 0.0 { self.before[k].abs() / before } else { l.nominal / nominal };
-            for (sum, part) in out.iter_mut().zip(l.parts(rules.ground_pump == GroundPumpHours::Always)) {
-                *sum += all * share * part;
-            }
+            each(k, l.parts(rules.ground_pump == GroundPumpHours::Always).map(|part| all * share * part));
         }
         self.before.clear();
         self.before.extend(self.loads.iter().map(|l| l.into));
-        out
     }
 
     /// Kind: 1 probes, 2 ground water that goes through the machines, 3 ground water with an exchanger, 4 soil with pipes for the refrigerant.
