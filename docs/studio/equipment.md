@@ -90,16 +90,20 @@ In a described house with a heat pump on outdoor air, **La fiche technique de vo
 | Air to water: heating COP, air 7 °C, water 35 °C | 54.4 at 4.0, 51.0 at 4.5, 47.5 at 5.2 | 4.5 |
 | Air to water: COP of hot water, air 7 °C. Asked where the machine heats the tank | 53.3 at 2.6, 51.0 at 3.0, 48.6 at 3.6 | 3.0, the [median](#the-hot-water-of-a-described-house) |
 | Air to water: nominal heating power at 7/35 °C | 49.7 at 4 kW, 51.0 at 5.5 kW, 55.1 at 11 kW | 5.5 kW |
-| Split: heating COP, 7 °C outside, 20 °C inside | 67.5 at 3.0, 57.5 at 4.0, 54.8 at 4.5, and 62.4 without one | The default of the method |
+| Air to water: whether its COPs are certified | 51.0 with a certificate, 60.5 without | Certified |
+| Split: heating COP, 7 °C outside, 20 °C inside | Without a certificate 67.5 at 3.0, 57.5 at 4.0 and 54.7 at 4.5. Without a COP 62.4 | The default of the method |
+| Split: whether that COP is certified. Asked once there is a COP | With a certificate 60.8 at 3.0, 52.5 at 4.0 and 49.7 at 4.5 | Not certified |
 | Split: nominal heating power at 7/20 °C | 59.4 at 2.5 kW, 62.4 at 4 kW, 66.1 at 7 kW | 4 kW, or 4.5 kW in the living room |
 
-The first three rows are a house of 115 m² on two storeys, the last two one of 89 m² on one level, in zone H2b and with nothing else said. Bbio and DH do not move.
+The first four rows are a house of 115 m² on two storeys, the last three one of 89 m² on one level, in zone H2b and with nothing else said. Bbio and DH do not move.
 
 - **The COP of a test, and no average of a season.** The method asks for the COP at one point and works out the other temperatures (Annexe III §8.23.3.3, Figures 117 and 118). It is 7/35 °C for radiators too. People often have the SCOP or the ETAS (ηs, in %) instead. Those are averages over a season, and the page says that they do not go there.
 - **Hot water has a COP of its own**, from the test of a day of taps (NF EN 16147, Table 144). The calculation wants the COP at another point. The tank, its losses and the heat of the machine stay those of the assumed one, and then that COP moves in proportion to the one of the test. A check runs the test of sheet 9.22 again and finds the given COP.
-- **The COPs of an air-to-water machine count as certified**, in full. Declared by the maker alone they would count for 80 %, and 3.5 at most for heating or 2.7 for hot water (Eq. 1238). The page says so and does not ask.
-- **A split counts for less.** The library takes a default or a declared COP for it, so 80 % of what is given and 3.5 at most, and no certified one yet. The method would count a certified COP in full. So for a certified split the page gives a Cep that is too high, and it says what it counts.
-- **One unit in the living room** can lose by a better COP alone. The method counts its heat as the reduced COP times the electricity it takes, so a unit of 4.5 kW with a COP of 4.5 gives 3.5 kW. That may be too little to [help the other rooms](#one-unit-in-the-living-room). In our house of two storeys the Cep then goes from 80.6 to 84.8.
+- **A certificate decides how much of a COP counts** (Annexe III, pp. 756, 757 and 763, Eq. 1238). A COP that an accredited body certified counts in full. One that only the maker declares counts for 80 %, and for 3.5 at most in heating or 2.7 for hot water. Without any COP a split gets 80 % of 3.5, which is 2.8. So a certified COP of 3 does more than a declared one of 3.5. [Eurovent Certita Certification](https://tools.cofrac.fr/annexes/sect5/5-0517.pdf) is such a body, accredited by the Cofrac. A certificate may give the SCOP alone, and that is another value.
+- **The assumed answer differs by machine.** The machines on water that the page assumes are certified products, and one answer holds for both their COPs. The split that it assumes has the default of the method, so a COP of a split is taken as declared until a certificate is given.
+- **A COP that an accredited laboratory tested, without a certificate,** counts for 90 %. The library takes it. The page does not ask this third case, as for [an exchanger](#the-certificate-of-your-heat-recovery).
+- **For cooling** the page keeps the default EER of the method, 2.16, and says so. The library takes a certified EER.
+- **One unit in the living room** can lose by a better COP alone. Without a certificate the method counts its heat as the reduced COP times the electricity it takes, so a unit of 4.5 kW with a COP of 4.5 gives 3.5 kW. That may be too little to [help the other rooms](#one-unit-in-the-living-room). In our house of two storeys the Cep then goes from 80.6 to 84.7. With a certificate it goes to 72.4.
 - **A machine that is too small looks good.** The method carries the heat that is missing to the next hours, and drops it after a while. The Cep falls, although the house is not warm. From 1 % of heat that never comes the page says it under the choice, also for the assumed 5.5 kW: a house of 210 m² above 800 m in H1b misses 5 % with that machine. The limit of 1 % is ours.
 
 ### The certificate of your heat recovery

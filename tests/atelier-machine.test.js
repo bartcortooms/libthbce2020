@@ -12,7 +12,7 @@ import { equipmentWords } from '../examples/studio/equipment.ts'
 import { example } from '../examples/studio/example-house.ts'
 import { exchangerValues, sharesOf } from '../examples/studio/exchanger.ts'
 import { figuresOf } from '../examples/studio/figures.ts'
-import { countedSplit, machineValues } from '../examples/studio/machine-values.ts'
+import { countedCop, machineValues } from '../examples/studio/machine-values.ts'
 import { declare, describedInputs } from '../examples/studio/model.ts'
 import { assumed } from '../examples/studio/own-form.ts'
 import { read } from '../examples/studio/own.ts'
@@ -36,7 +36,8 @@ describe('The data sheet of a heat pump on outdoor air', () => {
     expect(heating.performance).toMatchObject({ cop: [[airCop]], nominalHeatingPowerAt7W: airKw * 1000 })
     expect(usualPumps.heating.test.cop).toBe(tapCop)
     // The default of the method is no COP of a data sheet.
-    expect([splitCop, countedSplit(0), countedSplit(3), countedSplit(5)].map(value => Number(value.toFixed(6)))).toEqual([0, 2.8, 2.4, 3.5]) // prettier-ignore
+    expect(splitCop).toBe(0)
+    expect([[0], [3], [5], [5, 'certified'], [0, 'certified']].map(of => Number(countedCop(...of).toFixed(6)))).toEqual([2.8, 2.4, 3.5, 5, 2.8])
     expect(split('air')).toMatchObject({ kind: 'SOURCE_DEFAULT_COP', nominalHeatingPowerAt7W: splitKw * 1000 })
     expect(split('air-living').nominalHeatingPowerAt7W).toBe(machineValues({}, 'air-living').splitKw * 1000)
   })
@@ -50,6 +51,13 @@ describe('The data sheet of a heat pump on outdoor air', () => {
     expect(alone.domesticHotWater).toEqual(installed(house({}, { water: 'heat-pump' })).domesticHotWater)
     expect(installed(house({ splitCop: 4, splitKw: 5 }, { heat: 'air', water: 'heat-pump' })).heatPump.heating.performance)
       .toEqual({ kind: 'DECLARED_COP', declaredCopPivot: 4, absorbedPowerPivotW: 1250, nominalHeatingPowerAt7W: 5000 })
+    expect(installed(house({ splitCop: 4, splitKw: 5, splitProof: 'certified' }, { heat: 'air', water: 'heat-pump' })).heatPump.heating.performance)
+      .toMatchObject({ kind: 'MEASURED_CELLS', cop: [[4]], absorbedPowerW: [[1250]], performanceStatus: [['CERTIFIED']], nominalHeatingPowerAt7W: 5000 })
+    // The assumed machines on water are certified, so only the other answer changes them, in both uses.
+    const own = { airCop: 5, airKw: 8 }, sure = installed(house(own)).hp, unsure = installed(house({ ...own, airProof: 'declared' })).hp
+    expect(installed(house({ airProof: 'certified' }))).toEqual(installed(house()))
+    expect(unsure.heating.performance).toEqual({ kind: 'DECLARED_COP', declaredCopPivot: 5, absorbedPowerPivotW: 1600, nominalHeatingPowerAt7W: 8000 })
+    expect(unsure.ecs.performance).toEqual({ kind: 'DECLARED_COP', declaredCopPivot: sure.ecs.performance.copPivot, absorbedPowerPivotW: sure.ecs.performance.absorbedPowerPivotW })
     // Another size of the unit alone takes its electricity along.
     expect(installed(house({ splitKw: 8 }, { heat: 'air', water: 'heat-pump' })).heatPump.heating.performance)
       .toEqual({ kind: 'SOURCE_DEFAULT_COP', absorbedPowerPivotW: 2500, nominalHeatingPowerAt7W: 8000 })
@@ -66,7 +74,10 @@ describe('The data sheet of a heat pump on outdoor air', () => {
   })
   it('asks what its sheet prints, and counts it as assumed until it is given', () => {
     const count = (own, more) => assumed(house(own, more))
-    expect(count()).toBe(count({ airCop: 5, airKw: 8, tapCop: 3.2 }) + 3)
+    expect(count()).toBe(count({ airCop: 5, airKw: 8, tapCop: 3.2, airProof: 'certified' }) + 4)
+    // The certificate of a split is asked once there is a COP.
+    const split = { heat: 'air', water: 'heat-pump' }
+    expect([{ splitProof: 'certified' }, { splitCop: 4 }, { splitCop: 4, splitProof: 'certified' }].map(own => count(own, split) - count({}, split))).toEqual([0, 0, -1])
     expect(count({}, { water: 'heat-pump' }) - count({ airCop: 5, tapCop: 3.2 }, { water: 'heat-pump' })).toBe(1)
     expect(count({ airCop: 5 }, { heat: 'gas' })).toBe(count({}, { heat: 'gas' }))
     expect(assumed({ ...example, heat: 'pump', water: 'same' })).toBe(0)
@@ -76,7 +87,9 @@ describe('The data sheet of a heat pump on outdoor air', () => {
     const words = (own, more) => spaced(equipmentWords('heat', house(own, more))[1]),
       split = { heat: 'air', water: 'heat-pump' }
     expect(words({ airCop: 5.05, airKw: 8 })).toContain('COP 5,05 certifié à 7/35 °C, 8 kW')
-    expect(words({ splitCop: 4.2 }, split)).toContain('split de 4 kW, COP 4,2 à 7/20 °C')
+    expect(words({ splitCop: 4.2 }, split)).toContain('split de 4 kW, COP 4,2 déclaré à 7/20 °C')
+    expect(words({ splitCop: 4.2, splitProof: 'certified' }, split)).toContain('COP 4,2 certifié à 7/20 °C')
+    expect(words({ airProof: 'declared' })).toContain('COP 4,5 déclaré à 7/35 °C')
     expect(words({ splitKw: 5 }, split)).toContain('split de 5 kW, COP par défaut de la méthode')
     const [change, ...others] = changesBetween(house(), house({ airCop: 5.05, airKw: 8 }))
     expect(others).toEqual([])
@@ -93,13 +106,23 @@ describe('The data sheet of a heat pump on outdoor air', () => {
     expect(note({})).toBeNull()
   })
   it('calculates it as the library does', { timeout: 90000 }, async () => {
-    const inputs = house({ airCop: 5.05, airKw: 7, tapCop: 3.3, exchanger: 'certified', recovered: 86.5 }, { vent: 'recovery' }),
-      declared = declare(inputs),
-      study = closestToOfficialResults(prepare(declared, await openClimate(inputs, declared))),
+    const fast = await loadFast(new Uint8Array(readFileSync(new URL('../fast/thbce.wasm', import.meta.url)))),
+      studyOf = async inputs => {
+        const declared = declare(inputs)
+        return closestToOfficialResults(prepare(declared, await openClimate(inputs, declared)))
+      },
+      study = await studyOf(house({ airCop: 5.05, airKw: 7, tapCop: 3.3, exchanger: 'certified', recovered: 86.5 }, { vent: 'recovery' })),
       { cep } = figuresOf(await simulate(study, { indicators: ['dh', 'finalEnergy', 'cep', 'cepNr'] })).values,
-      fast = (await loadFast(new Uint8Array(readFileSync(new URL('../fast/thbce.wasm', import.meta.url))))).cep(study)
-    expect(fast.refused).toBeUndefined()
-    expect(fast.cep).toBeCloseTo(cep, 2)
+      quick = fast.cep(study)
+    expect(quick.refused).toBeUndefined()
+    expect(quick.cep).toBeCloseTo(cep, 2)
+    // Without a certificate more electricity is needed, for a machine on water and for a split, alone in the living room or not.
+    for (const [own, more] of [[{ airCop: 5, airProof: 'declared' }], [{ airCop: 5, airProof: 'declared' }, { heat: 'floor' }], [{ splitCop: 4, splitProof: 'declared' }, { heat: 'air', water: 'heat-pump' }], [{ splitCop: 4, splitKw: 7, splitProof: 'declared' }, { heat: 'air-living', water: 'heat-pump' }]]) {
+      const [declared, certified] = [own, Object.fromEntries(Object.entries(own).map(([key, value]) => [key, value === 'declared' ? 'certified' : value]))].map(own => studyOf(house(own, more))),
+        [without, withOne] = [fast.cep(await declared), fast.cep(await certified)]
+      expect([without.refused, withOne.refused]).toEqual([undefined, undefined])
+      expect(withOne.cep).toBeLessThan(without.cep)
+    }
   })
 })
 

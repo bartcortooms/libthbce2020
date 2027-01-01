@@ -247,6 +247,8 @@ export const words: { readonly [Key in WordAnswer]: readonly Answers[Key][] } = 
   recharge: ['any', 'night', 'day'],
   heatedFloors: ['slab', 'both'],
   exchanger: ['declared', 'certified'],
+  airProof: ['declared', 'certified'],
+  splitProof: ['declared', 'certified'],
   frontBeside: besides,
   rightBeside: besides,
   backBeside: besides,
