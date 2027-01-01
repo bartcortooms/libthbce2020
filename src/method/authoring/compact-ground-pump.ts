@@ -8,6 +8,7 @@ import { validateGroundSource, GroundSourceInputError, type GroundSourceDeclarat
 import { GROUND_TABLES, GroundPerformanceInputError, prepareGroundTables, type GroundHeatPumpPerformance, type GroundTable } from '../core/generation/ground-heat-pump-tables.js';
 import type { GroundHeatingMode, GroundHotWaterMode, SharedHeatPumpDeclaration } from '../core/generation/shared-ground-heat-pump.js';
 import type { SharedAirWaterHeatPumpDeclaration } from '../core/generation/shared-air-water-heat-pump.js';
+import { NOT_COOLED_BESIDE_RADIATORS } from './floor-and-radiators.js';
 import { isRecord, named, type NeedWithExpertReason } from './compact-input.js';
 import { extractAirPumpAssumptions, extractAirPumpDeclaration, isExtractAirPump, validateExtractAirPump, type CompactExtractAirHeatPump } from './compact-extract-air-pump.js';
 import { productRecord, validateCompressorAndIdle } from './compact-pump.js';
@@ -123,6 +124,7 @@ export function validateGroundCoolingOfHouse({ installation }: CompactSharedHeat
   if (!isGroundPump(hp) || hp.groundCooling === undefined) return;
   const path = 'installation.hp.groundCooling', circuit: unknown = installation.hydraulic, feeder = isRecord(circuit) ? circuit.feeder : undefined;
   need('floorEmitter' in installation, path, 'Only a heated floor can be cooled with the ground. Radiators are not calculated with cold water.');
+  need(!isRecord(circuit) || circuit.radiators === undefined, path, NOT_COOLED_BESIDE_RADIATORS);
   need(installation.cooling === undefined, path, 'The method cools with the ground alone in a house without air conditioning (Annexe III §8.31). Leave out one of the two.');
   need(!fans, path, NO_FANS_WITH_GROUND_COOLING);
   const pipes = isRecord(feeder) && typeof feeder.heatedLengthM === 'number' && typeof feeder.heatedLinearUWattsPerMK === 'number'

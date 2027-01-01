@@ -6,7 +6,7 @@ import type { Child } from './dom.ts'
 import { h } from './live.ts'
 import { L, language } from './i18n.ts'
 import { describedInputs } from './model.ts'
-import { describedBy, limits, objection, write } from './own.ts'
+import { describedBy, limits, newOwn, objection, write } from './own.ts'
 import { give } from './own-form.ts'
 import { boxOf, cm, Refused, refuse } from './plan-house.ts'
 import { readHome } from './plan-import-home.ts'
@@ -93,7 +93,7 @@ function calculable(drawing: Home3D) {
 function houseOf(drawing: Home3D, kind: string) {
   const given = calculable(drawing),
     brief: Brief = { drawing, given, answers: {}, noted: {} }
-  return { brief, content: kind + ' ' + write(given), inputs: describedInputs(given) }
+  return { brief, content: kind + ' ' + write(given), inputs: describedInputs({ ...newOwn, ...given }) }
 }
 /** The house of a `Home.xml`, for the page to open. Throws `Refused` with the reason. */
 export const houseOfHome = (xml: string) => houseOf(readHome(xml), 'sweet home')

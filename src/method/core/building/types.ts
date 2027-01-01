@@ -173,6 +173,11 @@ export interface Zone {
     pressureHeightBand?: 'BELOW_15_M' | 'FROM_15_TO_50_M' | 'ABOVE_50_M';
     /** REQ-023: collective winter criteria (§5.6.3.1.3); Table 22 fixes other supported usages to true. */
     winterTraversant: boolean;
+    /**
+     * A study file says that air crosses these flats in winter, and not in summer. The published method takes 0 (p. 143, AMB-285), so
+     * `winterTraversant` is false. Only our hypothesis CROSSING_AS_ENTERED (AMB-627) reads this.
+     */
+    crossedInFile?: true;
   };
 
   /** Dwelling information for residential zones (required for N_adeq calculation) */

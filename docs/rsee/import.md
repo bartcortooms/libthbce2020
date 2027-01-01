@@ -47,7 +47,7 @@ console.log(report.fileResults?.bbio, result.bbio.value)
 - Whether air can cross the homes in winter is taken from `Zone/Is_Traversant`. The method fixes it for a house only (Tableau 22, p. 143).
 - Whether the homes have windows on several sides is taken from `Groupe/Delta_trav_surv` (Tableau 43, p. 265).
 
-A file without one of these two values is refused. Air can cross flats in winter only when it can also cross them in summer (p. 143). When the file says yes for winter and no for summer in every group of the zone, summer decides, and the note `WINTER_CROSSING_CONTRADICTED` says so ([AMB-285](../interpretations/zones.md)). When only some groups say no, the file is refused. The other two imports take the same flats [for DH and Cep](dh-cep.md#import-what-summer-comfort-depends-on). [The Atelier](atelier.md#in-the-atelier) opens them too.
+A file without one of these two values is refused. Air can cross flats in winter only when it can also cross them in summer (p. 143). When the file says yes for winter and no for summer in every group of the zone, summer decides, and the note `WINTER_CROSSING_CONTRADICTED` says so ([AMB-285](../interpretations/zones.md)). The Bbio and DH closest to official results keep the yes of the file for winter (AMB-627). When only some groups say no, the file is refused. The other two imports take the same flats [for DH and Cep](dh-cep.md#import-what-summer-comfort-depends-on). [The Atelier](atelier.md#in-the-atelier) opens them too.
 
 ### Several groups in one zone
 

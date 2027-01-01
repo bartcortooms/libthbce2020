@@ -19,7 +19,14 @@ export function preparedBbio(study) {
   const prepared = plan.kind === 'house' ? plan.plan.bbio?.value : plan.prepared
   refuse(!prepared?.building || !prepared.bbio, 'NOT_PREPARED')
   refuse(!study.climate.available.bbio, 'NO_WEATHER')
-  return prepared
+  return { ...prepared, building: crossedAsEntered(prepared.building, 'bbio', prepared.bbio.comparisonProfile) }
+}
+
+/** The building, in which air crosses flats in winter where their study file says so and the profile has the rule for it (AMB-627). */
+export function crossedAsEntered(building, indicator, profile) {
+  const inFile = ({ infiltrationGeometry }) => infiltrationGeometry?.crossedInFile === true
+  if (!building.zones.some(inFile) || !namesOf(indicator, profile).includes('CROSSING_AS_ENTERED')) return building
+  return { ...building, zones: building.zones.map(zone => inFile(zone) ? { ...zone, infiltrationGeometry: { ...zone.infiltrationGeometry, winterTraversant: true } } : zone) }
 }
 
 /** The ids of the rules that a study asks for in place of the published ones. */
@@ -238,7 +245,7 @@ const fields = Object.fromEntries(Object.entries({
   bbio: 'initialization initialHumidity comparisonProfile sharedZoneBbio',
   envelope: 'buildingId walls windows floors roofs linearThermalBridges pointThermalBridges vrBoxes q4PaSurf windExposure',
   zone: 'id name usage groups isHeated isCooled infiltrationGeometry dwellingInfo effectiveQ4PaSurf',
-  dwellingInfo: 'numberOfDwellings averageDwellingArea numberOfMainRooms dwellingAreaFraction', infiltrationGeometry: 'hZone pressureHeightBand winterTraversant',
+  dwellingInfo: 'numberOfDwellings averageDwellingArea numberOfMainRooms dwellingAreaFraction', infiltrationGeometry: 'hZone pressureHeightBand winterTraversant crossedInFile',
   group: 'id name zoneId area volume height inertiaClass customInertia heatingSetpoint coolingSetpoint openingStackHeight residentialBbioVentilationSystems windowsToUnheatedSpaces windowSpan regulatoryReferenceSurface surventilationTraversant roomLighting',
   walls: part + 'opaqueSolar isInterior mixedGroundVoid grossArea', roofs: part + 'opaqueSolar underAttic atticBFactor', floors: part + 'type perimeter',
   windows: `id name groupId area uValue orientation inclination bFactor type openingType noiseZone aouvMaxFraction assembledSolarFactors baySolar bareLight revealNearMask

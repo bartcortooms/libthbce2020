@@ -139,7 +139,7 @@ const answers = (): Record<OfHouse, string> => ({
   splitProof: L('COP certifié', 'Certified COP'),
   exchanger: L('Échangeur certifié', 'Certified exchanger'),
   recovered: L('Efficacité certifiée', 'Certified efficiency'),
-  heatedFloors: L('Étages du plancher chauffant', 'Storeys of the heated floor'),
+  heatedFloors: L('Chauffage de l’étage', 'Heating upstairs'),
   buffer: L('Ballon tampon', 'Buffer tank'),
   bufferLitres: L('Volume du ballon tampon', 'Volume of the buffer tank'),
   bufferC: L('Température du ballon tampon', 'Temperature of the buffer tank')
