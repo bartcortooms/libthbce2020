@@ -941,7 +941,7 @@ impl<'a> Group<'a> {
         }
 
         // Component fans-of-the-emitters, after the need and before the air is dried.
-        let (mut local, mut blown) = (0.0, 0.0);
+        let mut local = 0.0;
         if !r.local.is_empty() && r.calc == Calc::ThC {
             let cools = r.i_clim && aut_fr_eff;
             let h = LocalHour { season: [aut_ch_eff, cools], restart: again > 0.0 || again_fr < NO_COOLING_RESTART, occupied: slot.i_occ, occupied_before: self.occupied, needs: n.q_sys_ch > 0.0 || n.q_sys_fr < 0.0, area: r.room.a_gr };
@@ -950,7 +950,6 @@ impl<'a> Group<'a> {
             for (f, speed) in r.local.iter().zip(&mut self.speeds) {
                 *speed = f.speed(&h, f.shares[0] * heat, f.shares[1] * -n.q_sys_fr, *speed);
                 local += f.electricity(*speed);
-                blown += if f.shares[1] > 0.0 { f.flow(*speed) } else { 0.0 };
             }
             self.occupied = slot.i_occ;
         }
@@ -958,7 +957,25 @@ impl<'a> Group<'a> {
         let made = r.usage.moisture(i, r.n_adeq, r.room.a_gr);
         // What dries the air changes neither the temperatures nor the need of this hour (component cooling-need-with-drying, p. 528).
         let (water, latent) = if r.i_clim && n.q_sys_fr < 0.0 && plant.dries() && (rules.drying == Drying::EveryCoil || r.local.iter().any(|f| f.shares[1] > 0.0)) {
-            let dried = |part: f64, coil: &Coil, cold: f64| water_balance_with_drying(&e, made, r.volume, flows.rho_int, omega, part, coil.air(cold, now.i_mean, flows.rho_int * blown / 3600.0), true);
+            let by_coil = |part: f64, coil: &Coil, cold: f64, blown: f64| water_balance_with_drying(&e, made, r.volume, flows.rho_int, omega, part, coil.air(cold, now.i_mean, flows.rho_int * blown / 3600.0), true);
+            // Each emitter whose water follows the need has its own fan and its own rooms (Eqs. 814 to 820 and 835, pp. 526, 527 and 549). What they leave of this `part` has no coil.
+            let dried = |part: f64, coil: &Coil, cold: f64| {
+                if !coil.modulated {
+                    return by_coil(part, coil, cold, 0.0);
+                }
+                let (mut left, mut sum, mut latent) = (part, 0.0, 0.0);
+                for (f, speed) in r.local.iter().zip(&self.speeds).filter(|f| f.0.shares[1] > 0.0) {
+                    let share = f.shares[1];
+                    let (end, more) = by_coil(share, coil, cold * (share / part), f.flow(*speed));
+                    left -= share;
+                    sum += share * end;
+                    latent += more;
+                }
+                if left > 1e-9 {
+                    sum += left * water_balance(&e, made, r.volume, flows.rho_int, omega);
+                }
+                (sum / part, latent)
+            };
             if r.coolers.is_empty() {
                 dried(1.0, &r.coil, n.q_sys_fr)
             } else {

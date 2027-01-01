@@ -1070,6 +1070,46 @@ fn a_home_with_fan_coils() {
     same_uses(&a, read("../../spec/year/expected-homes.json").get("runs").unwrap().get("cooled").unwrap().get("year").unwrap());
 }
 
+/// The cold coils of several emitters whose water follows the need, each with its own fan and its own part of the rooms (Eqs. 814 to 820 and 835, pp. 526 to 549). `fans`: for each its share of the heating and the cooling, and m³/h at high speed.
+/// The cold asked of the generation is that for the rooms and for the water on the coils. Emitters with the same air for each part of the rooms are one large emitter, and with unequal air the sum lies between those with the air of each.
+#[test]
+fn a_home_with_several_fan_coils() {
+    let mut s = site();
+    let home = |s: &Site, fans: &[(f64, f64)]| {
+        // The W follow the share and not the air, so that the air is all that changes. A fan that moves no air uses nothing.
+        let fans: Vec<Vec<f64>> = fans.iter().map(|(share, air)| (share, air, if *air > 0.0 { *share } else { 0.0 })).map(|(share, air, w)| vec![*share, *share, 3.0, 0.0, 90.0 * w, 60.0 * w, 35.0 * w, 0.0, *air, air * 11.0 / 15.0, air / 2.0]).collect();
+        let behind = joined(&[
+            &[2.0, 1.0, 0.0, 1.0, 1.0, 0.0], &NO_SHARED_PIPES, &[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 6900.0, 2.0], &heat_pump(3).0,
+            &[1.0, 0.0, 0.0, 1.0, 1.0, 0.0], &NO_SHARED_PIPES, &[0.0, 0.0], &[200.0, 1.4, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 2000.0, 0.0, 0.0],
+            &[1.0, 0.0, 1.0, 0.0, 0.0], &that_cools(), &[0.0; 3], &[1.0, 469.15, 1250.0], &[0.0, 1.0, 0.0], &listed(&fans),
+            &[1.0, 0.0, 1.0, 0.0], &NO_SHARED_PIPES, &[0.0, 1.0, 0.0],
+        ]);
+        cooled_home(s, &[[0.95, 0.5, 0.0, 1.8, 0.0, 1.0], [0.95, 0.5, 0.0, -1.8, 0.0, 1.0]], [50.0, 42.0, 8.0, 0.55], 2.0, [7.0, 12.0, 5.0, 1.0], &behind)
+    };
+    let mut run = |fans: &[(f64, f64)]| {
+        let v = home(&s, fans);
+        s.run(&v)
+    };
+    let one = run(&[(1.0, 1500.0)]);
+    for (x, y) in run(&[(0.3, 450.0), (0.7, 1050.0)]).iter().zip(&one) {
+        near(*x, *y, 1e-10);
+    }
+    // kWh of cold asked of the generation, behind the two others.
+    const COLD: usize = 35 + 2 * 10;
+    let [little, much, unequal] = [run(&[(1.0, 600.0)]), run(&[(1.0, 2400.0)]), run(&[(0.5, 300.0), (0.5, 1200.0)])];
+    println!("fan coils: {} {} {} kWh of cold", little[COLD], much[COLD], unequal[COLD]);
+    let (low, high) = (little[COLD].min(much[COLD]), little[COLD].max(much[COLD]));
+    assert!(high - low > 1.0 && unequal[COLD] > low + 0.1 * (high - low) && unequal[COLD] < high - 0.1 * (high - low));
+    // Half of the rooms with an emitter that dries nothing: the same as a fan that moves no air there. Then less cold is asked.
+    let [half, still] = [run(&[(0.5, 1200.0)]), run(&[(0.5, 1200.0), (0.5, 0.0)])];
+    near(half[COLD], still[COLD], 1e-10);
+    assert!(half[COLD] < much[COLD] - 1.0);
+    for fans in [&[][..], &[(0.0, 1500.0)], &[(0.6, 1500.0), (0.5, 1500.0)]] {
+        let v = home(&s, fans);
+        s.refused(&v, "stand in emitters with fans");
+    }
+}
+
 /// `reversible-heat-pump-with-a-tank.json`: a heat pump that also warms the tank, and heats and cools the floor.
 #[test]
 fn a_home_with_a_cooled_floor_and_a_tank() {
