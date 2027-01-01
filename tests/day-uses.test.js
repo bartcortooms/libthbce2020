@@ -83,7 +83,7 @@ it('has the maxima of the regulation from 1 May 2026', () => {
   }
 })
 
-it.each([LIBRARY, CRECHE, CHANGING])('has a DH and a Cep with installed equipment (use %i), and the fast calculation refuses it by name', async use => {
+it.each([LIBRARY, CRECHE, CHANGING])('has a DH and a Cep with installed equipment (use %i), also in the fast calculation', async use => {
   const declared = more => { const own = part(use, more); delete own.officeEquipment.start; for (const window of own.building.envelope.windows) window.aouvMaxFraction = 0; return own }
   const declaration = declared(), climate = teachingClimate(siteOf(declaration)), study = own => compileBioclimatic(own, climate), fast = await loadFast()
   // The workbook has no hour for a lift beside changing rooms (AMB-666).
@@ -94,7 +94,8 @@ it.each([LIBRARY, CRECHE, CHANGING])('has a DH and a Cep with installed equipmen
   if (use === CHANGING) expect(cep.detail.finalKWhPerM2.lifts).toBeGreaterThan(0)
   // By hand, Eq. 2493 and Tableau 335: 0.009 for each °C·h from 350 up to the highest DH, and 2.3 for electricity.
   expect(cep.detail.coolingLumpSum.finalKWhPerM2 * 2.3).toBeCloseTo(0.009 * Math.max(0, Math.min(dh.value, highest) - 350), 6)
-  for (const figure of ['bbio', 'dh', 'cep']) expect(fast[figure](study(declaration)), figure).toMatchObject({ refused: 'NOT_A_HOUSE', reason: expect.stringContaining(`use ${use}`) })
+  // The fast calculation has the same. The windows stay shut, so nothing drifts apart.
+  for (const [figure, value] of Object.entries({ bbio: bbio.value, dh: dh.value, cep: cep.value })) expect(fast[figure](study(declaration))[figure], figure).toBeCloseTo(value, 7)
   // §9.24.2 (p. 1294) names libraries among the uses that get heaters by default, and neither of the others.
   const without = declared()
   without.officeEquipment.hotWater = { kind: 'NONE_IN_THE_PROJECT' }

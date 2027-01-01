@@ -1,7 +1,7 @@
 // Shops (use 17 of Annexe III Tableau 4), AMB-664. They go the way of offices, and their large sales areas that of a sports hall. Only what differs stands here.
 // Everything is invented.
 import { expect, it } from 'vitest'
-import { bbioCeilingOf, cepCeilingsOf, compileBioclimatic, simulate, simulateGroups, siteOf, teachingClimate } from 'libthbce2020'
+import { bbioCeilingOf, cepCeilingsOf, compileBioclimatic, simulate, simulateGroups, siteOf, teachingClimate, withBbioProfile } from 'libthbce2020'
 import { useScenario } from '../dist/method/core/internal-gains/use-scenarios.js'
 import { tripsOf } from '../dist/method/core/lifts.js'
 import { installedLampsWPerM2 } from '../dist/method/core/lighting/office-lamps.js'
@@ -78,7 +78,7 @@ it('has maxima that depend on the place, the area and the category', () => {
   expect([dh(1), dh(1, { climateZone: 'H3', airConditioned: true }), dh(2), dh(3)]).toEqual([3300, 8000, 9500, undefined])
 })
 
-it('has a Bbio, a DH and a Cep, in one group and in two, and the fast calculation refuses it by name', async () => {
+it('has a Bbio, a DH and a Cep, in one group and in two, also in the fast calculation', async () => {
   const declared = more => { const own = part(SHOP, more); delete own.officeEquipment.start; for (const window of own.building.envelope.windows) window.aouvMaxFraction = 0; return own }
   const declaration = declared(), climate = teachingClimate(siteOf(declaration)), study = own => compileBioclimatic(own, climate), fast = await loadFast()
   const { bbio, dh, limits, office: { cep } } = await simulate(study(declaration), { indicators: ['bbio', 'dh', 'cep'] })
@@ -87,5 +87,13 @@ it('has a Bbio, a DH and a Cep, in one group and in two, and the fast calculatio
   const groups = [['a', 0.3], ['b', 0.7]].map(([id, factor]) => declared({ id, factor, sharedAs: 'unit' })), together = await simulateGroups(groups.map(study), { indicators: ['dh', 'cep'] })
   for (const { dh: own } of together.groups) expect(own.value).toBeCloseTo(dh.value, 5)
   expect(together.cep.value).toBeCloseTo(cep.value, 5)
-  for (const figure of ['bbio', 'dh', 'cep']) expect(fast[figure](study(declaration)), figure).toMatchObject({ refused: 'NOT_A_HOUSE', reason: expect.stringContaining('use 17') })
+  // The fast calculation has the same. The windows stay shut, so nothing drifts apart.
+  for (const [figure, value] of Object.entries({ bbio: bbio.value, dh: dh.value, cep: cep.value })) expect(fast[figure](study(declaration))[figure], figure).toBeCloseTo(value, 7)
+  // Closest to official results the library shares the daylight of a shop with small sales areas only among its rooms, and the engine does not (AMB-510).
+  const small = declared(), [{ groups: [{ roomLighting: { locals } }] }] = small.building.zones
+  for (const room of locals) if (room.type === 'LARGE_SALES_AREA') room.type = 'SALES_AREA'
+  for (const window of small.building.envelope.windows) delete window.lights
+  locals[0].daylightAccessRatio = 0.5
+  const official = withBbioProfile(study(small), 'closest'), { bbio: own } = await simulate(official, { indicators: ['bbio'] })
+  expect([own.value > 0, fast.bbio(official).refused]).toEqual([true, 'RULE'])
 }, 90000)
