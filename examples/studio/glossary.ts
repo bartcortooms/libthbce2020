@@ -333,6 +333,26 @@ const entries = {
 
 /** The same words where the entry above speaks of a home, and the building on screen has none. */
 const withoutHomes: Record<string, Record<Language, string[]>> = {
+  psi: {
+    fr: [
+      'Pont thermique ψ',
+      'Une fuite de chaleur le long d’une jonction (plancher-mur, mur-toiture, angle), comptée par mètre de linéaire en W/(m·K). Dans un bâtiment bien isolé, les ponts thermiques pèsent autant qu’une paroi entière.'
+    ],
+    en: [
+      'Thermal bridge ψ',
+      'A heat leak along a junction (floor-wall, wall-roof, corner), counted per metre of length in W/(m·K). In a well-insulated building, thermal bridges weigh as much as an entire wall.'
+    ]
+  },
+  q4: {
+    fr: [
+      'Perméabilité Q4Pa-surf',
+      'Le débit de fuite d’air de l’enveloppe sous 4 Pa, rapporté à la surface de parois froides hors plancher bas, en m³/(h·m²). C’est la valeur mesurée par le test d’infiltrométrie. Elle alimente les infiltrations du calcul aéraulique. Le n50 des bâtiments passifs est une autre mesure : sous 50 Pa, et rapportée au volume d’air du bâtiment.'
+    ],
+    en: [
+      'Airtightness Q4Pa-surf',
+      'The envelope’s air leakage at 4 Pa per unit of cold envelope area excluding the lowest floor, in m³/(h·m²). It is the value measured by the blower-door test, and it feeds the infiltration part of the airflow calculation. The n50 of passive buildings is another measure: at 50 Pa, and per volume of air in the building.'
+    ]
+  },
   dh: {
     fr: [
       'DH · degrés-heures d’inconfort',

@@ -484,6 +484,10 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
     empty: L('vestiaire vide', 'empty changing room'),
     occupied: L('vestiaire occupé', 'changing room in use'),
     rooms: L('vestiaires et sanitaires, douches, circulations', 'changing rooms and toilets, showers, circulation'),
+    appliances: L(
+      'Les autres appareils ne sont comptés ni ici ni dans le Cep. La méthode ne compte pas non plus leur chaleur.',
+      'Other appliances are counted neither here nor in Cep. The method does not count their heat either.'
+    ),
     compared: noStudyOf('de vestiaires', 'changing rooms')
   }),
   28: () => ({
@@ -510,6 +514,21 @@ export const wordsOfUsage = (usage: number | undefined) => (isKnown(usage) ? wor
 const zonesOf = (house: unknown) => (house as Zoned | undefined)?.building?.zones
 /** The words for a building without homes. Nothing for a house or flats. */
 export const useWords = (house: unknown) => wordsOfUsage(zonesOf(house)?.[0]?.usage)
+/** Uses for whose appliances the method has no heat in any of their rooms: restaurants, canteens, sports buildings and changing rooms. */
+const withoutApplianceHeat = [13, 14, 15, 16, 18, 25, 26, 27, 28]
+export const hasApplianceHeat = (house: unknown) => !withoutApplianceHeat.includes(zonesOf(house)?.[0]?.usage ?? 0)
+/** What gives heat inside, beside the sun and the heating. The lamps are always in it, and named where there are no appliances. */
+export const insideHeat = (house: unknown) =>
+  hasApplianceHeat(house)
+    ? L('Occupants et appareils', 'People and appliances')
+    : L('Occupants et éclairage', 'People and lighting')
+/** Offices and teaching, whose appliances are mostly computers. */
+export const hasComputers = (house: unknown) => [3, 4, 5, 7].includes(zonesOf(house)?.[0]?.usage ?? 0)
+/** Whether no study of its use was compared, for any figure. */
+export const isUncompared = (house: unknown) => {
+  const own = useWords(house)
+  return own !== undefined && !Object.values(own.compared).some(({ far }) => far)
+}
 /** Whether a declaration has no homes. Nothing of a home may be said of it. */
 export const withoutHomes = (house: unknown) => isKnown(zonesOf(house)?.[0]?.usage)
 const inGroups = (house: unknown) => zonesOf(house)?.some(({ groups }) => (groups?.length ?? 1) > 1) === true

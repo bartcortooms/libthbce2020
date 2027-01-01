@@ -1,5 +1,5 @@
 // The calculation behind the pictures of Bbio.
-import { useWords } from './use-words.ts'
+import { hasApplianceHeat, insideHeat, useWords } from './use-words.ts'
 import { rulesNote } from './rules.ts'
 import { inParts, partName, wholeOf } from './home-words.ts'
 import { onCompass } from './own.ts'
@@ -220,9 +220,18 @@ function monthly(run: NeedRun) {
         h('tbody', rows, totalRow([L('Somme', 'Sum'), ...sums.map(value => n(value, 0))]))
       )
     ),
-    p(
-      '+ : chaleur qui entre dans les pièces. − : chaleur qui en sort. La somme est nulle chaque mois : rien n’est oublié. Les occupants et appareils comprennent la chaleur de l’éclairage.',
-      '+: heat coming into the rooms. −: heat leaving them. The sum is zero every month: nothing is left out. People and appliances include the heat of the lighting.'
+    h(
+      'p',
+      L(
+        '+ : chaleur qui entre dans les pièces. − : chaleur qui en sort. La somme est nulle chaque mois : rien n’est oublié.',
+        '+: heat coming into the rooms. −: heat leaving them. The sum is zero every month: nothing is left out.'
+      ),
+      hasApplianceHeat(run.house)
+        ? L(
+            ' Les occupants et appareils comprennent la chaleur de l’éclairage.',
+            ' People and appliances include the heat of the lighting.'
+          )
+        : ''
     )
   ]
 }
@@ -578,7 +587,7 @@ function nodes(run: NeedRun, hour: number) {
     cools = total(rows.system) < 0
   const names: Record<keyof typeof rows, Child> = {
     sun: L('Soleil', 'Sun'),
-    people: L('Occupants et appareils', 'People and appliances'),
+    people: insideHeat(run.house),
     system: cools ? L('Froid', 'Cooling') : L('Chauffage', 'Heating'),
     outside:
       total(rows.outside) > 0
