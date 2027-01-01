@@ -35,7 +35,7 @@ export function electricityOfFlats(system) {
 function checkUnits({ ventilation, heating }) {
   const units = lib.unitsOf(ventilation), ofWater = heating.airUnit !== undefined
   for (const unit of units) refuse(lib.hasCoil(unit) && (!ofWater || unit.sharedAs !== undefined), 'VENTILATION', 'a coil in the ventilation of offices')
-  // The library has no Cep with such a unit yet (AMB-595).
+  // The library has it (AMB-658), and nobody has compared the two yet.
   for (const { recirculation } of units) refuse(recirculation?.follows !== undefined, 'VENTILATION', 'an air handling unit that heats or cools the rooms by their need')
 }
 

@@ -7,7 +7,7 @@ import type { RoomLightingInput } from './method/core/lighting/room-lighting.js'
 import { areAutomaticOpeningSettings, type AutomaticOpeningSettings, type AutomaticWindow } from './method/core/ventilation/automatic-bay-opening.js'
 import type { DaylightControl, OfficeLamps, PresenceControl } from './method/core/lighting/office-lamps.js'
 import { cubicMetersPerHour } from './method/utils/units.js'
-import { DEFAULT_DUCT_M2_PER_M3H, fanOfGroup, type ExtraVentilationSettings, type OfficeAirSide, type OfficeBalancedUnit, type OfficeExtraVentilation, type OfficeFan, type OfficeRecirculation, type OfficeVentilation } from './method/core/ventilation/office-ventilation.js'
+import { DEFAULT_DUCT_M2_PER_M3H, fanOfGroup, type ExtraVentilationSettings, type OfficeAirSide, type OfficeBalancedUnit, type OfficeExtraVentilation, type OfficeFan, type OfficeRecirculation, type OfficeRoomCoils, type OfficeVentilation } from './method/core/ventilation/office-ventilation.js'
 import type { OfficeEquipment, OfficeHeatingEmitter } from './method/simulation/office-dh.js'
 import type { GroupsOptions } from './groups.js'
 import type { BioclimaticDeclaration } from './house.js'
@@ -17,6 +17,7 @@ import { groupsOf, importRsee, readStudy, refuse, zonesOf, type RseeImport, type
 import { Ledger } from './rsee-account.js'
 import { NoteLines, Records } from './rsee-records.js'
 import { roomsOf, saidOf } from './rsee-office.js'
+import { roomsOfUnits } from './rsee-office-circuits.js'
 import { servesOthers } from './rsee-office-network.js'
 import { officeEnergyOf, type OfficeEnergyEquipment, type OfficeEnergyGap } from './rsee-office-energy.js'
 import { officeHotWaterOf } from './rsee-office-water.js'
@@ -46,7 +47,7 @@ const wording = {
   SHARED_UNIT: 'One balanced ventilation unit for several groups. Each has its own outlets and ducts, and the fans are those of the whole unit (AMB-486).',
   SHARED_EXTRACTION: 'A system that only draws air out of several groups. Each has its own outlets and ducts, and a part of the fan by the air that it gives (Annexe III Eq. 642, AMB-586). No study with such a system has been compared.',
   OFFICE_RECIRCULATION: 'An air handling unit with a constant flow that blows air from the rooms in again (type 2, Annexe III §6.3.3.4.3). How much of its air is fresh follows from the hour and the temperatures (Eqs. 432 to 441, AMB-587). No study with such a unit has been compared.',
-  OFFICE_UNIT_BY_NEED: 'An air handling unit that heats or cools the rooms by their need, with the temperature of its air (type 3) or with its flow (type 4). In the period in which DH is counted there is no heating and no cooling, so the first calculation of the hour is enough (Annexe III §6.3.3.1.5, AMB-595). No study with such a unit has been compared.',
+  OFFICE_UNIT_BY_NEED: 'An air handling unit that heats or cools the rooms by their need, with the temperature of its air (type 3) or with its flow (type 4). In the period in which DH is counted there is no heating and no cooling, so the first calculation of the hour is enough (Annexe III §6.3.3.1.5, AMB-595). The Cep has the second one too, with the coils (§6.3.3.5, AMB-658). No study with such a unit has been compared.',
   FRESH_SHARE_CONTRADICTED: 'An air handling unit has a share of fresh air (T_aux_AN) that differs from the one that follows from its flows. The text of 2020 does not use that field, so the flows count (Annexe III Eq. 393, AMB-587).',
   OFFICE_UNIT_CODE_UNUSED: 'A balanced unit with fresh air alone (type 1) and the code Type_CTA_DAC 1. Annexe III speaks of a CTA DAC for a unit that blows air from the rooms in again, and has nothing more to calculate for a unit of type 1. So the code is left out (AMB-601).',
   OFFICE_AIR_INLETS: 'Air inlets with their total module and what they let out again (Annexe III Eqs. 141 to 149, AMB-585). No study without homes that has them has been compared.',
@@ -84,7 +85,7 @@ const wording = {
   OFFICE_WATER: 'Hot water from something else than electric tanks in the heated rooms or the machine of the heating, or with values that are missing. Or offices of more than 750 m² without hot water, for which the text needs the area of each storey, or a school canteen or sports hall without any, for which the text assumes none (AMB-646 and AMB-643).',
   OFFICE_COOLING: 'Cooling of the supplied air, or of the rooms, by something else than machines on outdoor air that also heat them.',
   OFFICE_AIR_TREATMENT: 'A ventilation unit that humidifies the air in winter, or that protects its exchanger from frost without a circuit of warm water that can be calculated.',
-  OFFICE_UNIT_COILS: 'An air handling unit that heats or cools the rooms by their need. The second calculation of the hour, with its coils, is not there yet (Annexe III §6.3.3.5, AMB-595).',
+  OFFICE_UNIT_COILS: 'An air handling unit that heats or cools the rooms by their need, with coils that are not calculated: without water from machines on outdoor air, without the rooms that they serve or a temperature, in a second such unit, or in a unit for several groups (Annexe III §6.3.3.5, AMB-658).',
   OFFICE_LIFTS: 'Escalators, or a lift whose values are missing.',
   OFFICE_SOLAR_VALUES: 'Solar panels with values that are missing or not recognised.',
   OFFICE_CAR_PARK_VALUES: 'Car parks with values that are missing or not recognised.',
@@ -262,8 +263,10 @@ function precoolingOf(records: Records, system: XmlNode): OfficeBalancedUnit['pr
   const [outdoorAboveC, supplyC, coilWaterC] = ['T_ex_prefroid', 'T_cons_prefroid', 'Theta_dim_fr'].map(name => records.number(system, name))
   return records.off(system, 'Is_Prefroid') || outdoorAboveC === undefined || supplyC === undefined || coilWaterC === undefined || supplyC < coilWaterC + 2 ? undefined : { outdoorAboveC, supplyC, coilWaterC }
 }
+const hasRoomCoils = (records: Records, system: XmlNode) => [3, 4].includes(records.number(system, 'Type_Ventilation_Mecanique') ?? 0)
 function coilsOf(records: Records, system: XmlNode): Pick<OfficeBalancedUnit, 'preheating' | 'frostProtection' | 'precooling'> {
-  const preheating = preheatingOf(records, system), frostProtection = frostProtectionOf(records, system), precooling = precoolingOf(records, system)
+  // Annexe III has the first and the last for a unit that does not follow the need of the rooms alone (pp. 380 and 383).
+  const follows = hasRoomCoils(records, system), preheating = follows ? undefined : preheatingOf(records, system), frostProtection = frostProtectionOf(records, system), precooling = follows ? undefined : precoolingOf(records, system)
   return { ...(preheating ? { preheating } : {}), ...(frostProtection ? { frostProtection } : {}), ...(precooling ? { precooling } : {}) }
 }
 
@@ -271,7 +274,7 @@ function noteAirTreatment({ records, mapped, approximated }: Reading, system: Xm
   const { preheating, frostProtection } = coilsOf(records, system)
   if (preheating) mapped.add('PREHEATING_COIL')
   if (frostProtection) mapped.add('FROST_COIL')
-  if (!records.off(system, 'Is_ChaudHR', ...(preheating ? [] : ['Is_Prechaud']), ...(frostProtection ? [] : ['Is_Antigel']))) approximated.add('WINTER_AIR_TREATMENT')
+  if (!records.off(system, 'Is_ChaudHR', ...(preheating || hasRoomCoils(records, system) ? [] : ['Is_Prechaud']), ...(frostProtection ? [] : ['Is_Antigel']))) approximated.add('WINTER_AIR_TREATMENT')
   if (!records.off(system, 'Is_Prefroid')) approximated.add('SUPPLY_COOLING_OFF')
   if (!records.off(system, 'Is_Rafnoc')) mapped.add('EXTRA_VENTILATION')
   if (!records.off(system, 'Type_Humidification_Ete')) mapped.add('EVAPORATIVE_COOLING')
@@ -280,10 +283,17 @@ function noteAirTreatment({ records, mapped, approximated }: Reading, system: Xm
 /** Types 2 to 4 of p. 353, by what the unit changes for the need of the rooms. */
 const followedBy = { 2: undefined, 3: 'TEMPERATURE', 4: 'FLOW' } as const
 const isRecirculating = (records: Records, system: XmlNode) => (records.number(system, 'Type_Ventilation_Mecanique') ?? 0) in followedBy
+/** AMB-658: the coils that heat or cool the rooms. The format has no other fields for them than those of the coils of types 1 and 2. */
+function roomCoilsIn(records: Records, system: XmlNode, follows: 'TEMPERATURE' | 'FLOW'): Pick<OfficeRecirculation, 'coils'> {
+  const nominal = (side: 'chaud' | 'froid') => follows === 'FLOW' ? { supplyC: records.number(system, 'Theta_souf_nom_' + side) } : {}, isGiven = (coil: { supplyC?: number | undefined }) => follows !== 'FLOW' || coil.supplyC !== undefined
+  const warm = nominal('chaud'), cold = nominal('froid'), coilWaterC = records.amount(system, 'Theta_dim_fr')
+  const heating = !records.off(system, 'Is_Prechaud') && isGiven(warm) ? warm : undefined, cooling = !records.off(system, 'Is_Prefroid') && isGiven(cold) && coilWaterC !== undefined ? { ...cold, coilWaterC } : undefined
+  return heating ?? cooling ? { coils: { ...(heating && { heating }), ...(cooling && { cooling }) } as OfficeRoomCoils } : {}
+}
 /** How a unit of types 2 to 4 takes its fresh air (Tableau 61): Type_Regulation 0 is standard and 1 optimised. */
 function recirculationOf(records: Records, system: XmlNode): OfficeBalancedUnit['recirculation'] {
   const follows = followedBy[records.number(system, 'Type_Ventilation_Mecanique') as keyof typeof followedBy], control = (['STANDARD', 'OPTIMISED'] as const)[records.number(system, 'Type_Regulation') ?? 0], leastFreshAirUpToC = records.number(system, 'T_ENC'), allFreshAirAtC = records.number(system, 'T_ENF')
-  return control && leastFreshAirUpToC !== undefined && allFreshAirAtC !== undefined && leastFreshAirUpToC <= allFreshAirAtC ? { control, leastFreshAirUpToC, allFreshAirAtC, ...(follows ? { follows } : {}) } : undefined
+  return control && leastFreshAirUpToC !== undefined && allFreshAirAtC !== undefined && leastFreshAirUpToC <= allFreshAirAtC ? { control, leastFreshAirUpToC, allFreshAirAtC, ...(follows ? { follows, ...roomCoilsIn(records, system, follows) } : {}) } : undefined
 }
 /** Above which temperature of the rooms water evaporates, and for a variable flow how that flow then rises. 'NONE' without water, and undefined when a value is missing. */
 function evaporationOf(records: Records, system: XmlNode, recirculation: OfficeBalancedUnit['recirculation']): OfficeBalancedUnit['evaporativeCooling'] | undefined {
@@ -442,7 +452,7 @@ function heatingOf({ records, mapped, approximated, withoutCep, inGroups }: Read
   }
   mapped.add(notes[found.heating!.kind])
   if (sharedHeatersOf(found.heating)) mapped.add('SHARED_PLANT')
-  if (records.list(records.group, 'Emetteur_Collection', 'Emetteur').reduce((sum, item) => sum + (records.number(item, 'Rat_s_ch') ?? 0), 0) < 0.999) approximated.add('ROOMS_WITHOUT_EMITTER')
+  if ([...records.list(records.group, 'Emetteur_Collection', 'Emetteur'), ...roomsOfUnits(records)].reduce((sum, item) => sum + (records.number(item, 'Rat_s_ch') ?? 0), 0) < 0.999) approximated.add('ROOMS_WITHOUT_EMITTER')
   if (found.lifts) mapped.add('OFFICE_LIFTS_COUNTED', found.lifts.length)
   if (found.photovoltaic) mapped.add('OFFICE_PANELS')
   if (found.carParks) mapped.add('OFFICE_CAR_PARKS', found.carParks.parks.length)

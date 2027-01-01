@@ -16,7 +16,7 @@ import { bbioCalculatedWater, calculateDhMoistureHour, type DhMoistureHourInput,
 import { calculateThCHeatingStep, resolveThCDailyInertia } from '../core/thermal-model/thc-heating-step.js';
 import { createBbioInternalAirState, createWeatherExternalAirState, densityWithoutHumidity, densityWithVapour } from '../core/ventilation/air-state.js';
 import { controlSeasonOf, prepareThCBayOpenings } from '../core/ventilation/dh-bay-opening.js';
-import { hasCoil, prepareOfficeVentilation, unitsOf, type OfficeBalancedUnit, type OfficeVentilationResult, unitRules, warmthOfCoils } from '../core/ventilation/office-ventilation.js';
+import { hasCoil, prepareOfficeVentilation, roomCoilsOf, unitsOf, type OfficeBalancedUnit, type OfficeVentilationHour, type OfficeVentilationResult, unitRules, warmthOfCoils } from '../core/ventilation/office-ventilation.js';
 import { CalculationMode } from '../utils/constants.js';
 import { celsius, celsiusToKelvin, kelvinToCelsius, kilogramsPerKilogram, metersPerSecond, squareMeters, watts, wattsPerKelvin, type Celsius, type Kelvin } from '../utils/units.js';
 import { usesEnergyRule } from './energy-comparison.js';
@@ -24,9 +24,10 @@ import { officeProfile, type DifferenceOf } from './official-differences.js';
 import { openingHypotheses, windowHypotheses } from '../core/ventilation/opening-hypotheses.js';
 import { ModuleIntegrator } from './module-integrator.js';
 import { startOfRooms, type OfficeEquipment } from './office-dh.js';
-import { NO_HEAT, prepareOfficeHeating, type OfficeHeating, type PreparedOfficeHeating } from './office-heating.js';
+import { NO_HEAT, prepareOfficeHeating, type OfficeHeating, type OfficeHeatingHour, type PreparedOfficeHeating } from './office-heating.js';
 import { hotWaterHour, leaveOutAssumed, prepareOfficeHotWater } from './office-hot-water.js';
 import { liftsOfGroup } from './office-lifts.js';
+import type { OfficeSuppliedAir } from './office-circuits.js';
 import { askOfHeaters, type AmongGroups } from './shared-plant-of-offices.js';
 import { airOfHour, groupsOfUnits, yearAlone, type GroupYear } from './shared-zone-dh.js';
 import { moistureOf, openingWindows, prepareOfficeRooms, requireOffice, withoutCooling } from './office-hour.js';
@@ -53,6 +54,8 @@ export interface OfficeEnergyHour {
   readonly suppliedAirColdAskedWh: number;
   readonly hotWater: ReturnType<ReturnType<typeof prepareOfficeHotWater>['advance']>;
   readonly unitRuns: boolean;
+  /** In an hour in which the ventilation unit heats or cools the rooms: the part of the hour for which it does so, the need of the rooms that it meets, and the temperature of its air behind the coil (AMB-658). */
+  readonly roomsByUnit?: { readonly timeShare: number; readonly heatWh: number; readonly coldWh: number; readonly warmAirC?: number; readonly coldAirC?: number };
   readonly end: { readonly airC: number; readonly massC: number; readonly operativeC: number };
 }
 
@@ -75,20 +78,32 @@ export function requireOfficeEnergy(actual: Building, { heating, hotWater, venti
   if (cooled && cooling === undefined) throw new Error("The Cep of cooled offices is calculated only for machines of the kind 'AIR_TO_WATER', 'AIR_TO_WATER_CIRCUITS' or 'REVERSIBLE_AIR_TO_AIR' with their cooling: give officeEquipment.heating.cooling.");
   if (!cooled && cooling !== undefined) throw new Error('officeEquipment.heating.cooling cools the offices, but the building says that they are not cooled (isCooled).');
   if ((heating.kind === 'AIR_TO_WATER') !== (hotWater.kind === 'TANK_OF_THE_MACHINE')) throw new Error("A machine of the kind 'AIR_TO_WATER' also makes the hot water, and no other does: give officeEquipment.hotWater of the kind 'TANK_OF_THE_MACHINE' beside it.");
-  if (unitsOf(ventilation).some(({ recirculation }) => recirculation?.follows !== undefined)) throw new Error('The Cep is not calculated with an air handling unit that heats or cools by the need of the rooms (recirculation.follows). Its coils then warm or cool the air a second time in the hour (AMB-595).');
   const withCoils = unitsOf(ventilation).filter(hasCoil);
   if (withCoils.length > 1) throw new Error('The Cep is calculated when a coil warms or cools the air of one ventilation unit of the group. Each unit has pipes of its own to its coils (AMB-573).');
-  requireCoilCircuits(withCoils[0] ?? {}, heating);
+  const [unit] = withCoils;
+  if (unit?.sharedAs !== undefined && unit.recirculation?.coils !== undefined) throw new Error('The Cep is not calculated when a ventilation unit that several groups share heats or cools the rooms with its air. Its pipes carry the heat for all of its groups (AMB-658).');
+  requireCoilCircuits(unit, heating);
   return { group, heating, hotWater };
 }
 
-/** Each coil in the ventilation unit gets its water from a circuit, and each circuit has its coil. */
-function requireCoilCircuits({ preheating, frostProtection, precooling }: Pick<OfficeBalancedUnit, 'preheating' | 'frostProtection' | 'precooling'>, heating: OfficeHeating) {
-  const several = heating.kind === 'AIR_TO_WATER_CIRCUITS' ? heating.airUnit ?? {} : {}, network = heating.kind === 'HEAT_NETWORK' && heating.airUnit !== undefined;
-  if ((preheating !== undefined || frostProtection !== undefined) !== (network || several.warm !== undefined)) {
-    throw new Error('A coil that warms the air of the ventilation unit needs a circuit of warm water: give preheating or frostProtection in officeEquipment.ventilation.unit together with officeEquipment.heating.airUnit.');
+/** AMB-658: the rooms say that the unit heats or cools them, and then it has the coil for it. */
+function requireSuppliedAir(unit: OfficeBalancedUnit | undefined, heating: OfficeHeating) {
+  const blown = heating.kind === 'AIR_TO_WATER_CIRCUITS' ? heating.emitters.filter(({ kind }) => kind === 'SUPPLIED_AIR') as readonly OfficeSuppliedAir[] : [], coils = unit === undefined ? {} : roomCoilsOf(unit);
+  for (const side of ['heating', 'cooling'] as const) {
+    if (blown.some(emitter => emitter[side] !== undefined) !== (coils[side] !== undefined)) {
+      throw new Error(`A ventilation unit that gives the rooms their ${side} needs both sides of it: give recirculation.coils.${side} in officeEquipment.ventilation.unit, and an emitter of the kind 'SUPPLIED_AIR' with ${side} in officeEquipment.heating of the kind 'AIR_TO_WATER_CIRCUITS' (AMB-658).`);
+    }
   }
-  if ((precooling !== undefined) !== (several.cold !== undefined)) throw new Error('The cold coil of the ventilation unit needs a circuit of cold water: give officeEquipment.ventilation.unit.precooling and officeEquipment.heating.airUnit.cold together.');
+}
+/** Each coil in the ventilation unit gets its water from a circuit, and each circuit has its coil. */
+function requireCoilCircuits(unit: OfficeBalancedUnit | undefined, heating: OfficeHeating) {
+  requireSuppliedAir(unit, heating);
+  const { heating: warmRooms, cooling: coldRooms } = unit ? roomCoilsOf(unit) : {}, isWarm = (unit?.preheating ?? unit?.frostProtection ?? warmRooms) !== undefined, isCold = (unit?.precooling ?? coldRooms) !== undefined;
+  const several = heating.kind === 'AIR_TO_WATER_CIRCUITS' ? heating.airUnit ?? {} : {}, network = heating.kind === 'HEAT_NETWORK' && heating.airUnit !== undefined;
+  if (isWarm !== (network || several.warm !== undefined)) {
+    throw new Error('A coil that warms the air of the ventilation unit needs a circuit of warm water: give preheating, frostProtection or recirculation.coils.heating in officeEquipment.ventilation.unit together with officeEquipment.heating.airUnit.');
+  }
+  if (isCold !== (several.cold !== undefined)) throw new Error('The cold coil of the ventilation unit needs a circuit of cold water: give officeEquipment.ventilation.unit.precooling or recirculation.coils.cooling, and officeEquipment.heating.airUnit.cold together.');
 }
 
 /** The states of the setpoints in this hour and the next six. */
@@ -106,9 +121,26 @@ function coolingControl(cooling: PreparedOfficeHeating['cooling'], season: Resid
   };
 }
 
+const NOTHING_OWED = { heat: false, cold: false };
 /** What the coils of the ventilation units ask for in the hour, Wh. */
 const coilsOf = ({ units }: OfficeVentilationResult) =>
   ({ airUnitWh: warmthOfCoils({ units }), airUnitColdWh: units.reduce((sum, { precoolingW }) => sum + precoolingW, 0) });
+/** What the unit asks of its coils and its fans use, and the water that comes in, after the balance of the rooms when it heats or cools them (§6.3.3.5). */
+function afterRooms(ventilation: ReturnType<typeof prepareOfficeVentilation>, supplied: OfficeVentilationResult, now: OfficeVentilationHour, heaters: PreparedOfficeHeating, rooms: { readonly heatWh: number; readonly coldWh: number; readonly meanC: number }, water: DhMoistureHourInput, owed: OfficeHeatingHour['owed'] = NOTHING_OWED) {
+  const asked = { ...coilsOf(supplied), fansW: supplied.fansW, water, byUnit: {} as Pick<OfficeEnergyHour, 'roomsByUnit'> }, { bySuppliedAir } = heaters;
+  if (bySuppliedAir === undefined) return asked;
+  // The water of the rooms with the air of the first calculation gives their mean humidity (p. 388).
+  const meanHumidity = (water.previous.humidity + calculateDhMoistureHour(water).endpoint.humidity) / 2;
+  const heatWh = bySuppliedAir.heat * rooms.heatWh, coldWh = bySuppliedAir.cold * rooms.coldWh, done = ventilation.work(supplied, now, { heatWh, coldWh, meanC: rooms.meanC, meanHumidity }, owed);
+  if (done === undefined) return asked;
+  const inlets = water.inlets.map(inlet => {
+    if (inlet.id !== 'supply') return inlet;
+    const massFlowKgPerS = inlet.massFlowKgPerS + done.moreAirKgPerS;
+    return { ...inlet, massFlowKgPerS, humidityKgPerKg: (inlet.massFlowKgPerS * inlet.humidityKgPerKg + done.moreWaterKgPerS) / massFlowKgPerS };
+  });
+  const { timeShare, warm, cold } = done, roomsByUnit = { timeShare, heatWh, coldWh, ...(warm && { warmAirC: warm.behindCoilC }), ...(cold && { coldAirC: cold.behindCoilC }) };
+  return { airUnitWh: done.heatW + done.frostW, airUnitColdWh: done.coldW, fansW: done.fansW, water: { ...water, inlets }, byUnit: { roomsByUnit } };
+}
 const arrives = (timetable: ThCTimetable, iteration: number) => iteration > 0 && timetable.at(iteration).occupied && !timetable.at(iteration - 1).occupied;
 
 export interface OfficeEnergyInput { readonly building: Building; readonly weather: AnnualWeatherData; readonly equipment: OfficeEquipment; /** Omit for that of 2026. */ readonly edition?: AnnexEdition; /** What the group shares with the others of its zone. */ readonly among?: AmongGroups }
@@ -145,7 +177,7 @@ export function* officeEnergyYear({ building: actual, weather, equipment, editio
   const from = equipment.start ?? startOfRooms(weather);
   let thermal = { endHour: 0, air: celsiusToKelvin(celsius(from.airC)), resolution: celsiusToKelvin(celsius(from.surfaceC)), mass: celsiusToKelvin(celsius(from.massC)) };
   let humidity: Parameters<typeof calculateDhMoistureHour>[0]['previous']['humidity'] = kilogramsPerKilogram(from.humidityKgPerKg);
-  let operative = celsiusToKelvin(celsius(from.operativeC)), target: Celsius = celsius(0), neededBefore = false, tank = leftOut.state(water.start(weather.getHour(0))), fanHeat = 0, pipeHeat: { readonly convective: number; readonly radiative: number } = NO_HEAT;
+  let operative = celsiusToKelvin(celsius(from.operativeC)), target: Celsius = celsius(0), neededBefore = false, tank = leftOut.state(water.start(weather.getHour(0))), fanHeat = 0, pipeHeat: { readonly convective: number; readonly radiative: number } = NO_HEAT, owed: OfficeHeatingHour['owed'];
   const total = { heating: 0, cooling: 0, hotWater: 0, lighting: 0, ventilation: 0, pumps: 0, lifts: 0, appliances: 0, networkHeat: 0 };
 
   for (let iteration = 0; iteration < weather.data.length; iteration++) {
@@ -173,10 +205,10 @@ export function* officeEnergyYear({ building: actual, weather, equipment, editio
       baseFluxes: { φi: watts(gains.airW + fanHeat + air.enteringAirCorrectionW), φs: gains.surfaceW, φmq: gains.massW, φsl: watts(solar.fs2 + solar.ftvc), φsh: solar.envelopeRadiation },
       emitter: heaters.emitter, heatingSetpoint: celsiusToKelvin(control.heating), restartHeatingSetpoint: celsiusToKelvin(target), effectiveHeatingAuthorized: authorized,
       ...cold.ofRooms }), coldAskedWh = heating.cooling?.emitterEnergyRequest ?? 0;
-    const waterOfAir: DhMoistureHourInput = { groupId, endHour, previous: { groupId, endHour: iteration, humidity }, volume: group.volume, previousAirDensity: densityWithVapour(previousAir), inlets: air.moist,
+    const waterAtFirst: DhMoistureHourInput = { groupId, endHour, previous: { groupId, endHour: iteration, humidity }, volume: group.volume, previousAirDensity: densityWithVapour(previousAir), inlets: air.moist,
       internalProductionKgPerS: moistureOf(building.zones[0], group, dayOfYear, hourOfDay), dehumidification: 'NONE' };
     let moisture: DhMoistureHourResult | undefined;
-    const { airUnitWh, airUnitColdWh } = coilsOf(supplied);
+    const { airUnitWh, airUnitColdWh, fansW, water: waterOfAir, byUnit } = afterRooms(ventilation, supplied, now, heaters, { heatWh: heating.emitterEnergyRequest, coldWh: coldAskedWh, meanC: kelvinToCelsius(heating.meanTemperatures.air) }, waterAtFirst, owed);
     const drawn = leftOut.hour(yield* hotWaterHour(water, endHour, climate, { mean: heating.meanTemperatures.air, end: heating.finalState.air }, tank, { heating: authorized, cooling: cold.authorized }));
     const all = yield* askOfHeaters(heaters, { askedWh: heating.emitterEnergyRequest, on: authorized }, heating.finalState.air);
     const heat = heaters.advance({ endHour, askedWh: heating.emitterEnergyRequest, airUnitWh, airUnitColdWh, authorized,
@@ -192,10 +224,11 @@ export function* officeEnergyYear({ building: actual, weather, equipment, editio
     neededBefore = heating.emitterEnergyRequest > 0 || coldAskedWh > 0;
     fanHeat = heat.fansWh;
     pipeHeat = heat.recovered;
+    owed = heat.owed;
     const { suppliedWh: coolingGivenWh, consumedWh: cooling } = heat.cooling;
-    const uses: OfficeUses = { heating: heat.consumedWh, cooling, hotWater: drawn.electricityWh, lighting: gains.lampsW, ventilation: supplied.fansW + heat.fansWh, pumps: heat.pumpsWh, lifts: liftsOf(iteration), networkHeat: heat.networkWh, appliances: gains.appliancesW };
+    const uses: OfficeUses = { heating: heat.consumedWh, cooling, hotWater: drawn.electricityWh, lighting: gains.lampsW, ventilation: fansW + heat.fansWh, pumps: heat.pumpsWh, lifts: liftsOf(iteration), networkHeat: heat.networkWh, appliances: gains.appliancesW };
     for (const use of Object.keys(total) as (keyof OfficeUses)[]) total[use] += uses[use];
-    onHour?.({ hour: endHour, uses, heatingSeason: own.heatingAuthorized, restarting: restart.active, heatingAskedWh: heating.emitterEnergyRequest, heatingGivenWh: heat.suppliedWh, coolingSeason: own.coolingAuthorized, coolingAskedWh: coldAskedWh, coolingGivenWh, suppliedAirAskedWh: airUnitWh, suppliedAirColdAskedWh: airUnitColdWh, hotWater: drawn, unitRuns: supplied.unit !== undefined && supplied.unit.blown.fan > 0,
+    onHour?.({ hour: endHour, uses, heatingSeason: own.heatingAuthorized, restarting: restart.active, heatingAskedWh: heating.emitterEnergyRequest, heatingGivenWh: heat.suppliedWh, coolingSeason: own.coolingAuthorized, coolingAskedWh: coldAskedWh, coolingGivenWh, suppliedAirAskedWh: airUnitWh, suppliedAirColdAskedWh: airUnitColdWh, hotWater: drawn, unitRuns: supplied.unit !== undefined && supplied.unit.blown.fan > 0, ...byUnit,
       end: { airC: kelvinToCelsius(thermal.air), massC: kelvinToCelsius(thermal.mass), operativeC: kelvinToCelsius(operative) } });
   }
   return { uses: total, endAir: thermal.air };
