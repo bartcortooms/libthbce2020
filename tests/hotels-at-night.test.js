@@ -52,6 +52,8 @@ it('has the values of its use in the tables of the method', () => {
   expect(both.map(use => useScenario(use).hotWaterLitresPerM2AndWeek)).toEqual([22.873, 18.98])
   // P. 146: no air between the storeys where people sleep, however high the building.
   expect([1, SMALL, LARGE, 3, 10].map(use => resolveVerticalPermeabilityIndicator(use, 10))).toEqual([0, 0, 0, 1, 1])
+  // Closest to official results air passes in homes alone (AMB-366), and not in hotels, care homes and hospitals.
+  expect([1, 2, SMALL, LARGE, 19, 20, 10].map(use => resolveVerticalPermeabilityIndicator(use, 10, 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS'))).toEqual([1, 1, 0, 0, 0, 0, 1])
 })
 
 it('has the maxima of the regulation from 1 May 2026', () => {

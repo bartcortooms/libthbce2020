@@ -4,7 +4,7 @@ import { L } from './i18n.ts'
 import { assumedShutterLimits } from '../../dist/method/core/solar/assumed-shutter-limits.js'
 import { orientationToRepositoryAzimuth } from '../../dist/method/core/solar/orientation-conventions.js'
 import { hasLargeRoom } from '../../dist/method/core/lighting/room-lighting.js'
-import { isSportsUse, peopleSleepIn, Orientation, UsageType } from '../../dist/method/core/building/types.js'
+import { isSportsUse, Orientation, UsageType } from '../../dist/method/core/building/types.js'
 import { resolveDhGroupInertia } from '../../dist/method/core/thermal-model/dh-inertia.js'
 import { hasSummer } from '../../dist/method/core/internal-gains/use-scenarios.js'
 import { isAlwaysCrossed } from '../../dist/method/core/ventilation/surventilation-traversance.js'
@@ -195,17 +195,12 @@ const isOfHomes = ({ usage }: Zones[number]) =>
   usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING
 const betweenStoreys = ({ building: { zones } }: Ruled) =>
   rule(
-    // Where nobody sleeps the text lets it pass as well.
-    zones.some(({ usage, infiltrationGeometry }) => peopleSleepIn(usage) && (infiltrationGeometry?.hZone ?? 0) >= 3),
-    zones.some(isOfHomes)
-      ? L(
-          'L’air passe d’un étage à l’autre d’un logement. Dans le texte, il ne passe pas.',
-          'Air moves from one storey of a home to another. In the text it does not.'
-        )
-      : L(
-          'L’air passe d’un étage à l’autre du bâtiment. Dans le texte, il ne passe pas là où l’on dort.',
-          'Air moves from one storey of the building to another. In the text it does not where people sleep.'
-        )
+    // Hotels, care homes and hospitals follow the text, and where nobody sleeps the text lets it pass as well.
+    zones.some(zone => isOfHomes(zone) && (zone.infiltrationGeometry?.hZone ?? 0) >= 3),
+    L(
+      'L’air passe d’un étage à l’autre d’un logement. Dans le texte, il ne passe pas.',
+      'Air moves from one storey of a home to another. In the text it does not.'
+    )
   )
 /** Its roof counts as sloped: more than 10° on average, in a zone that air crosses. */
 const underSlope = ({ zones, envelope: { roofs, windows } }: Building) =>
