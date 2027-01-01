@@ -106,6 +106,8 @@ pub struct Boiler {
     wood: bool,
     /// A wood boiler whose loss at rest is the default.
     default_wood_loss: bool,
+    /// `R_dim`: so many equal boilers, which share the demand equally. Everything else here is of one of them (p. 695 and Eqs. 1081 to 1118, pp. 704 to 708).
+    count: f64,
     /// Its loss at rest in every hour, W, by the rule WOOD_BOILER_LOSS_OF_2012.
     always_loses: Option<f64>,
 }
@@ -186,6 +188,7 @@ pub fn boiler(d: &BoilerData) -> Result<Boiler, String> {
         share_work: if wood { 0.25 } else { 0.3 },
         wood,
         default_wood_loss: wood && d.q_po_30.is_none(),
+        count: 1.0,
         always_loses: None,
         share_rest: match d.flue {
             Flue::NoFan => 0.5,
@@ -273,9 +276,14 @@ impl Boiler {
         self.wood
     }
 
-    /// Nominal power, W.
+    /// So many of them, as one heater.
+    pub fn times(self, count: f64) -> Self {
+        Boiler { count, ..self }
+    }
+
+    /// Nominal power of all of them, W.
     pub fn power(&self) -> f64 {
-        1000.0 * self.p_nom
+        1000.0 * self.p_nom * self.count
     }
 
     #[inline]
@@ -313,8 +321,26 @@ impl Boiler {
         (lost, if one_line { self.w_rest * t + q / a.p_nom * (self.w_nom - self.w_rest) } else { w })
     }
 
-    /// Component `combustion-boiler` for one boiler.
+    /// Component `combustion-boiler`. Each of equal boilers gets its part of the demand, and the results count for all (p. 708).
     pub fn hour(&self, i: &BoilerInput, s: &mut BoilerState) -> Result<BoilerHour, String> {
+        let n = self.count;
+        if n == 1.0 {
+            return self.one(i, s);
+        }
+        let o = self.one(&BoilerInput { q_req_ecs: i.q_req_ecs / n, q_req_ch: i.q_req_ch / n, ..*i }, s)?;
+        Ok(BoilerHour {
+            q_fou_ecs: n * o.q_fou_ecs,
+            q_fou_ch: n * o.q_fou_ch,
+            fuel_ecs: n * o.fuel_ecs,
+            fuel_ch: n * o.fuel_ch,
+            w_ecs: n * o.w_ecs,
+            w_ch: n * o.w_ch,
+            phi_vc: n * o.phi_vc,
+            phi_vc_ch: n * o.phi_vc_ch,
+        })
+    }
+
+    fn one(&self, i: &BoilerInput, s: &mut BoilerState) -> Result<BoilerHour, String> {
         if i.theta_ecs > 100.0 || i.theta_ch > 100.0 {
             return Err("boiler: the water would be warmer than 100 °C (p. 704)".into());
         }

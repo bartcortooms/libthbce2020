@@ -106,6 +106,10 @@ rules! {
     waiting_demand: WaitingDemand = "generation-control.demand-outside-the-season" { Waits = "it-waits", Dropped = "it-is-dropped" }
     recovery: Recovery = "recovered-losses.in-which-calculations" { ThCAndThD = "th-c-and-th-d", ThCOnly = "th-c-only" }
     restart_year_end: RestartYearEnd = "restart-of-heating.end-of-the-year" { January = "first-hours-of-the-year", Night = "five-reduced-hours-then-normal" }
+    /// The lowest flow in the pipes between groups (Eqs. 903 and 907, pp. 597 and 598): with that of the networks at rest, or only of those that run.
+    lowest_flow: LowestFlow = "pipes-between-groups.lowest-flow-of-the-others" { All = "all-networks", Running = "only-those-that-run" }
+    /// The water of an hour with heat left over from the one before (Eq. 1010 and the end of p. 671): that of this hour as soon as something new is asked, or still that of the hour before.
+    rest_temperature: RestTemperature = "temperature-of-a-generation.new-demand-with-a-rest" { OnlyWithoutNew = "only-without-new-demand", WithAnyRest = "with-any-rest" }
     /// The air at a machine that warms or cools the air of several groups: their mean by floor area (Eq. 898, p. 595), or by what each asks for (Eqs. 1012 and 1013, p. 672).
     air_networks_that_heat: WarmAirNetworks = "temperature-of-a-generation.one-shared-network-or-several" { One = "one", OneEach = "one-each" }
     air_networks_that_cool: ColdAirNetworks = "demand-and-temperature-for-cooling.one-shared-network-or-several" { One = "one", OneEach = "one-each" }
@@ -144,10 +148,12 @@ rules! {
     assumed_limits: AssumedLimits = "ASSUMED_SHUTTER_LIMITS" { Published = "published", Closest = "closest" }
     /// `closest`: `seasons::StartOfCooling`, for homes in the Bbio and the Cep.
     cooling_start: CoolingStart = "COOLING_START_THRESHOLD" { Published = "published", Closest = "closest" }
-    /// `closest`: `seasons::StartOfHeating`, for homes in the Bbio and the Cep.
+    /// `closest`: `seasons::StartOfHeating`, for every use in the Bbio and the Cep.
     heating_start: HeatingStart = "HEATING_START_SUM" { Published = "published", Closest = "closest" }
-    /// `closest`: `air::density` of homes leaves the moisture out, in every calculation whose rules name it.
+    /// `closest`: `air::density` leaves the moisture out for every use, in every calculation whose rules name it.
     air_density: AirDensity = "AIR_DENSITY_WITHOUT_HUMIDITY" { Published = "published", Closest = "closest" }
+    /// `closest`: `air::supply_density`, for the air that a unit with supply and extraction blows into the rooms, in the summer comfort and the energy use of every use. What it draws out keeps the density of the rule above or of the text.
+    supply_density: SupplyDensity = "SUPPLY_AIR_DENSITY_AT_20C" { Published = "published", Closest = "closest" }
     season_hour: SeasonHour = "SEASON_AT_8_UTC" { Published = "published", Closest = "closest" }
     house_height: HouseHeight = "HOUSE_HEIGHT_AS_ENTERED" { Published = "published", Closest = "closest" }
     buffer_windows: BufferWindows = "WINDOWS_TO_UNHEATED_SPACES" { Published = "published", Closest = "closest" }
@@ -189,6 +195,9 @@ rules! {
     tank_refill: TankRefill = "TANK_REFILLED_COLD" { Published = "published", Closest = "closest" }
     /// `closest`: `Boiler::with_the_loss_of_2012`, for a wood boiler without a declared loss at rest.
     wood_boiler_loss: WoodBoilerLoss = "WOOD_BOILER_LOSS_OF_2012" { Published = "published", Closest = "closest" }
+    /// Equal heat pumps of a generation that heat rooms and warm tanks: Eq. 1293 (p. 813) gives the heating what hot water leaves of the hour of each. `closest`: that time counts as many times as there are machines for each tank, `Generation::machines_for_a_tank`.
+    /// A machine of one home has that number in its own input, `counted`, without this rule.
+    water_time: WaterTime = "HOT_WATER_TIME_PER_MACHINE" { Published = "published", Closest = "closest" }
     /// `closest`: `Tank::in_steps_of_the_second`, for two tanks one behind the other.
     draw_steps: DrawSteps = "DRAW_BY_THE_SECOND_TANK" { Published = "published", Closest = "closest" }
 }

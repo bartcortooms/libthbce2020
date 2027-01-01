@@ -37,6 +37,9 @@ pub enum Machine {
     /// Cold water to water in the ground, and to ground water.
     CoolingToProbes,
     CoolingToGroundWater,
+    /// The machine of sheet 16.6 (p. 1448): extracted air alone to the water of the heating and to hot water, without the limit of p. 929.
+    HeatingFromExtractedAir,
+    HotWaterFromExtractedAir,
 }
 
 /// The printed tables of a kind of machine, one entry for each row or column.
@@ -112,6 +115,8 @@ const COOLING_WATER: Printed = Printed {
 /// Source temperatures of the machines whose tables another program completes, and the column of the pivot. Their coefficients are not here.
 /// Figure 127, p. 785: stale air.
 const STALE_AIR: (&[f64], usize) = (&[5.0, 10.0, 15.0, 20.0, 25.0, 30.0], 3);
+/// Tables 364 and 370, pp. 1459 and 1462: extracted air alone for the heating of sheet 16.6. For hot water it has the temperatures of Figure 127 (Table 372, p. 1464).
+const EXTRACTED_AIR: (&[f64], usize) = (&[5.0, 10.0, 15.0, 20.0, 25.0], 3);
 /// Figures 121 and 131, pp. 772 and 792: water from the ground.
 const PROBES: (&[f64], usize) = (&[-6.5, -1.5, 3.5, 8.5, 13.5], 1);
 /// Figures 124 and 130, pp. 778 and 790: refrigerant in the soil, by the temperature of the test bath.
@@ -123,7 +128,8 @@ const TO_PROBES: (&[f64], usize) = (&[2.5, 12.5, 22.5, 32.5, 42.5], 3);
 const TO_GROUND_WATER: (&[f64], usize) = (&[7.5, 12.5, 17.5, 22.5], 1);
 fn completed_elsewhere(m: Machine) -> Option<(&'static [f64], usize)> {
     match m {
-        Machine::HotWaterFromStaleAir => Some(STALE_AIR),
+        Machine::HotWaterFromStaleAir | Machine::HotWaterFromExtractedAir => Some(STALE_AIR),
+        Machine::HeatingFromExtractedAir => Some(EXTRACTED_AIR),
         Machine::HeatingFromProbes | Machine::HotWaterFromProbes => Some(PROBES),
         Machine::HeatingFromSoil | Machine::HotWaterFromSoil => Some(SOIL),
         Machine::HeatingFromGroundWater | Machine::HotWaterFromGroundWater => Some(GROUND_WATER),
@@ -136,10 +142,10 @@ fn completed_elsewhere(m: Machine) -> Option<(&'static [f64], usize)> {
 /// The printed table of a machine that takes its heat from the air outdoors, or gives it there. For another source only its rows count.
 fn printed(m: Machine) -> &'static Printed {
     match m {
-        Machine::HeatingWater | Machine::HeatingFromProbes | Machine::HeatingFromGroundWater | Machine::HeatingFromSoil => &HEATING_WATER,
+        Machine::HeatingWater | Machine::HeatingFromProbes | Machine::HeatingFromGroundWater | Machine::HeatingFromSoil | Machine::HeatingFromExtractedAir => &HEATING_WATER,
         Machine::HeatingAir => &HEATING_AIR,
         // The rows are the same for every source.
-        Machine::HotWater | Machine::HotWaterFromStaleAir | Machine::HotWaterFromProbes | Machine::HotWaterFromGroundWater | Machine::HotWaterFromSoil => &HOT_WATER,
+        Machine::HotWater | Machine::HotWaterFromStaleAir | Machine::HotWaterFromProbes | Machine::HotWaterFromGroundWater | Machine::HotWaterFromSoil | Machine::HotWaterFromExtractedAir => &HOT_WATER,
         Machine::CoolingAir => &COOLING_AIR,
         Machine::CoolingWater | Machine::CoolingToProbes | Machine::CoolingToGroundWater => &COOLING_WATER,
     }
@@ -182,6 +188,8 @@ pub struct Table {
     pabs: Vec<Row>,
     pub cop_pivot: f64,
     pub pabs_pivot: f64,
+    /// The flow of its stale air limits what it gives (Eqs. 1291 and 1292, p. 813): only from stale air to hot water, by the reading kinds-of-machine of `heat-pump-extract-air-limit`.
+    pub limited: bool,
 }
 
 impl Table {
@@ -194,7 +202,7 @@ impl Table {
             return Err("heat pump: the table needs a number above 0 in each cell".into());
         }
         let at = p.rank_aval.iter().position(|r| *r == 1).unwrap() * amont.len() + pivot;
-        Ok(Table { aval: p.aval, amont, cop: rows(cop), pabs: rows(pabs), cop_pivot: cop[at], pabs_pivot: pabs[at] })
+        Ok(Table { aval: p.aval, amont, cop: rows(cop), pabs: rows(pabs), cop_pivot: cop[at], pabs_pivot: pabs[at], limited: m == Machine::HotWaterFromStaleAir })
     }
 }
 
@@ -274,7 +282,7 @@ pub fn performance_table(m: Machine, known: &Known) -> Result<Table, String> {
     fill(&mut pabs, pabs_pivot, p.pabs_aval, p.pabs_amont);
     let rows = |t: Vec<[f64; 5]>| t.iter().map(|r| row(r)).collect::<Vec<_>>();
     let (cop, pabs) = (rows(cop), rows(pabs));
-    Ok(Table { aval: p.aval, amont: &p.amont, cop, pabs, cop_pivot, pabs_pivot })
+    Ok(Table { aval: p.aval, amont: &p.amont, cop, pabs, cop_pivot, pabs_pivot, limited: false })
 }
 
 /// Row or column below a temperature, and how far it lies towards the next. Outside the table the nearest

@@ -31,8 +31,10 @@ pub struct LocalFan {
     pub control: LocalControl,
     /// W at super low, low, middle and high speed.
     pub watts: [f64; 4],
-    /// m³/h of air of the room at low, middle and high speed. Only a coil with water that follows the need looks at it.
+    /// m³/h of air of the room at low, middle and high speed. Only a coil that follows the need looks at it.
     pub flows: [f64; 3],
+    /// It blows through a cold coil that follows the need: the number of its cooler in the group, 0 for the first. The list of numbers of `read` does not say it.
+    pub coil_of: Option<usize>,
 }
 
 /// What all fans of a group look at in an hour.
@@ -101,6 +103,7 @@ impl LocalFan {
             },
             watts: [w_super_low, w_low, w_middle, w_high],
             flows: [low, middle, high],
+            coil_of: None,
         };
         if !(shares.iter().all(|x| (0.0..=1.0).contains(x)) && fan.watts.iter().chain(&fan.flows).all(|x| *x >= 0.0)) {
             return Err("fans of the emitters: a share is not between 0 and 1, or a power or a flow is below 0".into());

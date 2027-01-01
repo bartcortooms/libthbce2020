@@ -1,7 +1,7 @@
 // From a study that the library has prepared to the list of numbers that `engine/src/flat.rs` reads, in the same order.
 import * as lib from './library.js'
 import { Refused, refuse } from './refusal.js'
-import { supported } from './rules.js'
+import { nameInEngine, supported } from './rules.js'
 import { behindGlass, checkSunspaces, envelopeWithout, hasSunspace, sunspacesOf } from './sunspaces.js'
 import { timetablesOf, timetablesOfUse } from './timetables.js'
 
@@ -25,8 +25,9 @@ export function preparedBbio(study) {
 /** The ids of the rules that a study asks for in place of the published ones. */
 export function rulesOf({ building, bbio }) {
   const ids = rulesOfProfile('bbio', bbio.comparisonProfile, supported)
-  // These two were found in homes, and the library keeps them for homes.
-  return building?.zones.some(({ usage }) => lib.hasRooms(usage)) ? [...ids.filter(id => id !== 'COOLING_START_THRESHOLD' && id !== 'HEATING_START_SUM'), ...rulesOfRooms(building, namesOf('bbio', bbio.comparisonProfile))] : ids
+  // The first was found in homes, and the library keeps it for homes. It has the two others for homes, offices and teaching (AMB-531).
+  const keptOut = building?.zones.some(({ usage }) => lib.hasRooms(usage) && !lib.hasSummer(usage)) ? ['COOLING_START_THRESHOLD', 'HEATING_START_SUM', 'AIR_DENSITY_WITHOUT_HUMIDITY'] : ['COOLING_START_THRESHOLD']
+  return building?.zones.some(({ usage }) => lib.hasRooms(usage)) ? [...ids.filter(id => !keptOut.includes(id)), ...rulesOfRooms(building, namesOf('bbio', bbio.comparisonProfile))] : ids
 }
 const has500Lux = ({ usage, groups }) => {
   const old = usage === OFFICES ? groups.filter(({ roomLighting }) => roomLighting.edition !== 'FROM_MAY_2026') : []
@@ -46,7 +47,7 @@ export function rulesOfProfile(indicator, profile, known) {
   const ids = lib.rulesOfProfile(indicator, profile)
   refuse(ids === undefined, 'RULE', String(profile))
   for (const id of ids) refuse(!(id in known), 'RULE', id)
-  return ids.filter(id => known[id] === 'engine')
+  return ids.filter(id => known[id] === 'engine').map(nameInEngine)
 }
 
 // Annexe III counts directions clockwise from the south.

@@ -398,18 +398,20 @@ const closestRow = name =>
     .filter(line => line.startsWith(`| \`${name}\``))
     .map(line => line.split('|').slice(1, -1))
 const numbersOf = cell => cell.match(/\d+/g)
+const percent = cell => parseFloat(cell.trim().replace('−', '-'))
 it('has the differences that the comparison of the DH of higher education gave', () => {
-  const [[, text, , closest]] = closestRow('rset-am'),
+  const [[, text, , , closest]] = closestRow('rset-am'),
     { few, far } = inBoth(() => comparedOf(opened(roomsFile(7)).last.declaration, 'dh'))[1]
-  expect(few.match(/\d+/g)).toEqual(numbersOf(closest))
+  const [first, second] = numbersOf(closest)
+  expect(Number(first)).toBe(0)
+  expect(few).toMatch(new RegExp(`within 1% in one group and ${second}% higher`))
   expect(far.match(/\d+/g)).toEqual(numbersOf(text))
 })
 it('has the differences that the comparison of the Cep of higher education gave', () => {
-  const [, row] = closestRow('rset-am'),
-    [light, heating, cooling, cep] = row.slice(1).map(cell => Number(numbersOf(cell).at(-1))),
+  const [, row, [, , now]] = closestRow('rset-am'),
+    [light, heating, cooling] = row.slice(1).map(cell => Number(numbersOf(cell).at(-1))),
     { few, far } = inBoth(() => comparedOf(opened(roomsFile(7)).last.declaration, 'cep') ?? {})[1]
-  expect(few).toMatch(/within 1%/)
-  expect(cep).toBeLessThan(1)
+  expect(few).toMatch(new RegExp(`ours is ${Math.round(percent(now))}% higher`))
   expect(far).toMatch(/heating, hot water and light are within about 2%/)
   expect(Math.max(light, heating)).toBeLessThanOrEqual(2)
   expect(far.match(/cooling is (\d+)% higher/)[1]).toBe(String(cooling))
@@ -419,11 +421,13 @@ it('has the differences that the comparison of the DH and the Cep of offices gav
     offices = { building: { zones: [{ usage: 3, groups: [{}] }] }, officeEquipment: {} },
     [dh, cep] = ['dh', 'cep'].map(fig => inBoth(() => comparedOf(offices, fig))[1]),
     last = at => names.map(name => Number(numbersOf(closestRow(name)[at].at(-1)).at(-1))),
-    network = closestRow('rset-g')[1]
-  expect(dh.few).toMatch(new RegExp(`within ${Math.max(...last(0))}% of theirs`))
-  expect(cep.far).toMatch(new RegExp(`within about ${Math.max(...last(1))}% of that of four`))
-  expect(cep.few).toMatch(new RegExp(`still ${numbersOf(network.at(-1))[1]}% too low`))
-  expect(cep.far).toMatch(new RegExp(`count ${numbersOf(network[2])[1]}% less heat from the network`))
+    now = names.map(name => Math.abs(percent(closestRow(name)[2].at(-1)))),
+    [, uses, [, , network]] = closestRow('rset-g')
+  expect(Math.max(...last(0))).toBe(0)
+  expect(dh.few).toMatch(/within 1% of theirs/)
+  expect(cep.far).toMatch(new RegExp(`within about ${Math.round(Math.max(...now))}% of that of four`))
+  expect(cep.few).toMatch(new RegExp(`still ${Math.round(Math.abs(percent(network)))}% too low`))
+  expect(cep.far).toMatch(new RegExp(`count ${numbersOf(uses[2])[1]}% less heat from the network`))
 })
 it('has the figures that the comparison of one study of higher education gave', () => {
   // The row of the table: light, heating, cooling and Bbio, each before and with the rule for daylight.

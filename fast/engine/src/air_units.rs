@@ -12,7 +12,7 @@
 //! Not here: coils for a ground water loop. The text gives a message if the supply air is above 60 °C or colder
 //! than the coil can make it for more than 6 hours in a row (pp. 393 and 394). This program does not.
 
-use crate::air::density;
+use crate::air::{density, supply_density};
 use crate::air_systems::*;
 use crate::climate::Air;
 use crate::rules::Rules;
@@ -360,7 +360,7 @@ impl Handler {
             let rho_before = g.rho;
             let t;
             (t, g.rho) = behind_the_duct(leaves.t, (1.0 - self.b_et) * r.theta_i + self.b_et * air.t_e, g.h_supply, l.supply);
-            let q = density(r.dry, t, leaves.omega) * volume / 3600.0;
+            let q = supply_density(rules, r.dry, t, leaves.omega) * volume / 3600.0;
             *first = FirstAir { unit: rho_before * volume / 3600.0, rooms: q, t, omega: leaves.omega, rho_before };
             g.blown = volume;
             let m = &mut moved[g.group];

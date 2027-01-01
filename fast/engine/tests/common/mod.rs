@@ -112,6 +112,16 @@ pub fn space_beside(size: f64, sides: &[(usize, f64)]) -> Vec<f64> {
     v
 }
 
+/// The same space, whose air the inlets of these groups take. `air`: m³/h that always pass through it, if not its own.
+pub fn space_with_inlets(size: f64, sides: &[(usize, f64)], inlets: &[f64], air: Option<f64>) -> Vec<f64> {
+    let mut v = space_beside(size, sides);
+    // The number of masks and of faces, and ten numbers of each face.
+    let at = 2 + 2 * 10;
+    v[at + 2] = air.unwrap_or(v[at + 2]);
+    v[at + 4] += 3.0;
+    joined(&[&v, &[inlets.len() as f64], inlets])
+}
+
 /// The list of one group for `Flat::part`, from the walls, bridges and windows of a building of `year/buildings`.
 pub fn part(house: &Json, g: &Json, moisture: f64, n: &Numbers) -> Vec<f64> {
     let (a_mq, c_mq) = daily_inertia("medium").unwrap();
@@ -511,4 +521,27 @@ pub fn boilers_for_the_hot_water() -> [OneHome; 2] {
         home(&joined(&[&[7.0], &tank, &[0.0], &exchanger]), &joined(&[&[1.0], &machine, &own_boiler]), &joined(&[&[1.0], &tank, &[0.0], &exchanger]), &joined(&[&[2.0, 6900.0, 2.0], &machine, &boiler])),
         home(&joined(&[&[1.0], &tank, &upper, &exchanger, &[0.0], &heater]), &joined(&[&[2.0], &own_boiler[1..]]), &joined(&[&[3.0], &tank, &upper, &exchanger, &heater]), &joined(&[&[1.0], &boiler])),
     ]
+}
+
+/// A building with `block_generation` whose shared pipes are two networks beside each other, one for each group: the first with the part `heating` or `water` of all metres and watts, and the second with the rest.
+pub fn a_network_for_each(v: &[f64], heating: f64, water: f64) -> Vec<f64> {
+    let at = v.windows(5).position(|x| x == [1.0, 2.0, 0.0, 1.0, 24.0]).unwrap();
+    let (rooms, taps) = (&v[at + 4..at + 11], &v[at + 19..at + 27]);
+    let of_rooms = |p: f64| [24.0 * p, rooms[1], 12.0 * p, rooms[3], rooms[4], rooms[5], rooms[6] * p];
+    let of_taps = |p: f64| [taps[0], taps[1], taps[2] * p, taps[3] * p, taps[4], taps[5] * p, taps[6], taps[7]];
+    let (first, second) = (of_rooms(heating), of_rooms(1.0 - heating));
+    joined(&[
+        &v[..at],
+        &[1.0, 1.0, 0.0],
+        &first[..5],
+        &[4.0, 1.0, 1.0, 1.0],
+        &second,
+        &first[5..],
+        &v[at + 11..at + 16],
+        &[1.0, 0.0],
+        &[3.0, 1.0, 1.0, 1.0],
+        &of_taps(1.0 - water),
+        &of_taps(water),
+        &v[at + 27..],
+    ])
 }

@@ -146,7 +146,7 @@ describe('Th-D heat ledger', () => {
   })
 
   it.each(['hypotheses:opaque-sun', 'hypotheses:opaque-sun+bridge-sun',
-    'hypotheses:opaque-sun+bridge-sun+vent-air+tank-room', 'hypotheses:opaque-sun+bridge-sun+air-between-storeys'])('closes on the %s comparison', async profile => {
+    'hypotheses:opaque-sun+bridge-sun+air-density+tank-room', 'hypotheses:opaque-sun+bridge-sun+air-between-storeys'])('closes on the %s comparison', async profile => {
     const hours = Array.from({ length: 48 }, (_, i) => 4900 + i)
     const report = await simulate(withComfortProfile(study(electric()), profile), { indicators: ['dh'], hours, ledger: true })
     const residuals = report.hours.comfortLedger.filter(l => l.kind === 'residual')

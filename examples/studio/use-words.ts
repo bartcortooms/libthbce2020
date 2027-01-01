@@ -98,22 +98,22 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
       },
       dh: {
         few: L(
-          'Nous n’avons comparé notre DH qu’avec cinq études de bureaux. Avec la météo officielle et les règles proches de l’officiel, il est à 4 % au plus du leur, mais ces règles ont été retenues après la lecture de leurs résultats.',
-          'We have compared our DH with only five studies of offices. With the official weather and the rules close to official, ours is within 4% of theirs, but these rules were taken after their results were read.'
+          'Nous n’avons comparé notre DH qu’avec cinq études de bureaux. Avec la météo officielle et les règles proches de l’officiel, il est à moins de 1 % du leur, mais ces règles ont été retenues après la lecture de leurs résultats.',
+          'We have compared our DH with only five studies of offices. With the official weather and the rules close to official, ours is within 1% of theirs, but these rules were taken after their results were read.'
         ),
         far: L(
-          'Notre DH est égal à celui d’une des cinq études, 4 % au-dessous dans une autre, et 1 et 3 % au-dessus dans deux autres. Dans la cinquième, il n’y a presque pas de DH, chez nous comme dans ses fichiers. Selon le texte, l’écart le plus grand est de 46 %.',
-          'Our DH equals that of one of the five studies, is 4% below it in another, and 1 and 3% above it in two others. The fifth has almost no DH, in our calculation as in its files. By the text the largest difference is 46%.'
+          'Notre DH est à moins de 1 % de celui de quatre des cinq études. Dans la cinquième, il n’y a presque pas de DH, chez nous comme dans ses fichiers. Selon le texte, l’écart le plus grand est de 46 %.',
+          'Our DH is within 1% of that of four of the five studies. The fifth has almost no DH, in our calculation as in its files. By the text the largest difference is 46%.'
         )
       },
       cep: {
         few: L(
-          'Nous n’avons comparé notre Cep qu’avec cinq études de bureaux. Même avec la météo officielle, il reste 11 % trop bas dans l’une d’entre elles, qui est sur un réseau de chaleur.',
-          'We have compared our Cep with only five studies of offices. Even with the official weather, it is still 11% too low in one of them, which is on a heat network.'
+          'Nous n’avons comparé notre Cep qu’avec cinq études de bureaux. Même avec la météo officielle, il reste 9 % trop bas dans l’une d’entre elles, qui est sur un réseau de chaleur.',
+          'We have compared our Cep with only five studies of offices. Even with the official weather, it is still 9% too low in one of them, which is on a heat network.'
         ),
         far: L(
-          'Avec la météo officielle et les règles proches de l’officiel, notre Cep est à environ 3 % au plus de celui de quatre des cinq études, et notre éclairage à moins de 1 % dans quatre d’entre elles. Dans la cinquième, nous comptons 17 % de chaleur du réseau en moins. Son fichier vient d’une version plus ancienne du logiciel officiel, qui semble arrêter la récupération de chaleur quand elle gèle : cela expliquerait la plus grande partie de l’écart. Selon le texte, l’écart de son Cep n’est que de 8 %, parce qu’un éclairage trop haut cache une partie de cette chaleur manquante. Là où il y a du froid, nous en comptons jusqu’à 15 % de plus. La règle sur la lumière du jour a été retenue après la lecture de ces résultats.',
-          'With the official weather and the rules close to official, our Cep is within about 3% of that of four of the five studies, and our light within 1% in four of them. In the fifth we count 17% less heat from the network. Its file comes from an older version of the official program, which seems to stop the heat recovery when it freezes: this would explain most of the difference. By the text its Cep is only 8% too low, because too much light hides a part of that missing heat. Where there is cooling, we count up to 15% more of it. The rule for daylight was taken after these results were read.'
+          'Avec la météo officielle et les règles proches de l’officiel, notre Cep est à environ 2 % au plus de celui de quatre des cinq études, et notre éclairage à moins de 1 % dans quatre d’entre elles. Dans la cinquième, nous comptons 17 % de chaleur du réseau en moins. Son fichier vient d’une version plus ancienne du logiciel officiel, qui semble arrêter la récupération de chaleur quand elle gèle : cela expliquerait la plus grande partie de l’écart. Selon le texte, l’écart de son Cep n’est que de 8 %, parce qu’un éclairage trop haut cache une partie de cette chaleur manquante. Là où il y a du froid, nous en comptons jusqu’à 15 % de plus. La règle sur la lumière du jour a été retenue après la lecture de ces résultats.',
+          'With the official weather and the rules close to official, our Cep is within about 2% of that of four of the five studies, and our light within 1% in four of them. In the fifth we count 17% less heat from the network. Its file comes from an older version of the official program, which seems to stop the heat recovery when it freezes: this would explain most of the difference. By the text its Cep is only 8% too low, because too much light hides a part of that missing heat. Where there is cooling, we count up to 15% more of it. The rule for daylight was taken after these results were read.'
         )
       }
     }
@@ -184,8 +184,8 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
       },
       dh: {
         few: L(
-          'Nous n’avons comparé notre DH qu’avec une seule étude d’enseignement supérieur. Avec la météo officielle et les règles proches de l’officiel, il est 6 % au-dessus du sien dans un groupe et 9 % dans l’autre, et ces écarts restent inexpliqués.',
-          'We have compared our DH with only one study of higher education. With the official weather and the rules close to official, ours is 6% higher in one group and 9% in the other, and these differences remain unexplained.'
+          'Nous n’avons comparé notre DH qu’avec une seule étude d’enseignement supérieur. Avec la météo officielle et les règles proches de l’officiel, il est à moins de 1 % du sien dans un groupe et 5 % au-dessus dans l’autre. Cet écart n’est expliqué qu’en partie.',
+          'We have compared our DH with only one study of higher education. With the official weather and the rules close to official, ours is within 1% in one group and 5% higher in the other. This difference is explained only in part.'
         ),
         far: L(
           'Selon le texte, notre DH est 9 % au-dessus de celui de la seule étude d’enseignement supérieur que nous avons comparée dans un groupe, et 16 % au-dessus dans l’autre.',
@@ -194,8 +194,8 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
       },
       cep: {
         few: L(
-          'Nous n’avons comparé notre Cep qu’avec une seule étude d’enseignement supérieur. Avec la météo officielle, il est à moins de 1 % du sien.',
-          'We have compared our Cep with only one study of higher education. With the official weather, ours is within 1% of it.'
+          'Nous n’avons comparé notre Cep qu’avec une seule étude d’enseignement supérieur. Avec la météo officielle et les règles proches de l’officiel, il est 2 % au-dessus du sien.',
+          'We have compared our Cep with only one study of higher education. With the official weather and the rules close to official, ours is 2% higher.'
         ),
         far: L(
           'Avec la météo officielle et les règles proches de l’officiel, notre chauffage, notre eau chaude et notre éclairage sont à environ 2 % de ceux de la seule étude d’enseignement supérieur que nous avons comparée, et notre froid est 8 % plus haut. Elle n’a qu’un bâtiment et une seule machine : elle ne dit rien des autres équipements.',

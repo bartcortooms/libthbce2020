@@ -16,7 +16,7 @@ const house = exampleHouse('double-flow')
 const study = compile(house, teachingClimate(siteOf(house)))
 const options = { indicators: ['dh'], hours: [4811, 4812] }
 const before = await simulate(study, options)
-const after = await simulate(withComfortProfile(study, 'hypotheses:opaque-sun+bridge-sun+vent-air+tank-room'), options)
+const after = await simulate(withComfortProfile(study, 'hypotheses:opaque-sun+bridge-sun+blown-air+tank-room'), options)
 console.table([before, after].map(report => {
   if (report.dh.status !== 'computed') throw new Error(JSON.stringify(report.dh))
   const noon = report.hours.comfort[1]
@@ -38,8 +38,8 @@ The example uses invented weather. Repeat with [local CSVs](climate.md) for a st
 
 ```sh
 node bin/study.js --example double-flow --only dh
-node bin/study.js --example double-flow --only dh --comfort-profile hypotheses:opaque-sun+bridge-sun+vent-air+tank-room
-node bin/study.js --example air-air --only dh --comfort-profile hypotheses:opaque-sun+bridge-sun+vent-air+tank-room --hours 0,1,4811,4812 --format hourly
+node bin/study.js --example double-flow --only dh --comfort-profile hypotheses:opaque-sun+bridge-sun+blown-air+tank-room
+node bin/study.js --example air-air --only dh --comfort-profile hypotheses:opaque-sun+bridge-sun+air-density+tank-room --hours 0,1,4811,4812 --format hourly
 ```
 
 ## The words
@@ -75,7 +75,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | DH | `no-horizon-on-walls` | `NO_HORIZON_ON_WALLS` | Yes |
 | DH | `shutter-day` | `SHUTTER_DAY_ENDS_AT_21_UTC` | Yes |
 | DH | `bridge-sun` | `BRIDGE_HORIZONTAL_SUN` | Yes |
-| DH | `vent-air` | `DOUBLE_FLOW_AIR_MASS`, `EXTRACT_AIR_DENSITY` | No |
+| DH | `blown-air` | `DOUBLE_FLOW_AIR_MASS` | Yes |
 | DH | `air-density` | `AIR_DENSITY_WITHOUT_HUMIDITY` | Yes |
 | DH | `tank-room` | `TANK_ROOM_20C` | No |
 | DH | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
@@ -93,6 +93,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | DH | `roof-windows-in-wind` | `ROOF_WINDOWS_IN_WIND_SECTORS` | Yes |
 | DH | `lamps-next-hour` | `LAMPS_WARM_NEXT_HOUR` | Yes |
 | DH | `season-hour` | `SEASON_AT_8_UTC` | Yes |
+| DH | `no-assumed-water` | `NO_ASSUMED_HOT_WATER` | Yes |
 | DH | `slow-storage` | `SLOW_STORAGE_STANDS_STILL` | Yes |
 | DH | `fans` | `FANS_AT_SETPOINT` | Yes |
 | Cep | `cold-water-in-tank` | `TANK_REFILLED_COLD` | Yes |
@@ -100,7 +101,8 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Cep | `windows-on-return` | `WINDOWS_ON_RETURN` | Yes |
 | Cep | `no-horizon-on-walls` | `NO_HORIZON_ON_WALLS` | No |
 | Cep | `bridge-sun` | `BRIDGE_HORIZONTAL_SUN` | Yes |
-| Cep | `air-density` | `AIR_DENSITY_WITHOUT_HUMIDITY` | No |
+| Cep | `blown-air` | `DOUBLE_FLOW_AIR_MASS` | Yes |
+| Cep | `air-density` | `AIR_DENSITY_WITHOUT_HUMIDITY` | Yes |
 | Cep | `tank-room` | `TANK_ROOM_20C` | Yes |
 | Cep | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
 | Cep | `roof-by-slope` | `ROOF_BY_SLOPE` | No |
@@ -121,6 +123,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Cep | `windows-both-seasons` | `WINDOWS_WITH_BOTH_SEASONS` | Yes |
 | Cep | `summer-season` | `SUMMER_SEASON_WITHOUT_COOLING` | Yes |
 | Cep | `season-hour` | `SEASON_AT_8_UTC` | Yes |
+| Cep | `no-assumed-water` | `NO_ASSUMED_HOT_WATER` | Yes |
 | Cep | `heat-pump-in-frost` | `SMALL_HEAT_PUMP_IN_FROST` | Yes |
 | Cep | `no-gas-default-loss` | `GAS_HEATER_WITHOUT_DEFAULT_LOSS` | Yes |
 | Cep | `hot-water-at-full-load` | `HOT_WATER_AT_FULL_LOAD` | Yes |
@@ -151,9 +154,8 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `NO_HORIZON_ON_WALLS` | The horizon shades windows and thermal bridges. Walls and roofs get the sun as if it were free. Trees that lose their leaves still shade them. | The horizon shades windows, walls, roofs and thermal bridges. §3.2.1, p. 34 | Walls and roofs with a horizon that gives shade |
 | `SHUTTER_DAY_ENDS_AT_21_UTC` | The day whose highest temperature decides whether shutters stay open on the next night and day ends at 21 UTC: at 22:00 in winter and at 23:00 in summer. | The highest temperature is that of the day before, and the day ends at midnight. §5.9.3.2.1, equation 175 | Shutters and blinds after a hot day |
 | `BRIDGE_HORIZONTAL_SUN` | The whole length of a simplified linear bridge receives the sun that falls on a horizontal surface. The solar factor stays as published. | The length is shared equally between four vertical bridges facing the four cardinal directions. §5.18.3, equation 298 | Thermal bridges declared without an orientation |
-| `DOUBLE_FLOW_AIR_MASS` | The pressure balance takes the supply and extract masses of the ventilation unit, for dry air referenced to 20 °C (§6.3, equations 429 and 451). | The pressure balance converts the volumes with densities that depend on humidity. §5.6, equations 131–133 and 154–157 | Fixed double-flow ventilation |
-| `EXTRACT_AIR_DENSITY` | The extracted volume is converted with the temperature factor of equation 132 alone, for dry air referenced to 19 °C. | The density of the extracted air also depends on its humidity. §5.6, equations 131–133 and 154–157 | Fixed single-flow extraction |
-| `AIR_DENSITY_WITHOUT_HUMIDITY` | The density of the air outdoors, in the rooms and of the air that a ventilation unit blows in depends on its temperature alone, as for the air through open windows (equation 255). | Moist air is a little lighter, by the factor (1 + ω) / (1 + ω × 28.976 / 18). §5.6.3.1.1, equations 131 to 133 (p. 142) | Homes |
+| `DOUBLE_FLOW_AIR_MASS` | The air that a unit with supply and extraction blows into the rooms has the density that the unit itself counts with: dry air of 1.2 kg/m³ at 20 °C, at its own temperature of the same hour. The extracted air keeps the density of the air of the rooms. | The balance of the air in the rooms gives the same volume the density of equation 133: 1.2 kg/m³ at 19 °C, and a little less with water vapour. §5.6.3.1.1, equation 133 (p. 142), and §6.3, equation 564 | A ventilation unit with supply and extraction, in homes, offices and teaching |
+| `AIR_DENSITY_WITHOUT_HUMIDITY` | The density of the air outdoors, in the rooms and of the air that a ventilation unit blows in depends on its temperature alone, as for the air through open windows (equation 255). | Moist air is a little lighter, by the factor (1 + ω) / (1 + ω × 28.976 / 18). §5.6.3.1.1, equations 131 to 133 (p. 142) | Homes, offices and teaching |
 | `TANK_ROOM_20C` | The room around the tank of a heat pump water heater, or of a tank in the heated volume that only an electric element heats, is at 20 °C for the heat that the tank loses (equation 1770). This holds from the first hour on. | The room is at 20 °C in the heating season and at 26 °C in the cooling season, otherwise at 23 °C. Equipment that heats water only has no season, so 23 °C (AMB-062). §8.17.3.5.8 | A separate heat pump water heater. In the Cep also a tank in the heated volume with only an electric element, in every use of a building. Not a solar tank. A machine that also heats the rooms follows the seasons (AMB-300) |
 | `AIR_BETWEEN_STOREYS` | Air can move between the storeys of a home from 3 m of zone height, so the leaks of the walls stand at a quarter and three quarters of the zone height, counted up to 15 m, and the leak of the roof at its top. Air inlets keep one height of at most 2.76 m. | In homes no air moves between storeys. The heights are counted within the lowest 3 m of the zone. §5.6.3.1.4, equation 138, and §5.6.3.3.1 | Heated zones of 3 m or more |
 | `ROOF_BY_SLOPE` | The pressure on the roof follows its slope: the mean slope of all roof surfaces of the zone, by area. It changes above 10° from the horizontal, and again from 30°. | Every roof counts as a flat one, whatever its slope. §5.6.3.1.3, table 23 and the note under it | Homes that air crosses under a roof with a mean slope above 10° |
@@ -163,7 +165,7 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `BLIND_AS_IN_BBIO` | The blinds work as in the Bbio. Slats that are fixed stand at 45° when the blind is down, and people who overrule the control lower as much as in the Bbio. | The slats are closed, at 90°. In the adaptive comfort period people at home lower 90 % in bright light. §5.10.3.6.2, p. 234 and equation 213, p. 237, and §5.9.3.6, equation 205 and table 34, p. 218 | Automatic Venetian blinds |
 | `ASSUMED_SHUTTER_LIMITS` | The room counts as warm above 25 °C and as cool below 24 °C, by the temperature of two hours before. Between the two it counts as warm while the temperature falls, and as cool while it rises. | The text has no value for the two limits, so the caller assumes them. The control goes by the temperature of the hour before. Between the limits the room stays what it last was, warm or cool. §5.9.2, table 33, p. 181, and §5.9.3.2.8, figure 31, p. 193 | Automatic shutters and roller blinds whose temperature limits are assumed |
 | `COOLING_START_THRESHOLD` | The heat above the comfort limit is added up over 27 days, and an hour with somebody home counts the temperature of the hour before. Cooling starts at 40 °C·h × (occupied hours of those days + 152) / (occupied hours of four weeks), and at 20 °C·h at least. The heat and the hours count from 9 h on the seventh day of the year, as in the text. That is about 50 °C·h in a home, and less before 3 February. | The sum takes four weeks from the seventh day on, and an hour with somebody home counts its own temperature. The limit is 40 °C·h × (occupied hours of the sum) / (occupied hours of four weeks), and 20 °C·h at least. §4.6.2, table 8, and §4.6.3.2, equations 82 to 84 and 88 | Homes that are too warm before 2 July |
-| `HEATING_START_SUM` | An hour with somebody home counts with the temperature of the hour before, and the sum of the cold ends an hour before the decision. From the thirtieth day on, the day leaves the sum that equation 70 prints, so the first two days stay in it. | The sum has the last four weeks, and an hour with somebody home counts with its own temperature. We read the day that equation 70 prints as an error in the text. §4.6.3.1.1, equations 68 to 70, and §4.5, equation 60 | Homes |
+| `HEATING_START_SUM` | An hour with somebody home counts with the temperature of the hour before, and the sum of the cold ends an hour before the decision. From the thirtieth day on, the day leaves the sum that equation 70 prints, so the first two days stay in it. | The sum has the last four weeks, and an hour with somebody home counts with its own temperature. We read the day that equation 70 prints as an error in the text. §4.6.3.1.1, equations 68 to 70, and §4.5, equation 60 | Homes, offices and teaching |
 | `HOT_WATER_TIME_PER_MACHINE` | With several equal heat pumps on a tank, the time they take for hot water is multiplied by their number before the rest of the hour goes to the heating. Two machines that are busy for half an hour leave no time. | The heating gets the rest of the hour of each machine. §8.23.3, equation 1293 | Several equal heat pumps that heat the rooms and one tank |
 | `CAR_PARK_DETECTED_ALL_DAY` | Presence detection controls the light of a car park at every hour, as soon as hours are given for it. | It does so in the given hours only. In the others the light burns at full power. §10.4.3, equations 2351 to 2353 | Car parks with presence detection for a part of the day or of the week |
 | `WINDOWS_AT_SETPOINT` | The indoor temperatures at which windows open and shut stay those of the cooling setpoint, also after hot days. | They rise with the comfort limit, by what it is above the cooling setpoint. §5.13.3.1, equations 242 and 243, and §13.5.3.4, equation 2546 | Windows that open |
@@ -173,11 +175,12 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `WINDOWS_TO_UNHEATED_SPACES` | Windows that open towards an unheated space count in the open area, as if they gave on the outdoors. | Only windows on the outdoors can air a home against the heat. §5.13.1, p. 255 | Windows of a study file that open towards an unheated space |
 | `WIND_SECTOR_LIMIT` | A window whose direction stands exactly on the limit of two wind sectors counts in the sector before it, clockwise. At 270°, between the sectors 180 to 270° and 270 to 360°, that is the first. | It counts in the sector that starts there: a sector has its lower limit and not its upper one. §5.13.3.2.6, equation 253, pp. 269 and 270 | Groups that air can cross, with an open window at a multiple of 45° from the north and others that do not stand at right angles to it |
 | `ROOF_WINDOWS_IN_WIND_SECTORS` | A window below 60° counts in the wind sector of its direction, like one in a façade. A window that lies flat has the direction that the study file gives it. Without one it stays as published. | Windows below 60° have no sector. They count as sheltered from the wind, as the text says and equation 252 has it. Equation 253 prints the opposite. §5.13.3.2.6, equations 252 and 253, pp. 269 and 270 | Groups that air can cross, with a window below 60° that opens and has a direction |
-| `LAMPS_WARM_NEXT_HOUR` | The heat of the lamps reaches the rooms one hour later, like that of pipes and tanks. The electricity stays in its hour. | It is added to the heat of people and appliances. The text names no delay, so it counts in the same hour. §7.1.3.7, p. 501, and §5.21.3.9, equations 346 to 348, p. 316 | Homes, and the Bbio of other buildings. The DH and Cep of offices and teaching do not take it |
+| `LAMPS_WARM_NEXT_HOUR` | The heat of the lamps reaches the rooms one hour later, like that of pipes and tanks. The electricity stays in its hour. | It is added to the heat of people and appliances. The text names no delay, so it counts in the same hour. §7.1.3.7, p. 501, and §5.21.3.9, equations 346 to 348, p. 316 | Every building |
 | `WINDOWS_WITH_BOTH_SEASONS` | While heating is allowed, windows are used as in the heating season, also when the cooling season has begun. In an air-conditioned home they stay shut only once the heating season is over. | The limits of the heating season hold only for a heating season without cooling. In the Bbio windows then open from a lower temperature indoors. In the Cep those of an air-conditioned home stay shut all through its cooling season. §5.13.1, p. 255, §5.13.3.1, Table 42 and equations 242 and 243 | Windows that open, while both seasons run together. In the Cep only those of homes with cooling |
 | `SUMMER_SEASON_WITHOUT_COOLING` | A home without cooling has the cooling season that it would have with it. Nothing cools in it, but its shutters and blinds are used as in summer. Windows follow the text. The DH gives such a season to every building. | A group without cooling has no cooling season, all year. Outside the heating season its shutters stay as between two seasons. §4.6.3.2, p. 90 | Homes without cooling |
 | `SEASON_AT_8_UTC` | A heating or cooling season starts and ends at 8 h UTC all year: at 9:00 in winter time and at 10:00 in summer time. The sums over four weeks end at that hour too. | It starts and ends at 9 h legal time, so at 9:00 by the clock all year. §4.6.3.1.1 to §4.6.3.2.5, pp. 86 to 93, and §3.1.3.3, p. 31 | Every building |
-| `SLOW_STORAGE_STANDS_STILL` | From the third week of January the mass follows a mean that almost stands still. Only its last 14 hours move. The other 322 stay those of hours 15 to 336 of the year. | The mass that stores heat over the year follows the mean temperature of the last two weeks. §5.21.3.10, equations 357 to 360, pp. 317 and 318 | Homes that store more heat over the year than over two weeks, such as those on a floor against the ground |
+| `NO_ASSUMED_HOT_WATER` | A project without hot water has none. No tank and no pipes warm the rooms, and no electricity is counted for them. | A new building without hot water gets small electric tanks of 15 litres, with their pipes. §9.24, p. 1294 | Offices and teaching without hot water |
+| `SLOW_STORAGE_STANDS_STILL` | From the third week of January the mass follows a mean that almost stands still. Only its last 14 hours move. The other 322 stay those of hours 15 to 336 of the year. | The mass that stores heat over the year follows the mean temperature of the last two weeks. §5.21.3.10, equations 357 to 360, pp. 317 and 318 | Homes, offices and teaching that store more heat over the year than over two weeks, such as those on a floor against the ground |
 | `FANS_AT_SETPOINT` | The temperatures at which a ceiling fan starts, speeds up and stops stay those of the cooling setpoint, also after hot days. | They rise with the comfort limit, by what it is above the cooling setpoint. §8.32.3.2.4, equations 1646 and 1647 | Ceiling fans worked by hand or by a thermostat |
 | `SMALL_HEAT_PUMP_IN_FROST` | At −7 °C a machine below 100 kW has 0.60 of its COP at 7 °C, as the table gives for larger ones. | It has 0.50 of it. §8.23.3.3.1.3, table 151 | Heat pumps on outdoor air that heat with water, without measured values |
 | `GAS_HEATER_WITHOUT_DEFAULT_LOSS` | The default loss at rest is zero. | It is 1.5 % of the nominal power. §8.20.3.3, equation 1123 and table 127 | Gas water heaters without a declared loss at rest |
@@ -195,10 +198,10 @@ The rules for windows can lower or raise DH. Windows open earlier on hot days, b
 
 What stays as published:
 
-- **Homes.** The profiles take houses and flats in one zone. Those with `vent-air` or `tank-room` take individual houses only.
+- **Homes.** The profiles take houses and flats in one zone. Those with `tank-room` take individual houses only.
 - **Opaque surfaces.** The validation of inputs, the solar exposure and the cold-sky calculation. The rule for opaque surfaces does not cover vegetated ones, and a profile with that rule refuses a house with one.
 - **Bridges.** The cold-sky term of a simplified bridge stays zero. Horizontal incidence gives no ground-reflected term. Detailed bridges keep their declared orientations, masks and seasonal factors.
-- **Air.** The model still solves the pressure balance. Leakage, weather, the heat capacity of moist air, window opening and the moisture balance remain active. For an extracted volume rate Q in m³/h, the signed rate in kg/s is `−Q × 1.2 × 292 / (273 + Tprevious) / 3600`. A profile with `vent-air` requires a fixed ventilation system.
+- **Air.** The model still solves the pressure balance. Leakage, weather, the heat capacity of moist air, window opening and the moisture balance remain active. With `air-density`, an extracted volume rate Q in m³/h has the signed rate `−Q × 1.2 × 292 / (273 + Tprevious) / 3600` in kg/s. With `blown-air`, what a balanced unit blows in has 293 in place of 292, at its own temperature.
 - **Hot water.** The method also mentions 20 °C in §9.22.3.2.2, as a laboratory condition. It supplies no rule for annual operation.
 
 ## The same for Bbio
@@ -213,7 +216,7 @@ A house can be hotter than the air outside on a spring day before the cooling se
 
 `COOLING_START_THRESHOLD` moves the first day of cooling, mostly by one or two days, and in homes that warm up slowly by more. Only the cooling before July changes. DH keeps the published start, and so do offices, teaching and other uses without homes.
 
-`AIR_DENSITY_WITHOUT_HUMIDITY` lets a little more air mass through the house, as moist air is lighter and the rule leaves that out. It holds for homes only. DH has it too, and the Cep on request.
+`AIR_DENSITY_WITHOUT_HUMIDITY` lets a little more air mass through the house, as moist air is lighter and the rule leaves that out. It holds for homes, offices and teaching, and DH and Cep have it too.
 
 `HEATING_START_SUM` moves the day on which heating starts in autumn, and the day on which it comes back in spring, mostly to one or two days later. In spring the last day of heating often moves with it. It has the same limits of use as `COOLING_START_THRESHOLD`.
 
