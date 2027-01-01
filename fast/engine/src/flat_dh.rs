@@ -60,15 +60,12 @@ fn with_density(e: &Equipment, rho: f64) -> Equipment {
 }
 
 /// phi_sh of every hour in W. In the adaptive comfort period the surfaces have other solar factors.
-/// `summer`: m² of each facet that take the sunlight then.
-pub(crate) fn summer_heat(rules: &Rules, p: &mut Place, facets: &[Facet], summer: &[f64]) -> R<Vec<f64>> {
-    if rules.opaque_winter == OpaqueWinter::Closest && facets.iter().any(|f| f.planted.is_some()) {
-        return Err("PLANTED_WALL: the rule OPAQUE_WINTER_FACTOR does not say what a planted wall has in summer".into());
-    }
+/// `summer`: m² of each facet that take the sunlight then. The rule `OPAQUE_WINTER_FACTOR` is for plain walls and roofs: thermal bridges and what has plants keep the factors of the text.
+pub(crate) fn summer_heat(rules: &Rules, p: &mut Place, facets: &[Facet], summer: &[f64]) -> Vec<f64> {
     let mut facets = facets.to_vec();
     let mut phi = heat_on_facets(rules, &mut p.suns, &p.climate, &facets, GROUND);
     for (f, sun) in facets.iter_mut().zip(summer) {
-        if f.bridge || rules.opaque_winter == OpaqueWinter::Published {
+        if f.bridge || f.planted.is_some() || rules.opaque_winter == OpaqueWinter::Published {
             *f = f.in_summer(*sun);
         }
     }
@@ -78,7 +75,7 @@ pub(crate) fn summer_heat(rules: &Rules, p: &mut Place, facets: &[Facet], summer
             day.copy_from_slice(&hot[d * 24..][..24]);
         }
     }
-    Ok(phi)
+    phi
 }
 
 /// The numbers of one hour of the answer.
@@ -105,7 +102,7 @@ pub struct DhAnswer {
 impl Place {
     pub fn dh(&mut self, rules: &Rules, t: &Timetables, hours: &[Hour], schedule: &Schedule, h: &FlatDh, follow: Option<&[[f64; 4]]>, mut look: impl FnMut(&[f64; LOOK_DH])) -> R<DhAnswer> {
         let f = &h.rooms;
-        let opaque = Opaque { h: f.h, a_facade: f.facade, a_roof: f.roof, phi_sh: summer_heat(rules, self, &f.facets, &h.summer)? };
+        let opaque = Opaque { h: f.h, a_facade: f.facade, a_roof: f.roof, phi_sh: summer_heat(rules, self, &f.facets, &h.summer) };
         let panes = self.panes_of(rules, Calc::ThD, f, None);
         let glass: f64 = f.windows.iter().map(|w| w.area).sum();
         let climate = &self.climate;

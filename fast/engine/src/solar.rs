@@ -51,7 +51,7 @@ pub struct Masks {
     /// Height of the horizon in degrees in 36 sectors around the surface, and that of deciduous trees.
     pub horizon: Option<Vec<f64>>,
     pub trees: Option<Vec<f64>>,
-    /// Trees with their own dates: a horizon that counts strictly between two times, in hours since the start of the year.
+    /// Trees with their own dates: a horizon that counts in the hours strictly between two, counted from 1 (reading number-of-the-hour of `shading-by-horizon`).
     pub leaves: Vec<(f64, f64, Vec<f64>)>,
 }
 
@@ -154,8 +154,7 @@ impl Masks {
             f *= above_horizon(s, p.alpha, v);
         }
         for (from, to, v) in &self.leaves {
-            let t = (h - 1) as f64;
-            if *from < t && t < *to {
+            if *from < h as f64 && (h as f64) < *to {
                 f *= above_horizon(s, p.alpha, v);
             }
         }

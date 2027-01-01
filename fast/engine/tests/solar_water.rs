@@ -91,7 +91,7 @@ fn a_full_tank_stops_the_pump() {
 }
 
 /// Collectors that face the south at 45°, with the sun in the south at a height of 30°: cos(15°) of 800 W/m² direct, and of 100 W/m² from the sky (1 + cos 45°) / 2. The ground gives 0.2 (800 · sin 30° + 100) (1 - cos 45°) / 2.
-/// A hill of 29° leaves all of it, and one of 31° leaves the sky and the ground. A tree of 31° does that only between its dates.
+/// A hill of 29° leaves all of it, and one of 31° leaves the sky and the ground. A tree of 31° does that only between its dates, hours 3000 and 5000, which do not count themselves.
 #[test]
 fn a_hill_before_the_collectors() {
     let (sin_g, cos_g) = 30f64.to_radians().sin_cos();
@@ -111,7 +111,11 @@ fn a_hill_before_the_collectors() {
     let hill = |height: f64| Masks { horizon: Some(vec![height; 36]), ..Masks::default() };
     let tree = Masks { leaves: vec![(3000.0, 5000.0, vec![31.0; 36])], ..Masks::default() };
     assert!(of(sky) > 0.0);
-    for (masks, h, w) in [(Masks::default(), 4000, sky + direct), (hill(29.0), 4000, sky + direct), (hill(31.0), 4000, sky), (tree.clone(), 4000, sky), (tree, 6000, sky + direct)] {
+    for (masks, h, w) in [(Masks::default(), 4000, sky + direct), (hill(29.0), 4000, sky + direct), (hill(31.0), 4000, sky), (tree.clone(), 4000, sky), (tree.clone(), 6000, sky + direct)] {
         assert!(close(given(masks, h), of(w)), "{h}");
+    }
+    // The first hour of the year is 1.
+    for (h, w) in [(3000, sky + direct), (3001, sky), (4999, sky), (5000, sky + direct)] {
+        assert!(close(given(tree.clone(), h), of(w)), "{h}");
     }
 }
