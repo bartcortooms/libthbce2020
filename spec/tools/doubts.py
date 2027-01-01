@@ -138,7 +138,7 @@ class Effects:
 
     def words(self, found, names):
         """One sentence about a measurement: the first house, and another house if it changes more."""
-        parts, quiet, stops = [], [], []
+        parts, quiet, stops, other = [], [], [], False
         for result, name in {**RESULTS, **OTHERS}.items():
             houses = found.get(result)
             if houses is None or result in OTHERS and set(houses.values()) == {'not-reached'}:
@@ -150,6 +150,7 @@ class Effects:
             if not numbers or max(map(abs, numbers.values())) < 0.005:
                 if 'no-result' not in houses.values():
                     quiet.append(name)
+                    other = other or 'other-result' in houses.values()
                 continue
             total = self.data['results'][result]
             text = f"{name} {signed(first)} on {total['base']:.0f}" if not isinstance(first, str) else name
@@ -159,8 +160,10 @@ class Effects:
             parts.append(text)
         sentences = ['; '.join(parts)] if parts else []
         if quiet:
-            reached = any(change != 'not-reached' for name in found for change in found[name].values())
+            reached = any(change not in ('not-reached', 'not-used') for name in found for change in found[name].values())
             sentences.append(f"no change in {', '.join(quiet)}" if reached else 'measured, but our houses never come where it matters')
+        if other:
+            sentences.append('another result of the year changes')
         if stops:
             sentences.append(f"the calculation stops ({', '.join(stops)})")
         old = self.old(names, found)

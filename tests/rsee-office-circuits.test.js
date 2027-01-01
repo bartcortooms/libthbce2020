@@ -2,9 +2,18 @@
 import { describe, expect, it } from 'vitest'
 import { compileBioclimatic, importRseeOffice, simulate, siteOf, teachingClimate } from '../dist/index.js'
 import { circuitsOffice } from './rsee-office-file.js'
+import { recirculating } from './rsee-office-groups-file.js'
 
 const read = (...pairs) => importRseeOffice(circuitsOffice(...pairs)), codes = notes => notes.map(note => note.code)
 const yearOf = declaration => simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), { indicators: ['dh', 'finalEnergy', 'cep'], hours: 'all' })
+
+/** The same file with a unit that heats and cools the rooms of the first fan coil by their need, with its air: the emitter stands in the outlet of the unit (AMB-658). */
+const byNeed = (type, ...pairs) => {
+  const text = recirculating(circuitsOffice(), type), [first] = text.match(/<Emetteur>.*?<\/Emetteur>/s)
+  const blown = first.replace('<Gest_vcv>1<', '<Gest_vcv>0<').replace(/<Distribution_Groupe_Chaud>.*<\/Distribution_Groupe_Froid>/s, '')
+  return [['<Type_Bouche_Conduit>1</Type_Bouche_Conduit>', `<Emetteur_Collection>${blown}</Emetteur_Collection><Type_Bouche_Conduit>1</Type_Bouche_Conduit>`], ['<Theta_dim_fr>', '<Theta_souf_nom_chaud>35</Theta_souf_nom_chaud><Theta_souf_nom_froid>14</Theta_souf_nom_froid><Theta_dim_fr>'], ...pairs]
+    .reduce((file, [from, to]) => { expect(file).toContain(from); return file.replace(from, to) }, text.replace(first, ''))
+}
 
 describe('machines behind several circuits in the file of an office', () => {
   it('has the emitters, their circuits, the machines, the coils and the lift', () => {
@@ -41,6 +50,36 @@ describe('machines behind several circuits in the file of an office', () => {
     const given = side => hours.office.reduce((sum, hour) => sum + hour[side + 'GivenWh'], 0), asked = side => hours.office.reduce((sum, hour) => sum + hour[side + 'AskedWh'], 0)
     for (const side of ['heating', 'cooling']) expect(given(side)).toBeGreaterThan(asked(side))
   }, 90_000)
+
+  it('has a unit that heats and cools its rooms by the temperature or the flow of its air, and a year of it (AMB-658)', async () => {
+    const [warmer, faster] = [3, 4].map(type => importRseeOffice(byNeed(type)))
+    for (const { blockers, withoutCep, approximated, declaration } of [warmer, faster]) {
+      expect([blockers, withoutCep]).toEqual([[], []])
+      expect(codes(approximated)).toContain('OFFICE_UNIT_BY_NEED')
+      expect(declaration.officeEquipment.heating.emitters.map(({ kind }) => kind)).toEqual(['FAN_COIL', 'HEATED_FLOOR', 'ELECTRIC', 'SUPPLIED_AIR'])
+      expect(declaration.officeEquipment.heating.emitters[3]).toMatchObject({ heating: { servedAreaRatio: 0.35, spatialClass: 'B2' }, cooling: { servedAreaRatio: 0.5 } })
+      for (const coil of ['preheating', 'precooling']) expect(declaration.officeEquipment.ventilation.unit).not.toHaveProperty(coil)
+    }
+    expect(warmer.declaration.officeEquipment.ventilation.unit.recirculation.coils).toEqual({ heating: {}, cooling: { coilWaterC: 12 } })
+    expect(faster.declaration.officeEquipment.ventilation.unit.recirculation.coils).toEqual({ heating: { supplyC: 35 }, cooling: { supplyC: 14, coilWaterC: 12 } })
+    const { office, hours, diagnostics } = await yearOf(faster.declaration), worked = hours.office.filter(({ roomsByUnit }) => roomsByUnit?.timeShare > 0)
+    expect(office.cep.status).toBe('computed')
+    expect(worked.length).toBeGreaterThan(100)
+    for (const { roomsByUnit: { timeShare } } of worked) expect(timeShare).toBeLessThanOrEqual(1)
+    // The air had to be colder than the coil, 14 °C, for more than six hours in a row (p. 394). Nothing of that kind happens where it is warmer.
+    const colder = hours.office.map(({ roomsByUnit }) => roomsByUnit?.coldAirC < 14), rows = colder.map(String).join('').match(/(true)+/g).map(row => row.length / 4)
+    expect(office.finalEnergy.detail.suppliedAirBeyondLimits.cold).toEqual({ limitC: 14, hours: colder.filter(Boolean).length, longestInARow: Math.max(...rows) })
+    expect(diagnostics.messages.filter(({ text, message }) => (text ?? message).includes('Eq. 605')).map(({ count }) => count)).toEqual([rows.filter(row => row > 6).length])
+    for (const side of ['heating', 'cooling']) expect(hours.office.reduce((sum, hour) => sum + hour[side + 'GivenWh'] - hour[side + 'AskedWh'], 0), side).toBeGreaterThan(0)
+  }, 90_000)
+
+  it.each([
+    ['a flow that has no temperature to blow', 4, ['<Theta_souf_nom_chaud>35</Theta_souf_nom_chaud>', '']], ['an outlet that says nothing of cooling', 3, ['<Is_emetteur_froid>1<', '<Is_emetteur_froid>0<']],
+  ])('has no Cep with %s', (_, type, pair) => {
+    const text = byNeed(type), at = pair[0].startsWith('<Theta') ? 0 : text.indexOf('<Emetteur_Collection>', text.indexOf('<Bouche_Conduit>'))
+    const { withoutCep, blockers } = importRseeOffice(text.slice(0, at) + text.slice(at).replace(...pair))
+    expect([blockers, codes(withoutCep)]).toEqual([[], ['OFFICE_UNIT_COILS']])
+  })
 
   it.each([
     ['OFFICE_HEATING', 'fan coils whose flow of water is the control', ['<Id_Regul_Batt>0<', '<Id_Regul_Batt>1<']],

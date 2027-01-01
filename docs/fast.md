@@ -151,17 +151,17 @@ For the DH of offices, teaching, canteens and sports halls it knows, in one grou
 
 - **Lamps** with their controls by presence and daylight, and lamps on the desks.
 - **Windows** that people open, or a control with the settings of the text or with its own for each season.
-- **Ventilation:** one or several balanced units, with or without an exchanger and a bypass, with a coil against frost, and with stronger ventilation against heat. Water may evaporate in their stale air. In the DH they may also have a coil that warms the fresh air. A unit can blow air of the rooms in again (type 2), and in the DH also follow the need of the rooms (types 3 and 4). Systems that only extract. Rooms that are aired by hand.
+- **Ventilation:** one or several balanced units, with or without an exchanger and a bypass, with a coil against frost, and with stronger ventilation against heat. Water may evaporate in their stale air. In the DH they may also have a coil that warms the fresh air. A unit can blow air of the rooms in again (type 2), and also follow the need of the rooms (types 3 and 4). Systems that only extract. Rooms that are aired by hand.
 - **Hot water:** electric tanks, the tank of a machine that also heats the rooms, or the heaters that the text assumes in a project without any, but for canteens and sports halls.
 - **Heating** through one kind of electric heater, indoor unit, radiator or heated floor, or through the emitters that air-to-air machines and machines on water describe themselves. With a heat network or a machine that warms water the pipes count, and nothing else of what makes the heat does.
 
 The Cep knows the same ventilation, lamps and hot water, and besides:
 
 - **Heating** by electric heaters or by equal air-to-air machines with one indoor unit or several, which may also cool. The fans of these units may be declared by their power, for some units and not for others, and with the air that they move, so that their coils follow the need for cold (AMB-270).
-- **Machines on outdoor air whose water** warms, and may cool, fan coils, and warms floors, each on a circuit of its own, with electric heaters beside them. Each circuit may have pipes that lie outside the rooms or are shared. The machines may also warm the fresh air of a ventilation unit, against frost or to a set temperature, and cool it in the Cep, through pipes and a pump of their own.
+- **Machines on outdoor air whose water** warms, and may cool, fan coils, and warms floors, each on a circuit of its own, with electric heaters beside them. Each circuit may have pipes that lie outside the rooms or are shared. The machines may also warm the fresh air of a ventilation unit, against frost or to a set temperature, and cool it in the Cep, through pipes and a pump of their own. Or they heat all of the rooms with the air of that unit, by its temperature or its flow (types 3 and 4, AMB-658). Rooms that such a unit cools are refused, and so is one beside other heating.
 - **One machine on outdoor air for a floor and a tank,** which may cool the floor (AMB-415). After a weekend the floor can need water above 100 °C for an hour, and the calculation goes on, as in the library (AMB-419).
 - **A heat network** that warms radiators through pipes and pumps, and the coil that warms the fresh air of a ventilation unit. In 22 invented offices and schools the Cep is within 1e-8 kWh/m².
-- **Condensing gas boilers or wood boilers** for the same radiators and coil, and for the hot water with a tank or without, by the text and closest to official results.
+- **Condensing gas boilers or wood boilers** for the same radiators and coil, and for the hot water with a tank or without, by the text and closest to official results. In one of 45 invented buildings, by the text, the Cep is 0.000002 kWh/m² higher than that of the library, and single hours are up to 0.15 % apart: a wood boiler in the heated volume with declared efficiencies, which also warms the air of a ventilation unit. It is no rounding, and we have not found the cause.
 - **Lifts and car parks** of the project, and solar panels.
 
 Machines that only cool are refused.

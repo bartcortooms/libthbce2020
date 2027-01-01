@@ -1,6 +1,6 @@
 // What the Cep of offices in a study file needs beside their DH, as far as the library can calculate it: electric heaters, machines that warm the air of the rooms,
 // one machine for heating, cooling and hot water, machines behind several circuits, boilers or a heat network, with lifts, solar panels, car parks and bicycle parks.
-import { hasCoil, unitsOf, type OfficeBalancedUnit } from './method/core/ventilation/office-ventilation.js'
+import { hasCoil, roomCoilsOf, unitsOf, type OfficeBalancedUnit } from './method/core/ventilation/office-ventilation.js'
 import type { OfficeEquipment, OfficeHeatingEmitter } from './method/simulation/office-dh.js'
 import type { OfficeAirMachineHeating, OfficeHeating } from './method/simulation/office-heating.js'
 import { heaterIn } from './rsee-air-heating.js'
@@ -12,7 +12,7 @@ import { kindOf, powerOf } from './rsee-heaters.js'
 import { boilersOfOffices } from './rsee-office-boiler.js'
 import { officeMachineOf } from './rsee-office-machine.js'
 import { liftsOfOffices } from './rsee-lifts.js'
-import { officeCircuitsOf } from './rsee-office-circuits.js'
+import { officeCircuitsOf, roomsOfUnits } from './rsee-office-circuits.js'
 import { networkOf, type NoteOfPlant } from './rsee-office-network.js'
 import { panelsOf } from './rsee-panels.js'
 import type { Records } from './rsee-records.js'
@@ -116,35 +116,51 @@ function waterOfCoils(heating: OfficeHeating | undefined) {
 function coilsOf(records: Records, units: readonly OfficeBalancedUnit[], heating: OfficeHeating | undefined) {
   const systems = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique'), without = (field: string) => systems.every(system => records.off(system, field))
   const withCoils = systems.filter(system => !records.off(system, 'Is_Prechaud', 'Is_Antigel', 'Is_Prefroid')), unit = units.length > 1 && withCoils.length > 1 ? undefined : units.find(hasCoil)
-  const { several, warmWater } = waterOfCoils(heating), warmed = unit?.preheating !== undefined, protects = unit?.frostProtection !== undefined
+  const { several, warmWater } = waterOfCoils(heating), rooms = unit ? roomCoilsOf(unit) : {}, warmed = (unit?.preheating ?? rooms.heating) !== undefined, protects = unit?.frostProtection !== undefined
   return {
     // A coil that warms the supplied air needs its heat from the plant, and pipes to a coil need the coil.
     preheating: (!heating || (warmed || protects) === warmWater) && (warmed || without('Is_Prechaud')),
     frost: without('Is_Antigel') || (protects && (!heating || several?.warm !== undefined)),
-    cooling: without('Is_Prefroid') || (unit?.precooling !== undefined && several?.cold !== undefined),
+    cooling: without('Is_Prefroid') || ((unit?.precooling ?? rooms.cooling) !== undefined && several?.cold !== undefined),
     humidity: without('Is_ChaudHR')
   }
+}
+
+/** AMB-658: whether each unit that follows the need of the rooms has no coil at all, or is the only one and heats and cools what its outlets say, with a coil for each. */
+function followsRooms(records: Records, units: readonly OfficeBalancedUnit[], heating: OfficeHeating | undefined) {
+  const byNeed = units.filter(({ recirculation }) => recirculation?.follows !== undefined), systems = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique').filter(system => [3, 4].includes(records.number(system, 'Type_Ventilation_Mecanique') ?? 0))
+  const isBare = systems.every(system => records.off(system, 'Is_Prechaud', 'Is_Prefroid') && !records.any(system, 'Distribution_CTA_Chaud_Collection') && !records.child(system, 'Distribution_CTA_Froid'))
+  if (!byNeed.length || (isBare && !roomsOfUnits(records).length)) return true
+  const [unit] = byNeed, coils = roomCoilsOf(unit!), blown = heating?.kind === 'AIR_TO_WATER_CIRCUITS' ? heating.emitters.flatMap(emitter => emitter.kind === 'SUPPLIED_AIR' ? [emitter] : []) : []
+  return byNeed.length === 1 && unit!.sharedAs === undefined && blown.length > 0 && (['heating', 'cooling'] as const).every(side => blown.some(emitter => emitter[side] !== undefined) === (coils[side] !== undefined))
 }
 
 /** One machine for the rooms and the taps, of the only group of its zone. */
 const machineOf = (records: Records, note: NoteOfPlant) => records.others().length ? undefined : officeMachineOf(records, restartOf(records), note)
 
+const unitsIn = (ventilation: OfficeEquipment['ventilation'] | undefined) => ventilation ? unitsOf(ventilation) : []
 /** Whether the rooms need no cooling, or have one that is calculated. */
 const coolsRooms = (records: Records, heating: OfficeHeating | undefined) => records.off(records.group, 'Is_Climatise') || (heating !== undefined && 'cooling' in heating && heating.cooling !== undefined)
+
+/** The coils of the units. Those of a unit that follows the need of the rooms have a line of their own, in which all of them stand. */
+function coilGaps(records: Records, units: readonly OfficeBalancedUnit[], heating: OfficeHeating | undefined) {
+  const followed = followsRooms(records, units, heating), coils = coilsOf(records, units, heating)
+  // A kind of humidifier counts only where the unit humidifies in winter (Tableau 61 and §6.3.3.4.9.2).
+  return { preheating: followed && !coils.preheating, cooling: followed && !coils.cooling, treatment: !coils.humidity || !coils.frost, byNeed: !followed }
+}
 
 /** The rest of the equipment, or all that a Cep would miss. One machine for everything, or a boiler, can also have the hot water, which is then in the answer. */
 export function officeEnergyOf(records: Records, { hotWater, ventilation }: Pick<OfficeEquipment, 'hotWater'> & Partial<Pick<OfficeEquipment, 'ventilation'>>, note: NoteOfPlant): OfficeEnergyEquipment | readonly OfficeEnergyGap[] {
   const machine = hotWater ? undefined : machineOf(records, note), heaters: Heating | undefined = machine ?? heatingOf(records, note)
-  const parks = carParksOf(records), none = { add() {} }, coils = coilsOf(records, ventilation ? unitsOf(ventilation) : [], heaters?.heating), lifts = liftsOfOffices(records)
+  const parks = carParksOf(records), none = { add() {} }, coils = coilGaps(records, unitsIn(ventilation), heaters?.heating), lifts = liftsOfOffices(records)
   const photovoltaic = panelsOf({ records, mapped: none, approximated: none, blockers: none, flats: false, homes: 1 } as unknown as Reading, 1, true)
   const gaps: Record<OfficeEnergyGap, boolean> = {
     OFFICE_HEATING: !heaters,
-    OFFICE_PREHEATING: !coils.preheating,
+    OFFICE_PREHEATING: coils.preheating,
     OFFICE_WATER: !hotWater && !heaters?.hotWater,
-    OFFICE_COOLING: !coolsRooms(records, heaters?.heating) || !coils.cooling,
-    // A kind of humidifier counts only where the unit humidifies in winter (Tableau 61 and §6.3.3.4.9.2).
-    OFFICE_AIR_TREATMENT: !coils.humidity || !coils.frost,
-    OFFICE_UNIT_COILS: ventilation !== undefined && unitsOf(ventilation).some(({ recirculation }) => recirculation?.follows !== undefined),
+    OFFICE_COOLING: !coolsRooms(records, heaters?.heating) || coils.cooling,
+    OFFICE_AIR_TREATMENT: coils.treatment,
+    OFFICE_UNIT_COILS: coils.byNeed,
     OFFICE_LIFTS: !lifts || records.any(records.building, 'Escalator_Collection'),
     OFFICE_SOLAR_VALUES: !photovoltaic,
     OFFICE_CAR_PARK_VALUES: typeof parks === 'string' && parks !== 'NONE',
