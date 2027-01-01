@@ -9,7 +9,8 @@ import type { ResidentialAssumption, ResidentialEvaluationWeather, ResidentialIn
   from './method/authoring/residential-evaluation-types.js'
 import { outcome, preparedWeather } from './method/authoring/residential-evaluation-house.js'
 import { calculateOfficeCep, HIGHEST_DH, OFFICE_USES, type OfficeCep, type OfficeUseValues } from './method/indicators/cep/office-cep.js'
-import { hasCoil, unitsOf } from './method/core/ventilation/office-ventilation.js'
+import { hasCoil, roomCoilsOf, unitsOf } from './method/core/ventilation/office-ventilation.js'
+import { watchSuppliedAir, type SuppliedAirBeyondLimits } from './method/simulation/supplied-air-limits.js'
 import { officeEnergyYear, requireOfficeEnergy, type OfficeEnergyHour, type OfficeEnergyYear } from './method/simulation/office-thc.js'
 import type { OfficeEquipment } from './method/simulation/office-dh.js'
 import { energyComparisonBasis, usesEnergyRule, type EnergyComparisonBasis, type EnergyComparisonProfile } from './method/simulation/energy-comparison.js'
@@ -78,6 +79,8 @@ export interface OfficeEnergyDetail extends OfficeEnergyUse {
   readonly networkHeatKWh?: number
   /** Absent without solar panels. */
   readonly photovoltaic?: OfficePanelsEnergy
+  /** A ventilation unit that heats or cools the rooms needed air warmer than 60 °C, or colder than its coil, for more than six hours in a row (AMB-658). The method gives an error message then. Absent otherwise. */
+  readonly suppliedAirBeyondLimits?: SuppliedAirBeyondLimits
   readonly weather: PreparedClimateSource & { readonly scenario: 'Th-BC' }
   readonly officeEquipment: OfficeEquipment
   /** Our rules for the year of the equipment, when some were asked for. */
@@ -148,6 +151,7 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
     const annual = none(), months = Array.from({ length: 12 }, (_, i) => ({ month: i + 1, ...none() })), ofParks = { lightingKWh: 0, ventilationKWh: 0 }
     const ofPanels = { producedKWh: 0, exportedKWh: 0, covered: zero(), coveredAppliancesKWh: 0 }
     const { isCooled } = building.zones[0]!
+    const coils = unitsOf(equipment.ventilation).map(roomCoilsOf).find(({ heating, cooling }) => heating ?? cooling), limits = watchSuppliedAir(coils?.cooling?.coilWaterC)
     let heatingKWh = 0, coolingKWh = 0, networkHeatKWh = 0
     /** `othersWh` is what the other groups under the same panels use in the hour. */
     const count = ({ hour, uses: { appliances, networkHeat, ...uses }, heatingAskedWh, suppliedAirAskedWh, suppliedAirColdAskedWh, heatingGivenWh, coolingAskedWh, coolingGivenWh, hotWater, roomsByUnit, end }: OfficeEnergyHour, othersWh: number) => {
@@ -171,6 +175,7 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
       heatingKWh += heatingGivenWh / 1000
       coolingKWh += coolingGivenWh / 1000
       networkHeatKWh += networkHeat / 1000
+      limits.count(roomsByUnit)
       onHour?.({ hour: hour - 1, outdoorC: row.temperature, airC: end.airC, operativeC: end.operativeC, heatingAskedWh: heatingAskedWh - (roomsByUnit?.heatWh ?? 0) + suppliedAirAskedWh, heatingGivenWh,
         coolingAskedWh: coolingAskedWh - (roomsByUnit?.coldWh ?? 0) + suppliedAirColdAskedWh, coolingGivenWh, hotWaterGivenWh: hotWater.givenWh, hotWaterWh: hotWater.atTapsWh, uses: used, appliancesWh: appliances, networkHeatWh: networkHeat, producedWh, coveredShare: covered, ...(roomsByUnit && { roomsByUnit }) })
     }
@@ -183,9 +188,9 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
       waiting.push(hour)
     }))
     waiting.forEach((hour, i) => { count(hour, common!.others.reduce((sum, uses) => sum + uses[i]!, 0)) })
-    const total = OFFICE_USES.reduce((sum, use) => sum + annual.uses[use], 0)
+    const total = OFFICE_USES.reduce((sum, use) => sum + annual.uses[use], 0), beyond = limits.found
     return { ...annual, totalKWh: total, heatingKWh, ...(isCooled && { coolingKWh }), monthly: months, ...(parks && { carParks: ofParks }),
-      ...(equipment.heating?.kind === 'HEAT_NETWORK' && { networkHeatKWh }), ...(panels && { photovoltaic: ofPanels }), weather: { ...year.provenance, scenario: 'Th-BC' }, officeEquipment: structuredClone(equipment), ...comparisonOf(equipment) }
+      ...(equipment.heating?.kind === 'HEAT_NETWORK' && { networkHeatKWh }), ...(panels && { photovoltaic: ofPanels }), ...(beyond && { suppliedAirBeyondLimits: beyond }), weather: { ...year.provenance, scenario: 'Th-BC' }, officeEquipment: structuredClone(equipment), ...comparisonOf(equipment) }
   })
   return found.status !== 'computed' ? found : { ...found, assumptionsUsed: used(assumptions, 'thc') }
 }

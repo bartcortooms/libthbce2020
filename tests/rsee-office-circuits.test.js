@@ -62,10 +62,14 @@ describe('machines behind several circuits in the file of an office', () => {
     }
     expect(warmer.declaration.officeEquipment.ventilation.unit.recirculation.coils).toEqual({ heating: {}, cooling: { coilWaterC: 12 } })
     expect(faster.declaration.officeEquipment.ventilation.unit.recirculation.coils).toEqual({ heating: { supplyC: 35 }, cooling: { supplyC: 14, coilWaterC: 12 } })
-    const { office, hours } = await yearOf(faster.declaration), worked = hours.office.filter(({ roomsByUnit }) => roomsByUnit?.timeShare > 0)
+    const { office, hours, diagnostics } = await yearOf(faster.declaration), worked = hours.office.filter(({ roomsByUnit }) => roomsByUnit?.timeShare > 0)
     expect(office.cep.status).toBe('computed')
     expect(worked.length).toBeGreaterThan(100)
     for (const { roomsByUnit: { timeShare } } of worked) expect(timeShare).toBeLessThanOrEqual(1)
+    // The air had to be colder than the coil, 14 °C, for more than six hours in a row (p. 394). Nothing of that kind happens where it is warmer.
+    const colder = hours.office.map(({ roomsByUnit }) => roomsByUnit?.coldAirC < 14), rows = colder.map(String).join('').match(/(true)+/g).map(row => row.length / 4)
+    expect(office.finalEnergy.detail.suppliedAirBeyondLimits.cold).toEqual({ limitC: 14, hours: colder.filter(Boolean).length, longestInARow: Math.max(...rows) })
+    expect(diagnostics.messages.filter(({ text, message }) => (text ?? message).includes('Eq. 605')).map(({ count }) => count)).toEqual([rows.filter(row => row > 6).length])
     for (const side of ['heating', 'cooling']) expect(hours.office.reduce((sum, hour) => sum + hour[side + 'GivenWh'] - hour[side + 'AskedWh'], 0), side).toBeGreaterThan(0)
   }, 90_000)
 
