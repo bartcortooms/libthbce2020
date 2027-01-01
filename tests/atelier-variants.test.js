@@ -321,6 +321,13 @@ describe('What a comparison concludes', () => {
     remember(state.inputs, third)
     return concluded(columnsNow())
   }
+  it('does not praise a Cep that is counted too low', () => {
+    const { kind, one, winners, prices, tooLow } = compared(figures(50, 300, 40), { ...figures(40, 250, 30), tooLow: true }, figures(49, 252, 41))
+    expect([kind, one]).toEqual(['part', undefined])
+    expect(winners.map(({ fig }) => fig)).toEqual(['bbio', 'dh'])
+    expect(prices.filter(({ fig }) => fig.startsWith('cep'))).toEqual([])
+    expect(tooLow.map(({ place }) => place)).toEqual([variantsNow()[0].id])
+  })
   it('names one that is best, or as good as any, on every figure', () => {
     const { kind, one, winners } = compared(figures(50, 300, 40), figures(40, 250, 35), figures(49, 252, 41))
     expect([kind, one.place]).toEqual(['one', variantsNow()[0].id])

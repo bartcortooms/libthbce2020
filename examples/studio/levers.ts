@@ -6,11 +6,11 @@ import { L, lower, n } from './i18n.ts'
 import { state, go, draw, reference, yearBefore } from './store.ts'
 import { changesBetween, relevant, type Change } from './changes.ts'
 import { context, effectOf, lacking, lackingProbes, levers, orderOf, slight } from './effects.ts'
-import { comesSoon } from './results.ts'
+import { chosenFigures, comesSoon } from './results.ts'
 import type { Probe } from './results.ts'
 import { knownOf, phraseOf } from './kinds.ts'
 import { endLine } from './ends.ts'
-import { asOne, digits, mains, names, tightest } from './figures.ts'
+import { asOne, digits, incomparable, mains, names, tightest, tooLowWords } from './figures.ts'
 import { choices, placeOf, possible, settingsOf, titles, wordsFor } from './options.ts'
 import { touch } from './screen.ts'
 import { totalWords } from './junctions.ts'
@@ -279,6 +279,17 @@ export function leverList(root: HTMLElement) {
       )
     )
   if (!all.length) return null
+  // No setting can be called better or worse than a Cep that is counted too low.
+  if (incomparable(fig, chosenFigures(inputs, home.files, fig)))
+    return [
+      h(
+        'p.leverState',
+        { role: 'status' },
+        tooLowWords() +
+          L(' L’effet des réglages ne s’y compare pas.', ' The effect of the settings cannot be measured against it.')
+      ),
+      h('div.leverRows', all.map(quiet))
+    ]
   // While a house is described every setting is a question to answer, so none is put away.
   const top = state.describing ? order.better : order.better.slice(0, inSight),
     more = order.better.slice(top.length),

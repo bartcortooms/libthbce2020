@@ -387,8 +387,8 @@ function electricPairing(graph: InstallationGraphStage, dh: ResidentialDhValue, 
   const system = component.system, installed = dh.installedSharedSystem;
   requireInput(installed.kind === system.kind && installed.assemblyId === system.storage.assemblyId &&
     installed.generationId === system.storage.generationId &&
-    sameDeclaration(thc.heatPump, system.heatPump) && sameDeclaration(thc.heatingBackup, system.heatingBackup) &&
-    sameDeclaration(thc.boilerBackup, system.boilerBackup) &&
+    sameDeclaration(thc.heatPump, system.heatPump) &&
+    (['heatingBackup', 'boilerBackup', 'bufferTank'] as const).every(part => sameDeclaration(thc[part], system[part])) &&
     sameDeclaration(thc.storage, system.storage) && sameDeclaration(thc.secondary, system.secondary) &&
     sameDeclaration(thc.ecsEmitter, system.emitter) && sameDeclaration(thc.heatingEmitter, component.emitter) &&
     sameDeclaration(thc.hydraulic, component.hydraulic) && sameDeclaration(thc.generationControl, component.generationControl),

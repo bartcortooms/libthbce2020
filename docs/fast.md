@@ -123,7 +123,7 @@ For the DH and the Cep it knows this equipment:
 - **Solar panels** on the house, for the Cep.
 - **A car park that several houses share,** for the Cep: its light and its fans.
 
-Radiators that heat with computers (for the Cep), air conditioners of different kinds in one house, units with ducts, floors cooled in another way than by the ground or by the heat pump that heats them, homes with different heating in one group, solar collectors behind distant obstacles, and a heat pump on extracted air that heats the rooms are refused.
+Radiators that heat with computers (for the Cep), air conditioners of different kinds in one house, units with ducts, floors cooled in another way than by the ground or by the heat pump that heats them, homes with different heating in one group, a buffer tank behind a heat pump, solar collectors behind distant obstacles, and a heat pump on extracted air that heats the rooms are refused.
 
 A tank that stays below 55 °C for more than a week gives a result with `coldTank`, as the library gives a message (AMB-290).
 

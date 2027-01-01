@@ -4,7 +4,7 @@ import { h } from './live.ts'
 import { L, n } from './i18n.ts'
 import { relevant } from './changes.ts'
 import { effectOf, lackingProbes, quickly } from './effects.ts'
-import { ceilingOn, digits, names } from './figures.ts'
+import { ceilingOn, digits, incomparable, names, tooLowWords } from './figures.ts'
 import { refusal } from './equipment.ts'
 import { bothEnds } from './ends.ts'
 import { stillOpen } from './kinds.ts'
@@ -167,6 +167,7 @@ export function rangeBox(home: Home, fig: Figure) {
       h('b', n(high, digits[fig])),
       ' ' + unit,
       limit === undefined ? '' : L(', plafond ', ', ceiling ') + n(limit, digits[fig])
-    )
+    ),
+    incomparable(fig, own) ? h('small', tooLowWords()) : null
   )
 }

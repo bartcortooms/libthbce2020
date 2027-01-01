@@ -2,7 +2,7 @@
 // again. The list of settings is ordered by it, and every order here only holds for the house and the figure it names.
 import { request } from './worker.ts'
 import { figuresFor, quickFor, want } from './results.ts'
-import { mains, nearDh, tightest, tooClose } from './figures.ts'
+import { incomparable, mains, nearDh, tightest, tooClose } from './figures.ts'
 import { choices, possible, settingsOf } from './options.ts'
 import { bothEnds, otherEnd } from './ends.ts'
 import { state, emit, missed } from './store.ts'
@@ -68,11 +68,17 @@ export function effectOf(
       .filter(({ figures }) => figures?.values[fig] !== undefined)
       .map(item => ({ ...item, share: place(item.patch, item.figures!) })) as Point[]
   if (!points.length) return
-  const best = points.reduce((a, b) => (b.share < a.share - 1e-9 ? b : a)),
+  // A choice that is only better because its Cep is counted too low is not the best one.
+  const sound = points.filter(({ figures }) => !incomparable(fig, figures)),
+    best = (sound.length ? sound : points).reduce((a, b) => (b.share < a.share - 1e-9 ? b : a)),
     worst = points.reduce((a, b) => (b.share > a.share + 1e-9 ? b : a)),
     /** How much less it is than the house: nothing where the fast calculation cannot tell the two apart. */
     less = ({ figures, share }: Point) =>
-      tooClose(fig, home!, figures) ? 0 : nearDh(fig, home!, figures) ? own - shareOf(figures, fig, value) : own - share
+      tooClose(fig, home!, figures) || incomparable(fig, home!, figures)
+        ? 0
+        : nearDh(fig, home!, figures)
+          ? own - shareOf(figures, fig, value)
+          : own - share
   return {
     key,
     whole: all.every(({ figures }) => figures),
