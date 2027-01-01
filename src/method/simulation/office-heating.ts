@@ -55,12 +55,13 @@ export interface OfficeHeatingNeed {
   /** The water of the rooms in this hour with these cold coils: what each needs to dry its part, Wh. Without a call nothing dries them. */
   readonly dry?: (rooms: readonly CoilOfRooms[]) => readonly number[];
   readonly authorized: boolean;
+  /** The heating or the cooling of the group starts again before people come back: one mark for both (Eq. 848, p. 561). */
   readonly restarting: boolean;
   readonly outdoorC: Celsius;
   /** Mean temperature of the air in the hour. */
   readonly indoorC: Celsius;
   /** Cold that the rooms ask for, 0 or more. Only for a machine that cools. */
-  readonly cooling?: { readonly askedWh: number; readonly authorized: boolean; readonly restarting: boolean } | undefined;
+  readonly cooling?: { readonly askedWh: number; readonly authorized: boolean } | undefined;
   /** The part of this hour in which the machine made hot water. 0 where something else makes it. */
   readonly hotWaterTime: number;
   /** What all groups on common heaters ask in this hour, this one too. */

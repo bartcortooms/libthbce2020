@@ -216,7 +216,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Cold.* Fan coils that cool with the same control and under the same ceiling are one emitter. Others are refused.
   - *Effect.* With fan coils alone and no floor or electric heater, the electricity for heating of `rset-ao` is 3 % lower.
   - *Doubt:* small for the parts. The [heating of that study](../validation.md#an-office-with-fan-coils-and-a-lift-cep-predicted-first) is 17 % too high, and the cause is not known.
-- **AMB-423 · Several circuits of water behind one generation of machines** (§8.7 to §8.10, and §8.23). Each emitter has its own circuit with its flow, temperatures, pump and pipes. Circuits may share common pipes, with a pump of their own. The machines follow the highest mean temperature of the warm circuits and the lowest of the cold ones that run.
+- **AMB-423 · Several circuits of water behind one generation of machines** (§8.7 to §8.10, and §8.23). Each emitter has its own circuit with its flow, temperatures, pump and pipes. Circuits may share common pipes, with a pump of their own. The machines follow the highest mean temperature of the warm circuits and the lowest of the cold ones that run. In a restart of the heating or of the cooling they take the design temperatures of both (AMB-081).
   - *One thing at a time.* A machine that is asked for cold gives no heat in that hour (AMB-415). The heat stays for the next one.
   - *Place.* The machines and all pipes outside the rooms have one b. Machines in the rooms, or pipes in spaces with another b, are refused.
   - *Season.* What the group asks of its generations, with the losses of the pipes and the coils of the ventilation unit, decides on the season of the equipment.

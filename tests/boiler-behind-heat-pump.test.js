@@ -30,7 +30,7 @@ function flats (change) {
 }
 
 /** §8.19.3.3 for the boiler of the fixture, which condenses: 20 kW at 87 %, 6 kW at 95 %, and 200 W lost when it waits at 30 K above the air. */
-function boilerByHand ({ season, airC, tankWh, tankC, roomsWh, roomsC, before }) {
+function boilerByHand ({ season, restarts, airC, tankWh, tankC, roomsWh, roomsC, before }) {
   const waits = waterC => 200 * (Math.max(0, waterC - airC) / 30) ** 1.25
   const at = waterC => {
     const full = Math.min(100, 87 + 0.2 * (70 - waterC)), part = Math.min(100, 95 + 0.2 * (33 - waterC)), most = 20000 * full / 87, less = 6000 * part / 95
@@ -59,7 +59,8 @@ function boilerByHand ({ season, airC, tankWh, tankC, roomsWh, roomsC, before })
   } else if (season) {
     // Eqs. 1104 to 1109.
     const lost = runs > 0 ? (1 - runs) * waits(waterC) : before.rooms > 0 ? waits(before.circuitC) : before.runs * waits(before.waterC)
-    rooms = { ...resting(lost), electricity: 10 * (1 - runs) }
+    // In a restart the last heater of the cascade does not count for the rooms, also not at rest (p. 670).
+    rooms = restarts ? { ...nothing, leftOut: lost } : { ...resting(lost), electricity: 10 * (1 - runs) }
   }
   return { water, rooms, state: { runs, waterC, rooms: rooms.given, circuitC } }
 }
@@ -89,7 +90,7 @@ describe('a gas boiler behind two heat pumps and two tanks, for four flats', () 
   it('burns the gas and uses the electricity of the equations in every hour', () => {
     const machine = prepareSharedAirWaterHeatPump(product), { generatorId, generationId, groupId } = machine, owner = { generatorId, generationId, groupId }
     let before = { runs: 0, waterC: 20, rooms: 0, circuitC: 20 }
-    const seen = { both: 0, rooms: 0, waits: 0, summer: 0, restarts: 0 }
+    const seen = { both: 0, rooms: 0, waits: 0, summer: 0, restarts: 0, leftOut: 0 }
     for (const { i, hour, request, coilC, second } of byHand()) {
       const { outdoorC, heatingAuthorized: season, airWater, gasWh, electricityWh } = hour, rate = 6 * tank.volume
       const power = sampleSharedEcsFullLoadPoint(machine, outdoorC, coilC).availableFullLoadPowerPerMachine
@@ -99,7 +100,7 @@ describe('a gas boiler behind two heat pumps and two tanks, for four flats', () 
       // Nobody is home and the comfort temperature is asked: the heating restarts, and the boiler rests for the rooms (p. 670).
       const restarts = season && hour.heatingTargetC > residentialThCScenario(i).heating + 2.5
       // Its exchanger is in the third zone and gets at most half of the 20 kW for each tank.
-      const { water, rooms, state } = boilerByHand({ season, airC: season ? 20 : 23, tankWh: 2 * second.request, tankC: second.coilC + Math.min(second.request, 10000) / rate,
+      const { water, rooms, state } = boilerByHand({ season, restarts, airC: season ? 20 : 23, tankWh: 2 * second.request, tankC: second.coilC + Math.min(second.request, 10000) / rate,
         roomsWh: restarts ? 0 : pump.heating.remainingEnergy, roomsC: airWater.operatingWaterC, before })
       near(homes * gasWh.ecs, water.gas, `gas for the water in hour ${i}`, 1e-6)
       near(homes * gasWh.heating, rooms.gas, `gas for the rooms in hour ${i}`, 1e-6)
@@ -109,12 +110,15 @@ describe('a gas boiler behind two heat pumps and two tanks, for four flats', () 
       near(homes * hour.services.heating.remainingWh, pump.heating.remainingEnergy - rooms.given, `heat asked again after hour ${i}`, 1e-6)
       before = state
       if (restarts && pump.heating.remainingEnergy > 0) seen.restarts++
+      if (rooms.leftOut > 0) seen.leftOut++
       if (water.given > 0 && rooms.given > 0) seen.both++
       if (water.given === 0 && rooms.given > 0) seen.rooms++
       if (season && water.given + rooms.given === 0 && rooms.gas > 0) seen.waits++
       if (!season && water.given > 0) seen.summer++
     }
-    for (const [kind, count] of Object.entries(seen)) expect(count, kind).toBeGreaterThan(50)
+    const { leftOut, ...others } = seen
+    for (const [kind, count] of Object.entries(others)) expect(count, kind).toBeGreaterThan(50)
+    expect(leftOut, 'restarts of a warm boiler').toBeGreaterThan(0)
   })
 
   // AMB-381: full power for a part of the hour, and at rest the fuel is the loss itself (Eq. 1090).
