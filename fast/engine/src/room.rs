@@ -2,6 +2,7 @@
 //! `group-heat-balance` (pp. 317 to 319), `heating-and-cooling-need` (pp. 509 to 529),
 //! `water-balance-of-a-group` (pp. 544 to 548) and `comfort-gaps` (pp. 75 to 77).
 
+use crate::pipes::Water;
 use crate::rules::*;
 
 const H_CI: f64 = 2.5;
@@ -148,6 +149,17 @@ const P_TRM: f64 = 1.0 + H_CI / H_RS;
 #[inline]
 pub fn possible(what: &str, theta: f64) -> Result<(), String> {
     if (-50.2..=100.2).contains(&theta) { Ok(()) } else { Err(format!("{what}: a temperature of {theta:.1} °C, outside the range from -50 to 100 °C")) }
+}
+
+/// Whether the water in the pipes to emitters or ventilation units leaves the range from -50 to 100 °C, with 0.2 K to spare. The method has no limit there: the power of the emitters counts as infinite, whatever the temperature
+/// of the water (p. 576), and Tables 95 (p. 571) and that of p. 612 let the temperatures at design run from -∞ to +∞. So the year goes on, and its answer tells it. At a constant flow the water of an hour with much heat may
+/// be that warm (Eqs. 857 and 860). A boiler behind the pipes has a limit of its own, 100 °C for the water in it (pp. 699 and 704).
+#[inline]
+pub fn extreme(what: &str, w: &Water) -> Result<bool, String> {
+    if !(w.departure.is_finite() && w.ret.is_finite()) {
+        return Err(format!("{what}: no temperature"));
+    }
+    Ok([w.departure, w.ret].iter().any(|theta| !(-50.2..=100.2).contains(theta)))
 }
 
 impl Temperatures {

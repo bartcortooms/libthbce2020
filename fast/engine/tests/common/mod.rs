@@ -467,6 +467,16 @@ pub fn home_with_a_heat_pump() -> OneHome {
     ]);
     OneHome { own, pipes: HOME_PIPES.to_vec(), taps: HOME_TAPS, generation }
 }
+/// That home with a small and constant flow of `m3h` through its emitters, which comes back at 42 °C: in an hour with much heat its water is warmer than 100 °C.
+pub fn home_with_little_water(m3h: f64) -> OneHome {
+    let home = home_with_a_heat_pump();
+    let mut pipes = home.pipes.clone();
+    (pipes[0], pipes[1], pipes[9], pipes[10]) = (0.0, 1.0, m3h, 0.0);
+    let at = home.own.windows(home.pipes.len()).position(|x| x == home.pipes).unwrap();
+    let mut own = home.own.clone();
+    own[at..at + pipes.len()].copy_from_slice(&pipes);
+    OneHome { own, pipes, ..home }
+}
 /// The boiler of the block for the rooms, which also warms the water while it is drawn.
 pub fn home_with_a_boiler() -> OneHome {
     let boiler = block_boiler();
