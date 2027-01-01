@@ -585,8 +585,9 @@ function prepareUnit(machine: OfficeBalancedUnit, { evaporation, staysOnWithoutB
     const { humidity } = cooled, supplies = groups.map(({ supply }, i) => blownKgPerS[i] > 0 ? arounds[i] + (cooled.suppliedC - arounds[i]) * Math.exp(-supply.conductance / (CP * blownKgPerS[i])) : cooled.suppliedC), supplied = supplies[own]; // Eq. 562
     supplyDensity = densityOf(supplied); // Eq. 564
     const exchangerW = past || machine.exchanger === 'NONE' ? 0 : machine.exchanger.electricalPowerW; // ✅ Eqs. 496 and 497, p. 378, also without air (AMB-608).
-    const share = shareOf(blownKgPerS, drawnKgPerS, groups.map(({ supply }) => supply.highest), own);
-    return { blown: blown[own], drawn: drawn[own], supplied, stale, efficiency: used, bypassOpen: past, extraVentilation: extra, evaporates, ...heatOfCoils(share * preheating, share * frost), precoolingW: share * cooled.coldW, humidity, freshShare: blownTotal > 0 ? freshTotal / blownTotal : 1,
+    const highest = groups.map(({ supply }) => supply.highest), share = shareOf(blownKgPerS, drawnKgPerS, highest, own);
+    const ofCoils = shareOf(blown.map(({ group }) => group), [], highest, own); // Eqs. 946 and 948: by the volume that enters the rooms, and not by its mass.
+    return { blown: blown[own], drawn: drawn[own], supplied, stale, efficiency: used, bypassOpen: past, extraVentilation: extra, evaporates, ...heatOfCoils(ofCoils * preheating, ofCoils * frost), precoolingW: ofCoils * cooled.coldW, humidity, freshShare: blownTotal > 0 ? freshTotal / blownTotal : 1,
       electricityW: share * (supplyW + extractW + exchangerW + pumpW),
       /** What the second calculation of the hour needs of the first, for a unit that can have one. */
       ...(machine.recirculation?.coils && { first: { groups, own, unitNow, blown, supplies, humidity, evaporates, electricityW: supplyW + extractW + pumpW, exchangerW } }) };
