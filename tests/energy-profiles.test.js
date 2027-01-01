@@ -320,8 +320,8 @@ describe('what the equipment gets without data of the maker', () => {
       const rules = { efficiency: 'OWN_HYPOTHESIS:BOILER_EFFICIENCY_IN_USE' }, full = 88 + 0.2 / 1.11 * (70 - 50), part = 97 + 0.2 / 1.11 * (33 - 50)
       // Half of the hour at 6000 W as entered, and half at rest with water 30 K above the air: 40 W over 88 % × 1.11.
       near(gas(3000, 50, rules), (3000 / (part / 100) + 0.5 * 40 / 0.9768) / 1.11, 'up to part load')
-      // 6000 W above part load, of 20000 × full / 88 at most.
-      near(gas(12000, 50, rules), 12000 / ((part + 6000 / (20000 * full / 88) * (full - part)) / 100) / 1.11, 'above part load')
+      // 6000 W above part load, of 20000 × full / 88 at most, less the 97 × 1.11 = 107.67 of the entered efficiency.
+      near(gas(12000, 50, rules), 12000 / ((part + 6000 / (20000 * full / 88 - 107.67) * (full - part)) / 100) / 1.11, 'above part load')
       // Water of 25 °C, where the maker allows 24 °C.
       near(gas(6000, 25, rules, { lowestWaterC: 24 }), 6000 / ((97 + 0.2 / 1.11 * 8) / 100) / 1.11, 'cool water')
       expect(gas(6000, 25, undefined, { lowestWaterC: 24 })).toBe(gas(6000, 30))

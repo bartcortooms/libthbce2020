@@ -194,13 +194,13 @@ rules! {
     electric_tank_room: ElectricTankRoom = "ELECTRIC_TANK_ROOM_20C" { Published = "published", Closest = "closest" }
     /// `closest`: the light of halls and stairs in flats, use 2 (`light-of-common-parts`, pp. 502 and 503), is no part of the use of the building. Lifts and car parks keep theirs.
     hall_light: HallLight = "NO_HALL_LIGHT" { Published = "published", Closest = "closest" }
-    /// `closest`, in `boiler.rs`: outside the heating season hot water runs at full load too. In the energy use for every boiler. In the summer comfort only in homes, and not for a boiler behind a heat pump.
+    /// `closest`, in `boiler.rs`: outside the heating season hot water runs at full load too. In the energy use for every boiler. In the summer comfort not for one behind a heat pump.
     summer_boiler: SummerBoiler = "HOT_WATER_AT_FULL_LOAD" { Published = "published", Closest = "closest" }
     /// §8.23.3 (pp. 808 and 819): a machine on water that heats and cools has one power at rest for all its uses, that of its table for heating. `closest`: in the hours that count for its cooling it has that of its table for cooling.
     /// On a day with both seasons an hour without cold counts for the heating, by `heat-pump-in-an-hour.rest-of-a-reversible-machine`, with the power of the heating.
     rest_while_cooling: RestWhileCooling = "OWN_REST_WHILE_COOLING" { Published = "published", Closest = "closest" }
     boiler_electricity: BoilerElectricity = "BOILER_ELECTRICITY_ON_ONE_LINE" { Published = "published", Closest = "closest" }
-    /// The next two are for a condensing boiler for natural gas in homes, and in the summer comfort not for one behind a heat pump: `Boiler::with_rules`.
+    /// The next two are for a condensing boiler for natural gas, and the first also for wood. In the summer comfort not for one behind a heat pump: `Boiler::with_rules`.
     /// Eq. 1118 (p. 708): what the walls of a boiler in the heated volume give. `closest`: the losses for hot water by the share at rest (Table 121), and those for heating by that at work (Table 122) only in an hour that heats.
     boiler_heat: BoilerHeat = "BOILER_HEAT_BY_SERVICE" { Published = "published", Closest = "closest" }
     /// `closest`: its efficiencies and its loss at rest on the lower heating value, the power at part load as entered, a straight line of the efficiency above it, and the lowest temperature of its water as entered: `Boiler::working`.
@@ -209,6 +209,9 @@ rules! {
     tank_refill: TankRefill = "TANK_REFILLED_COLD" { Published = "published", Closest = "closest" }
     /// `closest`: `Boiler::with_the_loss_of_2012`, for a wood boiler without a declared loss at rest.
     wood_boiler_loss: WoodBoilerLoss = "WOOD_BOILER_LOSS_OF_2012" { Published = "published", Closest = "closest" }
+    /// `closest`, in the energy use alone: for a wood boiler the higher heating value is 1.3 times the lower one in place of 1.08 (Table 116, p. 699), in the losses and in the fuel, with the efficiencies on the lower one as entered.
+    /// Above part load its efficiency goes in a straight line, as with BOILER_EFFICIENCY_IN_USE: `Boiler::lost_in_use`.
+    wood_boiler_in_use: WoodBoilerInUse = "WOOD_BOILER_IN_USE_OF_2012" { Published = "published", Closest = "closest" }
     /// Equal heat pumps of a generation that heat rooms and warm tanks: Eq. 1293 (p. 813) gives the heating what hot water leaves of the hour of each. `closest`: that time counts as many times as there are machines for each tank, `Generation::machines_for_a_tank`.
     /// A machine of one home has that number in its own input, `counted`, without this rule.
     water_time: WaterTime = "HOT_WATER_TIME_PER_MACHINE" { Published = "published", Closest = "closest" }

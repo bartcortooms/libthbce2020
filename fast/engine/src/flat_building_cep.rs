@@ -1307,7 +1307,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
             let schedule = x.rooms[rooms].usage.schedule;
             let homes = parts[k].own.as_ref().map_or(1.0, |o| o.0);
             let own = e.as_mut().map(|e| {
-                let mut plant = HousePlant::new(rules, Calc::ThC, x.rooms[rooms].usage.homes, x.hours, schedule, x.climate, e);
+                let mut plant = HousePlant::new(rules, Calc::ThC, x.hours, schedule, x.climate, e);
                 plant.warms = parts[k].warms;
                 (plant, homes)
             });
@@ -1326,8 +1326,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
         .map(|g| {
             let nets: Vec<HeatingPipes> = g.heated().iter().filter_map(|k| parts[*k].pipes.map(|p| p.0)).collect();
             let taps: Vec<f64> = g.water.iter().flat_map(|w| &w.0).map(|l| l.groups.iter().filter_map(|k| parts[*k].taps.map(|t| t.1.theta)).fold(f64::MIN, f64::max)).collect();
-            let homes = g.groups(&coils_of(g)).iter().all(|k| x.rooms[host[*k]].usage.homes);
-            Running::new(rules, Calc::ThC, homes, g, &nets, &taps)
+            Running::new(rules, Calc::ThC, g, &nets, &taps)
         })
         .collect();
     // The groups that each serves with either service, one network after the other, with their part of the floor of that network, and then all of them (Eqs. 988 and 989).

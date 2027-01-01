@@ -115,8 +115,7 @@ export const supportedCep = {
   LIFT_TRIPS: 'bridge',
   GAS_HEATER_WITHOUT_DEFAULT_LOSS: 'bridge',
   WOOD_BOILER_LOSS_OF_2012: 'engine',
-  // Of wood boilers alone, which the bridge refuses with it until the engine has it.
-  WOOD_BOILER_IN_USE_OF_2012: 'bridge',
+  WOOD_BOILER_IN_USE_OF_2012: 'engine',
   DRAW_BY_THE_SECOND_TANK: 'engine',
   BOILER_HEAT_BY_SERVICE: 'engine',
   BOILER_EFFICIENCY_IN_USE: 'engine'

@@ -171,14 +171,14 @@ describe('offices and schools on a heat network agree with the library', () => {
   })
 })
 
-// By the text alone: the engine does not have the rules of boilers for offices yet. 2 burns gas and has a tank, which warms the rooms in the first hour already (AMB-650). 7 burns wood and has none.
+// 2 burns gas and has a tank, which warms the rooms in the first hour already (AMB-650). 7 burns wood and has none.
 describe('offices and schools with boilers for the rooms and the hot water agree with the library', () => {
-  it.each([2, 7])('invented building %i', async seed => {
-    const [[, by]] = await Array.fromAsync(boilers(seed, 1)), found = await compareCepBuilding(by('published'), 1e-6)
+  it.each([2, 7].flatMap(seed => ['published', 'closest'].map(profile => [seed, profile])))('invented building %i, %s', async (seed, profile) => {
+    const [[, by]] = await Array.fromAsync(boilers(seed, 1)), found = await compareCepBuilding(by(profile), 1e-6)
     expect(found.library ?? found.reason).toBeUndefined()
     expect(found.result).toBeLessThan(1e-6)
     expect(found.first).toBeUndefined()
-    if (seed === 2) expect((await compareDhBuilding(by('published'))).result).toBeLessThan(1e-7)
+    if (seed === 2 || profile === 'closest') expect((await compareDhBuilding(by(profile))).result).toBeLessThan(1e-7)
   })
 })
 
