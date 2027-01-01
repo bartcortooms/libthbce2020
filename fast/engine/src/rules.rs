@@ -106,6 +106,10 @@ rules! {
     waiting_demand: WaitingDemand = "generation-control.demand-outside-the-season" { Waits = "it-waits", Dropped = "it-is-dropped" }
     recovery: Recovery = "recovered-losses.in-which-calculations" { ThCAndThD = "th-c-and-th-d", ThCOnly = "th-c-only" }
     restart_year_end: RestartYearEnd = "restart-of-heating.end-of-the-year" { January = "first-hours-of-the-year", Night = "five-reduced-hours-then-normal" }
+    /// The lowest flow in the pipes between groups (Eqs. 903 and 907, pp. 597 and 598): with that of the networks at rest, or only of those that run.
+    lowest_flow: LowestFlow = "pipes-between-groups.lowest-flow-of-the-others" { All = "all-networks", Running = "only-those-that-run" }
+    /// The water of an hour with heat left over from the one before (Eq. 1010 and the end of p. 671): that of this hour as soon as something new is asked, or still that of the hour before.
+    rest_temperature: RestTemperature = "temperature-of-a-generation.new-demand-with-a-rest" { OnlyWithoutNew = "only-without-new-demand", WithAnyRest = "with-any-rest" }
     /// The air at a machine that warms or cools the air of several groups: their mean by floor area (Eq. 898, p. 595), or by what each asks for (Eqs. 1012 and 1013, p. 672).
     air_networks_that_heat: WarmAirNetworks = "temperature-of-a-generation.one-shared-network-or-several" { One = "one", OneEach = "one-each" }
     air_networks_that_cool: ColdAirNetworks = "demand-and-temperature-for-cooling.one-shared-network-or-several" { One = "one", OneEach = "one-each" }

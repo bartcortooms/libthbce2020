@@ -1,7 +1,7 @@
 //! The use of energy of buildings with several groups: whole years of the specification. Everything goes in as numbers, by the layout of `flat_building_cep.rs`.
 
 mod common;
-use common::{air_unit_rooms, air_units, block_boiler, block_generation, boiler_behind, cells, heat_pump, home_with, home_with_a_boiler, home_with_a_heat_pump, joined, lines, list, listed, near, num, one_machine_for_air_and_water, part_unit, read, room_kinds, second_heaters, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use common::{a_network_for_each, air_unit_rooms, air_units, block_boiler, block_generation, boiler_behind, cells, heat_pump, home_with, home_with_a_boiler, home_with_a_heat_pump, joined, lines, list, listed, near, num, one_machine_for_air_and_water, part_unit, read, room_kinds, second_heaters, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
 use thbce::{boiler::*, flat::Desk, flat_building_cep::{LOOK_BUILDING, LOOK_GROUP, VERSION}, heat_pump::*, json::Json, pipes::{tap_correction, weekly_litres, Bath}, schedule};
 
 const BUILDINGS: &str = "../../spec/year/buildings";
@@ -741,6 +741,32 @@ fn hot_water_that_takes_the_time_of_several_machines() {
     }
 }
 
+/// Two equal buildings on a boiler outside, each with its own network for the rooms and for the hot water: with half of the pipes each the same as with common ones. With all pipes for the first, that one pays for them.
+#[test]
+fn a_network_for_each_building() {
+    let mut s = site();
+    let common = two_blocks(&mut s, true, 1.0, 0.0, &NOTHING_MORE, &[2.0, 0.0, 1.0, 0.0, 0.0, 0.0]);
+    let once = s.run(&common);
+    let halves = s.run(&a_network_for_each(&common, 0.5, 0.5));
+    for (x, y) in halves.iter().zip(&once) {
+        near(*x, *y, 1e-9);
+    }
+    let first = s.run(&a_network_for_each(&common, 1.0, 1.0));
+    parts_make_the_whole(&first, 2);
+    let ([a, b], [c, _]) = ([0, 1].map(|k| by_building(&first, 2)[k]), [0, 1].map(|k| by_building(&once, 2)[k]));
+    // Its pumps (p. 1081 and Eq. 918), and the gas for what the pipes lose.
+    assert_eq!(b[9], 0.0);
+    near(a[9], 2.0 * c[9], 0.02);
+    assert!(a[21] > c[21] + 5.0 && b[21] < c[21] - 5.0);
+    println!("all pipes for the first: {a:?}\n{b:?}\ncommon: {c:?}");
+    // A group on two networks is refused.
+    let split = a_network_for_each(&common, 0.5, 0.5);
+    let at = split.windows(4).position(|x| x == [4.0, 1.0, 1.0, 1.0]).unwrap() + 3;
+    let mut twice = split.clone();
+    twice[at] = 0.0;
+    s.refused(&twice, "group");
+}
+
 /// Two equal wood boilers of a generation with known values are one of twice the size.
 #[test]
 fn two_equal_wood_boilers() {
@@ -1121,6 +1147,37 @@ fn a_home_with_fan_coils() {
     println!("home with fan coils: {a:?}");
     timed("home with fan coils", || drop(s.run(&v)));
     same_uses(&a, read("../../spec/year/expected-homes.json").get("runs").unwrap().get("cooled").unwrap().get("year").unwrap());
+}
+
+/// Two equal homes, a zone each, on one machine that cools, with a common network for the cold or one for each (pp. 588 and 603). With half of the pipes and of the pump each that is the same. With all of them for the first, the second has no pump for it.
+#[test]
+fn a_network_of_cold_for_each_home() {
+    let mut s = site();
+    let one = cooled_home(&s, &[[0.95, 0.5, 0.0, 1.8, 0.0, 1.0], [0.95, 0.5, 0.0, -1.8, 0.0, 1.0]], [50.0, 42.0, 8.0, 0.55], 0.0, [7.0, 12.0, 5.0, 1.0], &[]);
+    let homes = |networks: &[f64]| {
+        let behind = joined(&[
+            &[2.0, 0.0, 1.0, 1.0, 2.0, 0.0, 1.0], &NO_SHARED_PIPES, &[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 6900.0, 2.0], &heat_pump(3).0,
+            &[0.0, 1.0, 0.0, 1.0, 2.0, 0.0, 1.0], &NO_SHARED_PIPES, &[0.0, 0.0], &[400.0, 2.8, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 4000.0, 0.0, 0.0],
+            &[1.0, 0.0, 1.0, 0.0, 0.0], &that_cools(), &[0.0; 3], &[1.0, 469.15, 1250.0, 469.15, 1250.0], &[0.0; 2], networks,
+            &[0.0; 4], &[2.0, 0.0, 1.0], &[0.0; 4],
+        ]);
+        joined(&[&[VERSION, 2.0], &one[2..], &one[2..], &behind])
+    };
+    let network = |groups: &[f64], part: f64, flags: &[f64]| joined(&[&[0.0, groups.len() as f64], groups, &[20.0 * part, 0.25, 10.0 * part, 0.25, 1.0, 1.0, 40.0 * part], flags]);
+    let flags = [1.0, 0.0, 0.0];
+    let two = |part: f64, second: &[f64]| joined(&[&[2.0], &network(&[0.0], part, &flags), &network(&[1.0], 1.0 - part, second)]);
+    let common = homes(&joined(&[&[1.0], &network(&[0.0, 1.0], 1.0, &flags)]));
+    let [halves, first, other] = [two(0.5, &flags), two(1.0, &flags), two(0.5, &[0.0; 3])].map(|n| homes(&n));
+    let [common, halves, first] = [common, halves, first].map(|v| s.run(&v));
+    println!("networks of cold: {:?}\n{:?}", &common[..11], by_building(&first, 2));
+    for (x, y) in halves.iter().zip(&common) {
+        near(*x, *y, 1e-9);
+    }
+    parts_make_the_whole(&first, 2);
+    let (parts, same) = (by_building(&first, 2), by_building(&common, 2));
+    assert!(parts[1][9] < same[1][9] && parts[0][9] > same[0][9] && same[0][5] > 0.5);
+    near(parts[0][9] + parts[1][9], 2.0 * same[0][9], 0.02);
+    s.refused(&other, "do not say the same");
 }
 
 /// The cold coils of several emitters whose water follows the need, each with its own fan and its own part of the rooms (Eqs. 814 to 820 and 835, pp. 526 to 549). `fans`: for each its share of the heating and the cooling, and m³/h at high speed.

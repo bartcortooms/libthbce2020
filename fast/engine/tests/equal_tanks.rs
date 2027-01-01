@@ -17,10 +17,10 @@ fn hour(tanks: f64, litres: f64, heater: impl Fn(Tank) -> WaterBy) -> [f64; 3] {
     let rules = Rules::default();
     let tank = Tank::new(&TankData { litres: 100.0, insulation: Insulation::Certified(2.0), row: TankRow::Other, hours: TankHours::Permanent, hysteresis: 2.0, sensor: 1, theta_max: 90.0, setpoint: 55.0, departure: 45.0 }).unwrap();
     let pipes = Loop { groups: vec![0], kind: LoopKind::None, u: 0.0, inside: 0.0, outside: 0.0, b: 1.0, pump: 0.0, stops: false, own_heater: false };
-    let g = Generation { place: Place::Inside, heat: None, water: Some((pipes, heater(tank))), tanks, machines_for_a_tank: 1.0, in_turn: true, heaters: vec![] };
-    let mut run = Running::new(&rules, Calc::ThC, &g, &[], 45.0);
-    let y = run.hour(&Asking { water: C_W * litres * 40.0, on: true, ..Default::default() }, &AT_NOON, None, &mut []).unwrap();
-    [y.electricity[1], y.inside[2], run.year.water_given]
+    let g = Generation { place: Place::Inside, heat: None, water: Some((vec![pipes], heater(tank))), tanks, machines_for_a_tank: 1.0, in_turn: true, heaters: vec![] };
+    let mut run = Running::new(&rules, Calc::ThC, &g, &[], &[45.0]);
+    let y = run.hour(&Asking { water: vec![(C_W * litres * 40.0, true)], ..Default::default() }, &AT_NOON, None, &mut []).unwrap();
+    [y.electricity[1], y.inside, run.year.water_given]
 }
 
 /// 60 L from three tanks are 20 L from each. Its element brings 100 L from 50 to 55 °C, and makes up for the 20 L and for 2 W/K · 27 K.
