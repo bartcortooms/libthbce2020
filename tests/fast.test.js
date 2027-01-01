@@ -84,7 +84,7 @@ describe('a refusal', () => {
     VENETIAN_BLIND: window({ pmType: 'store_venitien' }),
     SECOND_PROTECTION: window({ pmType: 'volet', hasSecondPM: true }),
     VEGETATED: ({ envelope }) => { envelope.walls.find(wall => wall.opaqueSolar.exposure === 'EXTERIOR').opaqueSolar.factorSource = 'VEGETATED' },
-    NEAR_MASKS: ({ envelope }) => { envelope.windows[0].baySolar.nearMasks = [1, 2].map(depth => ({ kind: 'vertical-left', depth, clearance: 0, width: 1 })) },
+    NEAR_MASKS: ({ envelope }) => { envelope.walls.find(wall => wall.opaqueSolar.exposure === 'EXTERIOR').opaqueSolar.nearMasks = [1, 2].map(width => ({ kind: 'vertical-left', depth: 1, clearance: 0, width })) },
     SITE_WIND: ({ envelope }) => { envelope.windExposure = 'sheltered' },
     NO_LEAK: ({ envelope }) => { envelope.q4PaSurf = 0 },
     // Without a conductance the heat balance has no place for the sun on the bridges.

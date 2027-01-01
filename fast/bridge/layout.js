@@ -65,6 +65,14 @@ const annex = orientation => orientation === 'H' ? 0 : (lib.orientationToReposit
 // NO_DIRECTION of the engine: a flat window without a direction has no wind sector (AMB-622).
 const annexOfWindow = orientation => orientation === 'H' ? 1080 : annex(orientation)
 
+/** Distant obstacles: the height of the horizon in 36 sectors, 0 without one, and the list of trees with their dates. */
+export function farMasksOf(azimuthal, where) {
+  const fixed = azimuthal.filter(mask => mask.kind === 'permanent'), leaves = azimuthal.filter(mask => mask.kind === 'deciduous')
+  refuse(fixed.length + leaves.length !== azimuthal.length, 'NEAR_MASKS', where)
+  // The sun has to stand above every horizon, so above the highest in each direction.
+  return [...Array.from({ length: 36 }, (_, k) => Math.max(0, ...fixed.map(mask => mask.horizon[k]))), ...list(leaves.map(mask => [mask.vegetationStart, mask.vegetationEnd, ...mask.horizon]))]
+}
+
 function masksOf({ reveal, near = [], azimuthal = [], where }) {
   let contour, masks = near
   if (reveal?.kind === 'equivalent-contour-inclusive') {
@@ -72,26 +80,18 @@ function masksOf({ reveal, near = [], azimuthal = [], where }) {
     contour = reveal.reveal
   } else refuse(reveal !== undefined && reveal.kind !== 'none', 'NEAR_MASKS', where)
   if (!masks.length && !contour && !azimuthal.length) return undefined
-  const one = kind => {
-    const found = masks.filter(mask => mask.kind === kind && mask.depth > 0)
-    refuse(found.length > 1, 'NEAR_MASKS', where)
-    return found[0]
-  }
-  const [left, right, head] = ['vertical-left', 'vertical-right', 'horizontal-head'].map(one)
+  // Several on one edge: their factors multiply (Eqs. 23 and 24, p. 51).
+  const [lefts, rights, heads] = ['vertical-left', 'vertical-right', 'horizontal-head'].map(kind => masks.filter(mask => mask.kind === kind && mask.depth > 0))
   const single = values => {
     const known = [...new Set(values.filter(value => typeof value === 'number'))]
     refuse(known.length > 1, 'NEAR_MASKS', where)
     return known[0] ?? 0
   }
-  const width = single([left?.width, right?.width, contour?.width]), height = single([head?.height, contour?.height])
-  const fixed = azimuthal.filter(mask => mask.kind === 'permanent')
-  const leaves = azimuthal.filter(mask => mask.kind === 'deciduous')
-  refuse(fixed.length + leaves.length !== azimuthal.length, 'NEAR_MASKS', where)
+  const width = single([...[...lefts, ...rights].map(({ width }) => width), contour?.width]), height = single([...heads.map(({ height }) => height), contour?.height])
   const gap = mask => [mask?.depth ?? 0, mask?.clearance ?? 0]
-  return [width, height, ...gap(left), ...gap(right), ...gap(head), contour?.depth ?? 0,
-    // The sun has to stand above every horizon, so above the highest in each direction.
-    ...(fixed.length ? [1, ...fixed[0].horizon.map((_, k) => Math.max(...fixed.map(mask => mask.horizon[k])))] : [0]),
-    leaves.length, ...leaves.flatMap(mask => [mask.vegetationStart, mask.vegetationEnd, ...mask.horizon])]
+  const [first, ...more] = Array.from({ length: Math.max(1, lefts.length, rights.length, heads.length) }, (_, k) => [lefts, rights, heads].flatMap(of => gap(of[k]))), further = more.length ? 2 : 0
+  const horizon = azimuthal.some(({ kind }) => kind === 'permanent') ? 1 : 0, far = farMasksOf(azimuthal, where)
+  return [width, height, ...first, contour?.depth ?? 0, further + horizon, ...(horizon ? far : far.slice(36)), ...(further ? list(more) : [])]
 }
 
 /** Each set of masks once, by its number from 1. 0 is a surface without any. */
