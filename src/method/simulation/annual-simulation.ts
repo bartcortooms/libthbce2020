@@ -18,7 +18,7 @@ import {
   SimulationError, SIMULATION_CONSTANTS,
 } from './types.js';
 import type { ThermalGroup } from '../core/types.js';
-import { UsageType, type Zone } from '../core/building/types.js';
+import { peopleSleepIn, UsageType, type Zone } from '../core/building/types.js';
 import { RegulatoryReferenceSurfaceError, resolveBuildingRegulatoryUsage } from '../core/building/regulatory-reference-surface.js';
 import { BuildingPartsBbioInputError, preflightBuildingPartsBbio } from './building-parts-bbio-preflight.js';
 import type { BbioBuildingPart, BuildingPartsBbioInput } from './building-parts-bbio.js';
@@ -340,7 +340,7 @@ class BbioRun {
         const declaredOperative = this.moduleIntegrator.solarizedStartupOperative(group.id);
         if (declaredOperative !== undefined && declaredOperative !== air) throw new Error(`Th-B buffer group '${group.id}' declared initial operative history contradicts its actual fixed-node initializer.`);
         return { groupId: group.id, previousEndHour: 0, previousAirTemperatureC: air, previousOperativeTemperatureC: declaredOperative === undefined ? air : declaredOperative,
-          occupied: isZoneOccupiedForUsage(usage, time.dayOfYear, time.hourOfDay), residentialOrAccommodation: zone.usage === UsageType.SINGLE_FAMILY_HOUSE || zone.usage === UsageType.COLLECTIVE_HOUSING,
+          occupied: isZoneOccupiedForUsage(usage, time.dayOfYear, time.hourOfDay), residentialOrAccommodation: peopleSleepIn(zone.usage),
           heatingAuthorized: own.heatingAuthorized, coolingAuthorized: own.coolingAuthorized };
       })));
     }
@@ -407,7 +407,7 @@ class BbioRun {
         const own = authorizations.get(groupId)!;
         return { groupId, previousEndHour: hour, previousAirTemperatureC: data.temperatures.interior,
           previousOperativeTemperatureC: data.temperatures.operative, occupied: isZoneOccupiedForUsage(usage, dayOfYear, hourOfDay),
-          residentialOrAccommodation: data.zone.usage === UsageType.SINGLE_FAMILY_HOUSE || data.zone.usage === UsageType.COLLECTIVE_HOUSING,
+          residentialOrAccommodation: peopleSleepIn(data.zone.usage),
           heatingAuthorized: own.heatingAuthorized, coolingAuthorized: own.coolingAuthorized };
       }));
     }

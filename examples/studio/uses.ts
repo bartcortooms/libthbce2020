@@ -22,6 +22,8 @@ const codes: Record<number, Use> = {
   6: 'library',
   12: 'creche',
   18: 'changing-rooms',
+  8: 'hotel-night',
+  9: 'large-hotel-night',
   10: 'hotel-day',
   11: 'large-hotel-day',
   21: 'health-day',
@@ -52,6 +54,8 @@ const uses: readonly Use[] = [
   'library',
   'creche',
   'changing-rooms',
+  'hotel-night',
+  'large-hotel-night',
   'hotel-day',
   'large-hotel-day',
   'health-day',
@@ -300,6 +304,24 @@ const names: Record<Use, () => UseNames> = {
     ofArea: L('de vestiaires', 'of changing room'),
     among: L('des vestiaires', 'changing rooms'),
     masculine: L('ce vestiaire', 'this changing room')
+  }),
+  'hotel-night': () => ({
+    title: L('Hôtel, partie nuit', 'Hotel, night part'),
+    the: L('la partie nuit de l’hôtel', 'the night part of the hotel'),
+    of: L('de la partie nuit de l’hôtel', 'of the night part of the hotel'),
+    own: L('de la partie nuit de l’hôtel', 'of the night part of the hotel'),
+    inStudy: L('La partie nuit de l’hôtel de l’étude', 'The night part of the hotel of the study'),
+    ofArea: L('d’hôtel, partie nuit', 'of hotel, night part'),
+    among: L('un hôtel de 0 à 2 étoiles, partie nuit', 'a hotel of 0 to 2 stars, night part')
+  }),
+  'large-hotel-night': () => ({
+    title: L('Hôtel, partie nuit', 'Hotel, night part'),
+    the: L('la partie nuit de l’hôtel', 'the night part of the hotel'),
+    of: L('de la partie nuit de l’hôtel', 'of the night part of the hotel'),
+    own: L('de la partie nuit de l’hôtel', 'of the night part of the hotel'),
+    inStudy: L('La partie nuit de l’hôtel de l’étude', 'The night part of the hotel of the study'),
+    ofArea: L('d’hôtel, partie nuit', 'of hotel, night part'),
+    among: L('un hôtel de 3 à 5 étoiles, partie nuit', 'a hotel of 3 to 5 stars, night part')
   }),
   'hotel-day': () => ({
     title: L('Hôtel, partie jour', 'Hotel, day part'),

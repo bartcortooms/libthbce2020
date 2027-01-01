@@ -239,7 +239,7 @@ it('has a Bbio for schools', async () => {
 
 it('refuses what is not calculated for teaching', async () => {
   const other = (from, to) => { expect(file).toContain(from); return file.replace(from, to) }
-  expect(refusal(other('<Usage>7<', '<Usage>8<')).code).toBe('NOT_A_HOUSE')
+  expect(refusal(other('<Usage>7<', '<Usage>29<')).code).toBe('NOT_A_HOUSE')
   expect(refusal(other('2026-07-06', '2026-04-30')).code).toBe('UNSUPPORTED_ELEMENT')
   expect(refusal(other('<Locaux_Universite>4<', '<Locaux_Universite>8<')).code).toBe('UNSUPPORTED_ELEMENT')
   expect(refusal(file, importRseeOffice).code).toBe('UNSUPPORTED_ELEMENT')

@@ -1,5 +1,5 @@
 /**
- * Explicit lighting locals of offices, teaching, canteens, shops, sports halls, libraries, crèches, changing rooms, hotels and health establishments by day, airports and industry, Annexe III §7.1.
+ * Explicit lighting locals of offices, teaching, canteens, shops, sports halls, libraries, crèches, changing rooms, hotels, health establishments by day, airports and industry, Annexe III §7.1.
  *
  * The project integration ratios in §7.1.2 / §7.1.3.3 are distinct from
  * ch.15's conventional occupant/equipment scenario shares (REQ-039).
@@ -16,7 +16,7 @@ export type OfficeRoomType = 'OFFICE' | 'MEETING_ROOM' | 'CIRCULATION' | 'SANITA
 /** The rooms of the uses in the library. Which of them a use has follows from Tableau 78. */
 export type RoomLightingLocalType = OfficeRoomType | 'CLASSROOM' | 'LECTURE_HALL' | 'COMPUTER_ROOM' | 'LIBRARY' | 'REST_ROOM' | 'STAFF_ROOM' | 'MULTIPURPOSE_ROOM'
   | 'RESTAURANT' | 'KITCHEN' | 'SERVICE_ROOM' | 'SPORTS_HALL' | 'SHOWERS' | 'SALES_AREA' | 'LARGE_SALES_AREA' | 'PLAYROOM'
-  | 'BREAKFAST_ROOM' | 'BAR' | 'PRODUCTION_AREA' | 'WAITING_ROOM' | 'PASSENGER_AREA' | 'SHOP' | 'SECURITY_CHECK' | 'PRODUCTION_HALL';
+  | 'BREAKFAST_ROOM' | 'BAR' | 'PRODUCTION_AREA' | 'WAITING_ROOM' | 'PASSENGER_AREA' | 'SHOP' | 'SECURITY_CHECK' | 'PRODUCTION_HALL' | 'BEDROOM';
 
 /** ✅ §7.1.3.3 (p. 482): of the rooms here, only the hall of a sports building, a sales area of more than 300 m² and the production hall of industry count as a large volume (AMB-664 and AMB-670). */
 export const isLargeRoom = (type: RoomLightingLocalType): boolean => type === 'SPORTS_HALL' || type === 'LARGE_SALES_AREA' || type === 'PRODUCTION_HALL';
@@ -29,7 +29,7 @@ export interface RoomLightingLocal {
   readonly areaRatio: number;
   /** Ratio_ecl_nat,l, §7.1.3.6.5; no conventional value. */
   readonly daylightAccessRatio: number;
-  /** The installed lamps. Summer comfort needs them. The Bbio takes conventional lamps and does not read them. */
+  /** The installed lamps. Summer comfort needs them. The Bbio takes conventional lamps and does not read them. The bedrooms of a hotel have conventional lamps everywhere, so leave them out there. */
   readonly lamps?: OfficeLamps;
 }
 
@@ -205,6 +205,15 @@ const INDUSTRY_LIGHTING_PARAMETERS: RoomRows = {
   SERVICE_ROOM: { eiRefLux: 200, c1: 0.05 },
 };
 
+/** @source ✅ The same table (p. 488), rows of uses 8 and 9. The toilets of use 9 have 150 lux, and 0.95 with a switch and a clock (AMB-672). */
+const HOTEL_NIGHT_LIGHTING_PARAMETERS: RoomRows = {
+  BEDROOM: { eiRefLux: 70, c1: 0.55 },
+  CIRCULATION: { eiRefLux: 100, c1: 0.75 },
+  SANITARY: { eiRefLux: 200, c1: 0.65 },
+  SERVICE_ROOM: { eiRefLux: 200, c1: 0.05 },
+};
+const LARGE_HOTEL_NIGHT_LIGHTING_PARAMETERS: RoomRows = { ...HOTEL_NIGHT_LIGHTING_PARAMETERS, SANITARY: { eiRefLux: 150, c1: 0.95 } };
+
 const parametersByUse: Partial<Record<UsageType, RoomRows>> = {
   [UsageType.SPORTS_FACILITY]: SPORTS_FACILITY_LIGHTING_PARAMETERS,
   [UsageType.PRIVATE_SPORTS_FACILITY]: SPORTS_FACILITY_LIGHTING_PARAMETERS,
@@ -216,6 +225,8 @@ const parametersByUse: Partial<Record<UsageType, RoomRows>> = {
   [UsageType.LARGE_HOTEL_DAY]: LARGE_HOTEL_DAY_LIGHTING_PARAMETERS,
   [UsageType.HEALTH_DAY]: HEALTH_DAY_LIGHTING_PARAMETERS,
   [UsageType.AIRPORT]: AIRPORT_LIGHTING_PARAMETERS,
+  [UsageType.HOTEL_NIGHT]: HOTEL_NIGHT_LIGHTING_PARAMETERS,
+  [UsageType.LARGE_HOTEL_NIGHT]: LARGE_HOTEL_NIGHT_LIGHTING_PARAMETERS,
   [UsageType.INDUSTRY_THREE_SHIFTS]: INDUSTRY_LIGHTING_PARAMETERS,
   [UsageType.INDUSTRY_DAY]: INDUSTRY_LIGHTING_PARAMETERS,
   [UsageType.RESTAURANT_ALL_DAY]: RESTAURANT_LIGHTING_PARAMETERS,

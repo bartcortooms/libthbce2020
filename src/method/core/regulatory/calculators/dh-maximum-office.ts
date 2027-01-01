@@ -1,6 +1,6 @@
 /**
  * The highest DH allowed for offices, schools, higher education, restaurants, school canteens, sports halls, shops, libraries, crèches, changing rooms, the day parts of hotels and health establishments, airports and industry.
- * ✅ @source Annexe R.172-4, Chapter III.IV.3 to 7, 10 to 18 and 21 to 28. The values of offices and schools are the same in every edition since 1 July 2022. The others are in it since 1 May 2026 (AMB-487, AMB-646, AMB-643, AMB-662, AMB-664, AMB-666, AMB-668, AMB-670).
+ * ✅ @source Annexe R.172-4, Chapter III.IV.3 to 7, 8 to 18 and 21 to 28. The values of offices and schools are the same in every edition since 1 July 2022. The others are in it since 1 May 2026 (AMB-487, AMB-646, AMB-643, AMB-662, AMB-664, AMB-666, AMB-668, AMB-670, AMB-672).
  */
 import { degreeHours } from '../../../utils/units.js';
 import { UsageType } from '../../building/types.js';
@@ -40,6 +40,8 @@ const ROWS = {
   [UsageType.LIBRARY]: { name: 'LIBRARY', words: 'libraries', firstDay: '2026-05-01', values: [900, 2200, 2400] },
   [UsageType.DAY_NURSERY]: { name: 'DAY_NURSERY', words: 'crèches', firstDay: '2026-05-01', values: [550, 1600, 1600] },
   [UsageType.CHANGING_ROOMS]: { name: 'CHANGING_ROOMS', words: 'changing rooms', firstDay: '2026-05-01', values: [1000, 2200, 2200] },
+  [UsageType.HOTEL_NIGHT]: { name: 'HOTEL_NIGHT', words: 'hotels', firstDay: '2026-05-01', values: [300, 700, 1000] },
+  [UsageType.LARGE_HOTEL_NIGHT]: { name: 'LARGE_HOTEL_NIGHT', words: 'hotels', firstDay: '2026-05-01', values: [300, 700, 1000] },
   [UsageType.HOTEL_DAY]: { name: 'HOTEL_DAY', words: 'hotels', firstDay: '2026-05-01', values: [1300, 3300, 3400] },
   [UsageType.LARGE_HOTEL_DAY]: { name: 'LARGE_HOTEL_DAY', words: 'hotels', firstDay: '2026-05-01', values: [1300, 3300, 3400] },
   [UsageType.HEALTH_DAY]: { name: 'HEALTH_DAY', words: 'health establishments', firstDay: '2026-05-01', values: [1250, 3000, 3300] },

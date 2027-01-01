@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { UsageType } from '../dist/method/core/building/types.js'
+import { hasRooms, isHome } from '../dist/method/core/internal-gains/use-scenarios.js'
 import {
   calculateZonePermeabilityCoefficients, classifyLossSurface, distributeGroupDefectCoefficients, resolveInfiltrationPressureCoefficients,
   resolveVerticalPermeabilityIndicator, resolveWinterInfiltrationTraversance
@@ -12,11 +13,6 @@ const { absolute, cases } = JSON.parse(readFileSync(new URL('../spec/vectors/zon
 // A case with `readings` follows an option that neither the specification nor the library takes.
 const done = cases.filter(({ expect: wanted, readings }) => wanted !== 'refused' && !readings)
 const sum = values => values.reduce((total, value) => total + value, 0)
-
-/** The uses that the library has, by their number in Table 4. Its own numbers are others. */
-const USES = {
-  1: UsageType.SINGLE_FAMILY_HOUSE, 2: UsageType.COLLECTIVE_HOUSING, 3: UsageType.OFFICE, 4: UsageType.PRIMARY_EDUCATION, 5: UsageType.SECONDARY_EDUCATION_DAY
-}
 
 const near = (got, wanted) => expect(Math.abs(got - wanted), `${got} for ${wanted}`).toBeLessThanOrEqual(absolute)
 
@@ -54,8 +50,8 @@ describe('spec: wind pressure coefficients and leakage of a zone', () => {
       })
     }
 
-    const usage = USES[given.Usage_number]
-    if (usage === undefined || wanted.delta_trav_zone === undefined || wanted.delta_permea_verticale === undefined) continue
+    const usage = Number(given.Usage_number)
+    if (!(isHome(usage) || hasRooms(usage)) || wanted.delta_trav_zone === undefined || wanted.delta_permea_verticale === undefined) continue
     it(`lets air cross and rise alike in ${id}`, () => {
       const declared = usage === UsageType.COLLECTIVE_HOUSING ? given.logements_traversants_ete * given.portes_detalonnees === 1 : undefined
       expect(resolveWinterInfiltrationTraversance(usage, declared)).toBe(crossing)
@@ -75,7 +71,7 @@ describe('spec: wind pressure coefficients and leakage of a zone', () => {
     expect(() => classifyLossSurface(60, 'wall')).toThrow(/exactly 30/)
   })
 
-  it('refuses the uses that it does not have', () => expect(() => resolveWinterInfiltrationTraversance(8)).toThrow(/not supported/))
+  it('refuses the uses that it does not have', () => expect(() => resolveWinterInfiltrationTraversance(29)).toThrow(/not supported/))
 
   it('refuses a negative permeability', () => {
     const { given } = cases.find(({ id }) => id === 'refused-negative-permeability')

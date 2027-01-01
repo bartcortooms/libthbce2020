@@ -13,7 +13,7 @@ export const FIRST_PERMITS: Partial<Record<UsageType, string>> = {
   [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: '2026-05-01', [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: '2026-05-01', [UsageType.SPORTS_FACILITY]: '2026-05-01',
   [UsageType.RESTAURANT_ALL_DAY]: '2026-05-01', [UsageType.RESTAURANT_ONE_MEAL]: '2026-05-01', [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: '2026-05-01', [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: '2026-05-01', [UsageType.PRIVATE_SPORTS_FACILITY]: '2026-05-01', [UsageType.SHOP]: '2026-05-01',
   [UsageType.LIBRARY]: '2026-05-01', [UsageType.DAY_NURSERY]: '2026-05-01', [UsageType.CHANGING_ROOMS]: '2026-05-01',
-  [UsageType.HOTEL_DAY]: '2026-05-01', [UsageType.LARGE_HOTEL_DAY]: '2026-05-01', [UsageType.HEALTH_DAY]: '2026-05-01', [UsageType.AIRPORT]: '2026-05-01', [UsageType.INDUSTRY_THREE_SHIFTS]: '2026-05-01', [UsageType.INDUSTRY_DAY]: '2026-05-01',
+  [UsageType.HOTEL_DAY]: '2026-05-01', [UsageType.LARGE_HOTEL_DAY]: '2026-05-01', [UsageType.HEALTH_DAY]: '2026-05-01', [UsageType.AIRPORT]: '2026-05-01', [UsageType.HOTEL_NIGHT]: '2026-05-01', [UsageType.LARGE_HOTEL_NIGHT]: '2026-05-01', [UsageType.INDUSTRY_THREE_SHIFTS]: '2026-05-01', [UsageType.INDUSTRY_DAY]: '2026-05-01',
 };
 
 const ZONES = ['H1a', 'H1b', 'H1c', 'H2a', 'H2b', 'H2c', 'H2d', 'H3'];
@@ -159,6 +159,25 @@ const ceilings: Partial<Record<UsageType, Ceiling>> = {
       '>800m': [0.35, 0.4, 0.45, 0.2, 0.25, 0.15, 0.35, 0.25],
     },
     area: { amount: 65, perM2: 0.013, upToM2: 5000 },
+  },
+  // III.I.8 and 9 (AMB-672).
+  [UsageType.HOTEL_NIGHT]: {
+    mean: 76,
+    geography: {
+      '<400m': [0.15, 0.2, 0.2, 0, 0, -0.1, 0, -0.15],
+      '400-800m': [0.45, 0.45, 0.4, 0.25, 0.3, 0.15, 0.15, -0.05],
+      '>800m': [0.75, 0.8, 0.7, 0.6, 0.6, 0.4, 0.4, 0.15],
+    },
+    noise: [0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05],
+  },
+  [UsageType.LARGE_HOTEL_NIGHT]: {
+    mean: 76,
+    geography: {
+      '<400m': [0.15, 0.2, 0.2, 0, 0, -0.1, 0, -0.15],
+      '400-800m': [0.45, 0.45, 0.4, 0.25, 0.3, 0.15, 0.15, -0.05],
+      '>800m': [0.75, 0.75, 0.65, 0.6, 0.6, 0.4, 0.4, 0.15],
+    },
+    noise: [0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05],
   },
   // III.I.13 (AMB-662).
   [UsageType.RESTAURANT_ALL_DAY]: {

@@ -1,5 +1,5 @@
 /** REQ-055 / AMB-049: one explicitly authored residential ceiling-fan type, in Th-D and Th-C. */
-import { UsageType } from '../building/types.js';
+import { peopleSleepIn, UsageType } from '../building/types.js';
 import type { UseWithSummer } from '../internal-gains/use-scenarios.js';
 import { HOURS_PER_YEAR, scenarioTime } from '../calendar/conventional-calendar.js';
 import {
@@ -128,9 +128,10 @@ const BY_DAY: Readonly<Record<UseWithSummer, number>> = { [UsageType.OFFICE]: .7
   [UsageType.SPORTS_FACILITY]: .75, [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: .7, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: .7,
   [UsageType.RESTAURANT_ALL_DAY]: .7, [UsageType.RESTAURANT_ONE_MEAL]: .7, [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: .7, [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: .7, [UsageType.PRIVATE_SPORTS_FACILITY]: .75, [UsageType.SHOP]: .93, [UsageType.LIBRARY]: .75, [UsageType.DAY_NURSERY]: .728, [UsageType.CHANGING_ROOMS]: .75,
   [UsageType.HOTEL_DAY]: .5179, [UsageType.LARGE_HOTEL_DAY]: .79, [UsageType.HEALTH_DAY]: .65, [UsageType.AIRPORT]: 1,
-  [UsageType.INDUSTRY_THREE_SHIFTS]: .7, [UsageType.INDUSTRY_DAY]: .7 };
-/** ✅ The same table, by night. 0 for every other use here: nobody is there. */
-const BY_NIGHT: Partial<Record<UseWithSummer, number>> = { [UsageType.RESTAURANT_ALL_DAY]: .7, [UsageType.INDUSTRY_THREE_SHIFTS]: .6 };
+  [UsageType.INDUSTRY_THREE_SHIFTS]: .7, [UsageType.INDUSTRY_DAY]: .7,
+  [UsageType.HOTEL_NIGHT]: .728, [UsageType.LARGE_HOTEL_NIGHT]: .728 };
+/** ✅ The same table, by night. 0 for every other use here. */
+const BY_NIGHT: Partial<Record<UseWithSummer, number>> = { [UsageType.RESTAURANT_ALL_DAY]: .7, [UsageType.INDUSTRY_THREE_SHIFTS]: .6, [UsageType.HOTEL_NIGHT]: .728, [UsageType.LARGE_HOTEL_NIGHT]: .728 };
 export const isFanUsage = (usage: unknown): usage is DhCeilingFanSystem['usage'] => usage === 'INDIVIDUAL_HOUSE' || usage === 'COLLECTIVE_HOUSING' || typeof usage === 'number' && Object.hasOwn(BY_DAY, usage);
 /** ✅ §8.32.3.2.3 / Table257: collective .54/.36 already includes its scenario partition; Agr/Vol remain group operands, with no second .9. */
 export function fanActivityRatio(usage: DhCeilingFanSystem['usage'], period: DhCeilingFanSystem['period']): number {
@@ -255,6 +256,8 @@ export function prepareDhCeilingFan(system: DhCeilingFanSystem, geometry: DhCeil
   if (!geometry || geometry.airConditioned !== false) {
     throw new Error('DH ceiling fan operation requires an explicitly effective non-air-conditioned group.');
   }
+  // ✅ p. 1000: no full speed at night, and a fan left as it is, only where people sleep.
+  const asleep = typeof system.usage === 'string' || peopleSleepIn(system.usage);
   const { fanTypeId, groupId, count, homes, period, control, stopDrop, maximumRise, startRise,
     absoluteTriggerC, coverage, activityRatio, correctedMaximumFlow, correctedMaximumPower,
     intermediateFlow, coveredVolume } = captureCeilingFanInstallation(system, geometry);
@@ -282,10 +285,10 @@ export function prepareDhCeilingFan(system: DhCeilingFanSystem, geometry: DhCeil
         !['UNINITIALIZED', 'OFF', 'INTERMEDIATE', 'MAX'].includes(prior.setting)) {
       throw new Error('DH ceiling fan requires its own consecutive actual controller predecessor.');
     }
-    if (period === 'NIGHT' && prior.setting === 'MAX') {
+    if (asleep && period === 'NIGHT' && prior.setting === 'MAX') {
       throw new Error('DH NIGHT ceiling fan MAX predecessor is unreachable under the residential acoustic cap.');
     }
-    if (period === 'DAY_NIGHT' && prior.setting === 'MAX' && prior.endHour >= 1) {
+    if (asleep && period === 'DAY_NIGHT' && prior.setting === 'MAX' && prior.endHour >= 1) {
       const previousLegalHour = scenarioTime(prior.endHour - 1).hourOfDay;
       if (previousLegalHour > 22 || previousLegalHour <= 6) {
         throw new Error('DH DAY_NIGHT ceiling fan MAX predecessor is unreachable after a night hour.');
@@ -323,7 +326,7 @@ export function prepareDhCeilingFan(system: DhCeilingFanSystem, geometry: DhCeil
     // ✅ §8.32.3.3.3.2: OFF gates win; then acoustic cap, then manual
     // Q(h)=Q(h-1) at legal0..6. No cached23h setting can resurrect an OFF.
     const nightHour = input.legalHour > 22 || input.legalHour <= 6;
-    if (!forcedOff && period !== 'DAY' && nightHour) {
+    if (asleep && !forcedOff && period !== 'DAY' && nightHour) {
       if (setting === 'MAX') setting = 'INTERMEDIATE';
       if (control === 'MANUAL' && input.legalHour <= 6) {
         if (prior.setting !== 'OFF' && prior.setting !== 'INTERMEDIATE') {

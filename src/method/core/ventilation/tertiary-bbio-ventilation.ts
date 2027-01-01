@@ -10,7 +10,8 @@ const rowOfTable: Record<UseWithRooms, TertiaryVentilationUsage> = {
   [UsageType.HIGHER_EDUCATION]: 'higher_education', [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: 'school_canteen', [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: 'school_canteen', [UsageType.SPORTS_FACILITY]: 'sports_facility',
   [UsageType.RESTAURANT_ALL_DAY]: 'restaurant', [UsageType.RESTAURANT_ONE_MEAL]: 'restaurant', [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: 'restaurant', [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: 'restaurant', [UsageType.PRIVATE_SPORTS_FACILITY]: 'sports_facility', [UsageType.SHOP]: 'shop', [UsageType.LIBRARY]: 'library', [UsageType.DAY_NURSERY]: 'day_nursery', [UsageType.CHANGING_ROOMS]: 'changing_rooms',
   [UsageType.HOTEL_DAY]: 'hotel_day', [UsageType.LARGE_HOTEL_DAY]: 'large_hotel_day', [UsageType.HEALTH_DAY]: 'health_day', [UsageType.AIRPORT]: 'airport',
-  [UsageType.INDUSTRY_THREE_SHIFTS]: 'industry', [UsageType.INDUSTRY_DAY]: 'industry'
+  [UsageType.INDUSTRY_THREE_SHIFTS]: 'industry', [UsageType.INDUSTRY_DAY]: 'industry',
+  [UsageType.HOTEL_NIGHT]: 'hotel_night', [UsageType.LARGE_HOTEL_NIGHT]: 'large_hotel_night'
 };
 
 /**

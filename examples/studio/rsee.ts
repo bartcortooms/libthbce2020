@@ -37,6 +37,7 @@ import type {
   RseeNote,
   RseeUnrecognised
 } from '../../dist/index.js'
+import { airCrossesInWinter } from '../../dist/method/core/ventilation/infiltration-calculator.js'
 import type { Child } from './dom.ts'
 import { isDeclaration } from './house-kind.ts'
 import type { Declared, Figure, Inputs, OpenedStudy, Rules, Supplied } from './types.ts'
@@ -142,7 +143,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   GREEN_SURFACE: () =>
     'Parois végétalisées dont le fichier ne donne pas la saison : portées toute l’année avec leur facteur solaire ordinaire. La méthode en utilise un autre pendant la période de végétation (annexe III, éq. 292-293).',
   WINTER_TRAVERSANCE: ({ zones: [{ usage }] }) =>
-    `Le fichier déclare la zone non traversante en hiver. La méthode fixe ${wordsOfUsage(usage) ? 'ce bâtiment comme traversant' : 'une maison individuelle comme traversante'} (annexe III, tableau 22) : c’est ce que porte la déclaration.`,
+    `${airCrossesInWinter(usage) ? `Le fichier déclare la zone non traversante en hiver. La méthode fixe ${wordsOfUsage(usage) ? 'ce bâtiment comme traversant' : 'une maison individuelle comme traversante'}` : 'Le fichier déclare la zone traversante en hiver. La méthode fixe ce bâtiment comme non traversant'} (annexe III, tableau 22) : c’est ce que porte la déclaration.`,
   WINTER_CROSSING_CONTRADICTED: () =>
     'Le fichier dit que l’air traverse ces logements en hiver (Is_Traversant 1) mais pas en été (Delta_trav_surv 0). La méthode ne permet le premier qu’avec le second, et prend 0 sinon (annexe III, § 5.6.3.1.3, p. 143). L’air ne les traverse donc en aucune saison (AMB-285). Le Bbio et le DH au plus près des résultats officiels gardent le 1 du fichier pour l’hiver (AMB-627).',
   BRIDGE_SPACE_MISSING: () =>
@@ -265,7 +266,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
 
 const only = () =>
   L(
-    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver ou si elles ont la même hauteur. Il lit aussi des bureaux, une école, un collège, un lycée, un bâtiment d’enseignement supérieur, un restaurant, un commerce, une médiathèque, une crèche, des vestiaires, la partie jour d’un hôtel ou d’un établissement de santé, une aérogare, un bâtiment industriel, une cantine scolaire, un gymnase ou un établissement sportif privé. Un bâtiment peut réunir plusieurs de ces usages et des logements, avec une zone par usage.',
+    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver ou si elles ont la même hauteur. Il lit aussi des bureaux, une école, un collège, un lycée, un bâtiment d’enseignement supérieur, un restaurant, un commerce, une médiathèque, une crèche, des vestiaires, un hôtel, la partie jour d’un établissement de santé, une aérogare, un bâtiment industriel, une cantine scolaire, un gymnase ou un établissement sportif privé. Un bâtiment peut réunir plusieurs de ces usages et des logements, avec une zone par usage.',
     'The Atelier can read a house or flats that are described as a single zone. It also reads two zones of flats, if air crosses the flats of only one of them in winter or if they have the same height. It also reads offices, a school, a building for higher education, a restaurant, a shop, a library, a crèche, changing rooms, the day part of a hotel or a health establishment, an airport terminal, an industrial building, a school canteen, or a municipal, school or private sports hall. One building can have several of these uses and homes, with one zone for each use.'
   )
 type Refusal = () => [short: string, sentence: string]

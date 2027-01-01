@@ -351,7 +351,7 @@ export function partOf(building, zone, group, { people, reference, ...windowsBy 
   refuse(windows.reduce((sum, { row: [size] }) => sum + size, 0) >= INNER_SURFACES * area, 'GLASS')
   const { hZone, pressureHeightBand, winterTraversant } = zone.infiltrationGeometry
   // Wind that cannot cross a zone has the same effect at any height, and then no band is declared.
-  const band = zone.usage === FLATS && !winterTraversant && pressureHeightBand === undefined ? 0 : BANDS.indexOf(pressureHeightBand)
+  const band = winterTraversant === false && pressureHeightBand === undefined ? 0 : BANDS.indexOf(pressureHeightBand)
   if (band < 0) throw new Refused('SITE_WIND', String(pressureHeightBand))
   const inner = (group.windowsToUnheatedSpaces ?? []).map(({ area, aouvMaxFraction, orientation, inclination, noiseZone }) =>
     [annexOfWindow(orientation), inclination, area * aouvMaxFraction, NOISE[noiseZone]])
@@ -427,7 +427,7 @@ export function lightOf(building, { usage }, { id, roomLighting }, lampsOf = () 
   const windows = building.envelope.windows.filter(({ groupId }) => groupId === id).map(({ lights = 'OTHER_ROOMS' }) => LIGHTS.indexOf(lights))
   return [windows.includes(1) ? 1 : 0, ...list(roomLighting.locals.map(room => {
     known('room', room)
-    return [roomOf(room.type, usage), room.areaRatio, room.daylightAccessRatio, ...lampsOf(room)]
+    return [roomOf(room.type, usage), room.areaRatio, room.daylightAccessRatio, ...lampsOf(room, usage)]
   })), ...windows]
 }
 

@@ -8,7 +8,7 @@ import { assumesHeaters } from './method/simulation/office-hot-water.js'
 import { isSportsUse, type UsageType } from './method/core/building/types.js'
 import type { RoomLightingInput } from './method/core/lighting/room-lighting.js'
 import { areAutomaticOpeningSettings, type AutomaticOpeningSettings, type AutomaticWindow } from './method/core/ventilation/automatic-bay-opening.js'
-import type { DaylightControl, OfficeLamps, PresenceControl } from './method/core/lighting/office-lamps.js'
+import { hasConventionalLamps, type DaylightControl, type OfficeLamps, type PresenceControl } from './method/core/lighting/office-lamps.js'
 import { cubicMetersPerHour } from './method/utils/units.js'
 import { DEFAULT_DUCT_M2_PER_M3H, fanOfGroup, type ExtraVentilationSettings, type OfficeAirSide, type OfficeBalancedUnit, type OfficeExtraVentilation, type OfficeFan, type OfficeRecirculation, type OfficeRoomCoils, type OfficeVentilation } from './method/core/ventilation/office-ventilation.js'
 import type { OfficeEquipment, OfficeHeatingEmitter } from './method/simulation/office-dh.js'
@@ -68,7 +68,7 @@ const wording = {
   OFFICE_FANS_NOT_COMPARED: 'Ceiling fans in a building without homes. They follow the text, and no study with such fans has been compared (AMB-659).',
   CANTEEN_YEAR_NOT_COMPARED: 'No DH or Cep of a school canteen has been compared with this calculation yet (AMB-642).',
   RESTAURANT_YEAR_NOT_COMPARED: 'No DH or Cep of a restaurant has been compared with this calculation yet (AMB-662).',
-  USE_YEAR_NOT_COMPARED: 'No DH or Cep of this use has been compared with this calculation yet (AMB-664, AMB-666, AMB-668 and AMB-670).',
+  USE_YEAR_NOT_COMPARED: 'No DH or Cep of this use has been compared with this calculation yet (AMB-664, AMB-666, AMB-668, AMB-670 and AMB-672).',
   SPORTS_HALL_YEAR_NOT_COMPARED: 'No DH or Cep of a sports hall has been compared with this calculation yet (AMB-644).',
   NO_NOISE_CATEGORY: 'The file does not give the category of external constraint (Categorie_CE), so the highest DH allowed is not known. The date of the permit is still used (AMB-571).',
   NO_CEP_OF_GROUPS: 'Another group of the zone has equipment whose energy is not calculated. The groups share their air and perhaps their equipment, so none of them has a Cep.',
@@ -110,7 +110,7 @@ const wording = {
   OFFICE_UNIT_CODE: 'An air handling unit of another type than 1 with the code Type_CTA_DAC. The published format does not explain this code. Its effect is not known, so the unit is not calculated (AMB-601).',
   OFFICE_VENTILATION_VALUES: 'Airflows, ducts, fans, an exchanger or settings of the ventilation which are missing or contradict each other.',
   OFFICE_WINDOW_SETTINGS: 'Windows that open automatically whose settings cannot be used: the file does not say whether they are its own or the default ones, a season is missing or the temperatures are out of order (AMB-584).',
-  OFFICE_CEILING_FANS: 'Ceiling fans that are not calculated: in a cooled group, for the night, without readable values, in rooms of 3 m or more on average, or in more rooms than Annexe III Tableau 257 counts as in use (§8.32, AMB-659).',
+  OFFICE_CEILING_FANS: 'Ceiling fans that are not calculated: in a cooled group, for day and night together or at a time when Annexe III Tableau 257 has nobody, without readable values, in rooms of 3 m or more on average, or in more rooms than Annexe III Tableau 257 counts as in use (§8.32, AMB-659).',
   OFFICE_SUNLIT_SPACE: 'A sunlit unheated space, such as a glazed hall. The Bbio counts it, and the DH and the Cep of buildings without homes do not have it yet.',
   OFFICE_PROTECTION: 'Bays with an automatic protection without its settings, a second protection or a type which is not recognised.',
   OFFICE_CONTENT: 'The thermal input holds content which the importer does not recognise.'
@@ -146,6 +146,7 @@ function lampsOf({ records, mapped, blockers }: Reading, usage: number, rooms: R
   const found = records.list(records.group, 'Eclairage_Collection', 'Eclairage')
   const code = (record: XmlNode | undefined, name: string) => [0, 1, 2, 3, 4].find(value => value === (records.number(record, name) ?? 0))
   const locals = rooms.locals.map((room, i) => {
+    if (hasConventionalLamps(usage, room.type)) return room // Whatever the file says of them (AMB-672).
     const record = found[i], power = records.amount(record, 'Pecl_tot'), presence = code(record, 'Gest_Ecl'), daylight = code(record, 'Grad_Ecl')
     if (power === undefined || presence === undefined || daylight === undefined) {
       blockers.add('OFFICE_LAMP_VALUES')
@@ -635,7 +636,7 @@ function envelopeOfGroup(whole: RseeImport, place: number, isCooled: boolean): R
 }
 
 /**
- * Import a building of offices, a school, a restaurant, a shop, a library, a crèche, changing rooms, the day part of a hotel or a health establishment, an airport, industry, a school canteen, a sports hall or a building for higher education in one or several groups, for the DH of each and for the Cep. Give the declarations of all groups together to
+ * Import a building of offices, a school, a restaurant, a shop, a library, a crèche, changing rooms, a hotel, the day part of a health establishment, an airport, industry, a school canteen, a sports hall or a building for higher education in one or several groups, for the DH of each and for the Cep. Give the declarations of all groups together to
  * `simulateGroups` with `options`: they share the air of their zone, and perhaps a ventilation unit, heaters or a tank. The envelope is the one of `importRsee`, and the same options apply.
  */
 export const importRseeOfficeGroups = (xml: string, options: RseeImportOptions = {}): RseeOfficeGroupsImport => officeGroupsIn(xml, options)

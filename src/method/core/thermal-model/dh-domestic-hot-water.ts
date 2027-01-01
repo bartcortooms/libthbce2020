@@ -45,7 +45,7 @@ export interface DhStorageSecondaryDistributionInput {
   /** It also gives the number of cold plugs in an hour with a draw (Table 279): 3 in homes, 2 in offices. */
   readonly drawSchedule: 'RESIDENTIAL_CONVENTIONAL_POSITIVE_DEMAND' | 'OFFICE_CONVENTIONAL_DEMAND';
   /** Table 279, for a use that is neither housing nor offices. Omit for these. */
-  readonly coldPlugsPerHour?: 2 | 3;
+  readonly coldPlugsPerHour?: 2 | 3 | 4;
 }
 
 /** REQ-053 / AMB-068: explicit election of the default length (Eq1729; the name keeps an earlier number). Entered numbers keep their meaning. */
