@@ -2,7 +2,7 @@
 //! calculated with the program of the specification. Everything goes in as numbers, by the layout of `flat_building_dh.rs`.
 
 mod common;
-use common::{air_unit_rooms, air_units, block_boiler, block_generation, home_with, home_with_a_boiler, home_with_a_heat_pump, hot_weather, joined, list, listed, near, num, one_machine_for_air_and_water, read, second_heaters, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use common::{boilers_for_the_hot_water, air_unit_rooms, air_units, block_boiler, block_generation, home_with, home_with_a_boiler, home_with_a_heat_pump, hot_weather, joined, list, listed, near, num, one_machine_for_air_and_water, read, second_heaters, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
 use thbce::flat_dh::LOOK_DH;
 use thbce::{flat::Desk, flat_building_dh::VERSION, json::Json, pipes::{tap_correction, Bath}, schedule};
 
@@ -661,7 +661,8 @@ fn one_home_on_a_shared_generation() {
     );
     // The last one follows the specification: with the published rules a rounding of 1e-9 Wh between the two ways opens a window in another hour in June.
     let [_, in_the_tank, second_tank, behind_it] = second_heaters().map(|(tank, backup)| behind_pipes(home_with(tank, &backup, |_| ())));
-    for (name, rules, (own, group, generation)) in [("boiler in the tank", "", in_the_tank), ("second tank", "", second_tank), ("second tank with a boiler", "specification", behind_it), ("heat pump", "", behind_pipes(home_with_a_heat_pump())), ("boiler", "specification", behind_pipes(home_with_a_boiler())), ("tank", "specification", electric)] {
+    let [behind_it_all, behind_a_heater] = boilers_for_the_hot_water().map(behind_pipes);
+    for (name, rules, (own, group, generation)) in [("boiler that warms the tank", "specification", behind_it_all), ("boiler behind a water heater", "specification", behind_a_heater), ("boiler in the tank", "", in_the_tank), ("second tank", "", second_tank), ("second tank with a boiler", "specification", behind_it), ("heat pump", "", behind_pipes(home_with_a_heat_pump())), ("boiler", "specification", behind_pipes(home_with_a_boiler())), ("tank", "specification", electric)] {
         s.rules = s.desk.rules(rules).unwrap();
         let v = house_with(&s, &known_house(), &emitter, &own, &[]);
         let own = joined(&[&[1.0, 1.0], &own]);

@@ -12,11 +12,10 @@
 //! Not here: coils for a ground water loop. The text gives a message if the supply air is above 60 °C or colder
 //! than the coil can make it for more than 6 hours in a row (pp. 393 and 394). This program does not.
 
-use crate::air::rho_moist;
+use crate::air::density;
 use crate::air_systems::*;
 use crate::climate::Air;
 use crate::rules::Rules;
-use crate::ventilation::rho_room;
 use crate::year::Moved;
 
 const C_PA: f64 = 1006.0;
@@ -361,12 +360,12 @@ impl Handler {
             let rho_before = g.rho;
             let t;
             (t, g.rho) = behind_the_duct(leaves.t, (1.0 - self.b_et) * r.theta_i + self.b_et * air.t_e, g.h_supply, l.supply);
-            let q = rho_moist(t, leaves.omega) * volume / 3600.0;
+            let q = density(r.dry, t, leaves.omega) * volume / 3600.0;
             *first = FirstAir { unit: rho_before * volume / 3600.0, rooms: q, t, omega: leaves.omega, rho_before };
             g.blown = volume;
             let m = &mut moved[g.group];
             // Eqs. 156 and 159: a unit of type 4 draws out what it blows in.
-            m.q_repris -= if self.follows == Follows::Flow { q } else { rho_room(r.theta_i, r.omega) * through_of(&s.extract).0 / 3600.0 };
+            m.q_repris -= if self.follows == Follows::Flow { q } else { density(r.dry, r.theta_i, r.omega) * through_of(&s.extract).0 / 3600.0 };
             m.blow(q, t, leaves.omega);
         }
         SystemHour { runs, past: y.past, extra, heat: y.frost, ..Default::default() }

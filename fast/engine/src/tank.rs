@@ -129,6 +129,8 @@ pub struct Tank {
     boiler: Option<BackupAsks>,
     /// The second tank, with the second heater as its element, and the most passes in an hour (Eq. 1950).
     behind: Option<(Box<Tank>, u32)>,
+    /// By the rule DRAW_BY_THE_SECOND_TANK.
+    by_the_second: bool,
 }
 
 impl Tank {
@@ -169,6 +171,7 @@ impl Tank {
             element: None,
             boiler: None,
             behind: None,
+            by_the_second: false,
         })
     }
 
@@ -213,9 +216,15 @@ impl Tank {
         self.behind.as_ref().map_or(self, |b| &b.0)
     }
 
+    /// Rule `DRAW_BY_THE_SECOND_TANK`: of two tanks a pass takes up to a quarter of the second one, from which the water leaves, if that is at most twice a quarter of the first. Otherwise Eq. 1949 (p. 1156) stays, and Eq. 1950 always does.
+    /// The zones of the first tank keep their formula where more water passes than a zone holds: the lowest may get colder than the cold water for a moment, which is part of this rule and no more than a description, and up to twice a zone it stays stable.
+    pub fn in_steps_of_the_second(&mut self) {
+        self.by_the_second = self.behind.as_ref().is_some_and(|b| b.0.v_z <= 2.0 * self.v_z);
+    }
+
     /// Most passes of a draw, and the most litres of one.
     pub fn passes(&self) -> (u32, f64) {
-        self.behind.as_ref().map_or((4, self.v_z), |b| (b.1, self.v_z.min(b.0.v_z)))
+        self.behind.as_ref().map_or((4, self.v_z), |b| (b.1, if self.by_the_second { b.0.v_z } else { self.v_z.min(b.0.v_z) }))
     }
 
     /// W that it loses to air of `theta_amb` with all water as warm as in its lowest zone, as before the first hour.

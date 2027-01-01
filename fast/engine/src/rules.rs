@@ -144,6 +144,10 @@ rules! {
     assumed_limits: AssumedLimits = "ASSUMED_SHUTTER_LIMITS" { Published = "published", Closest = "closest" }
     /// `closest`: `seasons::StartOfCooling`, for homes in the Bbio and the Cep.
     cooling_start: CoolingStart = "COOLING_START_THRESHOLD" { Published = "published", Closest = "closest" }
+    /// `closest`: `seasons::StartOfHeating`, for homes in the Bbio and the Cep.
+    heating_start: HeatingStart = "HEATING_START_SUM" { Published = "published", Closest = "closest" }
+    /// `closest`: `air::density` of homes leaves the moisture out, in every calculation whose rules name it.
+    air_density: AirDensity = "AIR_DENSITY_WITHOUT_HUMIDITY" { Published = "published", Closest = "closest" }
     season_hour: SeasonHour = "SEASON_AT_8_UTC" { Published = "published", Closest = "closest" }
     house_height: HouseHeight = "HOUSE_HEIGHT_AS_ENTERED" { Published = "published", Closest = "closest" }
     buffer_windows: BufferWindows = "WINDOWS_TO_UNHEATED_SPACES" { Published = "published", Closest = "closest" }
@@ -181,6 +185,12 @@ rules! {
     /// On a day with both seasons an hour without cold counts for the heating, by `heat-pump-in-an-hour.rest-of-a-reversible-machine`, with the power of the heating.
     rest_while_cooling: RestWhileCooling = "OWN_REST_WHILE_COOLING" { Published = "published", Closest = "closest" }
     boiler_electricity: BoilerElectricity = "BOILER_ELECTRICITY_ON_ONE_LINE" { Published = "published", Closest = "closest" }
+    /// `closest`: what enters a tank behind a loop with a pump is as cold as the cold water, and not mixed with the water that comes back (Eq. 1951, p. 1159). The heat that the loop loses stays asked of the tank.
+    tank_refill: TankRefill = "TANK_REFILLED_COLD" { Published = "published", Closest = "closest" }
+    /// `closest`: `Boiler::with_the_loss_of_2012`, for a wood boiler without a declared loss at rest.
+    wood_boiler_loss: WoodBoilerLoss = "WOOD_BOILER_LOSS_OF_2012" { Published = "published", Closest = "closest" }
+    /// `closest`: `Tank::in_steps_of_the_second`, for two tanks one behind the other.
+    draw_steps: DrawSteps = "DRAW_BY_THE_SECOND_TANK" { Published = "published", Closest = "closest" }
 }
 
 /// The readings of the library libthbce2020 0.14.0 as published, where they are not those of the specification.
@@ -208,7 +218,7 @@ const LIBRARY_PUBLISHED: &[(&str, &str)] = &[
     ("balanced-ventilation-of-a-dwelling.frost-without-a-coil", "never"),
     ("balanced-ventilation-of-a-dwelling.unequal-flows", "as-printed"),
     ("heat-pump-hot-water-before-heating.season-for-hot-water-only", "not-the-heating-season"),
-    ("combustion-boiler.losses-for-heating-in-a-restart", "warm-the-rooms"),
+    ("combustion-boiler.losses-for-heating-in-a-restart", "taken-off"),
     ("source-electricity-by-use.hours-in-which-it-counts", "always"),
     ("cooling-coils-of-the-emitters.emitters-that-dry-the-air", "only-with-declared-fans"),
 ];

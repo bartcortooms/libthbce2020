@@ -78,8 +78,8 @@ fn hours(r: &mut Reader) -> R<TankHours> {
 /// - 3, an electric element in a second tank, from which the hot water leaves (`Type_prod_stockage` 2, `two-tanks-in-series`, p. 1161). First that tank: litres, W/K, highest temperature and setpoint, °C. Then the numbers of 1, with zones of that tank;
 /// - 4, a boiler in a second tank: that tank as in 3, then the numbers of 2, with the litres of that tank for the default.
 ///
-/// The second tank stands where the first one does. The boiler of 2 and 4 is the one behind the heat pump that warms the first tank: backup 2 in `heaters`, or the second heater
-/// of a generation in `flat_building_cep.rs`, which start one after the other. It gives the tank what the heat pump could not in the same hour, and then the rooms.
+/// The second tank stands where the first one does. The boiler of 2 and 4 is the one behind the heat pump that warms the first tank: backup 2 or 3 in `heaters`, or a heater
+/// of a generation in `flat_building_cep.rs`, which start one after the other. Behind a heat pump for hot water alone it may be any boiler, see `heaters`. It gives the tank what the heat pump could not in the same hour, and then the rooms.
 pub(crate) fn tank(r: &mut Reader) -> R<Tank> {
     let [litres, ua] = r.list()?;
     let when = hours(r)?;
@@ -303,7 +303,11 @@ pub(crate) fn equipment(rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equi
 ///
 /// Heating of kind 6 is a wood boiler on the water of the heating: the same numbers as kind 2, with those of `wood_boiler` in the place of the eight and the flue.
 ///
-/// Kind 7 of the hot water is a tank that the boiler of the rooms warms, with heating of kind 2 or 6: the tank, and its exchanger (lowest zone from 1, height as a part of the tank, W/K).
+/// Kind 3 of the hot water is the boiler of the rooms that warms it while it is drawn, and kind 7 a tank that this boiler warms: the tank, and its exchanger (lowest zone from 1, height as a part of the tank, W/K).
+/// That boiler is the heating of kind 2 or 6, or the one behind the heat pump of kind 1, backup 2 or 3: then it makes the hot water alone, first in the hour, and the heat pump has no part in it, as in a hybrid of the kinds 1 and 2 on p. 1431.
+///
+/// Kind 1 of the hot water, a heat pump for hot water alone, may have a boiler as the second heater of its tank, 2 or 4 of `tank` (pp. 678, 679 and 1161). It is the boiler of the rooms, if there is one: 2 or 6, or the backup 2 or 3 of kind 1.
+/// Without one the numbers of a boiler for this alone stand at the very end, behind the heating: flag wood, the eight numbers and the flue of a gas boiler or those of `wood_boiler`, and its place.
 ///
 /// The power at rest is that of the machine for heating, for all its uses (p. 808). What cools comes after the equipment, as with kind 1. Its flag `reversible` says that it is this machine.
 pub(crate) fn heaters(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equipment> {
@@ -382,11 +386,18 @@ pub(crate) fn heaters(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equip
         }
     }
     if let WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::BoilerTank { tank, .. } = &water {
-        if tank.backup_asks().is_some() && !(kind == 2 && systems[0].then_boiler) {
-            return Err("flat: a tank whose second heater is a boiler needs the heat pump of the heating as its first, with that boiler behind it".into());
+        if tank.backup_asks().is_some() && !(kind == 2 && systems[0].then_boiler || kind == 1) {
+            return Err("flat: a tank whose second heater is a boiler needs the heat pump of the heating as its first, with that boiler behind it, or a heat pump for hot water alone".into());
+        }
+        if kind == 1 && tank.backup_asks().is_some() && boiler.is_none() {
+            // No boiler heats the rooms.
+            let b = if r.flag()? { wood_boiler(r)? } else { Boiler::of(r.list()?, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])? };
+            boiler_power = b.power();
+            boiler = Some(b);
+            boiler_place = place(r)?;
         }
     }
-    if matches!(kind, 3 | 7) && !matches!(source, 2 | 6) {
+    if matches!(kind, 3 | 7) && boiler.is_none() {
         return Err("flat: the hot water needs the boiler of the heating".into());
     }
     Ok(Equipment {

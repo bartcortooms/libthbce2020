@@ -318,6 +318,7 @@ impl Engine {
             fans: &[],
             local: &[],
             coil: Coil::REFRIGERANT,
+            coolers: &[],
             rules,
             calc,
             hours: &self.hours,
@@ -327,7 +328,7 @@ impl Engine {
             windows: &shell.windows,
             panes: &panes,
             room: Room::new(shell.area, a_mq, c_mq, opaque_year.h, glass)?,
-            balance: AirBalance::new(rules, leaks, inlets, shell.site.altitude, shell.above_ground, shell.height)?,
+            balance: AirBalance::new(rules, leaks, inlets, shell.site.altitude, shell.above_ground, shell.height)?.with_dry_air(dry_air(rules, true)),
             volume: shell.volume,
             n_adeq,
             lamps: None,
@@ -372,7 +373,7 @@ impl Engine {
             Ok(Year { rooms: r, uses: plant.months, counts: plant.counts })
         } else {
             let q = bbio_ventilation_flow(shell.bbio_flows.0, shell.bbio_flows.1);
-            let mut plant = BbioPlant::constant(&climate, q, q);
+            let mut plant = BbioPlant::constant(rules, &climate, q, q);
             Ok(Year { rooms: run(&rooms, &mut plant, |t| look(t, f64::NAN))?, ..Default::default() })
         }
     }
