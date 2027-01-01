@@ -946,6 +946,15 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
     for (b, l) in zones.iter_mut().flat_map(|z| &mut z.behind).zip(coolers_of) {
         b.coolers = l;
     }
+    let mut first = 0;
+    for z in &zones {
+        let groups = first..first + z.behind.len();
+        first = groups.end;
+        let cools = z.behind.iter().any(|b| b.cold.is_some());
+        if cools && (z.behind.iter().any(|b| b.own.as_ref().is_some_and(|o| o.1.has_computers())) || beside.iter().any(|b| groups.contains(&b.group) && b.equipment.has_computers())) {
+            return heaters_error("radiators with computers in a zone with cooling (p. 1663)");
+        }
+    }
     if r.at < r.v.len() {
         r.many(total * 10, |r| {
             let (k, cooler) = (r.index(total - 1)?, r.index(1000)?);

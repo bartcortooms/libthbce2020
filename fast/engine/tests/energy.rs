@@ -761,6 +761,54 @@ fn a_group_on_two_generations() {
     s.refused(&rooms.layout(&parts(half), &pump.generation, &[0.0]), "generation");
 }
 
+/// Radiators with computers in a home, as large as electric heaters of 9 kW. With a supply of 90 %, nothing at rest and no need of the element, each Wh of heat is 0.9 Wh of computing. Of it counts what a supply of 95 % would not lose, (1/0.9 - 1/0.95) · 0.9, and a thousandth.
+/// Without computers they are those electric heaters.
+#[test]
+fn radiators_with_computers() {
+    let mut s = conventional();
+    let rooms = Rooms::of(&s);
+    let tank = [0.0, 700.0, 700.0, 53.0, 6.0, 0.0, 1.0, 1.0, 1.0, 0.0, 300.0, 2.0, 0.0, 0.0, 1.0, 80.0, 55.0, 53.0, 0.0, 3000.0];
+    let mut with = |heaters: &[f64]| rooms.own(&mut s, &joined(&[&tank, heaters]));
+    let plain = with(&[3.0, 9000.0]);
+    let none = with(&[5.0, 1.0, 1.0, 3.0, 10.0, 900.0, 0.0, 0.0, 0.9]);
+    let free = with(&[5.0, 1.0, 1.0, 3.0, 10.0, 900.0, 810.0, 0.0, 0.9]);
+    println!("heating with computers: {} {} {}", plain[3], none[3], free[3]);
+    near(none[3], plain[3], 1e-10);
+    near(free[3], plain[3] * (1.0 - 0.9 / 0.95 + 0.0009), 1e-10);
+    near(free[5], plain[5], 1e-10);
+    let cold = split_unit()[1].clone();
+    let v = rooms.layout(&joined(&[&[1.0, 1.0, 1.0], &tank, &[5.0, 1.0, 1.0, 3.0, 10.0, 900.0, 810.0, 0.0, 0.9, 1.0, 0.95, 0.5, 0.0, -1.8, 0.0, 1.0, 0.0, 0.0], &cold]), &[0.0], &[0.0]);
+    s.refused(&v, "zone with cooling");
+}
+
+/// The split unit of a home with the fan of its indoor unit declared: as its own machine, and as a machine for the air of several groups that has this one. The coil follows the need in both.
+#[test]
+fn a_home_with_declared_indoor_fans() {
+    let mut s = site();
+    let rooms = Rooms::of(&s);
+    let tank = [0.0, 700.0, 700.0, 53.0, 6.0, 0.0, 1.0, 1.0, 1.0, 0.0, 300.0, 2.0, 0.0, 0.0, 1.0, 80.0, 55.0, 53.0, 0.0, 3000.0];
+    let ([warm, cold], cold_air) = (split_unit(), [0.95, 0.5, 0.0, -1.8, 0.0, 1.0]);
+    let own = rooms.layout(&joined(&[&[1.0, 1.0, 1.0], &tank, &[4.0], &warm, &[1.0], &cold_air, &[0.0, 1.0], &cold]), &[0.0], &[0.0]);
+    let mut shared = rooms.layout(&joined(&[&[3.0, 1.0, 1.0], &tank, &[0.0, 0.0, 777.0]]), &[0.0], &[0.0]);
+    let at = shared.iter().position(|x| *x == 777.0).unwrap();
+    // No ceiling fans, and then what cools.
+    shared.splice(at..at + 3, joined(&[&[0.0, 2.0], &cold_air, &[0.0]]));
+    let machine = joined(&[&[1.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0], &warm, &[1.0], &cold]);
+    // All of the heat and of the cold, a speed for each need, W and m³/h at three speeds.
+    let fan = |w: f64| [1.0, 0.0, 1.0, 1.0, 1.0, 3.0, 0.0, 90.0 * w, 60.0 * w, 35.0 * w, 0.0, 1500.0, 1100.0, 750.0];
+    let by_need = [1.0, 0.0, 0.0, 1.0, 0.0];
+    let mut answers = Vec::new();
+    for w in [1.0, 2.0] {
+        let [a, b] = [joined(&[&own, &[0.0], &fan(w), &[0.0; 7], &by_need]), joined(&[&shared, &machine, &fan(w), &[0.0; 7], &by_need])].map(|v| s.run(&v));
+        println!("indoor fan of {w}: {:?}\n{:?}", &a[..11], &b[..11]);
+        for (x, y) in a[..11].iter().zip(&b) {
+            near(*x, *y, 1e-8);
+        }
+        answers.push(a);
+    }
+    assert!(answers[1][0] > answers[0][0] && answers[0][4] > 0.1);
+}
+
 /// Two equal tanks in a group, of which the first counts for the losses of both, and the other for none.
 #[test]
 fn shares_of_the_losses_of_tanks() {

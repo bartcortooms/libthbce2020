@@ -6,6 +6,7 @@ use crate::balanced::Balanced;
 use crate::boiler::*;
 use crate::calendar::Hour;
 use crate::climate::Climate;
+use crate::computers::Computers;
 use crate::emitters::*;
 use crate::gas_water::*;
 use crate::ground::{Ground, GroundLoad};
@@ -72,6 +73,8 @@ pub enum HeatSource {
     Joule(f64),
     /// Component `wood-stove`, pp. 744 to 747: W at full power, Wh of wood for each Wh of heat, and W of its fan at full power.
     Stove { power: f64, wood: f64, fan: f64 },
+    /// Electric radiators with computers in them.
+    Computers(Computers),
     Pump(PumpUse),
     Boiler,
 }
@@ -189,6 +192,10 @@ impl Equipment {
     /// The boiler, that of the hot water too.
     fn wood_boiler(&self) -> bool {
         self.boiler.as_ref().is_some_and(Boiler::burns_wood)
+    }
+    /// Some of its heaters are radiators with computers, which a zone with cooling cannot have (p. 1663).
+    pub fn has_computers(&self) -> bool {
+        self.systems.iter().any(|s| matches!(s.source, HeatSource::Computers(_)))
     }
     /// The fuel of its heating, and that of its hot water, is wood and not gas.
     pub fn burns_wood(&self) -> [bool; 2] {
@@ -621,6 +628,11 @@ impl Plant for HousePlant<'_> {
                 HeatSource::Joule(power) => {
                     fou = req.min(*power);
                     month.ch[0] += fou;
+                }
+                HeatSource::Computers(c) => {
+                    let y = c.hour(req, season);
+                    fou = y.given;
+                    month.ch[0] += y.counted;
                 }
                 HeatSource::Stove { power, wood, fan } => {
                     // Eqs. 1226 to 1234. Its losses go up the chimney and warm no room (Eq. 1235).

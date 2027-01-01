@@ -15,6 +15,7 @@ pub mod buildings;
 pub mod calendar;
 pub mod climate;
 pub mod common_parts;
+pub mod computers;
 pub mod cooled_floor;
 pub mod emitters;
 pub mod envelope;
