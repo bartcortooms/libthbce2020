@@ -31,6 +31,7 @@ const ofHomes = {
 }
 const ofOffices = {
   ...Object.fromEntries(Object.entries(uses).map(([name, [, office]]) => [name, hour => hour.uses[office]])), lifts: hour => hour.uses.lifts, appliances: hour => hour.appliancesWh, heatingNetwork: hour => hour.networkHeatWh, panels: hour => hour.producedWh,
+  // The library has the fuel of an hour for both services together.
   airC: hour => hour.airC, operativeC: hour => hour.operativeC
 }
 const sizes = { airC: 20, operativeC: 20, heatingAuthorized: 1, coolingAuthorized: 1 }
@@ -47,11 +48,15 @@ function hoursApart(rows, theirs, { hours, groupHours }, tolerance) {
   return { hours: most, ...(first ? { first } : {}) }
 }
 
+const fuelOfOffices = ({ energy: { value } = {}, cep: { detail } }) => {
+  const { carrier, heatingKWh, hotWaterKWh } = value?.fuel ?? {}, each = kWh => kWh / detail.usefulAreaM2
+  return carrier === undefined ? {} : carrier === 'WOOD' ? { heatingWood: each(heatingKWh), hotWaterWood: each(hotWaterKWh) } : { heatingGas: each(heatingKWh), hotWaterGas: each(hotWaterKWh) }
+}
 /** kWh/m² that the library buys, by the names of `cep().bought`, with the Cep and the Cep,nr. */
 function libraryOf(report) {
   if (report.office?.cep?.value !== undefined) {
     const { cep, cepNr } = report.office, { finalKWhPerM2: of, coolingLumpSum: { finalKWhPerM2: coolingLumpSum } } = cep.detail
-    return { cep: cep.value, cepNr: cepNr.value, heating: of.heating, hotWater: of.hotWater, lighting: of.lighting, fans: of.ventilation, pumps: of.pumps, cooling: of.cooling - coolingLumpSum, lifts: of.lifts, coolingLumpSum, ...(cep.detail.networkHeatKWhPerM2 ? { heatingNetwork: cep.detail.networkHeatKWhPerM2 } : {}) }
+    return { cep: cep.value, cepNr: cepNr.value, heating: of.heating, hotWater: of.hotWater, lighting: of.lighting, fans: of.ventilation, pumps: of.pumps, cooling: of.cooling - coolingLumpSum, lifts: of.lifts, coolingLumpSum, ...fuelOfOffices(report.office), ...(cep.detail.networkHeatKWhPerM2 ? { heatingNetwork: cep.detail.networkHeatKWhPerM2 } : {}) }
   }
   if (report.cep?.value === undefined || report.cepNr?.value === undefined) return undefined
   const { regulatoryFinal: { byCarrier: { electricity: { importedByPost: of }, naturalGas, wood } }, coolingForfait } = report.cep.detail, lump = coolingForfait.finalKwhPerM2
@@ -172,6 +177,22 @@ export function withNetwork(seed) {
   }
   return declaration
 }
+/** The same radiators on gas or wood boilers in the place of the network, which make the hot water of two in three: with a tank or without. */
+export function withBoilers(seed) {
+  const declaration = withNetwork(seed), { officeEquipment } = declaration, { substation, ...circuits } = officeEquipment.heating, { chance, between, one, whole } = dice(seed + 21e6)
+  void substation
+  const wood = seed % 2 === 1, fan = chance(0.5), count = whole(1, 2), nominalPower = one([12000, 60000]), usual = { status: 'SOURCE_DEFAULT', source: 'test' }
+  const values = Object.fromEntries(['nominalEfficiency', 'intermediateEfficiency', 'standbyLoss', 'standbyAuxiliary', 'nominalAuxiliary', 'intermediateAuxiliary'].map(name => [name, usual]))
+  officeEquipment.heating = { ...circuits, kind: 'BOILER', ...(circuits.airUnit === undefined && chance(0.3) ? { constantWaterC: 75 } : {}),
+    boiler: { ...(wood ? { kind: 'WOOD_BOILER', fuel: one(['LOGS', 'PELLETS', 'CHIPS']) } : { kind: 'NATURAL_GAS_CONDENSING_BOILER', fuel: 'NATURAL_GAS', technology: 'CONDENSING' }),
+      count, location: one(['HEATED_VOLUME', 'UNHEATED']), nominalPower, intermediatePower: 0.3 * nominalPower, wallLossCategory: fan ? 2 : 1, ...(wood ? { loading: fan ? 'AUTOMATIC_FAN' : 'AUTOMATIC_NATURAL_DRAUGHT' } : {}), ...values } }
+  if (seed % 3 === 0) return declaration
+  const water = { pipes: { lengthM: one(['DEFAULT', 12]), internalDiameterM: 0.014, temperatureC: 50 }, taps: { mixingShares: { ordinary: 0.5, economic: 0.5, timed: 0 }, applianceClass: 'SHOWERS_ONLY' } }
+  officeEquipment.hotWater = seed % 3 === 1 ? { kind: 'FROM_THE_BOILER', boilerWaterC: one([55, 70]), ...water }
+    : { kind: 'TANK_OF_THE_BOILER', count, volumeL: whole(80, 300), maximumTemperatureC: 90, exchangerHeight: between(0, 0.3), controller: { sensorZone: whole(1, 3), programming: one(['PERMANENT', 'NIGHT_ONLY']), hysteresis: { status: 'SOURCE_DEFAULT_2K' } },
+      loss: one([{ status: 'DEFAULT' }, { status: 'CERTIFIED', wattsPerKelvin: 1.8 }]), ...water }
+  return declaration
+}
 /** One machine outdoors or in the rooms that warms a floor and a tank, and cools the floor of two in three. It rests with another power while it cools, which counts closest to official results. */
 export function withOneMachine(seed) {
   const declaration = randomOffices(seed), { officeEquipment } = declaration, heating = structuredClone(oneMachine.forOffice), { one, between } = dice(seed + 16e6)
@@ -183,6 +204,7 @@ export function withOneMachine(seed) {
   return declaration
 }
 export const machines = (from, number) => rooms(from, number, withOneMachine)
+export const boilers = (from, number) => rooms(from, number, withBoilers)
 export const network = (from, number) => rooms(from, number, withNetwork)
 /** The same with two sets of fan coils on circuits of their own, and beside them a heated floor and an electric heater. Those with a floor stay as they are. */
 export function withParts(seed) {

@@ -11,7 +11,7 @@ import { behindPlant, cooledBy, coolerOf, generationsOf, heatOfCoils, lossShares
 import { sourcesOf, ventilationOf } from './extracted-air.js'
 import { fansOf } from './fans.js'
 import { blindsIn, complete, hasNormalWind, inletsOf, list, namesOf, openedBays, peopleOf, raw, spacesOf, upToLast } from './layout.js'
-import { besideOf, burnsWood, coolingOf, emitterOf, heatersOf, lossSharesOf, waterHeaterOf } from './plant.js'
+import { besideOf, coolingOf, emitterOf, hasWoodBoiler, heatersOf, lossSharesOf, waterHeaterOf } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { systemsOfFlats } from './systems.js'
 import { timetablesOf } from './timetables.js'
@@ -202,15 +202,15 @@ export function cepOfGroups(shared, timetables, dhs, climate) {
     numbers: complete([VERSION, ...list(zones), ...list(generations), ...list(coolers.map(({ machine }) => machine)), ...lifts, ...list(parks), ...panels, CLIMATES.indexOf(building.location.climateZone),
       ...dhs.flatMap(dh => [dh, 1250]), ...list(commonAirMachines(air.groups, shared.seasonOf)), ...list(air.fans), ...list(coolers.map(({ rooms }) => rooms)), ...list(sources.list), ...upToLast([], spacesOf(...every.map(({ whole }) => whole)), beside, ownOf ? { numbers: ownOf(generations) } : [], air.coolersBeside, air.coils, shares)]) }
 }
-const hasWoodBoiler = ({ zones: [{ studies: [first], plans: [plan] }] }) => burnsWood(preparedCep(first, plan).thc.sharedGasHeatingInstallation)
+const burnsWoodIn = ({ zones }) => zones.some(({ studies: [first], plans: [plan] }) => hasWoodBoiler(preparedCep(first, plan)))
 const zonesIn = ({ zones }, dhs, notices) => zones.map(({ places }) => ({ groups: places.map(place => ({ dh: dhs[place], ...notices[place] })) }))
 /** The Cep of all zones together, from the answer of the engine, and what is known of each group in the order in which they were given. */
 export function cepOfZones(shared, dhs, answer) {
-  const [cep, cepNr, areaM2] = answer, { notices } = endOfAnswer(answer, { groups: dhs.length, wood: hasWoodBoiler(shared) })
+  const [cep, cepNr, areaM2] = answer, { notices } = endOfAnswer(answer, { groups: dhs.length, wood: burnsWoodIn(shared) })
   return { cep, cepNr, areaM2, zones: zonesIn(shared, dhs, notices) }
 }
 /** The same for each of several buildings. */
 export function cepOfBuildings(shared, dhs, answer) {
-  const { notices, ofBuildings } = endOfAnswer(answer, { groups: dhs.length, buildings: Math.max(...shared.buildings) + 1, wood: hasWoodBoiler(shared) }), zones = zonesIn(shared, dhs, notices)
+  const { notices, ofBuildings } = endOfAnswer(answer, { groups: dhs.length, buildings: Math.max(...shared.buildings) + 1, wood: burnsWoodIn(shared) }), zones = zonesIn(shared, dhs, notices)
   return { buildings: ofBuildings.map(([cep, cepNr, areaM2], b) => ({ cep, cepNr, areaM2, zones: zones.filter((_, z) => shared.buildings[z] === b) })) }
 }

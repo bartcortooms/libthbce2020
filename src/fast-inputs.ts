@@ -40,6 +40,7 @@ export { emitterOf as emitterOfOffices, unitsOf as unitsThatOnlyHeat } from './m
 export { emittersOfUnits } from './method/simulation/office-air-units.js'
 export { coldEmitterOf, emittersOfCircuits } from './method/simulation/office-circuits.js'
 export { machineWithTank } from './method/simulation/office-one-machine.js'
+export { boilersIn, isOfBoiler, tankOfBoiler } from './method/simulation/office-boiler.js'
 export { NO_PIPES, waterCircuitOf } from './method/simulation/office-heat-network.js'
 export { prepareAirWaterHeatPump } from './method/core/generation/air-water-heat-pump.js'
 export { prepareReversibleWaterMachine } from './method/core/generation/reversible-water-machine.js'

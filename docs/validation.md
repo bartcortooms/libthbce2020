@@ -178,17 +178,26 @@ Version 0.14.0 opens the Cep of many studies that were refused before. For fifte
 
 ### Wood boilers with a default loss
 
-One study, `rset-p`, has wood boilers whose loss at rest is a default. The default of the text makes Cep far too high. The calculation closest to official results takes that of the 2012 method instead ([AMB-339](interpretations/shared-boilers.md)). We found this rule on `rset-p` itself, so the study tests nothing. It is not in [the counts of Cep](official-results.md#cep), neither by the text nor with the rules.
+One study, `rset-p`, has wood boilers whose loss at rest is a default. The default of the text makes Cep far too high. The calculation closest to official results takes that of the 2012 method instead ([AMB-339](interpretations/shared-boilers.md)). We found this rule on `rset-p` itself. A building of offices with a wood boiler, compared since, had no part in that, and its loss at rest fits in every hour.
+
+Those offices also showed that a wood boiler at work follows the method of 2012, with a higher heating value of 1.3 times the lower in place of 1.08 ([AMB-651](interpretations/shared-boilers.md)). There `rset-p` is the test, as it had no part in finding it. We had written down that its wood would fall, by less than it did.
 
 | Ours against the file | Building 1 | Building 2 |
 | --- | ---: | ---: |
-| Cep by the text | +72 % | +80 % |
-| Cep with the closest rules | +0.3 % | +0.6 % |
-| Cep,nr with the closest rules | −0.4 % | +0.7 % |
-| Wood for heating, closest | +1 % | +1 % |
-| Wood for hot water, closest | +0.2 % | +0.2 % |
+| Cep by the text | +73 % | +80 % |
+| Cep, closest, without `wood-boiler-work` | +0.5 % | +0.5 % |
+| Cep with the closest rules | 0.0 % | 0.0 % |
+| Cep,nr with the closest rules | +0.1 % | −0.5 % |
+| Wood for heating, closest | 0.0 % | −0.5 % |
+| Wood for hot water, closest | 0.0 % | +0.4 % |
 
-**The first agreement was partly chance.** When we found the rule, Cep was 0.0 and +0.4 % off, and Cep,nr +7 and +11 %. The electricity was 0.4 to 0.5 kWh/m² too high, and too little wood for hot water made up for it. We then found a cause for the electricity in [the fans](#hours-of-the-fans) and in [the boilers](#electricity-of-boilers). With both corrected Cep,nr agrees, and Cep was 1.2 % too low. What was left was the hot water, about 6 % low in summer. [The rule for a boiler at rest](#hot-water-of-boilers-and-of-two-tanks) explains it.
+`rset-p` is not in [the counts of Cep](official-results.md#cep), neither by the text nor with the rules, because two of the rules were found on it.
+
+**The first agreement was partly chance.** When we found the rule for the loss, Cep was 0.0 and +0.4 % off, and Cep,nr +7 and +11 %. The electricity was 0.4 to 0.5 kWh/m² too high, and too little wood for hot water made up for it. We then found a cause for the electricity in [the fans](#hours-of-the-fans) and in [the boilers](#electricity-of-boilers). With both corrected Cep,nr agrees, and Cep was 1.2 % too low. What was left was the hot water, about 6 % low in summer. [The rule for a boiler at rest](#hot-water-of-boilers-and-of-two-tanks) explains it.
+
+### Boilers of offices
+
+Offices and teaching may have gas or wood boilers since version 0.25.0 ([AMB-650](interpretations/offices.md)). None of our studies of them has one. We compared one building of offices with a gas boiler and one with a wood boiler, each for the rooms and the hot water. With the rules of homes for boilers every hour fits with wood, and with gas every hour up to part load. So these rules hold for offices and teaching too. Tanks, several boilers and teaching were not compared. A gas boiler whose efficiency or loss is a default gets that of the text here. What we compared fits that of the method of 2012, which is lower.
 
 ### Hot water of boilers and of two tanks
 

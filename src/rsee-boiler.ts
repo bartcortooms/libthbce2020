@@ -25,7 +25,7 @@ function powerOf(records: Records, boiler: XmlNode, status: string, value: strin
   return kind === 1 && watts !== undefined ? { status: 'MEASURED', value: watts, source: file } : undefined
 }
 
-export interface Boiler { readonly generation: XmlNode, readonly record: XmlNode }
+export interface Boiler { readonly generation: XmlNode, readonly record: XmlNode, /** It makes no hot water, and the file need not say how warm its water is then. */ readonly forRoomsAlone?: boolean }
 
 /**
  * The one boiler record of a building when it stands for the same boiler in each home, in the heated volume, and heats the water without a tank.
@@ -50,8 +50,8 @@ export function boilerOfHomes(records: Records, generations: readonly XmlNode[],
 }
 
 /** What the file says of the machine, or undefined when a value is missing or not carried. */
-export function boilerValues(records: Records, { generation, record }: Boiler, higherOverLower = ofGas) {
-  const nominal = records.amount(record, 'Pn_gen'), intermediate = records.amount(record, 'Pint'), waterC = records.number(generation, 'Theta_Wm_Ecs')
+export function boilerValues(records: Records, { generation, record, forRoomsAlone = false }: Boiler, higherOverLower = ofGas) {
+  const nominal = records.amount(record, 'Pn_gen'), intermediate = records.amount(record, 'Pint'), waterC = forRoomsAlone ? 60 : records.number(generation, 'Theta_Wm_Ecs')
   const values = {
     nominalEfficiency: efficiencyOf(records, record, 'Valeur_Certifiee_Defaut_R_pn', 'R_pn', higherOverLower),
     intermediateEfficiency: efficiencyOf(records, record, 'Valeur_Certifiee_Defaut_R_Pint', 'R_Pint', higherOverLower),

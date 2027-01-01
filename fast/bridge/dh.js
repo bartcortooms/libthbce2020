@@ -3,7 +3,7 @@ import * as lib from './library.js'
 import { heaterOfCoils, heatOfCoils } from './common-plant.js'
 import { fansOf } from './fans.js'
 import { blindsIn, checkBuilding, complete, crossedAsEntered, hasNormalWind, inletsOf, isPlainHouse, leaksOf, lightOf, list, namesOf, openedBays, partOf, peopleOf, raw, roomsOf, rulesOfProfile, rulesOfLamps, rulesOfRooms, spacesOf } from './layout.js'
-import { besideOf, emitterOf, equipmentOf, hasBeside, hasCoils, heatersOf, NO_WATER, tankOfOffices } from './plant.js'
+import { besideOf, emitterOf, equipmentOf, hasBeside, hasCoils, heatersOf, NO_WATER, tankOfOffices, refuseNewBoilerRules } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { supportedDh } from './rules.js'
 import { timetablesOf, timetablesOfUse } from './timetables.js'
@@ -31,7 +31,11 @@ const officesOf = study => {
 }
 
 /** The ids of the rules that a study asks for in place of the published ones. */
-export const rulesOfDh = ({ declarations, equipment }) => rulesOfProfile('dh', profileOf({ declarations, equipment }), supportedDh)
+export function rulesOfDh(prepared) {
+  const profile = profileOf(prepared), known = rulesOfProfile('dh', profile, supportedDh)
+  refuseNewBoilerRules(namesOf('dh', profile), prepared)
+  return known
+}
 const profileOf = ({ declarations, equipment }) => declarations ? declarations.comfortProfile : lib.officeProfile('dh', equipment.comfortProfile)
 
 const fields = new Set(`inertia siteAltitude floorAboveGround windExposure bayOpenings numericalStartupSeeds comfortEnhancement emitter directJouleHeatingInstallation

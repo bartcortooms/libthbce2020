@@ -161,6 +161,7 @@ The Cep knows the same ventilation, lamps and hot water, and besides:
 - **Machines on outdoor air whose water** warms, and may cool, fan coils, and warms floors, each on a circuit of its own, with electric heaters beside them. Each circuit may have pipes that lie outside the rooms or are shared. The machines may also warm the fresh air of a ventilation unit, against frost or to a set temperature, and cool it in the Cep, through pipes and a pump of their own.
 - **One machine on outdoor air for a floor and a tank,** which may cool the floor (AMB-415). After a weekend the floor can need water above 100 °C for an hour, and the calculation goes on, as in the library (AMB-419).
 - **A heat network** that warms radiators through pipes and pumps, and the coil that warms the fresh air of a ventilation unit. In 22 invented offices and schools the Cep is within 1e-8 kWh/m².
+- **Condensing gas boilers or wood boilers** for the same radiators and coil, and for the hot water with a tank or without, by the text. In 12 invented offices and schools the Cep is within 1e-9 of its size. With a rule for boilers that is closest to official results they have a refusal (`RULE`), and so has a wood boiler of homes with `wood-boiler-work`: the library calculates these.
 - **Lifts and car parks** of the project, and solar panels.
 
 Machines that only cool are refused.

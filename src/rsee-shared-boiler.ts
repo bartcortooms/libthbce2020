@@ -17,7 +17,7 @@ export interface SharedBoiler { readonly network: boolean, readonly wood: boolea
   readonly water?: { readonly generation: XmlNode, readonly record: XmlNode, readonly count: number, /** The heat pumps that warm its tank first (AMB-498). */ readonly pump?: PumpedTank } }
 
 /** Only a condensing gas boiler has more than 100 % at part load (AMB-188). Boilers of every fuel share this record, and their gas code can be 0 too (AMB-223). */
-const condenses = (records: Records, record: XmlNode) => records.number(record, 'Generateur') === 0 && records.number(record, 'Valeur_Certifiee_Defaut_R_Pint') !== 0 && (records.amount(record, 'R_Pint') ?? 0) > 100
+export const condenses = (records: Records, record: XmlNode) => records.number(record, 'Generateur') === 0 && records.number(record, 'Valeur_Certifiee_Defaut_R_Pint') !== 0 && (records.amount(record, 'R_Pint') ?? 0) > 100
 
 /** Whether the record holds one or more equal gas condensing boilers for heating and hot water (Id_Fou_Gen_1 4). */
 export function gasCondensing(records: Records, record: XmlNode) {

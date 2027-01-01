@@ -113,10 +113,10 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
     invalid('officeEquipment.heatingEmitter', "Say how the heating gives its heat to the rooms. Only a heating of the kind 'AIR_TO_WATER_CIRCUITS' or 'REVERSIBLE_AIR_TO_AIR' describes its own emitters, and then this field must be absent.")
   }
   checked('lifts', () => equipment.lifts && prepareLiftsOfOffices(equipment.lifts, group.area, zone.usage as UseWithSummer))
+  if (equipment.heating !== undefined) requireHeating(equipment.heating, equipment.heatingEmitter, group, building.location)
   checked('hotWater', () => equipment.hotWater && prepareOfficeHotWater(equipment.hotWater, group, 'TH_D', equipment.heating, zone.usage, zoneOfStoreys(equipment, group.area)))
   checked('carParks', () => equipment.carParks && prepareCarParks(equipment.carParks, group.area))
   checked('photovoltaic', () => equipment.photovoltaic && prepareBuildingPhotovoltaic(equipment.photovoltaic))
-  if (equipment.heating !== undefined) requireHeating(equipment.heating, equipment.heatingEmitter, group, building.location)
   const { automaticWindows = [] } = equipment, opening = new Set(building.envelope.windows.filter(bay => (bay.aouvMaxFraction ?? 0) > 0).map(bay => bay.id))
   const ids = Array.isArray(automaticWindows) ? automaticWindows.map(window => typeof window === 'string' ? window : window?.id) : []
   if (!Array.isArray(automaticWindows) || ids.some(id => !id || !opening.has(id)) || new Set(ids).size !== ids.length) invalid('officeEquipment.automaticWindows', 'List the ids of windows that open, each once.')
@@ -137,7 +137,7 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
 
 /** Each unit has pipes of its own to its coils, and they carry the heat for all of its groups (§8.11, pp. 568 and 615, AMB-573). A group declares one circuit, so it can be that of one unit, which serves this group alone. The Cep has the same limits. */
 function requireWaterOfOneUnit({ heating, ventilation }: OfficeEquipment) {
-  const isDeclared = heating?.kind === 'AIR_TO_WATER_CIRCUITS' ? heating.airUnit?.warm !== undefined : heating?.kind === 'HEAT_NETWORK' && heating.airUnit !== undefined
+  const isDeclared = heating?.kind === 'AIR_TO_WATER_CIRCUITS' ? heating.airUnit?.warm !== undefined : (heating?.kind === 'HEAT_NETWORK' || heating?.kind === 'BOILER') && heating.airUnit !== undefined
   const warmed = isDeclared ? unitsOf(ventilation).filter(({ preheating, frostProtection }) => (preheating ?? frostProtection) !== undefined) : []
   if (warmed.length > 1) throw new Error('The DH is calculated when officeEquipment.heating.airUnit brings warm water to the coils of one ventilation unit. Each unit has pipes of its own to its coils (AMB-573).')
   if (warmed[0]?.sharedAs !== undefined) throw new Error('The DH is not calculated when officeEquipment.heating.airUnit brings warm water to a shared ventilation unit. Its pipes carry the heat for all of its groups (AMB-573).')
@@ -215,6 +215,11 @@ function requireHeating(heating: OfficeHeating, emitter: OfficeEquipment['heatin
     requireKeys(heating.radiators, [...circuit, 'pipes'], path + '.radiators')
     if (heating.airUnit !== undefined) requireKeys(heating.airUnit, circuit, path + '.airUnit')
     checked('heating', () => prepareOfficeHeating(heating, emitter, group, site))
+  } else if (heating.kind === 'BOILER') {
+    requireKeys(heating, ['kind', 'restart', 'boiler', 'constantWaterC', 'radiators', 'sharedPipes', 'airUnit', 'bufferFactor'], path)
+    requireKeys(heating.radiators, [...circuit, 'pipes'], path + '.radiators')
+    if (heating.airUnit !== undefined) requireKeys(heating.airUnit, circuit, path + '.airUnit')
+    checked('heating', () => prepareOfficeHeating(heating, emitter, group, site))
   } else if (heating.kind === 'AIR_TO_WATER') {
     requireKeys(heating, ['kind', 'restart', 'machine', 'location', 'bufferFactor', 'floor', 'cooling'], path)
     requireKeys(heating.machine, ['idleRatio', 'compressor', 'limits', 'performance', 'hotWater'], path + '.machine')
@@ -227,7 +232,7 @@ function requireHeating(heating: OfficeHeating, emitter: OfficeEquipment['heatin
   } else if (heating.kind === 'REVERSIBLE_AIR_TO_AIR') {
     requireAirUnitKeys(heating, path)
     checked('heating', () => prepareOfficeHeating(heating, undefined, group, site))
-  } else invalid(path + '.kind', "Offices are heated by 'ELECTRIC' heaters, an 'AIR_TO_AIR', 'REVERSIBLE_AIR_TO_AIR' or 'AIR_TO_WATER' machine, machines with 'AIR_TO_WATER_CIRCUITS' or a 'HEAT_NETWORK'. Nothing else is calculated for them yet.")
+  } else invalid(path + '.kind', "Offices are heated by 'ELECTRIC' heaters, an 'AIR_TO_AIR', 'REVERSIBLE_AIR_TO_AIR' or 'AIR_TO_WATER' machine, machines with 'AIR_TO_WATER_CIRCUITS', a 'BOILER' or a 'HEAT_NETWORK'. Nothing else is calculated for them yet.")
   if (!['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'OPTIMIZER'].includes(heating.restart)) invalid(path + '.restart', "Say how the heating starts again: 'FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL' or 'OPTIMIZER' (Tableau 92).")
 }
 
