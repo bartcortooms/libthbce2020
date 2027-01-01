@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { prepareInfiltrationGeometry } from '../dist/method/core/ventilation/infiltration-calculator.js'
 import { compileBioclimatic, importRsee, inspectRsee, rseeResults, RseeImportError, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import { loadFast } from '../fast/index.js'
 import { syntheticRsee } from './rsee-fixture.js'
 
 const refusal = (xml, options) => {
@@ -246,7 +247,9 @@ describe('reading an RE2020 study file', () => {
     const contradicted = flats(1, 0), entered = globalThis.structuredClone(contradicted)
     entered.declaration.bbio.comparisonProfile = 'hypotheses:crossing'
     expect((await heating(contradicted)).heating).toBe(closed.heating)
-    expect((await heating(entered)).heating).toBeGreaterThan(closed.heating)
+    const crossed = await heating(entered), fast = await loadFast()
+    expect(crossed.heating).toBeGreaterThan(closed.heating)
+    expect(fast.bbio(compileBioclimatic(entered.declaration, teachingClimate(siteOf(entered.declaration)))).heatingNeeds * entered.declaration.building.regulatoryReferenceSurface.value * 1000).toBeCloseTo(crossed.heating, 1)
     const geometry = ({ building }, rule) => [...prepareInfiltrationGeometry(building, 'average', undefined, undefined, rule).values()]
     const as = 'OWN_HYPOTHESIS:CROSSING_AS_ENTERED'
     expect(geometry(contradicted.declaration, as)).toEqual(geometry(flats().declaration))
