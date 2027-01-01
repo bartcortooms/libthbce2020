@@ -17,7 +17,7 @@ The [hourly tank balance](../storage.md) separates heat entering the tank, water
   - *Why.* Page 56 finds the month and the week by counting on from the first hour. After the last week of the table comes the first. The [specification](../../spec/components/zone-schedules.yaml) reads it in the same way (`last-day-of-the-year`). Until version 0.25.0 the library took 1, because a day without a week has nothing to correct.
   - *Other timetables of homes* do not change: in the first week of January all of them are those of an ordinary week. Offices and teaching keep an ordinary week, for the reason in AMB-480.
   - *Doubt: small.* The text says nothing about these hours. Hour by hour, the hot water of one study fits 1.05.
-  - *Effect.* Cep rises by 0.001 to 0.005 kWh/m² in 14 example houses. DH does not change.
+  - *Effect.* Cep rises by 0.001 to 0.009 kWh/m² in 24 example houses. DH does not change.
 - **AMB-316 · Heat from the tank before the first hour** (§§9.14 and 11.1, Eqs. 1961, 2364 and 2365). What a tank loses in one hour warms the rooms in the next. A tank starts the year at 50 °C (AMB-062). For a tank in the heated volume, electric, solar or on a heat pump, the library gives the rooms in the first hour what a tank at 50 °C loses in an hour.
   - *Why.* The start stands for an hour before, in which the tank was already that warm.
   - *A tank behind a gas boiler* (AMB-221) starts without that heat. Its losses reach the rooms together with those of the boiler, and a declaration says itself how much of both was left before the year (`recoveredGenerationHeat`). Our examples and imports say 0, because the boiler was at rest. We left this difference: treating both alike would mean changing a declared value, or the first hour of every other tank.
