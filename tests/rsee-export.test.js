@@ -25,11 +25,35 @@ describe('writing a study file', () => {
       expect(exportRsee(declaration).xml).toBe(xml)
     })
 
-  it('writes departments 1 to 9 without a zero, as the format asks', () => {
+  it('writes departments 1 to 9 without a zero and Corsica as 99 and 100, as the format asks', () => {
     const input = declared(exampleHouse('electric'))
-    for (const [department, climateZone, written] of [['06', 'H3', '6'], ['75', 'H1a', '75'], ['2A', 'H3', '2A']]) {
+    for (const [department, climateZone, written] of [['06', 'H3', '6'], ['75', 'H1a', '75'], ['2A', 'H3', '99'], ['2B', 'H3', '100']]) {
       Object.assign(input.building.location, { department, climateZone })
-      expect(values(exportRsee(input).xml, 'Departement')).toEqual([written])
+      const { xml } = exportRsee(input)
+      expect(values(xml, 'Departement')).toEqual([written])
+      expect(reopen(xml, input).declaration.building.location).toMatchObject({ department, climateZone })
+    }
+  })
+
+  it('writes what the schema of the format requires, also where the Bbio does not use it', () => {
+    // The names that RSET.xsd 2025E100 requires in each element that is written. We may not publish the schema itself.
+    const required = {
+      Entree_Projet: 'Index Statut_PEF_Projet PEF_bois PEF_rdch', Simu: 'Index Mode Avec_Clim_Fictive Option_Sensibilite Departement Zone_Ete_Int_Lit Altitude',
+      Batiment: 'Index Type_Reseau Is_Reseau_Classe RatENR_rdch', Zone: 'Index Usage NB_logement Hauteur Hauteur_Zone Is_Traversant Nocc',
+      Groupe: 'Index SHAB SU V Delta_trav_surv Is_Surelevation_Clim Exp_BR_Groupe S_combles Type_Pgrm_Ch Type_Pgrm_Fr Qv_occ_BBIO Qv_inocc_BBIO Bois_Energie Is_Reseau_Ch Contenu_CO2_Reseau_Ch Is_Reseau_Fr Contenu_CO2_Reseau_Fr',
+      Baie: 'Index Uap_Vert Uap_Horiz Prot_Ext Sw1_ap Sw2_ap Sw3_ap Tli_ap Tlid_ap Type_Horl Detec_Pres Type_Ouvrant Valeur_Declaree_Defaut_Ouverture_Baie_Auto',
+      Paroi_Opaque: 'Index Is_Vegetalise T_Simul_Deb_V T_Simul_Fin_V Sfc_Vk Sfe_Vk',
+      Inertie: 'Index Type_Inertie_Quotidienne Amq_surf Cmq_surf Type_Inertie_Sequentielle Ams_surf Cms_surf Type_Inertie_Annuelle Ama_surf Cma_surf',
+      Permeabilite: 'Index Q4PaSurf id_travaux_supplementaires',
+      Masque_Lointain_Azimutal: 'Index Vegetation Debut_Vegetation Fin_Vegetation'
+    }
+    // The last has masks on the horizon.
+    for (const house of [exampleHouse('electric'), exampleShading()].map(declared).concat(importRsee(syntheticRsee({ buildings: [{ exact: true }] })).declaration)) {
+      const { xml, report } = exportRsee(house)
+      for (const [element, names] of Object.entries(required)) for (const [, inside] of xml.matchAll(new RegExp(`<${element}>(.*?)</${element}>`, 'gs'))) {
+        for (const name of names.split(' ')) expect(inside, element).toContain(`<${name}>`)
+      }
+      expect(report.approximated.map(({ code }) => code)).toEqual(expect.arrayContaining(['REQUIRED_BY_THE_SCHEMA', 'LONG_INERTIA', 'SUMMER_ZONE']))
     }
   })
 
