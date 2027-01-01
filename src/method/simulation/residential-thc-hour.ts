@@ -1355,7 +1355,8 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       input.thermodynamicWaterHeater.backup.generatorId === gasPrepared.boiler.generatorId) throw new Error('Gas heating and the integrated ECS backup require distinct generator owners.');
   const sharedGasPrepared = sharedGasInput === undefined ? undefined : prepareBoilersOfGroup(sharedGasInput.sharedGasHeatingInstallation, group.id, { taps: input.ecsEmitter, mode: 'TH_C', room20C: usesEnergyRule(input.comparisonProfile, 'TANK_ROOM_20C') },
     usesEnergyRule(input.comparisonProfile, 'TANK_REFILLED_COLD') ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined,
-    { fullLoad: usesEnergyRule(input.comparisonProfile, 'HOT_WATER_AT_FULL_LOAD') ? 'OWN_HYPOTHESIS:HOT_WATER_AT_FULL_LOAD' : undefined,
+    { tankExchanger: usesEnergyRule(input.comparisonProfile, 'TANK_EXCHANGER_BY_WHAT_IS_OWED') ? 'OWN_HYPOTHESIS:TANK_EXCHANGER_BY_WHAT_IS_OWED' : undefined,
+      fullLoad: usesEnergyRule(input.comparisonProfile, 'HOT_WATER_AT_FULL_LOAD') ? 'OWN_HYPOTHESIS:HOT_WATER_AT_FULL_LOAD' : undefined,
       woodLoss: usesEnergyRule(input.comparisonProfile, 'WOOD_BOILER_LOSS_OF_2012') ? 'OWN_HYPOTHESIS:WOOD_BOILER_LOSS_OF_2012' : undefined, oneLine, boiler: boilerRulesOf(input.comparisonProfile) });
   // REQ-106: a cooled group is admitted beside the combi boiler (assessResidentialCooledThC above); the boiler's Eq839 Aut_fr^gen
   // stays 0, so its §8.17.3.5.8 ambient reads its heating season only (`ambientsOf`).

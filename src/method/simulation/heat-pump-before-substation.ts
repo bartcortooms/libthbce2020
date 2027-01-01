@@ -48,19 +48,22 @@ export function prepareAirOfTankPump(heatPump: HeatPumpOfTank | undefined, venti
 }
 
 /** The heat pumps give what they can of what the thermostat asks for the whole tank. The substation is then asked for what its zones still miss below 55 °C. */
-export function heatPumpThenSubstation({ machine, storage, hour, air, secondPowerW, askSecond }: {
+export function heatPumpThenSubstation({ machine, storage, hour, air, secondPowerW, askSecond, byHourBefore = false }: {
   readonly machine: PreparedHeatPumpOfTank; readonly storage: ReturnType<typeof prepareIndirectHpStorage>; readonly hour: IndirectHpStoragePlan; readonly air: AirOfTankPump;
   readonly secondPowerW: number; readonly askSecond: (requestedWh: number, waterC: Celsius) => SharedBoilerHour;
+  /** AMB-645: the water of the machine follows from the most that it could give in the hour before. */
+  readonly byHourBefore?: boolean;
 }) {
-  const { generatorId, generationId, groupId } = machine;
+  const { generatorId, generationId, groupId } = machine, { mostOfHeatPumpsWh } = hour.previous;
   const pump = calculateThermodynamicWaterHeaterHour(machine, { generatorId, generationId, groupId, service: 'ECS', storageAssemblyId: storage.assemblyId, endHour: hour.endHour, outdoorAirC: air.outdoorC,
     ...(air.extractedAir && { extractedAir: air.extractedAir }), exchangerViewC: hour.exchangerViewC, requestedEnergy: hour.currentControllerChargeRequest,
-    called: hour.controller.programmingEligible, condenserTransferCoefficient: storage.chargeTransferCoefficient });
+    called: hour.controller.programmingEligible, condenserTransferCoefficient: storage.chargeTransferCoefficient, ...(byHourBefore && mostOfHeatPumpsWh !== undefined && { mostOfHourBefore: wattHours(mostOfHeatPumpsWh) }) });
   let whole: SharedBoilerHour | undefined;
-  const finished = storage.finishHour(hour, pump.suppliedEnergy, pump.remainingEnergy, ({ requestedWh, waterC }) => {
+  const warmed = storage.finishHour(hour, pump.suppliedEnergy, pump.remainingEnergy, ({ requestedWh, waterC }) => {
     whole = askSecond(requestedWh, waterC(secondPowerW));
     return { suppliedWh: whole.ecs.remainingEnergy > 0 ? Math.min(whole.ecs.suppliedEnergy, requestedWh) : requestedWh, electricityWh: whole.ecs.auxiliaryEnergy };
   });
   if (whole === undefined) throw new Error('The tank did not ask the substation behind its heat pumps.');
+  const finished = byHourBefore ? { ...warmed, checkpoint: Object.freeze({ ...warmed.checkpoint, mostOfHeatPumpsWh: pump.fullLoadSuppliedPower * machine.identicalMachines }) } : warmed;
   return { pump: { requestedEnergy: pump.requestedEnergy, suppliedEnergy: pump.suppliedEnergy, consumedEnergy: pump.consumedEnergy, remainingEnergy: wattHours(pump.remainingEnergy) }, finished, whole };
 }

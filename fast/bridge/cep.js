@@ -127,7 +127,7 @@ export function contextOf({ building, thc }, rules, group) {
   return { forTheCep: true, group, usage: building.zones[0].usage, location: building.location, siteAltitude: thc.siteAltitude,
     blownDensity: thc.initialCheckpoint.state.previousSupply?.density,
     heater: sharedSystem || heatingInstallation || gasHeatingInstallation || sharedGasHeatingInstallation ? undefined : generators.heating,
-    waterHeater: generators?.ecs, timePerMachine: rules.has('HOT_WATER_TIME_PER_MACHINE'), lossOf2012: rules.has('WOOD_BOILER_LOSS_OF_2012'), 
+    waterHeater: generators?.ecs, timePerMachine: rules.has('HOT_WATER_TIME_PER_MACHINE'), lossOf2012: rules.has('WOOD_BOILER_LOSS_OF_2012'), tankExchanger: rules.has('TANK_EXCHANGER_BY_WHAT_IS_OWED'),
     ...(rules.has('SMALL_HEAT_PUMP_IN_FROST') ? { frost: 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' } : {}),
     ...(rules.has('GAS_HEATER_WITHOUT_DEFAULT_LOSS') ? { defaultLoss: 'OWN_HYPOTHESIS:GAS_HEATER_WITHOUT_DEFAULT_LOSS' } : {}) }
 }

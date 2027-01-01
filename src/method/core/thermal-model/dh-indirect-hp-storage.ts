@@ -6,7 +6,7 @@
 import { prepareIntegratedTankJouleBackup, type IntegratedTankJouleBackup } from './indirect-tank-joule-backup.js';
 import { prepareTankBoilerBackup, type TankBackupHeat, type TankBoilerBackup } from './tank-boiler-backup.js';
 import { INDIRECT_HP_ECS_SETPOINT_C, INITIAL_WATER_C, SHARED_LABEL, WATER_HEAT_CAPACITY, ZONES, recoveredLossShare, storageChecks, withoutRounding } from './tank-checks.js';
-import { NO_DRAW_YET, flowOfDraws, passForLoop, passThroughExchanger, plateExchangerHour, type LastDraw, type PreparedPlateExchanger } from './heating-water-tank.js';
+import { askedOfHeatingWater, loopAfterDraws, passThroughExchanger, plateExchangerHour, type LastDraw, type PreparedPlateExchanger, type TankExchangerByWhatIsOwed } from './heating-water-tank.js';
 import { prepareTwoTanks, type DrawByTheSecondTank, type SecondTank } from './two-tanks.js';
 import { scenarioTime } from '../calendar/conventional-calendar.js';
 import { type Celsius, type Kelvin, type WattHours, type Watts, type WattsPerKelvin,
@@ -26,6 +26,8 @@ const TIMESTEP_HOURS = 1;
  * Dimensionless loop count; integrated type 1 uses its separate f_aux-dependent Eq 1950, not this fixed count.
  */
 const MAX_DRAW_ITERATIONS = 4;
+/** AMB-645: the tank gives water until its top is too cool. Each pass cools it, so this number only keeps the loop finite. */
+const PASSES_UNTIL_COOL = 1000;
 export { INDIRECT_HP_ECS_SETPOINT_C, SHARED_LABEL };
 
 export interface IndirectHpStorageOwner {
@@ -166,7 +168,9 @@ export interface IndirectHpStorageCheckpoint extends IndirectHpStorageOwner {
   readonly recoveredForNextHour: { readonly convective: Watts; readonly radiative: Watts };
   readonly origin: 'CONVENTIONAL_START' | 'CALCULATED_SUCCESSOR' | 'CALLER_AUTHORED';
   /** Only a tank of heating water (AMB-499): its last draw, and for how many hours on end it has owed heat. */
-  readonly heatingWater?: { readonly lastDraw: LastDraw; readonly owedHours: number };
+  readonly heatingWater?: { readonly lastDraw: LastDraw; readonly owedHours: number; /** AMB-645: the part of the heat owed that is for the loop. */ readonly owedToLoopWh?: number };
+  /** AMB-645: the most that the heat pumps of the tank could give in this hour, at the water and the air that they had. */
+  readonly mostOfHeatPumpsWh?: number;
   /** Only with several sorts of water heaters in the group: one tank of each other sort (AMB-193). */
   readonly others?: readonly IndirectHpStorageCheckpoint[];
 }
@@ -216,7 +220,7 @@ export interface IndirectHpStoragePlan {
   readonly exchangerViewC: Celsius;
   readonly capRemovedDuringDraw: WattHours;
   /** Only for a tank of heating water (AMB-499). `densityWh` is what the tank gives more than the exchanger takes, because their tables count another density of water. */
-  readonly heatingWater?: { readonly pumpWh: number; readonly densityWh: number; readonly lastDraw: LastDraw; readonly owedHours: number };
+  readonly heatingWater?: { readonly pumpWh: number; readonly densityWh: number; readonly lastDraw: LastDraw; readonly owedHours: number; readonly owedToLoopWh?: number };
 }
 
 /**
@@ -271,7 +275,7 @@ export function resolveIndirectHpStandingLoss(system: StandingLossDeclaration & 
 }
 
 /** An indirect tank requires declared product data and explicit backup configuration. */
-export function prepareIndirectHpStorage(system: IndirectHpStorageSystem, secondTankDraw?: DrawByTheSecondTank, exchanger?: PreparedPlateExchanger) {
+export function prepareIndirectHpStorage(system: IndirectHpStorageSystem, secondTankDraw?: DrawByTheSecondTank, exchanger?: PreparedPlateExchanger, tankExchanger?: TankExchangerByWhatIsOwed) {
   if (!system || !((system.kind === 'BASE_ONLY_INDIRECT_SHARED_HP_ECS_TANK' && system.productionType === 0 && system.backup === 'NONE') ||
       ((system.kind === 'INDIRECT_SHARED_HP_ECS_TANK_WITH_INTEGRATED_JOULE' || system.kind === 'INDIRECT_SHARED_HP_ECS_TANK_WITH_BOILER_BACKUP') &&
         system.productionType === 1 && typeof system.backup === 'object') ||
@@ -302,7 +306,7 @@ export function prepareIndirectHpStorage(system: IndirectHpStorageSystem, second
   const chargeUa = chargeExchanger.effectiveUa;
   const storage = system.productionType === 2 ? prepareTwoTanks(system, secondTankDraw) : prepareBaseOnlyEcsStorage(system, chargeExchanger.relativeHeight,
     { label: SHARED_LABEL, height: 'base coil relative height', heightRange: 'coil height' },
-    system.productionType === 1 ? preparedBackupOf(system) : null, exchanger);
+    system.productionType === 1 ? preparedBackupOf(system) : null, exchanger, tankExchanger);
   return Object.freeze({ ...storage.common, chargeTransferCoefficient: wattsPerKelvin(chargeUa),
     chargeExchanger, temperatureConvention: SHARED_CHARGE_TEMPERATURE_CONVENTION,
     chargeTemperature: (plan: IndirectHpStoragePlan, fullLoadPowerPerMachine: Watts, identicalMachines: number) => {
@@ -403,7 +407,7 @@ export function programmingAllows(programming: 'PERMANENT' | 'NIGHT_ONLY' | 'DAY
 /** Shared four-zone physics; each actual generator hour owns its distinct charge correction. */
 function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelativeHeight: number,
   labels: { readonly label: string; readonly height: string; readonly heightRange: string },
-  backup: ReturnType<typeof prepareIntegratedTankJouleBackup> | ReturnType<typeof preparedBackupOf> | null, exchanger?: PreparedPlateExchanger) {
+  backup: ReturnType<typeof prepareIntegratedTankJouleBackup> | ReturnType<typeof preparedBackupOf> | null, exchanger?: PreparedPlateExchanger, tankExchanger?: TankExchangerByWhatIsOwed) {
   const { label } = labels;
   const { finite, nonnegative, positive, requireTemperature, fourTemperatures, identity, mixAndCap } = storageChecks(label);
   for (const key of ['assemblyId', 'tankId', 'groupId', 'generationId', 'generatorId'] as const) {
@@ -544,28 +548,30 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
   /** AMB-499: the same through an exchanger beside the tank, and then the heat for the loop. */
   const drawThroughExchanger = (beside: PreparedPlateExchanger, previous: DhStorageTemperatures, request: number, before: IndirectHpStorageCheckpoint['heatingWater'], asked: IndirectHpStoragePlanInput['drawsOfHeatingWater'], coldC: number, departureC: number): Drawn => {
     if (asked === undefined) throw new Error(`${label}: a tank of heating water needs the water at the taps and the heat for the loop.`);
-    const flow = flowOfDraws(asked.tapLitres, coldC, departureC, before?.lastDraw ?? NO_DRAW_YET), hour = plateExchangerHour(beside, flow, request);
-    let temperatures = previous, remaining = Math.max(0, request - asked.loopWh), delivered = 0, draw = 0, drawCap = 0, taken = 0;
+    const { flow, loopWh } = askedOfHeatingWater(tankExchanger, { requestWh: request, newLoopWh: asked.loopWh, tapLitres: asked.tapLitres, coldC, departureC, before });
+    const hour = plateExchangerHour(beside, flow, request), mostPasses = tankExchanger === undefined ? drawIterations : PASSES_UNTIL_COOL;
+    let temperatures = previous, remaining = Math.max(0, request - loopWh), delivered = 0, draw = 0, drawCap = 0, taken = 0;
     const iterations: IndirectHpStorageDrawIteration[] = [];
     const takeOut = (litres: number, returnC: number, deliveredWh: number, remainingWh: number) => {
       const before = temperatures, entering = celsiusToKelvin(celsius(returnC));
       const mixed = mix(before.map((t, z) => t + ((z === 0 ? entering : before[z - 1]!) - t) * (litres / zoneVolumes[z]!)));
       temperatures = mixed.temperatures;
-      delivered += deliveredWh; draw += litres; drawCap += mixed.capRemoved; taken += WATER_HEAT_CAPACITY * litres * (before[3] - entering);
+      delivered += deliveredWh; drawCap += mixed.capRemoved; taken += WATER_HEAT_CAPACITY * litres * (before[3] - entering);
       iterations.push(Object.freeze({ iteration: iterations.length + 1, hotWaterDraw: hotWaterLitres(litres), deliveredEnergy: wattHours(deliveredWh), remainingEnergy: wattHours(remainingWh),
         temperatures, capRemovedEnergy: wattHours(mixed.capRemoved) }));
     };
-    while (iterations.length < drawIterations && remaining > 0) {
+    while (iterations.length < mostPasses && remaining > 0) {
       const pass = passThroughExchanger(hour, kelvinToCelsius(temperatures[3]), remaining, zoneVolume);
       if (pass.litres === 0) break;
       takeOut(pass.litres, pass.returnC, remaining - pass.missingWh, pass.missingWh);
       remaining = pass.missingWh;
+      draw += pass.litres; // Eq. 1799 adds up these passes. That of the loop comes after them and does not start the heater (AMB-499).
     }
-    const loop = passForLoop({ loopWh: asked.loopWh, returnC: asked.loopReturnC, topC: kelvinToCelsius(temperatures[3]), zoneLitres: zoneVolume, drawHours: flow.hours, loopPumpPowerW: beside.loopPumpPowerW });
-    if (loop.litres > 0) takeOut(loop.litres, asked.loopReturnC, asked.loopWh, remaining);
+    const loop = loopAfterDraws(tankExchanger, { loopWh, returnC: asked.loopReturnC, topC: kelvinToCelsius(temperatures[3]), zoneLitres: zoneVolume, drawHours: flow.hours, loopPumpPowerW: beside.loopPumpPowerW, departureC, drawn: draw > 0, drawPumpWh: hour.pumpWh });
+    if (loop.litres > 0) takeOut(loop.litres, asked.loopReturnC, loopWh - loop.missingWh, remaining);
     remaining += loop.missingWh; // Eq. 1911
     return { temperatures, remaining, delivered, draw, drawCap, iterations,
-      heatingWater: Object.freeze({ pumpWh: hour.pumpWh + loop.pumpWh, densityWh: taken - delivered, lastDraw: flow.last, owedHours: remaining > 0 ? (before?.owedHours ?? 0) + 1 : 0 }) };
+      heatingWater: Object.freeze({ pumpWh: loop.pumpWh, densityWh: taken - delivered, lastDraw: flow.last, owedHours: remaining > 0 ? (before?.owedHours ?? 0) + 1 : 0, ...('owedToLoopWh' in loop && { owedToLoopWh: loop.owedToLoopWh }) }) };
   };
 
   /** Plan draw and thermostat before dispatch. No supplied heat can rescue this hour’s previous draw. */
@@ -700,7 +706,7 @@ function prepareBaseOnlyEcsStorage(system: BaseOnlyEcsStorageCore, declaredRelat
       temperatures: final.temperatures, olderSensorTemperature: plan.previousTemperatures[sensor! - 1],
       previousSensorLoss: plan.standingLossByZone[sensor! - 1],
       ...(backup === null ? {} : { olderBackupSensorTemperature: plan.previousTemperatures[backup.sensorZone - 1] }), unservedDrawCarry: plan.unservedDrawEnergy,
-      previousDrawOccurred: plan.drawOccurred, ...(plan.heatingWater && { heatingWater: { lastDraw: plan.heatingWater.lastDraw, owedHours: plan.heatingWater.owedHours } }),
+      previousDrawOccurred: plan.drawOccurred, ...(plan.heatingWater && { heatingWater: { lastDraw: plan.heatingWater.lastDraw, owedHours: plan.heatingWater.owedHours, ...(plan.heatingWater.owedToLoopWh !== undefined && { owedToLoopWh: plan.heatingWater.owedToLoopWh }) } }),
       reportEventCount, belowSetpointHours, ...(plan.previous.setpointAlert || belowSetpointHours > 168 ? { setpointAlert: true } : {}),
       recoveredForNextHour: Object.freeze({ convective: watts(recovery), radiative: watts(recovery) }),
       origin: 'CALCULATED_SUCCESSOR' });
