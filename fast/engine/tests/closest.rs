@@ -124,3 +124,31 @@ fn all_people_open_windows_in_the_heating_season() {
     assert_eq!(open(&r, true, 1.0), open(&r, true, 0.25));
     assert!(open(&Rules::default(), true, 0.25) > 0.8);
 }
+
+/// The table on p. 1383 that is struck out, 0.011 for homes, 0.009 for offices and 0.016 for secondary and primary schools, beside Table 335. 1000 degree-hours in H1c: (1000 - 350) · 0.016 / 2.3 = 4.52174 kWh/m².
+#[test]
+fn the_struck_out_table_of_the_lump_sum() {
+    let mut old = Rules::default();
+    old.set("cooling-lump-sum.two-tables-of-coefficients", "struck-out-table").unwrap();
+    let of = |r: &Rules, usage: u8| thbce::house::lump_sum_of_a_use(r, usage, 1000.0, 1250.0, "H1c", 100.0).unwrap();
+    near(of(&old, 5), 4.521739130434783, 1e-12);
+    near(of(&Rules::default(), 5), 650.0 * 0.009 / 2.3, 1e-12);
+    for usage in (1..=28).filter(|u| *u != 5) {
+        assert_eq!(of(&old, usage), of(&Rules::default(), usage));
+    }
+}
+
+/// A rest room of a primary school with a switch alone: 0.60, and 0.80 in the older edition. Nothing else changes, and the Bbio has a switch and a clock.
+#[test]
+fn the_rest_room_of_a_primary_school() {
+    use thbce::lighting::*;
+    let mut old = Rules::default();
+    old.set("rooms-and-lamps-of-other-uses.rest-room-of-a-primary-school", "like-other-rooms").unwrap();
+    let new = Rules::default();
+    let of = |r: &Rules, usage: u8, room: usize, presence: u8| installed_lamps(r, usage, room, 1.0, 0.5, &Installed { power: 6.0, idle: 0.1, presence, control: 1, divided: false, wanted: 300.0, per_lux: 0.02 });
+    assert_eq!([of(&new, 4, 5, 1).unwrap().c1, of(&old, 4, 5, 1).unwrap().c1], [0.6, 0.8]);
+    for (usage, room, presence) in (3..=28).flat_map(|u| (0..30).flat_map(move |k| (0..5).map(move |p| (u, k, p)))).filter(|x| *x != (4, 5, 1)) {
+        assert_eq!(of(&old, usage, room, presence), of(&new, usage, room, presence));
+    }
+    assert_eq!(conventional_lamps(&old, 4, 5, 1.0, 0.5), conventional_lamps(&new, 4, 5, 1.0, 0.5));
+}
