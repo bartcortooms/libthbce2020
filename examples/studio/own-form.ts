@@ -35,6 +35,7 @@ import {
   waterWord
 } from './equipment.ts'
 import { asksBuffer, bufferOf, hasBuffer } from './buffer.ts'
+import { radiatorWater, upstairsOf } from './heated-floors.ts'
 import { describedInputs } from './model.ts'
 import { titles } from './options.ts'
 import {
@@ -49,6 +50,7 @@ import {
   lengthKeys,
   limits,
   mostGlass,
+  newOwn,
   objection,
   onCompass,
   rounded,
@@ -109,7 +111,14 @@ export function openMargins() {
 
 /** Another house to describe, from the start. */
 export function describeNew() {
-  adopt({ origin: 'described', name: '', content: 'described', inputs: describedInputs({}), files: {}, blank: true })
+  adopt({
+    origin: 'described',
+    name: '',
+    content: 'described',
+    inputs: describedInputs(newOwn),
+    files: {},
+    blank: true
+  })
   go({ describing: true, drawing: false, panel: '', sheet: '' })
   scrollTo(0, 0)
 }
@@ -704,22 +713,38 @@ function wetWords(wet: Wet) {
   if (!wcs) return baths
   return baths + ', ' + (wcs > 1 ? L('deux WC', 'two WCs') : L('un WC', 'one WC')) + apart
 }
-const floorsQuestion = ({ own, answers }: Described) =>
-  question(
-    L('Le plancher chauffant est-il aussi à l’étage ?', 'Is the heated floor upstairs too?'),
+/** What heats upstairs beside a heated floor. Where the ground cools it in summer, the calculation knows no radiators. */
+function floorsQuestion({ own, answers }: Described, inputs: Inputs) {
+  const cooled = inputs.heat === 'ground-cooled',
+    heatedFloors = upstairsOf(inputs),
+    { departureC } = radiatorWater,
+    choices: [Answers['heatedFloors'], string][] = [
+      ['radiators', L('par des radiateurs', 'through radiators')],
+      ['both', L('par un plancher chauffant', 'through a heated floor')],
+      ['slab', L('rien à l’étage, la dalle chauffe tout', 'nothing upstairs, the slab heats all')]
+    ]
+  return question(
+    L('Comment la chaleur arrive-t-elle à l’étage ?', 'How does the heat get upstairs?'),
     'own-heatedFloors',
-    select('heatedFloors', answers, [
-      ['slab', L('non, en bas seulement', 'no, only downstairs')],
-      ['both', L('oui, aux deux niveaux', 'yes, on both storeys')]
-    ]),
+    select(
+      'heatedFloors',
+      { ...answers, heatedFloors },
+      choices.filter(([choice]) => !cooled || choice !== 'radiators')
+    ),
     mark(own, 'heatedFloors'),
-    answers.heatedFloors === 'slab'
+    cooled && heatedFloors === 'slab'
       ? L(
-          'Le calcul ne compte pas de radiateurs à l’étage : la dalle donne toute la chaleur.',
-          'The calculation counts no radiators upstairs: the slab gives all the heat.'
+          'Avec un plancher rafraîchi l’été, le calcul ne compte pas de radiateurs à l’étage : la dalle donne toute la chaleur.',
+          'With a floor cooled in summer the calculation counts no radiators upstairs: the slab gives all the heat.'
         )
-      : null
+      : heatedFloors === 'radiators'
+        ? L(
+            `L’eau part à ${n(departureC, 1)} °C vers les radiateurs et à 35 °C vers la dalle. La pompe à chaleur fait la plus chaude des deux, donc elle consomme plus qu’avec des planchers partout.`,
+            `The water leaves at ${n(departureC, 1)} °C for the radiators and at 35 °C for the slab. The heat pump makes the warmer of the two, so it uses more than with floors everywhere.`
+          )
+        : null
   )
+}
 /** What the place and the temperature of the buffer tank change, in words that hold for every house. */
 function bufferWords({ setpointC, leastC, place, waterC }: NonNullable<ReturnType<typeof bufferOf>>, own: Own) {
   const floor = waterC < 40
@@ -811,7 +836,7 @@ function insideQuestions(described: Described, inputs: Inputs) {
     ),
     asksLiving(inputs) ? livingQuestion(described) : null,
     airQuestions(described, inputs),
-    asksFloors(inputs) ? floorsQuestion(described) : null,
+    asksFloors(inputs) ? floorsQuestion(described, inputs) : null,
     asksBuffer(inputs) ? bufferQuestions(described, inputs) : null,
     question(
       L('Pièces d’eau', 'Wet rooms'),

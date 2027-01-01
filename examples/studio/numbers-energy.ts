@@ -813,6 +813,10 @@ function tank(storage: StorageHour, second: SecondHeater) {
     )
   )
 }
+const water = (name: string, { departureC, returnC }: Pick<AirWaterHeatingHour, 'departureC' | 'returnC'>) => [
+  name,
+  [[n(departureC, 1) + ' / ' + n(returnC, 1), unit('°C')], '.res']
+]
 const pump = (hp: AirWaterHeatingHour) =>
   table(
     undefined,
@@ -823,10 +827,13 @@ const pump = (hp: AirWaterHeatingHour) =>
       [L('Chaleur fournie', 'Heat supplied'), wh(hp.suppliedWh)],
       [L('Manque avant appoint', 'Missing before backup'), wh(hp.remainingWh)],
       [L('Électricité consommée', 'Electricity used'), wh(hp.consumedWh)],
-      [
-        L('Eau, départ et retour', 'Water, supply and return'),
-        [[n(hp.departureC, 1) + ' / ' + n(hp.returnC, 1), unit('°C')], '.res']
-      ]
+      water(L('Eau, départ et retour', 'Water, supply and return'), hp),
+      ...(hp.circuits
+        ? [
+            water(L('vers le plancher', 'to the floor'), hp.circuits.floor),
+            water(L('vers les radiateurs', 'to the radiators'), hp.circuits.radiators)
+          ]
+        : [])
     ].map(cells => row(cells)),
     { cls: 'narrow' }
   )

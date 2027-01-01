@@ -106,6 +106,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Part of the hour.* The same two equations differ on how long the shared pipes stay warm. This has no effect here, because a house has no shared pipes.
   - *Class of the emitters.* A heat pump on and off takes longer to start with a heavy floor than with radiators (Table 216). Page 752 wants the main emission system. We take the one that heats the larger part of the area, and the floor when both heat as much, because it is asked for more heat. *Doubt: small.*
   - *Checked with the specification.* Its program, written from the text alone, calculates an invented house with both. One hour of the library gives the same heat, water, losses and pumps (`tests/floor-and-radiators.test.js`).
+  - *In a study file.* `importRseeEnergy` reads one home with one record of each on the same heat pump, whether that also makes the hot water or not.
   - *Not calculated:* cooling such a floor, and several homes behind one heat pump with both.
 
 ## Radiators that heat with computers

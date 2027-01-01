@@ -1,5 +1,5 @@
 // The heat pump on outdoor air of a study file that heats the rooms and a tank for hot water (Annexe III §8.23 and §9.14).
-import { auxiliariesOf, compressorIn, file, limitsOf, pivotOf, tables, type Names, type Reading } from './rsee-equipment.js'
+import { auxiliariesOf, compressorIn, file, fitsEmitters, limitsOf, pivotOf, tables, type Names, type Reading } from './rsee-equipment.js'
 import type { Records } from './rsee-records.js'
 import type { XmlNode } from './rsee-xml.js'
 
@@ -63,10 +63,12 @@ function classOf({ records, approximated }: Reading, machine: XmlNode) {
   return 2
 }
 
-/** The heat pump of a study file, or `count` equal ones. The powers are those of one. */
-export function machineOf(reading: Reading, machine: XmlNode, { groupId, generationId, generatorId }: Pick<Names, 'groupId' | 'generationId' | 'generatorId'>, count = 1) {
+/** The heat pump of a study file, or `count` equal ones. The powers are those of one. `ofFloor`: a heated floor is its main emitter, which has a class of its own. */
+export function machineOf(reading: Reading, machine: XmlNode, { groupId, generationId, generatorId }: Pick<Names, 'groupId' | 'generationId' | 'generatorId'>, count = 1, ofFloor = false) {
   const { records, mapped, blockers } = reading, owner = { groupId, generationId, generatorId }
-  const heating = heatingPerformance(records, machine), water = waterPerformance(records, machine), compressor = compressorIn(records, machine, '_Ch', 'Statut_Fonct_Part_Ch', classOf(reading, machine))
+  if (ofFloor && !fitsEmitters(reading, machine, '_Ch', [1, 3])) return undefined
+  const typology = ofFloor ? undefined : classOf(reading, machine)
+  const heating = heatingPerformance(records, machine), water = waterPerformance(records, machine), compressor = compressorIn(records, machine, '_Ch', 'Statut_Fonct_Part_Ch', typology)
   const limits = limitsOf(records, machine, '_Ch'), waterLimits = limitsOf(records, machine, '_Ecs'), idleRatio = auxiliariesOf(reading, machine, '_Ch')
   if (!heating || !water || !compressor || !limits || !waterLimits || !idleRatio) return void blockers.add('HEAT_PUMP_VALUES')
   mapped.add('HEAT_PUMP')
