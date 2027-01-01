@@ -5,7 +5,7 @@
 import { calculateAirWaterHeatPumpHour, type AirWaterHeatPumpHourRequest, type PreparedAirWaterHeatPump } from '../core/generation/air-water-heat-pump.js';
 import { reversibleWaterHour, type PreparedReversibleWaterMachine } from '../core/generation/reversible-water-machine.js';
 import { calculateSharedHpJouleHeatingBackupHour, type prepareSharedHpJouleHeatingBackup } from '../core/generation/shared-hp-joule-heating-backup.js';
-import { demandShare, type OthersCarry, type PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
+import { demandShare, idleOf, type OthersCarry, type PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
 import type { ThermodynamicSeasonType } from '../core/generation/air-to-air-cooling.js';
 import type { CoolingAsked } from './cooling-with-water.js';
 import { askedOfHeatPump, energies } from './homes-on-heat-pump.js';
@@ -38,7 +38,7 @@ export function heatingPumpOfHomesHour({ pump, backup, homes }: HeatingPlant, { 
   const part = asked.parts?.heating, leftWh = (second ?? whole).remainingEnergy;
   // What the machine could not give is shared by the demand of the hour, as with a boiler (AMB-220).
   const othersCarry: OthersCarry | undefined = beside === undefined ? undefined
-    : { heatingWh: leftWh * (1 - demandShare(beside.zone.homes * freshWh, beside.other.heatingWh, beside.zone.areaShare)), hotWaterWh: 0 };
+    : { heatingWh: leftWh * (1 - demandShare(beside.zone.homes * freshWh, beside.other.heatingWh, idleOf(beside.zone).heating)), hotWaterWh: 0 };
   return { generation: part === undefined ? whole : energies(whole, part), backup: second === undefined || part === undefined ? second : energies(second, part), othersCarry,
     /** For all homes. */
     ...(both === undefined ? {} : { cooling: both.cooling }) };

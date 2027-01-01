@@ -1,7 +1,7 @@
 // The groups of a zone, or of the two zones of a building, whose years run side by side: what they share, and one year of all (AMB-230, AMB-233, AMB-430).
 import { simulateBeside, type SimulationOptions } from './simulate.js'
 import type { Study } from './study.js'
-import { check, checkAirMachines, checkPlant, cooledWith, generationsOf, GROUPS, haveOnePlant, homesOnPlant, isAirMachines, isPlantKind, plantGenerationOf, same, type Sharers } from './common-plant.js'
+import { check, checkAirMachines, checkPlant, cooledWith, generationsOf, GROUPS, haveOnePlant, homesOnPlant, isAirMachines, isPlantKind, networksOfHomes, plantGenerationOf, same, type Sharers } from './common-plant.js'
 import { spacesBeside } from './shared-spaces.js'
 import type { StudyDeclaration } from './house.js'
 import type { Indicator, Report } from './report.js'
@@ -10,6 +10,7 @@ import { UsageType } from './method/core/building/types.js'
 import { OccupancyCalculator } from './method/core/internal-gains/occupancy-calculator.js'
 import { seasonsTogether, yearsTogether, type BesideOthers } from './years-together.js'
 import type { SharedByUses } from './uses-on-one-plant.js'
+import { floorTogether, idleSharesOf } from './method/core/thermal-model/zones-on-one-plant.js'
 import { runZonesOfGroups } from './method/simulation/shared-zone-dh.js'
 
 /** The groups of one zone, each declared as the only group of its study. */
@@ -121,9 +122,9 @@ async function yearOfAll(zones: readonly ZoneOfGroups[], members: Members, asked
     return zone.declared.map(() => people === undefined ? {} : { adultsPerM2: people.adultsPerM2, ...(needsYear(asked.indicators) ? { flats: people.flats } : {}) })
   })
   const plantOf = (i: number): Pick<BesideOthers, 'plant'> => {
-    const own = plants.find(set => set.includes(i))
-    if (beyond?.plant) return { plant: { homes: homes[i]!, homesTogether: total(homes), areaShare: areas[i]! / beyond.plant.areaM2, inBuilding: { homes: total(homes), areaShare: areas[i]! / total(areas) }, withUses: true } }
-    return own ? { plant: { homes: homes[i]!, homesTogether: total(own.map(k => homes[k]!)), areaShare: areas[i]! / total(own.map(k => areas[k]!)) } } : {}
+    const own = plants.find(set => set.includes(i)), networks = (k: number) => networksOfHomes(declared[k]!, areas[k]!)
+    if (beyond?.plant) return { plant: { homes: homes[i]!, homesTogether: total(homes), areaShare: areas[i]! / beyond.plant.areaM2, idle: idleSharesOf(networks(i), beyond.plant.networks), inBuilding: { homes: total(homes), areaShare: areas[i]! / total(areas) }, withUses: true } }
+    return own ? { plant: { homes: homes[i]!, homesTogether: total(own.map(k => homes[k]!)), areaShare: areas[i]! / total(own.map(k => areas[k]!)), idle: idleSharesOf(networks(i), floorTogether(own.map(networks))) } } : {}
   }
   const inZones = zones.map(({ hallGroupId }, z) => ({ places: places[z]!, ...(hallGroupId === undefined ? {} : { hallGroupId }) }))
   const year = async (options: SimulationOptions, used: readonly (readonly number[])[]) => {

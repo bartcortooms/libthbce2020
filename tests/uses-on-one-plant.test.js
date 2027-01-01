@@ -92,22 +92,42 @@ describe('a plant that no other use asks for anything', () => {
   }, 120000)
 })
 
+/** Warm water for the fresh air of the school: a second network of it on the plant. */
+const coil = { flowControl: 'CONSTANT_INTERMITTENT', pumpControl: 'CONSTANT_SPEED', pumpPowerW: 50, temperatureControl: { kind: 'CONSTANT_DEPARTURE', designDepartureC: 50 }, designDropK: 10, nominalFlowM3PerHour: 1 }
 describe('flats and a school on one heat network, under the same solar panels', () => {
-  it('divide the heat that is bought, and the panels, in every hour', async () => {
+  it('divide all the heat that is bought, also while nobody asks, and the panels, in every hour', async () => {
     const edit = study => { onHeatNetwork(study); study.installation.components.push({ id: 'photovoltaic', kind: 'BUILDING_PHOTOVOLTAIC', installation: { ...photovoltaic, homes: flats } }); study.installation.services.LOCAL_PRODUCTION = 'photovoltaic' }
     // The network does not make the hot water of the school.
-    const report = await simulateUses(pair({ edit, profile: 'closest' }, { hotWater: false, edit: ({ officeEquipment: own }) => { own.photovoltaic = photovoltaic } }), { indicators: ['cep'], hours: 'all' }), [flat, rooms] = groupsOf(report)
+    const report = await simulateUses(pair({ edit, profile: 'closest' }, { hotWater: false, edit: ({ officeEquipment: own }) => { own.photovoltaic = photovoltaic; own.ventilation.unit.preheating = { outdoorBelowC: 15, supplyC: 19 }; own.heating.airUnit = coil } }), { indicators: ['cep'], hours: 'all' }), [flat, rooms] = groupsOf(report)
     expect([report.cep.status, rooms.dh, flat.dh]).toEqual(['computed', undefined, undefined])
-    let both = 0, covered = 0
+    // By hand: 27 kW of class 3 lose 4 · 0.027^(1/3) = 1.2 W/K, from 0.6 · 105 °C + 0.4 · that of the water, 55 °C for the taps (Eqs. 1472 and 1475). The air around them has 20 °C in the heating season and 23 °C after it.
+    const atRest = waterC => 1.2 * (0.6 * 105 + 0.4 * waterC - 20), forWater = 1.2 * (0.6 * 105 + 0.4 * 55 - 23), { uses: [{ areaM2: ofFlats }, { areaM2: ofSchool }] } = report
+    let both = 0, covered = 0, idle = 0, summer = 0, undrawn = 0
     flat.hours.energy.forEach((hour, i) => {
       const row = rooms.hours.office[i], asked = [flats * hour.services.heating.freshWh, row.heatingAskedWh], bought = [flats * hour.networkHeatWh.heating, row.networkHeatWh]
       if (asked[0] + asked[1] > 0) near(bought[1], (bought[0] + bought[1]) * asked[1] / (asked[0] + asked[1]), 'network in hour ' + i, 1e-8)
+      // Nobody asks for heat: the radiators of the flats, those of the school and the unit of the school each have the part of their floor (Eqs. 990 and 996).
+      else if (bought[0] + bought[1] > 0) {
+        // The water has 20 °C, or in an hour of restart the 55 °C for which the radiators of the school are designed. The rest of the hour the network makes hot water.
+        const [cold, warm] = [20, 55].map(waterC => atRest(waterC) * (1 - flats * hour.services.ecs.suppliedWh / 27000)), given = flats * hour.services.heating.suppliedWh + row.heatingGivenWh // Left over from the hour before.
+        const lost = bought[0] + bought[1] - given > (cold + warm) / 2 ? warm : cold
+        near(bought[0] + bought[1], given + lost, 'heat at rest in hour ' + i, 1e-8)
+        near(bought[0], (given + lost) * ofFlats / (ofFlats + 2 * ofSchool), 'heat at rest for the flats in hour ' + i, 1e-8)
+        idle++
+      }
+      // Out of the season the network loses the same in every hour for the water, and only the flats have theirs from it (Eqs. 992 and 998).
+      if (bought[0] + bought[1] === 0) {
+        near(flats * hour.networkHeatWh.ecs, flats * hour.services.ecs.suppliedWh + forWater, 'hot water in hour ' + i, 1e-8)
+        summer++
+        if (hour.services.ecs.freshWh === 0) undrawn++
+      }
       if (asked[0] > 0 && asked[1] > 0) both++
       const { selfConsumedWh, householdWh } = hour.photovoltaic, used = householdWh + Object.values(hour.electricityWh).reduce((sum, value) => sum + value, 0)
       near(selfConsumedWh, row.coveredShare * used, 'panels in hour ' + i, 1e-8)
       if (selfConsumedWh > 0) covered++
     })
     expect(both).toBeGreaterThan(100)
+    for (const count of [idle, summer, undrawn]) expect(count).toBeGreaterThan(1000)
     expect(covered).toBeGreaterThan(3000)
   }, 180000)
 })

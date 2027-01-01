@@ -19,7 +19,8 @@ export interface AirGenerationCarry { readonly generationId: string; readonly he
 export interface AirGenerationAsked {
   readonly generationId: string;
   readonly homes: number;
-  readonly areaM2: number;
+  /** m² that its units on this generation heat, and that they cool. */
+  readonly servedM2: BothUses;
   /** Mean temperature of the air of the group in this hour. */
   readonly airC: number;
   /** The need of this hour, and what is left from earlier hours, Wh. */
@@ -50,9 +51,10 @@ export const startOfAirGenerations = ({ generations }: PreparedAirGenerations, w
   generations.map(({ generationId, share }) => ({ generationId, heating: wattHours(whole.heating * share.heating), cooling: wattHours(whole.cooling * share.cooling) }));
 
 export interface AirGenerationsNeed {
-  /** The homes of this group, and its floor area. */
+  /** The homes of this group, its floor area, and the part of it that indoor units heat, without that of electric heaters. */
   readonly homes: number;
   readonly areaM2: number;
+  readonly heatedPart?: number;
   readonly airC: number;
   /** What all units of the mean home need in this hour. */
   readonly fresh: BothUses;
@@ -61,23 +63,24 @@ export interface AirGenerationsNeed {
   readonly authorized: { readonly heating: boolean; readonly cooling: boolean };
 }
 /** Eqs. 797 and 993: what the group asks of each of its generations, for all its homes. */
-export const askedOfAirGenerations = ({ generations }: PreparedAirGenerations, carried: readonly AirGenerationCarry[], { homes, areaM2, airC, fresh, drying, authorized }: AirGenerationsNeed): readonly AirGenerationAsked[] =>
+export const askedOfAirGenerations = ({ generations }: PreparedAirGenerations, carried: readonly AirGenerationCarry[], { homes, areaM2, heatedPart = 1, airC, fresh, drying, authorized }: AirGenerationsNeed): readonly AirGenerationAsked[] =>
   generations.map(({ generationId, share }, i) => {
     const carry = carried[i];
     if (carry?.generationId !== generationId) throw new Error('Each generation of the indoor units requires what it still has to give.');
-    return { generationId, homes, areaM2, airC, authorized, fresh: { heating: fresh.heating * share.heating * homes, cooling: (fresh.cooling * share.cooling + (drying?.get(generationId) ?? 0)) * homes },
+    return { generationId, homes, servedM2: { heating: areaM2 * heatedPart * share.heating, cooling: areaM2 * share.cooling }, airC, authorized, fresh: { heating: fresh.heating * share.heating * homes, cooling: (fresh.cooling * share.cooling + (drying?.get(generationId) ?? 0)) * homes },
       carry: { heating: carry.heating * homes, cooling: carry.cooling * homes } };
   });
 
 const sum = (all: readonly AirGenerationAsked[], of: (one: AirGenerationAsked) => number) => all.reduce((total, one) => total + of(one), 0);
-/** The part of one group in an amount, or in the floor area where that amount is zero (Eqs. 996 to 1004). */
-function partOf(own: AirGenerationAsked, all: readonly AirGenerationAsked[], amount: (one: AirGenerationAsked) => number): number {
-  const whole = sum(all, amount);
-  return whole > 0 ? amount(own) / whole : own.areaM2 / sum(all, ({ areaM2 }) => areaM2);
+/** The part of one group in an amount, or where that is zero in the floor area that the generation heats or cools (Eqs. 990, 991 and 996 to 1004). */
+function partOf(own: AirGenerationAsked, all: readonly AirGenerationAsked[], use: Use, amount: (one: AirGenerationAsked) => number): number {
+  const whole = sum(all, amount), servedM2 = sum(all, one => one.servedM2[use]);
+  if (whole > 0) return amount(own) / whole;
+  return servedM2 > 0 ? own.servedM2[use] / servedM2 : own.homes / sum(all, ({ homes }) => homes);
 }
 /** Eqs. 1012 and 1013: the air that the units take in, by the need of each group. */
 const airOf = (all: readonly AirGenerationAsked[], use: Use): Celsius =>
-  celsius(all.reduce((total, one) => total + one.airC * partOf(one, all, ({ fresh }) => fresh[use]), 0));
+  celsius(all.reduce((total, one) => total + one.airC * partOf(one, all, use, ({ fresh }) => fresh[use]), 0));
 
 type ModeHour = AirToAirReversibleHourResult['heating'];
 /** The part of one group in what the generation did, in energy and in power. */
@@ -106,7 +109,7 @@ function hourOfGeneration({ machines, homes }: PreparedGeneration, own: AirGener
   const hour = calculateAirToAirGroupHour(machines, { endHour, seasonType, outdoorAirC, heatingRequestIncludingCarry: request('heating'), coolingRequestIncludingCarry: request('cooling'),
     heatingIndoorAirC: airOf(all, 'heating'), coolingIndoorAirC: airOf(all, 'cooling') });
   if (others.length === 0) return hour;
-  const [heating, cooling] = USES.map(use => scaled(hour[use], perHome / own.homes * partOf(own, all, one => wanted(one, use)), wanted(own, use) / own.homes)) as [ModeHour, ModeHour];
+  const [heating, cooling] = USES.map(use => scaled(hour[use], perHome / own.homes * partOf(own, all, use, one => wanted(one, use)), wanted(own, use) / own.homes)) as [ModeHour, ModeHour];
   return { ...hour, heating, cooling, consumedEnergy: wattHours(heating.consumedEnergy + cooling.consumedEnergy) };
 }
 
