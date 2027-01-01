@@ -2,9 +2,9 @@
 // published format: no real one with these uses has been seen.
 import { describe, expect, it } from 'vitest'
 import { closestToOfficialResults, compileBioclimatic, compileDeclaration, importRsee, importRseeOffice, importRseeOfficeGroups, importRseeParts, importRseeSummer, importRseeUses, inspectRsee, simulate, simulateBbioParts, simulateUses, siteOf, teachingClimate } from 'libthbce2020'
-import { codes, flatsInTwoParts, joined, withPanels } from './rsee-homes.js'
-import { besideOffices, flats, mixed } from './rsee-mixed-file.js'
-import { change } from './rsee-office-file.js'
+import { codes, flatsInTwoParts, joined, onNetwork, onNetworkWithoutTank, onWood, withPanels } from './rsee-homes.js'
+import { besideOffices, flats, mixed, onOnePlant } from './rsee-mixed-file.js'
+import { change, networkOffice } from './rsee-office-file.js'
 import { equipped } from './rsee-office-groups-file.js'
 import { besideEachOther, roomsFile, usedAs } from './rsee-teaching-file.js'
 
@@ -161,6 +161,29 @@ describe('the equipment of several uses in one building of a study file (AMB-649
     expect(read.uses.map(({ rooms }) => rooms.groups.length)).toEqual([1, 0, 0])
     expect(read.withoutCep).toMatchObject([{ code: 'USE_WITHOUT_CEP', uses: ['canteen', 'sports-hall'] }])
     expect(read).not.toHaveProperty('studies')
+  })
+
+  it('reads boilers or a heat network that serve flats and offices, for a year of both together (AMB-462)', async () => {
+    const files = [onOnePlant(), onOnePlant(onWood()), onOnePlant(onNetwork(), networkOffice()), onOnePlant(onNetworkWithoutTank(), networkOffice())]
+    for (const file of files) {
+      const { uses, withoutCep } = importRseeUses(file), [homes, { rooms: { groups: [{ declaration: { officeEquipment: { heating } } }] } }] = uses
+      expect([withoutCep, uses.map(({ onCommonPlant, blockers }) => [onCommonPlant, blockers])]).toEqual([[], [[true, []], [true, []]]])
+      expect(heating).toMatchObject({ connection: 'PERMANENT' })
+      expect(JSON.stringify(homes)).toContain(`"generationId":"${heating.sharedAs}"`)
+    }
+    const { uses, cep } = await simulateUses(compiled(importRseeUses(files[0]), closestToOfficialResults)), [flat, rooms] = uses.map(({ zones: [{ groups: [group] }] }) => group)
+    expect([flat.dh.status, rooms.dh.status, cep.status]).toEqual(Array(3).fill('computed'))
+    expect(rooms.office.finalEnergy.detail.fuel.heatingKWh).toBeGreaterThan(0)
+  }, 120000)
+
+  it('has no DH of uses on a plant that is not calculated for them, and names why', () => {
+    const file = onOnePlant(), why = (...pairs) => blocked(importRseeUses(change(file, ...pairs)))
+    expect(why(['<Date_depot_PC>2025-02-01</Date_depot_PC>', ''])).toEqual({ homes: ['PERMIT_DATE'], offices: ['PERMIT_DATE'] })
+    // The pipes of the flats also lead to the offices.
+    expect(why(['<Id_Dist_1re>103<', '<Id_Dist_1re>1<'])).toEqual({ homes: ['SHARED_PIPES'], offices: ['SHARED_PIPES'] })
+    // Nothing tells how the water of the offices is controlled.
+    expect(why(['<Delta_Theta_Em_Dim_Ch>10<', '<Delta_Theta_Em_Dim_Ch>0<'])).toEqual({ homes: ['SHARED_GENERATION'], offices: ['SHARED_GENERATION'] })
+    expect(importRseeUses(lift('1 2')(file).replace(/<TechMac>\d<\/TechMac>/, '')).uses.map(({ blockers }) => codes(blockers))).toEqual([['PLANT_WITHOUT_CEP'], ['PLANT_WITHOUT_CEP']])
   })
 
   it('gives the panels and a lift for several uses to each of them (AMB-652)', async () => {

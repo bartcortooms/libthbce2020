@@ -402,7 +402,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-448 | A tilt just beyond vertical or horizontal in a study file | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
 | AMB-460 | Homes and offices are calculated apart and added up | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-461 | Unheated spaces beside homes and offices | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
-| AMB-462 | Equipment that serves homes and offices | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
+| AMB-462 | Boilers or a heat network for several uses | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-463 | No Cep from a part alone | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-464 | No highest Bbio from the file | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-470 | Groups of offices that share their air | [Zones and groups that share their air](zones.md#pressure-and-height-of-a-zone) |

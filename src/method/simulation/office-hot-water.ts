@@ -128,7 +128,7 @@ export function storageOf(tank: OfficeElectricTanks, owner: { readonly groupId: 
     : { ...common, lossStatus: tank.loss.status, lossCoefficient: wattsPerKelvin(tank.loss.wattsPerKelvin) };
 }
 
-function lengthOf(pipes: OfficeHotWaterPipes | undefined, areaM2: number): number {
+export function lengthOf(pipes: OfficeHotWaterPipes | undefined, areaM2: number): number {
   const length = pipes?.lengthM === 'DEFAULT' ? PIPE_M_PER_M2 * areaM2 : pipes?.lengthM;
   if (typeof length !== 'number' || !Number.isFinite(length) || length < 0) throw new Error("Declare the length of the hot water pipes in metres, or 'DEFAULT'.");
   return length;

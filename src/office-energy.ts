@@ -1,5 +1,5 @@
 // The energy use and the Cep of an office or a building for teaching in a study.
-import { sharedPart, type OfficeDhFiling, type OfficeDhPlan, type OfficeDhValue } from './office-dh.js'
+import { sharedPart, sharedWithUses, type OfficeDhFiling, type OfficeDhPlan, type OfficeDhValue } from './office-dh.js'
 import { partOf, type AmongGroups, type BesideGroups } from './method/simulation/shared-plant-of-offices.js'
 import type { PreparedClimateSource } from './climate.js'
 import type { Admission } from './study.js'
@@ -133,7 +133,7 @@ export function officeEnergyIssues(equipment: OfficeEquipment, building: Buildin
 
 /** @internal That year before its first hour, for one group among the others of its zone. */
 export function beginOfficeEnergy(equipment: OfficeEquipment, { building, weather, edition, among }: { readonly building: Building; readonly weather: ResidentialEvaluationWeather; readonly edition?: AnnexEdition; readonly among?: AmongGroups }): GroupYear<OfficeEnergyYear> {
-  const [refused] = officeEnergyIssues(equipment, building) ?? []
+  const refused = officeEnergyIssues(equipment, building)?.[0] ?? sharedWithUses(equipment, among)
   if (refused) throw new Error(refused.message)
   return officeEnergyYear({ building, weather: preparedWeather({ building }, weather, 'thc').data, equipment, ...(edition && { edition }), ...(among && { among }) })
 }
@@ -153,7 +153,7 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
   if (preflight.status === 'unsupported') {
     return { status: 'unsupported', reasons: preflight.issues.map(({ code, path, message: text }) => ({ code, inputPaths: [path], message: text })) as unknown as [ResidentialUnsupportedReason] }
   }
-  const { run: runYear, among } = together ?? { run: yearAlone<OfficeEnergyYear> }, shared = together === undefined ? sharedPart(equipment, ['ventilation.unit', 'hotWater', 'heating']) : undefined
+  const { run: runYear, among } = together ?? { run: yearAlone<OfficeEnergyYear> }, shared = sharedWithUses(equipment, among) ?? (together === undefined ? sharedPart(equipment, ['ventilation.unit', 'hotWater', 'heating']) : undefined)
   if (shared) return { status: 'unsupported', reasons: [shared] }
   const found = await outcome(async (): Promise<OfficeEnergyDetail> => {
     const profile = officeProfile('cep', equipment.energyProfile), year = preparedWeather({ building }, weather, 'thc'), group = building.zones[0]!.groups[0]!

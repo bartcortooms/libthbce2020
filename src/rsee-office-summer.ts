@@ -619,12 +619,14 @@ function envelopeOfGroup(whole: RseeImport, place: number, isCooled: boolean): R
  * Import a building of offices, a school, a school canteen, a sports hall or a building for higher education in one or several groups, for the DH of each and for the Cep. Give the declarations of all groups together to
  * `simulateGroups` with `options`: they share the air of their zone, and perhaps a ventilation unit, heaters or a tank. The envelope is the one of `importRsee`, and the same options apply.
  */
-export function importRseeOfficeGroups(xml: string, options: RseeImportOptions = {}): RseeOfficeGroupsImport {
+export const importRseeOfficeGroups = (xml: string, options: RseeImportOptions = {}): RseeOfficeGroupsImport => officeGroupsIn(xml, options)
+/** The same of one use of a building. `onCommonPlant`: what heats its rooms also serves another use, which is not in this file. */
+export function officeGroupsIn(xml: string, options: RseeImportOptions, onCommonPlant = false): RseeOfficeGroupsImport {
   const envelope = importRsee(xml, options), rooms = roomsOf(envelope.report.building.usage)
   if (!rooms) refuse('UNSUPPORTED_ELEMENT', 'This building has homes. importRseeOfficeGroups reads offices, schools, school canteens, sports halls and higher education.')
   const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!, nodes = groupsOf(ledger, zone)
   const read = (among: AmongGroups) => nodes.map((group, i) => {
-    const records = new Records(source.input, node, zone, group)
+    const records = new Records(source.input, node, zone, group, onCommonPlant)
     return studyOf(envelopeOfGroup(envelope, i, records.number(group, 'Is_Climatise') === 1), source.simulation, records, areaOf(envelope), among)
   })
   const whole = read({ energy: true, tanks: true }), energy = whole.every(({ withoutCep }) => !withoutCep.length), tanks = whole.every(({ approximated }) => !approximated.some(({ code }) => code === 'HOT_WATER_NOT_COUNTED'))

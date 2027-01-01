@@ -10,7 +10,8 @@ import { yearsTogether } from './years-together.js'
 import { assumedOfficeTanks, type OfficeElectricTanks } from './method/simulation/office-hot-water.js'
 import type { OfficeHeating } from './method/simulation/office-heating.js'
 import { sharedHeatersOf } from './method/simulation/shared-heaters-of-offices.js'
-import type { PanelsOfUses } from './method/simulation/photovoltaic-self-consumption.js'
+import type { PlaceOnPlant, SharedByUses } from './uses-on-one-plant.js'
+import type { OnCommonPlant } from './method/simulation/office-common-plant.js'
 import type { AmongGroups } from './method/simulation/shared-plant-of-offices.js'
 import { unitsOf, type OfficeBalancedUnit } from './method/core/ventilation/office-ventilation.js'
 import { firstHourOfZone, runGroupsOfZone, type GroupYear } from './method/simulation/shared-zone-dh.js'
@@ -102,14 +103,21 @@ function checkConsumption(declared: readonly BioclimaticDeclaration[]) {
   })
 }
 
+/** The place of a group on a plant that other uses have too, as if it were one home in a building of its own. */
+function onPlantOf({ machines, areaM2, season }: PlaceOnPlant, area: number): OnCommonPlant {
+  const own = season()
+  return { machines, zone: { homes: 1, homesTogether: 1, areaShare: area / areaM2, withUses: true }, ...(own && { season: own }) }
+}
+
 /** What each group shares with the others (AMB-492 and AMB-493). A group alone shares nothing. */
-function sharedBy(declared: readonly BioclimaticDeclaration[], withPanels: boolean, beyond?: PanelsOfUses): readonly (AmongGroups | undefined)[] {
-  if (declared.length === 1 && !beyond) return [undefined]
+function sharedBy(declared: readonly BioclimaticDeclaration[], withPanels: boolean, beyond?: SharedByUses): readonly (AmongGroups | undefined)[] {
+  const { panels: ofUses, plant } = beyond ?? {}
+  if (declared.length === 1 && !ofUses && !plant) return [undefined]
   const areas = declared.map(study => groupOf(study).area as number), sum = (on: (k: number) => boolean) => areas.reduce((total, area, k) => on(k) ? total + area : total, 0)
   const on = (names: readonly (string | undefined)[], i: number) => names[i] === undefined ? areas[i]! : sum(k => names[k] === names[i])
   const tanks = declared.map(study => study.officeEquipment?.hotWater?.kind === 'NONE_IN_THE_PROJECT' ? 'assumed' : nameOfTanks(study)), heaters = declared.map(nameOfHeaters), uses = declared.map((): number[] => [])
-  beyond?.own.push(...uses)
-  return declared.map((_, i) => ({ zoneAreaM2: sum(() => true), onTanksM2: on(tanks, i), onHeatersM2: heaters[i] === undefined ? areas[i]! : areas.reduce((total, area, k) => heaters[k] === heaters[i] ? total + area * heatersOf(declared[k]!)!.part : total, 0), ...(withPanels && { panels: { own: uses[i]!, others: [...uses.filter((_uses, k) => k !== i), ...(beyond ? [beyond.others] : [])], areaM2: beyond?.areaM2 ?? sum(() => true) } }) }))
+  ofUses?.own.push(...uses)
+  return declared.map((_, i) => ({ zoneAreaM2: sum(() => true), onTanksM2: on(tanks, i), onHeatersM2: heaters[i] === undefined ? areas[i]! : areas.reduce((total, area, k) => heaters[k] === heaters[i] ? total + area * heatersOf(declared[k]!)!.part : total, 0), ...(withPanels && { panels: { own: uses[i]!, others: [...uses.filter((_uses, k) => k !== i), ...(ofUses ? [ofUses.others] : [])], areaM2: ofUses?.areaM2 ?? sum(() => true) } }), ...(plant && { plant: onPlantOf(plant, areas[i]!) }) }))
 }
 
 /** @internal The declarations of the groups of a zone of offices, once all is checked that they have to say together. */
@@ -137,11 +145,11 @@ export function startOffices(studies: readonly Study[], options: Pick<GroupsOpti
 }
 
 /** @internal The years of all groups of a zone of offices, hour by hour. Each has its own DH, and the air of the others where the balance of the zone brings it. */
-export async function simulateOfficeGroups(studies: readonly Study[], { hall, houses, onProgress, indicators = ['dh'], ...options }: GroupsOptions, beyond?: PanelsOfUses): Promise<GroupsReport> {
+export async function simulateOfficeGroups(studies: readonly Study[], { hall, houses, onProgress, indicators = ['dh'], ...options }: GroupsOptions, beyond?: SharedByUses): Promise<GroupsReport> {
   checkIndicators(indicators)
   const declared = checkedOffices(studies, { ...(hall && { hall }), ...(houses && { houses }) }, indicators.some(key => key !== 'dh'))
   const among = sharedBy(declared, declared[0]!.officeEquipment?.photovoltaic !== undefined, beyond)
-  const groups = await yearsTogether(studies, { ...options, indicators }, { word: 'group', ids: declared.map(study => groupOf(study).id), homes: declared.map(() => 1), run: years => runGroupsOfZone(years, hall?.groupId),
+  const groups = await yearsTogether(studies, { ...options, indicators }, { word: 'group', ids: declared.map(study => groupOf(study).id), homes: declared.map(() => 1), run: (years, name) => beyond?.plant ? beyond.plant.run(name, years, [{ places: years.map((_, i) => i), ...(hall && { hallGroupId: hall.groupId }) }]) : runGroupsOfZone(years, hall?.groupId),
     // All are in the same hour, so the first tells how far they are.
     groupOf: i => among[i] ? { office: among[i] } : {}, beside: () => ({}), progressOf: i => i === 0 ? onProgress : undefined })
   const areas = declared.map(study => groupOf(study).area as number), areaM2 = areas.reduce((sum, area) => sum + area, 0), parts = areas.map(area => area / areaM2)

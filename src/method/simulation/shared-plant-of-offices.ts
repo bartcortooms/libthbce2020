@@ -4,6 +4,7 @@
  * when none asks. Eqs. 988 and 2362: what a tank loses in the heated volume warms the groups by floor area.
  */
 import type { Kelvin } from '../utils/units.js';
+import type { OnCommonPlant } from './office-common-plant.js';
 
 /** The groups beside this one, for what they share. A group that is alone has none of it. */
 export interface AmongGroups {
@@ -12,6 +13,8 @@ export interface AmongGroups {
   /** Useful area of all groups on the tanks and on the heaters of this one. Its own area where it shares none. */
   readonly onTanksM2: number;
   readonly onHeatersM2: number;
+  /** Boilers or a heat network that serve other uses of the building too (AMB-462). */
+  readonly plant?: OnCommonPlant;
   /** Under common panels: Wh of electricity for all uses in each hour, that of this group to fill in, and that of the others, which is there when all years have ended. */
   readonly panels?: { readonly own: number[]; readonly others: readonly (readonly number[])[]; /** Reference area of all that is under them, m². */ readonly areaM2: number };
 }

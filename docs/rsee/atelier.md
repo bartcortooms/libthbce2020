@@ -31,7 +31,7 @@ Part of [Open a study exported by an RE2020 tool](../rsee.md).
 
 - **Bbio and Cep** in the file are those of the whole building. So its bars come first, that of the study with its ceiling and then ours: the mean of all uses by reference area. The chosen use stands below with its floor area and without a ceiling, because none is set for a part. The picture shows that use alone, and the page says so.
 - **DH** is that of the use on screen, by the study and by us, with its own ceiling. Homes in two zones or in several groups keep their own switch under this one.
-- **Equipment that serves several uses** is not calculated. With a common heater or ventilation system there is no DH of these uses and no Cep. The page names the use and the equipment, and what does not depend on it stays. Lifts and solar panels of several uses are calculated.
+- **Equipment that serves several uses** is calculated for boilers, heat networks, lifts and solar panels. On common boilers or a common network all uses are calculated together, so the page takes longer and their DH waits for all that the Cep needs. With another common heater or ventilation system there is no DH of these uses and no Cep. The page names the use and the equipment, and what does not depend on it stays.
 - **By the text there is no Cep** when only some of the uses have hot water, because the text does not say what to count then ([AMB-648](../interpretations/zones.md#several-uses-in-one-building)). With the rules close to official there is one.
 - **We have compared no study of this kind,** and the page says so.
 
