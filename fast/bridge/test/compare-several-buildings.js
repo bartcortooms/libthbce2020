@@ -28,6 +28,7 @@ const CASES = {
   'car park of one': () => pumps((_, study, b) => { if (b === 0) Object.assign(study.installation.house.thc.installedUses, { parkingLighting: 'CAR_PARK', carParks: park }) }),
   'two zones each': () => [zonesFor('a', 10, 10), zonesFor('b', 10, 10)],
   'pipes of their own': () => [zonesFor('a', 10, 5), zonesFor('b', 10, 5)],
+  'circuits that meet only in the plant': () => pumps(pump => { Object.assign(pump, { hydraulic: { ...pump.hydraulic, intergroup: { kind: 'NO_PHYSICAL_BRANCH', heatedLengthM: 0, unheatedLengthM: 0, pumpPowerW: 0 } } }); pump.system.secondary.primaryNetwork = 'NONE' }),
   'on gas': () => boilers(study => study),
   'on wood': () => boilers(study => onWood(study)),
   'on a network': () => boilers(study => onHeatNetwork(study))

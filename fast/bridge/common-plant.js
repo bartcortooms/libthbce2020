@@ -47,15 +47,32 @@ const metresOf = ({ kind, heatedLengthM, heatedLinearUWattsPerMK, unheatedLength
 const pumpOf = ({ kind, pumpControl, pumpPowerW }) => kind === 'SHARED_PIPES' ? [PUMPS.indexOf(pumpControl), pumpPowerW] : [0, 0]
 const loopIn = ({ secondary: { primaryNetwork: loop } = {} }) => loop === undefined || loop === 'NONE' ? undefined : loop
 
-/** For the DH: the common pipes alone, because no heat of a plant outside reaches the rooms, or the whole generation where it stands inside. `groups` are the places of the groups behind it. */
-export function plantInSummer(declared, groups, given) {
-  return plantIn(declared).inside ? { heating: [], water: [], generations: generationsOf(declared, groups, given) } : { ...commonPipesInSummer(declared, groups), generations: [] }
+/**
+ * The networks of a plant, each with the places of its groups and the pipes as one of them declares them. Every study has the whole of the pipes that it hangs on, and their homes say whose they are:
+ * all on the plant, one building or the group alone. `members`: the declaration, the place, the homes and the building of each. Heating pipes without a common branch are a branch for each (AMB-623).
+ */
+function networksOf(members, pipesOf) {
+  const sum = all => all.reduce((total, { homes }) => total + homes, 0), found = new Map()
+  for (const member of members) {
+    const pipes = pipesOf(plantIn(member.declared)), building = members.filter(other => member.building !== undefined && other.building === member.building)
+    const whose = pipes === undefined || pipes.homes === sum(members) ? 'all' : pipes.homes !== undefined && pipes.homes === sum(building) ? `building ${member.building}` : `group ${member.place}`
+    found.set(whose, { pipes, places: [...found.get(whose)?.places ?? [], member.place] })
+  }
+  return [...found.values()]
 }
-function commonPipesInSummer(declared, groups) {
-  const plant = plantIn(declared), { hydraulic: { intergroup } } = plant, loop = loopIn(plant)
-  return { heating: intergroup.kind === 'SHARED_PIPES' ? [[groups.length, ...groups, ...metresOf(intergroup)]] : [],
-    water: loop ? [[groups.length, ...groups, 0, loop.linearLossWPerMK, loop.heatedLength]] : [] }
+/** Several networks beside each other in the words of the engine: behind the groups and the metres of the first a mark, the others, and the rest of the first. */
+const besideEachOther = ([first, ...others], mark) => [first.places.length, ...first.places, ...first.metres, ...(others.length ? [mark, others.length, ...others.flatMap(({ places, metres, rest }) => [places.length, ...places, ...metres, ...rest])] : []), ...first.rest]
+const heatingNetworks = members => networksOf(members, ({ hydraulic }) => hydraulic.intergroup)
+const loopsOf = members => networksOf(members, loopIn)
+
+/** For the DH: the common pipes alone, because no heat of a plant outside reaches the rooms, or the whole generation where it stands inside. `members` are the groups behind it, as for `networksOf`. */
+export function plantInSummer(members, given) {
+  return plantIn(members[0].declared).inside ? { heating: [], water: [], generations: generationsOf(members, given) } : { ...commonPipesInSummer(members), generations: [] }
 }
+const commonPipesInSummer = members => ({
+  heating: heatingNetworks(members).flatMap(({ pipes, places }) => pipes.kind === 'SHARED_PIPES' ? [[places.length, ...places, ...metresOf(pipes)]] : []),
+  water: loopsOf(members).flatMap(({ pipes: loop, places }) => loop ? [[places.length, ...places, 0, loop.linearLossWPerMK, loop.heatedLength]] : [])
+})
 
 /** A boiler as a heater of a generation: its power for the rooms, its kind and its numbers up to the flue. Equal boilers are one heater: their number, and the numbers of one of them. */
 function boilerIn(boiler, rules) {
@@ -96,13 +113,14 @@ function pumpParts({ pump, hydraulic }, { thc, group, timePerMachine, ...rules }
   return { b: storage.position.bufferThermalCoefficient, water: [...perTank, 2, ...warmedTank(storage, lib.prepareIndirectHpStorage(storage), machine, pump.secondary.distributionTemperature, tanks)], heaters: [1, heaters.length, ...heaters.flat()] }
 }
 /** The generation, or two when hot water has a substation of its own. `given`: the group that declares it, and the rules for its machine. The DH has no connection of the homes, because their seasons stay their own there. */
-export function generationsOf(declared, groups, given) {
-  const plant = plantIn(declared), { hydraulic: { intergroup }, generationControl: control } = plant, loop = loopIn(plant), served = [groups.length, ...groups]
+export function generationsOf(members, given) {
+  const [{ declared }] = members, plant = plantIn(declared), { generationControl: control } = plant
   const { b, water, heaters, heatersOfWater } = plant.boiler ? boilerParts(plant, given) : (plant.rooms ? roomPumpParts : pumpParts)(plant, { ...given, thc: declared })
   const place = plant.inside ? [1, 0] : [0, b]
-  const rooms = [1, ...served, ...metresOf(intergroup), ...pumpOf(intergroup), declared.seasonalNetworkConnections?.connection === 'PERMANENT' ? 1 : 0, ...(control.kind === 'CONSTANT' ? [0, control.constantWaterC] : [1, 0]), 0]
+  const rooms = [1, ...besideEachOther(heatingNetworks(members).map(({ pipes, places }) => ({ places, metres: metresOf(pipes), rest: pumpOf(pipes) })), 4), declared.seasonalNetworkConnections?.connection === 'PERMANENT' ? 1 : 0, ...(control.kind === 'CONSTANT' ? [0, control.constantWaterC] : [1, 0]), 0]
   if (plant.rooms) return [[...place, ...rooms, 0, ...heaters]]
-  const taps = [1, ...served, ...(loop ? [1, loop.linearLossWPerMK, loop.heatedLength, loop.outsideLength, loop.bufferThermalCoefficient, loop.pumpPowerW, 0, 0] : [0, 0, 0, 0, 1, 0, 0, 0]), ...water]
+  const loop = of => of ? [1, of.linearLossWPerMK, of.heatedLength, of.outsideLength, of.bufferThermalCoefficient, of.pumpPowerW, 0, 0] : [0, 0, 0, 0, 1, 0, 0, 0]
+  const taps = [1, ...besideEachOther(loopsOf(members).map(({ pipes, places }) => ({ places, metres: [], rest: loop(pipes) })), 3), ...water]
   return heatersOfWater ? [[...place, ...rooms, 0, ...heaters], [...place, 0, ...taps, ...heatersOfWater]] : [[...place, ...rooms, ...taps, ...heaters]]
 }
 

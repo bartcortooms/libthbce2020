@@ -75,7 +75,8 @@ describe('several buildings on one plant', () => {
     } }).map((study, z) => JSON.parse(JSON.stringify(study).replaceAll(`"${study.building.id}"`, `"building-${name}"`).replaceAll(`"zone-${z}"`, `"zone-${z}${name}"`)))
     it('have the results of one with its own plant, when both are alike and the plant is twice as large', async () => {
       // Each of the two tanks and machines gets half of what is asked, and every building has pipes of its own.
-      const own = await simulateZones(zonesFor('a', 5, 1).map(compiled)), both = await run([zonesFor('a', 10, 2), zonesFor('b', 10, 2)])
+      const buildings = [zonesFor('a', 10, 2), zonesFor('b', 10, 2)], own = await simulateZones(zonesFor('a', 5, 1).map(compiled)), both = await run(buildings)
+      await sameInFast(buildings, both)
       for (const building of both.buildings) {
         for (const key of ['cep', 'cepNr', 'finalEnergy']) near(building[key].value, own[key].value, key, 1e-6)
         building.zones.forEach((zone, z) => { for (const key of ['dh', 'cep']) near(zone[key].value, own.zones[z][key].value, `${key} of zone ${z}`, 1e-6) })
