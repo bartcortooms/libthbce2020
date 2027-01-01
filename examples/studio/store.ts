@@ -45,6 +45,7 @@ export const opening: Readonly<View> = Object.freeze({
   side: 'after',
   period: 'year',
   hour: undefined,
+  hourOf: undefined,
   delta: false,
   layers: [''],
   panel: '',
@@ -521,6 +522,8 @@ export function describe(next: (inputs: Inputs) => Inputs) {
   replace(next(inputs), start && next(start.inputs), { files, fromFiles: start?.files ?? files })
 }
 
+const asksTime = ({ near, period, hour }: Partial<View>) =>
+  near !== undefined || period !== undefined || hour !== undefined
 /** Moves to another picture. The three calculations share the time on screen. */
 export function go(patch: Partial<View> & { asking?: boolean }) {
   const other = patch.fig && patch.fig !== state.fig
@@ -532,9 +535,10 @@ export function go(patch: Partial<View> & { asking?: boolean }) {
   // A setting is that of the house.
   if (patch.panel) state.broken = undefined
   Object.assign(state, other ? { layers: [''] } : {}, patch.describing === false ? { drawing: false } : {}, patch)
+  if (patch.hour !== undefined) state.hourOf = state.fig
   if (state.near && state.hour === undefined && state.run) emit('hour')
   // Another figure may not count the time on screen. A time that is asked for with it stays.
-  if (other && patch.near === undefined && patch.period === undefined && patch.hour === undefined) emit('figure')
+  if (other && !asksTime(patch)) emit('figure')
   needDay()
   draw()
 }

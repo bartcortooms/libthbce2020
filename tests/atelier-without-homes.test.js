@@ -145,9 +145,7 @@ describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french,
     expect(en).toMatch(english)
     const [building] = inspectRsee(xml).buildings
     expect(kindOf(building)).toBe(useWords(house).kind)
-    expect(studySize(study)).toContain(
-      `${100 * groups}\u00a0m² ${useWords(house).ofArea}`.replace('\u00a0', studySize(study).match(/\s/)[0])
-    )
+    expect(studySize(study)).toContain(useWords(house).sized(`${100 * groups} m²`))
     expect(house.building.zones[0].groups).toHaveLength(groups)
   })
   it('speaks of no home, and of offices only when it has them', () => {

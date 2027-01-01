@@ -949,6 +949,7 @@ export const homesTogether = (study: OpenedStudy, fig: Figure, drawn: boolean) =
     drawn ? drawnFor(study, fig) : null
   )
 }
+const inM2 = (area: number) => n(area, 0) + ' m²'
 /** The size and zone of a study, which name it better than its file does. */
 export const studySize = (study: OpenedStudy) => {
   const { location } = study.last.declaration.building,
@@ -957,16 +958,15 @@ export const studySize = (study: OpenedStudy) => {
     const own = { use: useOf(study.last.declaration)!, declaration: study.last.declaration },
       areas = usesOf(study.last.declaration).map(use => {
         const { declaration } = [own, ...beside].find(part => part.use === use)!
-        return n(areaOfPart(declaration), 0) + ' m² ' + useNames(use).ofArea
+        return useNames(use).sized(inM2(areaOfPart(declaration)))
       })
     return listOf(areas) + ', zone ' + location.climateZone
   }
   const count = homesIn(study),
-    flats = flatsOf(study.last.declaration) !== undefined
+    flats = flatsOf(study.last.declaration) !== undefined,
+    area = inM2(areaOf(study))
   return (
-    n(areaOf(study), 0) +
-    ' m²' +
-    (useWords(study.last.declaration) ? ' ' + useWords(study.last.declaration)!.ofArea : '') +
+    (useWords(study.last.declaration)?.sized(area) ?? area) +
     (count > 1 ? L(`, ${count} logements`, `, ${count} ${flats ? 'flats' : 'homes'}`) : '') +
     ', zone ' +
     location.climateZone

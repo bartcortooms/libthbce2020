@@ -414,6 +414,8 @@ export interface View {
   side: 'before' | 'after'
   period: Period
   hour: number | undefined
+  /** The figure in which this hour was last looked at. */
+  hourOf: Figure | undefined
   /** The band shows the difference with the house before. */
   delta: boolean
   /** The series drawn over the same year, one band each. The empty key is the figure itself. */

@@ -291,6 +291,21 @@ describe('The time chosen on the year', () => {
     expect(toWidth('hour', step(now, { period: 'winter' }), run, 'bbio').hour).toBe(rowOf(20, 7))
   })
 
+  it('opens DH where it has something, and not at an hour of another figure, unless that was chosen in DH', () => {
+    const excess = new Float32Array(8760),
+      counted = new Float32Array(8760).fill(1)
+    excess[rowOf(200, 16)] = 2
+    const hot = { curves: { summer: { excess, felt: counted, counted } } },
+      // An hour of October was looked at in Bbio, and the year is shown again.
+      left = { ...year, hour: rowOf(280, 7), hourOf: 'bbio' }
+    expect(toWidth('month', left, hot, 'dh')).toEqual({ near: 0, period: 6 })
+    expect(toWidth('season', left, hot, 'dh')).toEqual({ near: 0, period: 'summer' })
+    for (const width of ['days', 'hour']) expect(toWidth(width, left, hot, 'dh').hour).toBe(rowOf(200, 16))
+    expect(toWidth('month', { ...left, hourOf: 'dh' }, hot, 'dh')).toEqual({ near: 0, period: 9 })
+    // In a year without an hour too hot, one that counts is enough.
+    expect(toWidth('month', left, { curves: { summer: { ...hot.curves.summer, excess: counted.map(() => 0) } } }, 'dh').period).toBe(9)
+  })
+
   it('covers every day of a season once, with the winter at both ends of the year', () => {
     expect(daysShown(step(year, { period: 'winter' }))).toEqual([
       [0, 120],
@@ -2123,7 +2138,7 @@ describe('What a study asks and what stops its figures', () => {
           error => error.message
         )
     for (const [from, to, words] of [
-      [/<Usage>2</g, '<Usage>8<', /décrit un usage, ou plusieurs dans un bâtiment, que l’Atelier ne sait pas lire/],
+      [/<Usage>2</g, '<Usage>20<', /décrit un usage, ou plusieurs dans un bâtiment, que l’Atelier ne sait pas lire/],
       [/<Is_Traversant>[^<]*<\/Is_Traversant>/g, '', /si les logements ont des fenêtres sur plusieurs côtés/],
       [/<Delta_trav_surv>[^<]*<\/Delta_trav_surv>/g, '', /si les logements ont des fenêtres sur plusieurs côtés/],
       [/<NB_logement>[^<]*<\/NB_logement>/g, '', /combien de logements/],
