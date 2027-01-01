@@ -124,10 +124,7 @@ For the DH and the Cep it knows this equipment:
 Floors cooled in another way than by the ground or by the heat pump that heats them, solar collectors behind a wall at a distance (`verticalPlanes`), and heat pumps of several homes that mix extracted and outdoor air are refused.
 
 
-**A buffer tank for the heating** may stand behind the heat pump of one house that also makes the hot water, on outdoor air, the ground or extracted air (AMB-632). **Radiators on a circuit of their own** may stand beside a heated floor in one house (AMB-635), with that tank or without. Two things differ from the library with such a tank:
-
-- *The power at rest of the heat pump outside the heating season* stands under the heating here and under the hot water in the library. Cep and Cep,nr are the same.
-- *Heat that the rooms are still owed when the heating season ends* waits for the next season here. The library still takes it out of the tank. Only a tank that cannot keep up leaves much of it: in an invented house whose tank is heated at night alone the Cep is 105.4 here and 116.8 kWh/m² in the library.
+**A buffer tank for the heating** may stand behind the heat pump of one house that also makes the hot water, on outdoor air, the ground or extracted air (AMB-632). **Radiators on a circuit of their own** may stand beside a heated floor in one house (AMB-635), with that tank or without. One thing differs from the library with such a tank: *the power at rest of the heat pump outside the heating season* stands under the heating here and under the hot water in the library. Cep and Cep,nr are the same.
 
 A tank that stays below 55 °C for more than a week gives a result with `coldTank`, as the library gives a message (AMB-290). `extremeWaterHours` counts the hours in which the water in the pipes was warmer than 100 °C or colder than -50 (AMB-419). The library goes on in the same way, without a count.
 

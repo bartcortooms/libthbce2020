@@ -111,8 +111,9 @@ describe('a year with a buffer tank', () => {
     expect(none.assumptions.some(({ source }) => source === 'AMB-632')).toBe(false)
   })
 
-  it('warns when a small and cool tank keeps the rooms waiting', async () => {
-    const small = await yearOf(withTank(exampleHouse('air-water'), 45, { volume: 100 })), { annual } = small.finalEnergy.detail
+  it('warns when a tank that is heated only at night keeps the rooms waiting', async () => {
+    const house = withTank(exampleHouse('air-water'), 50, { volume: 500, controller: { ...controller, programming: 'NIGHT_ONLY' } })
+    const small = await yearOf(house), { annual } = small.finalEnergy.detail
     expect(kWh(annual.bufferTank.mostOwed)).toBeGreaterThan(100)
     // Hour by hour. The count starts again when the heating restarts (Eq. 1059), which is the only other way to zero.
     let longest = 0, now = 0
@@ -122,6 +123,16 @@ describe('a year with a buffer tank', () => {
     expect(floor.finalEnergy.detail.annual.bufferTank.longestOwed).toBeLessThanOrEqual(72)
     expect(small.diagnostics.messages.some(({ message }) => message.includes('The buffer tank left the heating short'))).toBe(true)
     expect(floor.diagnostics.messages).toEqual([])
+    // P. 677: outside the heating season nothing is made for the rooms. What they are owed waits, and the tank stays warm.
+    const summer = small.hours.energy.filter(({ heatingAuthorized }) => !heatingAuthorized).map(({ bufferTank: tank }) => tank)
+    expect(summer.length).toBeGreaterThan(4000)
+    expect(summer[0].owedWh).toBeGreaterThan(100000)
+    expect(summer.every(({ deliveredWh, owedWh }) => deliveredWh === 0 && owedWh === summer[0].owedWh)).toBe(true)
+    expect(summer.some(({ suppliedWh }) => suppliedWh > 0)).toBe(true)
+    // The fast calculation was written from the specification alone. With heat drawn from the tank in summer, a house like this differed by more than 10 kWh/m².
+    const fast = await loadFast(), study = compile(house, climateOf(house))
+    expect(Math.abs(fast.cep(study).cep - small.cep.value)).toBeLessThan(0.02)
+    expect(fast.dh(study).dh).toBeCloseTo(small.dh.value, 4)
   }, 60000)
 
   it('also stands behind a heat pump on extracted air', async () => {
