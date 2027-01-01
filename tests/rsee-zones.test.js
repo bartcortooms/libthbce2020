@@ -85,6 +85,10 @@ describe('two zones of flats in a study file', () => {
     const noted = report => report.approximated.some(({ code }) => code === 'WINTER_CROSSING_CONTRADICTED')
     for (const holdingIt of [zone => holding(zone), zone => holding(first, zone), zone => holding(zone, first)]) {
       const read = importRsee(holdingIt(summerless)), meant = importRsee(holdingIt(usual))
+      // Only the mark of what the file says is different. The published calculation does not read it.
+      const [marked] = read.declaration.building.zones.filter(zone => zone.infiltrationGeometry.crossedInFile)
+      expect(marked.infiltrationGeometry.winterTraversant).toBe(false)
+      delete marked.infiltrationGeometry.crossedInFile
       expect(read.declaration).toEqual(meant.declaration)
       expect([noted(read.report), noted(meant.report)]).toEqual([true, false])
     }

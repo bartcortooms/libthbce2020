@@ -478,6 +478,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-623 | Several groups without pipes in between | [Shared boilers and heat networks](shared-boilers.md#several-zones-buildings-or-houses-on-one-plant) |
 | AMB-625 | The day on which heating starts in autumn, and again in spring, closest to official results | [Heating and cooling seasons](seasons.md#heating-and-cooling-seasons) |
 | AMB-626 | Density of the air, closest to official results | [Opening the windows, and air through the envelope](openings.md#air-inlets-and-leaks) |
+| AMB-627 | Flats that air crosses in winter as their file says, closest to official results | [Zones and groups that share their air](zones.md#two-zones-of-flats) |
 | AMB-628 | Mass of the air that a unit blows in, closest to official results | [Mechanical ventilation](ventilation.md#heat-storage-and-mechanical-ventilation) |
 | AMB-630 | Heated floors on two storeys | [Radiators, electric heaters and heating pipes](emitters.md#radiators-beside-electric-heaters) |
 | AMB-631 | Floors on two storeys, cooled with the ground | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-the-ground) |
