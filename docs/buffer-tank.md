@@ -43,7 +43,7 @@ In this method the circuit takes the content of the tank at most once an hour. W
 
 Some hours with heat owed are normal, because the tank gives it in one of the next hours. It goes wrong when they last for days.
 
-With 100 L at 36 °C the tank of this example ends 4,479 hours with heat owed, and 438 kWh are never made. Its Cep of 67.4 is therefore too low. The results then carry a message, in `report.diagnostics.messages`, after more than 72 hours in a row. `longestOwed` has the most hours in a row with heat owed, counted from zero when the heating restarts, as the method does. Read it and `mostOwed` before you compare tanks, or take a larger or warmer one. (AMB-632)
+With 100 L at 36 °C the tank of this example never catches up. At the end of the heating season 392 kWh are still owed. They wait for the next season, because outside it the method makes no heat for the rooms, and at the end of the year 762 kWh are owed. Its Cep of 64.9 is even below that of the house without a tank, and far too low. The results then carry a message, in `report.diagnostics.messages`, after more than 72 hours in a row. `longestOwed` has the most hours in a row with heat owed, counted from zero when the heating restarts, as the method does. The hours in summer in which the heat waits count too. Read it and `mostOwed` before you compare tanks, or take a larger or warmer one. (AMB-632)
 
 ## Declare it
 
