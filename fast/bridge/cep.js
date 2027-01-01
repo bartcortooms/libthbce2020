@@ -40,7 +40,9 @@ export const rulesOfCep = prepared => [...rulesOfProfile('cep', profileOf(prepar
   ...(rulesHere(prepared).has('STANDBY_OF_COOLING_MODE') ? ['OWN_REST_WHILE_COOLING=closest'] : [])]
 /** AMB-163: with both seasons, a machine that is asked for cold and gives none rests for the heating. */
 /** AMB-300: the power at rest of a machine that also heats the air of the rooms is that of the hot water only outside both seasons. */
+/** AMB-271: the air at a machine for several groups is their mean by what each asks for. */
 const readingsOf = ({ thc }) => ['heat-pump-in-an-hour.rest-of-a-reversible-machine=heating-unless-it-gives-cold',
+  'temperature-of-a-generation.one-shared-network-or-several=one-each', 'demand-and-temperature-for-cooling.one-shared-network-or-several=one-each',
   ...(onRoomMachine(thc?.thermodynamicWaterHeater) ? ['heat-pump-hot-water-before-heating.season-for-hot-water-only=neither-season'] : [])]
 export const profileOf = ({ thc, equipment }) => thc ? thc.comparisonProfile : lib.officeProfile('cep', equipment.energyProfile)
 /** Those of them that change a product before the year begins. */
