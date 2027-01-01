@@ -468,6 +468,19 @@ fn office_with_air_units(changed: &str) {
         return;
     }
     assert_eq!([a[7], a[23], a[24], a[25], a[26]], ["hours with a window open", "hours of the unit for the sides", "hours with the bypass open, sides", "hours of stronger ventilation", "hours of the unit for the meeting rooms"].map(|k| num(checks, k)));
+
+    // Radiators on pipes without a loss give 0.4 of the heat of the meeting rooms, and their unit the rest. The pipes to the unit carry less and lose less, which the summer hardly feels.
+    let by_unit = [0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 2.0];
+    let mut groups = groups;
+    let at = groups[2].len() - by_unit.len();
+    groups[2].truncate(at);
+    groups[2].extend(joined(&[&[4.0, 1.0, 0.4, 2.0, 0.0, 0.0, 50.0, 40.0, 10.0, 20.0, 15.0, -9.5, 0.6, 0.05, 0.0, 0.0, 0.2, 0.0, 0.2, 1.0, 0.0], &by_unit]));
+    let b = s.run(&joined(&[&[VERSION, 1.0, 3.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups), &units, &[1.0, 1.0, 3.0], &[0.0; 5], &[0.0], &warm_pipes()]));
+    println!("with radiators beside one unit: {b:?}");
+    assert!(b != a);
+    for (x, y) in b.iter().zip(&a) {
+        near(*x, *y, 1e-6);
+    }
 }
 
 /// One of the buildings of `other-summers.json`, with its walls and windows from the office or the block.

@@ -2730,8 +2730,30 @@ fn an_office_with_water_in_its_air() {
     office_with_air_units(false, true);
 }
 
-fn office_with_air_units(second: bool, water: bool) {
-    let mut s = site();
+/// What an office with air units may have in the place of its own.
+#[derive(Default)]
+struct AirOffice<'a> {
+    /// A second unit for the meeting rooms, and water in the air of the first.
+    second: bool,
+    water: bool,
+    /// What stands in the place of the boiler, with its nominal power in front, or in the place of the whole list of generations.
+    heater: Option<&'a [f64]>,
+    generations: Option<&'a [f64]>,
+    /// W at rest of the cooling machine, or another machine behind the pipes to the units.
+    rest: Option<f64>,
+    cooler: Option<&'a [f64]>,
+    /// Item 3 of the meeting rooms up to its flag for hot water, 2 for the unit, and their item 9.
+    warm: Option<&'a [f64]>,
+    cold: Option<&'a [f64]>,
+    /// The ducts of the unit for the meeting rooms all lie inside, it takes in only fresh air, the pipes to its cold coil have no length and no pump, and its water is too warm to dry the air.
+    simple_unit: bool,
+    /// The lists behind the setpoints of summer.
+    more: &'a [f64],
+}
+
+/// The input of that office, for `office_with_air_units`.
+fn air_unit_office(s: &mut Site, o: &AirOffice) -> Vec<f64> {
+    let (second, water) = (o.second, o.water);
     let t = s.desk.timetables(&std::fs::read_to_string(format!("{BUILDINGS}/{OFFICE}-timetables.json")).unwrap()).unwrap();
     let j = read(&format!("{BUILDINGS}/{AIR_UNITS}-house.json"));
     let house = j.get("house").unwrap();
@@ -2749,16 +2771,28 @@ fn office_with_air_units(second: bool, water: bool) {
                 &room_kinds(air_unit_rooms(i)),
                 &vec![2.0; list(g, "windows").len()],
                 // Warm air of a unit with an optimiser, and no hot water: 0 litres of a heater without a tank.
-                &[0.95, 0.5, 0.0, 1.8, 0.0, 1.0, 2.0, -9.5, 2.0, 1.0],
+                &[0.95, 0.5, 0.0, 1.8, 0.0, 1.0, 2.0, -9.5],
+                o.warm.filter(|_| i == 2).unwrap_or(&[2.0]),
+                &[1.0],
                 &[1.0, 0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 1.0, 0.0, 0.0],
                 &[0.0, 0.0],
                 // Cold air of a unit, all day.
-                &[1.0, 0.95, 0.5, 0.0, -1.8, 0.0, 1.0, 2.0],
+                o.cold.filter(|_| i == 2).unwrap_or(&[1.0, 0.95, 0.5, 0.0, -1.8, 0.0, 1.0, 2.0]),
             ])
         })
         .collect();
     let b = boiler(&BoilerData { kind: BoilerKind::Condensing, fuel: Fuel::NaturalGas, loading: Loading::ByHand, p_nom: 45.0, p_int: 13.5, r_nom: Efficiency::Certified(88.0), r_int: Efficiency::Certified(97.5), q_po_30: None, w_rest: None, w_nom: None, w_int: None, flue: Flue::Fan }).unwrap();
     let (mut units, mut warm) = (air_units(true), warm_pipes());
+    if o.simple_unit {
+        let at = units.windows(8).position(|w| w == [3.0, 0.0, 0.0, 1.0, 2.0, 1.0, 0.0, 0.0]).unwrap();
+        for side in [at + 5, at + 16] {
+            units[side + 1..side + 3].copy_from_slice(&[1.0, 1.0]);
+        }
+        let at = units.len() - 2;
+        assert_eq!(units[at], 9.5);
+        units[at] = 40.0;
+        units.splice(at - 8..at - 4, [0.0]);
+    }
     if second {
         let side = |terminals: &[[f64; 2]]| joined(&[&[1.0, 0.0, 0.0], &listed(&terminals.iter().map(|[all, fresh]| vec![*all, *fresh, 0.0, 1.0, 1.15, 0.0, 0.0]).collect::<Vec<_>>())]);
         units[0] += 1.0;
@@ -2773,18 +2807,156 @@ fn office_with_air_units(second: bool, water: bool) {
         warm.push(2.0);
         warm.extend(&meeting[1..]);
     }
-    let boiler_room = joined(&[&[1.0, 0.0, 1.0, 1.0, 0.0], &[0.0; 7], &[0.0, 1.0, 0.0], &warm, &[0.0, 0.0, 1.0, 45000.0, 1.0, 45.0, 13.5, b.r_nom, b.r_int, b.q_po_30, b.w_rest, b.w_nom, b.w_int, 1.0]]);
+    let boiler_room = joined(&[&[1.0, 0.0, 1.0, 1.0, 0.0], &[0.0; 7], &[0.0, 1.0, 0.0], &warm, &[0.0, 0.0, 1.0], o.heater.unwrap_or(&[45000.0, 1.0, 45.0, 13.5, b.r_nom, b.r_int, b.q_po_30, b.w_rest, b.w_nom, b.w_int, 1.0])]);
     let measured = [(9.5, 25.0, 3.9, 5.2), (9.5, 35.0, 3.1, 5.8), (20.5, 25.0, 5.2, 5.4), (20.5, 35.0, 4.2, 6.0)];
     let table = performance_table(Machine::CoolingWater, &Known::Measured(measured.iter().map(|(aval, amont, cop, pabs)| Cell { amont: *amont, aval: *aval, cop: *cop, pabs: *pabs, proof: Proof::Certified }).collect())).unwrap();
     let part = part_load(table.pabs_pivot, RestShare::Known(0.01, Proof::Certified), Compressor::Continuous { load: 0.3, ratio: 1.1, proof: Proof::Certified }, Some(4)).unwrap();
     let cold = |unit: f64, flow: f64, pump: f64, inside: f64, outside: f64| vec![unit, 2.0, 0.0, 2.0, 7.0, 12.0, 5.0, flow, 0.05, pump, inside, 0.2, outside, 0.2, 1.0];
     let dh = if second || water { 500.0 } else { 1150.0 };
-    let mut coils = vec![cold(0.0, 3.0, 90.0, 30.0, 12.0), cold(1.0, 0.8, 35.0, 10.0, 8.0)];
+    let mut coils = vec![cold(0.0, 3.0, 90.0, 30.0, 12.0), if o.simple_unit { cold(1.0, 0.8, 0.0, 0.0, 0.0) } else { cold(1.0, 0.8, 35.0, 10.0, 8.0) }];
     if second {
         coils.push(cold(2.0, 0.8, 35.0, 10.0, 8.0));
     }
-    let cooler = joined(&[&listed(&coils), &[1.0, 0.0, 0.0], &cells(&table, &[4.0, 9.5, 15.0, 20.5, 26.0], &[5.0, 15.0, 25.0, 35.0, 45.0]), &[part.w_aux, part.d_fou0, part.lr, part.ccp, 1.0, 46.0, 5.0]]);
-    let v = joined(&[&[VERSION, 1.0, 3.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups), &units, &boiler_room, &[1.0], &cooler, &[0.0; 3], &[1.0], &[[0.0, dh]; 3].concat(), if water { &[0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 2.0, 23.0, 1.0, 1.5] } else { &[] }]);
+    let cooler = joined(&[&listed(&coils), &[1.0, 0.0, 0.0], &cells(&table, &[4.0, 9.5, 15.0, 20.5, 26.0], &[5.0, 15.0, 25.0, 35.0, 45.0]), &[o.rest.unwrap_or(part.w_aux), part.d_fou0, part.lr, part.ccp, 1.0, 46.0, 5.0]]);
+    let cooler = o.cooler.map_or(cooler, |c| joined(&[&listed(&coils), c]));
+    joined(&[&[VERSION, 1.0, 3.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups), &units, o.generations.unwrap_or(&boiler_room), &[1.0], &cooler, &[0.0; 3], &[1.0], &[[0.0, dh]; 3].concat(), if water { &[0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 2.0, 23.0, 1.0, 1.5] } else { &[] }, o.more])
+}
+
+/// The office with a heat pump of 100 W at rest in the place of its boiler. As two machines each rests in its own season. As one the cold goes before the heat, and it rests once (pp. 674 to 681, 808 and 819):
+/// in an hour with both seasons, and heat or cold or neither, it uses 100 W less than the two. In no hour does it give both, and it owes the heat to the next.
+#[test]
+fn one_machine_for_both_coils_of_air_units() {
+    let mut s = site();
+    let warm = joined(&[&[40000.0, 2.0], &lines(&[23.5, 32.5, 42.5, 51.0, 60.0], &[-15.0, -7.0, 2.0, 7.0, 20.0], (7.0, 42.5), [3.5, 0.02, -0.01], [12.0, 0.0, 0.0]), &[100.0], &heat_pump(4).0[51..54], &[0.0; 3]]);
+    let place = |pump: f64, flags: [f64; 2]| joined(&[&[0.0, 0.0, 1.0, 0.0, 0.0], &[0.0; 5], &[0.0, pump], &flags, &[0.0]]);
+    let beside = place(0.0, [0.0, 1.0]);
+    let [mut two, mut one] = [&[][..], &beside].map(|more| air_unit_office(&mut s, &AirOffice { second: true, heater: Some(&warm), rest: Some(100.0), more, ..Default::default() }));
+    let mut hours = |v: &[f64]| {
+        let a = s.desk.building_cep(s.place, s.rules, v, &[], true).unwrap();
+        let (year, hours) = a.split_at(a.len() - 8760 * (16 + 3 * 6));
+        println!("one or two machines for the coils: {year:?}");
+        // W for heating and for cooling, and whether a group may be heated, and cooled.
+        (0..8760).map(|i| [hours[16 * i], hours[16 * i + 1]].into_iter().chain([4, 5].map(|k| (0..3).map(|g| hours[8760 * (16 + 6 * g) + 6 * i + k]).fold(0.0, f64::max))).collect()).collect::<Vec<Vec<f64>>>()
+    };
+    let mut both_seasons = 0;
+    for (x, y) in hours(&two).iter().zip(hours(&one)) {
+        let both = x[2..] == [1.0, 1.0];
+        both_seasons += both as u32;
+        near(x[0] + x[1] - y[0] - y[1], if both { 100.0 } else { 0.0 }, 1e-9);
+    }
+    assert_eq!(both_seasons, 576);
+
+    // The unit for the meeting rooms cools its air from 6 °C outdoors on, so that on some days one coil asks for cold and another for heat.
+    for v in [&mut two, &mut one] {
+        let at = v.windows(6).position(|w| w == [1.0, 12.0, 20.0, 1.0, 20.0, 16.0]).unwrap();
+        v[at..at + 6].copy_from_slice(&[1.0, 4.0, 20.0, 1.0, 6.0, 12.0]);
+    }
+    assert!(hours(&two).iter().filter(|x| x[0] > 100.0 && x[1] > 100.0).count() > 20);
+    let year = hours(&one);
+    assert!(year.iter().all(|y| y[1] <= 100.0 || y[0] == 0.0));
+    // An hour with cold, and then one with the heat that it owed.
+    assert!(year.windows(2).any(|w| w[0][1] > 100.0 && w[0][2] == 1.0 && w[1][0] > 100.0 && w[1][1] == 0.0));
+
+    // Pipes without groups, a machine that is not that of the heating, groups that cannot be shut off, and the same twice.
+    let ends = |v: &[f64], more: &[f64]| joined(&[&v[..v.len() - beside.len()], more]);
+    let twice = joined(&[&[0.0, 0.0, 2.0], &beside[3..], &beside[3..]]);
+    for more in [place(5.0, [0.0, 1.0]), place(0.0, [0.0; 2]), place(0.0, [1.0, 1.0]), twice] {
+        s.refused(&ends(&one, &more), "a place without groups");
+    }
+}
+
+/// Pipes without a length and without a pump, as `flat_plant::network` reads them.
+const DRY_PIPES: [f64; 17] = [2.0, 0.0, 0.0, 50.0, 40.0, 10.0, 20.0, 15.0, -9.5, 0.6, 0.05, 0.0, 0.0, 0.2, 0.0, 0.2, 1.0];
+
+/// The unit of the meeting rooms has the part p of their heat, and radiators on pipes the rest, all electric and with no loss on the way. By Eq. 810 (p. 524) the radiators are asked for 1 - p of the need Q of every hour. The unit, whose flow is constant,
+/// makes the fresh air as warm as the rooms and then gives p Q (Eqs. 584 and 598, pp. 390 and 393). With all ducts inside its coil gives u - (1 - p) Q, if it gives u with all of the heat, and nothing if that is below 0 because the exchanger and the fan already
+/// give more. So both together use as much as the unit alone in every hour, and max(0, (1 - p) Q - u) more.
+#[test]
+fn a_unit_for_a_part_of_the_heat() {
+    let mut s = site();
+    let to_units = listed(&[0.0, 1.0].map(|unit| joined(&[&[unit], &DRY_PIPES])));
+    let heater = |power: f64| [0.0, 0.0, 1.0, power, 0.0, power];
+    let of_radiators = joined(&[&[0.0, 1.0, 1.0, 1.0, 3.0], &[0.0; 7], &[0.0, 1.0, 0.0], &[0.0], &heater(300000.0)]);
+    let mut year = |p: f64, power: f64| {
+        let of_units = joined(&[&[0.0, 1.0, 1.0, 0.0], &[0.0; 7], &[0.0, 1.0, 0.0], &to_units, &heater(power)]);
+        let radiators = joined(&[&[4.0, 1.0, 1.0 - p], &DRY_PIPES, &[0.0], &[2.0]]);
+        let generations = if p < 1.0 { joined(&[&[2.0], &of_units, &of_radiators]) } else { joined(&[&[1.0], &of_units]) };
+        let v = air_unit_office(&mut s, &AirOffice { generations: Some(&generations), warm: (p < 1.0).then_some(&radiators), simple_unit: true, ..Default::default() });
+        let a = s.desk.building_cep(s.place, s.rules, &v, &[], true).unwrap();
+        let hours = &a[a.len() - 8760 * (16 + 3 * 6)..];
+        let hourly = (0..8760).map(|i| [hours[16 * i], hours[8760 * (16 + 6 * 2) + 6 * i + 2]]).collect::<Vec<_>>();
+        println!("the unit has {p} of the heat: {:?}", &a[..28 + 21 + 20]);
+        // Of the radiators: kWh asked and given. Then the hours in which the units lack heat, and the radiators.
+        (hourly, [a[49 + 10], a[49 + 11], a[49 + 4], a[49 + 14]])
+    };
+    let [(all, _), (most, by_few), (little, by_many)] = [1.0, 0.6, 0.1].map(|p| year(p, 300000.0));
+    let need = all.iter().map(|x| x[1]).sum::<f64>() / 1000.0;
+    near(by_few[0], 0.4 * need, 1e-9);
+    near(by_many[0], 0.9 * need, 1e-9);
+    parts_of_a_unit(&all, &most, &little);
+
+    // With 20 kW for the units their coils lack heat in some hours. The radiators are still asked for 0.4 of the need and give it in every hour, and nothing of what the unit lacks. That waits for its own generation.
+    let (weak, by_radiators) = year(0.6, 20000.0);
+    let need = weak.iter().map(|x| x[1]).sum::<f64>() / 1000.0;
+    near(by_radiators[0], 0.4 * need, 1e-9);
+    near(by_radiators[1], 0.4 * need, 1e-9);
+    assert_eq!([by_few[3], by_radiators[3]], [0.0; 2]);
+    assert!(by_few[2] == 0.0 && by_radiators[2] > 0.0);
+}
+
+/// Hours with what all coils of the office use, W, and with the need of its meeting rooms, whose unit has all of it, 0.6 and 0.1.
+fn parts_of_a_unit(all: &[[f64; 2]], most: &[[f64; 2]], little: &[[f64; 2]]) {
+    let (mut equal, mut needs) = (0, 0);
+    for ((x, y), z) in all.iter().zip(most).zip(little) {
+        near(y[1], x[1], 1e-9);
+        near(z[1], x[1], 1e-9);
+        let (few, many) = (y[0] - x[0], z[0] - x[0]);
+        assert!(few > -1e-6 && many > few - 1e-6);
+        if few > 1e-6 {
+            near(many - few, 0.5 * x[1], 1e-8);
+        }
+        needs += (x[1] > 0.0) as u32;
+        equal += (x[1] > 0.0 && few < 1e-6) as u32;
+    }
+    println!("the same in {equal} of {needs} hours");
+    assert!(equal > 100 && equal as f64 > 0.5 * needs as f64);
+}
+
+/// The same for the cold, with fan coils on cold water for the rest (Eqs. 606 to 611, pp. 394 and 395). The machine gives 4 kWh for each kWh at any temperature and load, and no water condenses in the meeting rooms.
+/// Then the fan coils dry the air (pp. 546 to 550), after that of the unit has come in. With next to nothing for the unit that takes as much cold as with fan coils alone.
+#[test]
+fn a_unit_for_a_part_of_the_cold() {
+    let mut s = site();
+    let machine = joined(&[&[1.0, 0.0, 0.0], &[4.0; 25], &[50.0; 25], &[0.0, 1e9, 1.0, 1.0], &[1.0, 46.0, 5.0]]);
+    let emitter = [0.95, 0.5, 0.0, -1.8, 0.0, 1.0, 2.0];
+    let pipes = [2.0, 0.0, 0.0, 7.0, 12.0, 5.0, 0.8, 0.05, 0.0, 0.0, 0.2, 0.0, 0.2, 1.0];
+    let mut year = |p: f64, coil: f64| {
+        let cold = if p > 0.0 { joined(&[&[6.0], &emitter, &[1.0, 1.0 - p, 1.0 - p, coil], &pipes]) } else { joined(&[&[3.0], &emitter, &[coil], &pipes]) };
+        let place = joined(&[&[0.0, 0.0, 1.0, 0.0, 1.0, if p > 0.0 { 3.0 } else { 2.0 }], &[0.0; 10]]);
+        let v = air_unit_office(&mut s, &AirOffice { cooler: Some(&machine), cold: (p < 1.0).then_some(&cold), simple_unit: true, more: if p < 1.0 { &place } else { &[] }, ..Default::default() });
+        let a = s.desk.building_cep(s.place, s.rules, &v, &[], true).unwrap();
+        let hours = &a[a.len() - 8760 * (16 + 3 * 6)..];
+        let h = (0..8760).map(|i| [4.0 * hours[16 * i + 1], hours[8760 * (16 + 6 * 2) + 6 * i + 3]]).collect::<Vec<_>>();
+        println!("the unit has {p} of the cold, coil {coil}: {:?}", [0, 1].map(|k| h.iter().map(|x| x[k]).sum::<f64>()));
+        h
+    };
+    let [all, most, little] = [1.0, 0.6, 0.1].map(|p| year(p, 0.0));
+    parts_of_a_unit(&all, &most, &little);
+    // What the water that condenses adds. The two calculations of a unit take the density of its air each from its own equation (157 and 574), so the water in it differs a little.
+    let mut dries = |p: f64| {
+        let [without, with] = [0.0, 1.0].map(|coil| year(p, coil));
+        without.iter().zip(&with).map(|(x, y)| y[0] - x[0]).collect::<Vec<_>>()
+    };
+    let (beside, alone) = (dries(1e-8), dries(0.0));
+    let most = alone.iter().zip(&beside).map(|(x, y)| (x - y).abs()).fold(0.0, f64::max);
+    let [x, y] = [&beside, &alone].map(|h| h.iter().sum::<f64>() / 1000.0);
+    println!("kWh to dry the air, beside a unit and alone: {x} {y}, in an hour up to {most} W apart");
+    assert!(y > 20.0 && (x - y).abs() < 0.01 * y);
+}
+
+fn office_with_air_units(second: bool, water: bool) {
+    let mut s = site();
+    let v = air_unit_office(&mut s, &AirOffice { second, water, ..Default::default() });
     let a = s.run(&v);
     println!("office with air units: {a:?}");
     timed("office with air units", || drop(s.run(&v)));

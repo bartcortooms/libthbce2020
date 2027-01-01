@@ -260,7 +260,7 @@ pub struct After {
     pub theta_end: f64,
     pub theta_i: f64,
     pub omega: f64,
-    /// Heat, and cold below 0, that the rooms need of all emitters, and whether this unit gives them.
+    /// Heat, and cold below 0, that the rooms ask of the emitter on the unit that heats or cools them, and of all their emitters if none does.
     pub heat: f64,
     pub cold: f64,
 }

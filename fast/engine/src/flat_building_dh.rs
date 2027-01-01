@@ -59,7 +59,7 @@
 //! 6. Only from use 3 on: the list of rooms that people air by opening windows because no system does, `airing-flow-outside-homes` (p. 331): `q_fournir_occ`, `q_extraire_occ`, `q_fournir_inocc`, `q_extraire_inocc`.
 //! 7. What heats the rooms and the water. First its kind.
 //!    - 0: pipes only. Litres of water at 40 °C a week for the whole group; temperature of the water in its hot water pipes `theta_2nd_e`; what these lose inside and outside in the first hour of a draw in W/K,
-//!      `1.163 · 1000 · V · n` with their content V in m³ and the number of plugs n of Table 279 (p. 1072: 3 in homes and schools, 2 in offices, canteens and sports halls), and `b_therm` around those outside (`hot-water-pipes-of-a-group`, pp. 1070 to 1073); 0 no heating pipes, 2 the warm coil of a ventilation unit heats the rooms, or 1 heating pipes, and with 1 the numbers of `flat_plant::network`:
+//!      `1.163 · 1000 · V · n` with their content V in m³ and the number of plugs n of Table 279 (p. 1072: 3 in homes and schools, 2 in offices, canteens and sports halls), and `b_therm` around those outside (`hot-water-pipes-of-a-group`, pp. 1070 to 1073); 0 no heating pipes, 2 the warm coil of a ventilation unit heats the rooms, or what the parts of 4 and the equipment of `beside.rs` leave of them, or 1 heating pipes, and with 1 the numbers of `flat_plant::network`:
 //!      flow (0 continuous, 1 intermittent, 2 variable), regulation (0 constant departure, 1 constant return, 2 outdoor temperature), pump (0 none, 1 constant speed, 2 constant pressure, 3 reduced pressure),
 //!      departure, return and drop at design, lowest departure, outdoor temperature at which it is reached, temperature of the coldest day (°C, K), design flow and lowest flow in m³/h, W of the pump, metres and
 //!      W/(m·K) inside, the same outside, and `b_therm` there. Without heating pipes the heaters lose nothing, such as electric ones.
@@ -178,6 +178,13 @@ pub struct Summer {
     pub links: Vec<Link>,
     /// What the losses of its own equipment count for, 1 as a rule.
     pub warms: f64,
+}
+
+impl Summer {
+    /// The part of the heat of the group that the warm coil of a ventilation unit is asked for. What stands beside it has the rest: `beside.rs`.
+    fn of_the_unit(&self) -> f64 {
+        if matches!(self.heaters, Heaters::Pipes { by_unit: true, .. }) { self.asked / self.heat.asked } else { 1.0 }
+    }
 }
 
 /// Pipes for heating that several groups share: metres, W/(m·K) and the surroundings.
@@ -319,9 +326,6 @@ fn summer(rules: &Rules, r: &mut Reader, usage: u8, g: &mut crate::flat_building
             return Err("building: hot water below 0".into());
         }
         let by = r.index(2)?;
-        if by == 2 && links.iter().any(|l| l.net.is_some()) {
-            return Err("building: a part of a group with heaters beside the warm coil of a ventilation unit, whose part of the heating is not known".into());
-        }
         Heaters::Pipes { litres, taps: TapLosses::of(theta, inside, outside, b).plugs(plugs(usage)), net: if by == 1 { Some(network(r)?) } else { None }, by_unit: by == 2 }
     };
     Ok(Summer { facets, slow, asked, heat, fans, aired, heaters, links, warms: 1.0 })
@@ -670,11 +674,8 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<DhBuilding> {
     let sunspaces = sunspace::read(r, zones.iter_mut().map(|z| &mut z.zone).collect())?;
     let hosts = zones.iter_mut().flat_map(|z| z.summer.iter_mut().map(|s| (z.zone.usage, s)));
     let hosts = hosts.map(|(usage, s)| {
-        let (own, by_unit) = match &mut s.heaters {
-            Heaters::Own { equipment, .. } => (Some(equipment), false),
-            Heaters::Pipes { by_unit, .. } => (None, *by_unit),
-        };
-        Host { usage, heat: &s.heat, asked: &mut s.asked, own, by_unit }
+        let own = if let Heaters::Own { equipment, .. } = &mut s.heaters { Some(equipment) } else { None };
+        Host { usage, heat: &s.heat, asked: &mut s.asked, own }
     });
     let mut beside = beside::read(rules, r, hosts.collect(), false)?;
     let own = || zones.iter().flat_map(|z| z.summer.iter().map(|s| &s.heaters));
@@ -1003,7 +1004,7 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
             warm_up(&mut given[o.group], more);
         }
         // The coils of the ventilation units, and the pipes to them. Nothing cools, and the moisture stays that of the first calculation.
-        walk.coils(x, i, &mut gs, |_| [false; 2], false, |place, _, _, w| asks[place] = w.heat + w.frost);
+        walk.coils(x, i, &mut gs, |_| [false; 2], |k| [parts[k].of_the_unit(), 1.0], false, |place, _, _, w| asks[place] = w.heat + w.frost);
         for c in &building.coils {
             let (first, s) = walk.system(x, c.system);
             pipes_to_a_unit(rules, c, s, asks[c.system], air.t_e, &mut given[first..])?;
