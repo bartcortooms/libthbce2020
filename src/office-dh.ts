@@ -241,11 +241,13 @@ function basisOf({ comfortProfile }: OfficeEquipment, building: Building): DhCal
   return basis.kind === 'OWN_HYPOTHESES' ? { ...basis, profile: comfortProfile as DhComparisonProfile } : basis
 }
 
-/** @internal The first hour of that year, with all that is checked before it. */
-export function startOfficeDh({ equipment, unsupported }: OfficeDhPlan, building: Building, weather: ResidentialEvaluationWeather): void {
+/** @internal That year before its first hour, for one group among the others of its zone. */
+export function beginOfficeDh({ equipment, unsupported }: OfficeDhPlan, { building, weather, among }: { readonly building: Building; readonly weather: ResidentialEvaluationWeather; readonly among?: AmongGroups }): GroupYear<OfficeDhYear> {
   if (unsupported !== undefined) throw new Error(unsupported.map(({ message }) => message).join(' '))
-  firstHourAlone(officeDhYear({ building, weather: preparedWeather({ building }, weather, 'dh').data, equipment }))
+  return officeDhYear({ building, weather: preparedWeather({ building }, weather, 'dh').data, equipment, ...(among && { among }) })
 }
+/** @internal Its first hour, with all that is checked before it. */
+export const startOfficeDh = (plan: OfficeDhPlan, building: Building, weather: ResidentialEvaluationWeather): void => firstHourAlone(beginOfficeDh(plan, { building, weather }))
 
 export async function evaluateOfficeDh({ equipment, unsupported }: OfficeDhPlan, building: Building, preflight: Admission, weather: ResidentialEvaluationWeather,
   recording: ComfortRecording | undefined, assumptions: readonly ResidentialAssumption[],

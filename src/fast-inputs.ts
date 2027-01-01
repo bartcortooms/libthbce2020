@@ -6,6 +6,7 @@ export { planOf } from './study.js'
 export { startBbioParts, startYear, startZones } from './start-year.js'
 // For homes in several groups or zones.
 export { zoneOfGroups } from './groups.js'
+export { checkedOffices, haveOffices, startOffices } from './office-groups.js'
 export { zonesOf } from './zones-of-groups.js'
 export { peopleOfZone, sharedInZones } from './groups-together.js'
 export { meanHome } from './method/authoring/mean-home.js'
