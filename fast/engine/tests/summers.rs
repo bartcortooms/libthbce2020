@@ -942,6 +942,19 @@ fn a_buffer_tank_in_summer() {
     near(buffered, cooled, 0.01 * (warm - cooled));
 }
 
+/// An element for another part of the tank of a heat pump than half, as in `energy.rs`. What the tank loses warms the rooms.
+#[test]
+fn a_tank_with_an_element_for_a_part_of_it() {
+    let mut s = site();
+    let emitter = [0.95, 0.5, 0.0, 0.4, 0.0, 1.0];
+    let [half, same, small] = [&[1.0][..], &[5.0, 0.5], &[5.0, 0.3]].map(|kind| {
+        let own = common::home_with_a_second_heater(&joined(&[kind, &[0.0, 2.0, 3.0, 3.0, 500.0]])).own;
+        s.run(&house_with(&s, &known_house(), &emitter, &own, &[]))
+    });
+    println!("summer with an element for half of the tank {} and for 30 % {}", half[0], small[0]);
+    assert!(half == same && small[0] != half[0] && (small[0] / half[0] - 1.0).abs() < 0.01);
+}
+
 /// Water above 100 °C as in `energy.rs`: the year goes on, and its last number counts these hours, which is 0 elsewhere.
 #[test]
 fn heating_water_above_100_degrees() {

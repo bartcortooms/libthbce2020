@@ -95,21 +95,29 @@ fn hours(r: &mut Reader) -> R<TankHours> {
 /// - 1, an electric element in it: hours, hysteresis, zone of its sensor and zone of its heat from 1 to 4, W. `Type_prod_stockage` 1 (p. 1155). It warms the upper half (`f_aux` 0.5), so its zone is 3 unless the project says otherwise;
 /// - 2, a boiler with an exchanger in it: hours, hysteresis, zone of its sensor, lowest zone of the exchanger, its height as a part of the tank, and W/K (6 for each litre is the default);
 /// - 3, an electric element in a second tank, from which the hot water leaves (`Type_prod_stockage` 2, `two-tanks-in-series`, p. 1161). First that tank: litres, W/K, highest temperature and setpoint, °C. Then the numbers of 1, with zones of that tank;
-/// - 4, a boiler in a second tank: that tank as in 3, then the numbers of 2, with the litres of that tank for the default.
+/// - 4, a boiler in a second tank: that tank as in 3, then the numbers of 2, with the litres of that tank for the default;
+/// - 5 and 6, as 1 and 2 with another part of the tank than half, `f_aux` (pp. 1091 and 1153): that part, more than 0 and less than 1, stands directly behind the 5 or the 6, and then the numbers of 1 or 2. A part under 0.0001 or over 0.9999 is refused, a limit of ours. The two upper zones share it and the two lower ones have the rest, so a
+///   zone is not a quarter of the height then. The element stays in the zone that is given, and warms that one and those above it (Eq. 1815, p. 1110).
 ///
-/// The second tank stands where the first one does. The boiler of 2 and 4 is the one behind the heat pump that warms the first tank: backup 2 or 3 in `heaters`, or a heater
+/// The second tank stands where the first one does. The boiler of 2, 4 and 6 is the one behind the heat pump that warms the first tank: backup 2 or 3 in `heaters`, or a heater
 /// of a generation in `flat_building_cep.rs`, which start one after the other. Behind a heat pump for hot water alone it may be any boiler, see `heaters`. It gives the tank what the heat pump could not in the same hour, and then the rooms.
 pub(crate) fn tank(r: &mut Reader) -> R<Tank> {
+    tank_with(r, false)
+}
+
+/// `heating_water`: the hot water is made by an exchanger beside it.
+pub(crate) fn tank_with(r: &mut Reader, heating_water: bool) -> R<Tank> {
     let [litres, ua] = r.list()?;
     let when = hours(r)?;
     let hysteresis = r.num()?;
     let sensor = r.index(4)?;
     let [theta_max, setpoint, departure] = r.list()?;
     let tank = Tank::new(&TankData { litres, insulation: Insulation::Certified(ua), row: TankRow::Other, hours: when, hysteresis, sensor, theta_max, setpoint, departure })?;
-    let kind = r.index(4)?;
-    if kind == 0 {
-        return Ok(tank);
-    }
+    let (kind, part) = match r.index(6)? {
+        0 => return Ok(tank),
+        k if k > 4 => (k - 4, Some(r.num()?)),
+        k => (k, None),
+    };
     let second = if kind > 2 {
         let [litres, ua, theta_max, setpoint] = r.list()?;
         Some(TankData { litres, insulation: Insulation::Certified(ua), theta_max, setpoint, sensor: 1, ..tank.data })
@@ -122,6 +130,10 @@ pub(crate) fn tank(r: &mut Reader) -> R<Tank> {
     let tank = match second {
         Some(d) => tank.with_second(Tank::new(&d)?.with_element(element)?)?,
         None => tank.with_element(element)?,
+    };
+    let tank = match part {
+        Some(part) => tank.with_part(part, heating_water)?,
+        None => tank,
     };
     exchanger.map_or(Ok(tank.clone()), |x| tank.with_boiler(x))
 }
@@ -255,7 +267,7 @@ fn water_of_a_tank(r: &mut Reader, kind: usize, ground: Option<&Ground>) -> R<Wa
         return Ok(WaterSource::Element { tank, power: r.num()? });
     }
     let exchanger = Exchanger { zone: r.index(4)?, height: r.num()?, ua: Some(r.num()?) };
-    exchanger.check()?;
+    tank.holds(&exchanger)?;
     Ok(if kind == 2 {
         WaterSource::HeatingPump { tank, exchanger, table: table(r, on_the_ground(ground, [Machine::HotWater, Machine::HotWaterFromProbes, Machine::HotWaterFromSoil]))?, limits: limits(r, false)?, counted: r.num()? }
     } else {
@@ -377,7 +389,7 @@ pub(crate) fn heaters(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equip
         WaterSource::Solar(solar_water(r)?)
     } else if kind == 7 {
         let (tank, exchanger) = (tank(r)?, Exchanger { zone: r.index(4)?, height: r.num()?, ua: Some(r.num()?) });
-        exchanger.check()?;
+        tank.holds(&exchanger)?;
         WaterSource::BoilerTank { tank, exchanger }
     } else {
         water_of_a_tank(r, kind, ground.as_ref())?

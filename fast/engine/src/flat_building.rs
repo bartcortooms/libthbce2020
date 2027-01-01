@@ -143,7 +143,7 @@ fn lamps(rules: &Rules, r: &mut Reader, usage: u8, windows: usize, installed: bo
         }
         let lit = if installed {
             let l = Installed { power: r.num()?, idle: r.num()?, presence: r.index(4)? as u8, control: r.index(4)? as u8, divided: r.index(2)? == 2, wanted: r.num()?, per_lux: r.num()? };
-            if !(l.power >= 0.0 && l.idle >= 0.0 && l.wanted >= 0.0 && l.per_lux >= 0.0) || (usage, room) == (3, 0) && l.power > 0.0 && l.power < 10.0 && l.per_lux == 0.0 {
+            if !(l.power >= 0.0 && l.idle >= 0.0 && l.wanted >= 0.0 && l.per_lux >= 0.0) {
                 return Err("building: lamps with a power or a light that is not possible".into());
             }
             installed_lamps(rules, usage, room, share, daylight, &l)

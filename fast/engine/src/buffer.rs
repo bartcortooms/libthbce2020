@@ -14,7 +14,7 @@
 //!
 //! 1. The tank as `flat_plant::tank` reads it: litres; W/K that it loses; the hours of its heater, 0 always, 1 at night, 2 by day; its hysteresis, 2 K by default; the zone of its sensor from 1 at the bottom to 4 (1 if nobody knows); its highest temperature; its setpoint, °C,
 //!    `θc_base`, at least the warmest departure of the pipes at design (p. 1156) and better above it, because water that is no warmer than the departure of the hour does not leave (Eq. 1794); then 0 in the place of the temperature of hot water, which the pipes decide here;
-//!    and its second heater: 0 none, 1 an electric element in it, or 3 one in a second tank behind it. Their electricity counts with the heating.
+//!    and its second heater: 0 none, 1 or 5 an electric element in it, or 3 one in a second tank behind it. Their electricity counts with the heating.
 //! 2. `zp,ch`, the zone from which the pipes take their water, and `zinj,ch`, that into which it comes back, from 1 to 4, usually 4 and 1. Of two tanks the first is a zone of the second tank and the other one of the first. In one tank the first is not below the other (p. 1093).
 //! 3. How the heat pump is connected, `Type_Raccordement_Base` (p. 1155): 0 by pipes at the bottom and the top, without an element in the same tank (p. 1098), or 1 by an exchanger in the tank, and then its lowest zone, its height as a part of the tank, and W/K (6 for each litre is the default).
 
@@ -59,7 +59,7 @@ impl Buffer {
         let (leaves, returns) = (r.index(4)?, r.index(4)?);
         let exchanger = if r.flag()? { Some(Exchanger { zone: r.index(4)?, height: r.num()?, ua: Some(r.num()?) }) } else { None };
         if let Some(x) = &exchanger {
-            x.check()?;
+            tank.holds(x)?;
         }
         if leaves == 0 || returns == 0 || !tank.in_two() && leaves < returns {
             return e("the water for the heating leaves and comes back in zones from 1 to 4, and in one tank it does not leave below the zone of its return (p. 1093)");
