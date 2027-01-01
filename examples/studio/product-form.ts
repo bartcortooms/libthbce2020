@@ -31,13 +31,12 @@ export function valueRow(
     wrong(key)
   )
 }
-/** One choice, in the same way. */
-export function choiceRow<Key extends 'exchanger'>(
-  key: Key,
-  inputs: Inputs,
-  options: readonly Option<Answers[Key]>[],
-  note: string
-) {
+const proofs = (): Option<'declared' | 'certified'>[] => [
+  ['declared', L('non', 'no')],
+  ['certified', L('oui', 'yes')]
+]
+/** Whether there is a certificate, in the same way. */
+export function proofRow<Key extends 'exchanger' | 'airProof' | 'splitProof'>(key: Key, inputs: Inputs, note: string) {
   const { own, answers } = describedBy(inputs)
   return h(
     'div.probeRow',
@@ -47,7 +46,7 @@ export function choiceRow<Key extends 'exchanger'>(
       h('small', note),
       own[key] === undefined ? assumedMark() : unsure(key)
     ),
-    h('span.field', select(key, answers, options)),
+    h('span.field', select(key, answers, proofs() as Option<Answers[Key]>[])),
     wrong(key)
   )
 }
