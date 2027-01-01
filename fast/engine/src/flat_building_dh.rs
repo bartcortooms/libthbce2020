@@ -1003,9 +1003,8 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
             given[o.group].q_req_gen_ch += more.q_req_gen_ch;
             warm_up(&mut given[o.group], more);
         }
-        // The coils of the ventilation units, and the pipes to them. Nothing cools (p. 1399). The second calculation finds the humidity of the air again (p. 358), and no page leaves it out of the summer: the rooms get the air of both, as in the use of energy.
-        // `air-for-the-balance-of-water` says that the first air stays here, because no coil dries it. But a unit that heats can blow in more air than it did at first.
-        walk.coils(x, i, &mut gs, |_| [false; 2], |k| [parts[k].of_the_unit(), 1.0], |place, _, _, w| asks[place] = w.heat + w.frost);
+        // The coils of the ventilation units, and the pipes to them. Nothing cools, and the moisture stays that of the first calculation (how_to_use of `air-for-the-balance-of-water`).
+        walk.coils(x, i, &mut gs, |_| [false; 2], |k| [parts[k].of_the_unit(), 1.0], false, |place, _, _, w| asks[place] = w.heat + w.frost);
         for c in &building.coils {
             let (first, s) = walk.system(x, c.system);
             pipes_to_a_unit(rules, c, s, asks[c.system], air.t_e, &mut given[first..])?;

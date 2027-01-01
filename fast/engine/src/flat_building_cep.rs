@@ -1485,7 +1485,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
         })?;
         if with_coils {
             let left = |place: usize| [warmed_by[place].is_some_and(|m| makers[m].left_over()), cooled_by[place].is_some_and(|m| coolers[m].left_over())];
-            walk.coils(x, i, &mut gs, left, |k| parts[k].of_the_units(), |place, _, _, w| {
+            walk.coils(x, i, &mut gs, left, |k| parts[k].of_the_units(), true, |place, _, _, w| {
                 book.used[at[units[place].0]][VENTILATION] += w.fans;
                 asks[place] = [w.heat + w.frost, w.cold];
             });
