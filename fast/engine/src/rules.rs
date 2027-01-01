@@ -101,6 +101,8 @@ rules! {
     negative_base: NegativeBase = "extract-ventilation-of-a-dwelling.negative-normal-flow" { Keep = "keep-it", Zero = "at-least-0" }
     rest_beside_water: RestBesideWater = "heat-pump-in-an-hour.power-at-rest-beside-hot-water" { TimeLeft = "time-left", WholeHour = "whole-hour" }
     thermostat_losses: ThermostatLosses = "tank-thermostat.which-losses" { HourBefore = "hour-before", ThisHour = "this-hour" }
+    /// Only for the last pass of a tank with an exchanger beside it, `Tank::keeps_a_loop_warm`. Main and second heater.
+    loop_water: LoopWater = "tank-thermostat.water-for-a-loop" { Counts = "counts", DoesNotCount = "does-not-count" }
     /// Only for a tank of heating water, `buffer.rs`: whether its heater keeps it warm outside the heating season.
     summer_buffer: SummerBuffer = "tank-thermostat.days-without-hot-water" { StaysWarm = "stays-warm", SwitchedOff = "switched-off" }
     exactly_warm: ExactlyWarm = "tank-draw.exactly-warm-enough" { Warmer = "warmer", AtLeast = "at-least-as-warm" }
@@ -212,6 +214,8 @@ rules! {
     water_time: WaterTime = "HOT_WATER_TIME_PER_MACHINE" { Published = "published", Closest = "closest" }
     /// `closest`: `Tank::in_steps_of_the_second`, for two tanks one behind the other.
     draw_steps: DrawSteps = "DRAW_BY_THE_SECOND_TANK" { Published = "published", Closest = "closest" }
+    /// `closest`: `Plate::hour_by_what_is_owed`, for a tank with an exchanger beside it. For the water of the heat pump of such a tank before a second heater, the heat of its table in the hour before counts, without its limits of use.
+    tank_exchanger: TankExchanger = "TANK_EXCHANGER_BY_WHAT_IS_OWED" { Published = "published", Closest = "closest" }
 }
 
 /// The readings of the library libthbce2020 0.14.0 as published, where they are not those of the specification.

@@ -99,6 +99,13 @@ describe('the rules of the equipment', () => {
     expect(said(unknown)).toEqual(['HOT_WATER_AT_FULL_LOAD', 'BOILER_ELECTRICITY_ON_ONE_LINE', 'WOOD_BOILER_LOSS_OF_2012'])
   })
 
+  it('names the tank with an exchanger for the hot water beside it', () => {
+    const study = onWood(flatsOf(built(library.exampleCombi()), 4)), named = () => namedIn('cep', ruled(study)).includes('TANK_EXCHANGER_BY_WHAT_IS_OWED')
+    expect(named()).toBe(false)
+    study.installation.components[0].installation.tank = { exchangerForHotWater: { kind: 'PLATE_EXCHANGER_BESIDE_TANK' } }
+    expect(named()).toBe(true)
+  })
+
   it('names the draw from two tanks only when the second one is larger, and at most twice as large', () => {
     const drawn = [99, 100, 101, 200, 201].filter(volume => {
       const study = flatsOf(built(exampleHouse('air-water')), 4), pump = pumpIn(study)

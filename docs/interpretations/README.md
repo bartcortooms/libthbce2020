@@ -494,4 +494,5 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-642 | Equipment of a school canteen in a study file | [Teaching](teaching.md#dh-and-cep-of-school-canteens) |
 | AMB-643 | DH and Cep of sports halls | [Sports halls](sports-halls.md#dh-and-cep-of-sports-halls) |
 | AMB-644 | Equipment of a sports hall in a study file | [Sports halls](sports-halls.md#sports-halls-and-canteens-in-a-study-file) |
+| AMB-645 | What a tank of heating water owes, closest to official results | [Shared boilers and heat networks](shared-boilers.md#heat-networks) |
 | AMB-646 | DH and Cep of school canteens | [Teaching](teaching.md#dh-and-cep-of-school-canteens) |

@@ -506,6 +506,17 @@ export const officialDifferences = {
     evidence: 'We found it on rset-y. With it the electricity for hot water and the energy for heating agree with the file, and Cep goes from 5 % too high to within 0.3 % in both buildings. rset-u, whose second tank is the smaller one, does not change, and its energy for hot water agreed already. That speaks against steps of the larger tank. No other study has two tanks.',
     effect: 'None: it has one tank'
   },
+  TANK_EXCHANGER_BY_WHAT_IS_OWED: {
+    subject: 'Tank of heating water with an exchanger for the hot water beside it, Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'What the tank owes from the hour before counts as draws with the hot water of the hour, apart from what it owes to the loop. Draws last 8 minutes and their number goes to the nearest whole number. The tank gives water as long as its top is warm enough. The loop takes what one zone can give, and the pump of the draws rests in an hour without one. The water in the exchanger of the heat pumps is warmer than the tank by the heat asked, or by the most that they could give in the hour before if that is less.',
+    published: 'The number of draws follows from the hot water of the hour alone and is rounded up. A single draw counts for 0.26 h. At most four passes leave the tank. The loop gets all of its heat or none, and what it misses is asked again as hot water. The text gives no limit for the heat that makes the water in the exchanger warmer, and by the text we take the most of the same hour (AMB-060).',
+    source: 'Annexe III §9.12, pp. 1129 to 1140, Eqs. 1868 to 1873, 1883 and 1909 to 1911, with §9.14',
+    appliesTo: 'A tank of heating water with an exchanger beside it that makes the hot water (AMB-499)',
+    words: { cep: 'tank-exchanger' }, closest: ['cep'], confidence: 'MEDIUM',
+    evidence: 'It fits nearly every hour, in one building, rset-al: when the heat pumps start, the water of the tank, the draws and what is owed. The heat pumps start otherwise in 14 hours of the year. The substation gives 1 % too much in a week of January, and a quarter too much in a week of July, when that is almost nothing. Nothing else tests it.',
+    effect: 'None on the example house: it has no such tank'
+  },
   BOILER_ELECTRICITY_ON_ONE_LINE: {
     subject: 'Electricity of a gas or wood boiler, Cep',
     status: 'OWN_HYPOTHESIS',

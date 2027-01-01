@@ -140,6 +140,8 @@ const restsByCooling = (study: Ruled) =>
     ({ heating }) => heating && 'cooling' in heating && heating.cooling !== undefined && !hasOneShare(heating)
   )
 const boilers: readonly unknown[] = ['NATURAL_GAS_CONDENSING_BOILER', 'NATURAL_GAS_BOILER', 'WOOD_BOILER']
+/** A tank of heating water, with an exchanger beside it that makes the hot water. */
+const hasTankWithExchanger = (study: Ruled) => hasPart(study, part => part.exchangerForHotWater !== undefined)
 /** Two tanks, of which the second is larger than the first and at most twice as large. */
 const hasLargerSecondTank = (study: Ruled) =>
   hasPart(study, ({ volume, backup }) => {
@@ -726,6 +728,14 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
         L(
           'Seule l’eau froide remplace l’eau chaude puisée dans le ballon. Dans le texte, elle se mélange au retour de la boucle.',
           'Only cold water replaces the hot water drawn from the tank. In the text it mixes with what comes back from the loop.'
+        )
+      ),
+    TANK_EXCHANGER_BY_WHAT_IS_OWED: study =>
+      rule(
+        hasTankWithExchanger(study),
+        L(
+          'La chaleur que le ballon doit encore compte comme de l’eau puisée, et la boucle prend ce qu’il peut donner. Dans le texte, elle reçoit tout ou rien.',
+          'The heat that the tank still owes counts as water drawn, and the loop takes what the tank can give. In the text the loop gets all of its heat or none.'
         )
       ),
     DRAW_BY_THE_SECOND_TANK: study =>
