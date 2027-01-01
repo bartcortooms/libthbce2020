@@ -50,11 +50,9 @@ const REDUCTION = { NONE: 1, PRESENCE: 0.9, COUNT_OR_CO2: 0.8 }
 /** The project gives the area of all ducts of a side together, so each terminal gets its part by flow. */
 function sideOf({ terminals, ducts }, recirculates = false) {
   const byFlow = ducts.areaM2 === 'DEFAULT', share = ducts.shareInHeatedVolume === 'DEFAULT' ? 0.75 : ducts.shareInHeatedVolume
-  const wider = terminals.some(({ extraFlow = 0, flowInUse }) => extraFlow > flowInUse), most = ({ extraFlow = 0, flowInUse }) => Math.max(extraFlow, flowInUse)
-  const all = terminals.reduce((sum, terminal) => sum + most(terminal), 0)
-  // The engine takes the larger of the two for each terminal and the library for all together.
-  refuse(!byFlow && wider && terminals.length > 1, 'VENTILATION', 'ducts of a given area for terminals of which some have more air against heat than in use')
-  const area = terminal => byFlow ? 0.05 * most(terminal) : wider ? Math.max(ducts.areaM2, 0.05 * all) : all === 0 ? ducts.areaM2 / terminals.length : ducts.areaM2 * most(terminal) / all
+  const all = terminals.reduce((sum, { flowInUse }) => sum + flowInUse, 0)
+  // The engine gives those with more air against heat than in use the area of Eqs. 760 and 761 by itself.
+  const area = ({ flowInUse, extraFlow = 0 }) => byFlow ? 0.05 * Math.max(extraFlow, flowInUse) : all === 0 ? ducts.areaM2 / terminals.length : ducts.areaM2 * flowInUse / all
   return [DUCTS.indexOf(ducts.leakageClass), 1, share, ...list(terminals.map(terminal => [terminal.flowInUse, ...(recirculates ? [terminal.freshFlowInUse ?? terminal.flowInUse] : []), terminal.flowWhenEmpty, recirculates ? 1 : factorOf(REDUCTION, terminal.control), factorOf(EXCESS, terminal.excess), terminal.extraFlow ?? 0, area(terminal)]))]
 }
 const WHEN = ['SUMMER_NIGHTS', 'NIGHTS', 'SUMMER', 'ALWAYS']
