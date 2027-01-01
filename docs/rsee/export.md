@@ -48,7 +48,7 @@ They change nothing in the Bbio. `report.approximated` has a line for what the d
 
 | Field | Value |
 | --- | --- |
-| Equipment, heat networks, plants on walls | None |
+| Equipment, heat networks | None |
 | `Mode` | 0: the Bbio only |
 | `PEF_bois`, `PEF_rdch` | 1, the factors of the decree |
 | `Zone_Ete_Int_Lit` | 1, more than 10 km from the sea (`SUMMER_ZONE`) |

@@ -335,6 +335,13 @@ const towardsUnheated = ({ building: { zones } }: Ruled) =>
     )
   )
 type Surface = Pick<Building['envelope']['walls'][number], 'declaredEffectiveBoundary' | 'opaqueSolar'>
+/** Plants on a wall or roof, which then keeps the solar factors of the text. */
+const planted = ({ building: { envelope } }: Ruled) =>
+  [...envelope.walls, ...envelope.roofs].some(
+    ({ declaredEffectiveBoundary, opaqueSolar }: Surface) =>
+      declaredEffectiveBoundary?.factorSource === 'VEGETATED' ||
+      (opaqueSolar?.exposure === 'EXTERIOR' && opaqueSolar.factorSource === 'VEGETATED')
+  )
 /** Trees do not count: the rule leaves them before the walls (AMB-365). */
 const hasHorizon = (surface: Surface) =>
   [surface.declaredEffectiveBoundary, surface.opaqueSolar].some(
@@ -571,12 +578,20 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     NO_ASSUMED_HOT_WATER: noAssumedWater,
     CROSSING_AS_ENTERED: crossedInFile,
     AIR_BETWEEN_STOREYS: betweenStoreys,
-    OPAQUE_WINTER_FACTOR: () => [
-      L(
-        'Les murs et le toit gardent en été leur facteur solaire d’hiver. Le texte leur donne celui d’été.',
-        'Walls and roof keep their winter solar factor in summer. The text gives them that of summer.'
-      )
-    ],
+    OPAQUE_WINTER_FACTOR: study =>
+      planted(study)
+        ? [
+            L(
+              'Les murs et les toits sans plantes gardent en été leur facteur solaire d’hiver. Le texte leur donne celui d’été.',
+              'Walls and roofs without plants keep their winter solar factor in summer. The text gives them that of summer.'
+            )
+          ]
+        : [
+            L(
+              'Les murs et le toit gardent en été leur facteur solaire d’hiver. Le texte leur donne celui d’été.',
+              'Walls and roof keep their winter solar factor in summer. The text gives them that of summer.'
+            )
+          ],
     WINDOW_FACTORS_BY_SEASON: study =>
       rule(
         study.building.envelope.windows.some(({ assembledSolarFactors: factors }) =>

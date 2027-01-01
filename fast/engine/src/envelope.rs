@@ -293,13 +293,40 @@ pub struct Facet {
     pub around: bool,
     /// Any thermal bridge. It keeps its horizon under the rule NO_HORIZON_ON_WALLS.
     pub bridge: bool,
+    pub planted: Option<Planted>,
     pub masks: Masks,
+}
+
+/// A wall or a roof with plants, `opaque-walls` (Table 48, p. 289, and Eq. 293, p. 291): the m² that take all sunlight while they have leaves, outside the adaptive comfort period and in it, and the two hours between which that is, 2161 and 6553 by convention.
+/// The hours are counted from 1 (reading number-of-the-hour), and neither of the two is in the season.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Planted {
+    pub sun: f64,
+    pub summer: f64,
+    pub from: f64,
+    pub to: f64,
+}
+
+impl Facet {
+    /// Eqs. 292 and 293 (p. 291): the m² that take all sunlight in hour `h` of the year, counted from 1.
+    #[inline]
+    pub fn takes(&self, h: f64) -> f64 {
+        match self.planted {
+            Some(p) if p.from < h && h < p.to => p.sun,
+            _ => self.sun,
+        }
+    }
+    /// The same wall in the adaptive comfort period, where `sun` m² without leaves take all sunlight (Eq. 291).
+    pub fn in_summer(&self, sun: f64) -> Facet {
+        Facet { sun, planted: self.planted.map(|p| Planted { sun: p.summer, ..p }), ..self.clone() }
+    }
 }
 
 /// phi_sh of every hour in W, for facets.
 pub fn heat_on_facets(rules: &Rules, suns: &mut Suns, climate: &Climate, facets: &[Facet], alb: [f64; 2]) -> Vec<f64> {
     let mut sky = 0.0;
     let mut views: Vec<(View, f64)> = Vec::new();
+    let mut planted: Vec<(View, &Facet)> = Vec::new();
     let mut add = |v: View, a: f64| match views.iter_mut().find(|x| x.0 == v) {
         Some(x) => x.1 += a,
         None => views.push((v, a)),
@@ -313,7 +340,12 @@ pub fn heat_on_facets(rules: &Rules, suns: &mut Suns, climate: &Climate, facets:
         };
         if !f.around {
             sky += f.sky / 25.0 * 5.5 * plane(0.0, f.beta).cos_b.max(0.0);
-            add(View::new(f.alpha, f.beta, &masks), f.sun);
+            let view = View::new(f.alpha, f.beta, &masks);
+            if f.planted.is_some() {
+                planted.push((view, f));
+            } else {
+                add(view, f.sun);
+            }
         } else if rules.bridge_sun == BridgeSun::Closest {
             add(View::new(0.0, 0.0, &masks), f.sun);
         } else {
@@ -328,6 +360,11 @@ pub fn heat_on_facets(rules: &Rules, suns: &mut Suns, climate: &Climate, facets:
             for (x, r) in phi.iter_mut().zip(suns.get(rules, climate, v, alb).iter()) {
                 *x += a * (r.d + r.f + r.r);
             }
+        }
+    }
+    for (v, f) in planted {
+        for (i, (x, r)) in phi.iter_mut().zip(suns.get(rules, climate, v, alb).iter()).enumerate() {
+            *x += f.takes(i as f64 + 1.0) * (r.d + r.f + r.r);
         }
     }
     phi

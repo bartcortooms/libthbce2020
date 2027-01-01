@@ -499,3 +499,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-647 | Each use by itself, and Cep and Cep,nr as the sum over all areas | [Zones and groups that share their air](zones.md#several-uses-in-one-building) |
 | AMB-648 | Hot water of a building of which one use has none | [Zones and groups that share their air](zones.md#several-uses-in-one-building) |
 | AMB-649 | The equipment of several uses in a study file | [Zones and groups that share their air](zones.md#several-uses-in-one-building) |
+| AMB-657 | The season of plants on walls and of trees | [Walls, ground and unheated spaces](walls.md#walls-and-what-meets-them) |

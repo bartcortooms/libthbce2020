@@ -815,7 +815,7 @@ export class ModuleIntegrator {
             azimuthalMasks: solar.azimuthalMasks, nearMasks: solar.nearMasks,
             onHeadClearance: () => this.recordEq20Assumption(`Buffer plane ${plane.id}`) }, context);
         });
-        const factors = maskFactors(inSun, angles, hours(hour), context);
+        const factors = maskFactors(inSun, angles, hours(hour + 1), context);
         const irradiance = receivedBehindMasks(weather.directNormalRadiation, weather.diffuseHorizontalRadiation, angles, inSun, factors, context);
         const illuminance = receivedBehindMasks(directLux, diffuseLux, angles, inSun, factors, context);
         return { planeId: plane.id, directWattsPerM2: irradiance.direct, diffuseWattsPerM2: irradiance.diffuse,
@@ -1223,7 +1223,7 @@ export class ModuleIntegrator {
       new Set(this.building.zones.flatMap((zone) => zone.groups.map((group) => group.id))),
       weather,
       weatherSolarAngles,
-      hours(hour),
+      hours(hour + 1),
     ] as const;
     const bridgeRadiationByGroup = this.mode === CalculationMode.TH_D
       ? calculateDhThermalBridgeRadiationByGroup(
@@ -1329,7 +1329,7 @@ export class ModuleIntegrator {
           } else {
             // REQ-028 / REQ-033 / REQ-034 / REQ-040: Eqs. 12–25 with the official Gamma/Psi pair. The irradiance feeds
             // the gains; the illuminance feeds the shading law (Etp**) and the luminous fluxes FIt1/2/3 of the Einat chain.
-            const factors = maskFactors(bay.inSun, weatherSolarAngles, hours(hour), thBSolarContext);
+            const factors = maskFactors(bay.inSun, weatherSolarAngles, hours(hour + 1), thBSolarContext);
             irradiance = receivedBehindMasks(directRadiation, diffuseRadiation, weatherSolarAngles, bay.inSun, factors, thBSolarContext);
             illuminance = receivedBehindMasks(eDnLux, eDiLux, weatherSolarAngles, bay.inSun, factors, thBSolarContext);
             if (solarizedBuffer !== undefined) {
@@ -1837,13 +1837,14 @@ export class ModuleIntegrator {
             })
           );
           const irradiance = receivedBehindMasks(directOpaqueRadiation, diffuseOpaqueRadiation, weatherSolarAngles, inSun,
-            maskFactors(inSun, weatherSolarAngles, hours(hour), context), context);
+            maskFactors(inSun, weatherSolarAngles, hours(hour + 1), context), context);
           const opaqueSolarInput = {
               area: declared.area,
               uKBeta: declared.uValue,
               irradiance: wattsPerSquareMeter(irradiance.total),
               solar,
-              simulationTime: hours(hour),
+              // The seasons of plants and trees count the hours from 1 (AMB-657).
+              simulationTime: hours(hour + 1),
               context,
           };
           groupOpaqueSolarGain += getRawValue(this.mode === CalculationMode.TH_D

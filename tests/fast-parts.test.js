@@ -127,7 +127,7 @@ describe('a solar water heater', () => {
   agrees('turned from the south behind a hill and trees, with other zones and an element that works at night', () => {
     const house = exampleSolarWater(), water = house.installation.domesticHotWater
     Object.assign(water.collectors, { azimuthDeg: 70, tiltDeg: 55, farMasks: { kind: 'DECLARED', verticalPlanes: [],
-      azimuthalMasks: [{ kind: 'permanent', horizon: horizon(10, 25) }, { kind: 'deciduous', horizon: horizon(20, 40), vegetationStart: 2500, vegetationEnd: 7300 }] } })
+      azimuthalMasks: [{ kind: 'permanent', horizon: horizon(10, 25) }, { kind: 'deciduous', horizon: horizon(20, 40), vegetationStart: 2508, vegetationEnd: 7310 }] } })
     Object.assign(water.kit, { backupShare: 0.3, collectorAreaM2: 7, equivalentAreaM2: 5 })
     Object.assign(water.tank, { maximumTemperatureC: 62, exchangerHeightShare: 0.5 })
     water.controller = { programming: 'NIGHT_ONLY', hysteresis: { status: 'DECLARED', kelvin: 4 } }
