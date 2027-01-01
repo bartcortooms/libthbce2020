@@ -2,7 +2,7 @@
 //! calculated with the program of the specification. Everything goes in as numbers, by the layout of `flat_building_dh.rs`.
 
 mod common;
-use common::{a_network_for_each, boilers_for_the_hot_water, air_unit_rooms, air_units, block_boiler, block_generation, home_with, home_with_a_boiler, home_with_a_heat_pump, hot_weather, joined, list, listed, near, num, one_machine_for_air_and_water, read, second_heaters, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use common::{a_network_for_each, boilers_for_the_hot_water, air_unit_rooms, air_units, block_boiler, block_generation, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, hot_weather, joined, list, listed, near, num, one_machine_for_air_and_water, read, second_heaters, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
 use thbce::flat_dh::LOOK_DH;
 use thbce::{flat::Desk, flat_building_dh::VERSION, json::Json, pipes::{tap_correction, Bath}, schedule};
 
@@ -734,6 +734,26 @@ fn one_home_on_a_shared_generation() {
         assert_eq!(b[7..12], a[7..12]);
         assert!(b[0] > c[0] + 1.0 && c[0] > 100.0);
     }
+}
+
+/// Water above 100 °C as in `energy.rs`: the year goes on, and its last number counts these hours.
+#[test]
+fn heating_water_above_100_degrees() {
+    let mut s = site();
+    let emitter = [0.95, 0.5, 0.0, 0.4, 0.0, 1.0];
+    let home = home_with_little_water(0.02);
+    let v = house_with(&s, &known_house(), &emitter, &home.own, &[]);
+    let own = joined(&[&[1.0, 1.0], &home.own]);
+    let at = v.windows(own.len()).position(|x| x == own).unwrap();
+    let mut shared = v.clone();
+    shared.splice(at..at + own.len(), joined(&[&[0.0], &home.taps, &[1.0], &home.pipes]));
+    shared.extend(joined(&[&[0.0], &home.generation]));
+    let (a, b) = (s.run(&v), s.run(&shared));
+    println!("summer with water above 100 °C: {a:?} {b:?}");
+    near(b[0], a[0], 1e-9);
+    assert!(*a.last().unwrap() > 10.0 && a.last() == b.last());
+    // One number for the only group behind the two for the building, its seven and the three of its system.
+    assert_eq!(a.len(), 2 + 7 + 3 + 1);
 }
 
 /// Half of the home has a heat pump and the other half a gas boiler: as its own equipment, and as two generations, of which one heats a part of the group. Then the share of losses of `energy.rs`.

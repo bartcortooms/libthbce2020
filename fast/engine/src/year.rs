@@ -123,6 +123,13 @@ pub struct ColdPart {
     pub coil: Option<Coil>,
 }
 
+/// The part of the units that keep their temperature that has a declared fan, by the cooling, for the option only-with-declared-fans of `cooling-coils-of-the-emitters` (p. 527). Units that follow the need name their fans.
+fn declared(fans: &[LocalFan], coolers: &[ColdPart]) -> f64 {
+    let fans: f64 = fans.iter().filter(|f| f.coil_of.is_none()).map(|f| f.shares[1]).sum();
+    let units: f64 = if coolers.is_empty() { 1.0 } else { coolers.iter().filter(|c| c.coil.is_some_and(|c| !c.modulated)).map(|c| c.rooms).sum() };
+    if fans >= units - 1e-9 { 1.0 } else { fans / units }
+}
+
 /// What an hour of the rooms gives to the equipment.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Asked {
@@ -147,6 +154,8 @@ pub struct Given {
     pub q_req_gen_fr: f64,
     /// Electricity for heating, hot water and pumps, gas for heating and hot water, and electricity for cooling in the hour, Wh.
     pub used: [f64; 6],
+    /// Water in its pipes was colder than -50 or warmer than 100 °C: `room::extreme`.
+    pub extreme: bool,
 }
 
 /// The equipment of the house, or the conventional one of the Bbio.
@@ -975,12 +984,17 @@ impl<'a> Group<'a> {
 
         let made = r.usage.moisture(i, r.n_adeq, r.room.a_gr);
         // What dries the air changes neither the temperatures nor the need of this hour (component cooling-need-with-drying, p. 528).
-        let (water, latent) = if r.i_clim && n.q_sys_fr < 0.0 && plant.dries() && (rules.drying == Drying::EveryCoil || r.local.iter().any(|f| f.shares[1] > 0.0)) {
+        let by_fans = rules.drying == Drying::DeclaredFans;
+        let (water, latent) = if r.i_clim && n.q_sys_fr < 0.0 && plant.dries() && (!by_fans || r.local.iter().any(|f| f.shares[1] > 0.0)) {
+            // With that rule only units with a declared fan dry the air, each of its own part of the rooms. The fans that do not say whose they are belong to the units that keep their temperature, all in the same part.
+            let with_fans = if by_fans { declared(r.local, r.coolers) } else { 1.0 };
             // `cooler`: its number in the group, whose coils the fans name if they follow the need.
             let dried = |cooler: usize, part: f64, coil: &Coil, cold: f64| {
                 if !coil.modulated {
-                    return water_balance_with_drying(&e, made, r.volume, flows.rho_int, omega, part, coil.air(cold, now.i_mean, 0.0), true);
+                    let (end, cold) = water_balance_with_drying(&e, made, r.volume, flows.rho_int, omega, part * with_fans, coil.air(cold * with_fans, now.i_mean, 0.0), true);
+                    return if with_fans == 1.0 { (end, cold) } else { (with_fans * end + (1.0 - with_fans) * water_balance(&e, made, r.volume, flows.rho_int, omega), cold) };
                 }
+                let coil = &Coil { direct: coil.direct && !by_fans, ..*coil };
                 let fans = r.local.iter().zip(&self.speeds).filter(|f| f.0.coil_of == Some(cooler)).map(|(f, speed)| (f.shares[1], f.flow(*speed)));
                 water_balance_of_units(&e, made, r.volume, flows.rho_int, omega, part, coil, cold, now.i_mean, fans)
             };

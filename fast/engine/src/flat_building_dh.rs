@@ -104,6 +104,7 @@
 //! 3. For each system, zone by zone: hours in which it runs, in which the air goes past the exchanger, and with stronger ventilation.
 //! 4. For each generation of 9 the ten numbers of 7 in the answer of `flat_building_cep.rs`: kWh asked and given, hours in which something was missing, kWh lost by its tank, and whether that was cold.
 //! 5. If asked, every hour of the first group, `flat_dh::LOOK_DH` numbers each, then those of the next group.
+//! 6. Only if it happens in a group, as the last numbers: for each group the hours in which water in pipes for it was colder than -50 or warmer than 100 °C. The method has no limit there (p. 576, Table 95, p. 571).
 //!
 //! The first hour follows the rule `group-heat-balance.start-of-the-summer-year`: 19 °C and 18 °C in the mass, 19 °C in the mass of a day too, or repeated for the whole building until it ends as it began. `flat_dh.rs` always repeats it.
 
@@ -259,10 +260,7 @@ impl UnitPipes {
     /// The water of an hour in which the coils ask for `q` Wh. The rooms count as 20 °C.
     #[inline]
     pub fn hour(&self, q: f64, theta_e: f64) -> R<Water> {
-        let w = self.pipes.hour(q, 20.0, theta_e, self.coldest);
-        possible("the water for a ventilation unit", w.departure)?;
-        possible("the water for a ventilation unit", w.ret)?;
-        Ok(w)
+        Ok(self.pipes.hour(q, 20.0, theta_e, self.coldest))
     }
 }
 
@@ -783,16 +781,14 @@ impl Plant for Running<'_> {
                     Some((pipes, coldest)) => pipes.hour(need, theta_i, air.t_e, *coldest),
                     None => Water { q: need, ..Water::default() },
                 };
-                possible("the water of the heating", water.departure)?;
-                possible("the water of the heating", water.ret)?;
-                Ok(Given { q_req_gen_ch: water.q, ..recovered(rules, water.lost_inside + 0.6 * (0.5 * water.w_pump + lost)) })
+                Ok(Given { extreme: extreme("the water of the heating", water)?, q_req_gen_ch: water.q, ..recovered(rules, water.lost_inside + 0.6 * (0.5 * water.w_pump + lost)) })
             }
         }
     }
 }
 
 pub(crate) fn times(g: Given, homes: f64) -> Given {
-    if homes == 1.0 { g } else { Given { recup_conv: g.recup_conv * homes, recup_rad: g.recup_rad * homes, q_req_gen_ch: g.q_req_gen_ch * homes, q_req_gen_fr: g.q_req_gen_fr * homes, used: g.used.map(|x| x * homes) } }
+    if homes == 1.0 { g } else { Given { recup_conv: g.recup_conv * homes, recup_rad: g.recup_rad * homes, q_req_gen_ch: g.q_req_gen_ch * homes, q_req_gen_fr: g.q_req_gen_fr * homes, used: g.used.map(|x| x * homes), extreme: g.extreme } }
 }
 
 /// Component `recovered-losses` (pp. 1338 and 1339): half of it goes to the air of the next hour.
@@ -809,6 +805,8 @@ pub struct GroupDh {
     pub cold_tank: bool,
     pub hours_open: u32,
     pub hours_of_season: u32,
+    /// With water that `room::extreme` names.
+    pub hours_extreme: u32,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -860,8 +858,10 @@ impl<'a> Maker<'a> {
 /// An hour of the pipes to the coils of the unit `s`, which ask `heat` Wh, and what its groups get of it. `given` begins with the first group of its zone.
 fn pipes_to_a_unit(rules: &Rules, c: &UnitPipes, s: &AirSystem, heat: f64, theta_e: f64, given: &mut [Given]) -> R<Water> {
     let w = c.hour(heat, theta_e)?;
+    let too_far = extreme("the water for a ventilation unit", &w)?;
     for (g, size, flow) in shares_of_a_unit(s) {
         let g = &mut given[g];
+        g.extreme |= too_far;
         g.q_req_gen_ch += w.q * if w.runs { flow } else { size };
         warm_up(g, recovered(rules, 0.6 * size * (w.lost_inside + 0.5 * w.w_pump)));
     }
@@ -1064,6 +1064,7 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
             cold[k] = if tank[3] < 55.0 { cold[k] + 1 } else { 0 };
             out.groups[k].cold_tank |= cold[k] > 168;
             out.groups[k].hours_of_season += g.may_heat() as u32;
+            out.groups[k].hours_extreme += given[k].extreme as u32;
             g.end(i, given[k], plants[k].has_pipes() || piped[k], tank, &mut |t: &Trace| look(k, t))?;
         }
         if x.rooms[0].first_hour_only {
@@ -1083,6 +1084,7 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
 pub(crate) fn warm_up(g: &mut Given, more: Given) {
     g.recup_conv += more.recup_conv;
     g.recup_rad += more.recup_rad;
+    g.extreme |= more.extreme;
 }
 
 /// Eqs. 47 and 48: whether the hot water of a school is on, by the hour. It is off in the holidays. Nothing for another use, where it is always on.
@@ -1204,6 +1206,9 @@ impl Desk {
         out.extend(a.systems.iter().flatten().map(|n| *n as f64));
         out.extend(a.generations.iter().flat_map(|g| g.numbers()));
         out.extend(hours.into_iter().flatten());
+        if a.groups.iter().any(|g| g.hours_extreme > 0) {
+            out.extend(a.groups.iter().map(|g| g.hours_extreme as f64));
+        }
         Ok(out)
     }
 }
