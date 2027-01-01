@@ -250,7 +250,7 @@ impl Flat {
 impl Flat {
     /// Leaks and inlets of the house. The heights count from the floor of the zone: a common height above the sea only moves the pressure indoors.
     pub(crate) fn balance(&self, rules: &Rules, inlets: Inlets) -> R<AirBalance> {
-        AirBalance::new(&Rules { altitudes: Altitudes::Floor, ..rules.clone() }, self.leaks(rules, true), inlets, 0.0, 0.0, self.height)
+        Ok(AirBalance::new(&Rules { altitudes: Altitudes::Floor, ..rules.clone() }, self.leaks(rules, true), inlets, 0.0, 0.0, self.height)?.with_dry_air(dry_air(rules, true)))
     }
 
     /// The leaks of these rooms by themselves. `crossed`: air can cross the zone, by `air_crosses`.
@@ -305,6 +305,7 @@ impl Ready {
             fans: &[],
             local: &[],
             coil: Coil::REFRIGERANT,
+            coolers: &[],
             storage: None,
             omega_first: Some(omega0),
             start: Some([air0, air0, mass0, omega0]),
@@ -400,7 +401,7 @@ impl Place {
         let inlets = Inlets { self_regulating: false, m: 0.0, m_prime: 0.0, dp_1: 0.0, dp_2: 0.0, r: 1.0 };
         let ready = self.ready(rules, f, None, f.balance(rules, inlets)?, true);
         let rooms = ready.rooms(rules, Use::house(t, schedule), hours, &self.climate, f, None, follow)?;
-        let mut plant = BbioPlant::constant(&self.climate, f.supply, f.extract);
+        let mut plant = BbioPlant::constant(rules, &self.climate, f.supply, f.extract);
         Ok(BbioAnswer::new(run(&rooms, &mut plant, |t| look(&look_at(rules, t)))?, f.reference))
     }
 }

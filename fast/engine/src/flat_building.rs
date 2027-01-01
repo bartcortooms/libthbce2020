@@ -17,7 +17,7 @@
 //!      the list of these walls and bridges for the sun, each with its m² that take all sunlight, the same in the adaptive comfort period (only read for the summer comfort), alpha, beta, the flags `around` and `bridge` as for a facet of `flat.rs`,
 //!      and its mask; and the list of its windows towards the space, by their place from 0 among the windows of the group.
 //!      These walls and bridges are not in the conductance and the facets of the group. The areas for its leaks do count them. The windows are in its list like the others, with a share that opens of 0 (p. 255).
-//!    A space between groups of two zones is refused.
+//!    A space may stand between groups of several zones, and takes heat from all of them in the same hour. The groups in the list are then those of all these zones, by their number in the building.
 //!
 //! A zone:
 //! 1. Its use, `Usage_number` of Table 4 (p. 57): 1 houses, 2 collective housing (component `kind-of-residential-building`), 3 offices, 4 primary and 5 secondary
@@ -239,7 +239,7 @@ impl ZonePart {
             }
             let inlets = if inlets { g.inlets } else { none };
             let new = if self.exchange != Exchange::None { AirBalance::of_a_group } else { AirBalance::new };
-            all.push(new(rules, leaks, inlets, self.z, self.h_plancher, g.flat.height)?);
+            all.push(new(rules, leaks, inlets, self.z, self.h_plancher, g.flat.height)?.with_dry_air(dry_air(rules, self.usage <= 2)));
         }
         Ok(all)
     }
@@ -274,6 +274,20 @@ impl ZonePart {
     }
 }
 
+/// The zones in lists that share no sunspace. The zones between two that do join them, which changes nothing for them.
+fn together<'a>(zones: &'a [ZonePart], spaces: &[Sunspace]) -> Vec<&'a [ZonePart]> {
+    let (mut all, mut from, mut first) = (Vec::new(), 0, 0);
+    for (z, zone) in zones.iter().enumerate() {
+        first += zone.groups.len();
+        // A space with groups on both sides of this border holds the zones together.
+        if !spaces.iter().any(|s| s.sides.iter().any(|x| x.group < first) && s.sides.iter().any(|x| x.group >= first)) {
+            all.push(&zones[from..=z]);
+            from = z + 1;
+        }
+    }
+    all
+}
+
 impl Desk {
     /// Takes the timetables of a zone, in the form of `year/scenarios.json` of the specification (`schedule::read`), and gives their number, from 1.
     pub fn timetables(&mut self, text: &str) -> R<usize> {
@@ -285,7 +299,7 @@ impl Desk {
         Ok(self.others.len())
     }
 
-    /// The Bbio of a building, whose zones do not touch each other's results.
+    /// The Bbio of a building. Only a sunspace joins its zones.
     pub fn building_answer(&mut self, place: usize, rules: usize, zones: &[ZonePart], sunspaces: &[Sunspace], every_hour: bool) -> R<BuildingAnswer> {
         let r = &self.rules.get(rules).ok_or("flat: no such set of rules")?.1;
         make_schedules(rules, r, zones.iter().map(|z| z.timetables), &self.timetables, &self.others, &self.hours, &mut self.schedules)?;
@@ -294,36 +308,49 @@ impl Desk {
         let mut every = Vec::new();
         let spaces: Vec<Lit> = sunspaces.iter().map(|s| Lit::new(r, Calc::ThB, p, s)).collect();
         let mut first = 0;
-        for z in zones {
-            let usage = z.usage(rules, &self.timetables, &self.others, &self.schedules)?.1;
-            let s = usage.schedule;
-            let ready: Vec<Ready> = z.groups.iter().zip(z.balances(r, r.bbio_inlets != BbioInlets::None)?).map(|(g, b)| p.ready(r, &g.flat, g.lamps.as_ref(), b, windows_crossed(z.usage, g.crossed))).collect();
-            let rooms = ready.iter().zip(&z.groups).map(|(x, g)| x.rooms(r, usage, &self.hours, &p.climate, &g.flat, g.lamps.as_ref(), None)).collect::<R<Vec<_>>>()?;
-            let mut plants: Vec<BbioPlant> = z.groups.iter().map(|g| match z.usage {
-                1 | 2 => BbioPlant::constant(&p.climate, g.flat.supply, g.flat.extract),
-                n => BbioPlant::by_hours(&p.climate, s, bbio_flows_of_other_uses(n, g.flat.reference)),
-            }).collect();
-            let mut hours: Vec<Vec<f64>> = vec![Vec::new(); z.groups.len()];
+        for zones in together(zones, sunspaces) {
+            let (mut rooms, mut plants, mut ready) = (Vec::new(), Vec::new(), Vec::new());
+            for z in zones {
+                for (g, b) in z.groups.iter().zip(z.balances(r, r.bbio_inlets != BbioInlets::None)?) {
+                    ready.push(p.ready(r, &g.flat, g.lamps.as_ref(), b, windows_crossed(z.usage, g.crossed)));
+                }
+            }
+            let mut of = ready.iter();
+            for z in zones {
+                let usage = z.usage(rules, &self.timetables, &self.others, &self.schedules)?.1;
+                for (g, x) in z.groups.iter().zip(&mut of) {
+                    rooms.push(x.rooms(r, usage, &self.hours, &p.climate, &g.flat, g.lamps.as_ref(), None)?);
+                    plants.push(match z.usage {
+                        1 | 2 => BbioPlant::constant(r, &p.climate, g.flat.supply, g.flat.extract),
+                        n => BbioPlant::by_hours(&p.climate, usage.schedule, bbio_flows_of_other_uses(n, g.flat.reference)),
+                    });
+                }
+            }
+            let mut hours: Vec<Vec<f64>> = vec![Vec::new(); rooms.len()];
             let mut look = |k: usize, t: &Trace| {
                 if every_hour {
                     hours[k].extend_from_slice(&look_at(r, t));
                 }
             };
-            let results = if z.exchange != Exchange::None {
-                let before: Vec<&Lit> = spaces.iter().filter(|s| s.before(&(first..first + z.groups.len()))).collect();
-                run_zone(&rooms, z.exchange, (&before, first), &mut plants, look)?
-            } else {
+            let before: Vec<&Lit> = spaces.iter().filter(|s| s.before(&(first..first + rooms.len()))).collect();
+            first += rooms.len();
+            let results = if before.is_empty() && zones[0].exchange == Exchange::None {
                 let mut all = Vec::with_capacity(rooms.len());
                 for (k, (x, plant)) in rooms.iter().zip(&mut plants).enumerate() {
                     all.push(run(x, plant, |t| look(k, t))?);
                 }
                 all
+            } else {
+                let sizes: Vec<_> = zones.iter().map(|z| (z.groups.len(), z.exchange)).collect();
+                run_zones(&rooms, &sizes, (&before, first - rooms.len()), &mut plants, look)?
             };
             every.append(&mut hours);
-            first += z.groups.len();
-            let groups: Vec<BbioAnswer> = results.into_iter().zip(&z.groups).map(|(x, g)| BbioAnswer::new(x, g.flat.reference)).collect();
-            let parts: Vec<_> = groups.iter().zip(&z.groups).map(|(a, g)| (g.flat.reference, a.needs)).collect();
-            answers.push((total(&parts)?, groups));
+            let mut results = results.into_iter();
+            for z in zones {
+                let groups: Vec<BbioAnswer> = z.groups.iter().zip(&mut results).map(|(g, x)| BbioAnswer::new(x, g.flat.reference)).collect();
+                let parts: Vec<_> = groups.iter().zip(&z.groups).map(|(a, g)| (g.flat.reference, a.needs)).collect();
+                answers.push((total(&parts)?, groups));
+            }
         }
         let parts: Vec<_> = answers.iter().map(|(t, _)| (t.reference, t.needs)).collect();
         Ok(BuildingAnswer { total: total(&parts)?, zones: answers, hours: every })

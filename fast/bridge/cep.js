@@ -3,7 +3,7 @@
 import * as lib from './library.js'
 import { fansOf } from './fans.js'
 import { blindsIn, complete, hasColdWater, hasNormalWind, inletsOf, namesOf, openedBays, raw, roomsOf, rulesOfProfile } from './layout.js'
-import { coolingOf, emitterOf, equipmentOf, onRoomMachine } from './plant.js'
+import { burnsWood, coolingOf, emitterOf, equipmentOf, onRoomMachine } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { supportedCep } from './rules.js'
 
@@ -36,7 +36,8 @@ function officesOf({ input, prepared, office }) {
 
 /** The ids of the rules that a study asks for in place of the published ones, for the engine. */
 /** The library has one rule for the air around a tank in the Cep. The engine has a second one for a tank that only an electric element heats. */
-export const rulesOfCep = prepared => [...rulesOfProfile('cep', profileOf(prepared), supportedCep).flatMap(id => id === 'TANK_ROOM_20C' ? [id, 'ELECTRIC_TANK_ROOM_20C'] : [id]), ...readingsOf(prepared)]
+export const rulesOfCep = prepared => [...rulesOfProfile('cep', profileOf(prepared), supportedCep).flatMap(id => id === 'TANK_ROOM_20C' ? [id, 'ELECTRIC_TANK_ROOM_20C'] : [id]), ...readingsOf(prepared),
+  ...(rulesHere(prepared).has('STANDBY_OF_COOLING_MODE') ? ['OWN_REST_WHILE_COOLING=closest'] : [])]
 /** AMB-163: with both seasons, a machine that is asked for cold and gives none rests for the heating. */
 /** AMB-300: the power at rest of a machine that also heats the air of the rooms is that of the hot water only outside both seasons. */
 const readingsOf = ({ thc }) => ['heat-pump-in-an-hour.rest-of-a-reversible-machine=heating-unless-it-gives-cold',
@@ -123,7 +124,7 @@ export function contextOf({ building, thc }, rules, group) {
   return { forTheCep: true, group, usage: building.zones[0].usage, location: building.location, siteAltitude: thc.siteAltitude,
     blownDensity: thc.initialCheckpoint.state.previousSupply?.density,
     heater: sharedSystem || heatingInstallation || gasHeatingInstallation || sharedGasHeatingInstallation ? undefined : generators.heating,
-    waterHeater: generators?.ecs, timePerMachine: rules.has('HOT_WATER_TIME_PER_MACHINE'),
+    waterHeater: generators?.ecs, timePerMachine: rules.has('HOT_WATER_TIME_PER_MACHINE'), lossOf2012: rules.has('WOOD_BOILER_LOSS_OF_2012'), 
     ...(rules.has('SMALL_HEAT_PUMP_IN_FROST') ? { frost: 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' } : {}),
     ...(rules.has('GAS_HEATER_WITHOUT_DEFAULT_LOSS') ? { defaultLoss: 'OWN_HYPOTHESIS:GAS_HEATER_WITHOUT_DEFAULT_LOSS' } : {}) }
 }
@@ -152,11 +153,12 @@ export function cepOf({ building, thc }, dh, { used, bought, fuel, panels }) {
   const cooled = thc.cooling !== undefined
   refuse(!cooled && dh > 350 && (altitude === 400 || altitude === 800), 'ALTITUDE')
   const coolingLumpSum = cooled ? 0 : lib.calculateResidentialCoolingForfait(dh, climateZone, altitude).finalKwhPerM2
-  const [heating, hotWater, lighting, fans, pumps, cooling] = bought.map(wh => wh / area), [heatingFuel, hotWaterGas] = fuel.map(wh => wh / area)
-  // A stove burns wood and a boiler gas. No house has both for its rooms.
-  const [heatingGas, heatingWood] = thc.pelletHeatingInstallation ?? thc.manualLogHeatingInstallation ? [0, heatingFuel] : [heatingFuel, 0]
-  const electricity = heating + coolingLumpSum + hotWater + lighting + fans + pumps + cooling, burnt = heatingGas + hotWaterGas
-  return { cep: lib.ELECTRIC_PRIMARY_FACTOR * electricity + lib.NATURAL_GAS_PRIMARY_FACTOR * burnt + lib.WOOD_PRIMARY_FACTOR * heatingWood,
-    cepNr: lib.ELECTRIC_NONRENEWABLE_FACTOR * electricity + lib.NATURAL_GAS_NONRENEWABLE_FACTOR * burnt + lib.WOOD_NONRENEWABLE_FACTOR * heatingWood, dh, bought: { heating, hotWater, lighting, fans, pumps, cooling, coolingLumpSum, heatingGas, hotWaterGas, heatingWood },
+  const [heating, hotWater, lighting, fans, pumps, cooling] = bought.map(wh => wh / area), [heatingFuel, hotWaterFuel] = fuel.map(wh => wh / area)
+  // A stove or a wood boiler burns wood, and another boiler gas. No house has both for its rooms. A stove makes no hot water, so a gas heater may stand beside it.
+  const boiler = burnsWood(thc.sharedGasHeatingInstallation), stove = thc.pelletHeatingInstallation ?? thc.manualLogHeatingInstallation
+  const [heatingGas, heatingWood] = stove || boiler ? [0, heatingFuel] : [heatingFuel, 0], [hotWaterGas, hotWaterWood] = boiler ? [0, hotWaterFuel] : [hotWaterFuel, 0]
+  const electricity = heating + coolingLumpSum + hotWater + lighting + fans + pumps + cooling, burnt = heatingGas + hotWaterGas, wood = heatingWood + hotWaterWood
+  return { cep: lib.ELECTRIC_PRIMARY_FACTOR * electricity + lib.NATURAL_GAS_PRIMARY_FACTOR * burnt + lib.WOOD_PRIMARY_FACTOR * wood,
+    cepNr: lib.ELECTRIC_NONRENEWABLE_FACTOR * electricity + lib.NATURAL_GAS_NONRENEWABLE_FACTOR * burnt + lib.WOOD_NONRENEWABLE_FACTOR * wood, dh, bought: { heating, hotWater, lighting, fans, pumps, cooling, coolingLumpSum, heatingGas, hotWaterGas, heatingWood, ...(boiler ? { hotWaterWood } : {}) },
     usedWh: used, ...(thc.photovoltaic ? { panels: { production: panels[0] / area, used: panels[1] / area } } : {}) }
 }

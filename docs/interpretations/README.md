@@ -480,3 +480,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-631 | Floors on two storeys, cooled with the ground | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-the-ground) |
 | AMB-632 | Buffer tank for heating | [Heat pumps on water and on the ground](heat-pumps.md#a-buffer-tank-in-the-heating-circuit) |
 | AMB-633 | The cold from the ground goes past the buffer tank | [Heat pumps on water and on the ground](heat-pumps.md#a-buffer-tank-in-the-heating-circuit) |
+| AMB-635 | A heated floor and radiators on two circuits | [Radiators, electric heaters and heating pipes](emitters.md#radiators-beside-electric-heaters) |

@@ -232,6 +232,16 @@ const floorsUpstairs = target => {
   delete floorEmitter.storeyPlacement
   floorEmitter.otherFloors = [{ servedAreaRatio: 52 / 106, backLoss: { boundary: 'HEATED_ADJACENT' } }]
 }
+/** Radiators upstairs in place of those floors, on a circuit of their own. Such a floor is not cooled. */
+const radiatorsUpstairs = target => {
+  const { installation } = target, { floorEmitter, hydraulic, generationControl, hp } = installation, temporalControl = { status: 'SOURCE_DEFAULT', shutoff: 'TOTAL_SHUTOFF' }
+  delete floorEmitter.storeyPlacement
+  delete hp.groundCooling
+  floorEmitter.radiators = { servedAreaRatio: 52 / 106, spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl }
+  hydraulic.radiators = { flowControl: 'CONSTANT_INTERMITTENT', temperatureControl: { kind: 'CONSTANT_DEPARTURE', designDepartureC: 45 }, nominalEmitterDropK: 7, nominalFlowM3PerHour: 0.4,
+    pumpControl: 'CONSTANT_SPEED', groupPumpPowerW: 20, network: { kind: 'WHOLE_RADIATOR_NETWORK', heatedLengthM: 30, heatedLinearUWattsPerMK: 0.2, unheatedLengthM: 0, unheatedLinearUWattsPerMK: 0, declarationReference: 'Invented teaching value' } }
+  generationControl.distributionMaximumC = 41.5
+}
 /** A buffer tank between the ground-source heat pump and the floors. The cold from the ground goes past it. */
 const bufferTank = ({ installation }) => {
   installation.bufferTank = { volume: 200, setpointC: 40, maximumTemperature: 368.15, standingLossStatus: 'SOURCE_DEFAULT_OTHER_TANK', source: 'Invented teaching value', basis: 'REFERENCE_EQUIPMENT',
@@ -262,6 +272,7 @@ const variants = [
   { name: 'a floor over a crawl space, heated and cooled with the ground', edits: [groundCooling, crawlSpace] },
   { name: 'a floor heated and cooled with the ground', edits: [groundCooling] },
   { name: 'floors on both storeys, heated and cooled with the ground', edits: [groundCooling, floorsUpstairs] },
+  { name: 'a floor downstairs and radiators upstairs, heated with the ground', edits: [groundCooling, radiatorsUpstairs] },
   { name: 'floors on both storeys with a buffer tank, heated and cooled with the ground', edits: [groundCooling, floorsUpstairs, bufferTank] },
   { name: 'a floor heated and cooled with the ground, behind a sunspace', edits: [sunspace, groundCooling] },
   { name: 'a bedroom that is open up to the slopes', edits: [openBedroom] },
