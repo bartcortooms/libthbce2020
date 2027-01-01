@@ -22,6 +22,8 @@ import { oldWindows } from './glazing.ts'
 import { countsOf, countWords, panesOf, withPaneU } from './pane-words.ts'
 import { paneKeys } from './panes.ts'
 import { groundForm } from './ground-form.ts'
+import { exchangerForm } from './exchanger-form.ts'
+import { machineForm } from './machine-form.ts'
 import { rangeOf } from './ranges.ts'
 import { exacts, titles, wordsFor } from './options.ts'
 import { answered, canAssume, hasKinds, kindsOf, knownOf, questionsOf } from './kinds.ts'
@@ -980,6 +982,8 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
     redNote(seen),
     exactly(key, onScreen),
     groundForm(key, onScreen),
+    machineForm(key, onScreen),
+    exchangerForm(key, onScreen),
     key === 'size' ? part(AnySize, { start: inputs, size: onScreen.size }) : null,
     key === 'filing' ? part(FilingDate, { filing: inputs.filing }) : null
   )
