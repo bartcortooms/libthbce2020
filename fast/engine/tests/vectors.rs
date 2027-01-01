@@ -6,7 +6,7 @@ use common::read;
 use std::collections::BTreeMap;
 use thbce::hot_water_exchangers::*;
 use thbce::ground::GroundPump;
-use thbce::source::{through_the_exchanger, Drawn, Flows, GroundWaterExchanger, Load, Source, SourceKind, StaleAirSource};
+use thbce::source::{mixed_air, through_the_exchanger, Drawn, Flows, GroundWaterExchanger, Load, Source, SourceKind, StaleAirSource};
 use thbce::{air::*, air_systems::{self, ColdCoil as FreshCold, Terminal, WarmCoil}, air_units::{coil as active_coil, fresh_air, supply_air, Active, FreshControl}, balanced::*, bbio::*, boiler::*, calendar, fans::*, flat_building_dh::{SharedPipes, SharedTaps}, climate::{self, Sun}, common_parts::*, computers::Computers, generation::{temperature_of_the_cold, ColdBy, Cooler, SharedCold, Loop, LoopKind, Outside}, emitters::*, envelope::*, heat_network::Substation, heat_pump::*, house, json::Json, lighting, openings::*, pipes::*, plant::Place, room::*, rules::*, schedule::*, seasons::*, shutter_tables::*, shutters::*, solar::*, storage::*, summer::*, sunspace::{heated_side, Blinds, Face, Neighbour, Outdoors, State as SpaceState, Sunspace}, table_78::ROOMS, tank::*, usage::{of_homes, Use}, ventilation::*};
 
 enum Stop {
@@ -85,7 +85,7 @@ fn proof(w: &str) -> Proof {
 }
 
 fn masks(g: &G, r: &Rules) -> Out {
-    let m = Masks { l_p: g.n("l_p"), h_p: g.n("h_p"), d_vg: g.n("d_vg"), d_pg: g.n("d_pg"), d_vd: g.n("d_vd"), d_pd: g.n("d_pd"), d_hm: g.n("d_hm"), d_hp: g.n("d_hp"), d_e: g.n("d_E"), hp_e: g.n("hp_E"), horizon: None, trees: None, leaves: vec![], reveal: 0.0 };
+    let m = Masks { l_p: g.n("l_p"), h_p: g.n("h_p"), d_vg: g.n("d_vg"), d_pg: g.n("d_pg"), d_vd: g.n("d_vd"), d_pd: g.n("d_pd"), d_hm: g.n("d_hm"), d_hp: g.n("d_hp"), d_e: g.n("d_E"), hp_e: g.n("hp_E"), horizon: None, trees: None, leaves: vec![], reveal: 0.0, more: vec![] };
     only(g.n("F_E_Az_dir") == 1.0 && g.n("F_E_Az_cad_dir") == 1.0, "a horizon is tested with shading-by-horizon")?;
     let (sin_g, cos_g) = g.n("gamma").sin_cos();
     let (sin_p, cos_p) = g.n("psi").sin_cos();
@@ -132,12 +132,12 @@ fn windows(g: &G, _: &Rules) -> Out {
     }
     only(g.w("other_side") == "outdoors", "a buffer space")?;
     only(slats || g.n("Tli_ap_dir") == g.n("Tld_ap_dif") && g.n("Tlid_ap_dir") == g.n("Tlid_ap_ref"), "a shutter with other factors for each kind of light")?;
-    let c = Closing { part: g.n("partGPM"), r_part: g.n("Rprot1_partGPM"), r_rest: g.n("Rprot1_1_partGPM") };
     let none = g.w("protection") == "none";
-    let q = if none { 0.0 } else { c.ratio() };
+    let c = if none { Closing::default() } else { Closing { part: g.n("partGPM"), r_part: g.n("Rprot1_partGPM"), r_rest: g.n("Rprot1_1_partGPM") } };
+    let q = c.ratio();
     let a = g.n("A_b");
     let u = [u_of_a_window((g.n("U_sp_vert"), g.n("U_sp_horiz")), g.n("beta_b")), u_of_a_window((g.n("U_ap_vert"), g.n("U_ap_horiz")), g.n("beta_b"))];
-    let hg = window_conductance(&[a * u[0], a * u[1]], !none && g.w("management") == "automatic", &if none { Closing::default() } else { c });
+    let hg = window_conductance(&[a * u[0], a * u[1]], !none && g.w("management") == "automatic", &c);
     let i = g.n("Drp_b") + g.n("Dfp_b") + g.n("Rrp_b");
     let rays = Rays { d: g.n("Drp_b"), f: g.n("Dfp_b"), r: g.n("Rrp_b"), ed: g.n("Erp_b"), ef: g.n("Efp_b"), er: g.n("Errp_b") };
     let behind = slatted(|k, by| g.n(&format!("{k}_ap_{by}")));
@@ -149,8 +149,12 @@ fn windows(g: &G, _: &Rules) -> Out {
     let sky = a * g.n("Q_er_b") / 25.0 * ((1.0 - q) * u[0] + q * u[1]);
     let light = |t: f64, d: f64| [(t - d) * g.n("Erp_b"), d * g.n("Erp_b") + t * g.n("Efp_b") + d * g.n("Errp_b"), (t - d) * g.n("Errp_b")];
     let (x, y) = (light(g.n("Tli_sp"), g.n("Tlid_sp")), if slats { behind.light(&rays) } else { light(g.n("Tli_ap_dir"), g.n("Tlid_ap_dir")) });
-    let l = |k: usize| v(a * ((1.0 - q) * x[k] + q * y[k]));
-    only(g.w("second_protection") == "absent" || g.n("Rprot2") == 0.0, "a second protection")?;
+    let screened = if g.w("second_protection") == "present" { g.n("Rprot2") } else { 0.0 };
+    if none && screened > 0.0 {
+        return Err(Refused("no first protection: refused by `Flat::read`".into()));
+    }
+    let z = [0.0, 0.1 * (rays.ed + rays.ef + rays.er), 0.0];
+    let l = |k: usize| v(a * light_behind_a_screen([x[k], y[k]], z[k], &c, screened));
     Ok(vec![("Rprot", v(q)), ("H_ges_b", v(hg)), ("F_s1_b", v(s(0))), ("F_s2_b", v(s(1))), ("F_s3_b", v(s(2))), ("F_tvc_b", v(sky)), ("Flt1_b", l(0)), ("Flt2_b", l(1)), ("Flt3_b", l(2))])
 }
 
@@ -256,6 +260,18 @@ fn shutter(g: &G, r: &Rules) -> Out {
     let c = shutter_closing(r, &s, &h, g.n("Etp_ev") * g.n("b_ecl_b"), g.b("Jour_auto"), g.n("Rprot1_auto"));
     // Without anyone at home the share moved by people has no effect.
     Ok(vec![("partGPM", v(c.part)), ("Rprot1_partGPM", v(c.r_part)), ("Rprot1_1_partGPM", v(c.r_rest))])
+}
+
+fn glare(g: &G, _: &Rules) -> Out {
+    a_use(g)?;
+    let (protection, control) = match (g.w("protection"), g.w("management"), g.w("drive")) {
+        ("venetian-blind", ..) => (Protection::Venetian, Control::ByHand),
+        (p, "automatic", _) => (if p == "shutter" { Protection::Shutter } else { Protection::RollerBlind }, Control::Automatic(Automation { presence_detector: false, clock: Clock::None, eclim_auto: 0.0, toph_limh: 0.0, toph_limb: 0.0, vventlim_auto: 0.0, assumed: false })),
+        (p, _, drive) => (if p == "shutter" { Protection::Shutter } else { Protection::RollerBlind }, if drive == "motor" { Control::Motor } else { Control::ByHand }),
+    };
+    let s = Shutter { protection, outside: true, control, second: g.w("second_protection") == "present" };
+    let h = ShutterHour { calc: g.calc(), adaptive: g.b("is_confort_adaptatif"), saison: g.n("Saison_gr") as u8, i_occ: g.b("i_occ_zone"), i_occ_gpm: 1, wind: 0.0, topj_1_max: g.n("Topj_1_max"), family: FAMILY[use_of(g)], p_occ: 1.0, p_derog: 1.0 };
+    Ok(vec![("Rprot2", v(glare_protection(&s, &h, g.n("Etp_ev") * g.n("b_ecl_b"))))])
 }
 
 fn automation(g: &G, r: &Rules) -> Out {
@@ -735,6 +751,34 @@ fn air_limit(g: &G, _: &Rules) -> Out {
     let (_, y) = limited_by_air((g.n("Pabs_pc"), brut), (g.n("theta_amont"), g.n("q_m_air_extrait") / g.n("R_dim")), g.n("T_air_lim"));
     only(y < brut, "the machine is the limit, and not the air")?;
     Ok(vec![("Pfou_source_amont_maxi", v(y))])
+}
+/// What stands before the machine of sheet 16.6, as `Source::breathes` finds it.
+fn air_of_16_6(g: &G, _: &Rules) -> Out {
+    let (theta, omega) = (g.l("theta_i_fin"), g.l("omega_i_fin"));
+    if theta.is_empty() {
+        return Err(Refused("no groups".into()));
+    }
+    let density = theta.iter().zip(&omega).map(|(t, w)| rho_room(*t, *w)).sum::<f64>() / theta.len() as f64;
+    let stale = (g.n("T_air_extrait"), g.n("q_m_air_extrait"));
+    let mixed = if g.w("air") == "mixed" { mixed_air(g.n("theta_ext"), stale, density) } else { None };
+    Ok(vec![("theta_amont", v(mixed.unwrap_or(stale.0))), ("matrice", v(mixed.is_some() as u8 as f64))])
+}
+/// The tables of sheet 16.6, which another program completes from the column of the pivot with the factors of Tables 367, 370, 375 and 378.
+fn load_of_16_6(g: &G, _: &Rules) -> Out {
+    let (heats, mixes) = (g.w("usage") == "heating", g.w("matrice") == "mixed");
+    let machine = [[Machine::HotWaterFromExtractedAir, Machine::HotWaterFromMixedAir], [Machine::HeatingFromExtractedAir, Machine::HeatingFromMixedAir]][heats as usize][mixes as usize];
+    let printed: &[f64] = if heats { &[23.5, 32.5, 42.5, 51.0, 60.0] } else { &[5.0, 15.0, 25.0, 35.0, 45.0, 55.0, 65.0] };
+    let rows = g.l("Val_theta_aval");
+    let order: Option<Vec<usize>> = printed.iter().map(|t| rows.iter().position(|x| x == t)).collect();
+    only(order.is_some() && rows.len() == printed.len(), "rows at other temperatures than the printed ones")?;
+    let (cop, kw): (&[f64], &[f64]) = if mixes { (&[0.9, 0.93, 0.97, 1.0, 1.03, 1.06, 1.09], &[0.3, 0.53, 0.77, 1.0, 1.22, 1.44, 1.66]) } else { (&[0.8, 0.84, 0.86, 1.0, 1.0, 1.0], &[0.67, 0.78, 0.89, 1.0, 1.11, 1.22]) };
+    let columns = cop.len() - heats as usize;
+    let all = |name: &str, factors: &[f64]| {
+        let pivot = g.l(&format!("{name}_{}", if mixes { "melange" } else { "air_extrait" }));
+        order.iter().flatten().flat_map(|r| factors[..columns].iter().map(|f| pivot[*r] * f).collect::<Vec<_>>()).collect::<Vec<f64>>()
+    };
+    let (p, heat) = thbce::heat_pump::Table::of(machine, &all("COP", cop), &all("Pabs", kw))?.full_load(g.n("theta_amont"), g.n("theta_aval"));
+    Ok(vec![("Pabs_pc", v(p)), ("COP_pc", v(heat / p)), ("Pfou_pc_brut", v(heat))])
 }
 fn fan(g: &G, _: &Rules) -> Out {
     if g.len("q_repris_cond") == 0 {
@@ -1452,7 +1496,7 @@ fn boiler_hour(g: &G, _: &Rules) -> Out {
     let mut b = boiler(&BoilerData { kind, fuel, loading: Loading::ByHand, p_nom: g.n("P_ngen"), p_int: g.n("P_int"), r_nom: Efficiency::Certified(g.n("R_pn")), r_int: Efficiency::Certified(g.n("R_pint")), q_po_30: Some(g.n("Q_po_30")), w_rest: Some(g.n("Wveille")), w_nom: Some(g.n("Waux_nom")), w_int: Some(g.n("Waux_int")), flue })?;
     b.pcsi = g.n("PCSI");
     let both = g.w("id_fougen");
-    let i = BoilerInput { heats: both != "hot-water", makes_water: both != "heating", q_req_ecs: g.n("Q_req_ecs"), q_req_ch: g.n("Q_req_ch"), theta_ecs: g.n("theta_aval_ecs"), theta_ch: g.n("theta_aval_ch"), theta_amb: g.n("theta_amb"), aut_ch: g.b("Aut_ch"), inside: g.b("id_pos_gen"), full_load: false, one_line: false, loss_at_70: false };
+    let i = BoilerInput { heats: both != "hot-water", makes_water: both != "heating", q_req_ecs: g.n("Q_req_ecs"), q_req_ch: g.n("Q_req_ch"), theta_ecs: g.n("theta_aval_ecs"), theta_ch: g.n("theta_aval_ch"), theta_amb: g.n("theta_amb"), aut_ch: g.b("Aut_ch"), inside: g.b("id_pos_gen"), one_line: false, loss_at_70: false };
     if i.q_req_ecs < 0.0 || i.q_req_ch < 0.0 {
         return Err(Refused("the engine never asks this".into()));
     }
@@ -1940,10 +1984,10 @@ fn vectors() {
     type A = fn(&G, &Rules) -> Out;
     let all: &[(&str, A)] = &[
         ("shading-by-masks", masks), ("shading-by-horizon", horizon), ("sun-and-sky-on-a-surface", sun), ("opaque-walls", walls), ("window-heat-and-light", windows),
-        ("shutter-closing", shutter), ("venetian-blinds", venetian), ("window-factors", window_factors), ("shutter-automation", automation), ("window-opening", opening), ("window-airflow", airflow), ("buffer-space-heated-side", warm_side), ("glazed-buffer-space-control", space_control), ("glazed-buffer-space", space_balance), ("zone-wind-leaks", leaks),
+        ("shutter-closing", shutter), ("glare-protection-of-a-window", glare), ("venetian-blinds", venetian), ("window-factors", window_factors), ("shutter-automation", automation), ("window-opening", opening), ("window-airflow", airflow), ("buffer-space-heated-side", warm_side), ("glazed-buffer-space-control", space_control), ("glazed-buffer-space", space_balance), ("zone-wind-leaks", leaks),
         ("zone-air-balance", balance), ("imaginary-hall", hall), ("bbio-ventilation-flows", bbio_flows), ("monthly-needs-of-a-group", month), ("bbio-of-a-group", group_year), ("bbio-of-a-zone-or-building", building), ("group-gains", gains), ("occupants-and-internal-gains", people), ("artificial-lighting", lamps), ("artificial-lighting-of-other-uses", other_lamps), ("rooms-and-lamps-of-other-uses", rooms_and_lamps), ("zone-schedules", zone_hour), ("legal-time", time),
         ("occupancy-for-shutters", occupancy), ("season-running-sums", sums), ("season-of-the-day", season), ("long-heat-storage", capacity), ("summer-comfort-limit", comfort),
-        ("bbio-ventilation", blown), ("water-balance-of-a-group", moisture), ("water-balance-with-drying", drying), ("cooling-coils-of-the-emitters", coil), ("extract-ventilation-of-a-dwelling", extract), ("balanced-ventilation-of-a-dwelling", balanced), ("extract-fan", fan), ("heat-pump-extract-air-limit", air_limit),
+        ("bbio-ventilation", blown), ("water-balance-of-a-group", moisture), ("water-balance-with-drying", drying), ("cooling-coils-of-the-emitters", coil), ("extract-ventilation-of-a-dwelling", extract), ("balanced-ventilation-of-a-dwelling", balanced), ("extract-fan", fan), ("heat-pump-extract-air-limit", air_limit), ("extract-air-heat-pump-source", air_of_16_6), ("extract-air-heat-pump-at-full-load", load_of_16_6),
         ("equivalent-emitter-of-a-group", emitter), ("hot-water-taps", taps), ("hot-water-needs", water), ("hot-water-pipes-of-a-group", tap_pipes), ("restart-of-heating", again),
         ("temperatures-of-the-heating-pipes", heating_water), ("losses-of-the-heating-pipes", heating_losses), ("pipes-between-groups", shared), ("temperature-of-a-generation", gen_temperature),
         ("heat-pump-performance-table", table), ("cooling-machine-performance-table", cold_table), ("heat-pump-part-load-data", part), ("heat-pump-in-an-hour", hour_of_pump), ("heat-pump-hot-water-before-heating", water_first),
@@ -1998,6 +2042,8 @@ fn vectors() {
                         let sum = |a: &str, b: &str| Some(Json::Num(expect.get(a)?.num()? + expect.get(b)?.num()?));
                         let both = match *k { "heat" => sum("phi_int_occ_conv", "phi_int_conv"), "coil and steam" => sum("Q_prechaud", "Q_HR"), "moisture" => sum("w_int_occ", "w_int"), _ => None };
                         let Some(e) = both.as_ref().or_else(|| expect.get(k)).or_else(|| c.get("intermediate").and_then(|i| i.get(k))) else { continue };
+                        // A word that says which table holds.
+                        let e = match e.str() { Some("mixed") => &Json::Num(1.0), Some("extract") => &Json::Num(0.0), _ => e };
                         let e: Vec<f64> = e.arr().map_or_else(|| vec![e.num().unwrap()], |a| a.iter().map(|x| x.num().unwrap()).collect());
                         if e.len() != x.len() || e.iter().zip(x).any(|(a, b)| !((a - b).abs() <= abs * a.abs().max(1.0) * 1.01)) {
                             fail(format!("{k} = {x:?} and not {e:?}"));

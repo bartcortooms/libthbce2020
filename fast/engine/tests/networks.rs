@@ -37,7 +37,7 @@ const OUTSIDE: Outside = Outside { theta_e: 5.0, theta_cw: 10.0, hleg_deb: 22 };
 fn a_group_at_rest_warms_the_water_of_a_common_network() {
     let run = |rules: &Rules, nets: Vec<SharedNet>| {
         let g = generation(nets, 1e5);
-        let mut r = Running::new(rules, Calc::ThC, &g, &[pipes(), pipes()], &[]);
+        let mut r = Running::new(rules, Calc::ThC, true, &g, &[pipes(), pipes()], &[]);
         let y = r.hour(&Asking { nets: hour(), season: true, ..Default::default() }, &OUTSIDE, None, &mut []).unwrap();
         (r.theta, y.heat, r.nets.iter().map(|n| [n.heat, n.inside, n.pump]).collect::<Vec<_>>())
     };
@@ -62,7 +62,7 @@ fn a_group_at_rest_warms_the_water_of_a_common_network() {
 fn the_water_of_heat_that_is_still_owed() {
     let temperatures = |rules: &Rules| {
         let g = generation(vec![net(&[0]), net(&[1])], 500.0);
-        let mut r = Running::new(rules, Calc::ThC, &g, &[pipes(), pipes()], &[]);
+        let mut r = Running::new(rules, Calc::ThC, true, &g, &[pipes(), pipes()], &[]);
         let warmer = |t: f64, q: f64| hour().into_iter().map(|w| if w.runs { Water { departure: w.departure + t, ret: w.ret + t, runs: q > 0.0, q, ..w } } else { w }).collect();
         [(5.0, 3000.0), (0.0, 920.0), (0.0, 0.0)].map(|(t, q)| {
             r.hour(&Asking { nets: warmer(t, q), season: true, ..Default::default() }, &OUTSIDE, None, &mut []).unwrap();

@@ -317,7 +317,7 @@ pub(crate) struct Running<'a> {
 impl<'a> Running<'a> {
     pub fn new(x: &Ground<'a>, calc: Calc, b: &'a mut Beside) -> Self {
         let wood = b.equipment.burns_wood();
-        let mut plant = HousePlant::new(x.rules, calc, x.hours, x.rooms[b.group].usage.schedule, x.climate, &mut b.equipment);
+        let mut plant = HousePlant::new(x.rules, calc, x.rooms[b.group].usage.homes, x.hours, x.rooms[b.group].usage.schedule, x.climate, &mut b.equipment);
         plant.warms = b.warms;
         Running { group: b.group, plant, count: b.count, cold_part: b.cold, wood, cold: 0, cold_tank: false }
     }

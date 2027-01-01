@@ -283,6 +283,10 @@ fn an_office_with_venetian_blinds() {
     println!("office with venetian blinds: {a:?}");
     compare(&a, y.get("year").unwrap(), &["group"]);
     assert_eq!(a[7], check(&y, "hours with a window open"));
+    // A screen against glare inside takes light away, and with these blinds nothing else: the heat of the lamps stays.
+    let b = s.run(&common::with_screens(&v));
+    println!("with screens {}", b[0]);
+    assert!(b[0] > a[0]);
 }
 
 /// The rule BLIND_AS_IN_BBIO: an hour of each automatic blind of that office by hand, in the cooling season. The slats follow the sun on the south side and are fixed on the west side, and the 14 factors of vertical slats do not count.
@@ -733,6 +737,36 @@ fn one_home_on_a_shared_generation() {
         assert_eq!(b[3..6], a[3..6]);
         assert_eq!(b[7..12], a[7..12]);
         assert!(b[0] > c[0] + 1.0 && c[0] > 100.0);
+    }
+}
+
+/// The rules for gas boilers and hot water at full load in summer: together they make a home with a boiler in it warmer, as its equipment and as a generation. Behind a heat pump they change nothing.
+#[test]
+fn a_gas_boiler_in_summer_with_the_rules_closest_to_official_results() {
+    let mut s = site();
+    let emitter = [0.95, 0.5, 0.0, 0.4, 0.0, 1.0];
+    let [_, _, _, behind] = second_heaters().map(|(tank, backup)| home_with(tank, &backup, |_| ()));
+    let rules = ["", ",HOT_WATER_AT_FULL_LOAD=closest", ",BOILER_HEAT_BY_SERVICE=closest", ",BOILER_EFFICIENCY_IN_USE=closest", ",HOT_WATER_AT_FULL_LOAD=closest,BOILER_HEAT_BY_SERVICE=closest,BOILER_EFFICIENCY_IN_USE=closest"];
+    let [for_the_tank, for_both] = boilers_for_the_hot_water();
+    for (home, pump) in [(home_with_a_boiler(), false), (behind, true), (for_the_tank, true), (for_both, true)] {
+        let v = house_with(&s, &known_house(), &emitter, &home.own, &[]);
+        let own = joined(&[&[1.0, 1.0], &home.own]);
+        let at = v.windows(own.len()).position(|x| x == own).unwrap();
+        let mut shared = v.clone();
+        shared.splice(at..at + own.len(), joined(&[&[0.0], &home.taps, &[1.0], &home.pipes]));
+        shared.extend(joined(&[&[0.0], &home.generation]));
+        let dh = rules.map(|r| {
+            s.rules = s.desk.rules(&format!("specification{r}")).unwrap();
+            let (a, b) = (s.run(&v), s.run(&shared));
+            near(b[0], a[0], 1e-9);
+            a[0]
+        });
+        println!("gas boiler in summer, behind a heat pump {pump}: {dh:?}");
+        if pump {
+            assert!(dh.iter().all(|x| *x == dh[0]));
+        } else {
+            assert!(dh[1..].iter().all(|x| *x != dh[0]) && dh[2] > dh[0] && dh[4] > dh[2]);
+        }
     }
 }
 
