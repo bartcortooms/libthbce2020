@@ -18,7 +18,7 @@ export function check(condition: unknown, path: string, message: string): assert
 export const isOffice = ({ building }: Pick<BioclimaticDeclaration, 'building'>): boolean =>
   Array.isArray(building?.zones) && building.zones.length > 0 && building.zones.every(zone => zone?.usage === UsageType.OFFICE)
 
-/** Offices, teaching, restaurants, shops, libraries, crèches, changing rooms, hotels, health establishments by day, airports, industry, school canteens and sports halls: they have a DH too (AMB-485, AMB-646, AMB-643, AMB-662, AMB-664, AMB-666, AMB-668, AMB-670, AMB-672). */
+/** Offices, teaching, restaurants, shops, libraries, crèches, changing rooms, hotels, health establishments, residential care, airports, industry, school canteens and sports halls: they have a DH too (AMB-485, AMB-646, AMB-643, AMB-662, AMB-664, AMB-666, AMB-668, AMB-670, AMB-672, AMB-674). */
 export const hasDhWithRooms = ({ building }: Pick<BioclimaticDeclaration, 'building'>): boolean =>
   Array.isArray(building?.zones) && building.zones.length > 0 && building.zones.every(zone => zone && hasSummer(zone.usage))
 
@@ -73,8 +73,8 @@ function checkSharedAir(air: { readonly hall?: unknown, readonly hallGroupId?: u
 }
 
 /**
- * A building without homes: offices, teaching, a restaurant, a shop, a library, a crèche, changing rooms, a hotel, the day part of a health establishment, an airport, industry, a school canteen or a sports hall, usages 3 to 7, 8 to 18 and 21 to 28 of Annexe III Tableau 4. They have rooms with their own light, the air flows of Tableau 56-1 and the
- * timetable of their use, so nothing of a dwelling belongs in them. No study has checked schools, or any use but offices and higher education (AMB-471, AMB-483, AMB-500, AMB-662, AMB-664, AMB-666, AMB-668, AMB-670, AMB-672). One zone, with one group
+ * A building without homes: offices, teaching, a restaurant, a shop, a library, a crèche, changing rooms, a hotel, residential care, a health establishment, an airport, industry, a school canteen or a sports hall, usages 3 to 7, 8 to 28 of Annexe III Tableau 4. They have rooms with their own light, the air flows of Tableau 56-1 and the
+ * timetable of their use, so nothing of a dwelling belongs in them. No study has checked schools, or any use but offices and higher education (AMB-471, AMB-483, AMB-500, AMB-662, AMB-664, AMB-666, AMB-668, AMB-670, AMB-672, AMB-674). One zone, with one group
  * or with several that share its air (AMB-470).
  */
 export function buildingWithRooms({ building, bbio }: OfficeRequest, path: string): Building {

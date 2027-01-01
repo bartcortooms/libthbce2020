@@ -76,16 +76,18 @@ A library has usage 6, a crèche 12 and changing rooms on their own 18 ([AMB-666
 | Crèche | `PLAYROOM`, `REST_ROOM`, `MEETING_ROOM`, `OFFICE`, `CIRCULATION`, `SANITARY` |
 | Changing rooms | `SHOWERS`, `SANITARY` (with the changing rooms), `CIRCULATION` |
 
-### Hotels, health establishments by day, and airports
+### Hotels, health establishments and airports
 
-The day part of a hotel has usage 10 with up to two stars and 11 with three to five, and its night part 8 and 9. The day part of a health establishment has usage 21, and an airport 22 ([AMB-668 and AMB-672](interpretations/other-uses.md)). No study has checked them. Care homes and the night part of hospitals (19 and 20) are not calculated yet.
+The day part of a hotel has usage 10 with up to two stars and 11 with three to five, and its night part 8 and 9. A care home has usage 19, the night part of a health establishment 20 and its day part 21, and an airport has 22 ([AMB-668, AMB-672 and AMB-674](interpretations/other-uses.md)). No study has checked them.
 
 | Use | Rooms |
 | --- | --- |
 | Hotel at night | `BEDROOM`, `CIRCULATION`, `SANITARY`, `SERVICE_ROOM`. The method fixes the lamps of the bedrooms, so leave those out. Air does not cross this part in winter: `winterTraversant` is false |
 | Hotel of 0 to 2 stars, by day | `BREAKFAST_ROOM`, `OFFICE`, `CIRCULATION`, `SANITARY` |
 | Hotel of 3 to 5 stars, by day | the same, `MEETING_ROOM` (with the seminar rooms) and `BAR` |
-| Health establishment | `WAITING_ROOM` (with the consulting rooms), `PRODUCTION_AREA`, `MEETING_ROOM`, `OFFICE`, `CIRCULATION`, `SHOWERS`, `SANITARY` |
+| Care home | `BEDROOM`, `COMMON_ROOM`, `OFFICE`, `CIRCULATION`, `SANITARY`, `SERVICE_ROOM`. The lamps of the bedrooms and `winterTraversant` are as in a hotel at night |
+| Health establishment at night | `BEDROOM`, `CARE_ROOM`, `WAITING_ROOM`, `PRODUCTION_AREA`, `OFFICE`, `CIRCULATION`, `SHOWERS`, `SANITARY`. Here the bedrooms do declare their lamps |
+| Health establishment by day | `WAITING_ROOM` (with the consulting rooms), `PRODUCTION_AREA`, `MEETING_ROOM`, `OFFICE`, `CIRCULATION`, `SHOWERS`, `SANITARY` |
 | Airport | `PASSENGER_AREA`, `SECURITY_CHECK`, `SHOP`, `OFFICE`, `CIRCULATION`, `SANITARY` (with the changing rooms) |
 
 ### Industry
@@ -108,7 +110,7 @@ The same invented office of the specification has a DH too. With the readings of
 
 ### Offices in several groups
 
-`simulateGroups` gives the DH and the Cep of several groups for offices (use 3), schools (uses 4 and 5), higher education (use 7), restaurants (uses 13 to 16), shops (use 17), libraries (use 6), crèches (use 12), changing rooms (use 18), hotels (uses 8 to 11), health establishments by day (use 21), airports (use 22), industry (uses 23 and 24), school canteens (uses 26 and 27) and sports halls (uses 25 and 28).
+`simulateGroups` gives the DH and the Cep of several groups for offices (use 3), schools (uses 4 and 5), higher education (use 7), restaurants (uses 13 to 16), shops (use 17), libraries (use 6), crèches (use 12), changing rooms (use 18), hotels (uses 8 to 11), care homes (use 19), health establishments (uses 20 and 21), airports (use 22), industry (uses 23 and 24), school canteens (uses 26 and 27) and sports halls (uses 25 and 28).
 
 Offices with a sunny and a shaded side, or with different ventilation, can be several groups of one zone. They share its air.
 
@@ -155,10 +157,10 @@ const report = await simulateUses([
 console.log(report.cep.value, report.areaM2, report.uses.map(({ id, zones, cep }) => [id, zones[0].groups[0].dh.value, cep.value]))
 ```
 
-- `groups` has a study for each group of a zone, as `simulateGroups` takes them, with `hall` and `houses` where they apply. Flats can have two zones. Homes, offices, teaching, restaurants, shops, libraries, crèches, changing rooms, hotels, health establishments by day, airports, industry, canteens and sports halls can stand beside each other, each use once.
+- `groups` has a study for each group of a zone, as `simulateGroups` takes them, with `hall` and `houses` where they apply. Flats can have two zones. Homes, offices, teaching, restaurants, shops, libraries, crèches, changing rooms, hotels, care homes, health establishments, airports, industry, canteens and sports halls can stand beside each other, each use once.
 - DH has no value for the building. Each group is held against the maximum of its own use, in `limits.dh` of its report.
 - `cep` of a use is what it adds for each m² of its own. Only the building has a Cep to compare with a maximum.
-- `maxima: { cep, cepNr }` of every use gives `report.maxima`, their mean by floor area. `houseCeilings`, `flatCeilings`, `schoolCanteenCepCeilings`, `sportsHallCepCeilings` and `cepCeilingsOf`, for restaurants, private sports, shops, libraries, crèches, changing rooms, hotels, health establishments by day, airports, industry too, calculate them. For offices, schools and higher education the library has no highest Cep yet.
+- `maxima: { cep, cepNr }` of every use gives `report.maxima`, their mean by floor area. `houseCeilings`, `flatCeilings`, `schoolCanteenCepCeilings`, `sportsHallCepCeilings` and `cepCeilingsOf`, for restaurants, private sports, shops, libraries, crèches, changing rooms, hotels, care homes, health establishments, airports, industry too, calculate them. For offices, schools and higher education the library has no highest Cep yet.
 - Without `indicators`, DH and both Cep are calculated.
 - **Lifts and solar panels** may serve several uses. Every use then declares them in the same words, with all zones that the lifts serve: `{ id, numberOfDwellings, averageDwellingArea }` for flats and `{ id, usage, areaM2 }` for another use ([AMB-652](interpretations/zones.md#several-uses-in-one-building)).
 - **Boilers or a heat network** may serve several uses too. Homes name them by the `generationId` of their generator, with `servesOtherUses: true` in the same `installation`. Each other use describes the same machine in `officeEquipment.heating`, with that name in `sharedAs`, and with `connection`: `'PERMANENT'` or `'ISOLATABLE'`, as in the homes. The uses then have a DH and a Cep only together: every other function refuses such a study, except for its Bbio ([AMB-462](interpretations/zones.md#homes-and-offices-in-one-building)).
@@ -188,7 +190,7 @@ Leave `regulatoryInput` out of every part to calculate the Bbio without a maximu
   | Shops (17), libraries (6) and crèches (12) | `permitDepositDate` and `constraintCategory` | from 1 May 2026 ([AMB-664 and AMB-666](interpretations/other-uses.md)) |
   | Changing rooms (18) | `permitDepositDate` | from 1 May 2026 ([AMB-666](interpretations/other-uses.md)) |
   | Hotels (8 to 11) | `permitDepositDate` and `constraintCategory` | from 1 May 2026 ([AMB-668 and AMB-672](interpretations/other-uses.md)) |
-  | Health establishments by day (21), airports (22) and industry (23 and 24) | `permitDepositDate` | from 1 May 2026 ([AMB-668 and AMB-670](interpretations/other-uses.md)) |
+  | Care homes (19), health establishments (20 and 21), airports (22) and industry (23 and 24) | `permitDepositDate` | from 1 May 2026 ([AMB-668, AMB-670 and AMB-674](interpretations/other-uses.md)) |
   | Sports halls (25) | `permitDepositDate` | from 1 May 2026 ([AMB-503](interpretations/sports-halls.md)) |
 
 - The date also decides the light of the meeting rooms of offices: 500 lux before 1 May 2026, and 50 lux from that day, which is probably a misprint ([AMB-363](interpretations/offices.md)). The rules closest to official results keep 500 lux. The report then says so among the `assumptions` of the part. A declaration without a date can name the edition itself, with `edition` in `roomLighting`.

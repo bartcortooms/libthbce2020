@@ -41,7 +41,7 @@ const wording = {
 export type RseeUsesCode = keyof typeof wording
 export interface RseeUsesNote { readonly code: RseeUsesCode, readonly message: string, readonly count?: number, /** The uses that it is about. */ readonly uses?: readonly RseeBuildingUse[] }
 
-const names = { 3: 'offices', 4: 'primary-school', 5: 'secondary-school', 7: 'higher-education', 13: 'restaurant-all-day', 14: 'restaurant-one-meal', 15: 'restaurant-seven-days', 16: 'restaurant-six-days', 17: 'shop', 6: 'library', 12: 'creche', 18: 'changing-rooms', 8: 'hotel-night', 9: 'large-hotel-night', 10: 'hotel-day', 11: 'large-hotel-day', 21: 'health-day', 22: 'airport', 23: 'industry-three-shifts', 24: 'industry-day',
+const names = { 3: 'offices', 4: 'primary-school', 5: 'secondary-school', 7: 'higher-education', 13: 'restaurant-all-day', 14: 'restaurant-one-meal', 15: 'restaurant-seven-days', 16: 'restaurant-six-days', 17: 'shop', 6: 'library', 12: 'creche', 18: 'changing-rooms', 8: 'hotel-night', 9: 'large-hotel-night', 10: 'hotel-day', 11: 'large-hotel-day', 19: 'residential-care', 20: 'health-night', 21: 'health-day', 22: 'airport', 23: 'industry-three-shifts', 24: 'industry-day',
   25: 'sports-hall', 26: 'canteen', 27: 'canteen-three-meals', 28: 'private-sports' } as const satisfies Record<UseOfRooms, string>
 /** What a part of the building is for. Homes are the usages 1 and 2 of Annexe III Tableau 4, and the others have the names of `names`. */
 export type RseeBuildingUse = 'homes' | typeof names[UseOfRooms]
@@ -244,7 +244,7 @@ function withoutCepOf(site: Site, uses: readonly RseeUse[], areasKnown: boolean,
 }
 
 /**
- * Import a building with several uses: homes, offices, schools, higher education, restaurants, shops, libraries, crèches, changing rooms, hotels, health establishments by day, airports, industry, sports halls and school canteens. Each use is one
+ * Import a building with several uses: homes, offices, schools, higher education, restaurants, shops, libraries, crèches, changing rooms, hotels, health establishments, residential care, airports, industry, sports halls and school canteens. Each use is one
  * zone, and homes can be two zones of flats. Give `bbio` to `simulateBbioParts` (AMB-506), and `studies` to `simulateUses` for the DH of each use and the
  * Cep of the building (AMB-649). A use without `blockers` and not on a common plant also has its DH alone, with `simulateGroups`.
  */

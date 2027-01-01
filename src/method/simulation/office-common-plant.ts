@@ -70,7 +70,7 @@ export function prepareOnCommonPlant({ heating, emitter, hotWater, usage }: Decl
     boiler: prepareSharedHeatGenerator(generator, rules), hypothesis: refilledCold,
     tank: declaredTank && prepareSharedBoilerTank(declaredTank, generator, bufferFactor, watts(powerOf(generator)), 1, rules?.tankExchanger) };
   const circuits = prepareWarmCircuits(heating, group.id, site), ofBoiler = isOfBoiler(hotWater) ? hotWater : undefined;
-  const drawsOf = ofBoiler && prepareDrawsFromBoiler(ofBoiler, group, generationId, lengthOf(ofBoiler.pipes, group.area), waterOfUse(usage)), departureC = celsius(machines.hotWater?.departureC ?? 50);
+  const drawsOf = ofBoiler && prepareDrawsFromBoiler(ofBoiler, group, generationId, lengthOf(ofBoiler.pipes, group.area, usage), waterOfUse(usage)), departureC = celsius(machines.hotWater?.departureC ?? 50);
   let left = wattHours(0), owed = wattHours(0);
   let state: SharedGasHeatingCheckpoint & PlantMemory = { boiler: { generatorId, generationId, groupId: group.id, endHour: 0, ecs: idle, heating: idle }, recoveredGenerationHeat: { convective: wattHours(0), radiative: wattHours(0) } };
 

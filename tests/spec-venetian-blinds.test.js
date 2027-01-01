@@ -10,7 +10,7 @@ const cases = name => JSON.parse(readFileSync(new URL(`../spec/vectors/${name}.j
 const MODE = { 'Th-B': CalculationMode.TH_B, 'Th-C': CalculationMode.TH_C, 'Th-D': CalculationMode.TH_D }
 
 /** The library has the tables for homes and offices, and one indicator of occupancy. */
-const covered = g => ['1', '2', '3'].includes(g.Usage_number) && (g.i_occ_zone === 1) === (g.i_occ_gpm === 1)
+const covered = g => (g.i_occ_zone === 1) === (g.i_occ_gpm === 1)
 
 function closing (g) {
   const found = computeManualRprot({
