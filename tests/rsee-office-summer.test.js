@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { bioclimaticDeclaration, closestToOfficialResults, compileBioclimatic, loadClimate, importRsee, importRseeOffice, importRseeSummer, simulate, siteOf, teachingClimate } from '../dist/index.js'
 import { loadFast } from '../fast/index.js'
 import { summerOf } from '../fast/bridge/test/weather.js'
-import { change, coil, electricOffice, machineOffice, networkOffice, officeFile as file } from './rsee-office-file.js'
+import { boilerOffice, change, coil, electricOffice, machineOffice, networkOffice, officeFile as file } from './rsee-office-file.js'
 import { recirculating } from './rsee-office-groups-file.js'
 import { syntheticRsee } from './rsee-fixture.js'
 
@@ -114,13 +114,16 @@ it('reads a unit that blows air from the rooms in again, and names a share that 
   expect([0.4, 40, 0.25].map(named)).toEqual([false, false, true])
 })
 
-it.each([[3, 'TEMPERATURE'], [4, 'FLOW']])('reads a unit of type %i that follows the need of the rooms for the DH, and has no Cep (AMB-595)', (type, follows) => {
+it.each([[3, 'TEMPERATURE'], [4, 'FLOW']])('reads a unit of type %i that follows the need of the rooms for the DH, and its first calculation alone for the Cep where it has no coils (AMB-595, AMB-658)', (type, follows) => {
   const { declaration, approximated, withoutCep } = importRseeOffice(recirculating(electricOffice.replace('<Type_Humidification_Ete>0<', '<Type_Humidification_Ete>2<'), type)), { unit } = declaration.officeEquipment.ventilation
   expect(unit.recirculation.follows).toBe(follows)
   const own = follows === 'FLOW' ? { fans: { supply: { freshInUseW: 30 } }, extract: { terminals: [{ freshFlowInUse: 160 }] }, evaporativeCooling: { roomsAboveC: 24, flow: { startsAfterK: 1, overK: 2 } } } : { evaporativeCooling: { roomsAboveC: 24 } }
   expect(unit).toMatchObject(own)
-  expect([codes(approximated).includes('OFFICE_UNIT_BY_NEED'), codes(withoutCep)]).toEqual([true, ['OFFICE_UNIT_COILS']])
-  expect(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))).preflight).toMatchObject({ dh: { status: 'ready' }, thc: { status: 'unsupported' } })
+  expect([codes(approximated).includes('OFFICE_UNIT_BY_NEED'), codes(withoutCep)]).toEqual([true, []])
+  expect(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))).preflight).toMatchObject({ dh: { status: 'ready' }, thc: { status: 'ready' } })
+  // A coil without water, or outlets that say what it serves, keeps its DH alone.
+  const bare = importRseeOffice(recirculating(electricOffice.replace('<Is_Prechaud>0<', '<Is_Prechaud>1<'), type))
+  expect([bare.blockers, codes(bare.withoutCep)]).toEqual([[], ['OFFICE_UNIT_COILS']])
 })
 
 it('leaves out a code that a unit with fresh air alone cannot use, and says so (AMB-601)', () => {
@@ -196,8 +199,8 @@ describe('the rule closest to official results', () => {
   it('is the rules that offices take, without those about homes', async () => {
     const [published, closest, named] = [await run({}), await run({ comfortProfile: 'closest' }), await run({ comfortProfile: 'hypotheses:' + officeProfileWords('dh').join('+') })].map(({ detail }) => detail)
     expect(published.calculationBasis).toEqual({ kind: 'PUBLISHED_METHOD', profile: 'published' })
-    expect([closest.calculationBasis.profile, closest.calculationBasis.rules.map(({ id }) => id)]).toEqual(['closest', ['OPAQUE_WINTER_FACTOR', 'WINDOWS_ON_RETURN', 'NO_HORIZON_ON_WALLS', 'SHUTTER_DAY_ENDS_AT_21_UTC', 'BRIDGE_HORIZONTAL_SUN', 'DOUBLE_FLOW_AIR_MASS', 'AIR_DENSITY_WITHOUT_HUMIDITY', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX',
-      'BLIND_KEEPS_U_VALUE', 'BLIND_AS_IN_BBIO', 'ASSUMED_SHUTTER_LIMITS', 'EVAPORATION_AS_PRINTED', 'EXCHANGER_WITHOUT_BYPASS_STAYS_ON', 'DUCTS_LEAK_IN_EXTRA_VENTILATION', 'WINDOWS_AT_SETPOINT', 'WINDOWS_FOLLOW_NIGHT', 'WINDOWS_IN_HEATING_SEASON', 'WINDOWS_TO_UNHEATED_SPACES', 'LAMPS_WARM_NEXT_HOUR', 'SEASON_AT_8_UTC', 'NO_ASSUMED_HOT_WATER', 'SLOW_STORAGE_STANDS_STILL']])
+    expect([closest.calculationBasis.profile, closest.calculationBasis.rules.map(({ id }) => id).sort()]).toEqual(['closest', ['OPAQUE_WINTER_FACTOR', 'WINDOWS_ON_RETURN', 'NO_HORIZON_ON_WALLS', 'SHUTTER_DAY_ENDS_AT_21_UTC', 'BRIDGE_HORIZONTAL_SUN', 'DOUBLE_FLOW_AIR_MASS', 'AIR_DENSITY_WITHOUT_HUMIDITY', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX',
+      'BLIND_KEEPS_U_VALUE', 'BLIND_AS_IN_BBIO', 'ASSUMED_SHUTTER_LIMITS', 'EVAPORATION_AS_PRINTED', 'EXCHANGER_WITHOUT_BYPASS_STAYS_ON', 'DUCTS_LEAK_IN_EXTRA_VENTILATION', 'EXCHANGER_RUNS_IN_FROST', 'WINDOWS_AT_SETPOINT', 'WINDOWS_FOLLOW_NIGHT', 'WINDOWS_IN_HEATING_SEASON', 'WINDOWS_TO_UNHEATED_SPACES', 'LAMPS_WARM_NEXT_HOUR', 'SEASON_AT_8_UTC', 'NO_ASSUMED_HOT_WATER', 'SLOW_STORAGE_STANDS_STILL', 'HOT_WATER_AT_FULL_LOAD', 'BOILER_HEAT_BY_SERVICE', 'BOILER_EFFICIENCY_IN_USE'].sort()])
     expect(closest.degreeHours).toBeLessThan(published.degreeHours)
     expect(named.degreeHours).toBe(closest.degreeHours)
     expect((await run({ comfortProfile: 'hypotheses:evaporation' })).detail.degreeHours).toBeLessThan(published.degreeHours)
@@ -227,7 +230,7 @@ describe('the rule closest to official results', () => {
     expect(compile({ comfortProfile: 'hypotheses:opaque-sun+fans' })).toThrow(/comfortProfile|homes/)
     expect(compile({ comfortProfile: 'fans' })).toThrow(/comfortProfile|homes/)
     for (const word of ['fans', 'air-between-storeys', 'wind-sector-limit']) expect(compile({ comfortProfile: 'hypotheses:' + word })).toThrow(/found in homes only/)
-    for (const word of ['no-hall-light', 'hot-water-at-full-load', 'no-horizon-on-walls']) expect(compile({ energyProfile: 'hypotheses:' + word })).toThrow(/energyProfile|homes/)
+    for (const word of ['no-hall-light', 'no-horizon-on-walls']) expect(compile({ energyProfile: 'hypotheses:' + word })).toThrow(/energyProfile|homes/)
     expect(compile({ automaticWindows: ['no-window'] })).toThrow(/windows that open/)
     const [{ id }] = declaration.building.envelope.windows.filter(bay => bay.aouvMaxFraction > 0), own = { shutAtC: 22, shutsBelowC: 23, opensAboveC: 25, openAtC: 26, outdoorShutAtC: 8, outdoorOpenAtC: 16, outdoorColderByK: 2 }
     const seasons = { id, heatingSeason: own, betweenSeasons: own, coolingSeason: own }
@@ -368,6 +371,19 @@ describe('the energy', () => {
       const { office } = await simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), { indicators: ['cep', 'finalEnergy'] })
       expect(office.finalEnergy.detail.photovoltaic.producedKWh).toBeGreaterThan(0)
       expect(office.cep.detail.networkHeatKWhPerM2).toBeGreaterThan(0)
+    }, 90000)
+    // AMB-650: the same rooms with two boilers. Efficiencies on the lower heating value become 97 / 1.11 and 91 / 1.08 on the higher.
+    it('may have gas or wood boilers in place of the network', async () => {
+      const gas = importRseeOffice(boilerOffice()), wood = importRseeOffice(boilerOffice({ Generateur: 6, Class_Chaud_Bois: 5, R_pn: 91, R_Pint: 92, TypeCombustibleBois: 1, Alim_Chaudiere_Bois: 3 }))
+      for (const { mapped } of [gas, wood]) expect(codes(mapped)).toEqual(expect.arrayContaining(['OFFICE_BOILER', 'PREHEATING_COIL']))
+      const ofGas = gas.declaration.officeEquipment.heating, ofWood = wood.declaration.officeEquipment.heating
+      expect(ofGas).toMatchObject({ kind: 'BOILER', radiators: { ...flow, nominalFlowM3PerHour: 2 }, airUnit: { nominalFlowM3PerHour: 1 },
+        boiler: { kind: 'NATURAL_GAS_CONDENSING_BOILER', count: 2, location: 'HEATED_VOLUME', nominalPower: 20000, intermediatePower: 6000, standbyLoss: { value: 60 }, nominalEfficiency: { valuePercentPCS: expect.closeTo(87.387, 3) } } })
+      expect(ofWood.boiler).toMatchObject({ kind: 'WOOD_BOILER', fuel: 'PELLETS', loading: 'AUTOMATIC_FAN', nominalEfficiency: { valuePercentPCS: expect.closeTo(84.259, 3) } })
+      const { office } = await simulate(compileBioclimatic(gas.declaration, teachingClimate(siteOf(gas.declaration))), { indicators: ['cep', 'finalEnergy'] })
+      expect(office.finalEnergy.detail.fuel).toMatchObject({ carrier: 'NATURAL_GAS', hotWaterKWh: 0 })
+      // A boiler of the lowest sort, for which the library has no rules in offices, and one for hot water alone.
+      for (const own of [{ Generateur: 1 }, { Id_Fou_Gen_1: 3 }, { Is_Cogeneration: 1 }]) expect(importRseeOffice(boilerOffice(own)).declaration.officeEquipment).not.toHaveProperty('heating')
     }, 90000)
     it('gives the hours of its year, which add up to the year, and none when a selection leaves them out', async () => {
       const { declaration } = networked(), compiled = compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), seen = []

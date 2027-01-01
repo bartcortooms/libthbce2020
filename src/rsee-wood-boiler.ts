@@ -12,16 +12,17 @@ const loadings: readonly WoodLoading[] = ['MANUAL_NATURAL_DRAUGHT', 'MANUAL_FAN'
 /** TypeCombustibleBois: in the results of two studies a 1 counts as pellets. No file shows what the other codes mean, so they stay unknown. */
 export const fuelOf = (records: Records, record: XmlNode): { readonly fuel?: 'PELLETS' } => records.number(record, 'TypeCombustibleBois') === 1 ? { fuel: 'PELLETS' } : {}
 
-/** Whether the record holds one or more equal wood boilers for heating and hot water. Boilers of every fuel share this record. The class of EN 303-5 is for wood only. */
+/** Whether the boilers of this record burn wood. Boilers of every fuel share the record. The class of EN 303-5 is for wood only. */
+export const isWoodBoiler = (records: Records, record: XmlNode) => records.number(record, 'Generateur') === 6 && [1, 2, 3, 4, 5].includes(records.number(record, 'Class_Chaud_Bois') ?? 0)
+/** Whether the record holds one or more equal wood boilers for heating and hot water. */
 export function burnsWood(records: Records, record: XmlNode) {
   const count = records.number(record, 'Rdim') ?? 0
-  return records.number(record, 'Generateur') === 6 && [1, 2, 3, 4, 5].includes(records.number(record, 'Class_Chaud_Bois') ?? 0) &&
-    records.number(record, 'Id_Fou_Gen_1') === 4 && Number.isInteger(count) && count >= 1 && records.off(record, 'Is_Cogeneration')
+  return isWoodBoiler(records, record) && records.number(record, 'Id_Fou_Gen_1') === 4 && Number.isInteger(count) && count >= 1 && records.off(record, 'Is_Cogeneration')
 }
 
 /** What the file says of the machine, or undefined when a value is missing. A default efficiency depends on the kind of wood, so it is refused when that is not known. */
-export function woodBoilerValues(records: Records, generation: XmlNode, record: XmlNode) {
-  const values = boilerValues(records, { generation, record }, higherOverLower), loading = loadings[records.number(record, 'Alim_Chaudiere_Bois') ?? -1]
+export function woodBoilerValues(records: Records, generation: XmlNode, record: XmlNode, forRoomsAlone = false) {
+  const values = boilerValues(records, { generation, record, forRoomsAlone }, higherOverLower), loading = loadings[records.number(record, 'Alim_Chaudiere_Bois') ?? -1]
   const byDefault = values && [values.generator.nominalEfficiency, values.generator.intermediateEfficiency].some(item => item?.status === 'SOURCE_DEFAULT')
   if (!values || !loading || (byDefault && !fuelOf(records, record).fuel)) return undefined
   return { ...values, generator: { ...values.generator, loading } }

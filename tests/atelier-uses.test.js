@@ -116,15 +116,27 @@ describe('a building with homes and offices', () => {
   })
 
   it('has a DH for each group of the offices, and the Cep of the building', async () => {
-    const study = opened(besideOffices(flats, officesInGroups), 'offices')
+    // Under common panels every part needs what the others use in the hour (AMB-652).
+    const xml = withPanels(besideOffices(flats, officesInGroups)),
+      study = opened(xml, 'offices')
     expect(study.parts.map(({ last }) => last.declaration.building.zones[0].groups[0].area)).toEqual([25, 75])
     expect(['bbio', 'dh', 'cep'].map(fig => standingOf(study, fig))).toEqual(['ready', 'ready', 'ready'])
     expect(study.last.declaration.beside.map(({ use }) => use)).toEqual(['homes'])
     const run = await yearOf(study),
-      whole = await libraryOf(besideOffices(flats, officesInGroups))
+      whole = await libraryOf(xml),
+      [homes, offices] = whole.uses,
+      produced = ({ finalEnergy }) => finalEnergy.detail.annual.photovoltaic.production
     expect(run.parts.map(({ report }) => report.dh.status)).toEqual(['computed', 'computed'])
     expect(run.report.cepOfBuilding.cep).toBeCloseTo(whole.cep.value, 9)
-  }, 120000)
+    expect(run.report.cep.value).toBeCloseTo(offices.cep.value, 9)
+    const beside = await yearOf(opened(xml, 'homes'))
+    expect(beside.report.cepOfBuilding.cep).toBeCloseTo(whole.cep.value, 9)
+    expect(beside.report.cep.value).toBe(homes.cep.value)
+    // The picture of a part has its own share of the panels.
+    const sum = ({ produced: values }) => values.reduce((all, Wh) => all + Wh, 0)
+    expect(sum(run.curves.energy) / produced(run.report)).toBeCloseTo(1, 5)
+    expect(sum(beside.curves.energy) / produced(beside.report)).toBeCloseTo(1, 5)
+  }, 240000)
 
   it('has the figures of the library for the building and for each part, and no Cep by the text when one part has no hot water', async () => {
     const climate = teachingClimate(siteOf(importRseeParts(mixed).homes.envelope.declaration)),
@@ -362,10 +374,22 @@ describe('a school with its canteen and its sports hall', () => {
       expect(run.report.dh.value).toBe(whole.uses[i].zones[0].groups[0].dh.value)
       expect(run.report.cepOfBuilding.cep).toBeCloseTo(whole.cep.value, 9)
     }
+  }, 240000)
+
+  it('shares a lift of the school and the canteen, and says what is missing when it cannot', async () => {
+    const lift = kind =>
+        joined(usedAs(equipped(1), 5, '2026-07-06'), usedAs(equipped(1), 26)).replace(
+          '</Batiment>',
+          `<Ascenseur_Collection><Ascenseur><Index>1</Index><H>7</H><Netage>2</Netage><C>1 2</C><Q>630</Q><V>1</V>${kind}<Cp>0.5</Cp><ScVeille>0</ScVeille></Ascenseur></Ascenseur_Collection></Batiment>`
+        ),
+      xml = lift('<TechMac>1</TechMac>'),
+      whole = await libraryOf(xml),
+      run = await yearOf(opened(xml, 'canteen'))
+    expect(run.report.cepOfBuilding.cep).toBeCloseTo(whole.cep.value, 9)
     // What belongs to the building takes its Cep away, and no DH.
-    const panels = opened(withPanels(both), 'canteen')
-    expect(['dh', 'cep'].map(fig => standingOf(panels, fig))).toEqual(['ready', 'blocked'])
-    expect(reasonsFor(panels, 'cep').map(({ short }) => short)).toEqual(['des panneaux solaires pour plusieurs usages'])
+    const unknown = opened(lift(''), 'canteen')
+    expect(['dh', 'cep'].map(fig => standingOf(unknown, fig))).toEqual(['ready', 'blocked'])
+    expect(reasonsFor(unknown, 'cep').map(({ short }) => short)).toEqual(['un ascenseur commun à plusieurs usages'])
   }, 240000)
 
   it.each([1, 2])(

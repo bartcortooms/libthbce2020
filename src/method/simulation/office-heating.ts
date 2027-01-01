@@ -1,5 +1,5 @@
 /**
- * What makes the heat of the rooms of offices, hour by hour: electric heaters, air-to-air machines with indoor units, a heat network (office-heat-network.ts),
+ * What makes the heat of the rooms of offices, hour by hour: electric heaters, air-to-air machines with indoor units, a heat network (office-heat-network.ts), boilers (office-boiler.ts),
  * one machine for heating, cooling and hot water (office-one-machine.ts), machines behind several circuits (office-circuits.ts), or reversible machines with indoor units (office-air-units.ts).
  * @source ✅ Annexe III §8.18 (electric), §8.23.3 (machine, Eqs. 1283 to 1336) and §8.1.3.8 (fans of indoor units, Eqs. 811 to 816, pp. 524 to 527).
  * A shortfall is asked again in the next hour (Eq. 1014). Interpretations: AMB-398 and AMB-411.
@@ -12,6 +12,8 @@ import type { DhSingleHeatingEmitterInput, EmittersOfPartsInput } from '../core/
 import { type Celsius, wattHours, type WattHours, watts } from '../utils/units.js';
 import { advanceElectricGeneration, electricGenerationStart } from './electric-emitter-hour.js';
 import type { ExteriorBaseTemperatureSite } from '../core/climate/site-base-temperature.js';
+import type { GeneratorRules } from '../core/generation/shared-heat-generator.js';
+import { prepareBoilerForRooms, prepareOfficeBoilers, type OfficeBoilerHeating, type PreparedOfficeBoilers } from './office-boiler.js';
 import type { OfficeHeatedFloor, OfficeHeatingEmitter } from './office-dh.js';
 import { prepareReversibleAirMachine, type OfficeReversibleAirMachine } from './office-air-units.js';
 import { prepareCircuitsForRooms, type OfficeAirWaterCircuits } from './office-circuits.js';
@@ -40,7 +42,7 @@ export interface OfficeAirMachineHeating extends Restart {
   /** Fans of the indoor units, W for all together. Omit when their power is in that of the machine, as in the test of a unit without ducts (§8.26.1). */
   readonly fans?: Pick<IndoorUnitFans, 'control' | 'highSpeedW' | 'middleSpeedW' | 'lowSpeedW' | 'veryLowSpeedW'>;
 }
-export type OfficeHeating = OfficeElectricHeating | OfficeAirMachineHeating | OfficeNetworkHeating | OfficeAirWaterMachine | OfficeAirWaterCircuits | OfficeReversibleAirMachine;
+export type OfficeHeating = OfficeElectricHeating | OfficeAirMachineHeating | OfficeNetworkHeating | OfficeBoilerHeating | OfficeAirWaterMachine | OfficeAirWaterCircuits | OfficeReversibleAirMachine;
 
 export interface OfficeHeatingNeed {
   readonly endHour: number;
@@ -71,24 +73,32 @@ export interface OfficeHeatingHour {
   readonly suppliedWh: number;
   /** Electricity that makes heat, of the fans of indoor units and of the pumps, and heat bought from a network. */
   readonly consumedWh: number; readonly fansWh: number; readonly pumpsWh: number; readonly networkWh: number;
+  /** Gas or wood that boilers burn for the rooms, Wh of final energy. */
+  readonly fuelWh?: number;
   /** Heat of the pipes and pumps that the rooms get back in the next hour (§11.1). */
   readonly recovered: { readonly convective: number; readonly radiative: number };
   /** What the season of the group counts: the heat of this hour without what was left over (§4.6.3.1.3). */
   readonly freshHeatWh: number;
   /** Cold, 0 or more, with the electricity for it: 0 where nothing cools. `freshWh` has the losses of the pipes in it. */
   readonly cooling: { readonly suppliedWh: number; readonly consumedWh: number; readonly freshWh: number };
+  /** Whether the machines still owe heat or cold of this hour to the next one (Tableau 61, isreport). Only for a plant whose ventilation unit can heat or cool the rooms. */
+  readonly owed?: { readonly heat: boolean; readonly cold: boolean };
 }
 /** What goes through the warm pipes in an hour. */
 export type WarmWaterNeed = Pick<OfficeHeatingNeed, 'airUnitWh' | 'restarting' | 'outdoorC' | 'indoorC'> & { readonly askedWh: number };
 /** The electricity of the fans warms the air of the rooms in the next hour (Eq. 813 and Tableau 324). */
 export interface PreparedOfficeHeating {
   readonly emitter: DhSingleHeatingEmitterInput | EmittersOfPartsInput;
+  /** The parts of what the rooms ask that a ventilation unit gives with the supplied air (AMB-658). `askedWh` of `advance` still has them, and `airUnitWh` what its coils then ask. */
+  readonly bySuppliedAir?: { readonly heat: number; readonly cold: number };
   readonly cooling?: { readonly emitter: ThCCoolingEmitterInput; readonly programming: ThCCoolingProgramming };
   /** The name of heaters that serve several groups, and the part of the heat of the rooms that they give here. Omit the part for all of it. */
   readonly sharedAs?: string;
   readonly sharedPart?: number;
   /** The warm pipes alone, as `advance` has them: what is asked of the generations, with the losses, and the heat of pipes and pumps for the next hour. It remembers nothing. Only for heating with water. */
   readonly pipes?: (need: WarmWaterNeed) => Pick<OfficeHeatingHour, 'freshHeatWh' | 'recovered'>;
+  /** Its losses warm the rooms in DH too, so that year also has to follow it hour by hour. */
+  readonly warmsRoomsItself?: true;
   advance(need: OfficeHeatingNeed): OfficeHeatingHour;
 }
 
@@ -154,12 +164,16 @@ function airMachines({ machine, fans }: OfficeAirMachineHeating, emitter: Office
     } };
 }
 
-/** The heating of a group. `standby` is the rule for the power at rest in cooling (AMB-318). */
-export function prepareOfficeHeating(heating: OfficeHeating, emitter: OfficeHeatingEmitter | OfficeHeatedFloor | undefined, { id, area }: { readonly id: string; readonly area: number }, site: ExteriorBaseTemperatureSite, among?: AmongGroups, standby?: StandbyOfCoolingMode): PreparedOfficeHeating {
+/** Boilers that serve the rooms and the taps of a group, for `prepareOfficeHeating` and `prepareOfficeHotWater`. Undefined for other heating. */
+export const boilersOf = (heating: OfficeHeating | undefined, groupId: string, rules: GeneratorRules): PreparedOfficeBoilers | undefined => heating?.kind === 'BOILER' ? prepareOfficeBoilers(heating, groupId, rules) : undefined;
+
+/** The heating of a group. `standby` is the rule for the power at rest in cooling (AMB-318), and `boilers` are those of `boilersOf`. */
+export function prepareOfficeHeating(heating: OfficeHeating, emitter: OfficeHeatingEmitter | OfficeHeatedFloor | undefined, { id, area }: { readonly id: string; readonly area: number }, site: ExteriorBaseTemperatureSite, among?: AmongGroups, standby?: StandbyOfCoolingMode, boilers?: PreparedOfficeBoilers): PreparedOfficeHeating {
   if (heating.kind === 'AIR_TO_WATER_CIRCUITS') return prepareCircuitsForRooms(heating, { id, area }, site, standby);
   if (heating.kind === 'REVERSIBLE_AIR_TO_AIR') return prepareReversibleAirMachine(heating, { id, area }, among, standby);
   if (emitter === undefined) throw new Error('officeEquipment.heatingEmitter: say how the heating gives its heat to the rooms.');
   if (heating.kind === 'AIR_TO_WATER') return prepareMachineForRooms(heating, emitter, id, site, standby);
+  if (heating.kind === 'BOILER') return prepareBoilerForRooms(heating, emitter, id, site, boilers);
   if (heating.kind !== 'HEAT_NETWORK' && 'kind' in emitter) throw new Error("A heated floor needs warm water: its heating has the kind 'AIR_TO_WATER'.");
   return heating.kind === 'HEAT_NETWORK' ? prepareOfficeNetworkHeating(heating, emitter, id, site) : heating.kind === 'ELECTRIC' ? electric(heating, emitter as OfficeHeatingEmitter, id, among === undefined ? 1 : area / among.onHeatersM2) : airMachines(heating, emitter as OfficeHeatingEmitter, id, area);
 }

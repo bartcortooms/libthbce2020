@@ -7,11 +7,14 @@ import { importRseeGroups, type RseeZoneOfGroups } from './rsee-groups.js'
 import { roomsOf, saidOf, type UseOfRooms } from './rsee-office.js'
 import { importRseeOfficeGroups, type RseeOfficeGroupsImport, type RseeOfficeImport } from './rsee-office-summer.js'
 import { bbioPartOf, plain } from './rsee-parts.js'
+import { liftsOf } from './rsee-lifts.js'
 import { Records } from './rsee-records.js'
 import { fileOf, sharedBy, shareSunlitSpace, sideOf, type Side, type Site } from './rsee-sides.js'
 import { groupsOf, importHousing, optionalOf, readStudy, refuse, resultsOf, zonesOf, type RseeFileResults, type RseeImport } from './rsee.js'
 import type { XmlNode } from './rsee-xml.js'
 import { importRseeZones } from './rsee-zones.js'
+import { UsageType } from './method/core/building/types.js'
+import { prepareLifts, type LiftInstallation, type LiftZone, type LiftZoneOfRooms } from './method/core/lifts.js'
 import type { BioclimaticDeclaration, StudyDeclaration } from './house.js'
 import type { BbioPartsWithoutLimit } from './parts.js'
 import type { ZoneOfUse } from './uses.js'
@@ -24,8 +27,7 @@ const wording = {
   SHARED_VENTILATION: 'A ventilation system serves this use and another. That is not calculated yet, so neither has a DH (AMB-462).',
   // Why the building has no Cep.
   USE_WITHOUT_CEP: 'The equipment of a use is not calculated, for the reasons that the use gives. Cep is that of all uses together (Annexe III Eqs. 2412 to 2415, AMB-647).',
-  SHARED_LIFTS: 'A lift serves several uses. It makes the trips of all of them (Annexe III Eqs. 2294 to 2296, p. 1306), which is not calculated yet (AMB-647).',
-  SHARED_SOLAR_PANELS: 'Solar panels are set against what the whole building uses in each hour (Annexe III Eqs. 2519 and 2527, p. 1393), which is not calculated for several uses yet (AMB-647).',
+  SHARED_LIFTS: 'A lift serves several uses, and the file lacks a value of a lift of the building or has one that the method does not take (Annexe III Tableau 309, AMB-652).',
   CAR_PARK_AREAS: 'The car parks are divided by the floor areas of all buildings of the file, and one of these areas is missing (Annexe III p. 1323).',
   HOT_WATER_OF_ONE_USE: 'A use of the building has no hot water. Annexe III §9.24 assumes water heaters in a building without any, and does not say what holds when only one of its uses has none, or how the uses share them. So there is no published Cep. Closest to official results nothing is assumed, and the Cep is there (AMB-648).',
   // What the results leave out.
@@ -102,11 +104,44 @@ const sidesOnLift = (lift: XmlNode, { sides, ledger }: Site) => {
   const zones = new Set((ledger.text(lift, 'C') ?? '').trim().split(/\s+/).map(Number))
   return sides.filter(side => side.zones.some(zone => zones.has(optionalOf(ledger, zone, 'Index') ?? NaN)))
 }
-/** What of the building stays in the file of a use: a lift that serves it alone or that nobody can place, and the car parks. Its importers say what they cannot read. */
-const keptFor = (own: Side, site: Site) => (item: XmlNode): boolean => {
-  if (item.name !== 'Ascenseur') return item.name !== 'PV_install'
+/** Whether a lift of the building serves several uses. Then all its lifts are read for the building. */
+const hasCommonLift = (site: Site) => (site.ledger.child(site.building, 'Ascenseur_Collection')?.children ?? []).some(lift => sidesOnLift(lift, site).length > 1)
+/** What of the building stays in the file of a use: a lift that serves it alone or that nobody can place, the car parks and the solar panels. Its importers say what they cannot read. */
+const keptFor = (own: Side, site: Site, areCommon: boolean) => (item: XmlNode): boolean => {
+  if (item.name !== 'Ascenseur') return true
   const served = sidesOnLift(item, site)
-  return served.length === 0 || (served.length === 1 && served[0] === own)
+  return served.length === 0 || (!areCommon && served.length === 1 && served[0] === own)
+}
+
+/** The zones of a use as a lift sees them, by the Index of the file: flats with their number and mean area, another use with its whole useful area (Annexe III Eqs. 2280 and 2281). */
+function zonesOnLifts({ ledger }: Site, { zones }: Side, { envelope: { declaration: { building } } }: RseeUse): [number, LiftZone | LiftZoneOfRooms][] {
+  return zones.flatMap((node, z): [number, LiftZone | LiftZoneOfRooms][] => {
+    const index = optionalOf(ledger, node, 'Index'), zone = building.zones[z]!, { id, usage, dwellingInfo, groups } = zone
+    if (index === undefined || usage === UsageType.SINGLE_FAMILY_HOUSE) return []
+    return [[index, usage === UsageType.COLLECTIVE_HOUSING ? { id, numberOfDwellings: dwellingInfo!.numberOfDwellings, averageDwellingArea: dwellingInfo!.averageDwellingArea }
+      : { id, usage: usage as LiftZoneOfRooms['usage'], areaM2: groups.reduce((sum, { area }) => sum + (area as number), 0) }]]
+  })
+}
+/** All lifts of a building in which one serves several uses, or nothing when one of them cannot be calculated. */
+function commonLifts(site: Site, uses: readonly RseeUse[]): LiftInstallation | undefined {
+  const [zone] = site.sides[0]!.zones as [XmlNode], records = new Records(site.input, site.building, zone, groupsOf(site.ledger, zone)[0]!)
+  const found = liftsOf(records, new Map(uses.flatMap((use, i) => zonesOnLifts(site, site.sides[i]!, use))))
+  if (found === undefined || found === 'NONE') return undefined
+  try { prepareLifts(found, found.zones[0]!.id) } catch { return undefined }
+  return found
+}
+/** The study of a use with the lifts of the building, where one of them stops in its zone. */
+function withLifts<D extends StudyDeclaration | BioclimaticDeclaration>(study: D, lifts: LiftInstallation): D {
+  if (!lifts.zones.some(({ id }) => id === study.building.zones[0]!.id)) return study
+  if (!('installation' in study)) return { ...study, officeEquipment: { ...(study as BioclimaticDeclaration).officeEquipment, lifts } } as D
+  const { house } = study.installation, { thc } = house as unknown as { readonly thc: { readonly installedUses: object } }
+  return { ...study, installation: { ...study.installation, house: { ...house, thc: { ...thc, installedUses: { ...thc.installedUses, occupantMobility: 'LIFTS', lifts } } } } } as D
+}
+
+/** The same for every study of a use, so that nobody reads one without them. */
+function useWithLifts(use: RseeUse, lifts: LiftInstallation): RseeUse {
+  const own = <T extends { readonly declaration?: StudyDeclaration | BioclimaticDeclaration }>(read: T): T => read.declaration ? { ...read, declaration: withLifts(read.declaration, lifts) } : read
+  return { ...use, ...(use.homes && { homes: use.homes.map(zone => ({ ...zone, energy: zone.energy.map(own) })) }), ...(use.rooms && { rooms: { ...use.rooms, groups: use.rooms.groups.map(own) } }) }
 }
 
 /** The car parks are shared out by the areas of the whole project, which the file of one use does not have (Annexe III p. 1323). */
@@ -126,8 +161,8 @@ function homesIn(xml: string, envelope: RseeImport, options: RseeEnergyOptions, 
 /** Hot water that the text assumes counts for the building, and the other uses have some (AMB-648). */
 const isDry = ({ declaration }: RseeOfficeImport) => declaration?.officeEquipment?.hotWater?.kind === 'NONE_IN_THE_PROJECT'
 
-function readUse(site: Site, own: Side, use: RseeBuildingUse, options: RseeEnergyOptions, areaM2: number | undefined): RseeUse {
-  const { permitDepositDate, ...plainOptions } = options, blockers = blockersOf(site, own, use), xml = fileOf(site, own, { homes: use === 'homes', keeps: keptFor(own, site) })
+function readUse(site: Site, own: Side, use: RseeBuildingUse, options: RseeEnergyOptions, areaM2: number | undefined, areCommon: boolean): RseeUse {
+  const { permitDepositDate, ...plainOptions } = options, blockers = blockersOf(site, own, use), xml = fileOf(site, own, { homes: use === 'homes', keeps: keptFor(own, site, areCommon) })
   if (use === 'homes') {
     const envelope = plain(importHousing(xml, plainOptions))
     return { use, envelope, homes: blockers.length ? [] : homesIn(xml, envelope, { ...plainOptions, ...(permitDepositDate && { permitDepositDate }) }, areaM2), blockers }
@@ -141,15 +176,15 @@ function readUse(site: Site, own: Side, use: RseeBuildingUse, options: RseeEnerg
 function studiesOf({ use, homes, rooms }: RseeUse): RseeStudiesOfUse | undefined {
   const zones = homes ? homes.map(({ energy, options }) => ({ ...options, groups: energy.map(({ declaration }) => declaration) }))
     : [{ ...rooms!.options, groups: rooms!.groups.map(({ declaration, withoutCep }) => withoutCep.length ? undefined : declaration) }]
-  return zones.length && zones.every(({ groups }) => groups.length && groups.every(group => group !== undefined)) ? { id: use, zones: zones as RseeStudiesOfUse['zones'] } : undefined
+  if (!zones.length || !zones.every(({ groups }) => groups.length && groups.every(group => group !== undefined))) return undefined
+  return { id: use, zones: zones as RseeStudiesOfUse['zones'] }
 }
 
 /** Why the building has no Cep. */
-function withoutCepOf(site: Site, uses: readonly RseeUse[], areasKnown: boolean): RseeUsesNote[] {
+function withoutCepOf(site: Site, uses: readonly RseeUse[], areasKnown: boolean, hasLifts: boolean): RseeUsesNote[] {
   const { input, building, ledger } = site, missing = uses.filter(use => !studiesOf(use)).map(({ use }) => use), records = new Records(input, building, site.sides[0]!.zones[0]!, groupsOf(ledger, site.sides[0]!.zones[0]!)[0]!)
-  const lifts = (ledger.child(building, 'Ascenseur_Collection')?.children ?? []).filter(lift => sidesOnLift(lift, site).length > 1).length
-  return [...(missing.length ? [note('USE_WITHOUT_CEP', { uses: missing })] : []), ...(lifts ? [note('SHARED_LIFTS', { count: lifts })] : []),
-    ...(records.any(building, 'PV_install_Collection') || records.any(input, 'PV_install_Collection') ? [note('SHARED_SOLAR_PANELS')] : []), ...(!areasKnown && records.any(input, 'Parking_Collection') ? [note('CAR_PARK_AREAS')] : [])]
+  return [...(missing.length ? [note('USE_WITHOUT_CEP', { uses: missing })] : []), ...(hasLifts ? [] : [note('SHARED_LIFTS')]),
+    ...(!areasKnown && records.any(input, 'Parking_Collection') ? [note('CAR_PARK_AREAS')] : [])]
 }
 
 /**
@@ -168,8 +203,8 @@ export function importRseeUses(xml: string, options: RseeEnergyOptions = {}): Rs
     refuse('UNSUPPORTED_ELEMENT', 'A sunlit space (Espace_Tampon_Solarise) touches several uses of the building. Its temperature follows from all of them in every hour (Annexe III Eq. 108), and they are calculated one after the other (AMB-461).')
   }
   const id = options.id ?? 'rsee-building-' + (position + 1), [[, [zone]]] = found as [[RseeBuildingUse, [XmlNode]]], areaM2 = projectArea(new Records(input, building, zone, groupsOf(ledger, zone)[0]!))
-  const uses = found.map(([use], i) => readUse(site, site.sides[i]!, use, { ...options, building: position, id: id + '-' + use }, areaM2))
-  const parts = uses.map(({ use, envelope }) => bbioPartOf(envelope, use)), withoutCep = withoutCepOf(site, uses, areaM2 !== undefined), dry = uses.filter(({ rooms }) => rooms?.groups.some(isDry)).map(({ use }) => use)
+  const areCommon = hasCommonLift(site), read = found.map(([use], i) => readUse(site, site.sides[i]!, use, { ...options, building: position, id: id + '-' + use }, areaM2, areCommon)), lifts = areCommon ? commonLifts(site, read) : undefined, uses = lifts ? read.map(use => useWithLifts(use, lifts)) : read
+  const parts = uses.map(({ use, envelope }) => bbioPartOf(envelope, use)), withoutCep = withoutCepOf(site, uses, areaM2 !== undefined, !areCommon || lifts !== undefined), dry = uses.filter(({ rooms }) => rooms?.groups.some(isDry)).map(({ use }) => use)
   const fileResults = resultsOf(results, ledger.text(building, 'Index'), position, joined.has(building))
   return {
     bbio: { buildingId: id, zoneIds: parts.flatMap(({ declaration }) => declaration.building.zones.map(own => own.id)), parts },

@@ -1,16 +1,20 @@
-// Several uses in one building, such as a school with its canteen or homes above offices, each with equipment of its own: the DH of each, and the Cep of the building (AMB-647 and AMB-648).
+// Several uses in one building, such as a school with its canteen or homes above offices, each with its own plants and ventilation: the DH of each, and the Cep of the building (AMB-647, AMB-648 and AMB-652).
 import { check, generationsOf, same } from './common-plant.js'
 import { HouseInputError } from './input.js'
-import { simulateGroups, zoneOfGroups, type GroupsOptions, type GroupsReport } from './groups.js'
+import { groupsOfUse, zoneOfGroups, type GroupsOptions, type GroupsReport } from './groups.js'
 import { checkedOffices, haveOffices } from './office-groups.js'
-import { panelsIn, together, usesOf, type BuildingMeasure } from './zones.js'
-import { simulateZonesOfGroups, zonesOf, type ZoneStudies } from './zones-of-groups.js'
+import { needsYear, panelsIn, together, usesOf, type BuildingMeasure } from './zones.js'
+import { zonesOf, zonesOfUse, type ZoneStudies } from './zones-of-groups.js'
 import { version } from './simulate.js'
 import type { BioclimaticDeclaration, StudyDeclaration } from './house.js'
 import type { Study } from './study.js'
 import { isAssumed } from './method/simulation/office-hot-water.js'
 import { officeProfile } from './method/simulation/official-differences.js'
 import { usesEnergyRule } from './method/simulation/energy-comparison.js'
+import { isOfSeveralUses } from './method/simulation/office-lifts.js'
+import type { LiftInstallation, LiftZone, LiftZoneOfRooms } from './method/core/lifts.js'
+import type { BuildingPhotovoltaicInstallation } from './method/core/generation/photovoltaic-field.js'
+import type { PanelsOfUses } from './method/simulation/photovoltaic-self-consumption.js'
 import type { OfficeEquipment } from './method/simulation/office-dh.js'
 import type { Progress } from './recording.js'
 import type { Indicator } from './report.js'
@@ -18,7 +22,7 @@ import type { Indicator } from './report.js'
 /** One zone of a use: a study for each of its groups, as `simulateGroups` takes them. */
 export interface ZoneOfUse extends ZoneStudies, Pick<GroupsOptions, 'houses'> {}
 
-/** One use of a building, as if it were a building of its own, with the equipment that serves it alone. */
+/** One use of a building, as if it were a building of its own, with the equipment that serves it alone. Lifts and solar panels of several uses are declared in each of them, in the same words (AMB-652). */
 export interface UseOfBuilding {
   /** A name for it in the report, such as 'school'. */
   readonly id: string
@@ -58,7 +62,7 @@ export interface UsesReport extends Pick<GroupsReport, 'version' | 'climate'> {
 }
 
 /** @internal A use after its checks. */
-export interface CheckedUse extends Pick<UseOfBuilding, 'id' | 'zones'> { readonly usage: number, readonly areaM2: number }
+export interface CheckedUse extends Pick<UseOfBuilding, 'id' | 'zones'> { readonly usage: number, readonly areaM2: number, /** Solar panels serve the building. */ readonly panels: boolean }
 type Declared = StudyDeclaration | BioclimaticDeclaration
 const total = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0)
 const zoneIn = ({ building }: Declared) => building.zones[0]!
@@ -104,14 +108,47 @@ function checkApart(placed: readonly Placed[], withConsumption: boolean): void {
     const spaces = (one: Declared) => one.building.solarizedBuffers?.map(space => space.id) ?? []
     check(!others.some(other => spaces(other.study).some(name => spaces(study).includes(name))), `${path}.building.solarizedBuffers`, 'A sunlit space that touches several uses has a temperature that depends on all of them (Annexe III Eq. 108). It is not calculated for several uses (AMB-461).')
     check(same(asPublished(study), asPublished(placed[0]!.study)), path, 'All uses of a building are calculated in the same way: as published, or closest to official results.')
-    if (withConsumption) checkConsumption(study, path, placed.filter(other => other.use === use).map(other => zoneIn(other.study).id))
+    if (withConsumption) checkHotWater(study, path)
+  }
+  if (withConsumption) {
+    checkPanels(placed)
+    checkLifts(placed)
   }
 }
-function checkConsumption(study: Declared, path: string, zones: readonly string[]): void {
-  const own = equipmentOf(study), panels = own ? own.photovoltaic : 'installation' in study ? panelsIn(study) : undefined
-  check(panels === undefined, own ? `${path}.officeEquipment.photovoltaic` : `${path}.installation.components`, 'Solar panels are set against what the whole building uses in each hour (Annexe III Eqs. 2519 and 2527, p. 1393). They are not calculated for several uses together yet (AMB-647).')
-  const lifts = !own && 'installation' in study ? usesOf(study)?.installedUses?.lifts as { readonly zones?: readonly { readonly id: string }[] } | undefined : undefined
-  check(!lifts?.zones || lifts.zones.every(({ id }) => zones.includes(id)), `${path}.installation.house.thc.installedUses.lifts`, 'A lift that serves several uses makes the trips of all of them (Annexe III Eqs. 2294 to 2296, p. 1306). It is not calculated for several uses together yet (AMB-647).')
+const panelsOf = (study: Declared): BuildingPhotovoltaicInstallation | undefined => 'installation' in study ? panelsIn(study) as BuildingPhotovoltaicInstallation | undefined : equipmentOf(study)?.photovoltaic
+/** The panels are set against what the whole building uses in each hour (Eqs. 2519 and 2527, p. 1393), so every use has to know them. Homes add their number to them. */
+function checkPanels(placed: readonly Placed[]): void {
+  const fields = placed.map(({ study }) => { const panels = panelsOf(study); return panels && { ...panels, homes: undefined } }), at = ({ path, study }: Placed) => path + ('installation' in study ? '.installation.components' : '.officeEquipment.photovoltaic')
+  placed.forEach((one, i) => check(same(fields[i], fields[0]), at(one), 'The solar panels serve the whole building. Every use describes them in the same words, and each gets its part by what it uses in the hour (AMB-652).'))
+}
+
+/** The lifts of a study with all zones that they serve, or nothing when they serve its zone alone without saying so. */
+function liftsOf(study: Declared): LiftInstallation | undefined {
+  const own = equipmentOf(study)?.lifts
+  return 'installation' in study ? usesOf(study)?.installedUses?.lifts as LiftInstallation | undefined : isOfSeveralUses(own) ? own : undefined
+}
+/** A lift of several uses makes the trips of all of them (Eqs. 2282 and 2296). So each has to name the same lifts and zones, as they are in the building. */
+function checkLifts(placed: readonly Placed[]): void {
+  const inZone = new Map<string, Declared[]>()
+  for (const { study } of placed) inZone.set(zoneIn(study).id, [...inZone.get(zoneIn(study).id) ?? [], study])
+  const isAsBuilt = (zone: LiftZone | LiftZoneOfRooms): boolean => {
+    const studies = inZone.get(zone.id), [first] = studies ?? []
+    if (!studies || !first) return false
+    if (!('usage' in zone)) return 'installation' in first
+    const areaM2 = total(studies.map(study => zoneIn(study).groups[0]!.area as number))
+    return zone.usage === zoneIn(first).usage && Math.abs(zone.areaM2 - areaM2) <= 1e-9 * areaM2
+  }
+  const lifts = placed.map(({ study }) => liftsOf(study)), isCommon = (own: LiftInstallation, { study }: Placed) => own.zones.some(({ id }) => id !== zoneIn(study).id)
+  const at = ({ path, study }: Placed) => path + ('installation' in study ? '.installation.house.thc.installedUses.lifts' : '.officeEquipment.lifts')
+  placed.forEach((one, i) => check(!lifts[i] || lifts[i].zones.every(isAsBuilt), at(one), 'Each zone on the lifts is one of the building: flats with their number and mean area, and another use with its number in Tableau 4 and its whole useful area (AMB-652).'))
+  placed.forEach((one, i) => {
+    const own = lifts[i]
+    if (!own || !isCommon(own, one)) return
+    placed.forEach((other, k) => check(!own.zones.some(({ id }) => id === zoneIn(other.study).id) || same(lifts[k], own), at(one), 'A lift of several uses makes the trips of all of them. Every use that it serves names the same zones and lifts (AMB-652).'))
+  })
+}
+function checkHotWater(study: Declared, path: string): void {
+  const own = equipmentOf(study)
   // AMB-648. Without the tanks that the text assumes there is nothing to decide.
   const counted = own?.hotWater && isAssumed(own.hotWater) && !usesEnergyRule(officeProfile('cep', own.energyProfile), 'NO_ASSUMED_HOT_WATER')
   check(!counted, `${path}.officeEquipment.hotWater`, 'Annexe III §9.24 assumes water heaters for a building without hot water, and does not say what holds when only one of its uses has none, or how the uses share them (AMB-648). Declare the hot water of this use, or calculate closest to official results.')
@@ -126,7 +163,8 @@ export function checkedUses(uses: readonly UseOfBuilding[], withConsumption: boo
   check(new Set(usages).size === uses.length, 'uses', 'Each use has one entry (Annexe III Tableau 4). Put all groups of a use in its zone.')
   check(placed.every(({ study }) => same(study.building.location, first.study.building.location)) && climates.every(climate => climate === climates[0]), 'uses', 'All uses stand in one building, with one place and one climate.')
   checkApart(placed, withConsumption)
-  return uses.map(({ id, zones: given }, u) => ({ id, zones: given, usage: usages[u]!, areaM2: total(zones[u]!.map(({ areaM2 }) => areaM2)) }))
+  const panels = panelsOf(first.study) !== undefined
+  return uses.map(({ id, zones: given }, u) => ({ id, zones: given, panels, usage: usages[u]!, areaM2: total(zones[u]!.map(({ areaM2 }) => areaM2)) }))
 }
 
 /** ✅ Annexe à l'article R.172-4, II.V: « au prorata des surfaces de référence ». */
@@ -148,19 +186,37 @@ function measuresTogether(all: readonly Measures[], parts: readonly number[]): M
 /** @internal Whether more than the DH is asked. */
 export const asksConsumption = (indicators: readonly Indicator[]) => indicators.some(key => key !== 'dh')
 
+/** One use with the calculation of its zones. */
+async function yearOf({ id, usage, areaM2, zones }: CheckedUse, asked: GroupsOptions, beyond?: PanelsOfUses): Promise<ReportOfUse> {
+  const [{ groups, ...one }] = zones as [ZoneOfUse]
+  const { zones: all, ...whole } = zones.length === 2 ? await zonesOfUse(zones, asked, beyond) : await groupsOfUse(groups, { ...asked, ...one }, beyond).then(report => ({ ...report, zones: [report] }))
+  return { id, usage, areaM2, zones: all, ...measuresTogether([whole], [1]) }
+}
+const hours = Array.from({ length: 8760 }, (_, hour) => hour)
+/** All uses, one after the other. Under common panels each needs what the others use in every hour (AMB-652). That does not depend on the panels, so one year before gives it, for all but the first use. */
+async function yearsOf(checked: readonly CheckedUse[], askedOf: (use: CheckedUse) => GroupsOptions & { readonly indicators: readonly Indicator[] }, areaM2: number): Promise<ReportOfUse[]> {
+  const [first] = checked as [CheckedUse], shared = first.panels && needsYear(askedOf(first).indicators)
+  const used: (readonly (readonly number[])[] | undefined)[] = checked.map(() => undefined), reports: ReportOfUse[] = []
+  if (shared) for (const [u, use] of checked.entries()) if (u > 0) {
+    const own: number[][] = []
+    await yearOf(use, { indicators: ['finalEnergy'] }, { areaM2, others: [], own })
+    used[u] = own
+  }
+  for (const [u, use] of checked.entries()) {
+    const others = used.flatMap((of, k) => k === u ? [] : of ?? []), own: number[][] = []
+    reports.push(await yearOf(use, askedOf(use), shared ? { areaM2, others: hours.map(hour => total(others.map(of => of[hour] ?? 0))), own, ...(used[u] && { known: used[u] }) } : undefined))
+    if (shared) used[u] = own
+  }
+  return reports
+}
+
 /**
- * Calculate a building with several uses of which each has its own equipment, from the studies of each use: the DH of each group, and Cep and Cep,nr of the
- * building (AMB-647). Each use is declared as a building of its own, and can be homes, offices, teaching, a school canteen or a sports hall. Refused are solar
- * panels, and what serves several uses. Without `indicators`, DH and both Cep are calculated. Bbio is that of `simulateBbioParts`.
+ * Calculate a building with several uses of which each has its own plants and ventilation, from the studies of each use: the DH of each group, and Cep and Cep,nr
+ * of the building (AMB-647). Each use is declared as a building of its own, and can be homes, offices, teaching, a school canteen or a sports hall. Lifts and solar
+ * panels may serve several uses (AMB-652). Without `indicators`, DH and both Cep are calculated. Bbio is that of `simulateBbioParts`.
  */
 export async function simulateUses(uses: readonly UseOfBuilding[], { indicators = ['dh', 'finalEnergy', 'cep', 'cepNr'], onProgress, ...options }: UsesOptions = {}): Promise<UsesReport> {
   const checked = checkedUses(uses, asksConsumption(indicators)), areaM2 = total(checked.map(use => use.areaM2)), parts = checked.map(use => use.areaM2 / areaM2), maxima = maximaOf(uses, parts)
-  const reports: ReportOfUse[] = []
-  for (const { zones, ...use } of checked) {
-    const asked = { ...options, indicators, ...(onProgress && { onProgress: (progress: Progress) => onProgress(progress, use.id) }) }
-    const [{ groups, ...one }] = zones as [ZoneOfUse]
-    const { zones: all, ...whole } = zones.length === 2 ? await simulateZonesOfGroups(zones, asked) : await simulateGroups(groups, { ...asked, ...one }).then(report => ({ ...report, zones: [report] }))
-    reports.push({ ...use, zones: all, ...measuresTogether([whole], [1]) })
-  }
+  const reports = await yearsOf(checked, use => ({ ...options, indicators, ...(onProgress && { onProgress: (progress: Progress) => onProgress(progress, use.id) }) }), areaM2)
   return { version, climate: reports[0]!.zones[0]!.climate, areaM2, uses: reports, ...measuresTogether(reports, parts), ...maxima }
 }

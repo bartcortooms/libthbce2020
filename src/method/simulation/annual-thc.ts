@@ -70,7 +70,7 @@ import type { SharedHeatingPipesHour } from '../core/thermal-model/shared-heatin
 import { usesEnergyRule } from './energy-comparison.js';
 import { commonPartsLight } from '../core/common-parts-light.js';
 import type { AnnexEdition } from '../core/regulatory/annex-edition.js';
-import { LiftDeclarationError, prepareLifts, type LiftHour, type LiftInstallation } from '../core/lifts.js';
+import { flatsOnLifts, LiftDeclarationError, prepareLifts, type LiftHour, type LiftInstallation } from '../core/lifts.js';
 import { homeUsage } from '../core/building/one-home.js';
 import { UsageType } from '../core/building/types.js';
 import { addSolarPeriod, solarPeriodOfHour, type SolarWaterHeaterPeriod } from './solar-period.js';
@@ -815,7 +815,7 @@ function prepareHomeLifts({ installedUses, building, edition, comparisonProfile 
     'Th-C mobility selection requires exactly the declared lifts. Escalators are not calculated.');
   if (lifts === undefined) return undefined;
   requireInput(zone.usage === UsageType.COLLECTIVE_HOUSING, ['installedUses.lifts'], 'Table 310 has no trips for the lift of a house (§10.1).');
-  const own = globalThis.structuredClone(lifts), area = own.zones?.find(({ id }) => id === zone.id)?.averageDwellingArea;
+  const own = globalThis.structuredClone(lifts), area = flatsOnLifts(own, zone.id)?.averageDwellingArea;
   // Equal but for rounding: the area can be a mean over groups.
   requireInput(area === undefined || Math.abs(area - (flats?.averageDwellingArea ?? Number.NaN)) <= 1e-9 * area, ['installedUses.lifts.zones', 'building.zones[0].dwellingInfo.averageDwellingArea'],
     'The mean area of the flats is the same in the lifts and in the zone.');

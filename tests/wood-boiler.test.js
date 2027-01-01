@@ -62,6 +62,18 @@ describe('four flats with a tank behind two wood boilers', () => {
     near(hour(), (2000 + atRest + 2000 / 6000 * (lossAt(6) - atRest)) / 1.08, 'as printed')
   })
 
+  // AMB-651, with the same boiler: 90.72 and 88.56 % on the lower heating value, and 1.3 between the two values.
+  it('works as in the method of 2012 in the closest calculation', () => {
+    const { generator } = declaration(flats()).installation.components.find(({ kind }) => kind === 'WOOD_BOILER').installation
+    const boiler = prepareWoodBoiler({ ...generator, count: 1, standbyLoss: { status: 'MEASURED', value: 190, source: 'test' } }, undefined, undefined, undefined, undefined, 'OWN_HYPOTHESIS:WOOD_BOILER_IN_USE_OF_2012')
+    const { generatorId, generationId, groupId } = boiler, owner = { generatorId, generationId, groupId }, idle = { suppliedEnergy: 0, waterTemperatureC: 20, runtimeRatio: 0 }
+    const hour = given => woodBoilersHour(boiler, { ...owner, endHour: 1, heatingEnabled: true, ecsEnabled: false, ambientTemperatureC: 23, heating: { requestedEnergyIncludingCarry: given, waterTemperatureC: 60 },
+      ecs: { requestedEnergyIncludingCarry: 0, waterTemperatureC: 60 }, previous: { ...owner, endHour: 0, ecs: idle, heating: idle } }).heating
+    near(hour(12000).woodEnergy, 12000 / (0.8856 + 6000 / (20000 - 88.56) * (0.9072 - 0.8856)), 'above part load')
+    near(hour(12000).thermalLossEnergy, 1.3 * hour(12000).woodEnergy - 12000, 'the losses above part load')
+    near(hour(3000).woodEnergy, 3000 / 0.8856 + 0.5 * atRest / 1.3, 'half of the hour at part load')
+  })
+
   it('has the same DH and Cep in the fast calculation, also with the default loss of several boilers in the closest one', async () => {
     const fast = await loadFast(), cep = fast.cep(study), wood = report.hours.energy.reduce((sum, { woodWh }) => sum + woodWh.ecs, 0) / (report.cep.detail.referenceSurface.value * 1000)
     near(fast.dh(study).dh, report.dh.value, 'DH')

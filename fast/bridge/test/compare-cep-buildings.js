@@ -8,6 +8,7 @@
 //   node fast/bridge/test/compare-cep-buildings.js machines [first] [number]            with one machine that warms a floor and a tank, and may cool the floor
 //   node fast/bridge/test/compare-cep-buildings.js network [first] [number]             on a heat network that warms radiators, and the fresh air of a ventilation unit
 //   node fast/bridge/test/compare-cep-buildings.js handling [first] [number]            with an air handling unit that blows air of the rooms in again
+//   node fast/bridge/test/compare-cep-buildings.js supplied [first] [number]            with one that heats the rooms by the temperature or the flow of its air
 //   node fast/bridge/test/compare-cep-buildings.js flats [first seed] [number] [more]   random houses as flats; `more` as in compare-cep.js
 //   node fast/bridge/test/compare-cep-buildings.js <weather directory> <study file>...  imported studies of flats, as in compare-dh-buildings.js
 //
@@ -31,6 +32,7 @@ const ofHomes = {
 }
 const ofOffices = {
   ...Object.fromEntries(Object.entries(uses).map(([name, [, office]]) => [name, hour => hour.uses[office]])), lifts: hour => hour.uses.lifts, appliances: hour => hour.appliancesWh, heatingNetwork: hour => hour.networkHeatWh, panels: hour => hour.producedWh,
+  // The library has the fuel of an hour for both services together.
   airC: hour => hour.airC, operativeC: hour => hour.operativeC
 }
 const sizes = { airC: 20, operativeC: 20, heatingAuthorized: 1, coolingAuthorized: 1 }
@@ -47,11 +49,15 @@ function hoursApart(rows, theirs, { hours, groupHours }, tolerance) {
   return { hours: most, ...(first ? { first } : {}) }
 }
 
+const fuelOfOffices = ({ energy: { value } = {}, cep: { detail } }) => {
+  const { carrier, heatingKWh, hotWaterKWh } = value?.fuel ?? {}, each = kWh => kWh / detail.usefulAreaM2
+  return carrier === undefined ? {} : carrier === 'WOOD' ? { heatingWood: each(heatingKWh), hotWaterWood: each(hotWaterKWh) } : { heatingGas: each(heatingKWh), hotWaterGas: each(hotWaterKWh) }
+}
 /** kWh/m² that the library buys, by the names of `cep().bought`, with the Cep and the Cep,nr. */
 function libraryOf(report) {
   if (report.office?.cep?.value !== undefined) {
     const { cep, cepNr } = report.office, { finalKWhPerM2: of, coolingLumpSum: { finalKWhPerM2: coolingLumpSum } } = cep.detail
-    return { cep: cep.value, cepNr: cepNr.value, heating: of.heating, hotWater: of.hotWater, lighting: of.lighting, fans: of.ventilation, pumps: of.pumps, cooling: of.cooling - coolingLumpSum, lifts: of.lifts, coolingLumpSum, ...(cep.detail.networkHeatKWhPerM2 ? { heatingNetwork: cep.detail.networkHeatKWhPerM2 } : {}) }
+    return { cep: cep.value, cepNr: cepNr.value, heating: of.heating, hotWater: of.hotWater, lighting: of.lighting, fans: of.ventilation, pumps: of.pumps, cooling: of.cooling - coolingLumpSum, lifts: of.lifts, coolingLumpSum, ...fuelOfOffices(report.office), ...(cep.detail.networkHeatKWhPerM2 ? { heatingNetwork: cep.detail.networkHeatKWhPerM2 } : {}) }
   }
   if (report.cep?.value === undefined || report.cepNr?.value === undefined) return undefined
   const { regulatoryFinal: { byCarrier: { electricity: { importedByPost: of }, naturalGas, wood } }, coolingForfait } = report.cep.detail, lump = coolingForfait.finalKwhPerM2
@@ -172,6 +178,24 @@ export function withNetwork(seed) {
   }
   return declaration
 }
+/** The same radiators on gas or wood boilers in the place of the network, which make the hot water of two in three: with a tank or without. */
+export function withBoilers(seed) {
+  const declaration = withNetwork(seed), { officeEquipment } = declaration, { substation, ...circuits } = officeEquipment.heating, { chance, between, one, whole } = dice(seed + 21e6)
+  void substation
+  const wood = seed % 2 === 1, fan = chance(0.5), count = whole(1, 2), nominalPower = one([12000, 60000]), usual = { status: 'SOURCE_DEFAULT', source: 'test' }
+  // One in five has efficiencies that are declared without a proof, which the text lowers.
+  const declared = seed % 5 === 4 ? Object.fromEntries(['nominalEfficiency', 'intermediateEfficiency'].map((name, k) => [name, { status: 'DECLARED', valuePercentPCS: (wood ? [84, 86] : [88, 97])[k], source: 'test' }])) : {}
+  const values = Object.fromEntries(['nominalEfficiency', 'intermediateEfficiency', 'standbyLoss', 'standbyAuxiliary', 'nominalAuxiliary', 'intermediateAuxiliary'].map(name => [name, usual]))
+  officeEquipment.heating = { ...circuits, kind: 'BOILER', ...(circuits.airUnit === undefined && chance(0.3) ? { constantWaterC: 75 } : {}),
+    boiler: { ...(wood ? { kind: 'WOOD_BOILER', fuel: one(['LOGS', 'PELLETS', 'CHIPS']) } : { kind: 'NATURAL_GAS_CONDENSING_BOILER', fuel: 'NATURAL_GAS', technology: 'CONDENSING' }),
+      count, location: one(['HEATED_VOLUME', 'UNHEATED']), nominalPower, intermediatePower: 0.3 * nominalPower, wallLossCategory: fan ? 2 : 1, ...(wood ? { loading: fan ? 'AUTOMATIC_FAN' : 'AUTOMATIC_NATURAL_DRAUGHT' } : {}), ...values, ...declared } }
+  if (seed % 3 === 0) return declaration
+  const water = { pipes: { lengthM: one(['DEFAULT', 12]), internalDiameterM: 0.014, temperatureC: 50 }, taps: { mixingShares: { ordinary: 0.5, economic: 0.5, timed: 0 }, applianceClass: 'SHOWERS_ONLY' } }
+  officeEquipment.hotWater = seed % 3 === 1 ? { kind: 'FROM_THE_BOILER', boilerWaterC: one([55, 70]), ...water }
+    : { kind: 'TANK_OF_THE_BOILER', count, volumeL: whole(80, 300), maximumTemperatureC: 90, exchangerHeight: between(0, 0.3), controller: { sensorZone: whole(1, 3), programming: one(['PERMANENT', 'NIGHT_ONLY']), hysteresis: { status: 'SOURCE_DEFAULT_2K' } },
+      loss: one([{ status: 'DEFAULT' }, { status: 'CERTIFIED', wattsPerKelvin: 1.8 }]), ...water }
+  return declaration
+}
 /** One machine outdoors or in the rooms that warms a floor and a tank, and cools the floor of two in three. It rests with another power while it cools, which counts closest to official results. */
 export function withOneMachine(seed) {
   const declaration = randomOffices(seed), { officeEquipment } = declaration, heating = structuredClone(oneMachine.forOffice), { one, between } = dice(seed + 16e6)
@@ -183,6 +207,7 @@ export function withOneMachine(seed) {
   return declaration
 }
 export const machines = (from, number) => rooms(from, number, withOneMachine)
+export const boilers = (from, number) => rooms(from, number, withBoilers)
 export const network = (from, number) => rooms(from, number, withNetwork)
 /** The same with two sets of fan coils on circuits of their own, and beside them a heated floor and an electric heater. Those with a floor stay as they are. */
 export function withParts(seed) {
@@ -199,6 +224,17 @@ export function withParts(seed) {
     { kind: 'ELECTRIC', servedAreaRatio: 0.05, nominalPowerW: 900, convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: 'TOTAL_SHUTOFF' }]
   return declaration
 }
+/** An air handling unit whose air heats the rooms, by its temperature for an odd number and by its flow for an even one (types 3 and 4, AMB-658). Its machines do not cool: the engine has no place for one machine behind both coils. */
+export function withSuppliedAir(seed) {
+  const declaration = withCircuits(4 * seed), { heating, ventilation: { unit } } = declaration.officeEquipment, [{ ceilingBand, heating: { servedAreaRatio, spatialClass, temporalControl, circuit } }] = heating.emitters, { one } = dice(seed + 22e6), follows = seed % 2 ? 'TEMPERATURE' : 'FLOW'
+  for (const name of ['preheating', 'precooling', 'frostProtection']) delete unit[name]
+  Object.assign(unit.recirculation, { follows, coils: { heating: follows === 'FLOW' ? { supplyC: one([30, 35]) } : {} } })
+  for (const name of ['cooling', 'commonPipes']) delete heating[name]
+  Object.assign(heating, { emitters: [{ kind: 'SUPPLIED_AIR', ceilingBand, heating: { servedAreaRatio, spatialClass, temporalControl } }], airUnit: { warm: circuit } })
+  declaration.building.zones[0].isCooled = false
+  return declaration
+}
+export const supplied = (from, number) => rooms(from, number, withSuppliedAir)
 export const parts = (from, number) => rooms(from, number, withParts)
 export const circuits = (from, number) => rooms(from, number, withCircuits)
 export const units = (from, number) => rooms(from, number, withUnits)
@@ -216,7 +252,7 @@ export async function* flats(from = 0, number = 5, more = '') {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [kind, ...rest] = process.argv.slice(2), from = { rooms, canteens, halls, units, circuits, parts, machines, network, blinds, handling, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
+  const [kind, ...rest] = process.argv.slice(2), from = { rooms, canteens, halls, units, circuits, parts, machines, network, blinds, handling, supplied, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
   for await (const [name, studyBy] of from(...rest)) for (const profile of ['published', 'closest']) {
     let line
     try { line = await compareCepBuilding(studyBy(profile)) } catch (error) { line = { library: String(error.stack ?? error).slice(0, 300) } }

@@ -11,8 +11,7 @@ vi.mock('../dist/method/core/internal-gains/bureaux-scenario.js', async original
   (await import('./office-of-the-specification.js')).inventedTimetables(await original()))
 
 /**
- * The test takes the readings of the specification, which are in readings-of-the-specification.js. One is left out:
- * an exchanger without a coil goes on in frost here (AMB-168). There it stops, which this DH does not notice.
+ * The test takes the readings of the specification, which are in readings-of-the-specification.js.
  */
 const readings = vi.hoisted(() => ({ ofTheSpecification: true }))
 vi.mock('../dist/method/core/seasonal/season-authorization-thb.js', async original => (await import('./readings-of-the-specification.js')).seasons(await original(), readings))

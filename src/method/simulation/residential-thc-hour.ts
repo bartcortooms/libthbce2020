@@ -1357,6 +1357,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
     usesEnergyRule(input.comparisonProfile, 'TANK_REFILLED_COLD') ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined,
     { tankExchanger: usesEnergyRule(input.comparisonProfile, 'TANK_EXCHANGER_BY_WHAT_IS_OWED') ? 'OWN_HYPOTHESIS:TANK_EXCHANGER_BY_WHAT_IS_OWED' : undefined,
       fullLoad: usesEnergyRule(input.comparisonProfile, 'HOT_WATER_AT_FULL_LOAD') ? 'OWN_HYPOTHESIS:HOT_WATER_AT_FULL_LOAD' : undefined,
+      woodInUse: usesEnergyRule(input.comparisonProfile, 'WOOD_BOILER_IN_USE_OF_2012') ? 'OWN_HYPOTHESIS:WOOD_BOILER_IN_USE_OF_2012' : undefined,
       woodLoss: usesEnergyRule(input.comparisonProfile, 'WOOD_BOILER_LOSS_OF_2012') ? 'OWN_HYPOTHESIS:WOOD_BOILER_LOSS_OF_2012' : undefined, oneLine, boiler: boilerRulesOf(input.comparisonProfile) });
   // REQ-106: a cooled group is admitted beside the combi boiler (assessResidentialCooledThC above); the boiler's Eq839 Aut_fr^gen
   // stays 0, so its §8.17.3.5.8 ambient reads its heating season only (`ambientsOf`).
@@ -1425,6 +1426,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   const bothSeasons = usesEnergyRule(input.comparisonProfile, 'WINDOWS_WITH_BOTH_SEASONS');
   const density = usesEnergyRule(input.comparisonProfile, 'AIR_DENSITY_WITHOUT_HUMIDITY') ? 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY' : undefined;
   const takesUnitMass = usesEnergyRule(input.comparisonProfile, 'DOUBLE_FLOW_AIR_MASS');
+  const runsInFrost = usesEnergyRule(input.comparisonProfile, 'EXCHANGER_RUNS_IN_FROST');
   // REQ-089: the cooled group's machine, prepared once: one reversible generator for both services, or a mono-service cooler.
   const standby = usesEnergyRule(input.comparisonProfile, 'STANDBY_OF_COOLING_MODE') ? 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE' : undefined;
   const reversible = reversibleHeating ? prepareAirToAirGroup(generators.heating as AirToAirReversibleGenerator, standby) : undefined;
@@ -1575,7 +1577,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       const ventilation = blowsAirIn(input.system)
         ? calculateBlowingHour(input.system, { hour, groupId: group.id, externalAir,
           previousGroup: { endHour: state.endHour, air: previousAir }, previousSupply: state.previousSupply!,
-          heatingAuthorized: effectiveHeating.authorized, takesUnitMass })
+          heatingAuthorized: effectiveHeating.authorized, takesUnitMass, runsInFrost })
         : calculateDhSingleFlowExtractionHour(input.system, { hour, groupId: group.id,
           previousGroup: { endHour: state.endHour, air: previousAir } });
       const balance = yield* airOfHour({ zone: { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,

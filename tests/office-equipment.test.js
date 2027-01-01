@@ -63,6 +63,18 @@ describe('the balanced unit', () => {
     expect(wide.blown.fan).toBeCloseTo(plain.blown.fan, 9)
     expect(wide.supplied).toBeCloseTo(plain.supplied, 9)
   })
+  it('stops its exchanger when the stale air would leave it below the limit, without a coil in every season (AMB-168)', () => {
+    // Eq. 506 with stale air of 20 °C: 20 + (limit − 20) / 0.8 is 1.25 °C for 5, −5 for 0 and −11.25 for −5. Eq. 509 then leaves the fresh air as it is, and Eq. 497 the 20 W.
+    const at = (outdoor, exchanger = {}, more = {}, rules) => ventilation(unitOf({ exchanger: { ...unitOf().exchanger, ...exchanger }, ...more }), {}, rules).advance(hour(1, { externalAir: air(outdoor), previousAir: air(20), ...more.now })).unit
+    const limit = { frostLimitC: 5 }, plates = { electricalPowerW: 0 }, coil = { frostProtection: { staleAirAboveC: 5 } }
+    for (const heatingSeason of [false, true]) expect(at(1, limit, { now: { heatingSeason } })).toMatchObject({ efficiency: 0, supplied: 1, electricityW: 20 })
+    expect([at(1.5, limit), at(1, limit, {}, { runsInFrost: true })].map(({ supplied }) => supplied)).toEqual([16.3, 16.2].map(value => expect.closeTo(value, 9)))
+    // Tableau 62: −5 °C for a rotary exchanger, which uses electricity, and 0 °C for plates.
+    expect([at(-11), at(-11.5), at(-4.9, plates), at(-5.1, plates)].map(({ efficiency }) => efficiency)).toEqual([0.8, 0, 0.8, 0])
+    // A coil warms the air in the heating season only. Outside it the exchanger stops, also closest to official results.
+    expect(at(1, {}, { ...coil, now: { heatingSeason: true } })).toMatchObject({ efficiency: 0.8, supplied: expect.closeTo(1.25 + 0.8 * 18.75, 9) })
+    expect(at(1, {}, coil, { runsInFrost: true })).toMatchObject({ efficiency: 0, supplied: 1 })
+  })
   it('cools the fresh air with water in the stale air, only in warm rooms in the cooling season', () => {
     const machine = ventilation(unitOf({ evaporativeCooling: { roomsAboveC: 24 } }))
     const [cooled, cool, winter] = [hour(1), hour(2, { previousAir: air(23.9) }), hour(3, { coolingSeason: false })].map(now => machine.advance(now).unit)
@@ -165,6 +177,33 @@ describe('an air handling unit that blows air from the rooms in again (AMB-587)'
     expect(mechanical.extractFlow * 1.2).toBeCloseTo(400 * mechanical.supplyAir.density, 9)
     expect(unit.drawn.group).toBeCloseTo(300, 9)
   })
+  // Worked out from the text alone (pp. 374 to 395) by somebody who had not seen the code. 0.2 m² of ducts outside lose 10 W/K and leak 0.086 m³/h. The coil has 8 °C.
+  const mild = [air(5), 0.011], cold = [air(2, 1.2, 0.004), 0.009]
+  it.each([
+    ['heats for a part of the hour with more air', 'FLOW', { heatWh: 2000, coldWh: 0 }, { timeShare: 0.3782292682, heatW: 1833.0396553, coldW: 0, humidity: 0.009, fansW: 422.06673165, intoRoomsKgPerS: 0.33620686867 }, 35.660110482, mild],
+    ['heats for the whole hour, with air above 60 °C,', 'FLOW', { heatWh: 14500, coldWh: 0 }, { timeShare: 1, heatW: 14342.781276, coldW: 0, humidity: 0.007, fansW: 820, intoRoomsKgPerS: 0.33697792708 }, 63.094131045, cold],
+    ['cools the same air for the whole hour and dries it', 'TEMPERATURE', { heatWh: 0, coldWh: 1500 }, { timeShare: 1, heatW: 0, coldW: 2029.4949946, humidity: 0.010996942425, fansW: 820, intoRoomsKgPerS: 0.32428008626 }, 23.648436424],
+    ['cools for a part of the hour with more air, and dries it', 'FLOW', { heatWh: 0, coldWh: 1500 }, { timeShare: 0.40428968881, heatW: 0, coldW: 2857.597392, humidity: 0.0085118434078, fansW: 438.74540084, intoRoomsKgPerS: 0.32478527723 }, 14.611545838]
+  ])('%s when its %s follows the need of the rooms (AMB-658)', (_, follows, need, wanted, behindCoilC, [outdoor, humidity] = []) => {
+    const heats = need.heatWh > 0, flow = follows === 'FLOW', coils = { heating: flow ? { supplyC: 35 } : {}, cooling: { coilWaterC: 6, ...(flow && { supplyC: 15 }) } }
+    const side = ducts => ({ terminals: [{ ...terminal(1000, 100), freshFlowInUse: 400 }], ducts }), fans = { supply: { ...fan(500, 20), freshInUseW: 100 }, extract: { ...fan(300, 20), freshInUseW: 60 } }
+    const machine = again('STANDARD', { supply: side({ leakageClass: 'C', areaM2: 0.2, shareInHeatedVolume: 0, resistanceM2KPerW: 0 }), extract: side(tight), fans, recirculation: { ...recirculation, follows, coils }, ductAmbientReductionFactor: 0.5 })
+    const now = heats ? hour(1, { heatingSeason: true, coolingSeason: false, externalAir: outdoor, previousAir: air(20, 1.2, 0.01) }) : hour(1, { activeCooling: true, externalAir: air(30, 1.2, 0.012), previousAir: air(26, 1.2, 0.011) })
+    const first = machine.advance(now), none = { heat: false, cold: false }, rooms = { ...need, meanC: heats ? 21 : 25, meanHumidity: heats ? humidity : 0.012 }, done = machine.work(first, now, rooms, none)
+    for (const [key, value] of Object.entries({ ...wanted, behindCoilC })) expect({ ...done, ...(done.warm ?? done.cold) }[key], key).toBeCloseTo(value, value > 10 ? 5 : 9)
+    // Heat or cold of the hour before makes it work for the whole hour, and it asks for nothing new without a need.
+    expect(machine.work(first, now, { ...rooms, heatWh: 0, coldWh: 0 }, none)).toBeUndefined()
+    expect(machine.work(first, now, { ...rooms, heatWh: 0, coldWh: 0 }, { heat: heats, cold: !heats })).toMatchObject({ timeShare: 1, heatW: 0, coldW: 0 })
+  })
+  // By the same person. The extract ducts, 50 m² outside, lose 10 W/K and leak in 21.5 m³/h, which has the density of the end of the hour before (Eq. 578): the rooms were at 16 °C and are at 23 °C.
+  it('draws air in through its ducts at the density of the hour before while it works (AMB-658)', () => {
+    const side = ducts => ({ terminals: [{ ...terminal(1000, 100), freshFlowInUse: 400 }], ducts }), fans = { supply: { ...fan(500, 20), freshInUseW: 100 }, extract: { ...fan(300, 20), freshInUseW: 60 } }
+    const machine = again('STANDARD', { supply: side({ leakageClass: 'C', areaM2: 0.2, shareInHeatedVolume: 0, resistanceM2KPerW: 0 }), extract: side({ leakageClass: 'C', areaM2: 50, shareInHeatedVolume: 0, resistanceM2KPerW: 4.98 }), fans,
+      recirculation: { ...recirculation, follows: 'FLOW', coils: { heating: { supplyC: 35 } } }, ductAmbientReductionFactor: 0.5 })
+    const now = hour(1, { heatingSeason: true, coolingSeason: false, externalAir: air(5), previousAir: air(16, 1.2, 0.01) })
+    const done = machine.work(machine.advance(now), now, { heatWh: 2000, coldWh: 0, meanC: 23, meanHumidity: 0.011 }, { heat: false, cold: false })
+    for (const [key, value] of Object.entries({ timeShare: 0.36959001097, heatW: 1628.3715412, fansW: 416.53760702, intoRoomsKgPerS: 0.34042609944 })) expect(done[key], key).toBeCloseTo(value, value > 10 ? 5 : 9)
+  })
   it('is a unit with fresh air alone when all of its air must be fresh', () => {
     const all = { terminals: [{ ...terminal(1000, 1000), freshFlowInUse: 1000 }], ducts: tight }, plain = { terminals: [terminal(1000, 1000)], ducts: tight }
     const [one, other] = [again('STANDARD', { supply: all, extract: plain }), ventilation(unitOf({ supply: plain, extract: plain }))].map(machine => machine.advance(at(5)))
@@ -176,6 +215,11 @@ describe('an air handling unit that blows air from the rooms in again (AMB-587)'
     expect(() => again('STANDARD', { recirculation: { ...recirculation, allFreshAirAtC: 5 } })).toThrow(/no higher/)
     expect(() => again('STANDARD', { extract: { terminals: [{ ...terminal(1000, 100), control: 'PRESENCE' }], ducts: tight } })).toThrow(/p. 337/)
     expect(() => again('STANDARD', { recirculation: undefined })).toThrow(/needs recirculation/)
+    const coiled = (follows, coils, more) => () => again('STANDARD', { recirculation: { ...recirculation, follows, coils }, ...more })
+    expect(coiled(undefined, {})).toThrow(/follows/)
+    expect(coiled('TEMPERATURE', { heating: { supplyC: 30 } })).toThrow(/supplyC/)
+    expect(coiled('TEMPERATURE', { cooling: {} })).toThrow(/coilWaterC/)
+    expect(coiled('TEMPERATURE', undefined, { preheating: { outdoorBelowC: 15, supplyC: 18 } })).toThrow(/pp. 380/)
   })
 })
 

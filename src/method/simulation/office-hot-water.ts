@@ -17,6 +17,7 @@ import type { IndirectHpStorageCheckpoint } from '../core/thermal-model/dh-indir
 import { askTogether, nameOf, partOf, type AmongGroups, type AskOfGroup, type PlantOfOfficesRequest } from './shared-plant-of-offices.js';
 import type { OfficeHeating } from './office-heating.js';
 import type { RoomSeasons } from '../core/thermal-model/tank-place.js';
+import { isOfBoiler, prepareOfficeBoilers, prepareWaterOfBoiler, type OfficeWaterOfBoiler, type PreparedOfficeBoilers } from './office-boiler.js';
 import { prepareMachineTank, type OfficeMachineTank } from './office-one-machine.js';
 import { prepareElectricTankHour, type DhDirectJouleTankCheckpoint, type ElectricTankSystem } from './dh-direct-joule-tank-hour.js';
 
@@ -67,7 +68,7 @@ export interface OfficeElectricTanks {
   /** The m² that the project counts for its need of hot water (`Nu` of Tableau 277). Omit for the useful area. */
   readonly needAreaM2?: number;
 }
-export type OfficeHotWater = AssumedOfficeHotWater | OfficeElectricTanks | OfficeMachineTank;
+export type OfficeHotWater = AssumedOfficeHotWater | OfficeElectricTanks | OfficeMachineTank | OfficeWaterOfBoiler;
 /** The project has no hot water, so the text assumes some (AMB-397). Our hypothesis NO_ASSUMED_HOT_WATER leaves it out. */
 export const isAssumed = ({ kind }: OfficeHotWater): boolean => kind === 'NONE_IN_THE_PROJECT';
 
@@ -92,7 +93,9 @@ export function assumedOfficeTanks(areaM2: number, storeyAreasM2?: readonly numb
     taps: { mixingShares: { ordinary: 0, economic: 1, timed: 0 }, applianceClass: 'SHOWERS_ONLY' } };
 }
 
-export interface OfficeHotWaterState { readonly tank: DhDirectJouleTankCheckpoint | IndirectHpStorageCheckpoint; readonly recovered: DhRecoveredWaterHeat }
+export interface OfficeHotWaterState { readonly tank: DhDirectJouleTankCheckpoint | IndirectHpStorageCheckpoint | undefined; readonly recovered: DhRecoveredWaterHeat;
+  /** Behind a boiler: whether water left the taps in the hour, and what it could not give, without a tank. */
+  readonly drew?: boolean; readonly owedWh?: number }
 export interface OfficeHotWaterHour {
   /** Heat in the water at the taps, Wh (Eq. 1693). */
   readonly atTapsWh: number;
@@ -102,6 +105,8 @@ export interface OfficeHotWaterHour {
   readonly pipeLossWh: number;
   readonly tankLossWh: number;
   readonly electricityWh: number;
+  /** Gas or wood that boilers burn for it, Wh of final energy. */
+  readonly fuelWh?: number;
   /** Heat that the heaters give to the tanks. */
   readonly givenWh: number;
   /** The part of the hour in which the machine of the rooms did this, 0 for electric tanks. */
@@ -156,13 +161,17 @@ export function* hotWaterHour({ shared, advance }: PreparedOfficeHotWater, endHo
 }
 
 function requireKind(declared: OfficeHotWater, usage: UsageType): asserts declared is AssumedOfficeHotWater | OfficeElectricTanks {
-  if (declared?.kind !== 'NONE_IN_THE_PROJECT' && declared?.kind !== 'ELECTRIC_TANKS') throw new Error("Hot water of offices is 'NONE_IN_THE_PROJECT', 'ELECTRIC_TANKS' or 'TANK_OF_THE_MACHINE'.");
+  if (declared?.kind !== 'NONE_IN_THE_PROJECT' && declared?.kind !== 'ELECTRIC_TANKS') throw new Error("Hot water of offices is 'NONE_IN_THE_PROJECT', 'ELECTRIC_TANKS', 'TANK_OF_THE_MACHINE', 'FROM_THE_BOILER' or 'TANK_OF_THE_BOILER'.");
   if (declared.kind === 'NONE_IN_THE_PROJECT' && !withAssumedHeaters.has(usage)) throw new Error('Annexe III assumes no hot water for a school canteen or a sports hall without any (§9.24.2, p. 1294), and its need for hot water is large. Declare what makes its hot water.');
 }
 
 /** Prepares the hot water of a group. The heat of an hour reaches the rooms in the next one (§11.1.1). */
-export function prepareOfficeHotWater(declared: OfficeHotWater, group: Pick<ThermalGroup, 'id' | 'area'>, mode: 'TH_C' | 'TH_D', heating?: OfficeHeating, usage: UsageType = UsageType.OFFICE, among?: AmongGroups, room20C = false): PreparedOfficeHotWater {
+export function prepareOfficeHotWater(declared: OfficeHotWater, group: Pick<ThermalGroup, 'id' | 'area'>, mode: 'TH_C' | 'TH_D', heating?: OfficeHeating, usage: UsageType = UsageType.OFFICE, among?: AmongGroups, room20C = false, boilers?: PreparedOfficeBoilers): PreparedOfficeHotWater {
   const ofUse = waterOfUse(usage);
+  if (isOfBoiler(declared)) {
+    if (heating?.kind !== 'BOILER') throw new Error(`Hot water of the kind '${declared.kind}' needs that boiler: give officeEquipment.heating of the kind 'BOILER'.`);
+    return prepareWaterOfBoiler(declared, heating, group, lengthOf(declared.pipes, group.area), ofUse, boilers ?? prepareOfficeBoilers(heating, group.id));
+  }
   if (declared?.kind === 'TANK_OF_THE_MACHINE') {
     if (heating?.kind !== 'AIR_TO_WATER') throw new Error("A 'TANK_OF_THE_MACHINE' needs that machine: give officeEquipment.heating of the kind 'AIR_TO_WATER'.");
     return prepareMachineTank(declared, heating, group, lengthOf(declared.pipes, group.area), ofUse);

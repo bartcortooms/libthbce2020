@@ -47,7 +47,7 @@ function mouth(direction, group, fan, area, share, resistance) {
   }
 }
 
-function hour(g) {
+function hour(g, runsInFrost = false) {
   const system = {
     groupId: 'group', systemId: 'unit', usage: 'INDIVIDUAL_HOUSE', kind: 'FIXED_RESIDENTIAL_DOUBLE_FLOW',
     supply: mouth('SUPPLY', g.q_spec_souffle[0], g.q_souffle_cond[0], g.A_cond_souffle[0], g.Ratfuitevc_souffle[0], g.R_sou[0]),
@@ -67,7 +67,7 @@ function hour(g) {
     hour: 2, groupId: 'group', heatingAuthorized: g.Aut_ch === 1,
     externalAir: (g.we < 0 ? createConventionalExternalAirState : createExternalAirState)(g.theta_ext, g.we),
     previousGroup: { endHour: 1, air: createInternalAirState(g.theta_i_fin[0], g.omega_i_fin[0]) },
-    previousSupply: { endHour: 1, densityConvention: 'annex-iii-6.3-dry-20c', density: g.rho_air_souffle_1[0] }
+    previousSupply: { endHour: 1, densityConvention: 'annex-iii-6.3-dry-20c', density: g.rho_air_souffle_1[0] }, runsInFrost
   })
 }
 
@@ -76,7 +76,7 @@ const carried = (group, fan, area, share, resistance) => fan > group ? (fan - gr
 const described = g => g.theta_i_fin.length === 1
   && carried(g.q_spec_souffle[0], g.q_souffle_cond[0], g.A_cond_souffle[0], g.Ratfuitevc_souffle[0], g.R_sou[0])
   && carried(-g.q_spec_repris[0], -g.q_repris_cond[0], g.A_cond_rep[0], g.Ratfuitevc_rep[0], g.R_rep[0])
-/** The two rules differ if the exchanger stops for frost, which the library never does without a coil. The specification then has no recovery and no open bypass. */
+/** Whether the specification stops the exchanger for frost. `own` is an hour in which it goes on. */
 const stopsForFrost = (g, own, readings) => !own.diagnostics.temperatureBypass && own.diagnostics.efficiency > 0 && rejected(own, readings) < g.theta_s_ech_rep_LIM
 
 describe('spec: air that a heat-recovery unit blows into a dwelling', () => {
@@ -92,7 +92,7 @@ describe('spec: air that a heat-recovery unit blows into a dwelling', () => {
       })
       continue
     }
-    const own = hour(given)
+    const own = hour(given, true)
     if (beyondTheStaleAir(own, readings)) {
       limited += 1
       it(`${id}: the library passes more heat than the stale air can give`, () => {
@@ -106,15 +106,19 @@ describe('spec: air that a heat-recovery unit blows into a dwelling', () => {
     }
     if (stopsForFrost(given, own, readings)) {
       frost += 1
-      it(`${id}: the library keeps recovering heat where the specification stops for frost`, () => {
+      it(`${id}: the exchanger stops for frost, and goes on closest to official results`, () => {
+        const stopped = hour(given)
         near(own.diagnostics.extractFanW + own.diagnostics.supplyFanW, wanted.W_vent)
         expect(own.supplyAir.temperature).not.toBeCloseTo(wanted.T_air_souffle[0], 6)
-        near(own.diagnostics.returnAfterFanTemperatureC, wanted.T_air_extrait)
+        near(stopped.supplyAir.temperature, wanted.T_air_souffle[0])
+        near(rejected(stopped), wanted.T_air_extrait)
+        near(stopped.diagnostics.exchangerElectricityWh, wanted.W_ech)
       })
       continue
     }
     compared += 1
     it(id, () => {
+      expect(hour(given).diagnostics.efficiency).toBe(own.diagnostics.efficiency)
       near(own.supplyAir.temperature, wanted.T_air_souffle?.[0])
       near(own.supplyAir.humidityRatio, wanted.omega_air_souffle)
       near(own.nextSupply.density, wanted.rho_air_souffle?.[0])

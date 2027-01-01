@@ -55,7 +55,7 @@ describe('the fast DH agrees with the library', () => {
   const words = new Set(Object.entries(officialDifferences).filter(([id]) => supportedDh[id] === 'engine').map(([, { words: { dh } }]) => dh))
   for (const word of words) it(`${word} by itself`, async () => {
     // House 3 has a unit that blows air in and draws it out. The engine has another name for the rule about it.
-    const full = randomFull(word === 'blown-air' ? 3 : 8, undefined, word.startsWith('blind') ? 'blinds' : ''), study = withComfortProfile(compileDeclaration(full, await summerAt(full)), 'hypotheses:' + word)
+    const full = randomFull(['blown-air', 'frost'].includes(word) ? 3 : 8, undefined, word.startsWith('blind') ? 'blinds' : ''), study = withComfortProfile(compileDeclaration(full, await summerAt(full)), 'hypotheses:' + word)
     expect(rulesOfDh(preparedDh(study))).toEqual(Object.keys(officialDifferences).filter(id => officialDifferences[id].words.dh === word).map(nameInEngine))
     await agree(study)
   })

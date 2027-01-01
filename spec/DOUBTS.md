@@ -71,7 +71,7 @@ Measured: three invented houses in invented weather. base is the house of YEAR.m
 
 <a id="strong-evidence-for-another-answer-and-a-clear-effect"></a><a id="weaker-evidence-and-a-clear-effect"></a>**[A clear effect](doubts/clear-effect.md):** all 32, 8 with strong evidence and 24 with weaker evidence. Each has the evidence, the effect and the readings that change together.
 
-<a id="a-clear-effect-but-no-evidence-for-the-other-answer"></a>**[A clear effect, but no evidence for the other answer](doubts/no-evidence.md):** 58 options. We see no real doubt there, but a wrong answer would cost most.
+<a id="a-clear-effect-but-no-evidence-for-the-other-answer"></a>**[A clear effect, but no evidence for the other answer](doubts/no-evidence.md):** 59 options. We see no real doubt there, but a wrong answer would cost most.
 
 <a id="strong-evidence-effect-unknown"></a><a id="small-effect-or-none-in-our-buildings"></a><a id="weaker-evidence-effect-unknown"></a>**The other 560** are in tables by chapter. A question about several components stands under one of them.
 

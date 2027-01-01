@@ -61,6 +61,8 @@ const extraOf = extra => extra === 'NONE' ? [0] : [1 + WHEN.indexOf(extra.when),
 const OFFICE_UNIT = new Set(['sharedAs', 'supply', 'extract', 'ductAmbientReductionFactor', 'fans', 'exchanger', 'evaporativeCooling', 'extraVentilation', 'preheating', 'frostProtection', 'precooling', 'recirculation'])
 /** `Type_ventilation_mecaniq` of a unit that blows air of the rooms in again. */
 const kindOf = ({ follows }) => follows === undefined ? 2 : follows === 'TEMPERATURE' ? 3 : 4
+/** The coils of a unit that heats or cools the rooms by their need, each with the temperature at the outlets, which counts only where the flow follows the need. */
+const coilsForRooms = ({ heating: warm, cooling: cold } = {}, inCep) => [...(warm === undefined ? [0] : [1, warm.supplyC ?? 0]), ...(cold === undefined || !inCep ? [0] : [1, cold.supplyC ?? 0, cold.coilWaterC])]
 /** `served`: the place of each group of the unit, with the unit as that group declares it. The library has seen that they declare the same machine. */
 function unitOf(served, { inCep }) {
   const [[, unit]] = served
@@ -70,9 +72,9 @@ function unitOf(served, { inCep }) {
   const { recirculation: again, preheating: warm, precooling: cold } = unit, recirculates = again !== undefined, atFresh = ['extract', 'supply'].map(side => fans[side].freshInUseW ?? fans[side].inUseW)
   return [recirculates ? kindOf(again) : 1, 0, ...extraOf(extraVentilation), ...list(served.map(([place, { supply, extract }]) => [place, ...sideOf(extract, recirculates), ...sideOf(supply, recirculates), extract.ducts.resistanceM2KPerW, supply.ducts.resistanceM2KPerW])),
     ...(recirculates ? [...pair('inUseW'), ...atFresh, ...pair('whenEmptyW')] : [...pair('whenEmptyW'), ...pair('inUseW')]), ...pair('extraW'), unit.ductAmbientReductionFactor, ...(exchanger === 'NONE' ? [0, 2] : [exchanger.efficiency, PROVEN.indexOf(exchanger.efficiencyStatus)]),
-    frost === undefined ? -10 : frost.staleAirAboveC, frost === undefined ? 0 : 1,
+    frost?.staleAirAboveC ?? (exchanger === 'NONE' ? 0 : exchanger.frostLimitC ?? lib.usualFrostLimitC(exchanger)), frost === undefined ? 0 : 1,
     ...(bypass === 'NONE' ? [0] : [1, bypass.heatingSeason.outdoorAboveC, bypass.heatingSeason.indoorAboveC, bypass.restOfYear.outdoorAboveC, bypass.restOfYear.indoorAboveC]),
-    ...(recirculates ? [1, again.control === 'OPTIMISED' ? 1 : 0, again.leastFreshAirUpToC, again.allFreshAirAtC] : []), ...(warm === undefined ? [0] : [1, warm.outdoorBelowC, warm.supplyC]), ...(cold === undefined || !inCep ? [0] : [1, cold.outdoorAboveC, cold.supplyC, cold.coilWaterC])]
+    ...(recirculates ? [1, again.control === 'OPTIMISED' ? 1 : 0, again.leastFreshAirUpToC, again.allFreshAirAtC] : []), ...(again?.follows === undefined ? [...(warm === undefined ? [0] : [1, warm.outdoorBelowC, warm.supplyC]), ...(cold === undefined || !inCep ? [0] : [1, cold.outdoorAboveC, cold.supplyC, cold.coilWaterC])] : coilsForRooms(again.coils, inCep))]
 }
 /** In whose stale air water evaporates in summer. The library has no humidifier for winter, and no water in the supply air. */
 const waterIn = ({ evaporativeCooling: water }, place) => water === 'NONE' ? [] : [[place, 0, 0, 2, water.roomsAboveC, water.flow?.startsAfterK ?? 0, water.flow?.overK ?? 0]]

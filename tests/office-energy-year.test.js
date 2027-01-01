@@ -127,7 +127,7 @@ describe('the report', () => {
   it.each([
     ['without heating', own => without(own, 'heating'), 'The Cep of offices needs their heating and their hot water.'],
     ['without hot water', own => without(own, 'hotWater'), 'The Cep of offices needs their heating and their hot water.'],
-    ['with a coil that nothing heats', own => ({ ...own, ventilation: { ...own.ventilation, unit: { ...own.ventilation.unit, preheating: { outdoorBelowC: 15, supplyC: 18 } } } }), 'A coil that warms the air of the ventilation unit needs a circuit of warm water: give preheating or frostProtection in officeEquipment.ventilation.unit together with officeEquipment.heating.airUnit.'],
+    ['with a coil that nothing heats', own => ({ ...own, ventilation: { ...own.ventilation, unit: { ...own.ventilation.unit, preheating: { outdoorBelowC: 15, supplyC: 18 } } } }), 'A coil that warms the air of the ventilation unit needs a circuit of warm water: give preheating, frostProtection or recirculation.coils.heating in officeEquipment.ventilation.unit together with officeEquipment.heating.airUnit.'],
     ['with coils in two units', own => { const unit = { ...own.ventilation.unit, preheating: { outdoorBelowC: 15, supplyC: 18 } }; return { ...own, ventilation: { ...own.ventilation, unit, otherUnits: [unit] } } }, 'The Cep is calculated when a coil warms or cools the air of one ventilation unit of the group. Each unit has pipes of its own to its coils (AMB-573).']
   ])('is refused %s', async (_, change, message) => {
     const refused = compileBioclimatic({ ...office, officeEquipment: change(equipment) }, study.climate)
@@ -141,8 +141,10 @@ describe('the report', () => {
     const run = async own => (await simulate(compileBioclimatic({ ...office, officeEquipment: { ...equipment, ...own } }, study.climate), { indicators: ['dh', 'cep', 'finalEnergy'] }))
     const [closest, cepAlone] = [await run({ comfortProfile: 'closest', energyProfile: 'closest', hotWater: { kind: 'NONE_IN_THE_PROJECT' } }), await run({ energyProfile: 'closest' })]
     const rules = ({ office: { cep } }) => cep.detail.comparison?.rules.map(({ id }) => id)
-    expect(rules(closest)).toEqual(['WINDOWS_ON_RETURN', 'DOUBLE_FLOW_AIR_MASS', 'AIR_DENSITY_WITHOUT_HUMIDITY', 'TANK_ROOM_20C', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'ASSUMED_SHUTTER_LIMITS', 'HEATING_START_SUM', 'EVAPORATION_AS_PRINTED', 'EXCHANGER_WITHOUT_BYPASS_STAYS_ON', 'DUCTS_LEAK_IN_EXTRA_VENTILATION', 'LIFT_TRIPS', 'CAR_PARK_DETECTED_ALL_DAY',
-      'WINDOWS_FOLLOW_NIGHT', 'WINDOWS_IN_HEATING_SEASON', 'WINDOWS_TO_UNHEATED_SPACES', 'LAMPS_WARM_NEXT_HOUR', 'SEASON_AT_8_UTC', 'NO_ASSUMED_HOT_WATER', 'EQUIPMENT_FOLLOWS_AT_ONCE', 'STANDBY_OF_COOLING_MODE', 'INVERTER_CURVE_POINTS', 'PANEL_TILT_AS_RADIANS'])
+    const ofBoilers = ['HOT_WATER_AT_FULL_LOAD', 'BOILER_ELECTRICITY_ON_ONE_LINE', 'BOILER_HEAT_BY_SERVICE', 'BOILER_EFFICIENCY_IN_USE', 'WOOD_BOILER_LOSS_OF_2012', 'WOOD_BOILER_IN_USE_OF_2012']
+    expect(rules(closest).sort()).toEqual(['WINDOWS_ON_RETURN', 'DOUBLE_FLOW_AIR_MASS', 'AIR_DENSITY_WITHOUT_HUMIDITY', 'TANK_ROOM_20C', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'ASSUMED_SHUTTER_LIMITS', 'HEATING_START_SUM', 'EVAPORATION_AS_PRINTED', 'EXCHANGER_WITHOUT_BYPASS_STAYS_ON', 'DUCTS_LEAK_IN_EXTRA_VENTILATION', 'EXCHANGER_RUNS_IN_FROST', 'LIFT_TRIPS', 'CAR_PARK_DETECTED_ALL_DAY',
+      'WINDOWS_FOLLOW_NIGHT', 'WINDOWS_IN_HEATING_SEASON', 'WINDOWS_TO_UNHEATED_SPACES', 'LAMPS_WARM_NEXT_HOUR', 'SEASON_AT_8_UTC', 'NO_ASSUMED_HOT_WATER', 'EQUIPMENT_FOLLOWS_AT_ONCE', 'STANDBY_OF_COOLING_MODE', 'INVERTER_CURVE_POINTS', 'PANEL_TILT_AS_RADIANS',
+      ...ofBoilers].sort())
     expect(rules(report)).toBeUndefined()
     // AMB-397: a project without hot water has none.
     expect(closest.office.finalEnergy.detail.uses.hotWater).toBe(0)

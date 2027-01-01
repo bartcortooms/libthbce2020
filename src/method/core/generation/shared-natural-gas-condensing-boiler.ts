@@ -19,6 +19,8 @@ export interface PreparedSharedNaturalGasCondensingBoiler extends Omit<PreparedN
   readonly hypothesis?: HotWaterAtFullLoad;
   /** AMB-339: `standbyLoss` is that of the boiler as warm as it is kept, and does not follow the temperatures (Eq. 1120 of the 2012 method). */
   readonly standbyLossAsKept?: true;
+  /** AMB-651: the higher over the lower heating value of wood in the method of 2012, and its line for the efficiency above part load. */
+  readonly higherOverLowerOf2012?: number;
 }
 export interface SharedBoilerServiceState {
   readonly suppliedEnergy: WattHours;
@@ -116,8 +118,11 @@ function registered(boiler: PreparedSharedNaturalGasCondensingBoiler): PreparedS
   preparedObjects.add(result); return result;
 }
 /** The same machine with wood as its fuel. Its values must be those of a wood boiler, and none a default of a gas boiler. */
-export const prepareSharedBoilerForWood = (value: unknown, standbyLossAsKept: boolean, oneLine?: BoilerElectricityOnOneLine, fullLoad?: HotWaterAtFullLoad) =>
-  registered({ ...prepareSharedNaturalGasCondensingBoiler(value, fullLoad, oneLine), technology: 'WOOD', ...(standbyLossAsKept ? { standbyLossAsKept } : {}) });
+export const prepareSharedBoilerForWood = (value: unknown, standbyLossAsKept: boolean, oneLine?: BoilerElectricityOnOneLine, fullLoad?: HotWaterAtFullLoad, heat?: BoilerRules['heat'], higherOverLowerOf2012?: number) => {
+  const boiler = prepareSharedNaturalGasCondensingBoiler(value, fullLoad, oneLine), onPCS = HIGHER_OVER_LOWER.WOOD / (higherOverLowerOf2012 ?? HIGHER_OVER_LOWER.WOOD);
+  return registered({ ...boiler, technology: 'WOOD', nominalEfficiencyPercentPCS: boiler.nominalEfficiencyPercentPCS * onPCS, intermediateEfficiencyPercentPCS: boiler.intermediateEfficiencyPercentPCS * onPCS,
+    ...(standbyLossAsKept ? { standbyLossAsKept } : {}), ...(heat === undefined ? {} : { rules: { heat } }), ...(higherOverLowerOf2012 === undefined ? {} : { higherOverLowerOf2012 }) });
+};
 function ratio(value: unknown, path: string): number {
   const result = nonnegative(value, path); if (result > 1) fail(path, 'Require a fraction in [0,1].'); return result;
 }
@@ -185,8 +190,10 @@ export function calculateSharedNaturalGasCondensingBoilerHour(system: PreparedSh
   /** Losses and electricity of a service in its part of the hour, by the load in that part (Eqs. 1086–1097). */
   function partLoad(suppliedEnergy: number, time: number, power: { maximum: number; intermediate: number },
     loss: { nominal: number; intermediate: number; standby: number }, percent: { nominal: number; intermediate: number }) {
-    if (system.rules?.efficiency !== undefined) return { lossAtRest: 0, auxiliary: electricityOfWorkingBoiler(system, suppliedEnergy, power, time),
-      loss: time * lossInUse(suppliedEnergy / time, { maximum: power.maximum, intermediate: system.declaration.intermediatePower }, percent, loss.standby) };
+    const wood = system.higherOverLowerOf2012;
+    if (system.rules?.efficiency !== undefined || wood !== undefined) return { lossAtRest: 0, auxiliary: electricityOfWorkingBoiler(system, suppliedEnergy, power, time),
+      loss: time * lossInUse(suppliedEnergy / time, { maximum: power.maximum, intermediate: system.declaration.intermediatePower }, percent, loss.standby,
+        system.intermediateEfficiencyPercentPCS * (wood ?? HIGHER_OVER_LOWER[system.technology])) };
     const intermediateEnergy = power.intermediate * time;
     const low = suppliedEnergy <= intermediateEnergy;
     const fraction = low ? suppliedEnergy / intermediateEnergy
@@ -226,7 +233,7 @@ export function calculateSharedNaturalGasCondensingBoilerHour(system: PreparedSh
         thermalLossEnergy = wattHours(number(part.loss, 'boiler.hour.thermalLossEnergy'));
         auxiliaryEnergy = wattHours(nonnegative(part.auxiliary, 'boiler.hour.auxiliaryEnergy'));
         // AMB-381: at rest the fuel is the loss itself (Eq. 1090). At work it is on the lower heating value (Eq. 1098).
-        gasEnergy = wattHours(nonnegative((suppliedEnergy + thermalLossEnergy - part.lossAtRest) / HIGHER_OVER_LOWER[system.technology] + part.lossAtRest, 'boiler.hour.gasEnergy'));
+        gasEnergy = wattHours(nonnegative((suppliedEnergy + thermalLossEnergy - part.lossAtRest) / (system.higherOverLowerOf2012 ?? HIGHER_OVER_LOWER[system.technology]) + part.lossAtRest, 'boiler.hour.gasEnergy'));
       } else if (idleAuthorized) {
         thermalLossEnergy = wattHours(nonnegative(idleLoss(), 'boiler.hour.idleLoss'));
         gasEnergy = thermalLossEnergy;

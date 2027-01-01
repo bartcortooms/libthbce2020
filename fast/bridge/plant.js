@@ -22,7 +22,7 @@ function balancedOf(system, density) {
     hour: 1, groupId, heatingAuthorized: true,
     externalAir: lib.createWeatherExternalAirState({ hour: 1, temperature: 7, humidityRatio: 0.005 }),
     previousGroup: { endHour: 0, air: lib.createInternalAirState(19, 0.006) },
-    previousSupply: { endHour: 0, densityConvention: 'annex-iii-6.3-dry-20c', density }
+    previousSupply: { endHour: 0, densityConvention: 'annex-iii-6.3-dry-20c', density }, runsInFrost: true
   })
   return [1, supplyMouth.groupFlow, supplyMouth.fanFlow, -extractMouth.groupFlow, -extractMouth.fanFlow, diagnostics.supplyConductanceWPerK, diagnostics.extractConductanceWPerK,
     diagnostics.supplyFanW, diagnostics.extractFanW, diagnostics.efficiency, exchanger.electricalPowerW, exchanger.exhaustFrostLimit, ductAmbientReductionFactor, density,
@@ -54,7 +54,7 @@ export function tankOfOffices(tanks, { usage, area }) {
     ...tankOf({ volume: tanks.volumeL, maximumTemperature: tanks.maximumTemperatureC + KELVIN }, raw(storage.effectiveLossCoefficient), controller, controller.sensorZone, pipes.temperatureC), tanks.nominalPowerW]
 }
 /** Litres a week, the temperature of the water and what its pipes lose inside and outside, for one of `count` equal tanks. */
-function tapsOfOffices({ count = 1, pipes, taps, needAreaM2 }, { usage, area }) {
+export function tapsOfOffices({ count = 1, pipes, taps, needAreaM2 }, { usage, area }) {
   const { emitter, network: { coldPlugsPerHour = 2 } } = lib.waterOfUse(usage), KIND = 'OFFICE_ECS_EMITTER'
   const demand = lib.prepareOfficeEcsDemand({ kind: KIND, emitterId: 'taps', groupId: 'g', generationId: 'g', secondaryNetworkId: 'n', servedArea: (needAreaM2 ?? area) / count, ...taps, ...emitter })
   const loss = length => pipeLoss(length / count, pipes.internalDiameterM, coldPlugsPerHour), length = pipes.lengthM === 'DEFAULT' ? lib.PIPE_M_PER_M2 * area : pipes.lengthM
@@ -350,6 +350,11 @@ export function woodBoilerOf({ generator }, { lossOf2012 }) {
     value('nominalEfficiency', machine.nominalEfficiencyPercentPCS), value('intermediateEfficiency', machine.intermediateEfficiencyPercentPCS),
     ...['standbyLoss', 'standbyAuxiliary', 'nominalAuxiliary', 'intermediateAuxiliary'].map(name => value(name, machine[name], count)), wall - 1].map(raw)
 }
+/** A boiler as a heater of a generation: its power for the rooms, its kind and its numbers up to the flue. Equal boilers are one heater: their number, and the numbers of one of them. */
+export function boilerIn(boiler, rules) {
+  const { generator } = boiler, { count, nominalPower } = generator, one = { ...boiler, generator: { ...generator, count: 1 } }
+  return [count * nominalPower, ...(count > 1 ? [6, count] : []), ...(burnsWood(boiler) ? [5, ...woodBoilerOf(one, rules)] : [1, ...gasBoiler(one, true)])]
+}
 /** A gas boiler for the rooms, and also for the hot water if it `makesWater`, with the place where it stands. */
 export const boilerOf = (boiler, makesWater) => [...gasBoiler(boiler, makesWater), ...placeOfBoiler(boiler)]
 /** The same up to its flue. With the lowest temperature of its water, which only a rule closest to official results uses, the flues are 3 to 5 and the temperature follows. */
@@ -362,6 +367,8 @@ export function gasBoiler({ generator, boilersPerHome = 1 }, makesWater) {
 }
 const placeOfBoiler = ({ generator, unheatedBufferFactor }) => generator.location === 'HEATED_VOLUME' ? [1, 0] : [0, raw(unheatedBufferFactor)]
 export const burnsWood = ({ generator } = {}) => generator?.kind === 'WOOD_BOILER'
+/** Whether wood burns in the boilers that a prepared study declares, of homes or of another use. */
+export const hasWoodBoiler = ({ thc, equipment }) => burnsWood(thc?.sharedGasHeatingInstallation) || (equipment?.heating?.kind === 'BOILER' && burnsWood({ generator: equipment.heating.boiler }))
 
 const REVERSIBLE = 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE'
 /** An air conditioner that also heats, as one machine for the whole house. */

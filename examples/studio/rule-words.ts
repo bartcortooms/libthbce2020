@@ -80,7 +80,7 @@ const hasLift = ({ installations, offices = [] }: Ruled) =>
         (house as { thc?: { installedUses: { lifts?: { lifts: readonly { floors: number }[] } } } }).thc?.installedUses
           .lifts?.lifts
     ),
-    ...offices.map(({ lifts }) => lifts)
+    ...offices.map(({ lifts }) => (lifts && 'lifts' in lifts ? lifts.lifts : lifts))
   ].some(lifts => lifts?.some(({ floors }) => floors > 2))
 /** A car park with presence detection for a part of the day or of the week. */
 const detectsInPart = ({ installations, offices = [] }: Ruled) =>
@@ -126,7 +126,8 @@ const anywhere = (value: unknown, fits: (part: Record<string, unknown>) => boole
   value !== null &&
   ((!Array.isArray(value) && fits(value as Record<string, unknown>)) ||
     Object.values(value).some(each => anywhere(each, fits)))
-const hasPart = (study: Ruled, fits: (part: Record<string, unknown>) => boolean) => anywhere(componentsOf(study), fits)
+const hasPart = (study: Ruled, fits: (part: Record<string, unknown>) => boolean) =>
+  anywhere([...componentsOf(study), ...boilersOfOffices(study)], fits)
 /** One entered share for all modes, so that the power at rest is the same with the rule. */
 const hasOneShare = (part: unknown) => anywhere(part, ({ status }) => status === 'THAT_OF_THE_MACHINE')
 /** A machine that heats and cools, with a power at rest of its own in cooling. */
@@ -139,6 +140,21 @@ const restsByCooling = (study: Ruled) =>
   ) ||
   (study.offices ?? []).some(
     ({ heating }) => heating && 'cooling' in heating && heating.cooling !== undefined && !hasOneShare(heating)
+  )
+/** One kind of boiler for the heating of offices, in the words of the library. */
+const boilersOfOffices = ({ offices = [] }: Ruled) =>
+  offices.flatMap(({ heating, hotWater }) =>
+    heating?.kind === 'BOILER'
+      ? [
+          {
+            ...heating.boiler,
+            service:
+              hotWater?.kind === 'TANK_OF_THE_BOILER' || hotWater?.kind === 'FROM_THE_BOILER'
+                ? 'HEATING_AND_ECS'
+                : 'HEATING_ONLY'
+          }
+        ]
+      : []
   )
 const boilers: readonly unknown[] = ['NATURAL_GAS_CONDENSING_BOILER', 'NATURAL_GAS_BOILER', 'WOOD_BOILER']
 /** A tank of heating water, with an exchanger beside it that makes the hot water. */
@@ -478,6 +494,23 @@ const evaporation = ({ offices = [] }: Ruled) =>
       'Water that evaporates in the stale air cools far more than in reality: this air would hold more water than air can carry. So the DH is often far lower than in the text. Do not count on this comfort in the building.'
     )
   )
+const exchangerInFrost = (study: Ruled) =>
+  rule(
+    componentsOf(study).some(
+      component =>
+        /"kind":"FIXED_RESIDENTIAL_DOUBLE_FLOW"/.test(JSON.stringify(component)) &&
+        /"frostProtection":"NONE"/.test(JSON.stringify(component))
+    ) ||
+      (study.offices ?? []).some(({ ventilation }) =>
+        unitsOf(ventilation).some(
+          ({ exchanger, frostProtection }) => exchanger !== 'NONE' && frostProtection === undefined
+        )
+      ),
+    L(
+      'Même par grand froid, l’échangeur de la ventilation double flux continue de récupérer la chaleur. Dans le texte, un échangeur sans protection contre le gel s’arrête dès qu’il risque de givrer, et l’air neuf entre alors sans être préchauffé.',
+      'The heat exchanger of the balanced ventilation goes on recovering heat however cold it is. In the text one without protection against frost stops as soon as it could freeze, and the fresh air then comes in without that heat.'
+    )
+  )
 const extraAir = ({ offices = [] }: Ruled, holds: (unit: ReturnType<typeof unitsOf>[number]) => boolean) =>
   offices.some(({ ventilation }) => unitsOf(ventilation).some(unit => unit.extraVentilation !== 'NONE' && holds(unit)))
 const exchangerStaysOn = (study: Ruled) =>
@@ -511,7 +544,10 @@ type Parts = typeof hasPart
 /** What warms the rooms in the DH: in the heated volume, and no boiler behind a heat pump, which follows the text there. */
 const warmsInDh: Parts = (study, fits) =>
   anywhere(
-    componentsOf(study).filter(part => !anywhere(part, ({ boilerBackup }) => boilerBackup !== undefined)),
+    [
+      ...componentsOf(study).filter(part => !anywhere(part, ({ boilerBackup }) => boilerBackup !== undefined)),
+      ...boilersOfOffices(study)
+    ],
     part => part.location === 'HEATED_VOLUME' && fits(part)
   )
 const waterAtFullLoad = (has: Parts) => (study: Ruled) =>
@@ -528,16 +564,18 @@ const heatOfBoiler = (has: Parts, summer?: 'IN_SUMMER') => (study: Ruled) =>
     has(
       study,
       ({ kind, service, location }) =>
-        kind === 'NATURAL_GAS_CONDENSING_BOILER' && service === 'HEATING_AND_ECS' && location === 'HEATED_VOLUME'
+        (kind === 'NATURAL_GAS_CONDENSING_BOILER' || kind === 'WOOD_BOILER') &&
+        service === 'HEATING_AND_ECS' &&
+        location === 'HEATED_VOLUME'
     ),
     summer === undefined
       ? L(
-          'Quand la chaudière fait l’eau chaude, une plus grande part de ses pertes réchauffe les pièces. Dans le texte, cette part est la même que pour le chauffage : 30 %.',
-          'When the boiler makes hot water, a larger part of its losses warms the rooms. In the text that part is the same as for the heating: 30 %.'
+          'Quand la chaudière fait l’eau chaude, une plus grande part de ses pertes réchauffe les pièces. Dans le texte, cette part est la même que pour le chauffage.',
+          'When the boiler makes hot water, a larger part of its losses warms the rooms. In the text that part is the same as for the heating.'
         )
       : L(
-          'Quand la chaudière fait l’eau chaude, même en été, une plus grande part de ses pertes réchauffe les pièces. Dans le texte, cette part est de 30 %. Le DH est donc le plus souvent plus élevé que sans cette règle.',
-          'When the boiler makes hot water, in summer too, a larger part of its losses warms the rooms. In the text that part is 30 %. So the DH is usually higher than without this rule.'
+          'Quand la chaudière fait l’eau chaude, même en été, une plus grande part de ses pertes réchauffe les pièces. Dans le texte, cette part est la même que pour le chauffage. Le DH est donc le plus souvent plus élevé que sans cette règle.',
+          'When the boiler makes hot water, in summer too, a larger part of its losses warms the rooms. In the text that part is the same as for the heating. So the DH is usually higher than without this rule.'
         )
   )
 const efficiencyOfBoiler = (has: Parts) => (study: Ruled) =>
@@ -607,6 +645,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     EVAPORATION_AS_PRINTED: evaporation,
     EXCHANGER_WITHOUT_BYPASS_STAYS_ON: exchangerStaysOn,
     DUCTS_LEAK_IN_EXTRA_VENTILATION: extraLeaks,
+    EXCHANGER_RUNS_IN_FROST: exchangerInFrost,
     NO_ASSUMED_HOT_WATER: noAssumedWater,
     CROSSING_AS_ENTERED: crossedInFile,
     AIR_BETWEEN_STOREYS: betweenStoreys,
@@ -701,6 +740,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     EVAPORATION_AS_PRINTED: evaporation,
     EXCHANGER_WITHOUT_BYPASS_STAYS_ON: exchangerStaysOn,
     DUCTS_LEAK_IN_EXTRA_VENTILATION: extraLeaks,
+    EXCHANGER_RUNS_IN_FROST: exchangerInFrost,
     WINDOWS_FOLLOW_NIGHT: study =>
       rule(
         hasOpenings(study),
@@ -762,6 +802,14 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
         L(
           'Une chaudière bois sans perte déclarée au repos prend celle de la méthode de 2012. Dans le texte, cette perte est nettement plus grande.',
           'A wood boiler without a declared loss at rest takes that of the method of 2012. In the text this loss is much larger.'
+        )
+      ),
+    WOOD_BOILER_IN_USE_OF_2012: study =>
+      rule(
+        hasPart(study, ({ kind }) => kind === 'WOOD_BOILER'),
+        L(
+          'Les pertes d’une chaudière bois et le bois qu’elle brûle se calculent comme dans la méthode de 2012. Il lui faut le plus souvent un peu moins de bois que dans le texte.',
+          'The losses of a wood boiler and the wood that it burns are calculated as in the method of 2012. It usually needs a little less wood than in the text.'
         )
       ),
     GAS_HEATER_WITHOUT_DEFAULT_LOSS: study =>

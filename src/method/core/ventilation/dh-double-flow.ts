@@ -5,6 +5,7 @@ import {
 import {
   type HumidityAwareAirState, createCtaDryAirState, blownByUnit, createSupplyAirStateFromExternal,
 } from './air-state.js';
+import { coldestFreshAirC, efficiencyInFrost } from './exchanger-in-frost.js';
 import { requireZoneMoistAir } from './zone-airflow.js';
 import { calculateDhSingleFlowExtractionHour, type DhResidentialExtractionSystem } from './dh-single-flow.js';
 import {
@@ -47,11 +48,11 @@ export interface DhDoubleFlowSystem {
     readonly efficiency: number;
     readonly electricalPowerW: number;
     /**
-     * 'NONE' is Is_antigel = 0 (Table61). §6.3.3.4.6.4, headed « (Is_antigel = 1) », is then not executed (REQ-051).
-     * 'ELECTRIC_COIL' warms the fresh air before the exchanger in the heating season, when the stale air would leave it below `exhaustFrostLimit` (AMB-435).
+     * 'NONE' is Is_antigel = 0 (Table 61): the exchanger stops when the stale air would leave it below `exhaustFrostLimit` (Eq. 509, AMB-168).
+     * 'ELECTRIC_COIL' warms the fresh air before the exchanger in the heating season, when the stale air would leave it below that (AMB-435). Outside that season the exchanger stops instead.
      */
     readonly frostProtection: 'NONE' | 'ELECTRIC_COIL';
-    /** Table61 θs,ech,rep,LIM as declared; Eq506 consumes it only under Is_antigel = 1. */
+    /** θs,ech,rep,LIM, the lowest temperature of the stale air behind the exchanger, −10 to 10 °C (Table 61). Table 62 has 5 °C for homes where it is not known. */
     readonly exhaustFrostLimit: Celsius;
     readonly bypass: { readonly kind: 'NONE' } | {
       readonly kind: 'TEMPERATURE_CONTROLLED';
@@ -89,6 +90,8 @@ export interface DhDoubleFlowHourInput {
   readonly heatingAuthorized: boolean;
   /** Our hypothesis DOUBLE_FLOW_AIR_MASS: see blownByUnit. */
   readonly takesUnitMass?: boolean;
+  /** Our hypothesis EXCHANGER_RUNS_IN_FROST: see efficiencyInFrost. */
+  readonly runsInFrost?: boolean;
 }
 
 /** @source ✅ Annexe III §6.3 Table61, Cpa in J/(kg.K). */
@@ -119,8 +122,7 @@ function temperature(value: Celsius, label: string): number {
 /** ✅ Eqs. 506 to 511 (p. 379): the heat of the coil against frost, W. It needs an exchanger that works, and rests outside the heating season. */
 function frostCoilW({ frostProtection, exhaustFrostLimit }: DhDoubleFlowSystem['exchanger'], heatingSeason: boolean, efficiency: number, outdoorC: number, staleC: number, kgPerS: number): number {
   if (frostProtection === 'NONE' || !heatingSeason || efficiency === 0) return 0;
-  const coldestC = staleC + (exhaustFrostLimit - staleC) / efficiency; // Eq. 506
-  return AIR_HEAT_CAPACITY * kgPerS * Math.max(0, coldestC - outdoorC); // Eq. 508
+  return AIR_HEAT_CAPACITY * kgPerS * Math.max(0, coldestFreshAirC(exhaustFrostLimit, staleC, efficiency) - outdoorC); // Eq. 508
 }
 
 /** ✅ Eqs. 522 to 525 (p. 381): the heat of the coil behind the supply fan, W. */
@@ -223,8 +225,7 @@ export function calculateDhDoubleFlowHour(system: DhDoubleFlowSystem, input: DhD
     case 'DECLARED': efficiency = Math.min(.8 * declaredEfficiency, .5); break; // Eq398
     default: throw new Error('DH double-flow requires explicit exchanger efficiency status.');
   }
-  // Table 61 bounds θs,ech,rep,LIM to [−10, 10] °C even though only the
-  // Is_antigel = 1 branch uses the value in §6.3.3.4.6.4 (REQ-051).
+  // ✅ Table 61, p. 347.
   const frostLimit = temperature(exchanger.exhaustFrostLimit, 'declared exhaust frost limit');
   if (frostLimit < EXHAUST_FROST_LIMIT_MIN_C || frostLimit > EXHAUST_FROST_LIMIT_MAX_C) {
     throw new Error(`DH double-flow exhaust frost limit ${frostLimit} °C lies outside Table61's ` +
@@ -267,10 +268,8 @@ export function calculateDhDoubleFlowHour(system: DhDoubleFlowSystem, input: DhD
   const returnAfterFan = returnDuctOutlet + FAN_HEAT_FRACTION * extractFanW /
     (AIR_HEAT_CAPACITY * -extractFanMassKgPerS); // Eq474
   // No indirect humidification: Eqs484/485 keep this state unchanged.
-  // AMB-168, REQ-051. Section 6.3.3.4.6.4 is headed « Prise en compte de la
-  // sécurité antigel de l'échangeur (Is_antigel = 1) » and « L'algorithme n'est appelé qu'au cours
-  // de la saison de chauffage effective ». Without a coil (Is_antigel = 0) the section, including
-  // its « Si Is_antigel=0 … ε(h)=0 (509) » branch, is not executed: no frost bypass, no Eq506 threshold.
+  // AMB-168: an exchanger that no coil warms stops when it could freeze.
+  efficiency = efficiencyInFrost(efficiency, { limitC: frostLimit, hasCoil: exchanger.frostProtection !== 'NONE', heatingSeason: input.heatingAuthorized, outdoorC: outdoor, staleC: returnAfterFan, runs: input.runsInFrost });
   const frostHeatW = frostCoilW(exchanger, input.heatingAuthorized, efficiency, outdoor, returnAfterFan, supplyFanMassKgPerS);
   const entering = outdoor + frostHeatW / (AIR_HEAT_CAPACITY * supplyFanMassKgPerS); // Eq507
   const afterExchanger = entering + efficiency * (returnAfterFan - entering); // Eq512

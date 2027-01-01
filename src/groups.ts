@@ -1,3 +1,4 @@
+import type { PanelsOfUses } from './method/simulation/photovoltaic-self-consumption.js'
 import { version, type SimulationOptions } from './simulate.js'
 import { declaration, planOf, type Study } from './study.js'
 import { check, checkSettle, same, type SettleOption } from './common-plant.js'
@@ -102,13 +103,17 @@ export function zoneOfGroups(studies: readonly Study[], { hall, houses }: Pick<G
  * homes and the equipment of its mean home. Without `indicators`, only DH is calculated. Bbio is that of the whole zone, in a study of its own.
  * The groups can also be offices, a school or higher education with their `officeEquipment`. Each has its consumption in `office` of its report.
  */
-export async function simulateGroups(studies: readonly Study[], { hall, houses, settle, ...options }: GroupsOptions = {}): Promise<GroupsReport> {
-  if (haveOffices(studies)) return simulateOfficeGroups(studies, { ...options, ...(hall && { hall }), ...(houses && { houses }) })
+export async function simulateGroups(studies: readonly Study[], options: GroupsOptions = {}): Promise<GroupsReport> {
+  return groupsOfUse(studies, options)
+}
+/** @internal The same for one use of a building. `beyond`: the other uses under the same panels (AMB-652). */
+export async function groupsOfUse(studies: readonly Study[], { hall, houses, settle, ...options }: GroupsOptions, beyond?: PanelsOfUses): Promise<GroupsReport> {
+  if (haveOffices(studies)) return simulateOfficeGroups(studies, { ...options, ...(hall && { hall }), ...(houses && { houses }) }, beyond)
   const { indicators = ['dh'] } = options
   checkIndicators(indicators)
   checkSettle(settle)
   const zone = zoneOfGroups(studies, { ...(hall && { hall }), ...(houses && { houses }) })
-  return reportOfZone(zone, (await yearsOfGroups([zone], { ...options, indicators }))[0]!)
+  return reportOfZone(zone, (await yearsOfGroups([zone], { ...options, indicators }, beyond))[0]!)
 }
 
 /** @internal The results of a zone from those of its groups. */

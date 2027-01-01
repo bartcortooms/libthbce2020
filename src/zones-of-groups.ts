@@ -1,3 +1,4 @@
+import type { PanelsOfUses } from './method/simulation/photovoltaic-self-consumption.js'
 import { version } from './simulate.js'
 import { check, checkSettle, same } from './common-plant.js'
 import { HouseInputError } from './input.js'
@@ -54,11 +55,15 @@ type Declared = ReturnType<typeof zoneOfGroups>['declared'][number]
  * Air passes between the groups of a zone and not between the zones. A boiler or heat pump can serve all groups of the building or all of one zone, and solar panels
  * serve the building. Without `indicators`, only DH is calculated. Bbio is that of the whole building, in a study of its own.
  */
-export async function simulateZonesOfGroups(zones: readonly ZoneStudies[], { settle, ...options }: ZonesOfGroupsOptions = {}): Promise<ZonesOfGroupsReport> {
+export async function simulateZonesOfGroups(zones: readonly ZoneStudies[], options: ZonesOfGroupsOptions = {}): Promise<ZonesOfGroupsReport> {
+  return zonesOfUse(zones, options)
+}
+/** @internal The same for the flats of a building with other uses. `beyond`: those under the same panels (AMB-652). */
+export async function zonesOfUse(zones: readonly ZoneStudies[], { settle, ...options }: ZonesOfGroupsOptions, beyond?: PanelsOfUses): Promise<ZonesOfGroupsReport> {
   const { indicators = ['dh'] } = options
   checkIndicators(indicators)
   checkSettle(settle)
-  const checked = zonesOf(zones), years = await yearsOfGroups(checked, { ...options, indicators }), reports = checked.map((zone, z) => reportOfZone(zone, years[z]!))
+  const checked = zonesOf(zones), years = await yearsOfGroups(checked, { ...options, indicators }, beyond), reports = checked.map((zone, z) => reportOfZone(zone, years[z]!))
   const areas = checked.map(zone => total(zone.areas)), areaM2 = total(areas), parts = areas.map(area => area / areaM2), flats = reports.map(({ homes }) => homes)
   // The final energy of a zone is that of all its homes. Cep is an amount for each m² (Annexe III Eqs. 2412 to 2426).
   const whole = { finalEnergy: together(reports.map(zone => zone.finalEnergy), WHOLE), cep: together(reports.map(zone => zone.cep), parts), cepNr: together(reports.map(zone => zone.cepNr), parts) }

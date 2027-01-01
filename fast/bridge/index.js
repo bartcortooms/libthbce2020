@@ -174,10 +174,10 @@ export async function fastBbio(wasm) {
   const officesTogether = {
     dh: zone => ({ groups: dhOfOfficesEach(zone).map(dh => ({ dh })) }),
     cep: zone => {
-      const { climate } = zone.studies[0], { rules, needsDh, withDhs } = cepOfOffices(zone, timetables, climate)
+      const { climate } = zone.studies[0], { rules, needsDh, wood, withDhs } = cepOfOffices(zone, timetables, climate)
       accepted(() => lib.startOffices(zone.studies, zone.options, 'cep'))
       // Groups that are cooled get no lump sum, and then the DH is not needed.
-      const dhs = needsDh ? dhOfOfficesEach(zone, true) : zone.studies.map(() => 0), answer = calculateCepBuilding(climate, rules, withDhs(dhs)), [cep, cepNr, areaM2] = answer, { notices } = endOfAnswer(answer, { groups: dhs.length })
+      const dhs = needsDh ? dhOfOfficesEach(zone, true) : zone.studies.map(() => 0), answer = calculateCepBuilding(climate, rules, withDhs(dhs)), [cep, cepNr, areaM2] = answer, { notices } = endOfAnswer(answer, { groups: dhs.length, wood })
       return { cep, cepNr, areaM2, groups: dhs.map((dh, i) => ({ ...(needsDh ? { dh } : {}), ...notices[i] })) }
     }
   }
@@ -209,6 +209,8 @@ export async function fastBbio(wasm) {
   /** Several uses of a building, each by itself with the calculation of its zones. The mean of their Cep by floor area is that of the building (AMB-647). */
   const ofUses = (indicator, { groups: ofGroups, zones: ofZones }) => given => {
     const checked = accepted(() => lib.checkedUses(given, indicator === 'cep')), all = checked.reduce((sum, { areaM2 }) => sum + areaM2, 0)
+    // The engine could take the zones of all uses at once, as it has lifts and panels of a whole building. This hands it one use after the other.
+    if (indicator === 'cep' && checked.some(({ panels }) => panels)) throw new Refused('EQUIPMENT', 'solar panels of several uses')
     const uses = checked.map(({ id, areaM2, zones }) => {
       try {
         const [{ groups, houses, ...options }] = zones
