@@ -17,18 +17,19 @@ export const commonOf = (pipes, bufferFactor) => pipes === undefined ? [0, 0, 0,
   : [pipes.heatedLengthM, pipes.heatedLinearUWattsPerMK, pipes.unheatedLengthM, pipes.unheatedLinearUWattsPerMK, bufferFactor, PUMPS.indexOf(pipes.pumpControl), pipes.pumpPowerW]
 
 const IDS = { generatorId: 'machine', generationId: 'heating', groupId: 'g' }
-/** What a group on such machines adds to the building. `fanOf`: the fans of an emitter as numbers. `at`: the place of the group, and the places of its ventilation units, and how many generations and cooling machines stand before its own. */
-export function circuitsOf(heating, { location, standby, fanOf, at }) {
+/** What a group on such machines adds to the building. `unit`: as in `networkOfOffices`. `fanOf`: the fans of an emitter as numbers. `at`: the place of the group, and the places of its ventilation units, and how many generations and cooling machines stand before its own. */
+export function circuitsOf(heating, { location, standby, fanOf, unit, at }) {
   const { emitters, commonPipes = {}, bufferFactor = 1, airUnit, machine, cooling } = heating, [emitter] = emitters
-  refuse(airUnit !== undefined, 'EQUIPMENT', 'warm or cold water for a ventilation unit')
   refuse(emitters.length !== 1, 'EQUIPMENT', 'emitters of several sorts, or on several circuits, in offices')
   const warm = emitter.kind === 'FAN_COIL' ? emitter.heating : emitter, cold = emitter.cooling
   refuse(warm === undefined, 'EQUIPMENT', 'fan coils that only cool')
-  const { pipes = lib.NO_PIPES, ...water } = warm.circuit, circuit = lib.waterCircuitOf(water, 'g', 'emitter-1', pipes, undefined, location)
+  const circuitOf = ({ pipes = lib.NO_PIPES, ...water }, name) => networkOf(lib.waterCircuitOf(water, 'g', name, pipes, undefined, location), bufferFactor)
+  // One circuit for the coil that warms the fresh air and the one against frost, and one for the coil that cools the air.
+  const toWarm = airUnit?.warm === undefined ? [] : [[at.units[unit], ...circuitOf(airUnit.warm, 'air-unit')]], toCold = airUnit?.cold === undefined ? [] : [[at.units[unit], ...coldPipesOf(airUnit.cold, bufferFactor)]]
   const pump = lib.prepareAirWaterHeatPump({ kind: 'AIR_OUTDOOR_WATER_HEATING', ...IDS, service: 'HEATING', ...machine }), oneGroup = list([[at.place]])
   // It stands in the space of its pipes, and the temperature of its water follows them. All its machines are one heater here, so its part of the nominal power is 1 of 1 W.
-  const generation = [0, bufferFactor, 1, ...oneGroup, ...commonOf(named(warm.commonPipes, commonPipes.warm), bufferFactor), 0, 1, 0, 0, 0, 0, 1, 1, 2, ...heatingPumpOf({ heating: pump })]
-  const base = { emitter: emitterOf({ emitter: lib.emittersOfCircuits(heating) }), pipes: networkOf(circuit, bufferFactor), generations: [generation],
+  const generation = [0, bufferFactor, 1, ...oneGroup, ...commonOf(named(warm.commonPipes, commonPipes.warm), bufferFactor), 0, 1, 0, ...list(toWarm), 0, 0, 1, 1, 2, ...heatingPumpOf({ heating: pump })]
+  const base = { emitter: emitterOf({ emitter: lib.emittersOfCircuits(heating) }), pipes: circuitOf(warm.circuit, 'emitter-1'), generations: [generation],
     unitFans: emitter.kind === 'FAN_COIL' ? [fanOf(emitter.fans, cold !== undefined)] : [] }
   if (cooling === undefined) return base
   refuse(cold === undefined, 'EQUIPMENT', 'machines that cool without fan coils that do')
@@ -36,7 +37,7 @@ export function circuitsOf(heating, { location, standby, fanOf, at }) {
   // The engine has one power at rest for a machine that heats and cools.
   refuse(both.control.idlePowerPerMachine !== pump.idlePowerPerMachine, 'RULE', 'STANDBY_OF_COOLING_MODE for a machine on water')
   return { ...base, cooledBy: [3, ...coldEmitterNumbers(lib.coldEmitterOf([emitter])), CLOCKS.indexOf(cooling.restart), 2, ...coldPipesOf(cold.circuit, bufferFactor)],
-    coolers: [[0, 1, 0, 0, ...waterCoolingOf(both)]], roomsCooled: [[at.coolers, ...oneGroup, ...commonOf(named(cold.commonPipes, commonPipes.cold), bufferFactor), 0, 1, at.generations]] }
+    coolers: [[...list(toCold), 1, 0, 0, ...waterCoolingOf(both)]], roomsCooled: [[at.coolers, ...oneGroup, ...commonOf(named(cold.commonPipes, commonPipes.cold), bufferFactor), 0, 1, at.generations]] }
 }
 
 /** The same for one group whose radiators are on a heat network. `unit`: the place among its own of the ventilation unit whose air the network warms too, or nothing. */

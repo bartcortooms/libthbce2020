@@ -29,8 +29,9 @@ export function electricityOfFlats(system) {
   return [[system.exchanger.electricalPowerW], ...(system.besideExtraction ? electricityOfFlats(system.besideExtraction) : [])]
 }
 function checkUnits({ ventilation, heating }) {
-  const units = lib.unitsOf(ventilation), warmed = heating.kind === 'HEAT_NETWORK' && heating.airUnit !== undefined
-  for (const unit of units) refuse(lib.hasCoil(unit) && (!warmed || unit.precooling !== undefined || unit.sharedAs !== undefined), 'VENTILATION', 'a coil in the ventilation of offices')
+  const units = lib.unitsOf(ventilation), ofWater = heating.airUnit !== undefined
+  for (const unit of units) refuse(lib.hasCoil(unit) && (!ofWater || unit.sharedAs !== undefined), 'VENTILATION', 'a coil in the ventilation of offices')
+  refuse(units.some(({ precooling, evaporativeCooling }) => precooling !== undefined && evaporativeCooling !== 'NONE'), 'VENTILATION', 'a coil that cools the fresh air beside water that evaporates in a ventilation unit')
   // The library has no Cep with such a unit yet (AMB-595).
   for (const { recirculation } of units) refuse(recirculation?.follows !== undefined, 'VENTILATION', 'an air handling unit that heats or cools the rooms by their need')
 }
@@ -128,7 +129,7 @@ function fanOfUnits(fans, cools) {
 /** The heaters of offices and how they give their heat, for one of `tanks` equal parts of the group. With `onWater` a generation of the building heats them. */
 function heatingOfOffices({ heating, heatingEmitter, ventilation }, area, tanks, { standby, location, at }) {
   if (heating.kind === 'AIR_TO_WATER_CIRCUITS') {
-    const { emitter, unitFans, ...onWater } = circuitsOf(heating, { location, standby, fanOf: fanOfUnits, at })
+    const { emitter, unitFans, ...onWater } = circuitsOf(heating, { location, standby, fanOf: fanOfUnits, unit: lib.unitsOf(ventilation).findIndex(lib.hasCoil), at })
     return { emitter, unitFans, onWater, heater: [0], cooling: [0] }
   }
   if (heating.kind === 'HEAT_NETWORK') {
@@ -174,6 +175,8 @@ function officeOf({ building, equipment, edition }, { climate, standby, anyway, 
   checkOffices(equipment)
   checkUnits(equipment)
   if (!anyway) checkRooms(building)
+  // The library takes the coldest of them (AMB-423), and the engine the warmest, as Eq. 1011 (p. 672) prints.
+  refuse(!anyway && heating.airUnit?.cold !== undefined, 'RULE', 'water for a cold coil in the ventilation beside that for the rooms')
   refuse(edition === 'BEFORE_MAY_2026' && usage === 5 && !zone.isCooled, 'RULE', 'the lump sum for cooling of a secondary school by the edition of 2021')
   const tanks = tanksOf(hotWater, area, zoneArea), water = tankOfOffices(tanks, { usage, area }), common = tanks.sharedAs !== undefined, parts = common ? 1 : tanks.count
   const { emitter, heater, cooling, unitFans, byNeed = [], onWater: { pipes, cooledBy, ...onWater } = {} } = heatingOfOffices(equipment, area, parts, { standby, location, at }), { humidityKgPerKg } = climate.hour('Th-BC', 0)
@@ -185,7 +188,7 @@ function officeOf({ building, equipment, edition }, { climate, standby, anyway, 
 }
 /** Every number of the groups of one zone of offices or teaching, that name the same lifts, car parks and panels. `air` as in `zoneBefore`. */
 export function numbersOfOffices(members, climate, timetables, { air = 0, anyway = false } = {}) {
-  const [first] = members, { building, equipment: { lifts, carParks, photovoltaic, floorAboveGround }, edition } = first, rules = rulesHere(first), { usage } = building.zones[0], area = areaOfAll(members), { units, systems, electricity, wet } = systemsOfOffices(members.map(one => one.equipment.ventilation))
+  const [first] = members, { building, equipment: { lifts, carParks, photovoltaic, floorAboveGround }, edition } = first, rules = rulesHere(first), { usage } = building.zones[0], area = areaOfAll(members), { units, systems, electricity, wet } = systemsOfOffices(members.map(one => one.equipment.ventilation), { inCep: true })
   const all = { groups: [], generations: [], coolers: [], roomsCooled: [], unitFans: [], byNeed: [], heaters: [], tanks: [], beside: [], besideCools: [] }
   requireLeaks(members.map(one => one.building))
   members.forEach((one, place) => {
