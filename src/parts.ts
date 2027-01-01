@@ -187,15 +187,13 @@ function reportOf({ parts, ceiling, ...building }: BuildingPartsBbioResult, data
   }) as BbioPartsReport | BbioPartsNeedsReport
 }
 
-/** R172-4, chapters II.V and III.I.3. All areas belong to one filing. */
-function checkYears(parts: readonly (BbioPartDeclaration | BbioPartWithoutLimit)[]) {
-  const dateOf = (r: BbioPartDeclaration['regulatoryInput']) => 'permitDepositDate' in r && typeof r.permitDepositDate === 'string' ? r.permitDepositDate : undefined
-  const filings = parts.flatMap(({ regulatoryInput: r }) => r === undefined ? [] : [{ date: dateOf(r), year: 'permitYear' in r ? r.permitYear : undefined }])
-  const years = filings.map(({ date, year }) => date === undefined ? year : Number(date.slice(0, 4)))
-  const dates = new Set(filings.flatMap(({ date }) => date ?? []))
-  check(years.length === 0 || years.length === parts.length, 'parts', 'Declare regulatoryInput for every part, or for none. The maximum of the building needs all of them.')
-  check(years.every(year => year === years[0]), 'parts', 'Every part must use the same permit year.')
-  check(dates.size <= 1, 'parts', 'Every part must use the same permit date.')
+/**
+ * R172-4, chapter II.V: the maximum of the building is the mean of those of its parts. Each part has that of its own permit, because one that changed use by a
+ * later permit follows the rules of that day (FAQ RE2020 015, AMB-460).
+ */
+function checkLimits(parts: readonly (BbioPartDeclaration | BbioPartWithoutLimit)[]) {
+  const given = parts.filter(({ regulatoryInput }) => regulatoryInput !== undefined).length
+  check(given === 0 || given === parts.length, 'parts', 'Declare regulatoryInput for every part, or for none. The maximum of the building needs all of them.')
 }
 
 /**
@@ -227,7 +225,7 @@ function requestOf(input: BbioPartsDeclaration | BbioPartsWithoutLimit, climate:
   check(Array.isArray(data.parts) && data.parts.length, 'parts', 'At least one complete part is required.')
   check(Array.isArray(data.zoneIds) && data.zoneIds.length, 'zoneIds', 'Declare the complete source zone inventory.')
   const parts = data.parts.map((part, index) => preparePart(part, index, climate))
-  checkYears(data.parts)
+  checkLimits(data.parts)
   const byId = new Map<string, Zone>()
   for (const part of parts) {
     for (const zone of part.building.zones) {

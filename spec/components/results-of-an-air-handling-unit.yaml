@@ -187,13 +187,13 @@ readings:
     chosen: both-parts
     because: >
       No page says it. Equation 829 balances the air that enters. The unit blows in the active flow for the part τ of the hour and the neutral one for the rest, and p. 395 weights the electricity of the fans and pumps in the same way (Eqs. 614 and 617). Equation 613 gives the humidity of the second calculation for each outlet, and p. 358 says that this phase calculates the humidity again. Figure 72 (p. 358) lists the flow into the group among the results after the second calculation. With the air of the first calculation the water would stay in the room although Eq. 610 charges the cold that takes it out. With the last option the air could hold less than no water, if the active flow is much larger than the neutral one.
-      Against it, Figure 72 lists no humidity there, and its first part feeds the calculation of the rooms from the first calculation. The sheet of ventilation units with a heat pump, built in the same way, lists the humidity only among the results before the needs (p. 1712). Two judges who saw only the pages chose this apart from each other, 48 and 60 % sure.
+      Against it, Figure 72 lists no humidity there, and its first part feeds the calculation of the rooms from the first calculation. The sheet of ventilation units with a heat pump, built in the same way, lists the humidity only among the results before the needs (p. 1712). And the second calculation takes the mean humidity of the same hour (p. 388), which p. 545 gives as a result of the balance of water: so that balance would come first. Two judges who saw only the pages chose this apart from each other, 48 and 60 % sure. A third reader, asked later, was 75 % sure of the air of the first calculation, and found that the text leaves it open.
     status: No official answer known.
     doubt:
-      level: medium
-      sign: inferred-both-ways
+      level: high
+      sign: second-reader
       would_choose: first-calculation
-      against: 'Figure 72 (p. 358) feeds the calculation of the rooms with the humidity of the first calculation only.'
+      against: 'Page 388 takes the mean humidity of this hour for the second calculation, and p. 545 gives it as a result of the balance of water. Figure 72 (p. 358) feeds the calculation of the rooms with the humidity of the first calculation only.'
   time-of-heat-and-cold:
     kind: gap
     question: How long does the unit move its active flow in an hour in which it both heats and cools?

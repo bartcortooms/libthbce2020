@@ -45,9 +45,12 @@ describe('teaching as a part of a building', () => {
 
   it('stands beside a home', async () => {
     const home = clone(lesson.parts[0])
-    const { parts } = await run(home, wing('school', 4, filed('2025-03-01')))
-    expect(parts.map(({ usage }) => usage)).toEqual([1, 4])
+    const { parts, rawMaxBbio } = await run(home, wing('school', 4, filed('2025-03-01')), wing('office', 3, filed('2026-05-01', 1)))
+    expect(parts.map(({ usage }) => usage)).toEqual([1, 4, 3])
     expect(parts[1].rawMaxBbio).toBeCloseTo(99, 9)
+    // The office came by a later permit, so it alone has the light of May 2026 (FAQ RE2020 015). The home keeps the maximum of 2025.
+    expect(parts.map(({ assumptions }) => assumptions.some(({ source }) => source === 'AMB-363'))).toEqual([false, false, true])
+    expect(rawMaxBbio).toBeCloseTo((76 * parts[0].rawMaxBbio + 80 * (99 + 114.2)) / 236, 9)
   }, 90000)
 
   it.each([
@@ -58,8 +61,6 @@ describe('teaching as a part of a building', () => {
     ['higher education without a category', () => [wing('faculty', 7, filed('2026-05-01'))], /constraintCategory/],
     ['a date that does not exist', () => [wing('office', 3, filed('2026-02-30', 1))], /YYYY-MM-DD/],
     ['a year alone from 2026', () => [wing('office', 3, { permitYear: 2026, constraintCategory: 1 })], /permitDepositDate/],
-    ['two dates', () => [wing('office', 3, filed('2026-05-01', 1)), wing('school', 4, filed('2026-05-02'))], /same permit date/],
-    ['two years', () => [wing('office', 3, { permitYear: 2025, constraintCategory: 1 }), wing('school', 4, filed('2024-05-02'))], /same permit year/],
     ['a maximum for one part only', () => [wing('office', 3, filed('2026-05-01', 1)), wing('school', 4)], /every part/],
     ['the light of another date', () => {
       const office = wing('office', 3, filed('2026-05-01', 1))

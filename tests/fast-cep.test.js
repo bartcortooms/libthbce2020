@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
 import { nameInEngine, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../fast/bridge/index.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
-import { besides, boilers, compareCepBuilding, electricCoils, fanned, machines, network, parts, supplied, twoUnits } from '../fast/bridge/test/compare-cep-buildings.js'
+import { besides, boilers, compareCepBuilding, electricCoils, fanned, machines, network, parts, supplied, twoUnits, withUnits } from '../fast/bridge/test/compare-cep-buildings.js'
 import { compareDhBuilding } from '../fast/bridge/test/compare-dh-buildings.js'
 import { withPlants } from '../fast/bridge/test/plants.js'
 import { withScreens } from '../fast/bridge/test/random-blinds.js'
 import { instantHouse } from '../fast/bridge/test/random-instant.js'
 import { yearsAt } from '../fast/bridge/test/compare-dh.js'
-import { fast } from '../fast/bridge/test/compare.js'
+import { fast, T } from '../fast/bridge/test/compare.js'
 import { prepareDirectJouleTankHour } from '../dist/method/simulation/dh-direct-joule-tank-hour.js'
 import { climateOfGroups, groupDeclaration } from './groups-fixture.js'
 import { turnWindows } from './turned-windows.js'
@@ -274,6 +274,15 @@ describe('a refusal of the Cep', () => {
     expect(numbersOfCep(prepared, climate).length).toBeGreaterThan(100)
     change(prepared.thc)
     expect(() => numbersOfCep(prepared, climate)).toThrow(expect.objectContaining({ name: 'Refused', code }))
+  })
+  // The engine would let the coil at 9 °C dry nothing, so its Cep would be too low.
+  it('COOLING, offices with a coil at 9 °C beside one that follows the need', async () => {
+    const declaration = withUnits(1), { units } = declaration.officeEquipment.heating, fans = { control: 'BY_HAND', highSpeedW: 200, middleSpeedW: 100, lowSpeedW: 20 }, air = { highSpeedM3PerHour: 3000, middleSpeedM3PerHour: 2000, lowSpeedM3PerHour: 1000 }
+    declaration.officeEquipment.heating.units = [{ ...units[0], fans: { ...fans, ...air } }, { ...units[0], fans }].map(unit => ({ ...unit, heating: { ...unit.heating, servedAreaRatio: 0.4 }, cooling: { ...unit.cooling, servedAreaRatio: 0.4 } }))
+    const study = T.compileBioclimatic(declaration, await yearsAt(declaration))
+    const { cep, dh } = await loadFast()
+    expect(cep(study)).toMatchObject({ refused: 'COOLING', reason: expect.stringContaining('9 °C') })
+    expect(dh(study).refused).toBeUndefined()
   })
 })
 

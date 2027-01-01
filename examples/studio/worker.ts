@@ -271,6 +271,8 @@ export async function compute(inputs: Inputs, files: WeatherFiles, then: (run: R
     pending.clear()
     engine().postMessage({ type: 'run', run: mine, house, ...weather })
   } catch (error) {
+    // Whoever asks hears of it once it is done with its own part: a change on trial stands before its year can fail.
+    await undefined
     if (mine === number) fail((error as Error).message, error)
   }
 }

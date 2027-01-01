@@ -164,9 +164,9 @@ function airMachinesIn(thc, standby, at, { air, beside }) {
   return machines
 }
 
-/** Every number of the zones for the Cep with the DH of each group, and their rules. */
-export function cepOfGroups(shared, timetables, dhs, climate) {
-  const { all, rules: ids } = preparedZones(shared, preparedCep, one => [...rulesOfCep(one), ...rulesOfCepBuilding(one)]), [first] = all[0].prepared, { building } = first, rules = rulesHere(first)
+/** Every number of the zones for the Cep with the DH of each group, and their rules. `prepare`: see `besideUses`. */
+export function cepOfGroups(shared, timetables, dhs, climate, prepare = preparedCep) {
+  const { all, rules: ids } = preparedZones(shared, prepare, one => [...rulesOfCep(one), ...rulesOfCepBuilding(one)]), [first] = all[0].prepared, { building } = first, rules = rulesHere(first)
   const lifts = liftsOfZones(all), every = [], beside = [], shares = [], air = { groups: [], coolersBeside: [], fans: [], coils: [] }
   const zones = all.map(zone => {
     const parts = partsOf(zone.prepared, zone, ({ thc }) => ({ opens: openedBays(thc.bayOpenings), blinds: blindsIn('cep'), inlets: thc.airInlets, start: startOf(thc.initialCheckpoint).rooms }))

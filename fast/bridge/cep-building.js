@@ -167,13 +167,19 @@ function heatingOfOffices({ heating, heatingEmitter, ventilation, hotWater }, { 
   const both = { ...IDS, ...machine, kind: 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE', service: 'HEATING_AND_COOLING', category: 'REVERSIBLE' }
   const found = lib.prepareAirToAirReversible(both, standby, 'AIR_OR_FAN_COILS'), pump = heatingPumpOf({ heating: { ...found, ...found.heating, identicalMachines } })
   const ofUnits = units.reduce((sum, _, k) => sum + ofRequest[k], 0)
-  const coldArea = units.reduce((sum, { cooling: { servedAreaRatio } }) => sum + servedAreaRatio, 0), byNeed = units.filter(({ fans }) => fans).flatMap(({ fans }, k) => fans.highSpeedM3PerHour === undefined ? [] : [k])
+  const coldArea = units.reduce((sum, { cooling: { servedAreaRatio } }) => sum + servedAreaRatio, 0), byNeed = coilsByNeed(units)
   const emitter = emitterOf({ emitter: emission }), fansInUnits = units.flatMap(({ fans, cooling: { servedAreaRatio } }) => fans ? [fanOfUnits(fans, servedAreaRatio / coldArea)] : []), cold = { emitter: lib.coldEmitterOf(units), distribution: 'FICTITIOUS_LOSSLESS_ID_TYPE_0', programming: { kind: heating.cooling.restart } }
   const cooling = coolingOf({ cooling: cold, generators: { heating: both, cooling: both } }, standby, { ...found, identicalMachines }), common = heaters.find(({ sharedAs }) => sharedAs !== undefined)
   if (common) return { emitter, heater: [0], cooling: [0], unitFans: fansInUnits, byNeed: byNeed.length ? [[at.place, 1, ...list(byNeed)]] : [], onWater: besideCommon(common, { heaters, ofUnits, ofHeaters: ofRequest.slice(units.length), pump, cooling, asked: emitter.at(-1), at }) }
   return { emitter,
     heater: heaters.length ? [5, 1 + heaters.length, ofUnits, 2, ...pump, ...heaters.flatMap(({ nominalPowerW }, k) => [ofRequest[units.length + k], 0, nominalPowerW / tanks])] : [4, ...pump],
     cooling, unitFans: fansInUnits, byNeed: byNeed.length ? [[at.place, 0, ...list(byNeed)]] : [] }
+}
+/** The places of the fans behind whose coil the temperature follows the need. The engine lets a machine dry the air there alone, so all its units with a fan are of one kind. */
+function coilsByNeed(units) {
+  const withFans = units.filter(({ fans }) => fans), byNeed = withFans.flatMap(({ fans }, k) => fans.highSpeedM3PerHour === undefined ? [] : [k])
+  refuse(byNeed.length > 0 && byNeed.length < withFans.length, 'COOLING', 'indoor units at 9 °C with fans beside units whose coils follow the need')
+  return byNeed
 }
 /** A group on common heaters with a machine of its own that also cools. The heaters are what heats it in the words of the engine. The machine stands beside them with its part of the heat and all of the cold, and so do heaters of the group alone. */
 function besideCommon(common, { heaters, ofUnits, ofHeaters, pump, cooling, asked, at }) {

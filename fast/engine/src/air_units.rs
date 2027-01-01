@@ -245,7 +245,9 @@ pub fn supply_air(groups: &[Active], cools: bool, need: f64, beside: f64, (t, om
 
 /// Component `active-coils-of-an-air-handling-unit`, for `cond` kg/s. `water`: design temperature of the cold water, for the coil that cools.
 pub fn coil(need: f64, (part, behind): (f64, f64), (t, omega): (f64, f64), cond: f64, water: Option<f64>) -> Coil {
-    let passes = part * (C_PA + C_PV * omega) * cond * (behind - t);
+    // Where the coil has nothing to do, Eqs. 590, 591 and 595 lead back to the air in front of it. What rounding leaves of that is no cold, and starts no pump.
+    let more = if (behind - t).abs() < 1e-9 { 0.0 } else { behind - t };
+    let passes = part * (C_PA + C_PV * omega) * cond * more;
     let Some(water) = water else { return Coil { part, gives: if need > 0.0 { passes.max(0.0) } else { 0.0 }, dries: 0.0, omega } };
     let dry = if need < 0.0 { passes.min(0.0) } else { 0.0 };
     let less = if dry < 0.0 { dried(behind, t, omega, water) } else { 0.0 };

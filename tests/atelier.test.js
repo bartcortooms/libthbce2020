@@ -987,6 +987,36 @@ describe('A change on trial', () => {
     ])
   })
 
+  it('stands before its year can fail, also where that cannot even start', async () => {
+    const saved = { ...state },
+      inputs = { ...defaults }
+    vi.stubGlobal('document', {
+      getElementById: () => ({ textContent: JSON.stringify({ 'H2b.now': packYears('H2b') }) })
+    })
+    try {
+      // The page has the weather, so the order goes out at once. The browser refuses the worker.
+      await request(inputs, {})
+      vi.stubGlobal(
+        'Worker',
+        class {
+          constructor() {
+            throw new Error('refused')
+          }
+        }
+      )
+      const run = { inputs, files: {}, rules: 'closest' }
+      Object.assign(state, { inputs, files: {}, run, start: undefined, trial: undefined, busy: false, error: '' })
+      attempt('bay', { bay: 16 })
+      expect(state).toMatchObject({ busy: true, error: '', start: { inputs, run }, trial: { stage: 'run' } })
+      await pause(0)
+      expect(state).toMatchObject({ busy: false, start: { inputs, run }, trial: undefined, inputs: { bay: 16 } })
+      expect(state.error).not.toBe('')
+    } finally {
+      Object.assign(state, saved)
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('gives the house back with its earlier changes, or adds its own change to them', async () => {
     const saved = { ...state },
       draw = vi.stubGlobal(
