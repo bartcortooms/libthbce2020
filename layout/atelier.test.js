@@ -1146,6 +1146,8 @@ describe('The example and the houses of the visitor', () => {
     expect(await headline(page)).toMatch(/^Dans l’étude, Bbio est sous/)
     expect(await page.locator('#aside .ofStudy').innerText()).toMatch(/une\.xml/)
     expect(await others(page)).toEqual(['La maison d’exemple'])
+    // Nothing of a study can be tried, so it has no table of changes.
+    expect(await page.locator('.viewSwitch button').count()).toBe(2)
     // The change: the change is still on trial there, and nothing is calculated again.
     await swap(page)
     expect(await value(page)).toBe(mine)
@@ -1190,6 +1192,71 @@ describe('The example and the houses of the visitor', () => {
     expect(await page.locator('.columnName').count()).toBe(1)
     await page.locator('#toast .link').click()
     expect(await page.locator('.columnName').count()).toBe(2)
+    expect(errors).toEqual([])
+    await close()
+  })
+  it.each(both)('a table gives the effect of each change, at %o in %s', { timeout: 180000 }, async (size, language) => {
+    const { page, errors, close } = await visit(size, language),
+      row = key => page.locator(`tr:has([data-key^="tick-${key}"])`),
+      number = text =>
+        Number(
+          text
+            .replace('−', '-')
+            .replace(/[^\d.,-]/g, '')
+            .replace(',', '.')
+        ),
+      bbio = async () => number(await page.locator('#value-bbio').innerText()),
+      // The figures of the example are all in the page: only the code of the table has to come.
+      open = async () => {
+        const key = page.locator('[data-key="view-changes"]')
+        await ((await key.isVisible()) ? key : page.locator('.toChanges').first()).click()
+        await page.locator('.eachChange table').waitFor()
+      },
+      ready = () => page.locator('.eachChange table[aria-busy="false"]').waitFor({ timeout: 60000 })
+    await open()
+    await ready()
+    expect(await page.locator('.eachChange [aria-sort="ascending"]').innerText()).toMatch(/^Bbio/)
+    await page.locator('[data-key="sort-dh"]').click()
+    expect(await page.locator('.eachChange [aria-sort="ascending"]').innerText()).toMatch(/^DH/)
+    expect(await page.locator('#tab-dh').getAttribute('aria-selected')).toBe('true')
+    await page.locator('[data-key="each-rest"]').click()
+    // Two choices of one setting have no sum, and give no variant.
+    const waters = page.locator('[data-key^="tick-water"]')
+    await waters.nth(0).focus()
+    await page.keyboard.press('Space')
+    await waters.nth(1).check()
+    expect(await page.locator('.eachTogether dl').count()).toBe(0)
+    expect(await page.locator('[data-key="vary-ticked"]').count()).toBe(0)
+    await waters.nth(0).uncheck()
+    await waters.nth(1).uncheck()
+    // The same change as a variant has the same effect.
+    await page.locator('[data-key^="tick-wall:"]').check()
+    const said = number(await row('wall:').locator('.eachBy').first().innerText()),
+      before = await bbio()
+    expect(said).toBeLessThan(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await page.locator('[data-key="vary-ticked"]').click()
+    await calculated(page)
+    expect((await bbio()) - before).toBeCloseTo(said, 5)
+    // Another house: the rows wait in their place, and are put in order once.
+    await open()
+    await ready()
+    const tops = await page.evaluate(async () => {
+      const seen = new Set(),
+        look = () =>
+          [...document.querySelectorAll('.eachChange tbody tr')].map(node => Math.round(node.offsetTop)).join()
+      document.querySelector('[data-key="sort-bbio"]').click()
+      await new Promise(done => setTimeout(done, 300))
+      document.querySelector('#rules .seg button[aria-pressed="false"]').click()
+      const table = () => document.querySelector('.eachChange table')
+      while (table()?.getAttribute('aria-busy') !== 'true') await new Promise(requestAnimationFrame)
+      while (table()?.getAttribute('aria-busy') === 'true') {
+        seen.add(look())
+        await new Promise(requestAnimationFrame)
+      }
+      return seen.size
+    })
+    expect(tops).toBe(1)
     expect(errors).toEqual([])
     await close()
   })

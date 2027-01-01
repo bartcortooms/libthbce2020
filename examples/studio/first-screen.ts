@@ -43,7 +43,9 @@ export function fitFirstScreen(root: HTMLElement) {
     if (!node || (over() <= -spare && !long(node))) continue
     const place = document.createComment('')
     if (name === '.sum > p')
-      root.querySelector('.sumFoot')?.append(...node.querySelectorAll(':scope > :is(strong:first-child, .toNumbers)'))
+      root
+        .querySelector('.sumFoot')
+        ?.append(...node.querySelectorAll(':scope > :is(strong:first-child, .toNumbers, .toChanges)'))
     node.replaceWith(place)
     moved.push({ node, place })
   }
