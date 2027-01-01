@@ -274,6 +274,9 @@ fn an_office_with_venetian_blinds() {
     common::venetian_blinds(&mut v, j, 0.3, false, true);
     let a = s.desk.building(s.place, s.rules, &v, &[], false).unwrap();
     println!("office with venetian blinds: {:?}", &a[..5]);
+    let b = s.desk.building(s.place, s.rules, &common::with_screens(&v), &[], false).unwrap();
+    println!("with screens: {:?}", &b[..5]);
+    assert!(b[3] > a[3] + 0.01);
     compare(&a, j.get("year").unwrap(), "bbio-of-a-zone-or-building@group", &["group"]);
     // The first window: a roof, a motor, and more heat than falls on it.
     let at = v.windows(4).position(|x| x == [3.0, 1.0, 2.0, 0.0]).unwrap();
@@ -283,4 +286,36 @@ fn an_office_with_venetian_blinds() {
         let e = s.desk.building(s.place, s.rules, &v, &[], false).unwrap_err();
         assert!(e.contains(why), "{e}");
     }
+}
+
+/// The office with a second overhang above each window, which takes sun and light away. Then a screen against glare inside each window: it takes light away, but people leave the blind open more often where there is one (`OCC_PM2`, Figures 35 to 40-3),
+/// so that more sun comes in. Beside venetian blinds the text has no such habit, and there only light is lost. A screen needs a blind beside it.
+#[test]
+fn an_office_with_screens_and_second_overhangs() {
+    let mut s = site();
+    let all = read("tests/other-uses.json");
+    s.offices = s.desk.timetables(&all.get("timetables").unwrap().text()).unwrap();
+    let j = read(&format!("{BUILDINGS}/office-with-electric-radiators-house.json"));
+    let house = j.get("house").unwrap();
+    let windows = list(&j, "windows").len();
+    let mut year = |kind: f64, overhang: Option<f64>| {
+        let mut g = group_with(&s, house, house, &j, 1.0, OFFICE_ROOMS, false, [kind, 1.0, 0.0], 0.0);
+        if let Some(depth) = overhang {
+            // The masks begin behind their number: 7 for the group and 22 for the rooms before it.
+            assert_eq!(g[29], windows as f64);
+            for k in (0..windows).rev() {
+                let at = 30 + 11 * k;
+                g[at + 9] = 2.0;
+                g.splice(at + 11..at + 11, [1.0, 0.0, 0.0, 0.0, 0.0, depth, 0.2]);
+            }
+        }
+        s.desk.building(s.place, s.rules, &building(&[zone(3, s.offices, &[g])]), &[], false)
+    };
+    let (plain, screens) = (year(2.0, None).unwrap(), year(6.0, None).unwrap());
+    let (nothing, deep) = (year(2.0, Some(0.0)).unwrap(), year(2.0, Some(1.0)).unwrap());
+    println!("office: {:?}, with screens {:?}, with second overhangs {:?}", &plain[..4], &screens[..4], &deep[..4]);
+    assert_eq!(plain, nothing);
+    assert!(deep[3] > plain[3] && deep[1] > plain[1] && screens[1] < plain[1]);
+    assert!(year(4.0, None).unwrap_err().contains("beside a first protection"));
+    assert!(year(2.0, Some(-1.0)).unwrap_err().contains("from 0 on"));
 }
