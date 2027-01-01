@@ -212,6 +212,18 @@ fn a_shop() {
     other("shop", 0.0);
 }
 
+/// Use 6: the blinds of the offices, with other people to move them.
+#[test]
+fn a_library() {
+    other("library", 0.0);
+}
+
+/// Use 18: as much air in empty hours as in the others.
+#[test]
+fn changing_rooms() {
+    other("changing-rooms", 0.0);
+}
+
 /// Flats above an office: `bbio-of-a-zone-or-building` takes the mean by reference area, and the zones do not touch each other.
 #[test]
 fn flats_above_an_office() {

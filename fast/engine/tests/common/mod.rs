@@ -284,6 +284,7 @@ pub const SHOP_ROOMS: Kinds = &[
     ("sales-area-above-300-m2", 0.5, 0.4, [3.0, 0.1, 1.0, 3.0, 2.0, 0.0, 0.0]), ("sales-area-up-to-300-m2", 0.2, 0.7, [12.0, 0.2, 2.0, 2.0, 1.0, 0.0, 0.0]), ("circulation", 0.2, 0.3, [3.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]),
     ("service-room", 0.06, 0.0, [4.0, 0.1, 1.0, 1.0, 1.0, 0.0, 0.0]), ("toilets", 0.04, 0.0, [4.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]),
 ];
+pub const CHANGING_ROOMS: Kinds = &[("toilets", 0.5, 0.3, [5.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]), ("showers", 0.3, 0.1, [6.0, 0.1, 3.0, 1.0, 1.0, 0.0, 0.0]), ("circulation", 0.2, 0.5, [3.0, 0.1, 4.0, 4.0, 2.0, 0.0, 0.0])];
 
 /// `office-heated-and-cooled-by-its-air-units`: the rooms on the east and on the west side, which share a unit of type 4, and the meeting rooms with one of type 3.
 pub const AIR_UNITS: &str = "office-heated-and-cooled-by-its-air-units";

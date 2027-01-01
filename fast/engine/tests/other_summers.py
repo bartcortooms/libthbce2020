@@ -212,6 +212,12 @@ def a_shop(plan, year, house, things):
           ['service-room', 0.06, 0, 4, 0.1, '1', '1', '1'], ['toilets', 0.04, 0, 4, 0.1, '3', '0', '1'])
 
 
+def changing_rooms(plan, year, house, things):
+    """Much hot water, and air that crosses the group through its windows."""
+    house['house'] |= {'Usage_number': '18', 'Pocc': 0.9}
+    rooms(plan, ['toilets', 0.5, 0.3, 5, 0.1, '3', '0', '1'], ['showers', 0.3, 0.1, 6, 0.1, '3', '1', '1'], ['circulation', 0.2, 0.5, 3, 0.1, '4', '4', '2'])
+
+
 # Buildings with timetables of their own.
 TIMES = {'restaurant': restaurant, 'shop': shop}
 
@@ -375,7 +381,7 @@ def main():
     data = there / 'year' / 'buildings'
     file = HERE / 'other-summers.json'
     out = json.loads(file.read_text()) if len(sys.argv) > 2 and file.exists() else {'about': 'Written by other_summers.py. All values are invented.', 'buildings': {}}
-    for name, base, build in [('school', OFFICE, school), ('canteen', OFFICE, canteen), ('sports-hall', OFFICE, sports_hall), ('flats', BLOCK, flats), ('block-with-its-boiler-inside', BLOCK, with_its_boiler_inside), ('nursery', OFFICE, nursery), ('restaurant', OFFICE, restaurant_with_fans), ('shop', OFFICE, a_shop), ('office-with-mixed-air', OFFICE, with_mixed_air),
+    for name, base, build in [('school', OFFICE, school), ('canteen', OFFICE, canteen), ('sports-hall', OFFICE, sports_hall), ('flats', BLOCK, flats), ('block-with-its-boiler-inside', BLOCK, with_its_boiler_inside), ('nursery', OFFICE, nursery), ('restaurant', OFFICE, restaurant_with_fans), ('shop', OFFICE, a_shop), ('changing-rooms', OFFICE, changing_rooms), ('office-with-mixed-air', OFFICE, with_mixed_air),
                               ('office-with-windows-that-open-by-themselves', OFFICE, with_windows_that_open_by_themselves), ('office-with-venetian-blinds', OFFICE, venetian_blinds),
                               ('office-with-a-hall-and-a-sunspace', 'office-heated-and-cooled-by-its-air-units', with_a_hall_and_a_sunspace),
                               ('office-with-an-extraction-beside-its-unit', 'office-heated-and-cooled-by-its-air-units', with_an_extraction_beside_its_unit),

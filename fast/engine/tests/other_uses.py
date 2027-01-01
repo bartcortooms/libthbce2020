@@ -92,6 +92,16 @@ BUILDINGS['shop'] = {
     'rooms': [['sales-area-above-300-m2', 0.5, 0.4], ['sales-area-up-to-300-m2', 0.2, 0.7], ['circulation', 0.2, 0.3], ['service-room', 0.06, 0], ['toilets', 0.04, 0]],
     'times': shop,
 }
+BUILDINGS['library'] = {
+    'house': {'Usage_number': '6', 'Pocc': 0.7, 'h_zone': 3.0, 'origine_Q_4Pa': 'default'},
+    'every_window': {'drive': 'motor'},
+    'rooms': [['documentation-centre', 0.6, 0.8], ['multi-purpose-room', 0.08, 0.6], ['meeting-room', 0.1, 0.7], ['office', 0.06, 0.9], ['circulation', 0.1, 0.2], ['service-room', 0.03, 0], ['toilets', 0.03, 0]],
+}
+BUILDINGS['changing-rooms'] = {
+    'house': {'Usage_number': '18', 'Pocc': 0.9, 'h_zone': 2.8, 'origine_Q_4Pa': 'default'},
+    'every_window': {'protection': 'shutter', 'drive': 'motor'},
+    'rooms': [['toilets', 0.5, 0.3], ['showers', 0.3, 0.1], ['circulation', 0.2, 0.5]],
+}
 
 
 def cooled_for_the_meals(times, meals):

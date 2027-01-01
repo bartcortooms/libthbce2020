@@ -13,7 +13,7 @@ from pathlib import Path
 
 import yaml
 
-from other_summers import BLOCK, FLOWS, HERE, OFFICE, SPEC, UNIT, a_shop, canteen, change, rooms, row, rule, school, sports_hall, times_of
+from other_summers import BLOCK, FLOWS, HERE, OFFICE, SPEC, UNIT, a_shop, canteen, change, changing_rooms, rooms, row, rule, school, sports_hall, times_of
 from two_of_a_kind import FLOOR, SPLIT, one_machine_for_air_and_water, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters
 
 DH = 500          # °C·h in place of the summer comfort, for each group
@@ -625,7 +625,7 @@ def a_restaurant(plan, year, house, things):
     rooms(plan, ['restaurant', 0.66, 0.8, 9, 0.2, '4', '4', '1'], ['kitchen', 0.24, 0.2, 11, 0.1, '1', '2', '2'], ['service-room', 0.1, 0, 5, 0.1, '3', '0', '1'])
 
 
-BUILDINGS |= {'restaurant': a_restaurant, 'shop': a_shop}
+BUILDINGS |= {'restaurant': a_restaurant, 'shop': a_shop, 'changing-rooms': changing_rooms}
 
 
 def calculated(there, name, plan, about):
