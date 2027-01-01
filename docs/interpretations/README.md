@@ -501,6 +501,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-649 | The equipment of several uses in a study file | [Zones and groups that share their air](zones.md#several-uses-in-one-building) |
 | AMB-650 | Gas and wood boilers of offices and teaching | [Offices](offices.md#cep-of-offices) |
 | AMB-651 | A wood boiler at work, closest to official results | [Shared boilers and heat networks](shared-boilers.md#wood-boilers) |
+| AMB-652 | Lifts and solar panels of several uses | [Zones and groups that share their air](zones.md#several-uses-in-one-building) |
 | AMB-653 | Water that evaporates in the stale air, closest to official results | [Offices](offices.md#dh-of-offices) |
 | AMB-654 | Extra ventilation in a unit without a bypass | [Offices](offices.md#dh-of-offices) |
 | AMB-655 | Leaks of the ducts during extra ventilation | [Offices](offices.md#dh-of-offices) |

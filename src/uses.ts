@@ -187,10 +187,10 @@ function measuresTogether(all: readonly Measures[], parts: readonly number[]): M
 export const asksConsumption = (indicators: readonly Indicator[]) => indicators.some(key => key !== 'dh')
 
 /** One use with the calculation of its zones. */
-async function yearOf({ zones, panels: _panels, ...use }: CheckedUse, asked: GroupsOptions, beyond?: PanelsOfUses): Promise<ReportOfUse> {
+async function yearOf({ id, usage, areaM2, zones }: CheckedUse, asked: GroupsOptions, beyond?: PanelsOfUses): Promise<ReportOfUse> {
   const [{ groups, ...one }] = zones as [ZoneOfUse]
   const { zones: all, ...whole } = zones.length === 2 ? await zonesOfUse(zones, asked, beyond) : await groupsOfUse(groups, { ...asked, ...one }, beyond).then(report => ({ ...report, zones: [report] }))
-  return { ...use, zones: all, ...measuresTogether([whole], [1]) }
+  return { id, usage, areaM2, zones: all, ...measuresTogether([whole], [1]) }
 }
 const hours = Array.from({ length: 8760 }, (_, hour) => hour)
 /** All uses, one after the other. Under common panels each needs what the others use in every hour (AMB-652). That does not depend on the panels, so one year before gives it, for all but the first use. */

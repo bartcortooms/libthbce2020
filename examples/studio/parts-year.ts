@@ -45,7 +45,7 @@ interface PartsYear {
 type Years = (Report | undefined)[]
 
 /** One plant for all parts is one machine for the reader, but not when it stands for a boiler in each home (AMB-370). */
-function isOneMachine(declared: readonly StudyDeclaration[]): boolean {
+export function isOneMachine(declared: readonly StudyDeclaration[]): boolean {
   const boilers = declared[0].installation.components.map(
     part => (part as { installation?: { homes?: number; generator?: { count?: number } } }).installation
   )

@@ -80,7 +80,7 @@ const hasLift = ({ installations, offices = [] }: Ruled) =>
         (house as { thc?: { installedUses: { lifts?: { lifts: readonly { floors: number }[] } } } }).thc?.installedUses
           .lifts?.lifts
     ),
-    ...offices.map(({ lifts }) => lifts)
+    ...offices.map(({ lifts }) => (lifts && 'lifts' in lifts ? lifts.lifts : lifts))
   ].some(lifts => lifts?.some(({ floors }) => floors > 2))
 /** A car park with presence detection for a part of the day or of the week. */
 const detectsInPart = ({ installations, offices = [] }: Ruled) =>

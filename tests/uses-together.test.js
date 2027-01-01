@@ -83,7 +83,7 @@ describe('homes, offices and a canteen with one lift and the same solar panels (
   const lifts = { zones: [{ id: home, numberOfDwellings, averageDwellingArea }, { id: 'zone-3', usage: 3, areaM2: areas[3] }, { id: 'zone-26', usage: 26, areaM2: areas[26] }], lifts: [lift] }
   const inRooms = own => { Object.assign(own.officeEquipment, { lifts, photovoltaic }); shut(own) }
   const inHomes = () => {
-    const own = structuredClone(flats)
+    const own = globalThis.structuredClone(flats)
     Object.assign(own.installation.house.thc.installedUses, { occupantMobility: 'LIFTS', lifts })
     own.installation.components.push({ id: 'photovoltaic', kind: 'BUILDING_PHOTOVOLTAIC', installation: { ...photovoltaic, homes: numberOfDwellings } })
     own.installation.services.LOCAL_PRODUCTION = 'photovoltaic'

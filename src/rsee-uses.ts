@@ -138,6 +138,12 @@ function withLifts<D extends StudyDeclaration | BioclimaticDeclaration>(study: D
   return { ...study, installation: { ...study.installation, house: { ...house, thc: { ...thc, installedUses: { ...thc.installedUses, occupantMobility: 'LIFTS', lifts } } } } } as D
 }
 
+/** The same for every study of a use, so that nobody reads one without them. */
+function useWithLifts(use: RseeUse, lifts: LiftInstallation): RseeUse {
+  const own = <T extends { readonly declaration?: StudyDeclaration | BioclimaticDeclaration }>(read: T): T => read.declaration ? { ...read, declaration: withLifts(read.declaration, lifts) } : read
+  return { ...use, ...(use.homes && { homes: use.homes.map(zone => ({ ...zone, energy: zone.energy.map(own) })) }), ...(use.rooms && { rooms: { ...use.rooms, groups: use.rooms.groups.map(own) } }) }
+}
+
 /** The car parks are shared out by the areas of the whole project, which the file of one use does not have (Annexe III p. 1323). */
 function withProjectArea<T>(declared: T, areaM2: number | undefined): T {
   if (areaM2 === undefined) return declared
@@ -166,13 +172,12 @@ function readUse(site: Site, own: Side, use: RseeBuildingUse, options: RseeEnerg
   return { use, envelope: plain(envelope), rooms: blockers.length ? { groups: [], options: {} } : { groups: read, options: together }, blockers }
 }
 
-/** The declarations of a use for its Cep, or nothing when one of its groups lacks something. `lifts`: those of the building, when one serves several uses. */
-function studiesOf({ use, homes, rooms }: RseeUse, lifts?: LiftInstallation): RseeStudiesOfUse | undefined {
+/** The declarations of a use for its Cep, or nothing when one of its groups lacks something. */
+function studiesOf({ use, homes, rooms }: RseeUse): RseeStudiesOfUse | undefined {
   const zones = homes ? homes.map(({ energy, options }) => ({ ...options, groups: energy.map(({ declaration }) => declaration) }))
     : [{ ...rooms!.options, groups: rooms!.groups.map(({ declaration, withoutCep }) => withoutCep.length ? undefined : declaration) }]
   if (!zones.length || !zones.every(({ groups }) => groups.length && groups.every(group => group !== undefined))) return undefined
-  const whole = zones as RseeStudiesOfUse['zones']
-  return { id: use, zones: lifts ? whole.map(zone => ({ ...zone, groups: zone.groups.map(group => withLifts(group, lifts)) })) : whole }
+  return { id: use, zones: zones as RseeStudiesOfUse['zones'] }
 }
 
 /** Why the building has no Cep. */
@@ -198,12 +203,12 @@ export function importRseeUses(xml: string, options: RseeEnergyOptions = {}): Rs
     refuse('UNSUPPORTED_ELEMENT', 'A sunlit space (Espace_Tampon_Solarise) touches several uses of the building. Its temperature follows from all of them in every hour (Annexe III Eq. 108), and they are calculated one after the other (AMB-461).')
   }
   const id = options.id ?? 'rsee-building-' + (position + 1), [[, [zone]]] = found as [[RseeBuildingUse, [XmlNode]]], areaM2 = projectArea(new Records(input, building, zone, groupsOf(ledger, zone)[0]!))
-  const areCommon = hasCommonLift(site), uses = found.map(([use], i) => readUse(site, site.sides[i]!, use, { ...options, building: position, id: id + '-' + use }, areaM2, areCommon)), lifts = areCommon ? commonLifts(site, uses) : undefined
+  const areCommon = hasCommonLift(site), read = found.map(([use], i) => readUse(site, site.sides[i]!, use, { ...options, building: position, id: id + '-' + use }, areaM2, areCommon)), lifts = areCommon ? commonLifts(site, read) : undefined, uses = lifts ? read.map(use => useWithLifts(use, lifts)) : read
   const parts = uses.map(({ use, envelope }) => bbioPartOf(envelope, use)), withoutCep = withoutCepOf(site, uses, areaM2 !== undefined, !areCommon || lifts !== undefined), dry = uses.filter(({ rooms }) => rooms?.groups.some(isDry)).map(({ use }) => use)
   const fileResults = resultsOf(results, ledger.text(building, 'Index'), position, joined.has(building))
   return {
     bbio: { buildingId: id, zoneIds: parts.flatMap(({ declaration }) => declaration.building.zones.map(own => own.id)), parts },
-    uses, ...(withoutCep.length ? {} : { studies: uses.map(use => studiesOf(use, lifts)!) }), withoutCep, withoutPublishedCep: dry.length ? [note('HOT_WATER_OF_ONE_USE', { uses: dry })] : [],
+    uses, ...(withoutCep.length ? {} : { studies: uses.map(use => studiesOf(use)!) }), withoutCep, withoutPublishedCep: dry.length ? [note('HOT_WATER_OF_ONE_USE', { uses: dry })] : [],
     notCalculated: [note('BBIO_LIMIT_NOT_CALCULATED')], ...(fileResults ? { fileResults } : {})
   }
 }

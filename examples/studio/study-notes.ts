@@ -1542,15 +1542,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   SHARED_LIFTS: () => [
     L('un ascenseur commun à plusieurs usages', 'a lift shared by several uses'),
     L(
-      'Un ascenseur sert plusieurs usages du bâtiment. Ses trajets dépendent de tous, et nous ne savons pas encore les calculer. Le Bbio et le DH n’en dépendent pas.',
-      'A lift serves several uses of the building. Its trips depend on all of them, and we cannot calculate them yet. Bbio and DH do not depend on it.'
-    )
-  ],
-  SHARED_SOLAR_PANELS: () => [
-    L('des panneaux solaires pour plusieurs usages', 'solar panels for several uses'),
-    L(
-      'Les panneaux solaires se comparent, heure par heure, à ce que consomme le bâtiment entier. Nous ne savons pas encore le faire pour plusieurs usages. Le Bbio et le DH n’en dépendent pas.',
-      'Solar panels are set against what the whole building uses, hour by hour. We cannot do that for several uses yet. Bbio and DH do not depend on them.'
+      'Un ascenseur sert plusieurs usages du bâtiment, et il manque une valeur pour le calculer, ou elle sort de ce que nous acceptons. Le Bbio et le DH n’en dépendent pas.',
+      'A lift serves several uses of the building, and a value that its calculation needs is missing, or is not one that we accept. Bbio and DH do not depend on it.'
     )
   ],
   CAR_PARK_AREAS: () => [

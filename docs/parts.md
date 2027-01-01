@@ -110,7 +110,7 @@ The invented office of the specification has 66.396 kWhep/m² with the readings 
 
 ## DH and Cep of several uses
 
-`simulateUses` gives the DH of each use of a building, and the Cep and Cep,nr of the building. Each use is declared as a building of its own, with the equipment that serves it alone ([AMB-647](interpretations/zones.md#several-uses-in-one-building)):
+`simulateUses` gives the DH of each use of a building, and the Cep and Cep,nr of the building. Each use is declared as a building of its own, with its own plants and ventilation ([AMB-647](interpretations/zones.md#several-uses-in-one-building)):
 
 ```js
 const report = await simulateUses([
@@ -124,8 +124,9 @@ console.log(report.cep.value, report.areaM2, report.uses.map(({ id, zones, cep }
 - DH has no value for the building. Each group is held against the maximum of its own use, in `limits.dh` of its report.
 - `cep` of a use is what it adds for each m² of its own. Only the building has a Cep to compare with a maximum.
 - `maxima: { cep, cepNr }` of every use gives `report.maxima`, their mean by floor area. `houseCeilings`, `flatCeilings`, `schoolCanteenCepCeilings` and `sportsHallCepCeilings` calculate them. For offices, schools and higher education the library has no highest Cep yet.
-- Without `indicators`, DH and both Cep are calculated. With `indicators: ['dh']` the building may also have solar panels.
-- **Refused:** a boiler, heat pump, ventilation system or lift for several uses, and solar panels. So is the published Cep when a use has no hot water, because §9.24 does not say what then holds ([AMB-648](interpretations/zones.md#several-uses-in-one-building)).
+- Without `indicators`, DH and both Cep are calculated.
+- **Lifts and solar panels** may serve several uses. Every use then declares them in the same words, with all zones that the lifts serve: `{ id, numberOfDwellings, averageDwellingArea }` for flats and `{ id, usage, areaM2 }` for another use ([AMB-652](interpretations/zones.md#several-uses-in-one-building)).
+- **Refused:** a boiler, heat pump or ventilation system for several uses. So is the published Cep when a use has no hot water, because §9.24 does not say what then holds ([AMB-648](interpretations/zones.md#several-uses-in-one-building)).
 - No study with several uses has been compared with any of this.
 
 ## Without a maximum, or closest to official results

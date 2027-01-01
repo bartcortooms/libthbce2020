@@ -190,7 +190,7 @@ if (studies) {
 
 - `uses` has the envelope and the report of each part, as `importRsee` gives them. `homes` has the groups of the homes as `importRseeGroups` reads them, and `rooms` those of another use as `importRseeOfficeGroups` reads them.
 - `blockers` of a use says what it shares with another use or building, or may share: a boiler, a tank, a ventilation system. It then has no DH, and the uses that do not depend on it keep theirs.
-- `withoutCep` says why the building has no Cep: a use whose equipment is not calculated, a lift for several uses, or solar panels. `studies` is then absent.
+- `withoutCep` says why the building has no Cep: a use whose equipment is not calculated, or a lift for several uses that lacks a value. `studies` is then absent.
 - `withoutPublishedCep` names a use without hot water. Only the calculation [closest to official results](../official-results.md) then has a Cep ([AMB-648](../interpretations/zones.md#several-uses-in-one-building)).
 - The highest Bbio, Cep and Cep,nr of the building are not calculated. Those in the file are in `fileResults`.
 - Several zones of one use beside other uses are refused, and so is a sunlit space that touches several uses.

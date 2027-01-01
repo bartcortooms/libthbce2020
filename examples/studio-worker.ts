@@ -19,6 +19,7 @@ import { curvesOf } from './studio/curves.ts'
 import { computed, figuresOf, figuresOfRun, indicators, mains } from './studio/figures.ts'
 import { makeUpOf } from './studio/make-up.ts'
 import { areaOfPart, bbioOfBuilding, besideOf, cepOfBuilding, hasCepBeside, isLeftOpen } from './studio/uses.ts'
+import { isUnderPanels, yearUnderPanels } from './studio/uses-year.ts'
 import { legal } from './studio/tools.ts'
 import { ceilingsKey } from './studio/ceilings-key.ts'
 import type { FastCalculator } from '../fast/index.js'
@@ -165,36 +166,51 @@ async function addCepBeside(
   beside: readonly Beside[],
   climate: Climate,
   rules: Rules,
-  progress?: (progress: Progress) => void
-) {
+  tell?: (progress: Progress) => void
+): Promise<Curves> {
+  if (hasCepBeside(house) && !isLeftOpen(house, rules) && isUnderPanels(report)) {
+    const year = await yearUnderPanels([house, ...beside.map(({ declaration }) => declaration)], climate, {
+      assume: study => assume(study, rules),
+      hours: tell !== undefined,
+      progress: tell
+    })
+    if (year?.building) {
+      Object.assign(report, year.amounts, { cepOfBuilding: year.building })
+      if (year.energy && hours) hours = { ...hours, energy: year.energy }
+      return year.curves
+    }
+    Object.assign(report, { cep: undefined, cepNr: undefined, finalEnergy: undefined })
+    return {}
+  }
   const all = [cepIn(report, house as BioclimaticDeclaration)]
   if (hasCepBeside(house) && !isLeftOpen(house, rules))
     for (const [i, { declaration }] of beside.entries()) {
       if (!all.every(Boolean)) break
       all.push(cepIn(await yearOfCep(declaration, climate, rules), declaration))
-      progress?.({ mode: 'thc', completed: (8760 * (i + 2)) / (beside.length + 1), total: 8760 })
+      tell?.({ mode: 'thc', completed: (8760 * (i + 2)) / (beside.length + 1), total: 8760 })
     }
   const known = all.filter(item => item !== undefined)
   if (known.length === beside.length + 1) report.cepOfBuilding = cepOfBuilding(known)
   else Object.assign(report, { cep: undefined, cepNr: undefined, finalEnergy: undefined })
+  return {}
 }
-/** Puts the figures of a building with several uses in the report of the part on screen. */
+/** Puts the figures of a building with several uses in the report of the part on screen, and gives the curves that change with them. */
 async function addBeside(
   report: AnnualReport,
   house: Declared,
   climate: Climate,
   rules: Rules,
   figs: readonly Figure[] = mains,
-  progress?: (progress: Progress) => void
-) {
+  tell?: (progress: Progress) => void
+): Promise<Curves> {
   const beside = besideOf(house)
-  if (!beside) return
+  if (!beside) return {}
   // The ceilings of a part are not those of the building, which are not calculated.
   const limits = { ...report.limits } as Record<string, unknown>
   for (const fig of ['bbio', 'cep', 'cepNr']) delete limits[fig]
   Object.assign(report, { limits })
   if (figs.includes('bbio')) await addBbioBeside(report, beside, climate, rules)
-  if (figs.includes('cep')) await addCepBeside(report, house, beside, climate, rules, progress)
+  return figs.includes('cep') ? addCepBeside(report, house, beside, climate, rules, tell) : {}
 }
 /** The figures of offices for which their declaration has the equipment. */
 const ofOffices = (house: Declared, rules: Rules): Figure[] =>
@@ -347,11 +363,11 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       })
       hours = year.hours
       summers = year.summers
-      await addBeside(year.report, house, climate, data.rules, mains, tell)
+      const common = await addBeside(year.report, house, climate, data.rules, mains, tell)
       return send(data.run, {
         shell: false,
         report: year.report,
-        curves: { ...curvesOf(hours!), ...year.energy },
+        curves: { ...curvesOf(hours!), ...year.energy, ...common },
         parts: year.parts
       })
     }
@@ -364,8 +380,12 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       summers = []
       const report: AnnualReport & { hours?: HourlyResults } = { ...year.report }
       delete report.hours
-      await addBeside(report, house, climate, data.rules, mains, tell)
-      return send(data.run, { shell: false, report, curves: { ...curvesOf(hours!), ...year.curves } })
+      const common = await addBeside(report, house, climate, data.rules, mains, tell)
+      return send(data.run, {
+        shell: false,
+        report,
+        curves: { ...curvesOf(hours!), ...year.curves, ...common }
+      })
     }
     const study = assume(prepare(house, climate), data.rules)
     const { hours: rows, ...report } = await simulate(study, {
@@ -382,11 +402,11 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       progress: onProgress,
       figures: amounts => early(figuresOf({ ...report, ...amounts }))
     })
-    await addBeside(report, house, climate, data.rules, mains, tell)
+    const common = await addBeside(report, house, climate, data.rules, mains, tell)
     send(data.run, {
       shell: study.kind === 'bioclimatic',
       report,
-      curves: { ...curvesOf(rows), ...energy }
+      curves: { ...curvesOf(rows), ...energy, ...common }
     })
   } catch (error) {
     self.postMessage({
