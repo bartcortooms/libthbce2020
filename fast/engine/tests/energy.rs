@@ -249,7 +249,7 @@ fn two_unequal_buildings() {
     refused(&mut s, &[2.0, 1.0, 1.0, 0.0, 0.0, 0.0], "a building without a zone");
 }
 
-/// The part of one home in the light of a car park inside, which burns all year: 0.25 W more are 0.25 W · 8760 h, and below 0 W is refused.
+/// The part of one home in the light of a car park inside, which burns all year: 0.25 W more are 0.25 W · 8760 h, and below 0 W is refused. The same for fans that do not follow the traffic.
 #[test]
 fn the_light_of_a_part_of_a_car_park() {
     let mut s = site();
@@ -259,6 +259,12 @@ fn the_light_of_a_part_of_a_car_park() {
         s.run(&v)
     });
     near((more[6] - some[6]) * more[2], 0.25 * 8.76, 1e-9);
+    // The fans follow no traffic, and count as ventilation.
+    let [some, more] = [0.25, 0.5].map(|fans| {
+        let v = block(&mut s, &[0.0, 1.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 2.0, fans, 0.0, 0.0]);
+        s.run(&v)
+    });
+    near((more[7] - some[7]) * more[2], 0.25 * 8.76, 1e-9);
     let v = block(&mut s, &park(-0.25));
     s.refused(&v, "light above 0 W");
 }

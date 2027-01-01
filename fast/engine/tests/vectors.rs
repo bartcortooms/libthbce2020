@@ -1623,6 +1623,9 @@ fn park_fans(g: &G, _: &Rules) -> Out {
     only((1.0..=24.0).contains(&g.n("h_jour")), "an hour that is not there")?;
     let p = CarPark { levels: g.n("Net"), ..park(g, kind, 1.0, [vec![], vec![]], fans) };
     p.check()?;
+    if matches!(p.fans, ParkFans::Homes { power, .. } if power < 1.0) || matches!(p.fans, ParkFans::Speeds { powers, .. } if powers[0] < 1.0) {
+        return Err(Refused("Table 320 begins at 1 W, and the engine takes less, for a part of a car park".into()));
+    }
     Ok(vec![("Pvent", v(p.fans(&park_hour(g))))])
 }
 
