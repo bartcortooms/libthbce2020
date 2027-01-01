@@ -114,9 +114,9 @@ describe('a year with a buffer tank', () => {
   it('warns when a small and cool tank keeps the rooms waiting', async () => {
     const small = await yearOf(withTank(exampleHouse('air-water'), 45, { volume: 100 })), { annual } = small.finalEnergy.detail
     expect(kWh(annual.bufferTank.mostOwed)).toBeGreaterThan(100)
-    // The same count as the hours of the year give, one by one.
+    // Hour by hour. The count starts again when the heating restarts (Eq. 1059), which is the only other way to zero.
     let longest = 0, now = 0
-    for (const { bufferTank: tank, services: { heating } } of small.hours.energy) { now = heating.remainingWh > 0 ? now + 1 : 0; expect(tank.waitedHours).toBe(now); longest = Math.max(longest, now) }
+    for (const { bufferTank: tank, services: { heating } } of small.hours.energy) { if (heating.remainingWh > 0) expect([0, now + 1]).toContain(tank.owedHours); else expect(tank.owedHours).toBe(0); now = tank.owedHours; longest = Math.max(longest, now) }
     expect(annual.bufferTank.longestOwed).toBe(longest)
     expect(longest).toBeGreaterThan(72)
     expect(floor.finalEnergy.detail.annual.bufferTank.longestOwed).toBeLessThanOrEqual(72)

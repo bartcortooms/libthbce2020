@@ -395,7 +395,7 @@ export interface ThCPeriodEnergy {
   /** Present only for the indirect tank; charge shortage is diagnostic, never an extra carry. */
   tankCharge?: { controllerRequest: WattHours; suppliedCharge: WattHours; unservedChargeDiagnostic: WattHours;
     deliveredDraw: WattHours; signedStandingLoss: WattHours; capSink: WattHours; storedEnergyChange: WattHours };
-  /** Only with a buffer tank for heating (AMB-632). `supplied` is the heat of the heat pump and `delivered` that of the circuit. `longestOwed`: the most hours in a row with heat owed, also through a restart. Above 72 the Cep is too low. */
+  /** Only with a buffer tank for heating (AMB-632). `supplied` is the heat of the heat pump and `delivered` that of the circuit. `longestOwed`: the most hours in a row with heat owed, counted from zero when the heating restarts (Eq. 1059). Above 72 the Cep is too low. */
   bufferTank?: BufferTankLedger & { hoursOwed: number; longestOwed: number; mostOwed: WattHours };
   /** REQ-080/081 CET generator ledger: ECS electricity = compressor + cycling + auxiliary (idle included). */
   thermodynamicWaterHeater?: ThermodynamicWaterHeaterPeriod;
@@ -1138,7 +1138,7 @@ function accumulateBufferTank({ bufferTank: period }: ThCPeriodEnergy, { bufferT
   period.standingLoss = wattHours(period.standingLoss + hour.lossWh); period.aboveMaximum = wattHours(period.aboveMaximum + hour.aboveMaximumWh);
   period.storedChange = wattHours(period.storedChange + hour.storedChangeWh);
   if (hour.owedWh > 0) period.hoursOwed++;
-  period.longestOwed = Math.max(period.longestOwed, hour.waitedHours);
+  period.longestOwed = Math.max(period.longestOwed, hour.owedHours);
   period.mostOwed = wattHours(Math.max(period.mostOwed, hour.owedWh));
 }
 function accumulate(period: ThCPeriodEnergy, row: ResidentialThCHour) {
