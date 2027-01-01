@@ -438,6 +438,17 @@ describe('What an estimate says of a ceiling', () => {
     expect(standOf('bbio', undefined)).toBe('open')
   })
 
+  it('calls no house under its ceiling because its Cep is counted too low', () => {
+    const [low, sound, over] = [[0.5, true], [0.5], [2.4, true]].map(([share, tooLow]) => ({ ...year('cep', share), tooLow }))
+    expect([standOf('cep', [low]), standOf('cep', [sound]), standOf('cep', [over])]).toEqual(['low', 'under', 'over'])
+    expect(standOf('cep', [sound, low], true)).toBe('open')
+    expect(standOf('dh', [{ ...year('dh', 0.5), tooLow: true }])).toBe('under')
+    expect([tightest(low, 'cep').tooLow, tightest(over, 'cep').tooLow]).toEqual([true, undefined])
+    // More than 72 hours in a row: Annexe III, Eq. 1061.
+    const report = longestOwed => ({ limits: {}, finalEnergy: { status: 'computed', value: 1, detail: { annual: { bufferTank: { longestOwed } } } } })
+    expect([72, 73].map(hours => figuresOf(report(hours)).tooLow)).toEqual([undefined, true])
+  })
+
   it('states the same gaps in both languages', () => {
     vi.stubGlobal('document', { documentElement: {} })
     for (const [language, below, above] of [
@@ -512,6 +523,12 @@ describe('The two ceilings of Cep', () => {
     expect(effects[1].loss).toBeGreaterThan(wall.gain + wall.loss)
     expect(orderOf(effects)).toEqual({ better: ['solar', 'wall'], best: ['roof'], still: ['q4'] })
     expect(effectOf('wall', 'dh', home)).toBeUndefined()
+    // A choice whose Cep is counted too low is not the best one, and beside a house with such a Cep nothing is better.
+    const { patch, figures: before } = effectOf('wall', 'cep', home).best
+    remember({ ...inputs, ...patch }, { ...before, tooLow: true }, files)
+    expect(effectOf('wall', 'cep', home).best.patch).not.toEqual(patch)
+    remember(inputs, { ...effectOf('roof', 'cep', home).home, tooLow: true }, files)
+    expect(Object.keys(gives).map(key => effectOf(key, 'cep', home)).every(({ gain, loss }) => !gain && !loss)).toBe(true)
   })
 })
 
@@ -2548,10 +2565,10 @@ describe('A described house', () => {
     const { own, answers } = describedBy(describedInputs({}))
     expect(own).toEqual({})
     // The need of the living room in the cold follows from the built house: 0 says that nobody gave it, and is no entry.
-    // The COP of a split is the same: 0 takes the default of the method.
-    const { cold, splitCop, ...first } = answers
-    expect([cold, splitCop]).toEqual([0, 0])
-    expect([fits('cold', 0), fits('splitCop', 0)]).toEqual([false, false])
+    // The COP of a split is the same: 0 takes the default of the method. The temperature of a buffer tank goes by the heating.
+    const { cold, splitCop, bufferC, ...first } = answers
+    expect([cold, splitCop, bufferC]).toEqual([0, 0, 0])
+    for (const key of ['cold', 'splitCop', 'bufferC']) expect(fits(key, 0)).toBe(false)
     for (const [key, value] of Object.entries(first)) expect(fits(key, value), key).toBe(true)
     // 12 × 9 m outside with walls of 35 cm: 11.3 × 8.3 m inside, of which 95 % is useful.
     expect(answers.area).toBe(89)
@@ -2770,6 +2787,44 @@ describe('A described house', () => {
     const said = heatedFloors => equipmentWords('heat', { ...describedInputs({ storeys: 'two', heatedFloors }), heat: 'floor' })[1]
     expect(said('slab')).toContain('seule la dalle du rez-de-chaussée chauffe')
     expect(said('both')).toContain('aux deux niveaux')
+  })
+  it('asks for a buffer tank on the heating only where it is calculated', () => {
+    const of = (own, heat, water = 'same') => ({ ...describedInputs(own), heat, water }),
+      count = (...house) => assumed(of(...house)),
+      tankOf = (...house) => declare(of(...house)).installation
+    for (const heat of ['pump', 'pump-reset', 'floor', 'ground', 'ground-cooled']) {
+      expect(count({}, heat) - count({ buffer: 'none' }, heat)).toBe(1)
+      // Its volume and its temperature are then asked too.
+      expect(count({ buffer: 'inside' }, heat)).toBe(count({ buffer: 'none' }, heat) + 2)
+      // Nobody said it, as in every description from before the question: the house as it was.
+      expect(tankOf({}, heat)).toEqual(tankOf({ buffer: 'none', bufferLitres: 500, bufferC: 55 }, heat))
+      expect(tankOf({}, heat).bufferTank).toBeUndefined()
+    }
+    for (const [heat, water] of [['pump', 'tank'], ['gas', 'same'], ['air', 'heat-pump']]) {
+      expect(count({}, heat, water)).toBe(count({ buffer: 'inside' }, heat, water))
+      expect(tankOf({ buffer: 'inside' }, heat, water)).toEqual(tankOf({}, heat, water))
+    }
+    // Never colder than the water that leaves for the rooms, and assumed a little warmer.
+    const kept = (own, heat) => tankOf({ buffer: 'inside', ...own }, heat).bufferTank.setpointC
+    expect([kept({}, 'floor'), kept({}, 'pump'), kept({ bufferC: 36 }, 'floor'), kept({ bufferC: 36 }, 'pump')]).toEqual([40, 50, 36, 43])
+    // The method puts the hot water tank where the machine stands, and the buffer tank with it.
+    expect(tankOf({ buffer: 'inside' }, 'pump').tank.position).toEqual({ kind: 'HEATED_VOLUME' })
+    expect(tankOf({ buffer: 'outside' }, 'pump').tank.position).toEqual({ kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: 0.5 })
+    expect(equipmentWords('heat', of({ buffer: 'inside', bufferLitres: 100 }, 'floor'))[1]).toContain('ballon tampon de 100 L à 40 °C')
+    // The example of an older file or link has none, and nothing about it is assumed.
+    expect(assumed({ ...opened, own: write({ ...read(opened.own), buffer: undefined }) })).toBe(0)
+  })
+  it('shows what a buffer tank loses apart from the pipes', { timeout: 60000 }, async () => {
+    const inputs = { ...describedInputs({ buffer: 'inside' }), heat: 'floor', water: 'same' },
+      house = declare(inputs),
+      report = await simulate(prepare(house, teachingClimate(siteOf(house))), { hours: 'all' }),
+      run = { inputs, house, report, curves: curvesOf(report.hours) },
+      year = annual(run),
+      { supplied, delivered, standingLoss, storedChange, aboveMaximum } = report.finalEnergy.detail.annual.bufferTank
+    expect(year.given).toBeCloseTo(supplied, 0)
+    expect(year.buffer).toBeCloseTo(standingLoss + storedChange + aboveMaximum, 0)
+    expect(year.pipes).toBeCloseTo(delivered - year.useful, 0)
+    expect(year.buffer).toBeGreaterThan(300000)
   })
   it('keeps the heating hours of the tank open until they are given, also for a drawn plan', () => {
     const plan = 'e1343k.n900.w1343.s900',

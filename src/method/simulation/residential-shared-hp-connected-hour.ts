@@ -6,6 +6,7 @@ import type { EcsHeatedLengthContext } from '../core/thermal-model/dh-domestic-h
 import { type ResidentialSharedHpStorageSystem, type SharedHpHypotheses,
   recoveredFromColdPipes, type ResidentialSharedHpStorageCheckpoint } from './residential-shared-hp-storage-hour.js';
 import { recoveredFromBoiler } from './boiler-behind-heat-pump.js';
+import { recoveredFromBufferTank } from '../core/thermal-model/heating-buffer-tank.js';
 import { emittersOfPumps, prepareHeatPumpsOfGroup, recoveredFromOtherPumps, type HeatPumpsOfGroupHourInput, type SiteOfCircuits } from './unlike-heat-pumps.js';
 import { tankOfHome } from './homes-on-heat-pump.js';
 import { resolveThCDailyInertia } from '../core/thermal-model/thc-heating-step.js';
@@ -45,9 +46,9 @@ function storageRecovery(checkpoint: ResidentialSharedHpStorageCheckpoint): { co
   if (![tank?.convective, tank?.radiative, secondary?.convective, secondary?.radiative].every(Number.isFinite)) {
     throw new Error('Connected shared HP hour requires finite prior tank and secondary recovery.');
   }
-  const cold = recoveredFromColdPipes(checkpoint), boiler = recoveredFromBoiler(checkpoint), others = recoveredFromOtherPumps(checkpoint);
-  const convective = tank.convective + secondary.convective + cold.convective + boiler.convective + others.convective;
-  const radiative = tank.radiative + secondary.radiative + cold.radiative + boiler.radiative + others.radiative;
+  const cold = recoveredFromColdPipes(checkpoint), boiler = recoveredFromBoiler(checkpoint), others = recoveredFromOtherPumps(checkpoint), buffer = recoveredFromBufferTank(checkpoint);
+  const convective = tank.convective + secondary.convective + cold.convective + boiler.convective + others.convective + buffer.convective;
+  const radiative = tank.radiative + secondary.radiative + cold.radiative + boiler.radiative + others.radiative + buffer.radiative;
   if (!Number.isFinite(convective) || !Number.isFinite(radiative)) {
     throw new Error('Connected shared HP hour combined prior storage recovery must remain finite.');
   }

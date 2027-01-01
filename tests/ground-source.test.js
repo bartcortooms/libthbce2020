@@ -148,7 +148,7 @@ describe('a ground-source heat pump for heating and hot water', () => {
     const { report } = await run(house, ['bbio', 'dh', 'cep'])
     const again = await simulate(compileDeclaration(full, climate))
     expect([again.bbio.value, again.dh.value, again.cep.value]).toEqual([report.bbio.value, report.dh.value, report.cep.value])
-    expect(report.cep.assumptionsUsed.some(({ description }) => /buffer tank for heating is not calculated/.test(description))).toBe(true)
+    expect(report.cep.assumptionsUsed.some(({ description }) => /No buffer tank for heating is declared/.test(description))).toBe(true)
     const refusal = async edit => (await simulate(compileDeclaration(change(edit), climate), { indicators: ['cep'] })).cep.reasons.map(({ inputPaths }) => inputPaths[0]).join()
     const change = edit => { const copy = JSON.parse(JSON.stringify(full)); edit(copy.installation.components.find(({ system }) => system?.heatPump).system.heatPump); return copy }
     expect(await refusal(hp => { hp.groundSource.totalLengthM = 0 })).toContain('system.heatPump.groundSource.totalLengthM')

@@ -44,6 +44,7 @@ import { blowsAirIn, previousSupply } from '../core/ventilation/dh-supply-flow.j
 import { calculateFixedResidentialMouth, type FixedResidentialMouthInput } from '../core/ventilation/residential-installed-mouth.js';
 import { classifyGroupLossSurfaces, type InfiltrationScreeningDeclaration, type InfiltrationScreeningProvenance, type InfiltrationPressureHeightBand } from '../core/ventilation/infiltration-calculator.js';
 import { deriveResidentialBbioHygieneFlows, type ResidentialDwellingWetRoomInventory } from '../core/ventilation/conventional-ventilation-flows.js';
+import { bufferTankOf, validateBufferTank, type CompactBufferTank } from './buffer-tank.js';
 import { FLOOR_EMITTER_KEYS, FLOOR_EMITTER_OPTIONAL_KEYS, floorEmitterOf, type FloorEmitterTechnical } from './heated-floors.js';
 import { assessNonDuctedAirServedAreaEntries, nonDuctedAirServedAreaSumIssue, type DhSingleJouleEmitterInput, resolveDhSingleHydronicRadiatorEmitter, DH_HEATING_TEMPORAL_CONTROL_KEYS, resolveDhSingleJouleTemporalVariation, type DhTable88Shutoff, type DhPresenceDetection, type DhSingleHydronicRadiatorEmitterInput, type DhSharedHpHydronicEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { validResidualFlow, resolveSiteHeatingCircuit, resolveHeatingOutdoorLawSettings, assertHeatingTable96Applicability, HeatingOutdoorLawInputError, type HeatingOutdoorLawConventionalProvenance, hydronicRadiatorCircuitStrayKeys, type UnderfloorHydraulicCircuitDeclaration, type HydronicRadiatorHydraulicCircuitDeclaration, type SharedHpGroupHydraulicCircuitDeclaration } from '../core/thermal-model/underfloor-hydraulic-hour.js';
@@ -387,6 +388,8 @@ export interface CompactSharedHeatPumpInstallation {
   secondary: SecondaryTechnical; ecsEmitter: EcsEmitterTechnical;
   floorEmitter: FloorEmitterTechnical; hydraulic: HydraulicTechnical;
   heatingBackup?: CompactSharedHeatingBackup;
+  /** AMB-632: a tank between the heat pump and the heating circuit. Omit it when there is none. */
+  bufferTank?: CompactBufferTank;
   /** Separate mono-service split with its own generation. The shared pump only heats the home and water. */
   cooling?: CompactIndependentAirConditioner;
   generationControl: HydraulicHeatingGenerationControl;
@@ -1177,6 +1180,7 @@ function validateSharedHeatPumpFamily(input: CompactSharedHydronicInput,
   fans: boolean, need: NeedWithExpertReason): void {
   validateCompactSharedHeatPumpProducts(input?.installation?.hp, need);
   validateGroundCoolingOfHouse(input, fans, need);
+  validateBufferTank(input?.installation, need);
   const suppliedBackup: unknown = input?.installation?.heatingBackup;
   need(suppliedBackup === undefined || isRecord(suppliedBackup), 'installation.heatingBackup',
     'A supplied heating backup must be one declaration object; omit the field only when no backup is installed.');
@@ -1209,7 +1213,7 @@ function validateSharedHeatPumpFamily(input: CompactSharedHydronicInput,
   }
   const radiator = input?.installation?.kind === RADIATOR_INSTALLATION;
   const fields = ['kind', 'hp', 'tank', 'secondary', 'ecsEmitter', 'hydraulic', 'generationControl',
-    'heatingProgramming', 'unheatedBufferFactor', 'source', 'heatingBackup', 'cooling',
+    'heatingProgramming', 'unheatedBufferFactor', 'source', 'heatingBackup', 'bufferTank', 'cooling',
     ...(radiator ? ['radiatorEmitter', 'electricEmitter'] : ['floorEmitter'])];
   rejectUnknownFields(input.installation, 'installation', fields, need);
   // REQ-105: the same independent air/air cooler can serve either hydronic heating installation.
@@ -3341,7 +3345,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
     void _tankSource; void _tankBasis;
     return native;
   };
-  const sharedSystem: ResidentialSharedHpStorageSystem = { kind: 'SINGLE_GROUP_SHARED_HP_WITH_INDIRECT_ECS_STORAGE',
+  let sharedSystem: ResidentialSharedHpStorageSystem = { kind: 'SINGLE_GROUP_SHARED_HP_WITH_INDIRECT_ECS_STORAGE',
     emitter: { ...i.ecsEmitter, kind: 'FULL_SHARE_SINGLE_HOUSE_ECS_EMITTER', emitterId: `${buildingId}-ecs-emitter`,
       groupId, generationId, secondaryNetworkId: networkId, usage: UsageType.SINGLE_FAMILY_HOUSE,
       groupArea: hpGroup.area },
@@ -3379,6 +3383,10 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         : error.operand.startsWith('emitter') ? `installation.${i.kind === RADIATOR_INSTALLATION ? 'radiatorEmitter' : 'floorEmitter'}${error.operand.slice('emitter'.length)}`
           : `installation.${error.operand}` : 'installation.hydraulic';
     return { status: 'invalid', reasons: [{ inputPath, message: String(error) }] };
+  }
+  if (i.bufferTank !== undefined) {
+    try { sharedSystem = { ...sharedSystem, bufferTank: bufferTankOf(i.bufferTank, sharedSystem.storage, resolvedHydraulic) }; }
+    catch (error) { return { status: 'invalid', reasons: [{ inputPath: 'installation.bufferTank', message: error instanceof Error ? error.message : String(error) }] }; }
   }
   if (i.heatingBackup !== undefined) {
     const technicalKeys = ['nominalPowerW', 'heatingPriority', 'source', 'basis'];
@@ -3440,7 +3448,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
       v.kind === 'ASSESSED_HYGRO_B_F4'
         ? 'Arrêté 24 March 1982 Articles3–4; FAQ RE2020-006 Dugd14; selected F4/1SdB/1WC inventory'
         : 'Arrêté 24 March 1982 Articles3–4; FAQ RE2020-006 Dugd14; caller wet-room inventory'],
-    [`${graphPaths.heating}.system.heatPump`, i.hp.source, `Explicit compact input or selected initial convention: thc.sharedSystem.heatPump.`], ...groundPumpAssumptions(i.hp, `${graphPaths.heating}.system`), [`${graphPaths.heating}.system.storage`, i.tank.source, `Explicit compact input or selected initial convention: thc.sharedSystem.storage.`],
+    [`${graphPaths.heating}.system.heatPump`, i.hp.source, `Explicit compact input or selected initial convention: thc.sharedSystem.heatPump.`], ...groundPumpAssumptions(i.hp, `${graphPaths.heating}.system`, i.bufferTank !== undefined), [`${graphPaths.heating}.system.storage`, i.tank.source, `Explicit compact input or selected initial convention: thc.sharedSystem.storage.`],
     [`${graphPaths.heating}.system.storage.chargeExchanger`, chargeExchanger.source, `Explicit compact input or selected initial convention: thc.sharedSystem.storage.chargeExchanger.`],
     [`${graphPaths.heating}.system.storage.chargeExchanger`, chargeExchanger.source, `Explicit compact input or selected initial convention: dh.sharedHp.storage.chargeExchanger.`],
     ...fans.claims(graphPaths.fan),
@@ -3496,6 +3504,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         ...(i.kind === RADIATOR_INSTALLATION && i.radiatorEmitter.basis === 'ACTUAL_DECLARATION' ? ['installation.radiatorEmitter'] : []),
         ...(i.kind === RADIATOR_INSTALLATION && i.electricEmitter?.basis === 'ACTUAL_DECLARATION' ? ['installation.electricEmitter'] : []),
         ...(i.heatingBackup?.basis === 'ACTUAL_DECLARATION' ? ['installation.heatingBackup'] : []),
+        ...(i.bufferTank?.basis === 'ACTUAL_DECLARATION' ? ['installation.bufferTank'] : []),
         ...(selectedCooler?.basis === 'ACTUAL_DECLARATION' ? ['installation.cooling'] : []),
         ...windowBases('ACTUAL_DECLARATION')].filter(Boolean),
       referenceHouse,
@@ -3506,6 +3515,7 @@ function authorCompactHouse(input: CompactResidentialConstructionInput,
         ...(i.kind === RADIATOR_INSTALLATION && i.radiatorEmitter.basis === 'REFERENCE_EQUIPMENT' ? ['installation.radiatorEmitter'] : []),
         ...(i.kind === RADIATOR_INSTALLATION && i.electricEmitter?.basis === 'REFERENCE_EQUIPMENT' ? ['installation.electricEmitter'] : []),
         ...(i.heatingBackup?.basis === 'REFERENCE_EQUIPMENT' ? ['installation.heatingBackup'] : []),
+        ...(i.bufferTank?.basis === 'REFERENCE_EQUIPMENT' ? ['installation.bufferTank'] : []),
         ...(selectedCooler?.basis === 'REFERENCE_EQUIPMENT' ? ['installation.cooling'] : []),
         v.basis === 'REFERENCE_EQUIPMENT' ? 'ventilation' : '',
         ...windowBases('REFERENCE_EQUIPMENT')].filter(Boolean),

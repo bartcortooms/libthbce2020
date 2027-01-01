@@ -11,7 +11,7 @@ import { isExample } from './example-house.ts'
 import { causeOf } from './causes.ts'
 import { fold, popover } from './controls.ts'
 import { fall } from './fall.ts'
-import { available, digits, figuresOf, names, tightest } from './figures.ts'
+import { available, digits, figuresOf, incomparable, names, tightest, tooLowWords } from './figures.ts'
 import { between, chosenEnds, endLine } from './ends.ts'
 import { jumps } from './jumps.ts'
 import { panesTitle } from './pane-words.ts'
@@ -60,6 +60,7 @@ export function answerLine(fig = state.fig) {
   if (values.flat().includes(undefined)) return
   const [from, to] = [a, b].map(ends => between(ends, fig)),
     flat = from === to,
+    blind = incomparable(fig, ...a, ...b),
     // Each end is compared with the same end of the other house, or with its only year.
     ways = Array.from({ length: Math.max(a.length, b.length) }, (_, i) =>
       direction(values[0][i] ?? values[0][0]!, values[1][i] ?? values[1][0]!)
@@ -70,17 +71,20 @@ export function answerLine(fig = state.fig) {
   return {
     /** By how much it moved, as the difference of the two figures on screen. A range has no single one. */
     by: single && !flat ? Math.abs(shownAs(values[1][0]!) - shownAs(values[0][0]!)) : undefined,
-    words: flat
-      ? L(`Le ${names()[fig].short} ne change pas`, `${names()[fig].short} does not change`)
-      : same
-        ? verdictOf(fig, ways[0])
-        : L(
-            `Le ${names()[fig].short} dépend du réglage des volets`,
-            `${names()[fig].short} depends on the shutter setting`
-          ),
+    words: blind
+      ? L(`Le ${names()[fig].short} ne se compare pas`, `${names()[fig].short} cannot be compared`)
+      : flat
+        ? L(`Le ${names()[fig].short} ne change pas`, `${names()[fig].short} does not change`)
+        : same
+          ? verdictOf(fig, ways[0])
+          : L(
+              `Le ${names()[fig].short} dépend du réglage des volets`,
+              `${names()[fig].short} depends on the shutter setting`
+            ),
     from: flat ? undefined : from,
     to,
-    way: same ? ways[0] : 0,
+    way: same && !blind ? ways[0] : 0,
+    blind,
     over: b.some(item => tightest(item!, fig).over)
   }
 }
@@ -146,6 +150,8 @@ const without = () =>
           'One of the two houses does not have this figure: without equipment only Bbio is calculated.'
         )
   )
+/** Of a Cep that is counted too low no cause is given: it would explain a gain that is none. */
+const noCause = () => h('p.cause', tooLowWords())
 /** Why, from the change to the figure: a sentence that begins with the change, then what moved, in that order. */
 const because = (way: Way | undefined, cause: Cause) =>
   way
@@ -231,7 +237,7 @@ export function trialPanel() {
   return panel(
     trial,
     title(line, Boolean(years && !both)),
-    cause ? because(way, cause) : years ? without() : coming(Boolean(line)),
+    line?.blind ? noCause() : cause ? because(way, cause) : years ? without() : coming(Boolean(line)),
     both ? (endLine(trial.to) ?? endLine(trial.from)) : null,
     // The buttons of a phone keep one row.
     phone() && see ? h('p.see', see) : null,
@@ -286,7 +292,7 @@ export function answerOver() {
     state.panel === trial.setting
       ? null
       : [
-          cause ? because(way, cause) : years ? without() : coming(Boolean(line)),
+          line?.blind ? noCause() : cause ? because(way, cause) : years ? without() : coming(Boolean(line)),
           both ? (endLine(trial.to) ?? endLine(trial.from)) : null
         ]
   )
@@ -305,11 +311,13 @@ export function whyHere() {
     cause = both && causeOf(trial.setting, both[0], both[1], fig)
   return h(
     'div.whyHere',
-    cause
-      ? because(withoutFigures(wayTo(trial.setting, both[0], both[1], fig)), cause)
-      : years
-        ? without()
-        : coming(true),
+    answerLine()?.blind
+      ? noCause()
+      : cause
+        ? because(withoutFigures(wayTo(trial.setting, both[0], both[1], fig)), cause)
+        : years
+          ? without()
+          : coming(true),
     both ? (endLine(trial.to) ?? endLine(trial.from)) : null,
     where()
   )
