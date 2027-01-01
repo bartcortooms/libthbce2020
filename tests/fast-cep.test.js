@@ -266,16 +266,14 @@ describe('a refusal of the Cep', () => {
     change(prepared.thc)
     expect(() => numbersOfCep(prepared, climate)).toThrow(expect.objectContaining({ name: 'Refused', code }))
   })
-  // The engine would let the coil at 9 °C dry nothing, so its Cep would be too low.
-  it('COOLING, offices with a coil at 9 °C beside one that follows the need', async () => {
-    const declaration = withUnits(1), { units } = declaration.officeEquipment.heating, fans = { control: 'BY_HAND', highSpeedW: 200, middleSpeedW: 100, lowSpeedW: 20 }, air = { highSpeedM3PerHour: 3000, middleSpeedM3PerHour: 2000, lowSpeedM3PerHour: 1000 }
-    declaration.officeEquipment.heating.units = [{ ...units[0], fans: { ...fans, ...air } }, { ...units[0], fans }].map(unit => ({ ...unit, heating: { ...unit.heating, servedAreaRatio: 0.4 }, cooling: { ...unit.cooling, servedAreaRatio: 0.4 } }))
-    const study = T.compileBioclimatic(declaration, await yearsAt(declaration))
-    const { cep, dh } = await loadFast()
-    expect(cep(study)).toMatchObject({ refused: 'COOLING', reason: expect.stringContaining('9 °C') })
-    expect(dh(study).refused).toBeUndefined()
-  })
 })
+
+it('dries the air of offices at each coil behind a fan, one at 9 °C beside one that follows the need, and not where a unit has no fan', async () => {
+  const declaration = withUnits(1), { heating } = declaration.officeEquipment, fans = { control: 'BY_HAND', highSpeedW: 200, middleSpeedW: 100, lowSpeedW: 20 }, air = { highSpeedM3PerHour: 1500, middleSpeedM3PerHour: 1000, lowSpeedM3PerHour: 600 }
+  const set = (servedAreaRatio, own) => ({ ceilingBand: 'BELOW_4', heating: { ...heating.units[0].heating, servedAreaRatio }, cooling: { ...heating.units[0].cooling, servedAreaRatio }, ...own })
+  heating.units = [set(0.3, { fans: { ...fans, ...air } }), set(0.2, { fans }), set(0.3)]
+  expect((await compareCepBuilding(T.compileBioclimatic(declaration, await yearsAt(declaration)))).result).toBeLessThan(1e-7)
+}, 60000)
 
 it('the entry libthbce2020/fast gives the Cep of the report', async () => {
   const study = example('air-water'), report = await simulate(study, { indicators: ['cep', 'cepNr'] })
