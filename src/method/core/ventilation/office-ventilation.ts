@@ -8,7 +8,7 @@ import { steeredFlow, steeredPower, type FlowByTemperature } from './unit-by-nee
 import { validateExteriorAirInlets, type PressureRegulatingExteriorAirInlets } from './exterior-inlet.js';
 import type { FixedExteriorAirInlets } from './fixed-exterior-inlet.js';
 import { celsius, cubicMetersPerHour, kilogramsPerKilogram, meters, type CubicMetersPerHour } from '../../utils/units.js';
-import { createCtaDryAirState, createSupplyAirState, createSupplyAirStateFromExternal, type HumidityAwareAirState } from './air-state.js';
+import { createCtaDryAirState, createSupplyAirState, createSupplyAirStateFromExternal, densityRuleOf, type HumidityAwareAirState } from './air-state.js';
 import { coolByEvaporation, LOWEST_BASE_TEMPERATURE_C, pumpOfHumidifierW, saturatedKgPerKg } from './evaporative-cooling.js';
 import { NETWORK_LEAKAGE } from './residential-installed-mouth.js';
 import { VENTILATION_CONSTANTS } from './types.js';
@@ -532,7 +532,7 @@ type Mechanical = { readonly kind: 'extraction-only'; readonly extractFlow: Cubi
 /** Whether the water in the blown air is no longer that of the outdoor air. */
 const hasOwnWater = ({ precoolingW, freshShare }: UnitHour) => precoolingW > 0 || freshShare < 1;
 const airOfUnit = (unit: UnitHour, externalAir: OfficeVentilationHour['externalAir']) =>
-  hasOwnWater(unit) ? createSupplyAirState(celsius(unit.supplied), kilogramsPerKilogram(unit.humidity)) : createSupplyAirStateFromExternal(celsius(unit.supplied), externalAir);
+  hasOwnWater(unit) ? createSupplyAirState(celsius(unit.supplied), kilogramsPerKilogram(unit.humidity), densityRuleOf(externalAir)) : createSupplyAirStateFromExternal(celsius(unit.supplied), externalAir);
 
 /**
  * ✅ Eqs. 156 and 159, p. 155: what the air balance of the rooms loses to the unit, m³/h of their air. A unit with a variable flow draws out the mass that it blows in,
@@ -553,7 +553,7 @@ function suppliedBy(units: readonly UnitHour[], externalAir: OfficeVentilationHo
   const masses = flows.map(({ volume, air }) => volume * air.density), mass = sumOf(masses);
   const heats = flows.map(({ air }, i) => masses[i] * (CP + VENTILATION_CONSTANTS.WATER_VAPOR_SPECIFIC_HEAT * air.humidityRatio));
   const mixedC = celsius(meanOf(flows.map(({ air }) => air.temperature as number), heats));
-  const supplyAir = flows.some(({ ownWater }) => ownWater) ? createSupplyAirState(mixedC, kilogramsPerKilogram(meanOf(flows.map(({ air }) => air.humidityRatio as number), masses))) : createSupplyAirStateFromExternal(mixedC, externalAir);
+  const supplyAir = flows.some(({ ownWater }) => ownWater) ? createSupplyAirState(mixedC, kilogramsPerKilogram(meanOf(flows.map(({ air }) => air.humidityRatio as number), masses)), densityRuleOf(externalAir)) : createSupplyAirStateFromExternal(mixedC, externalAir);
   return { supplyFlow: cubicMetersPerHour(mass / supplyAir.density), supplyAir };
 }
 

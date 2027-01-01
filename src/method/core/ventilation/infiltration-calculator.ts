@@ -32,6 +32,7 @@ import {
   RHO_REF_KG_PER_M3,
   type HumidityAwareAirState,
   createInternalAirStateFromPrevious,
+  isZoneAirDensityConvention,
 } from './air-state.js';
 import {
   CubicMetersPerHour,
@@ -702,7 +703,7 @@ function requireExternalEq131(externalAir: HumidityAwareAirState<'external'>): v
   if (
     externalAir.role !== 'external' ||
     externalAir.sourceEquation !== '131' ||
-    externalAir.densityConvention !== 'annex-iii-5.6-humidity-aware-19c'
+    !isZoneAirDensityConvention(externalAir.densityConvention)
   ) {
     throw new Error('Infiltration requires an Annexe III §5.6 Eq. 131 external-air state.');
   }
