@@ -193,8 +193,7 @@ export function calculateSharedNaturalGasCondensingBoilerHour(system: PreparedSh
     const wood = system.higherOverLowerOf2012;
     if (system.rules?.efficiency !== undefined || wood !== undefined) return { lossAtRest: 0, auxiliary: electricityOfWorkingBoiler(system, suppliedEnergy, power, time),
       loss: time * lossInUse(suppliedEnergy / time, { maximum: power.maximum, intermediate: system.declaration.intermediatePower }, percent, loss.standby,
-        // AMB-651: for wood the number of the efficiency at part load, on the lower heating value, comes off the full power.
-        wood === undefined ? power.maximum : power.maximum - system.intermediateEfficiencyPercentPCS * wood) };
+        system.intermediateEfficiencyPercentPCS * (wood ?? HIGHER_OVER_LOWER[system.technology])) };
     const intermediateEnergy = power.intermediate * time;
     const low = suppliedEnergy <= intermediateEnergy;
     const fraction = low ? suppliedEnergy / intermediateEnergy

@@ -580,7 +580,7 @@ export const officialDifferences = {
     source: 'Annexe III §8.19.3.1 to §8.19.3.3, equations 1078 to 1080, 1086 to 1088, 1092 and 1095, pp. 699 to 706',
     appliesTo: 'Condensing gas boilers. In DH not behind a heat pump',
     words: { dh: 'boiler-efficiency', cep: 'boiler-efficiency' }, closest: ['dh', 'cep'], offices: ['dh', 'cep'], confidence: 'MEDIUM',
-    evidence: 'Up to part load it fits the gas in every hour that we compared, in two buildings of homes and one of offices, and by the text it fits none. Above part load we saw 44 hours, in two other buildings. They fit to within 0.1 % of the gas, and those at full load best. Water below 30 °C was there in one building only. We expected less gas and found 0.1 % more in the blocks of flats with a boiler in each home.',
+    evidence: 'Up to part load it fits the gas in every hour that we compared, in two buildings of homes and one of offices, and by the text it fits none. Above part load it fits every hour of those offices. The 44 hours that we saw in two other buildings fitted to within 0.1 % of the gas before the line was made exact, and were not compared again. Water below 30 °C was there in one building only. We expected less gas and found 0.1 % more in the blocks of flats with a boiler in each home.',
     effect: 'None: it is electric. Alone it changes the Cep of ten buildings with such a boiler by −0.3 to +0.2 %'
   },
   WOOD_BOILER_LOSS_OF_2012: {

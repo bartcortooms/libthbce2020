@@ -212,7 +212,7 @@ Those offices also showed that a wood boiler at work follows the method of 2012,
 
 ### Boilers of offices
 
-Offices and teaching may have gas or wood boilers since version 0.25.0 ([AMB-650](interpretations/offices.md)). None of our studies of them has one. We compared one building of offices with a gas boiler and one with a wood boiler, each for the rooms and the hot water. With the rules of homes for boilers every hour fits with wood, and with gas every hour up to part load. So these rules hold for offices and teaching too. Tanks, several boilers and teaching were not compared. A gas boiler whose efficiency or loss is a default gets that of the text here. What we compared fits that of the method of 2012, which is lower.
+Offices and teaching may have gas or wood boilers since version 0.25.0 ([AMB-650](interpretations/offices.md)). None of our studies of them has one. We compared one building of offices with a gas boiler and one with a wood boiler, each for the rooms and the hot water. With the rules of homes for boilers every hour fits in both. So these rules hold for offices and teaching too. Tanks, several boilers and teaching were not compared. A gas boiler whose efficiency or loss is a default gets that of the text here. What we compared fits that of the method of 2012, which is lower.
 
 ### Hot water of boilers and of two tanks
 
