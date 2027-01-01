@@ -24,9 +24,9 @@ export function dhOfOffices({ studies, air }, timetables) {
   const prepared = studies.map(study => preparedDh(study))
   return { rules: rulesOfAll(prepared, one => [...rulesOfDh(one), ...rulesOfDhBuilding(one)]), numbers: officesInSummer(prepared, timetables, { air }) }
 }
-/** The same for the Cep. `wood`: whether wood burns somewhere. `needsDh`: a group without cooling gets a lump sum by its DH. `withDhs` puts in the DH of each group. */
-export function cepOfOffices({ studies, air }, timetables, climate) {
-  const prepared = studies.map(study => preparedCep(study)), rules = rulesOfAll(prepared, one => [...rulesOfCep(one), ...rulesOfCepBuilding(one)]), numbers = numbersOfOffices(prepared, climate, timetables, { air })
+/** The same for the Cep. `wood`: whether wood burns somewhere. `needsDh`: a group without cooling gets a lump sum by its DH. `withDhs` puts in the DH of each group. `prepare`: see `besideUses`. */
+export function cepOfOffices({ studies, air }, timetables, climate, prepare = preparedCep) {
+  const prepared = studies.map(study => prepare(study)), rules = rulesOfAll(prepared, one => [...rulesOfCep(one), ...rulesOfCepBuilding(one)]), numbers = numbersOfOffices(prepared, climate, timetables, { air })
   const uncooled = prepared.some(({ building }) => building.zones[0].isCooled !== true)
   return { rules, needsDh: uncooled, wood: prepared.some(hasWoodBoiler), withDhs: dhs => withDh(numbers, ...dhs) }
 }

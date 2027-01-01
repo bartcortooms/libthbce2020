@@ -45,7 +45,7 @@ export { NO_PIPES, waterCircuitOf } from './method/simulation/office-heat-networ
 export { prepareAirWaterHeatPump } from './method/core/generation/air-water-heat-pump.js'
 export { prepareReversibleWaterMachine } from './method/core/generation/reversible-water-machine.js'
 export { mostPeoplePerM2 } from './method/simulation/office-lifts.js'
-export { tripsOf } from './method/core/lifts.js'
+export { prepareLifts, tripsOf } from './method/core/lifts.js'
 export { highestDegreeHours } from './office-energy.js'
 export { annexEditionOf } from './method/core/regulatory/annex-edition.js'
 export { resolveEmittersOfParts } from './method/core/thermal-model/dh-heating-emission.js'
