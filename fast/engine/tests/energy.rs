@@ -2223,6 +2223,11 @@ fn rules_for_an_office() {
     println!("heating of an office: {text} without moisture {dry} start {start} supply {supply} both {both}");
     assert!(dry > text && dry < 1.01 * text && start != text);
     assert!(supply < text && supply > 0.99 * text && both < dry);
+    // Its exchanger has no coil against frost. With the rule it keeps its heat in the coldest hours.
+    s.rules = s.desk.rules("specification,EXCHANGER_RUNS_IN_FROST").unwrap();
+    let runs = s.run(&v)[3];
+    println!("heating of an office whose exchanger never stops: {runs}");
+    assert!(runs < text);
 }
 
 /// The floor of the office, which has no sun, behind a space without a floor that is as cold as outdoors, and then behind one that keeps some warmth.
@@ -2796,6 +2801,13 @@ fn office_with_air_units(second: bool, water: bool) {
     near(rest[11], checks("cold given by the machine, kWh"), 1e-8);
     assert_eq!(rest[13..17], ["hours of the unit for the sides", "hours with the bypass open, sides", "hours of stronger ventilation", "hours of the unit for the meeting rooms"].map(checks));
     assert_eq!([a[29], a[30]], ["heating season", "cooling season"].map(checks));
+    if water {
+        // The air takes more water and comes in cooler, so the machine has less to do.
+        s.rules = s.desk.rules("specification,EVAPORATION_AS_PRINTED").unwrap();
+        let wet = s.run(&v);
+        println!("cold with evaporation as printed: {} in place of {}", wet[28 + 3 * 7 + 10], rest[10]);
+        assert!(wet[28 + 3 * 7 + 10] < rest[10]);
+    }
 }
 
 fn timed(name: &str, mut f: impl FnMut()) {

@@ -9,7 +9,7 @@ import { validateExteriorAirInlets, type PressureRegulatingExteriorAirInlets } f
 import type { FixedExteriorAirInlets } from './fixed-exterior-inlet.js';
 import { celsius, cubicMetersPerHour, kilogramsPerKilogram, meters, type CubicMetersPerHour } from '../../utils/units.js';
 import { blownByUnit, createCtaDryAirState, createSupplyAirState, createSupplyAirStateFromExternal, densityRuleOf, type HumidityAwareAirState } from './air-state.js';
-import { coolByEvaporation, LOWEST_BASE_TEMPERATURE_C, pumpOfHumidifierW, saturatedKgPerKg } from './evaporative-cooling.js';
+import { coolByEvaporation, evaporationRule, LOWEST_BASE_TEMPERATURE_C, pumpOfHumidifierW, saturatedKgPerKg, type EvaporationRule } from './evaporative-cooling.js';
 import { NETWORK_LEAKAGE } from './residential-installed-mouth.js';
 import { VENTILATION_CONSTANTS } from './types.js';
 
@@ -143,7 +143,9 @@ const CONTROL_FACTORS = { NONE: 1, PRESENCE: 0.9, COUNT_OR_CO2: 0.8 } as const;
 /** ✅ Table 58, p. 338. */
 const EXCESS_FACTORS = { DEFAULT: 1.3, SELF_REGULATING: 1.15 } as const;
 /** ✅ Table 60, p. 340, uses other than homes: m² of duct for each m³/h, the share in the heated volume, and the pressure in Pa. */
-const DEFAULT_DUCT_M2_PER_M3H = 0.05, DEFAULT_SHARE_IN_HEATED_VOLUME = 0.75, DUCT_PRESSURE_PA = 250;
+/** ✅ Eq. 424: the default area of the ducts, m² for each m³/h. */
+export const DEFAULT_DUCT_M2_PER_M3H = 0.05;
+const DEFAULT_SHARE_IN_HEATED_VOLUME = 0.75, DUCT_PRESSURE_PA = 250;
 /** ✅ Eqs. 419 and 420. */
 const LEAK_EXPONENT = 0.667;
 /** ✅ §6.2.3.2.3, p. 338: Cfenb, how much more air comes in when people open windows for it. */
@@ -166,7 +168,7 @@ function factorOf<K extends string>(choice: K | number, table: Readonly<Record<K
 
 interface SideFlow { /** m³/h through the walls of the group, and through the fan with all leaks. */ readonly group: number; readonly fan: number }
 
-function prepareSide(side: OfficeAirSide, name: string) {
+function prepareSide(side: OfficeAirSide, name: string, leaksWithExtra = false) {
   if (!Array.isArray(side?.terminals) || side.terminals.length === 0 || !side.ducts) throw new Error(`Office ventilation: ${name} needs terminals and ducts.`);
   const terminals = side.terminals.map(terminal => ({
     inUse: requireAmount(terminal.flowInUse, `${name} flowInUse`), empty: requireAmount(terminal.flowWhenEmpty, `${name} flowWhenEmpty`),
@@ -205,8 +207,10 @@ function prepareSide(side: OfficeAirSide, name: string) {
     hasExtra: terminals.some(({ extra }) => extra > 0),
     flow(inUse: boolean, extra: boolean): SideFlow {
       const now = usual(inUse);
-      // The extra flow takes the place of the usual one, without Crdbnr and Cdep. The leaks stay those of the usual flow (p. 468).
-      return flowOf(extra ? sum(terminal => terminal.extra) : now.flow, now.leaks);
+      if (!extra) return flowOf(now.flow, now.leaks);
+      // Eq. 775, p. 468: the extra flow takes the place of the usual one, without Crdbnr and Cdep. The leaks stay those of the usual flow, unless our rule takes them with the extra flow (AMB-655).
+      const more = sum(terminal => terminal.extra);
+      return flowOf(more, leaksWithExtra && more > 0 ? leak : now.leaks);
     },
   };
 }
@@ -402,10 +406,22 @@ interface UnitFlows { readonly blown: readonly SideFlow[]; readonly drawn: reado
   /** Of a variable flow alone: whether water evaporates. */
   readonly evaporates?: boolean }
 
+/** Our hypotheses about a balanced unit, for a comparison with official results. Absent is by the text. */
+export interface UnitRules {
+  /** AMB-653. */
+  readonly evaporation?: EvaporationRule;
+  /** EXCHANGER_WITHOUT_BYPASS_STAYS_ON (AMB-654): extra ventilation goes past an exchanger only if it has a bypass. */
+  readonly staysOnWithoutBypass?: boolean;
+  /** DUCTS_LEAK_IN_EXTRA_VENTILATION (AMB-655): also in hours without a usual flow. */
+  readonly leaksWithExtra?: boolean;
+}
+export const unitRules = (takes: (id: 'EVAPORATION_AS_PRINTED' | 'EXCHANGER_WITHOUT_BYPASS_STAYS_ON' | 'DUCTS_LEAK_IN_EXTRA_VENTILATION') => boolean): UnitRules => ({
+  evaporation: evaporationRule(takes('EVAPORATION_AS_PRINTED')), staysOnWithoutBypass: takes('EXCHANGER_WITHOUT_BYPASS_STAYS_ON'), leaksWithExtra: takes('DUCTS_LEAK_IN_EXTRA_VENTILATION') });
+
 /** One balanced unit through the year. It remembers the density of its air and the call for extra ventilation. */
-function prepareUnit(machine: OfficeBalancedUnit) {
+function prepareUnit(machine: OfficeBalancedUnit, { evaporation, staysOnWithoutBypass, leaksWithExtra }: UnitRules) {
   if (machine.sharedAs !== undefined && (typeof machine.sharedAs !== 'string' || machine.sharedAs.trim() === '')) throw new Error('Office ventilation: unit.sharedAs is the name of a unit that several groups share.');
-  const ownSupply = prepareSide(machine.supply, 'supply'), ownExtract = prepareSide(machine.extract, 'extract');
+  const ownSupply = prepareSide(machine.supply, 'supply', leaksWithExtra), ownExtract = prepareSide(machine.extract, 'extract', leaksWithExtra);
   requireFan(machine.fans?.supply, 'supply'); requireFan(machine.fans.extract, 'extract');
   requireAmount(machine.ductAmbientReductionFactor, 'ductAmbientReductionFactor', 1);
   if (machine.evaporativeCooling !== 'NONE' && !Number.isFinite(machine.evaporativeCooling?.roomsAboveC)) throw new Error('Office ventilation: evaporativeCooling needs roomsAboveC.');
@@ -418,6 +434,7 @@ function prepareUnit(machine: OfficeBalancedUnit) {
     requireSettings(machine.extraVentilation.summer, 'summer'); requireSettings(machine.extraVentilation.restOfYear, 'restOfYear');
   }
   const efficiency = usefulEfficiency(machine.exchanger);
+  const staysOn = staysOnWithoutBypass === true && machine.exchanger !== 'NONE' && machine.exchanger.bypass === 'NONE';
   /** Density of the supplied air in the previous hour (Eq. 564), kg/m³ of dry air at 20 °C. The year starts at 1.2. */
   let supplyDensity = 1.2;
   let called = false, occupiedBefore = false;
@@ -491,8 +508,8 @@ function prepareUnit(machine: OfficeBalancedUnit) {
     const indoor = meanOf(indoors, drawnKgPerS);
     // ✅ p. 363, AMB-486: a unit that blows air of the rooms in again takes the temperatures and the air of the hour before.
     const evaporates = flows.evaporates ?? mayEvaporate(unitNow, machine.recirculation === undefined ? indoor : roomsBefore(indoors));
-    // Eqs. 492–496 and 776: extra ventilation goes past the exchanger, with or without a bypass. Evaporation keeps it shut.
-    const past = extra || (!evaporates && bypassOpen(outdoor, indoor, unitNow.heatingSeason));
+    // Eqs. 492–496 and 776: extra ventilation goes past the exchanger, with or without a bypass (AMB-654). Evaporation keeps it shut.
+    const past = (extra && !staysOn) || (!evaporates && bypassOpen(outdoor, indoor, unitNow.heatingSeason));
     const blownKgPerS = blown.map(({ fan }, i) => groups[i].supplyDensity * fan / 3600), blownTotal = sumOf(blownKgPerS); // Eqs. 420 and 421
     steered = { blown: blownKgPerS, drawn: drawnKgPerS, roomsC: roomsBefore(indoors) };
     const freshTotal = freshOf(groups, unitNow, blownKgPerS, indoor, evaporates), returned = blownTotal - freshTotal, thrownOut = Math.max(0, drawnTotal - returned); // Eqs. 454 and 455
@@ -500,9 +517,9 @@ function prepareUnit(machine: OfficeBalancedUnit) {
     let stale = indoor, pumpW = 0, room = { staleC: indoor, humidity: meanOf(groups.map(({ now }) => now.previousAir.humidityRatio as number), drawnKgPerS) };
     if (drawnTotal > 0) {
       room = staleAirOf(groups.map(({ extract, now }, i) => ({ ...drawn[i], kgPerS: drawnKgPerS[i], conductance: extract.conductance, indoorC: indoors[i], aroundC: arounds[i], humidity: now.previousAir.humidityRatio })), extractW, Math.max(drawnTotal, returned));
-      const behind = evaporates ? coolByEvaporation(room.staleC, room.humidity) : { temperatureC: room.staleC, humidityKgPerKg: room.humidity };
+      const behind = evaporates ? coolByEvaporation(room.staleC, room.humidity, evaporation) : { temperatureC: room.staleC, humidityKgPerKg: room.humidity };
       stale = behind.temperatureC;
-      pumpW = pumpOfHumidifierW(drawnTotal * (behind.humidityKgPerKg - room.humidity)); // Eqs. 486, 566 and 567
+      pumpW = pumpOfHumidifierW(drawnTotal * Math.max(0, behind.humidityKgPerKg - room.humidity)); // Eqs. 486, 566 and 567
     }
     // Nor without fresh air. The density behind the exchanger counts in the next hour (Eq. 564). AMB-386.
     const used = past || Math.min(thrownOut, freshTotal) === 0 ? 0 : efficiency;
@@ -577,7 +594,7 @@ export const warmthOfCoils = ({ units }: Pick<OfficeVentilationResult, 'units'>)
 export const hasCoil = ({ preheating, frostProtection, precooling }: OfficeBalancedUnit) => (preheating ?? frostProtection ?? precooling) !== undefined;
 
 /** The ventilation of one group through the year: `advance` takes the hours in order. */
-export function prepareOfficeVentilation(declaration: OfficeVentilation) {
+export function prepareOfficeVentilation(declaration: OfficeVentilation, rules: UnitRules = {}) {
   if (!declaration || !Array.isArray(declaration.extractOnly)) throw new Error('Office ventilation needs unit, extractOnly and airingByHand.');
   const { airingByHand, otherUnits = [], airInlets } = declaration;
   if (airInlets !== undefined) validateExteriorAirInlets({ ...airInlets, usage: 'WITHOUT_HOMES', groupId: 'group', zoneHeight: meters(1) });
@@ -586,7 +603,7 @@ export function prepareOfficeVentilation(declaration: OfficeVentilation) {
     return { ...prepareSide(system, `extraction '${system.id}'`), fan: system.fan };
   });
   if (!Array.isArray(otherUnits) || (declaration.unit === 'NONE' && otherUnits.length > 0)) throw new Error('Office ventilation: otherUnits is a list of balanced units beside the first one, which is unit.');
-  const balanced = unitsOf(declaration), units = balanced.map(prepareUnit), names = units.flatMap(({ name }) => name ?? []);
+  const balanced = unitsOf(declaration), units = balanced.map(machine => prepareUnit(machine, rules)), names = units.flatMap(({ name }) => name ?? []);
   if (new Set(names).size < names.length) throw new Error('Office ventilation: two units of one group have the same name in sharedAs. Put the outlets of one unit together.');
   if (airingByHand !== 'NONE') {
     requireAmount(airingByHand?.flowInUse, 'airingByHand.flowInUse'); requireAmount(airingByHand.flowWhenEmpty, 'airingByHand.flowWhenEmpty');
