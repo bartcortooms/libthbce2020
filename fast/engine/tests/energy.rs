@@ -1,7 +1,7 @@
 //! The use of energy of buildings with several groups: whole years of the specification. Everything goes in as numbers, by the layout of `flat_building_cep.rs`.
 
 mod common;
-use common::{a_network_for_each, air_unit_rooms, air_units, block_boiler, block_generation, boiler_behind, cells, heat_pump, home_with, home_with_a_boiler, home_with_a_heat_pump, joined, lines, list, listed, near, num, one_machine_for_air_and_water, part_unit, read, room_kinds, second_heaters, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use common::{a_network_for_each, air_unit_rooms, air_units, block_boiler, block_generation, boiler_behind, cells, heat_pump, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, joined, lines, list, listed, near, num, one_machine_for_air_and_water, part_unit, read, room_kinds, second_heaters, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
 use thbce::{boiler::*, flat::Desk, flat_building_cep::{LOOK_BUILDING, LOOK_GROUP, VERSION}, heat_pump::*, json::Json, pipes::{tap_correction, weekly_litres, Bath}, schedule};
 
 const BUILDINGS: &str = "../../spec/year/buildings";
@@ -828,6 +828,83 @@ fn shares_of_the_losses_of_tanks() {
     for wrong in [[0.0, 0.0, -1.0], [0.0, 2.0, 1.0]] {
         s.refused(&with(&[wrong]), "share of losses");
     }
+}
+
+/// The method has no highest temperature for the water in the pipes (p. 576): the year goes on, and the last number counts the hours. At a constant flow of q m³/h that comes back at 42 °C the water leaves at 42 + Q / (998 · 1.163 · q) °C (Eqs. 857 and 860).
+#[test]
+fn heating_water_above_100_degrees() {
+    let mut s = conventional();
+    let rooms = Rooms::of(&s);
+    const FLOW: f64 = 0.02;
+    let home = home_with_little_water(FLOW);
+    let own = rooms.layout(&joined(&[&[1.0, 1.0, 1.0], &home.own, &[0.0]]), &[0.0], &[0.0]);
+    let shared = rooms.layout(&joined(&[&[0.0, 0.0], &home.pipes, &home.taps]), &home.generation, &[0.0]);
+    let [a, b] = [&own, &shared].map(|v| s.desk.building_cep(s.place, s.rules, v, &[], true).unwrap());
+    let need = |v: &[f64]| (0..8760).filter(|i| rooms.emitter[5] * v[v.len() - 1 - 8760 * LOOK_GROUP + i * LOOK_GROUP + 2] > (100.2 - 42.0) * 998.0 * 1.163 * FLOW).count() as f64;
+    let (x, y) = (*a.last().unwrap(), *b.last().unwrap());
+    println!("hours with water above 100 °C: {x} {y}");
+    assert!(x > 10.0 && x == y && x == need(&a) && x == need(&b));
+    // Without such an hour the answer has no such number.
+    let usual = rooms.layout(&joined(&[&[0.0, 0.0], &home_with_a_heat_pump().pipes, &home.taps]), &home.generation, &[0.0]);
+    assert_eq!(s.run(&usual).len() + 1, s.run(&shared).len());
+}
+
+/// With the option only-with-declared-fans each unit with a declared fan dries the air of its part of the rooms, and one without dries nothing. Half of the units with a fan are then an emitter with a coil beside one without, for water, and a unit
+/// whose fan moves no air, for a machine.
+#[test]
+fn units_with_and_without_declared_fans() {
+    let mut s = site();
+    let declared = s.desk.rules("specification,cooling-coils-of-the-emitters.emitters-that-dry-the-air=only-with-declared-fans").unwrap();
+    let every = s.rules;
+    let fan = |w: f64, air: f64| vec![w, w, 3.0, 0.0, 45.0, 30.0, 17.5, 0.0, air, 0.7 * air, 0.5 * air];
+    // Coils that keep their temperature, on one circuit or on two halves. The first half then asks for more, so that pipes with losses or a pump would not be the same.
+    let circuit = |part: f64| {
+        let mut c = cold_circuit([7.0, 12.0, 5.0, 1.0], part);
+        c[7..10].fill(0.0);
+        c
+    };
+    let (emitter, cooler) = ([0.95, 0.5, 0.0, 1.8, 0.0, 1.0], [0.95, 0.5, 0.0, -1.8, 0.0, 1.0]);
+    let home = |s: &Site, cold: &[f64], circuits: &[f64], fans: &[Vec<f64>]| {
+        let behind = joined(&[
+            &[2.0, 1.0, 0.0, 1.0, 1.0, 0.0], &NO_SHARED_PIPES, &[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 6900.0, 2.0], &heat_pump(3).0,
+            &[1.0, 0.0, 0.0, 1.0, 1.0, 0.0], &NO_SHARED_PIPES, &[0.0, 0.0], &[200.0, 1.4, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 2000.0, 0.0, 0.0],
+            &[1.0, 0.0, 1.0, 0.0, 0.0], &that_cools(), &[0.0; 3], &[1.0, 469.15, 1250.0], &[0.0, 1.0, 0.0], &listed(fans),
+            &[1.0, 0.0], &[circuits.len() as f64], circuits, &NO_SHARED_PIPES, &[0.0, 1.0, 0.0],
+        ]);
+        home_in_parts(s, &emitter, &joined(&[&[0.0, 0.0], &warm_circuit([50.0, 42.0, 8.0, 0.55], 1.0)]), cold, &behind)
+    };
+    let one = joined(&[&[3.0], &cooler, &[0.0, 1.0], &circuit(1.0)]);
+    let halves = joined(&[&[5.0], &cooler, &[0.0, 1.0, 0.5, 0.5, 0.0], &circuit(0.5), &[1.0], &circuit(0.5)]);
+    let half = [fan(0.5, 600.0)];
+    let (one, halves) = (home(&s, &one, &[0.0], &half), home(&s, &halves, &[0.0, 1.0], &half));
+    let all = s.run(&one);
+    let known = s.run(&halves);
+    s.rules = declared;
+    let mixed = s.run(&one);
+    println!("half with a fan: {:?}\n{:?}\nall: {:?}", &mixed[..11], &known[..11], &all[..11]);
+    for (x, y) in mixed.iter().zip(&known) {
+        near(*x, *y, 1e-10);
+    }
+    assert!(mixed[4] < all[4] - 0.01);
+
+    // Units of a split machine that follow the need.
+    let rooms = Rooms::of(&s);
+    let tank = [0.0, 700.0, 700.0, 53.0, 6.0, 0.0, 1.0, 1.0, 1.0, 0.0, 300.0, 2.0, 0.0, 0.0, 1.0, 80.0, 55.0, 53.0, 0.0, 3000.0];
+    let [warm, cold] = split_unit();
+    let machine = rooms.layout(&joined(&[&[1.0, 1.0, 1.0], &tank, &[4.0], &warm, &[1.0], &[0.95, 0.5, 0.0, -1.8, 0.0, 1.0], &[0.0, 1.0], &cold]), &[0.0], &[0.0]);
+    let with = |fans: &[Vec<f64>]| {
+        let names: Vec<f64> = (0..fans.len()).map(|k| k as f64).collect();
+        joined(&[&machine, &[0.0, 1.0, 0.0], &listed(fans), &[0.0; 7], &[1.0, 0.0, 0.0, fans.len() as f64], &names])
+    };
+    let mut still = fan(0.5, 0.0);
+    still[4..8].fill(0.0);
+    let mixed = s.run(&with(&half));
+    s.rules = every;
+    let [known, nine_degrees] = [s.run(&with(&[fan(0.5, 600.0), still])), s.run(&with(&half))];
+    println!("half of a split machine: {} {}, the others at 9 °C {}", mixed[4], known[4], nine_degrees[4]);
+    near(mixed[4], known[4], 1e-10);
+    near(mixed[0], known[0], 1e-10);
+    assert!(nine_degrees[4] > mixed[4] + 0.01);
 }
 
 /// The same factor for the tank of a home and for that of a generation that serves this home alone, by 0 and by the number of the generation.

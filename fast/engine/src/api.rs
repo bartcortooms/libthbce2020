@@ -111,6 +111,10 @@ impl Session {
                 ",\"checks\":{{\"heat_asked_kwh\":{},\"heat_given_kwh\":{},\"hours_without_enough_heat\":{},\"hours_without_enough_hot_water\":{},\"tank_losses_kwh\":{},\"hot_water_asked_kwh\":{},\"hot_water_given_kwh\":{},\"starts_after_a_reduced_setpoint\":{}}}",
                 k.heat_asked / 1e3, k.heat_given / 1e3, k.hours_heat_missing, k.hours_water_missing, k.tank_lost / 1e3, k.water_asked / 1e3, k.water_given / 1e3, k.restarts
             );
+            if k.hours_extreme > 0 {
+                o.pop();
+                let _ = write!(o, ",\"hours_with_heating_water_above_100_degrees\":{}}}", k.hours_extreme);
+            }
         }
         o.push('}');
         Ok(o)
