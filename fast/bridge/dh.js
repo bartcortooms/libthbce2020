@@ -116,14 +116,13 @@ export function tanksOf(hotWater, area, zoneArea) {
   refuse(hotWater.kind === 'TANK_OF_THE_MACHINE', 'EQUIPMENT', 'the tank of a machine that also heats the rooms of offices')
   const tanks = assumed ? { ...lib.assumedOfficeTanks(zoneArea, hotWater.storeyAreasM2), ...(zoneArea > area && { sharedAs: 'assumed' }) } : hotWater
   refuse(tanks.sharedAs !== undefined && zoneArea === area, 'EQUIPMENT', 'a tank for several groups of offices, in a study of one')
-  refuse(tanks.sharedAs !== undefined && tanks.count > 1, 'EQUIPMENT', 'several tanks for several groups of offices')
   return tanks
 }
-/** What a group has for its water, and the common tank behind it. */
+/** What a group has for its water, and the common tanks behind it. */
 function waterOfOffices(hotWater, { area, usage, zoneArea, place }) {
   if (hotWater === undefined) return { own: [0, 0, 53, 0, 0, 0, 0], common: [] }
   const tanks = tanksOf(hotWater, area, zoneArea), numbers = tankOfOffices(tanks, { usage, area })
-  return tanks.sharedAs === undefined ? { own: [1, tanks.count, 0, ...numbers, 0], common: [] } : { own: [0, ...tapsBehind(numbers), 0], common: [{ name: tanks.sharedAs, place, numbers }] }
+  return tanks.sharedAs === undefined ? { own: [1, tanks.count, 0, ...numbers, 0], common: [] } : { own: [0, ...tapsBehind(numbers, tanks.count), 0], common: [{ name: tanks.sharedAs, place, numbers, count: tanks.count }] }
 }
 export const areaOfAll = members => members.reduce((total, { building }) => total + raw(building.zones[0].groups[0].area), 0)
 export function checkOffices(equipment) {

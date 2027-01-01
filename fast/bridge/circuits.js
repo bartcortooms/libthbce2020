@@ -57,10 +57,10 @@ export function electricHeaters({ places, watts }) {
 }
 /** No loop and no heating wire between the groups. */
 const NO_LOOP = [0, 0, 0, 0, 1, 0, 0, 0]
-/** One electric tank for several groups. `numbers` are those of `tankOfOffices`: the taps, where the tank stands, and the tank. */
-export const commonTank = ({ places, numbers }) => [...numbers.slice(6, 8), 0, 1, ...list(places.map(place => [place])), ...NO_LOOP, 0, ...numbers.slice(9), 0, 0]
-/** What one group has behind it: litres a week, the temperature of the water, and what its pipes lose. */
-export const tapsBehind = ([litres, , ...pipes]) => [litres, ...pipes.slice(0, 4)]
+/** One electric tank for several groups, or `count` equal ones. `numbers` are those of `tankOfOffices`: the taps, where the tank stands, and the tank. */
+export const commonTank = ({ places, numbers, count }) => [...numbers.slice(6, 8), 0, 1, ...list(places.map(place => [place])), ...NO_LOOP, ...(count > 1 ? [8, count] : []), 0, ...numbers.slice(9), 0, 0]
+/** What one group has behind them: litres a week, the temperature of the water, and what its pipes lose. `numbers` has the part of one tank. */
+export const tapsBehind = ([litres, , temperature, inside, outside, buffer], count) => [count * litres, temperature, count * inside, count * outside, buffer]
 /** The same common equipment from each of its groups, by name. */
 export function gather(members) {
   const all = new Map()

@@ -38,9 +38,10 @@ export function officeGroups(seed) {
   return { declared, ...(chance(0.3) ? { options: { hall: { groupId: 'part-1' } } } : {}) }
 }
 const isPlain = unit => unit !== undefined && unit !== 'NONE' && ['preheating', 'frostProtection', 'precooling'].every(name => unit[name] === undefined)
+const kindsOf = all => [all.some(({ ventilation: { unit } }) => unit.sharedAs) && 'unit', all.some(({ heating }) => heating.sharedAs) && 'heaters', all.some(({ heating }) => heating.heaters?.some(({ sharedAs }) => sharedAs)) && 'heaters beside a machine', all.some(({ hotWater }) => hotWater.sharedAs) ? all.find(({ hotWater }) => hotWater.sharedAs).hotWater.count + ' tanks' : all.every(({ hotWater }) => hotWater.kind === 'NONE_IN_THE_PROJECT') && 'assumed tank'].filter(Boolean)
 /** The same zones with equipment for several of their groups: always at least one kind. */
 export function sharedGroups(seed) {
-  const zone = officeGroups(seed), { declared } = zone, { chance, between, one } = dice(seed + 13e6), all = declared.map(({ officeEquipment }) => officeEquipment), copy = value => structuredClone(value)
+  const zone = officeGroups(seed), { declared } = zone, { chance, between, one, whole } = dice(seed + 13e6), all = declared.map(({ officeEquipment }) => officeEquipment), copy = value => structuredClone(value)
   const first = one(['unit', 'heaters', 'tank']), kinds = new Set([first, ...['unit', 'heaters', 'tank'].filter(() => chance(0.5))])
   const some = list => list.length > 2 && chance(0.5) ? list.slice(1) : list, scaled = (side, size) => ({ ducts: { ...side.ducts, resistanceM2KPerW: side.ducts.resistanceM2KPerW * between(0.5, 2) },
     terminals: side.terminals.map(terminal => Object.fromEntries(Object.entries(terminal).map(([name, value]) => [name, /[fF]low/.test(name) && typeof value === 'number' ? size * value : value]))) })
@@ -49,19 +50,22 @@ export function sharedGroups(seed) {
   if (kinds.has('heaters')) {
     const nominalPowerW = one([40, 15]) * declared.reduce((sum, { building }) => sum + building.zones[0].groups[0].area, 0), { heatingEmitter } = randomOffices(seed - seed % 3).officeEquipment.heating.kind === 'ELECTRIC' ? randomOffices(seed - seed % 3).officeEquipment : equipment
     for (const study of some(declared.filter(({ officeEquipment: { heating } }) => heating.airUnit === undefined))) {
+      const { heating: own } = study.officeEquipment
+      if (own.kind === 'REVERSIBLE_AIR_TO_AIR' && chance(0.7)) { own.heaters = [...own.heaters ?? [], { servedAreaRatio: between(0.05, 0.3), nominalPowerW, sharedAs: 'heaters', ...equipment.heatingEmitter }]; continue }
       Object.assign(study.officeEquipment, { heating: { kind: 'ELECTRIC', restart: one(['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'OPTIMIZER']), nominalPowerW, sharedAs: 'heaters' }, heatingEmitter: copy(heatingEmitter) })
       study.building.zones[0].isCooled = false
       if (study.officeEquipment.hotWater.kind === 'TANK_OF_THE_MACHINE') study.officeEquipment.hotWater = copy(equipment.hotWater)
     }
-    const on = all.filter(({ heating }) => heating.sharedAs)
-    if (on.length === 1) delete on[0].heating.sharedAs
+    const on = all.flatMap(({ heating }) => [heating, ...heating.heaters ?? []]).filter(({ sharedAs }) => sharedAs)
+    if (on.length === 1) delete on[0].sharedAs
   }
   if (kinds.has('tank')) {
-    const areaM2 = declared.reduce((sum, { building }) => sum + building.zones[0].groups[0].area, 0), { hotWater } = all.find(own => own.hotWater.kind === 'ELECTRIC_TANKS')
-    if (areaM2 < 750 && chance(0.5)) for (const own of all) own.hotWater = { kind: 'NONE_IN_THE_PROJECT' }
-    else for (const own of some(all)) own.hotWater = { ...copy(hotWater), count: 1, sharedAs: 'tank', needAreaM2: between(50, 300), pipes: { ...copy(hotWater.pipes), lengthM: one(['DEFAULT', 12]) } }
+    const { hotWater } = all.find(own => own.hotWater.kind === 'ELECTRIC_TANKS'), count = one([1, 2, 3])
+    const areaM2 = declared.reduce((sum, { building }) => sum + building.zones[0].groups[0].area, 0), storeys = whole(1, 3), storeyAreasM2 = Array(storeys).fill(areaM2 / storeys)
+    if (chance(0.4)) for (const own of all) own.hotWater = { kind: 'NONE_IN_THE_PROJECT', storeyAreasM2 }
+    else for (const own of some(all)) own.hotWater = { ...copy(hotWater), count, sharedAs: 'tank', needAreaM2: between(50, 300), pipes: { ...copy(hotWater.pipes), lengthM: one(['DEFAULT', 12]) } }
   }
-  return { ...zone, shared: [all.some(({ ventilation: { unit } }) => unit.sharedAs) && 'unit', all.some(({ heating }) => heating.sharedAs) && 'heaters', all.some(({ hotWater }) => hotWater.sharedAs) ? 'tank' : all.every(({ hotWater }) => hotWater.kind === 'NONE_IN_THE_PROJECT') && 'assumed tank'].filter(Boolean) }
+  return { ...zone, shared: kindsOf(all) }
 }
 /** Each gives a name, and the studies by a profile. */
 async function* zones(from = 0, number = 5, kind) {
