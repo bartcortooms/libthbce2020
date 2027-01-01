@@ -3,6 +3,7 @@ import { assertClimateLocation, weatherFor, type Climate } from './climate.js'
 import { prepareBbioLimit } from './bbio-limit.js'
 import { authorDrawing, type Drawing } from './drawing.js'
 import { buildingWithRooms, isBuildingWithRooms, readSavedRooms } from './office.js'
+import { requireConventionalValues } from './conventional-values.js'
 import { useLightOfPermit } from './room-light.js'
 import { prepareOfficeDh, type OfficeDhPlan } from './office-dh.js'
 import { climateZoneFor, siteOf, type House, type StudyDeclaration, type BioclimaticDeclaration } from './house.js'
@@ -330,6 +331,7 @@ export function compileDeclaration(input: StudyDeclaration, climate: Climate): S
     const captured = listFanTypes(snapshot(input, 'declaration'))
     requireKeys(captured, declarationKeys)
     distinguishWindows(captured)
+    requireConventionalValues(captured.building, 'building')
     matchSite(captured.building?.location, 'building.location', climate)
     return prepareHouse({ ...captured, requestedIndicators: [] } as unknown as Request, climate)
   })
@@ -354,6 +356,7 @@ export function compileBioclimatic(input: BioclimaticDeclaration, climate: Clima
     requireKeys(captured, [...bioclimaticKeys, 'bbioFiling', 'officeEquipment', 'dhFiling'])
     if (Array.isArray(captured.building?.zones)) readSavedRooms(captured)
     distinguishWindows(captured)
+    requireConventionalValues(captured.building, 'building')
     matchSite(captured.building?.location, 'building.location', climate)
     if (typeof captured.id !== 'string' || !captured.id.trim()) invalid('id', 'Name this bioclimatic study.')
     if (!Array.isArray(captured.assumptions) || captured.assumptions.some(item =>
