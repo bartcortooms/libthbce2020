@@ -19,7 +19,7 @@ import { setLanguage } from '../examples/studio/i18n.ts'
 import { shownIn, wholeOf } from '../examples/studio/home-words.ts'
 import { adopt } from '../examples/studio/house-list.ts'
 import { defaults } from '../examples/studio/model.ts'
-import { buildingName, homesTogether, openStudy, resultsOf, studySize, takeBuilding } from '../examples/studio/rsee.ts'
+import { buildingName, averageInPicture, homesTogether, openStudy, resultsOf, studySize, takeBuilding } from '../examples/studio/rsee.ts'
 import { figureOf } from '../examples/studio/other-assumption.ts'
 import { keepRules } from '../examples/studio/rules.ts'
 import { state } from '../examples/studio/store.ts'
@@ -214,9 +214,15 @@ describe('a building with homes and offices', () => {
       'Homes and offices in one building. The Bbio of the study is that of the whole building. The picture shows only the part with offices. We have not compared any study of this kind yet.'
     ])
     expect(inBoth(() => wordsOf(homesTogether(homes, 'dh', true)))).toEqual([
-      expect.stringMatching(/Chaque partie a son DH\. Voici celui des logements\. Nous n’avons.*logement moyen/),
-      expect.stringMatching(/Each part has its own DH\. This is that of the homes\. We have not.*average flat/)
+      expect.stringMatching(/Chaque partie a son DH\. Voici celui des logements\. Nous n’avons/),
+      expect.stringMatching(/Each part has its own DH\. This is that of the homes\. We have not/)
     ])
+    // Beside the picture, of what it is.
+    expect(inBoth(() => averageInPicture(homes, 'dh'))).toEqual([
+      expect.stringMatching(/^\. Les températures.*logement moyen/),
+      expect.stringMatching(/^\. The temperatures.*average flat/)
+    ])
+    expect(averageInPicture(work, 'dh')).toBe(null)
     expect(inBoth(() => wordsOf(homesTogether(work, 'cep', false)))[0]).toMatch(
       /Le Cep est celui du bâtiment entier\.\s*$/
     )
