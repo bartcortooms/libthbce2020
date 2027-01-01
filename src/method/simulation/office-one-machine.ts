@@ -98,7 +98,7 @@ export function prepareMachineForRooms(declared: OfficeAirWaterMachine, floor: O
   const circuit = waterCircuitOf(water, groupId, 'floor', pipes, undefined, site), highestC = deriveUnderfloorIntergroupMaximum(circuit);
   const control = { kind: 'NETWORK_FOLLOWING', distributionMaximumC: highestC, generatorMaximumC: highestC } as const;
   const waterOf = (askedWh: number, meanIndoorAirC: Celsius, outdoorAirC: Celsius, relaunch: boolean) =>
-    calculateHydronicRadiatorHydraulicHour(circuit, { groupId, emitterWaterRequest: wattHours(askedWh), meanIndoorAirC, outdoorAirC, unheatedBufferFactor: bufferFactor, relaunch, anyDeparture: true });
+    calculateHydronicRadiatorHydraulicHour(circuit, { groupId, emitterWaterRequest: wattHours(askedWh), meanIndoorAirC, outdoorAirC, unheatedBufferFactor: bufferFactor, relaunch });
   waterOf(1, celsius(20), celsius(0), false); // Refuses a circuit that the year could not calculate.
   const cold: CoolingWithWater | undefined = cooling && { machine: cooling.machine, programming: { kind: cooling.restart }, circuit: cooling.circuit,
     emitter: { kind: 'COOLED_FLOOR', ceilingBand: floor.ceilingBand, temporalControl: cooling.temporalControl, backLossFraction: floor.backLossFraction } };
@@ -107,6 +107,11 @@ export function prepareMachineForRooms(declared: OfficeAirWaterMachine, floor: O
   let heatLeft = wattHours(0), coldLeft = wattHours(0), coldWater = NO_COOLING_YET, warmWater = { generationId, endHour: 0, operatingWaterC: celsius(20) };
 
   return { emitter: emitterOf(floor), ...(cold && { cooling: { emitter: cold.emitter, programming: cold.programming } }),
+    // This machine has no water for a ventilation unit.
+    pipes({ askedWh, airUnitWh, indoorC, outdoorC, restarting }) {
+      const { generationFreshRequest, recoveredForNextHour } = waterOf(askedWh, indoorC, outdoorC, restarting);
+      return { freshHeatWh: generationFreshRequest + airUnitWh, recovered: recoveredForNextHour };
+    },
     advance({ endHour, askedWh, authorized, restarting, outdoorC, indoorC, cooling: asked = { askedWh: 0, authorized: false }, hotWaterTime }) {
       const warm = waterOf(askedWh, indoorC, outdoorC, restarting), freshWh = warm.generationFreshRequest;
       warmWater = selectHydraulicHeatingTemperature({ generationId, endHour, control, relaunch: restarting, freshRequest: freshWh, priorCarry: heatLeft, networkMeanC: warm.generationNetworkMeanC, previous: warmWater }).next;

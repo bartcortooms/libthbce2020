@@ -26,9 +26,6 @@ export function dhOfOffices({ studies, air }, timetables) {
 /** The same for the Cep. `needsDh`: a group without cooling gets a lump sum by its DH. `withDhs` puts in the DH of each group. */
 export function cepOfOffices({ studies, air }, timetables, climate) {
   const prepared = studies.map(study => preparedCep(study)), rules = rulesOfAll(prepared, one => [...rulesOfCep(one), ...rulesOfCepBuilding(one)]), numbers = numbersOfOffices(prepared, climate, timetables, { air })
-  const uncooled = prepared.map(({ building }) => building.zones[0].isCooled !== true), { altitude } = prepared[0].building.location
-  return { rules, needsDh: uncooled.some(Boolean), withDhs(dhs) {
-    refuse((altitude === 400 || altitude === 800) && dhs.some((dh, i) => uncooled[i] && dh > 350), 'ALTITUDE')
-    return withDh(numbers, ...dhs)
-  } }
+  const uncooled = prepared.some(({ building }) => building.zones[0].isCooled !== true)
+  return { rules, needsDh: uncooled, withDhs: dhs => withDh(numbers, ...dhs) }
 }

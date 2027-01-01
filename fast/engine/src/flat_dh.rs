@@ -178,6 +178,8 @@ impl Place {
 
 impl Desk {
     /// `follow`: nothing, or air, surface, mass and moisture at the end of every hour of another calculation.
+    ///
+    /// The answer: the DH, the hours at, 1 K and 2 K above the limit, the flag of a tank that stayed too cold, the hours with water in the pipes below -50 or above 100 °C (always there, 0 if that never happens), and the hours of the year if asked.
     pub fn dh(&mut self, place: usize, rules: usize, house: &[f64], follow: &[f64], every_hour: bool) -> R<Vec<f64>> {
         let (_, r, s) = self.rules.get(rules).ok_or("flat: no such set of rules")?;
         let p = self.places.get_mut(place).and_then(Option::as_mut).ok_or("flat: no such place")?;
@@ -189,12 +191,8 @@ impl Desk {
                 hours.extend_from_slice(h);
             }
         })?;
-        let mut v = vec![a.dh, a.hours[0], a.hours[1], a.hours[2], a.cold_tank as u8 as f64];
+        let mut v = vec![a.dh, a.hours[0], a.hours[1], a.hours[2], a.cold_tank as u8 as f64, a.hours_extreme as f64];
         v.append(&mut hours);
-        // Only if it happens, as the last number.
-        if a.hours_extreme > 0 {
-            v.push(a.hours_extreme as f64);
-        }
         Ok(v)
     }
 }

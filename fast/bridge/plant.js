@@ -253,8 +253,13 @@ function pipesOf(declared, generationControl, unheatedBufferFactor, { location, 
   const constant = generationControl.kind === 'CONSTANT'
   refuse(radiators !== undefined && severalOf?.ofRadiators === undefined, 'EQUIPMENT', TWO_CIRCUITS)
   const all = radiators === undefined ? [[1, circuit]] : [[1 - severalOf.ofRadiators, circuit], [severalOf.ofRadiators, radiators]], nets = all.map(([part, one]) => [part, ...networkOf(one, unheatedBufferFactor)])
+  // The engine wants one coldest day for all circuits, also where only one of them follows the weather.
+  const coldest = all.map(([, { temperatureControl: control }]) => control.baseOutdoorC).find(value => value !== undefined)
+  if (coldest !== undefined) for (const [k, [, { temperatureControl: control }]] of all.entries()) if (control.baseOutdoorC === undefined) nets[k][1 + COLDEST] = coldest
   return [...(severalOf === undefined ? nets[0].slice(1) : list(nets)), constant ? 0 : 1, constant ? generationControl.constantWaterC : 0]
 }
+/** The place of the coldest day in the numbers of `networkOf`. */
+const COLDEST = 8
 /** The water and the pipes of a circuit whose temperatures are known. */
 export function networkOf(circuit, unheatedBufferFactor) {
   refuse(circuit.radiators !== undefined, 'EQUIPMENT', TWO_CIRCUITS)

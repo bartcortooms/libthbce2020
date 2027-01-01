@@ -153,7 +153,7 @@ function prepareWarmSide({ emitters, commonPipes = {}, airUnit, bufferFactor = 1
   const networks = networksOf(onWater, commonPipes.warm ?? []), unit = airUnit?.warm && circuitOf(airUnit.warm, 'air-unit');
   type Circuit = ReturnType<typeof circuitOf>;
   const hourOf = (circuit: Circuit, askedWh: number, meanIndoorAirC: Celsius, { outdoorC, restarting }: Around) =>
-    calculateHydronicRadiatorHydraulicHour(circuit, { groupId, emitterWaterRequest: wattHours(askedWh), meanIndoorAirC, outdoorAirC: outdoorC, unheatedBufferFactor: bufferFactor, relaunch: restarting, anyDeparture: true });
+    calculateHydronicRadiatorHydraulicHour(circuit, { groupId, emitterWaterRequest: wattHours(askedWh), meanIndoorAirC, outdoorAirC: outdoorC, unheatedBufferFactor: bufferFactor, relaunch: restarting });
   for (const { circuit } of [...onWater, ...(unit ? [{ circuit: unit }] : [])]) hourOf(circuit, 1, AROUND_WARM_C, { indoorC: AROUND_WARM_C, outdoorC: celsius(0), restarting: false }); // Refuses a circuit that the year could not calculate.
 
   const networkHour = ({ pipes, items }: typeof networks[number], askedWh: number, around: Around): OnMachines => {
@@ -233,6 +233,7 @@ export function prepareCircuitsForRooms(declared: OfficeAirWaterCircuits, { id: 
   const coldArea = coldUnits.reduce((sum, { cooling: { servedAreaRatio } }) => sum + servedAreaRatio, 0), coldShares = coldUnits.map(({ cooling: { servedAreaRatio } }) => servedAreaRatio / coldArea);
   const electric = emitters.filter(warms).flatMap((emitter, i) => emitter.kind === 'ELECTRIC' ? [{ part: ofRequest[i]!, generator: { kind: 'DIRECT_JOULE', generatorId: 'heaters-' + (i + 1), generationId: 'electric', groupId, service: 'HEATING', nominalPower: watts(emitter.nominalPowerW) } as DirectJouleGenerator }] : []);
   let left = { heat: wattHours(0), cold: wattHours(0) }, warmWater = { generationId, endHour: 0, operatingWaterC: AROUND_WARM_C }, coldWaterC = AROUND_COLD_C, heaters = electric.map(({ generator }) => electricGenerationStart(generator));
+  const ofHeaters = electric.reduce((sum, { part }) => sum + part, 0);
   const control = { kind: 'NETWORK_FOLLOWING', distributionMaximumC: warmSide.highestC, generatorMaximumC: warmSide.highestC } as const;
 
   /** Eqs. 817 to 823 and 829 to 838: each coil dries the air of its own rooms, and that takes cold too. */
@@ -263,6 +264,10 @@ export function prepareCircuitsForRooms(declared: OfficeAirWaterCircuits, { id: 
   }
 
   return { emitter: emission, ...(cooling && { cooling: { emitter: coldEmitterOf(coldUnits), programming: { kind: cooling.restart } } }),
+    pipes({ askedWh, airUnitWh, indoorC, outdoorC, restarting }) {
+      const warm = warmSide.hour(askedWh, airUnitWh, { indoorC, outdoorC, restarting }), half = 0.5 * total(warm, one => one.recoveredWh);
+      return { freshHeatWh: total(warm, one => one.askedWh) + ofHeaters * askedWh + (declared.airUnit?.warm ? 0 : airUnitWh), recovered: { convective: half, radiative: half } };
+    },
     advance(need) {
       const { askedWh, airUnitWh, airUnitColdWh, indoorC, outdoorC, restarting, endHour, authorized, airDensity } = need, around = { indoorC, outdoorC, restarting };
       const fans = fansOf(need, askedWh * (1 - equivalent.backLossFraction)), warm = warmSide.hour(askedWh, airUnitWh, around), cold = coldSide.hour(coldOfUnits(need, fans.airM3PerHour, airDensity), airUnitColdWh, around);
@@ -272,6 +277,6 @@ export function prepareCircuitsForRooms(declared: OfficeAirWaterCircuits, { id: 
       return { suppliedWh: machines.heat.suppliedEnergy + byHeaters(hour => hour.supplied), consumedWh: machines.heat.consumedEnergy + byHeaters(hour => hour.consumed), fansWh: fans.electricityWh, networkWh: 0,
         pumpsWh: total([...warm, ...cold], one => one.pumpsWh), recovered: { convective: recovered, radiative: recovered },
         // Everything that the generations of the group are asked, with the coils of the unit and the losses of all pipes (AMB-423).
-        freshHeatWh: machines.freshHeat + electric.reduce((sum, { part }) => sum + part * askedWh, 0), cooling: machines.cold };
+        freshHeatWh: machines.freshHeat + ofHeaters * askedWh, cooling: machines.cold };
     } };
 }

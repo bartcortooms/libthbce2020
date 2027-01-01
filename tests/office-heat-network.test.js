@@ -35,6 +35,10 @@ describe('one hour of the network', () => {
     // 5000 + 3000 + 1050 Wh. In an hour in which only the coil asks, nothing flows in the shared pipes.
     expect(prepare().advance(need(1, 5000, 3000)).freshHeatWh).toBeCloseTo(9050, 6)
     expect(prepare().advance(need(1, 0, 3000)).freshHeatWh).toBeCloseTo(3000, 6)
+    // DH asks the same of the pipes alone (p. 87), and the rooms get the same 630 Wh and 12.83 Wh of the pumps.
+    const { freshHeatWh, recovered } = prepare().pipes(need(1, 5000, 3000))
+    expect(freshHeatWh).toBeCloseTo(9050, 6)
+    expect(recovered.convective + recovered.radiative).toBeCloseTo(630 + 12.832944, 4)
   })
   it('has water of 20 °C while nothing flows, whatever the rooms are at (Table 99)', () => {
     // 0.6 × 105 + 0.4 × 20 = 71 °C, with 20 °C around it.

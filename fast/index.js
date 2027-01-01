@@ -36,8 +36,8 @@ export async function loadFast(source = file()) {
         parts: parts.map(part => ({ id: part.id, bbio: part.bbio, heatingNeeds: part.heatingNeeds, coolingNeeds: part.coolingNeeds, lightingNeeds: part.lightingNeeds })) }
     }),
     dh: study => orRefusal(() => {
-      const { dh, coldTank } = engine.dh(study)
-      return { dh, ...(coldTank ? { coldTank } : {}) }
+      const { dh, coldTank, extremeWaterHours } = engine.dh(study)
+      return { dh, ...(coldTank ? { coldTank } : {}), ...(extremeWaterHours ? { extremeWaterHours } : {}) }
     }),
     dhGroups: (studies, options) => orRefusal(() => engine.dhGroups(studies, options)),
     cepGroups: (studies, options) => orRefusal(() => engine.cepGroups(studies, options)),
@@ -46,8 +46,8 @@ export async function loadFast(source = file()) {
     dhBuildings: buildings => orRefusal(() => engine.dhBuildings(buildings)),
     cepBuildings: buildings => orRefusal(() => engine.cepBuildings(buildings)),
     cep: study => orRefusal(() => {
-      const { cep, cepNr, dh, bought, panels, coldTank } = engine.cep(study)
-      return { cep, cepNr, dh, bought, ...(panels ? { panels } : {}), ...(coldTank ? { coldTank } : {}) }
+      const { cep, cepNr, dh, bought, panels, coldTank, extremeWaterHours } = engine.cep(study)
+      return { cep, cepNr, dh, bought, ...(panels ? { panels } : {}), ...(coldTank ? { coldTank } : {}), ...(extremeWaterHours ? { extremeWaterHours } : {}) }
     })
   }
 }
