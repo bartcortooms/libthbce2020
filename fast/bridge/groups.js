@@ -7,7 +7,7 @@ import { contextOf, fields, panelsOf, preparedCep, programmerOf, rulesHere, rule
 import { BUILDING_VERSION, checkDeclarations, groupOf, preparedDh, rulesOfDh, rulesOfDhBuilding, slowOf, zoneBefore } from './dh.js'
 import { CLIMATES, electricityOfFlats, parksOf, rulesOfCepBuilding, sharedUsesOf, VERSION, withElectricity } from './cep-building.js'
 import { airMachinesOf, commonAirMachines, hasAirMachines } from './air-machines.js'
-import { behindPlant, cooledBy, coolerOf, generationsOf, heatOfCoils, plantIn, plantInSummer, WIRES } from './common-plant.js'
+import { behindPlant, cooledBy, coolerOf, generationsOf, heatOfCoils, lossSharesOfGenerations, plantIn, plantInSummer, WIRES } from './common-plant.js'
 import { sourcesOf, ventilationOf } from './extracted-air.js'
 import { fansOf } from './fans.js'
 import { blindsIn, complete, hasNormalWind, inletsOf, list, namesOf, openedBays, peopleOf, raw, spacesOf, upToLast } from './layout.js'
@@ -103,7 +103,13 @@ export function dhOfGroups(shared, timetables) {
     return zoneNumbers(zone, parts[0].declarations.floorAboveGround, onlyTimetable(zone.prepared, false, timetables), groups, parts.flatMap(({ declarations, own }) => ventilationOf(declarations).flatMap(system => systemsOfFlats(system, own))))
   })
   const nextLink = linksBehind(shared), sources = sourcesOf(every.map(({ declarations, own: { homes } }) => ({ systems: ventilationOf(declarations), homes })))
-  const plants = plantsOf(every, shared, ({ declarations }) => declarations, (members, { meanGroup }) => plantInSummer(members, { group: meanGroup, sources, nextLink, ...placeAlone(members) })), of = name => plants.flatMap(plant => plant[name]), generations = [...of('generations'), ...heatOfCoils(every.flatMap(({ declarations }) => ventilationOf(declarations)))]
+  let before = 0
+  const plants = plantsOf(every, shared, ({ declarations }) => declarations, (members, { meanGroup }) => {
+    const plant = plantInSummer(members, { group: meanGroup, sources, nextLink, ...placeAlone(members) })
+    shares.push(...lossSharesOfGenerations(members, before))
+    before += plant.generations.length
+    return plant
+  }), of = name => plants.flatMap(plant => plant[name]), generations = [...of('generations'), ...heatOfCoils(every.flatMap(({ declarations }) => ventilationOf(declarations)))]
   const buildings = shared.buildings ? [...list(shared.buildings), ...generations.map(() => 0)] : []
   return { rules, numbers: complete([BUILDING_VERSION, ...list(zones), ...list(of('heating')), ...list(of('water')), 0, ...upToLast([], spacesOf(...every.map(({ whole }) => whole)), beside, generations, sources.list, buildings.length ? { numbers: buildings } : [], shares)]) }
 }
@@ -186,6 +192,7 @@ export function cepOfGroups(shared, timetables, dhs, climate) {
     const context = { ...contextOf(part, rules, part.meanGroup), standby: standbyOf(rules), sources, nextLink, ...placeAlone(members) }
     const [{ declared }] = members
     if (coolsFloors(declared)) coolers.push(coolerOf(declared, members.map(({ place }) => place), context, { place: generations.length, at: coolers.length }))
+    shares.push(...lossSharesOfGenerations(members, generations.length))
     generations.push(...generationsOf(members, context))
   })
   generations.push(...shared.electric.map(places => electricGeneration(every, places)), ...heatOfCoils(every.flatMap(({ thc }) => ventilationOf(thc))))

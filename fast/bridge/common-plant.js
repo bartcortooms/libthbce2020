@@ -121,7 +121,7 @@ function extractedAirParts({ pump, hydraulic }, { thc, group, sources, place, ho
   const { heatPump, storage, heatingBackup, boilerBackup, tanks = 1 } = pump, { extractedAir } = heatPump, sets = pump.homes === undefined ? homes : 1
   refuse(extractedAir.addsOutdoorAir, 'EQUIPMENT', 'a heat pump that mixes extracted and outdoor air')
   refuse(heatingBackup !== undefined || boilerBackup !== undefined, 'EQUIPMENT', 'a second heater behind a heat pump on extracted air')
-  refuse(storage.position.lossShare !== undefined && !globalThis.process?.env.LOSS, 'EQUIPMENT', 'a tank whose loss other homes share, of a heat pump on extracted air')
+  refuse(storage.position.lossShare !== undefined && place === undefined, 'EQUIPMENT', 'a tank whose loss other homes share, behind a heat pump of several groups')
   const { heating, ...machine } = sharedHeatPump(pump, { groupId: group.id, generationId: hydraulic.generationId, emitter: thc.emitter, hydraulic }, rules, true)
   // All equal machines and their tanks are one.
   const all = { ...machine, heating: { ...heating, identicalMachines: sets * heating.identicalMachines } }, source = sources.numberOf({ extractedAir, limited: false, sets }, place)
@@ -144,6 +144,15 @@ export function generationsOf(members, given) {
   const sorts = members.flatMap(({ declared, homes }) => otherSorts(declared).map(other => [{ declared: other, homes, place: given.nextLink() }]))
   return [...generationOf(members, given), ...sorts.flatMap(sort => generationOf(sort, given))]
 }
+/** What the losses of the tanks of these generations count for in the only group, as `lossSharesOf` in `plant.js` has those of its own equipment (AMB-367). `before`: how many generations stand in the building already. */
+export function lossSharesOfGenerations(members, before) {
+  return members.flatMap(({ declared, place }) => [declared, ...otherSorts(declared)].flatMap((sort, k) => {
+    const { pump } = plantIn(sort), share = onExtractedAir(pump) ? pump.storage.position.lossShare : undefined
+    return share === undefined ? [] : [[place, GENERATION + before + k, share]]
+  }))
+}
+/** From this number on the list of shares names a generation, and not the equipment of the group. */
+const GENERATION = 1000
 function generationOf(members, given) {
   const [{ declared }] = members, plant = plantIn(declared), { generationControl: control } = plant
   const { b, water, heaters, heatersOfWater } = plant.boiler ? boilerParts(plant, given) : (plant.rooms ? roomPumpParts : onExtractedAir(plant.pump) ? extractedAirParts : pumpParts)(plant, { ...given, thc: declared })
