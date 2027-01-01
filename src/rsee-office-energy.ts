@@ -83,7 +83,7 @@ function amongGroups(records: Records, found: Heating, generations: readonly Xml
 }
 function circuitsOf(records: Records, note: NoteOfPlant): Heating | undefined {
   const found = officeCircuitsOf(records, restartOf(records), note)
-  return found && isAll(records, found.generations) ? amongGroups(records, { heating: found.heating }, found.generations) : undefined
+  return found && isAll(records, found.generations) ? amongGroups(records, { heating: found.heating, ...(found.hotWater && { hotWater: found.hotWater }) }, found.generations) : undefined
 }
 
 /** AMB-494: indoor units of a reversible machine. Its heaters already say whether they serve other groups. */

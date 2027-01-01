@@ -79,14 +79,17 @@ export interface OfficeWarmCircuits extends Pick<OfficeNetworkHeating, 'radiator
 }
 export interface WarmCircuitsHour { /** What is asked of the generation with the losses, without what was left over. */ readonly freshWh: WattHours; readonly waterC: Celsius; readonly pumpsWh: number; readonly recovered: OfficeHeatingHour['recovered'] }
 
+/** The water of a generation: one temperature all year, or what the circuits need (Eq. 1010). `highestC`: that of the circuits at the design point (Eq. 980). */
+export const waterControlOf = (constantWaterC: number | undefined, highestC: Celsius): HydraulicHeatingGenerationControl => constantWaterC === undefined ? { kind: 'NETWORK_FOLLOWING', distributionMaximumC: highestC, generatorMaximumC: highestC }
+  : { kind: 'CONSTANT', constantWaterC: celsius(constantWaterC), distributionMaximumC: highestC, generatorMaximumC: celsius(Math.max(constantWaterC, highestC)) };
+
 /** Those circuits through the year. `hour` remembers the temperature of the water, `pipes` remembers nothing. */
 export function prepareWarmCircuits({ radiators: { pipes = NO_PIPES, ...radiators }, sharedPipes, airUnit, otherAirUnits = [], bufferFactor = 1, constantWaterC }: OfficeWarmCircuits, groupId: string, site: ExteriorBaseTemperatureSite) {
   if (!(bufferFactor >= 0 && bufferFactor <= 1)) throw new Error('bufferFactor: give b of the space around the substation or the boilers, from 0 to 1.');
   const rooms = waterCircuitOf(radiators, groupId, 'radiators', pipes, sharedPipes, site), coils = [...(airUnit ? [airUnit] : []), ...otherAirUnits].map((circuit, i) => waterCircuitOf(circuit, groupId, i ? `air-unit-${i + 1}` : 'air-unit', NO_PIPES, undefined, site));
   // Eqs. 900 and 953: the highest design temperature is the mean of the water for the radiators, and that of the departure for the unit. Eq. 980 takes the higher one.
   const highestC = celsius(Math.max(deriveUnderfloorIntergroupMaximum(rooms), ...coils.map(coil => deriveUnderfloorIntergroupMaximum(coil) + coil.nominalEmitterDropK / 2)));
-  const control = constantWaterC === undefined ? { kind: 'NETWORK_FOLLOWING', distributionMaximumC: highestC, generatorMaximumC: highestC } as const
-    : { kind: 'CONSTANT', constantWaterC: celsius(constantWaterC), distributionMaximumC: highestC, generatorMaximumC: celsius(Math.max(constantWaterC, highestC)) } as const;
+  const control = waterControlOf(constantWaterC, highestC);
   const waterOf = (circuit: HydronicRadiatorHydraulicCircuit, askedWh: number, meanIndoorAirC: typeof AROUND_C, outdoorAirC: typeof AROUND_C, relaunch: boolean) =>
     calculateHydronicRadiatorHydraulicHour(circuit, { groupId, emitterWaterRequest: wattHours(askedWh), meanIndoorAirC, outdoorAirC, unheatedBufferFactor: bufferFactor, relaunch });
   for (const circuit of [rooms, ...coils]) waterOf(circuit, 1, AROUND_C, celsius(0), false); // Refuses a circuit that the year could not calculate.

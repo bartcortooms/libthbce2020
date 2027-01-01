@@ -282,7 +282,7 @@ export const officialDifferences = {
     published: 'The heating gets the rest of the hour of each machine.',
     source: 'Annexe III §8.23.3, equation 1293',
     appliesTo: 'Several equal heat pumps that heat the rooms and one tank',
-    words: { cep: 'hot-water-time-per-machine' }, closest: ['cep'], confidence: 'HIGH',
+    words: { cep: 'hot-water-time-per-machine' }, closest: ['cep'], offices: ['cep'], confidence: 'HIGH',
     evidence: 'It fits exactly where we compared it, for two machines. Two other buildings with gas boilers behind the machines come much closer to their files.',
     effect: 'None: it is electric. With several machines the heat pumps heat less and the backup more'
   },

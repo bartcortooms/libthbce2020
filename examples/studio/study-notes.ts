@@ -326,7 +326,7 @@ const read: Partial<Record<Code, string>> = {
   OFFICE_MACHINE:
     'Une seule machine sur l’air extérieur chauffe l’eau d’un plancher et l’eau chaude, et rafraîchit le plancher l’été si le bâtiment est climatisé (annexe III, § 8.7 à 8.10, 8.23.3 et 9.14, AMB-415 à AMB-419).',
   OFFICE_CIRCUITS:
-    'Des machines sur l’air extérieur qui chauffent et rafraîchissent l’eau des ventilo-convecteurs, des planchers et de la centrale de ventilation, avec leurs canalisations et leurs pompes, et des émetteurs électriques à côté (annexe III, § 8.1.3, 8.7 à 8.12 et 8.23, AMB-422 à AMB-425).',
+    'Des machines sur l’air extérieur chauffent l’eau de radiateurs, de ventilo-convecteurs, de planchers ou de la centrale de ventilation, et rafraîchissent celle des ventilo-convecteurs et de la centrale, avec leurs canalisations et leurs pompes. Elles peuvent aussi chauffer le ballon d’eau chaude, et des émetteurs électriques peuvent les compléter (annexe III, § 8.1.3, 8.7 à 8.12, 8.23 et 9.14, AMB-422 à AMB-425 et AMB-676).',
   SEVERAL_UNITS:
     'Plusieurs centrales double flux servent les mêmes locaux. Chacune est calculée séparément, puis leur air et leur électricité s’additionnent. Aucune étude avec de telles centrales n’a encore été comparée (AMB-573).',
   SHARED_EXTRACTION:
@@ -1759,8 +1759,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_HEATING: () => [
     L('le chauffage', 'the heating'),
     L(
-      'Pour le chauffage d’un tel bâtiment, nous savons calculer une seule sorte de radiateurs électriques, des machines air/air, dont celles qui refroidissent aussi, des radiateurs sur un réseau de chaleur, sur des chaudières gaz à condensation ou sur des chaudières bois, une seule machine sur l’air extérieur pour un plancher et l’eau chaude, ou des machines sur l’air extérieur pour des ventilo-convecteurs et des planchers, si toutes leurs valeurs sont dans le fichier. Ici le chauffage est autre, ou des valeurs manquent.',
-      'For the heating of such a building we can calculate one sort of electric heaters, air-to-air machines, also those that cool, radiators on a heat network, on condensing gas boilers or on wood boilers, one machine on outdoor air for a floor and the hot water, or machines on outdoor air for fan coils and floors, if all of their values are in the file. Here the heating is different, or values are missing.'
+      'Pour le chauffage d’un tel bâtiment, nous savons calculer une seule sorte de radiateurs électriques, des machines air/air, dont celles qui refroidissent aussi, des radiateurs sur un réseau de chaleur, sur des chaudières gaz à condensation ou sur des chaudières bois, une seule machine sur l’air extérieur pour un plancher et l’eau chaude, ou des machines sur l’air extérieur pour des radiateurs, des ventilo-convecteurs et des planchers, si toutes leurs valeurs sont dans le fichier. Ici le chauffage est autre, ou des valeurs manquent.',
+      'For the heating of such a building we can calculate one sort of electric heaters, air-to-air machines, also those that cool, radiators on a heat network, on condensing gas boilers or on wood boilers, one machine on outdoor air for a floor and the hot water, or machines on outdoor air for radiators, fan coils and floors, if all of their values are in the file. Here the heating is different, or values are missing.'
     )
   ],
   OFFICE_PREHEATING: () => [
