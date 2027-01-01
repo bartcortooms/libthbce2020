@@ -74,8 +74,9 @@ import { panesOf } from './pane-words.ts'
 import { rangeBox, undecided } from './own-range.ts'
 import { asksRecharge, hasTank, hoursOpen, rechargeable, rechargeHours } from './own-water.ts'
 import { airLimits } from './air-living.ts'
-import { groundTrouble, type GroundKey } from './ground-values.ts'
-import { groundOf } from './own-ground.ts'
+import { groundQuestions, groundTrouble } from './ground-values.ts'
+import { openProducts, productQuestions } from './own-machine.ts'
+import { noiseQuestion } from './noise-form.ts'
 import { coldOf, garageWords, unitWords } from './equipment-notes.ts'
 import { inGarage } from './garage-water.ts'
 import { extractWords, onExtract } from './extract-water.ts'
@@ -200,8 +201,8 @@ const settle = (key: Decision, patch: Partial<Inputs>, known: boolean) =>
 type NumberAnswer = Exclude<keyof typeof limits, never>
 /** Says that an answer is assumed. One that was given needs no word: an emptied number is assumed again. */
 export const assumedMark = () => h('span.assumed', L('supposé', 'assumed'))
-const mark = (own: Own, ...keys: Answer[]) => (keys.some(key => own[key] !== undefined) ? null : assumedMark())
-const question = (label: Child, id: string, field: Child, tag: Child, note?: Child) =>
+export const mark = (own: Own, ...keys: Answer[]) => (keys.some(key => own[key] !== undefined) ? null : assumedMark())
+export const question = (label: Child, id: string, field: Child, tag: Child, note?: Child) =>
   h('div.ask', h('label', { for: id }, label), tag, h('span.field', field), note ? h('small', note) : null)
 export function number(key: NumberAnswer, answers: Answers, name?: string) {
   const [min, max, step] = limits[key]
@@ -252,8 +253,8 @@ export const wrong = (...keys: Answer[]) =>
 /** What the plan has answered: words in the place of the field. */
 const answered = (label: string, words: Child, note?: Child) =>
   h('div.ask', h('b', label), h('span'), h('span.field', words), note ? h('small', note) : null)
-type Option<Value> = readonly [value: Value, words: string]
-const select = <Key extends Answer>(
+export type Option<Value> = readonly [value: Value, words: string]
+export const select = <Key extends Answer>(
   key: Key,
   answers: Answers,
   options: readonly Option<Answers[Key]>[],
@@ -618,7 +619,6 @@ function checkApart(own: Own, inputs: Inputs) {
       L(`Au moins ${n(apart.least, 1)} m² : la zone de l’unité a ${reach} m² au plus.`, `At least ${n(apart.least, 1)} m²: the unit can serve ${reach} m² at most.`) // prettier-ignore
     )
 }
-export const groundQuestions: readonly GroundKey[] = ['pumpCop', 'probeM', 'groundWinter', 'groundSummer', 'floorWater', 'floorLimit'] // prettier-ignore
 /** Refuses temperatures that do not go together. */
 function checkGround(own: Own) {
   const why = groundTrouble(own)
@@ -913,15 +913,13 @@ const ofEquipment: Partial<Record<Answer, (inputs: Inputs) => boolean>> = {
 export function assumed(inputs: Inputs) {
   const described = describedBy(inputs),
     { own, answers, plan } = described,
-    // Counted apart: what the plan says, on the plan, and the questions about a heat pump on the ground, which depend on
-    // the answers.
+    // Counted apart: what the plan says, on the plan, and the questions about a product, under its setting.
     elsewhere: readonly string[] = [
-      ...groundQuestions,
+      ...productQuestions,
       ...(plan ? lengthKeys : []),
       ...(placesWindows(described) ? glassKeys : [])
     ],
-    slopes = answers.storeys === 'slopes',
-    ground = groundOf(inputs)
+    slopes = answers.storeys === 'slopes'
   const asked = answerKeys.filter(key => {
     // How the roof ends is no question of the form: only the plan offers it, and gables are the usual answer.
     if (key === 'ends' || elsewhere.includes(key)) return false
@@ -937,8 +935,7 @@ export function assumed(inputs: Inputs) {
   return (
     asked.filter(key => own[key] === undefined).length +
     guessesOf(described) +
-    ground.keys.length -
-    ground.given +
+    openProducts(inputs) +
     decisions.filter(key => relevant(key, inputs) && !own.decided?.includes(key)).length
   )
 }
@@ -1125,6 +1122,7 @@ export function renderForm(root: HTMLElement) {
       ),
       fold('more-sides', L('Fenêtres et voisins', 'Windows and neighbours'), () => [
         sideQuestions(described),
+        noiseQuestion(described, inputs),
         h('small', productWords(inputs))
       ]),
       fold('more-daily', L('Volets, couleurs et eau chaude', 'Shutters, colours and hot water'), () => [

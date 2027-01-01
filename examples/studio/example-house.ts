@@ -17,6 +17,7 @@ const own: Own = {
   example: true,
   place: '37',
   altitude: 'low',
+  noise: 'BR1',
   storeys: 'two',
   roof: 'attic',
   wet: 'one',

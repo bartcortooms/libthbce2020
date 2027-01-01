@@ -2704,6 +2704,8 @@ describe('The visitor’s own house', () => {
       await page.locator('[data-key="more-sides"]').click()
       await page.locator('#own-leftBeside').selectOption('joined')
       await page.locator('#own-backBeside').selectOption('trees')
+      await page.locator('#own-noise').selectOption('BR2')
+      expect(await page.locator('#image').innerText()).toMatch(/BR2 et BR3 donnent|BR2 and BR3 give/)
       await calculated(page)
       expect(await value(page)).not.toBe(first)
       // The part that was opened stays open, and the first answer still counts as given.
@@ -4209,6 +4211,40 @@ describe('A phone', () => {
       await page.locator('[data-key="unknown-groundSummer"]').waitFor({ state: 'detached' })
       await calculated(page)
       expect(await dh()).toBe(before)
+      expect(errors).toEqual([])
+      await close()
+    }
+  })
+  it('takes what a visitor knows of the heat pump and of the exchanger', { timeout: 120000 }, async () => {
+    for (const [size, language] of both) {
+      const inputs = { ...describedInputs({ storeys: 'two' }), heat: 'pump', water: 'same', vent: 'recovery' },
+        link =
+          '#study=' + encodeURIComponent(JSON.stringify(snapshot(true, { inputs, fig: 'cep', near: 0, hour: null }))),
+        { page, errors, close } = await visit(size, language, 'reduce', link),
+        cep = () => page.locator('#value-cep').innerText(),
+        before = await cep()
+      if (isPhone(size[0])) await openSettings(page)
+      await openRow(page, 'vent')
+      await page.locator('[data-key="exchanger-own"]').click()
+      // A percentage is asked of a certificate only.
+      expect(await page.locator('#own-recovered').count()).toBe(0)
+      await page.locator('#own-exchanger').selectOption('certified')
+      await page.locator('#own-recovered').waitFor()
+      await calculated(page)
+      expect(await cep()).not.toBe(before)
+      await sound(page, [language, 'exchanger'].join(' '))
+      await page.locator('[data-key="unknown-exchanger"]').click()
+      await page.locator('#own-recovered').waitFor({ state: 'detached' })
+      await calculated(page)
+      expect(await cep()).toBe(before)
+      if (await page.locator('#aside .back').count()) await goOn(page)
+      await openRow(page, 'heat')
+      await page.locator('[data-key="machine-own"]').click()
+      await page.locator('#own-airCop').fill('5.05')
+      await page.keyboard.press('Tab')
+      await calculated(page)
+      expect(await cep()).not.toBe(before)
+      await sound(page, [language, 'data sheet'].join(' '))
       expect(errors).toEqual([])
       await close()
     }

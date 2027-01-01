@@ -33,6 +33,9 @@ import { L, n } from './i18n.ts'
 import { answerName, checkNumber, checkWord, inRange, unknown, unreadable, WrongSetting } from './wrong-setting.ts'
 import { airLimits } from './air-living.ts'
 import { groundTrouble, groundValues } from './ground-values.ts'
+import { exchangerValues } from './exchanger.ts'
+import { machineValues } from './machine-values.ts'
+import { noises } from './noise.ts'
 import { mostLiving, roomsBy, usualLiving } from './rooms.ts'
 import type {
   HouseShape,
@@ -44,6 +47,9 @@ import type {
 } from '../../dist/index.js'
 import type { Floor, Level, Opening, PaneKey, Plan as DrawnPlan, XY } from './plan-house.ts'
 import type { GroundAnswers } from './ground-values.ts'
+import type { ExchangerAnswers } from './exchanger.ts'
+import type { MachineAnswers } from './machine-values.ts'
+import type { Noise } from './noise.ts'
 import type { LowerFacts } from './plan-upper.ts'
 import type { Inputs, Zone } from './types.ts'
 
@@ -76,10 +82,12 @@ export type Wet =
 export type Recharge = 'any' | 'night' | 'day'
 
 /** Everything a visitor can say of the house itself. Lengths are in metres, outside. */
-export interface Answers extends GroundAnswers {
+export interface Answers extends GroundAnswers, MachineAnswers, ExchangerAnswers {
   place: string
   /** The three classes of altitude of the method (Annexe III §3.1.3.4). */
   altitude: 'low' | 'middle' | 'high'
+  /** The class of the noise around the house (Annexe III §5.11). */
+  noise: Noise
   width: number
   depth: number
   storeys: Storeys
@@ -201,12 +209,21 @@ export const limits: Record<NumberAnswer, readonly [min: number, max: number, st
   groundWinter: [0, 25, 0.1],
   groundSummer: [0, 25, 0.1],
   floorWater: [15, 25, 0.1],
-  floorLimit: [5, 24.5, 0.1]
+  floorLimit: [5, 24.5, 0.1],
+  // The data sheet of a heat pump on outdoor air. A COP has two decimals there.
+  airCop: [2.5, 6.5, 0.01],
+  airKw: [2, 20, 0.1],
+  tapCop: [1.8, 4.5, 0.01],
+  splitCop: [2.5, 6.5, 0.01],
+  splitKw: [1.5, 12, 0.1],
+  /** What a certificate says of an exchanger, in %. */
+  recovered: [40, 98, 0.1]
 }
 const besides: readonly Beside[] = ['open', 'joined', 'house', 'trees']
 export const words: { readonly [Key in WordAnswer]: readonly Answers[Key][] } = {
   place: [...departments.keys()],
   altitude: ['low', 'middle', 'high'],
+  noise: noises,
   storeys: ['one', 'two', 'slopes'],
   corner: ['none', 'front-right', 'back-right', 'back-left', 'front-left'],
   roof: ['attic', 'flat'],
@@ -229,6 +246,7 @@ export const words: { readonly [Key in WordAnswer]: readonly Answers[Key][] } = 
   ],
   recharge: ['any', 'night', 'day'],
   heatedFloors: ['slab', 'both'],
+  exchanger: ['declared', 'certified'],
   frontBeside: besides,
   rightBeside: besides,
   backBeside: besides,
@@ -519,6 +537,7 @@ const sizes: Record<Storeys, readonly [number, number]> = { one: [12, 9], two: [
 const always = {
   place: '37',
   altitude: 'low',
+  noise: 'BR1',
   roof: 'attic',
   ends: 'gables',
   ceiling: 2.5,
@@ -565,12 +584,15 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
     // Between two neighbours the windows of a whole house stand in front and at the back.
     share = (name: SideName) => glazed[name] / total(free.map(side => glazed[side])),
     given = (name: SideName) => own[`${name}Glass`] ?? half((area * 18 * share(name)) / 76)
-  const { place, altitude, roof, ends, ceiling, recharge, heatedFloors } = { ...always, ...own },
+  const { place, altitude, noise, roof, ends, ceiling, recharge, heatedFloors } = { ...always, ...own },
     answers: Answers = {
       ...plan,
       ...groundValues(own),
+      ...machineValues(own),
+      ...exchangerValues(own),
       place,
       altitude,
+      noise,
       roof,
       ends,
       ceiling,

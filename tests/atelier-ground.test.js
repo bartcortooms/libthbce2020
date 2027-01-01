@@ -65,10 +65,11 @@ describe('Your probe and your heat pump', () => {
       expect(groundKeys('ground-cooled', said, { areaM2: 60, shutters })).toContain('floorLimit')
     expect(groundKeys('ground-cooled', { probeM: 100 }, floor)).not.toContain('floorLimit')
     const start = assumed(house({}, 'ground'))
-    expect(assumed(house({}, 'pump'))).toBe(start - 4)
+    // The heat pump on the air has three questions of its own in their place.
+    expect(assumed(house({}, 'pump'))).toBe(start - 4 + 3)
     expect(assumed(house({ pumpCop: 4.8, probeM: 150 }, 'ground'))).toBe(start - 2)
     // Beside another heating they are not asked, and the example is known in full.
-    expect(assumed(house({ pumpCop: 4.8 }, 'pump'))).toBe(start - 4)
+    expect(assumed(house({ pumpCop: 4.8 }, 'pump'))).toBe(start - 4 + 3)
     expect(assumed({ ...example, heat: 'ground', water: 'same' })).toBe(0)
   })
   it('refuses values that do not go together in a file, with a sentence', () => {

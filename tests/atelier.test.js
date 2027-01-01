@@ -2548,9 +2548,10 @@ describe('A described house', () => {
     const { own, answers } = describedBy(describedInputs({}))
     expect(own).toEqual({})
     // The need of the living room in the cold follows from the built house: 0 says that nobody gave it, and is no entry.
-    const { cold, ...first } = answers
-    expect(cold).toBe(0)
-    expect(fits('cold', 0)).toBe(false)
+    // The COP of a split is the same: 0 takes the default of the method.
+    const { cold, splitCop, ...first } = answers
+    expect([cold, splitCop]).toEqual([0, 0])
+    expect([fits('cold', 0), fits('splitCop', 0)]).toEqual([false, false])
     for (const [key, value] of Object.entries(first)) expect(fits(key, value), key).toBe(true)
     // 12 × 9 m outside with walls of 35 cm: 11.3 × 8.3 m inside, of which 95 % is useful.
     expect(answers.area).toBe(89)
