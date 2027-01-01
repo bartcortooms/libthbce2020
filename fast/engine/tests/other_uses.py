@@ -1,4 +1,4 @@
-"""Calculates the Bbio of a school, a nursery, a sports hall and a canteen with the program of the specification, spec/tools/join.py, which reads the components.
+"""Calculates the Bbio of a school, a nursery, a sports hall, a canteen and other uses with the program of the specification, spec/tools/join.py, which reads the components.
 The specification itself has whole years of offices only. All values are invented, and each building has something that the others have not.
 
     python3 fast/engine/tests/other_uses.py FOLDER [NAME...]     # an empty folder for a copy of the specification. Without a name all of them. Writes tests/other-uses.json
@@ -12,6 +12,7 @@ from pathlib import Path
 
 import yaml
 
+from times_of_uses import restaurant
 from two_of_a_kind import venetian_blinds
 
 HERE = Path(__file__).resolve().parent
@@ -71,6 +72,20 @@ BUILDINGS['canteen-cooled-for-the-meals'] = BUILDINGS['canteen'] | {'cooled_from
 BUILDINGS['office-with-venetian-blinds'] = {'house': {}, 'build': venetian_blinds, 'rooms': [['office', 0.62, 0.8], ['meeting-room', 0.12, 0.7], ['circulation', 0.22, 0.15], ['toilets', 0.04, 0]]}
 
 
+# Of the restaurants only the one that is open all day (13) has people at night, and only for the ceiling fans: the Bbio of 13 to 16 differs by the timetables alone.
+BUILDINGS['restaurant'] = {
+    'house': {'Usage_number': '13', 'Pocc': 0.9, 'h_zone': 3.2, 'expo_BR': 'BR2', 'origine_Q_4Pa': 'default'},
+    'every_window': {'protection': 'shutter'},
+    'rooms': [['restaurant', 0.66, 0.8], ['kitchen', 0.24, 0.2], ['service-room', 0.1, 0]],
+    'times': restaurant,
+}
+BUILDINGS['private-sports-hall'] = {
+    'house': {'Usage_number': '28', 'Pocc': 0.9, 'h_zone': 7.0, 'V': 2600, 'origine_Q_4Pa': 'default'},
+    'windows': {'south': {'type_baie_l': 0}},
+    'rooms': [['sports-hall', 0.65, 0.7], ['toilets-and-changing-rooms', 0.15, 0.2], ['showers', 0.05, 0], ['circulation', 0.1, 0.5], ['service-room', 0.05, 0]],
+}
+
+
 def cooled_for_the_meals(times, meals):
     t = copy.deepcopy(times)
     for day in t['tables']['p_fr']['week']:
@@ -92,7 +107,7 @@ def main():
     out = json.loads(file.read_text()) if sys.argv[2:] else {'about': 'Written by other_uses.py. Buildings and timetables are invented.', 'timetables': times, 'buildings': {}}
     for name in sys.argv[2:] or BUILDINGS:
         own = BUILDINGS[name]
-        mine = cooled_for_the_meals(times, own['cooled_from_to']) if 'cooled_from_to' in own else None
+        mine = cooled_for_the_meals(times, own['cooled_from_to']) if 'cooled_from_to' in own else own['times'](json.loads((data / f'{OFFICE}-timetables.json').read_text())) if 'times' in own else None
         if mine:
             (data / f'{name}-timetables.json').write_text(json.dumps(mine))
         if 'component' in own:

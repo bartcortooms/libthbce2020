@@ -272,6 +272,13 @@ pub const SCHOOL_ROOMS: Kinds = &[
 ];
 pub const CANTEEN_ROOMS: Kinds = &[("restaurant", 0.7, 0.8, [9.0, 0.2, 4.0, 4.0, 1.0, 0.0, 0.0]), ("kitchen", 0.22, 0.3, [11.0, 0.1, 1.0, 2.0, 2.0, 0.0, 0.0]), ("service-room", 0.08, 0.0, [5.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0])];
 pub const SPORTS_ROOMS: Kinds = &[("sports-hall", 0.75, 1.0, [8.0, 0.2, 4.0, 3.0, 1.0, 0.0, 0.0]), ("showers", 0.15, 0.4, [5.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]), ("circulation", 0.1, 0.25, [3.0, 0.1, 3.0, 1.0, 1.0, 0.0, 0.0])];
+/// The timetables of a building of `other-uses.json` that has its own.
+#[allow(dead_code)]
+pub fn own_timetables(name: &str) -> Option<String> {
+    Some(read("tests/other-uses.json").get("buildings")?.get(name)?.get("timetables")?.text())
+}
+/// For the uses 13 to 16.
+pub const RESTAURANT_ROOMS: Kinds = &[("restaurant", 0.66, 0.8, [9.0, 0.2, 4.0, 4.0, 1.0, 0.0, 0.0]), ("kitchen", 0.24, 0.2, [11.0, 0.1, 1.0, 2.0, 2.0, 0.0, 0.0]), ("service-room", 0.1, 0.0, [5.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0])];
 
 /// `office-heated-and-cooled-by-its-air-units`: the rooms on the east and on the west side, which share a unit of type 4, and the meeting rooms with one of type 3.
 pub const AIR_UNITS: &str = "office-heated-and-cooled-by-its-air-units";
