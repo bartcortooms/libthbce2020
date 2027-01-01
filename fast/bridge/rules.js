@@ -1,8 +1,9 @@
 // Which rules of the library's register `officialDifferences` this calculation knows, by their id. A test compares the two:
 // a new rule in the register is in neither list, so the test fails until somebody decides.
 
-/** Readings of the library for every calculation that the engine does not have as its own. AMB-219: people who overrule the control of a Venetian blind see night when no light falls on the window. */
-export const READINGS = ['venetian-blinds.day-of-an-overruled-window=the-light']
+/** Readings of the library for every calculation that the engine does not have as its own. AMB-219: people who overrule the control of a Venetian blind see night when no light falls on the window.
+ * AMB-081: in a restart a boiler behind a heat pump loses nothing among the rooms for their heating. */
+export const READINGS = ['venetian-blinds.day-of-an-overruled-window=the-light', 'combustion-boiler.losses-for-heating-in-a-restart=taken-off']
 
 /** Known, for the Bbio. The engine has a field with the same id for each (`engine/src/rules.rs`), but for those with a reason and for `bridge`: that asks the engine for an option under another name, or changes what goes in. */
 export const supported = {

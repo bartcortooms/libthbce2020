@@ -59,11 +59,10 @@ describe('a second tank with a gas boiler behind the tank of a heat pump, for fo
     for (const [kind, count] of Object.entries(seen)) expect(count, kind).toBeGreaterThan(100)
   })
 
-  // The fast calculation leaves out what the boiler uses at rest while the heating restarts (p. 670), and the library counts it (AMB-081).
-  it('has the same DH and nearly the same Cep in the fast calculation', async () => {
+  it('has the same DH and Cep in the fast calculation', async () => {
     const fast = await loadFast()
     near(fast.dh(study).dh, report.dh.value, 'DH', 1e-8)
-    near(fast.cep(study).cep, report.cep.value, 'Cep', 2e-3)
+    near(fast.cep(study).cep, report.cep.value, 'Cep', 1e-8)
   })
 
   it('counts the gas once in Cep', () => {
