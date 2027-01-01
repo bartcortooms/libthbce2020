@@ -316,7 +316,7 @@ THE_HALL = 'g2'      # the meeting rooms
 def through_a_real_hall(j):
     flows = dict(zip(j.home.groups, map(small, j.now['zone-air-balance', '']['q_m_hall'])))
     end = lambda g: j.now['group-heat-balance', f'{g}/real-power']['theta_i_end'] if g in j.giving else 0
-    water = lambda g: (j.prev.get(('water-balance-of-a-group', g)) or {}).get('omega_i_end', j.first_omega)
+    water = lambda g: (j.prev.get(('water-balance-with-drying', g)) or j.prev.get(('water-balance-of-a-group', g)) or {}).get('omega_i_end', j.first_omega)
     if j.group == THE_HALL:
         others = [g for g in j.home.groups if g != THE_HALL]
         return {'origin': ['group'] * len(others), 'q_m': [flows[g] for g in others], 'theta_o': [end(g) for g in others], 'omega_o': [water(g) for g in others]}
@@ -338,6 +338,18 @@ def with_a_real_hall(join):
     return join
 
 
+def with_the_air_of_both_calculations(plan, year, house, things):
+    """A unit that heats blows in more air than in its first calculation, and the rooms get the humidity of both, as in the use of energy (p. 358). The specification keeps the first air in the summer (how_to_use of air-for-the-balance-of-water)."""
+    given = yaml.safe_load((SPEC / 'year' / 'buildings' / 'office-heated-and-cooled-by-its-air-units.yaml').read_text())['given']
+    plan['given'] += [{k: v for k, v in one.items() if k != 'in'} for one in given if one.get('input', '').startswith('air-for-the-balance-of-water@')]
+    for group in ('east', 'west', 'meeting-rooms'):
+        steps = [f'air-for-the-balance-of-water@{group}', f'water-balance-with-drying@{group}']
+        year['without'] = [one for one in year['without'] if one not in steps]
+        year['order']['hour'] += steps
+        # Nothing cools, so nothing dries the air.
+        plan['data'].append(row(f'air-for-the-{group}', 'water-balance-with-drying', Rat_eff_fr=1, Q_m_recirc=0, Q_m_recirc_eff=0, omega_sat=0.01))
+
+
 def main():
     folder = Path(sys.argv[1])
     there = folder / 'spec'
@@ -349,6 +361,7 @@ def main():
                               ('office-with-windows-that-open-by-themselves', OFFICE, with_windows_that_open_by_themselves), ('office-with-venetian-blinds', OFFICE, venetian_blinds),
                               ('office-with-a-hall-and-a-sunspace', 'office-heated-and-cooled-by-its-air-units', with_a_hall_and_a_sunspace),
                               ('office-with-an-extraction-beside-its-unit', 'office-heated-and-cooled-by-its-air-units', with_an_extraction_beside_its_unit),
+                              ('office-with-the-air-of-both-calculations', 'office-heated-and-cooled-by-its-air-units', with_the_air_of_both_calculations),
                               ('two-kinds-of-water-heater', SPLIT, two_kinds_of_water_heater),
                               ('warm-floor-and-electric-heaters', FLOOR, warm_floor_and_electric_heaters)]:
         if name not in (sys.argv[2:] or [name]):
@@ -359,7 +372,7 @@ def main():
         plan = yaml.safe_load((data / f'{base}.yaml').read_text())
         about = yaml.safe_load((there / 'buildings' / f'{base}.yaml').read_text())
         year = copy.deepcopy(plan['calculations']['Th-D'])
-        year['checks'] = [c for c in year['checks'] if known or 'window' in c['name']]
+        year['checks'] = [c for c in year['checks'] if known or 'window' in c['name'] or build is with_the_air_of_both_calculations]
         plan['data'] += year.pop('data', [])
         plan['given'] = plan.get('given', []) + year.pop('given', [])
         year['hours'] = {'adaptive': {'after': 4000, 'first_with': '[zone-schedules.i_occ_zone] == 1 and [legal-time.jsem] == 2'}}
@@ -369,6 +382,8 @@ def main():
         for part in ('has_none', 'left_out', 'expected'):      # what they say is about the first building
             about[part] = []
         build(plan, year, house, about['things'])
+        if build in (with_a_hall_and_a_sunspace, with_an_extraction_beside_its_unit):
+            with_the_air_of_both_calculations(plan, year, house, about['things'])
         (data / f'{name}-house.json').write_text(json.dumps(house))
         (data / f'{name}.yaml').write_text(yaml.safe_dump(plan, sort_keys=False))
         (there / 'buildings' / f'{name}.yaml').write_text(yaml.safe_dump(about, sort_keys=False))
