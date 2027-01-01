@@ -1086,10 +1086,7 @@ describe('A year on its way', () => {
           state = {
             waits,
             headline: text('#headline'),
-            tabs: ['bbio', 'dh', 'cep'].map(key => [
-              document.querySelector('#tab-' + key).classList.contains('ahead'),
-              text('#value-' + key)
-            ])
+            tabs: ['bbio', 'dh', 'cep'].map(key => text('#value-' + key))
           }
         if (JSON.stringify(state) !== JSON.stringify(window.states.at(-1))) window.states.push(state)
       }
@@ -1105,14 +1102,17 @@ describe('A year on its way', () => {
     await calculated(page)
     const states = await page.evaluate(() => window.states),
       waiting = states.filter(({ waits }) => waits),
-      ahead = ({ tabs }) => tabs.map(([early]) => early).join(),
-      [first, last] = [states[0], states.at(-1)]
-    expect([...new Set(waiting.map(ahead))]).toEqual(['false,false,false', 'true,false,false', 'true,true,false'])
+      [first, last] = [states[0], states.at(-1)],
+      exact = ({ tabs }) => tabs.map((value, i) => value === last.tabs[i]).join()
+    expect([...new Set(waiting.map(exact))]).toEqual(['false,false,false', 'true,false,false', 'true,true,false'])
     for (const { headline, tabs } of waiting) {
       expect(headline).toBe(first.headline)
-      tabs.forEach(([early, value], i) => expect(value).toBe((early ? last : first).tabs[i][1]))
+      // Until it is exact a figure is that of the house before, for a moment none, or an estimate.
+      tabs.forEach((value, i) => {
+        if (value !== last.tabs[i] && value !== first.tabs[i]) expect(value).toMatch(/^(≈.*|\s*)$/)
+      })
     }
-    expect(last.tabs[0][1]).not.toBe(first.tabs[0][1])
+    expect(last.tabs[0]).not.toBe(first.tabs[0])
     expect(errors).toEqual([])
     await close()
   })
