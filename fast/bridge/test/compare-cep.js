@@ -20,15 +20,6 @@ const theirs = {
   tankBottomC: [50, hour => hour.storage?.zoneTemperaturesC[0]], tankTopC: [50, hour => hour.storage?.zoneTemperaturesC[3]]
 }
 
-/** With a buffer tank, the power at rest of the heat pump outside the heating season stands under the hot water in the library and under the heating here (docs/fast.md). So only the two together are compared. */
-function together(hours) {
-  const width = hourColumnsCep.length, [heating, water] = ['heatingWh', 'hotWaterWh'].map(name => hourColumnsCep.indexOf(name)), sums = hours.slice()
-  for (let at = 0; at < sums.length; at += width) { sums[at + heating] += sums[at + water]; sums[at + water] = 0 }
-  return sums
-}
-const bothIn = ({ heating, hotWater, ...others }) => ({ ...others, heating: heating + hotWater, hotWater: 0 })
-const rowTogether = row => ({ ...row, electricityWh: { ...row.electricityWh, heating: row.electricityWh.heating + row.electricityWh.ecs, ecs: 0 } })
-
 function hoursApart(rows, ours, tolerance) {
   const width = hourColumnsCep.length
   let most = 0, first
@@ -56,18 +47,17 @@ function boughtOf(detail) {
 export async function compareCep(study, tolerance = 1e-8) {
   const report = await T.simulate(study, { indicators: ['cep', 'cepNr'], hours: 'all' })
   if (report.cep?.value === undefined || report.cepNr?.value === undefined) return { library: JSON.stringify(report.cep).slice(0, 300) }
-  const buffered = report.hours.energy[0].bufferTank !== undefined, one = buffered ? bothIn : found => found
-  const rows = buffered ? report.hours.energy.map(rowTogether) : report.hours.energy, bought = one(boughtOf(report.cep.detail))
+  const rows = report.hours.energy, bought = boughtOf(report.cep.detail)
   const apart = found => Math.max(Math.abs(found.cep - report.cep.value), Math.abs(found.cepNr - report.cepNr.value),
-    ...Object.entries(bought).map(([name, value]) => Math.abs(value - one(found.bought)[name])))
+    ...Object.entries(bought).map(([name, value]) => Math.abs(value - found.bought[name])))
   let own, led
   try {
     preparedCep(study)
     own = fast.cep(study, { hours: true })
     led = fast.cep(study, { hours: true, follow: Float64Array.from(rows.flatMap(({ end, humidityKgPerKg }) => [end.airC, end.surfaceC, end.massC, humidityKgPerKg])) })
   } catch (error) { return { refused: error.code ? error.message : String(error) } }
-  const hours = found => buffered ? together(found.hours) : found.hours, free = hoursApart(rows, hours(own), tolerance)
-  return { value: report.cep.value, result: apart(own), free: free.most, ...(free.first ? { freeFirst: free.first } : {}), ledResult: apart(led), ...hoursApart(rows, hours(led), tolerance) }
+  const free = hoursApart(rows, own.hours, tolerance)
+  return { value: report.cep.value, result: apart(own), free: free.most, ...(free.first ? { freeFirst: free.first } : {}), ledResult: apart(led), ...hoursApart(rows, led.hours, tolerance) }
 }
 
 /** The heat pump that heats the air of the rooms also heats the tank, in place of the machine of its own that the tank had (AMB-300). */
