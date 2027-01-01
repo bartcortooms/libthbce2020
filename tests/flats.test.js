@@ -58,8 +58,8 @@ describe('hot water of a flat', () => {
   })
 
   it('draws the weeks and hours of sheet LC', () => {
-    // A weekday has 0.143 of the week and a day of the weekend too: 1.001 in all. 26 weeks at 1.05, 25 at 0.95, one at 0, and 31 December.
-    expect(litres(flat(60)) / 727.16).toBeCloseTo((26 * 1.05 + 25 * 0.95) * 1.001 + 0.143, 6)
+    // A weekday has 0.143 of the week and a day of the weekend too: 1.001 in all. 26 weeks at 1.05, 25 at 0.95, one at 0, and 31 December at 1.05, as the first week of January (AMB-315).
+    expect(litres(flat(60)) / 727.16).toBeCloseTo((26 * 1.05 + 25 * 0.95) * 1.001 + 0.143 * 1.05, 6)
     const drawn = usage => year.filter(i => getResidentialDhWaterDraw(i, 10, usage)).length
     // Eight hours a day instead of seven, on 358 days.
     expect(drawn(UsageType.COLLECTIVE_HOUSING)).toBe(8 * 358)
