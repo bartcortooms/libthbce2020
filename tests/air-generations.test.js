@@ -10,7 +10,7 @@ import { askedOfAirGenerations, calculateAirGenerationsHour, prepareAirGeneratio
 import { calculateDryingOfRooms, modulatedCoil } from '../dist/method/core/thermal-model/air-drying.js'
 import { resolveAirUnitWithHeaters } from '../dist/method/core/thermal-model/air-unit-with-heaters.js'
 import { thcEffectiveSeasonType } from '../dist/method/simulation/residential-thc-hour.js'
-import { coilsOfHour } from '../dist/method/simulation/thc-indoor-fans.js'
+import { coilsOfHour, dryingOfGenerations } from '../dist/method/simulation/thc-indoor-fans.js'
 import { expectSameInFast } from './fast-beside-library.js'
 import { branchOf, codes, component, cooled, heatersOf, leaves, replaced, run, together } from './rsee-homes.js'
 
@@ -116,6 +116,20 @@ describe('several generations behind the units of a group', () => {
     it('needs all the homes that it names', () => expect(() => hour(shared, own)).toThrow('5 homes'))
   })
 
+  it('get the cold that dries the air at their own coils (Eqs. 828, 836 and 837)', () => {
+    // 300 kg of still air with 10 g/kg, of which the first coil dries 180 kg and the second 120 kg. A coil takes water as long as the air has more than its own w:
+    // kg of air × (0.010 − w) × (1 − e^(−kg/s × 3600 / kg of air)), and 2500 kJ for each kilogram. So 0.25157 kg at 8 g/kg, and 0.05414 kg at 9 g/kg.
+    const { ofRooms } = calculateDryingOfRooms({ groupId: 'group', endHour: 1, previous: { groupId: 'group', endHour: 0, humidity: 0.01 }, volume: 250, previousAirDensity: 1.2, inlets: [], internalProductionKgPerS: 0, dehumidification: 'NONE' },
+      [{ share: 0.6, coil: { cooledAirKgPerS: 0.06, saturatedHumidity: 0.008 } }, { share: 0.4, coil: { cooledAirKgPerS: 0.02, saturatedHumidity: 0.009 } }])
+    expect(ofRooms).toEqual([expect.closeTo(174.701, 3), expect.closeTo(37.599, 3)])
+    const all = prepareAirGenerations(generator(machine('a', 3000, 1800), { share: both(0.6), otherGenerations: [{ ...machine('b', 2000, 1200), generationId: 'two', share: both(0.4) }] }))
+    const drying = dryingOfGenerations({ modulatedCoils: [{ generationId: 'one' }, { generationId: 'two' }] }, ofRooms)
+    const asked = askedOfAirGenerations(all, startOfAirGenerations(all, both(0)), { ...need, homes: 2, fresh: { heating: 0, cooling: 1000 }, drying })
+    // Of 1000 Wh for the temperature 600 and 400, and each its own drying, for two homes.
+    expect(asked.map(({ fresh }) => fresh.cooling)).toEqual([expect.closeTo(2 * 774.701, 2), expect.closeTo(2 * 437.599, 2)])
+    expect(dryingOfGenerations({ modulatedCoils: [{ share: 1 }] }, [5])).toBeUndefined()
+  })
+
   it('are declared in full, each with a name and a part of its own', () => {
     const paths = change => assessAirToAirCoolingDeclaration(generator(machine('a', 4000, 3000), change)).map(({ inputPath }) => inputPath), two = { ...machine('b', 2000, 1500), generationId: 'two', share: both(0.4) }
     expect(paths({ share: both(0.6), otherGenerations: [two] })).toEqual([])
@@ -127,6 +141,10 @@ describe('several generations behind the units of a group', () => {
     expect(paths({ share: both(0.6), otherGenerations: [{ ...two, groupId: 'x' }] })).toEqual(['.otherGenerations[0].groupId'])
     expect(paths({ homes: 2.5 })).toEqual(['.homes'])
     const fans = coil => ({ indoorUnits: 'DUCTED', indoorFans: { control: 'STOPS_WITHOUT_NEED', highSpeedW: 3, middleSpeedW: 2, lowSpeedW: 1, modulatedCoils: [{ share: 1, highSpeedM3PerHour: 3, middleSpeedM3PerHour: 2, lowSpeedM3PerHour: 1, ...coil }] } })
+    const coil = (generationId, share) => ({ generationId, share, highSpeedM3PerHour: 3, middleSpeedM3PerHour: 2, lowSpeedM3PerHour: 1 })
+    const coils = (...modulatedCoils) => paths({ ...fans({}), indoorFans: { ...fans({}).indoorFans, modulatedCoils }, share: both(0.6), otherGenerations: [two] })
+    expect([coils(coil('two', 0.4), coil('one', 0.6)), coils(coil('one', 0.6), coil(undefined, 0.4)), coils(coil('one', 0.6), coil('three', 0.4)), coils(coil('one', 0.5), coil('two', 0.5))])
+      .toEqual([[], ['.indoorFans.modulatedCoils[1].generationId'], ['.indoorFans.modulatedCoils[1].generationId'], ['.indoorFans.modulatedCoils']])
     expect([paths(fans({})), paths(fans({ share: 0.9 })), paths(fans({ lowSpeedM3PerHour: 0 }))]).toEqual([[], ['.indoorFans.modulatedCoils'], ['.indoorFans.modulatedCoils[0].lowSpeedM3PerHour']])
   })
 })
@@ -161,7 +179,16 @@ describe('a flat of a study file with two machines', () => {
     for (const use of ['heating', 'cooling']) near(two.finalEnergy.detail.annual.electricity.consumed[use], one.finalEnergy.detail.annual.electricity.consumed[use], use)
     near(two.cep.value, one.cep.value, 'Cep')
     expect(two.dh.value).toBe(one.dh.value)
-    await expectSameInFast(two, imported.declaration)
+  }, 60000)
+
+  it('gives each machine the drying of its own coil, as the fast calculation does (Eqs. 828 and 837)', async () => {
+    // The fan of the second unit moves little air, so its coil is colder and dries more.
+    const change = [[/<Q_v_recirc_MV>600</g, '<Q_v_recirc_MV>120<'], [/<Q_v_recirc_PV>400</g, '<Q_v_recirc_PV>80<']]
+    const { declaration, blockers } = importRseeEnergy(change.reduce((xml, [from, to]) => replaced(xml, from, to), withFans(onTwoMachines()))), { generator: found } = component(declaration, 'air-units')
+    expect(codes(blockers)).toEqual([])
+    expect(found.indoorFans.modulatedCoils.map(({ generationId }) => generationId)).toEqual([found.generationId, found.otherGenerations[0].generationId])
+    // By the part of the cold of each machine the Cep would be 0.002 lower.
+    await expectSameInFast(await run(declaration), declaration, undefined, 2e-4)
   }, 60000)
 
   it('is refused when both machines must follow an order of their own', () => {
