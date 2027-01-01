@@ -163,7 +163,7 @@ impl Place {
         if too_small && !goes_on {
             return Err("hot water: the tank stays below 55 °C for more than 168 hours".into());
         }
-        answer.cold_tank = too_small;
+        answer.cold_tank = too_small || plant.cold_buffer();
         answer.hours_extreme = plant.counts.hours_extreme;
         Ok(answer)
     }
@@ -171,6 +171,8 @@ impl Place {
 
 impl Desk {
     /// `follow`: nothing, or air, surface, mass and moisture at the end of every hour of another calculation.
+    ///
+    /// The answer: the uses of electricity, then those bought, gas, panels, the flag of a tank that stayed too cold, the hours with water in the pipes below -50 or above 100 °C (always there, 0 if that never happens), and the hours of the year if asked.
     pub fn cep(&mut self, place: usize, rules: usize, house: &[f64], follow: &[f64], every_hour: bool) -> R<Vec<f64>> {
         let (_, r, s) = self.rules.get(rules).ok_or("flat: no such set of rules")?;
         let p = self.places.get_mut(place).and_then(Option::as_mut).ok_or("flat: no such place")?;
@@ -182,12 +184,8 @@ impl Desk {
                 hours.extend_from_slice(h);
             }
         })?;
-        let mut v = [&a.used[..], &a.bought, &a.gas, &a.panels, &[a.cold_tank as u8 as f64]].concat();
+        let mut v = [&a.used[..], &a.bought, &a.gas, &a.panels, &[a.cold_tank as u8 as f64, a.hours_extreme as f64]].concat();
         v.append(&mut hours);
-        // Only if it happens, as the last number.
-        if a.hours_extreme > 0 {
-            v.push(a.hours_extreme as f64);
-        }
         Ok(v)
     }
 }

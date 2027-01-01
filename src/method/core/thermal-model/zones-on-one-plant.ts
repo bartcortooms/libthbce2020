@@ -141,7 +141,7 @@ export function pipesOfTwoZonesHour(pipes: SharedHeatingPipes, own: ZoneCircuitH
   if (needed === 0) return { insideLossWh: 0, outsideLossWh: 0, pumpWh: 0, warmingWh: 0, meanWaterC: WATER_AT_REST_C };
   const departureC = Math.max(own.departureC, other.circuit.departureC), flow = Math.max(needed, sum('residualFlowM3PerHour'));
   const returnC = (both.reduce((total, circuit) => total + circuit.flowM3PerHour * circuit.returnC, 0) + (flow - needed) * departureC) / flow;
-  const meanWaterC = celsius((departureC + returnC) / 2);
+  const meanWaterC = (departureC + returnC) / 2 as Celsius; // AMB-419: above 100 °C too
   const whole = sharedHeatingPipesHour({ ...pipes, homes: 1 }, { lossModulation: Math.max(own.lossModulation, other.circuit.lossModulation),
     effectiveFlowM3PerHour: flow, nominalFlowM3PerHour: sum('nominalFlowM3PerHour'), meanWaterC, outdoorAirC })!;
   const share = demandShare(own.askedWh, other.circuit.askedWh, zone.areaShare) / zone.homes;
@@ -156,5 +156,5 @@ export function temperatureOperandsOfPlant<Control extends { readonly distributi
   const { zone: { homes }, other, carry } = beside;
   return { control: { ...own.control, distributionMaximumC: celsius(Math.max(own.control.distributionMaximumC, other.designMeanC)) }, relaunch: own.relaunch || other.relaunch,
     freshRequest: wattHours(own.freshRequest * homes + other.heatingWh), priorCarry: wattHours(own.priorCarry * homes + carry.heatingWh),
-    networkMeanC: celsius(Math.max(own.networkMeanC, other.networkMeanC)) };
+    networkMeanC: Math.max(own.networkMeanC, other.networkMeanC) as Celsius };
 }

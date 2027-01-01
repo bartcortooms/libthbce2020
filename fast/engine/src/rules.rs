@@ -101,6 +101,8 @@ rules! {
     negative_base: NegativeBase = "extract-ventilation-of-a-dwelling.negative-normal-flow" { Keep = "keep-it", Zero = "at-least-0" }
     rest_beside_water: RestBesideWater = "heat-pump-in-an-hour.power-at-rest-beside-hot-water" { TimeLeft = "time-left", WholeHour = "whole-hour" }
     thermostat_losses: ThermostatLosses = "tank-thermostat.which-losses" { HourBefore = "hour-before", ThisHour = "this-hour" }
+    /// Only for a tank of heating water, `buffer.rs`: whether its heater keeps it warm outside the heating season.
+    summer_buffer: SummerBuffer = "tank-thermostat.days-without-hot-water" { StaysWarm = "stays-warm", SwitchedOff = "switched-off" }
     exactly_warm: ExactlyWarm = "tank-draw.exactly-warm-enough" { Warmer = "warmer", AtLeast = "at-least-as-warm" }
     single_restart: SingleRestart = "heat-of-several-heaters.only-heater-in-a-restart" { AsPrinted = "as-printed", Counts = "not-for-a-single-heater" }
     waiting_demand: WaitingDemand = "generation-control.demand-outside-the-season" { Waits = "it-waits", Dropped = "it-is-dropped" }

@@ -10,6 +10,7 @@ use crate::gas_water::GasHeater;
 use crate::flat::{Reader, R};
 use crate::air::Inlets;
 use crate::boiler::{Boiler, Flue, Fuel, Loading};
+use crate::buffer::Buffer;
 use crate::calendar::HOURS;
 use crate::cooled_floor::{CooledFloor, CooledFloorData, FloorPump};
 use crate::ground::{Ground, GroundPipes, GroundPump};
@@ -304,15 +305,23 @@ pub(crate) fn equipment(rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equi
 /// The same without the ventilation, which moves no air then.
 ///
 /// Kind 2 of the hot water is the heat pump of the rooms, with the tank, the exchanger, the table for hot water, its limits and `counted` of `water_of_a_tank`. It goes with these kinds of heating:
-/// - 1, a machine on the water of the heating;
+/// - 1 or 7, a machine on the water of the heating;
 /// - 4, a machine that blows warm air (Machine::HeatingAir);
 /// - 5, if the first of the heaters is such a machine (2 in its list) and all others are electric (0). The first heater makes the hot water;
-/// - 0, in the summer comfort only. Nothing of the heating is asked there, and the air around the tank follows the heating season all the same (p. 670).
+/// - 0 or 8, in the summer comfort only. Nothing of the heating is asked there, and the air around the tank follows the heating season all the same (p. 670).
 ///
 /// Behind the machine of kind 1 for the rooms stands its backup: 0 nothing, 1 electric heaters and W, 2 a boiler with the same numbers as heating of kind 2 behind its pipes: eight for the
 /// boiler, its flue and its place, or 3 a wood boiler, `wood_boiler` and its place. That boiler gives the rooms what the machine could not, in the same hour (pp. 678 to 681), and may be the second heater of the tank, see `tank`.
 ///
 /// Heating of kind 6 is a wood boiler on the water of the heating: the same numbers as kind 2, with those of `wood_boiler` in the place of the eight and the flue.
+///
+/// Heating of kind 7 is that of kind 1 with circuits of their own for several emitters (Eqs. 796 to 810, pp. 519 to 524, and p. 656), such as a heated floor and radiators, with a buffer tank (`buffer.rs`), or with both. In the place of the one network stands the list of the circuits, one or more.
+/// Each has its part of the heat that is asked of the pipes: `Rat_eff_ch / (1 - P_per)` of its emitter divided by the sum of these, so that all are 1 together; and its pipes, the numbers of `network`, with the same coldest day in each. They join at the heat pump or the tank: the warmest
+/// departure counts, and the returns mix (Eqs. 903 to 907, pp. 597 and 598). The emitter of the group is that of all circuits. Then come the flag and the temperature of the heater, the machine, its backup and a boiler as with kind 1, and behind them, before the boiler for hot water alone if there is one,
+/// the flag of a buffer tank, and with 1 its place (flag inside, and `b` of the space around it) and the numbers of `buffer.rs`. All circuits get their water from that tank, and its heat pump stands in front of it. The backup stands behind it and warms the water of the circuits further.
+/// The same heat pump may make the hot water, kind 2, in a tank of its own, which comes first in the hour. It goes with everything else that kind 1 goes with.
+///
+/// Heating of kind 8 is for the summer comfort only: that of kind 0, whose machine is not described, with a buffer tank, whose losses warm the rooms: its place and its numbers as with 7. The setpoint is then not checked against the pipes.
 ///
 /// Kind 3 of the hot water is the boiler of the rooms that warms it while it is drawn, and kind 7 a tank that this boiler warms: the tank, and its exchanger (lowest zone from 1, height as a part of the tank, W/K).
 /// That boiler is the heating of kind 2 or 6, or the one behind the heat pump of kind 1, backup 2 or 3: then it makes the hot water alone, first in the hour, and the heat pump has no part in it, as in a hybrid of the kinds 1 and 2 on p. 1431.
@@ -346,19 +355,32 @@ pub(crate) fn heaters(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equip
     };
     // The heating: heaters whose energy does not count, a heat pump on the water of the heating, a boiler on it, electric heaters, or a
     // heat pump that blows warm air. A stove or such a heat pump may heat a part of the house, and electric heaters of their own the rest.
-    let source = r.index(6)?;
+    let source = r.index(8)?;
+    let on_water = matches!(source, 1 | 7);
     let mut system = HeatingSystem { backup: None, then_boiler: false, emitters: vec![0], nets: Vec::new(), constant: None, source: HeatSource::Joule(f64::INFINITY) };
     let mut burns_wood = source == 6;
     let (mut boiler, mut boiler_power, mut boiler_place, mut coldest) = (None, 0.0, Place::Inside, None);
-    if source == 1 || source == 2 || source == 6 {
-        let (net, cold) = network(r)?;
+    let mut shares = vec![1.0];
+    if on_water || source == 2 || source == 6 {
+        let (net, cold) = if source == 7 {
+            let mut all = r.many(100, |r| Ok((r.num()?, network(r)?)))?;
+            if all.is_empty() || all.iter().any(|(share, n)| !(*share > 0.0) || n.1 != all[0].1.1) || !((all.iter().map(|c| c.0).sum::<f64>() - 1.0).abs() < 1e-9) {
+                return Err("flat: circuits of heating have parts above 0 that are 1 together, and one coldest day".into());
+            }
+            shares = all.iter().map(|c| c.0).collect();
+            system.emitters = (0..all.len()).collect();
+            system.nets = all.iter().enumerate().skip(1).map(|(k, c)| (c.1.0, vec![k])).collect();
+            all.swap_remove(0).1
+        } else {
+            network(r)?
+        };
         coldest = Some(cold);
-        system.nets.push((net, vec![0]));
+        system.nets.insert(0, (net, vec![0]));
         let follows = r.flag()?;
         let constant = r.num()?;
         system.constant = (!follows).then_some(constant);
     }
-    if source == 1 {
+    if on_water {
         system.source = HeatSource::Pump(pump_use(r, on_the_ground(ground.as_ref(), [Machine::HeatingWater, Machine::HeatingFromProbes, Machine::HeatingFromSoil]))?);
         let backup = r.index(3)?;
         system.backup = if backup == 1 { Some(r.num()?) } else { None };
@@ -378,7 +400,14 @@ pub(crate) fn heaters(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equip
     } else if source == 4 {
         system.source = HeatSource::Pump(pump_use(r, Machine::HeatingAir)?);
     }
-    let (mut shares, mut systems) = (vec![1.0], vec![system]);
+    let mut buffer = None;
+    if source == 8 || source == 7 && r.flag()? {
+        let place = place(r)?;
+        let mut tank = Buffer::read(r, system.nets.iter().map(|n| n.0.warmest()).reduce(f64::max))?;
+        tank.heater_behind = system.backup.is_some() || system.then_boiler;
+        buffer = Some((tank, place));
+    }
+    let mut systems = vec![system];
     if source == 5 {
         (shares, systems) = heaters_with_shares(r)?;
     }
@@ -390,9 +419,9 @@ pub(crate) fn heaters(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equip
         // of several heaters with electric ones beside it. With source 0 the machine is not described. `plant.rs` takes that in the summer comfort only.
         let warms = match &systems[..] {
             [first, others @ ..] if source == 5 => matches!(first.source, HeatSource::Pump(_)) && others.iter().all(|s| matches!(s.source, HeatSource::Joule(_))),
-            _ => matches!(source, 0 | 1 | 4),
+            _ => matches!(source, 0 | 1 | 4 | 7 | 8),
         };
-        if !warms || ground.is_some() && source != 1 {
+        if !warms || ground.is_some() && !on_water {
             return Err("flat: the hot water needs the heat pump of the heating: on its water, on the air of the rooms, or on that air as the first heater with only electric ones beside it. On the ground it needs the first".into());
         }
     }
@@ -419,6 +448,7 @@ pub(crate) fn heaters(_rules: &Rules, r: &mut Reader, heat: &Emitter) -> R<Equip
         shares,
         systems,
         cooling: None,
+        buffer,
         boiler,
         boiler_power,
         boiler_place,
