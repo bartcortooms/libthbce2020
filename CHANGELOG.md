@@ -21,6 +21,7 @@ Two cases change for a declaration that 0.24.0 accepts, the first two below. One
 - **The study import does the same for the heat pumps of the rooms**, for heating and for cooling, and for a heat pump on extracted air. A table for the mixture of extracted and outdoor air has one column more in front (tableau 363, p. 1458), so its fourth column is 15 °C and not 20 °C. Such a table is refused with `HEAT_PUMP_VALUES` instead of read one column off.
 - **The study file that `exportRsee` writes** has a department from 1 to 9 without a zero in front, as the format asks. Another program could refuse the file of a house there.
 - **The heat budget has a line for each window that has a shutter or a blind too.** Its loss is that of its own conductance in each hour, open or closed. The hours of a home with shutters gave one line for all windows together. The sum is the same, and so is every other figure. The hourly ledger has the same lines.
+- **DH and Cep of a home that is very heavy by day and light over two weeks** (daily class 5 with sequential class 3). Equation 331 of Annexe III gives a negative extra capacity there, which the page excludes, so these were refused. The extra capacity is now zero. (AMB-634)
 
 ## 0.24.0
 
