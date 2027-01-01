@@ -29,7 +29,7 @@ fn two(first: f64, second: f64) -> Tank {
 fn a_tank_behind_a_loop_refilled_cold() {
     let zones = |rules: &Rules, calc: Calc, kind: LoopKind| {
         let pipes = Loop { groups: vec![0], kind, u: 1.0, inside: 10.0, outside: 0.0, b: 1.0, pump: 30.0, stops: false, own_heater: false };
-        let g = Generation { place: Place::Inside, heat: None, water: Some((pipes, WaterBy::Element(tank(200.0), 1e-9))), in_turn: true, heaters: vec![] };
+        let g = Generation { place: Place::Inside, heat: None, water: Some((pipes, WaterBy::Element(tank(200.0), 1e-9))), tanks: 1.0, in_turn: true, heaters: vec![] };
         let mut run = Running::new(rules, calc, &g, &[], 48.0);
         let asks = Asking { water: C_W * 2400.0 - 255.0, on: true, ..Default::default() };
         let y = run.hour(&asks, &Outside { theta_e: 5.0, theta_cw: 10.0, hleg_deb: 12 }, None, &mut []).unwrap();

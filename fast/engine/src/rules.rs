@@ -218,7 +218,7 @@ const LIBRARY_PUBLISHED: &[(&str, &str)] = &[
     ("balanced-ventilation-of-a-dwelling.frost-without-a-coil", "never"),
     ("balanced-ventilation-of-a-dwelling.unequal-flows", "as-printed"),
     ("heat-pump-hot-water-before-heating.season-for-hot-water-only", "not-the-heating-season"),
-    ("combustion-boiler.losses-for-heating-in-a-restart", "warm-the-rooms"),
+    ("combustion-boiler.losses-for-heating-in-a-restart", "taken-off"),
     ("source-electricity-by-use.hours-in-which-it-counts", "always"),
     ("cooling-coils-of-the-emitters.emitters-that-dry-the-air", "only-with-declared-fans"),
 ];

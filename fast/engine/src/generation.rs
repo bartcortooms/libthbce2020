@@ -152,6 +152,8 @@ pub struct Generation {
     pub place: Place,
     pub heat: Option<SharedHeat>,
     pub water: Option<(Loop, WaterBy)>,
+    /// So many equal tanks, each with its own heater as in `water`: `Nb_assembl` of `tank-draw` and `tank-totals` (pp. 1159 and 1163). 1 without a tank.
+    pub tanks: f64,
     /// One after the other, or all together, each with its part of the nominal power.
     pub in_turn: bool,
     /// With their nominal power, W.
@@ -325,7 +327,7 @@ impl<'a> Running<'a> {
     /// Heat of a tank in the hour before the first, Wh inside, by the rule `recovered-losses.before-the-first-hour`.
     pub fn before(&self, theta_e: f64) -> f64 {
         match self.g.water.as_ref().and_then(|w| w.1.tank()) {
-            Some(tank) if self.rules.recovery_start == RecoveryStart::Tank && self.g.place.is_inside() => tank.loses(self.g.place.air(self.g.heat.is_some(), false, theta_e)),
+            Some(tank) if self.rules.recovery_start == RecoveryStart::Tank && self.g.place.is_inside() => self.g.tanks * tank.loses(self.g.place.air(self.g.heat.is_some(), false, theta_e)),
             _ => 0.0,
         }
     }
@@ -377,17 +379,19 @@ impl<'a> Running<'a> {
             out.distribution[1] += y.distribution;
         }
         let w_req = asked + self.water.rest();
+        // Eqs. 1952, 1960 and 1961: each of the equal tanks gets its part of the demand, and what one of them uses, loses and leaves over counts for all.
+        let tanks = self.g.tanks;
         let (mut left, mut tank_heat) = (0.0, 0.0);
         let own_pump = matches!(self.g.water, Some((_, WaterBy::OwnPump(..))));
         let cool = own_pump && rules.tank_room == TankRoom::Closest || self.electric_tank_at_20();
         if let Some(tank) = self.g.water.as_mut().and_then(|w| w.1.tank_mut()) {
             let around = self.g.place.air(season || cool, summer, o.theta_e);
-            let lost = tank.begin(around);
+            let lost = tanks * tank.begin(around);
             self.year.tank_lost += lost;
             if inside {
                 out.inside[2] += lost;
             }
-            left = tank.draw(rules, w_req, 3, 0, tank.data.departure.max(self.theta_taps), enters);
+            left = tanks * tank.draw(rules, w_req / tanks, 3, 0, tank.data.departure.max(self.theta_taps), enters);
             tank_heat = tank.asked(rules, o.hleg_deb);
         }
 
@@ -398,7 +402,7 @@ impl<'a> Running<'a> {
             match by {
                 WaterBy::Element(tank, power) => {
                     let q = tank_heat.min(*power);
-                    out.electricity[1] += q + tank.end([q, 0.0, 0.0, 0.0]);
+                    out.electricity[1] += tanks * (q + tank.end([q, 0.0, 0.0, 0.0]));
                 }
                 WaterBy::OwnPump(tank, exchanger, m, source) => {
                     let am = from(source.map(|s| s.0), sources);
@@ -406,9 +410,9 @@ impl<'a> Running<'a> {
                     let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, m.table.full_load(am, t).1, tank.data.litres) } else { t };
                     let m = in_an_hour(rules, &m.part, &m.limits, m.table.full_load(am, aval), am, aval, tank_heat, true, 1.0)?;
                     if let Some((s, nominal)) = *source {
-                        sources[s].loads.push(Load { nominal, does: [false, true, false], water: m.tau, left: 1.0 - m.tau, into: -m.taken, ..Default::default() });
+                        sources[s].loads.push(Load { nominal: tanks * nominal, does: [false, true, false], water: m.tau, left: 1.0 - m.tau, into: -tanks * m.taken, ..Default::default() });
                     }
-                    out.electricity[1] += m.q_cons + tank.end([m.q_fou, 0.0, 0.0, 0.0]);
+                    out.electricity[1] += tanks * (m.q_cons + tank.end([m.q_fou, 0.0, 0.0, 0.0]));
                 }
                 WaterBy::Instant(power) => {
                     let q = w_req.min(*power);

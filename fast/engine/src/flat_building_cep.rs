@@ -82,8 +82,9 @@
 //! 8. Only from use 3 on: the list of rooms that people air by opening windows, as in `flat_building_dh.rs`.
 //! 9. What cools the rooms beside item 4: 0 nothing, 1 the cold coil of a ventilation unit, 2 a machine for the air of several groups, 3 a generation through pipes in the group, 4 only equipment beside the first, of 16 of the building. With 1 to 4 the emitter for cooling as in 1 and the clock of the cooling, 0 fixed times, 1 also by the temperature indoors, 2 none, so that it cools at the ordinary temperature all day.
 //!    The group then has nothing in item 4 that cools. From another item it makes no difference what heats it.
-//!    With 3 there follow the coil in the air of the rooms, `cooling-coils-of-the-emitters` (pp. 526 to 528): 0 none, as for a floor or panels, 1 with a constant flow of water, 2 with a flow that follows the need. With 2 the group needs
-//!    exactly one emitter in 9 of the building that cools. Then the pipes in the group, the same numbers as those to a cold coil below, from the flow to `b_therm`. Here the W of the pump counts too.
+//!    With 3 there follow the coil in the air of the rooms, `cooling-coils-of-the-emitters` (pp. 526 to 528): 0 none, as for a floor or panels, 1 with a constant flow of water, 2 with a flow that follows the need. With 2 each emitter
+//!    in 9 of the building that cools dries the air of its own part of the rooms, its share of the cooling, with the air of its own fan (Eqs. 814, 819, 820 and 835, pp. 526, 527 and 549). At least one must stand there. What they leave of this cooling is for emitters without such a coil, and dries nothing.
+//!    Fans in the emitters of equipment of 16 cannot stand in 9 together with these. Then the pipes in the group, the same numbers as those to a cold coil below, from the flow to `b_therm`. Here the W of the pump counts too.
 //!
 //! A generation, `generation.rs`. It uses outdoor air, the ground or fuel, and only heats, unless 10 of the building says that its heat pump also cools.
 //! 1. Flag: it stands inside the heated volume, and `b` of the space around it if not, 1 outdoors (`air-around-the-generation`, p. 670).
@@ -102,7 +103,8 @@
 //!      (lowest zone from 1 to 4, height as a part of the tank, W/K; 6 W/K for each litre is the default). 2 the same with a heat pump as the first heater: the tank, the exchanger, the table for hot water as `flat_plant::table` reads it for outdoor air,
 //!      and the limits of use (0 none, 1 either, 2 both; the two temperatures). 3 a heat pump for hot water alone: the tank, the exchanger, and the machine as `flat_plant::pump_use` reads it. 4 the only heater of the list, a boiler or a heat network, or the second behind a heat pump, warms the water while it is drawn, with
 //!      water of this mean temperature. 5 an electric heater without a tank, W. 6 as 2 for a first heater of kind 4: behind the 6 the same number for what it stands on. 7 as 3 with a source: behind the 7 the three numbers of kind 4 below
-//!      with its nominal power in W behind them.
+//!      with its nominal power in W behind them. 8 a number of equal tanks (`Nb_assembl`, pp. 1153, 1159 and 1163): behind the 8 that number, from 1, then 0, 3 or 7 and the numbers of one of them, with its own heater and, with 7, the nominal power of its own machine.
+//!      Each gets the same part of the demand. What they use and lose, and the hot water that is missing, is that of all. Together they serve all groups of the list, also of several zones.
 //!
 //!    A tank may have a second heater: an element, or a boiler, in it or in a second tank behind it, as `flat_plant::tank` reads them. With the kinds 2 and 6 and the boiler of 2 and 4 there the second heater of the list below must be a boiler, 1 or 5, 4 must be 1,
 //!    and the generation heats rooms: the first heater warms the tank from below, the boiler adds what is missing in it, and then both heat the rooms one after the other (pp. 678 to 681 and 1160 to 1163).
@@ -394,6 +396,7 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
     };
     // What the first heater stands on, by its hot water and by itself. 0 is outdoor air.
     let (mut water_from, mut first_from) = (0, None);
+    let mut tanks = 1.0;
     let water = if r.flag()? {
         let list = members(r, tapped.len(), watered)?;
         if list.iter().any(|k| !tapped[*k]) {
@@ -403,7 +406,12 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
         let [u, inside, outside, b, pump] = r.list()?;
         not_below(&[u, inside, outside, pump])?;
         let (stops, own_heater) = (r.flag()?, r.flag()?);
-        let by = match r.index(7)? {
+        let mut by = r.index(8)?;
+        if by == 8 {
+            tanks = r.index(100_000)? as f64;
+            by = r.index(7)?;
+        }
+        let by = match by {
             0 => WaterBy::Element(tank(r)?, r.num()?),
             1 => WaterBy::FirstBoiler(tank(r)?, exchanger(r)?, 0.0),
             2 => WaterBy::FirstPump(tank(r)?, exchanger(r)?, table(r, Machine::HotWater)?, limits(r, false)?),
@@ -463,7 +471,10 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
         first_from.get_or_insert(from);
         Ok((h, nominal))
     })?;
-    let mut g = Generation { place, heat, water, in_turn, heaters };
+    let mut g = Generation { place, heat, water, tanks, in_turn, heaters };
+    if tanks != 1.0 && !(tanks > 1.0 && matches!(&g.water, Some((_, WaterBy::Element(..) | WaterBy::OwnPump(..)))) && g.heaters.is_empty() && g.heat.is_none()) {
+        return heaters_error("equal tanks are 1 or more, each with an element or a heat pump of its own. The text does not say how they share a heater of the generation");
+    }
     let first = g.heaters.first().map(|h| &h.0);
     let fits = match g.water.as_ref().map(|w| &w.1) {
         None => g.heat.is_some(),
@@ -719,9 +730,6 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
         };
         group.local = fans;
     }
-    if zones.iter().flat_map(|z| &z.behind).any(|g| g.cold_pipes.is_some_and(|p| p.1.is_some_and(|c| c.modulated)) && g.local.iter().filter(|f| f.shares[1] > 0.0).count() != 1) {
-        return heaters_error("a coil whose flow of water follows the need stands in one emitter with fans");
-    }
     let sunspaces = sunspace::read(r, zones.iter_mut().map(|z| &mut z.zone).collect())?;
     let hosts = zones.iter_mut().flat_map(|z| z.behind.iter_mut().map(|b| (z.zone.usage, b)));
     let hosts = hosts.map(|(usage, b)| Host { usage, heat: &b.heat, asked: &mut b.asked, own: b.own.as_mut().map(|o| &mut o.1), by_unit: b.by_unit[0] });
@@ -736,6 +744,10 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
     let coolers_of = beside::cooling(r, &mut beside, &cooled)?;
     for (b, l) in zones.iter_mut().flat_map(|z| &mut z.behind).zip(coolers_of) {
         b.coolers = l;
+        let (by_fans, rooms) = (b.local.iter().map(|f| f.shares[1]).sum::<f64>(), b.coolers.first().map_or(1.0, |c| c.rooms));
+        if b.cold_pipes.is_some_and(|p| p.1.is_some_and(|c| c.modulated)) && !(by_fans > 0.0 && by_fans <= rooms + 1e-9) {
+            return heaters_error("coils whose flow of water follows the need stand in emitters with fans, which have no more of the cooling together than the generation");
+        }
     }
     r.end()?;
     if lifts.iter().any(|(_, served)| served.iter().any(|z| buildings.of_zone[z.zone] != buildings.of_zone[served[0].zone])) {
