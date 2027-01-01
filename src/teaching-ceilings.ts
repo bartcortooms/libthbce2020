@@ -6,6 +6,7 @@ import { calculateMbsurfTotExact } from './method/core/regulatory/modulation/sur
 import { add, decimal, multiply, project } from './method/core/regulatory/bbio-dh-precision.js'
 import { isPermitDate } from './method/core/regulatory/residential-edition.js'
 import { bbioCeilingOfUse } from './method/core/regulatory/bbio-ceilings-of-uses.js'
+import { cepCeilingsOfUse, type EnergyCeilingOfUse } from './method/core/regulatory/cep-ceilings-of-uses.js'
 import { UsageType } from './method/core/building/types.js'
 import { BuildingUsage, ClimateZone } from './method/core/regulatory/types.js'
 
@@ -44,22 +45,45 @@ export interface SchoolCanteenBbioFacts extends Pick<HouseCeilingFacts, 'permitD
   usage: 26 | 27
 }
 
+function canteenOf(facts: SchoolCanteenBbioFacts): SchoolCanteenBbioFacts {
+  const input = snapshot(facts, 'ceilings')
+  requireKeys(input, ['permitDepositDate', 'climateZone', 'altitude', 'usage'], 'ceilings')
+  const { permitDepositDate, climateZone, altitude, usage } = input
+  if (!isPermitDate(permitDepositDate) || permitDepositDate < '2026-05-01') invalid('ceilings.permitDepositDate', 'Give the date of the permit as YYYY-MM-DD. School canteens have a maximum from 1 May 2026.')
+  requirePlace(climateZone, altitude)
+  if (usage !== 26 && usage !== 27) invalid('ceilings.usage', 'Give usage 26 (one meal a day) or 27 (three meals a day).')
+  return input
+}
+
 /**
  * ✅ Annexe à l'article R.172-4, II.I, III.I.26 and III.I.27 (AMB-484): the highest Bbio allowed for a school canteen. Like use 7 it came with
  * décret 2026-16. Only the place counts.
  */
 export function schoolCanteenBbioCeiling(facts: SchoolCanteenBbioFacts): Ceiling<'points', { readonly geography: number }> {
   return guarded(() => {
-    const input = snapshot(facts, 'ceilings')
-    requireKeys(input, ['permitDepositDate', 'climateZone', 'altitude', 'usage'], 'ceilings')
-    const { permitDepositDate, climateZone, altitude, usage } = input
-    if (!isPermitDate(permitDepositDate) || permitDepositDate < '2026-05-01') invalid('ceilings.permitDepositDate', 'Give the date of the permit as YYYY-MM-DD. School canteens have a maximum from 1 May 2026.')
-    requirePlace(climateZone, altitude)
-    if (usage !== 26 && usage !== 27) invalid('ceilings.usage', 'Give usage 26 (one meal a day) or 27 (three meals a day).')
+    const { climateZone, altitude, usage } = canteenOf(facts)
     const { base, exact, geography } = bbioCeilingOfUse(usage, { climateZone, altitude })!
     return { maximum: project(exact), unit: 'points', base, coefficients: { geography } }
   })
 }
+
+/** The highest Cep and Cep,nr of a use in which only the place counts. */
+export interface CepCeilings {
+  readonly cep: Ceiling<'kWhep/m²/year', { readonly geography: number }>
+  readonly cepNr: Ceiling<'kWhep/m²/year', { readonly geography: number }>
+}
+
+/**
+ * ✅ Annexe à l'article R.172-4, II.II, III.II.26 and III.II.27 (AMB-646): the highest Cep and Cep,nr allowed for a school canteen. Only the place
+ * counts. The values are the same in the editions from 1 May and from 1 July 2026.
+ */
+export function schoolCanteenCepCeilings(facts: SchoolCanteenBbioFacts): CepCeilings {
+  return guarded(() => {
+    const { usage, ...place } = canteenOf(facts), { cep, cepNr } = cepCeilingsOfUse(usage, place)!
+    return { cep: energyCeiling(cep), cepNr: energyCeiling(cepNr) }
+  })
+}
+const energyCeiling = ({ maximum, base, geography }: EnergyCeilingOfUse) => ({ maximum, unit: 'kWhep/m²/year' as const, base, coefficients: { geography } })
 
 /** The facts of a primary school (use 4) or a secondary school (use 5). */
 export interface SchoolBbioFacts extends Pick<HouseCeilingFacts, 'permitDepositDate' | 'climateZone' | 'altitude'> {
@@ -98,12 +122,23 @@ export type SportsHallBbioFacts = Pick<HouseCeilingFacts, 'permitDepositDate' | 
  */
 export function sportsHallBbioCeiling(facts: SportsHallBbioFacts): Ceiling<'points', { readonly geography: number }> {
   return guarded(() => {
-    const input = snapshot(facts, 'ceilings')
-    requireKeys(input, ['permitDepositDate', 'climateZone', 'altitude'], 'ceilings')
-    const { permitDepositDate, climateZone, altitude } = input
-    if (!isPermitDate(permitDepositDate) || permitDepositDate < '2026-05-01') invalid('ceilings.permitDepositDate', 'Give the date of the permit as YYYY-MM-DD. Sports halls have a maximum from 1 May 2026.')
-    requirePlace(climateZone, altitude)
-    const { base, exact, geography } = bbioCeilingOfUse(UsageType.SPORTS_FACILITY, { climateZone, altitude })!
+    const { base, exact, geography } = bbioCeilingOfUse(UsageType.SPORTS_FACILITY, hallOf(facts))!
     return { maximum: project(exact), unit: 'points', base, coefficients: { geography } }
   })
+}
+
+/** ✅ The same annexe, II.II and III.II.25 (AMB-643): the highest Cep and Cep,nr allowed for that hall, the same in the editions from 1 May and from 1 July 2026. Only the place counts. */
+export function sportsHallCepCeilings(facts: SportsHallBbioFacts): CepCeilings {
+  return guarded(() => {
+    const { cep, cepNr } = cepCeilingsOfUse(UsageType.SPORTS_FACILITY, hallOf(facts))!
+    return { cep: energyCeiling(cep), cepNr: energyCeiling(cepNr) }
+  })
+}
+function hallOf(facts: SportsHallBbioFacts): Pick<SportsHallBbioFacts, 'climateZone' | 'altitude'> {
+  const input = snapshot(facts, 'ceilings')
+  requireKeys(input, ['permitDepositDate', 'climateZone', 'altitude'], 'ceilings')
+  const { permitDepositDate, climateZone, altitude } = input
+  if (!isPermitDate(permitDepositDate) || permitDepositDate < '2026-05-01') invalid('ceilings.permitDepositDate', 'Give the date of the permit as YYYY-MM-DD. Sports halls have a maximum from 1 May 2026.')
+  requirePlace(climateZone, altitude)
+  return { climateZone, altitude }
 }

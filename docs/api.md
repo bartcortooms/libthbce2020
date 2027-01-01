@@ -104,7 +104,9 @@ An application that writes a `BioclimaticDeclaration` or `StudyDeclaration` itse
 | `higherEducationBbioCeiling(facts)` | The Bbio maximum of a building for higher education | [AMB-474](interpretations/teaching.md) | `ceilings` |
 | `schoolBbioCeiling(facts)` | The Bbio maximum of a primary or secondary school | [AMB-479](interpretations/teaching.md) | `ceilings` |
 | `schoolCanteenBbioCeiling(facts)` | The Bbio maximum of a school canteen | [AMB-484](interpretations/teaching.md) | `ceilings` |
+| `schoolCanteenCepCeilings(facts)` | The Cep and Cep,nr maxima of a school canteen | [AMB-646](interpretations/teaching.md) | `ceilings` |
 | `sportsHallBbioCeiling(facts)` | The Bbio maximum of a municipal or school sports hall | [AMB-503](interpretations/sports-halls.md) | `ceilings` |
+| `sportsHallCepCeilings(facts)` | The Cep and Cep,nr maxima of a sports hall | [AMB-643](interpretations/sports-halls.md) | `ceilings` |
 
 `departmentClimateZones` is the table behind `climateZoneFor`: the zone of each of the 96 metropolitan departments, by code.
 

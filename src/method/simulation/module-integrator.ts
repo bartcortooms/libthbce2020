@@ -1876,7 +1876,7 @@ export class ModuleIntegrator {
           const baseWPerM2 = this.preparedOnce(this.roomLightingBases, group, () => roomLightingBaseWPerM2(roomLighting, zone.usage, context));
           // Th-C and Th-D take the installed lamps, in this hour and with their control. Th-B multiplies by the timetable later.
           const controlledWPerM2 = this.mode === CalculationMode.TH_B ? roomLightingControlledWPerM2(roomLighting, zone.usage, daylight, context, this.roomDaylight)
-            : installedLampsWPerM2(roomLighting, zone.usage, einat2, useScenario(zone.usage).lighting(dayOfYear, hourOfDay), context, this.roomDaylight);
+            : installedLampsWPerM2(roomLighting, zone.usage, daylight, useScenario(zone.usage).lighting(dayOfYear, hourOfDay), context, this.roomDaylight);
           pendingRoomLighting.set(group.id, controlledWPerM2);
           const groupAreaM2 = getRawValue(group.area);
           daylightC2Num += controlledWPerM2 * groupAreaM2;

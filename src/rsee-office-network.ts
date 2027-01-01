@@ -17,6 +17,13 @@ export function readingOfPlant(records: Records) {
   return { reading: { records, homes: 1, mapped: none, approximated: { add: (code: string) => { noted.add(code) } }, blockers: none } as unknown as Reading, tell(note: NoteOfPlant) { if (noted.has('OUTDOOR_PLANT')) note('OUTDOOR_PLANT') } }
 }
 
+/** Which ventilation units also have outlets in other groups. */
+export function servesOthers(records: Records): (system: XmlNode) => boolean {
+  const elsewhere = new Set(records.list(records.zone, 'Groupe_Collection', 'Groupe').filter(group => group !== records.group)
+    .flatMap(group => records.list(group, 'Bouche_Conduit_Collection', 'Bouche_Conduit').map(mouth => records.number(mouth, 'Id_Systeme_Mecanique'))))
+  return system => elsewhere.has(records.number(system, 'Index'))
+}
+
 type Read = NonNullable<ReturnType<typeof circuitOf>>
 
 /** The words of a circuit in a home, for an office. */
@@ -26,10 +33,10 @@ export function waterOf({ hydraulic }: Read): OfficeWaterCircuit {
   return { flowControl, temperatureControl, pumpControl, designDropK, nominalFlowM3PerHour, ...(residualFlowM3PerHour === undefined ? {} : { residualFlowM3PerHour }), pumpPowerW } as unknown as OfficeWaterCircuit
 }
 
-/** The circuit of the coil that warms the supplied air, 'NONE' without such a coil, or undefined when its pipes or something else in it is not calculated. */
+/** The circuit of the coil that warms the supplied air, 'NONE' without such a coil or when its pipes belong to several units or groups (AMB-573), or undefined when its pipes or something else in it is not calculated. */
 function coilOf(reading: Reading, generation: XmlNode): OfficeWaterCircuit | 'NONE' | undefined {
   const { records } = reading, systems = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique').filter(system => !records.off(system, 'Is_Prechaud'))
-  if (!systems.length) return 'NONE'
+  if (!systems.length || systems.length > 1 || systems.some(servesOthers(records))) return 'NONE'
   const circuits = systems.flatMap(system => records.list(system, 'Distribution_CTA_Chaud_Collection', 'Distribution_CTA_Chaud')), [circuit] = circuits
   if (circuits.length !== 1 || !circuit || records.number(circuit, 'Type_2nd') !== 1 || records.number(circuit, 'Is_Prechaud') !== 1 || !records.off(circuit, 'Is_Antigel', 'Is_ChaudHR', 'Lvc', 'Lhvc') ||
       records.number(circuit, 'Id_Gen') !== records.number(generation, 'Index')) return undefined

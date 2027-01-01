@@ -79,11 +79,12 @@ function behindTaps(records: Records): number | undefined {
 
 /**
  * `UNKNOWN` when the file has hot water that is not calculated, or a large building without hot water, whose storeys the file does not give. A group with a tank that also serves
- * other groups names it (AMB-492). `areaM2` is that of the group, and `zoneAreaM2` that of its zone.
+ * other groups names it (AMB-492). `areaM2` is that of the group, and `zoneAreaM2` that of its zone,
+ * or `NOT_ASSUMED` for a use without assumed heaters (§9.24.2).
  */
-export function officeHotWaterOf(reading: Surroundings, areaM2: number, zoneAreaM2: number, note: (code: 'WATER_PIPE_LENGTHS') => void): OfficeHotWater | 'UNKNOWN' {
+export function officeHotWaterOf(reading: Surroundings, areaM2: number, zoneAreaM2: number | 'NOT_ASSUMED', note: (code: 'WATER_PIPE_LENGTHS') => void): OfficeHotWater | 'UNKNOWN' {
   const { records } = reading, emitters = emittersOf(records), others = records.others()
-  if (!emitters.length) return zoneAreaM2 <= 750 && others.every(other => !emittersOf(other).length) ? { kind: 'NONE_IN_THE_PROJECT' } : 'UNKNOWN'
+  if (!emitters.length) return zoneAreaM2 !== 'NOT_ASSUMED' && zoneAreaM2 <= 750 && others.every(other => !emittersOf(other).length) ? { kind: 'NONE_IN_THE_PROJECT' } : 'UNKNOWN'
   const behind = behindTaps(records), generation = records.list(records.input, 'Generation_Collection', 'Generation').find(item => behind !== undefined && records.number(item, 'Index') === behind)
   const taps = tapsOfAll(reading, emitters, areaM2, note), tanks = tanksIn(reading, generation), shared = others.filter(other => generationsBehindTaps({ records: other }).includes(behind))
   if (!taps || !tanks || shared.some(other => behindTaps(other) !== behind)) return 'UNKNOWN'

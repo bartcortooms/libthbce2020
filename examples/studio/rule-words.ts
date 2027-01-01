@@ -430,11 +430,11 @@ const startOfCooling =
       )
     )
 
-/** Homes, offices and teaching: the uses in which these two rules were compared. */
-const wasCompared = (zone: Zones[number]) => isOfHomes(zone) || hasSummer(zone.usage)
+/** Homes, offices, teaching, canteens and sports halls: the uses that take these two rules. */
+const takesBoth = (zone: Zones[number]) => isOfHomes(zone) || hasSummer(zone.usage)
 const startOfHeating = ({ building }: Ruled) =>
   rule(
-    building.zones.some(wasCompared),
+    building.zones.some(takesBoth),
     L(
       'Pour remettre le chauffage en automne ou au printemps, chaque heure compte avec la température de l’heure d’avant. La somme garde ses deux premiers jours. Dans le texte, elle porte sur quatre semaines, et chaque heure compte avec sa propre température.',
       'To bring the heating back in autumn or in spring, each hour counts with the temperature of the hour before. The sum keeps its first two days. In the text it takes four weeks, and each hour counts with its own temperature.'
@@ -443,7 +443,7 @@ const startOfHeating = ({ building }: Ruled) =>
 
 const densityOfAir = ({ building }: Ruled) =>
   rule(
-    building.zones.some(wasCompared),
+    building.zones.some(takesBoth),
     L(
       'Le poids de l’air dehors et dans les pièces dépend de sa seule température. Dans le texte, il dépend aussi de son humidité : l’air humide est un peu plus léger.',
       'The weight of the air outdoors and in the rooms depends on its temperature alone. In the text it also depends on its humidity: moist air is a little lighter.'

@@ -1,4 +1,4 @@
-// Buildings without homes in the Atelier: canteens and sports halls with their Bbio alone, schools, higher education and offices in several groups with the DH of each group.
+// Buildings without homes in the Atelier: schools, canteens, sports halls, higher education and offices in several groups with the DH of each group.
 // Every study is invented.
 /* global URL */
 import { readFileSync } from 'node:fs'
@@ -15,7 +15,6 @@ import {
   withBbioProfile
 } from 'libthbce2020'
 import { available, computed, figuresOf } from '../examples/studio/figures.ts'
-import { hasOfficeCep } from '../examples/studio/compile.ts'
 import { define, termKeys } from '../examples/studio/glossary.ts'
 import { withoutCeiling } from '../examples/studio/numbers-heat.ts'
 import { indoorsOf, supposedEmpty, wholeOf } from '../examples/studio/home-words.ts'
@@ -35,7 +34,7 @@ import { printedParts, yearOfPart } from '../examples/studio/parts.ts'
 import { noteWords, otherwise, reasonsFor } from '../examples/studio/study-notes.ts'
 import { readHouse, standingOf } from '../examples/studio/study-read.ts'
 import { shapeOfStudy } from '../examples/studio/study-shape.ts'
-import { comparedOf, useWords, whyBbioOnly } from '../examples/studio/use-words.ts'
+import { comparedOf, useWords } from '../examples/studio/use-words.ts'
 import { part } from './part-of-offices.js'
 import { equippedFile, roomsFile, usedAs } from './rsee-teaching-file.js'
 import { change } from './rsee-office-file.js'
@@ -109,7 +108,6 @@ const ofHomes = /\bmaisons?\b|\bhouses?\b|\blogements?\b|\bhomes?\b|\bflats?\b|\
     ]
   ]
 
-const canteens = ['des cantines scolaires', 'of school canteens']
 describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french, english) => {
   const xml = roomsFile(usage, groups),
     study = opened(xml),
@@ -119,8 +117,6 @@ describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french,
     const year = await yearOf(study)
     expect(computed(year.report.bbio)).toBe(true)
     expect(['bbio', 'dh', 'cep'].map(fig => available(year, fig))).toEqual([true, false, false])
-    // Of canteens and sports halls the DH and the Cep are not in the calculation at all.
-    const of = { 25: ['des gymnases', 'of sports halls'], 26: canteens, 27: canteens }[usage]
     for (const fig of ['dh', 'cep'])
       expect(
         inBoth(() =>
@@ -128,15 +124,8 @@ describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french,
             .map(({ long }) => long)
             .join()
         )
-      ).toEqual(
-        of
-          ? [
-              expect.stringMatching(`^Nous ne calculons encore que le Bbio ${of[0]}\\. Le DH et le Cep`),
-              expect.stringMatching(`^We only calculate the Bbio ${of[1]} so far\\. DH and Cep`)
-            ]
-          : // The equipment of the others is read, and here values of it are missing.
-            [expect.stringMatching(/inertie/i), expect.stringMatching(/heat/i)]
-      )
+        // Its equipment is read, and here values of it are missing.
+      ).toEqual([expect.stringMatching(/inertie/i), expect.stringMatching(/heat/i)])
   })
   it('says what it is and on how little the figure rests', () => {
     const [fr, en] = inBoth(() => wordsOf(homesTogether(study, 'bbio', true)).replace(/\s+/g, ' '))
@@ -153,7 +142,7 @@ describe.each(cases)('a study of use %i in %i group(s)', (usage, groups, french,
     show(study)
     expect([holdsNoHomes(state.inputs), hasBbioAlone(state.inputs), lacksCepHere(state.inputs)]).toEqual([
       true,
-      [25, 26, 27].includes(usage),
+      false,
       true
     ])
     expect(shapeOfStudy(house)).toMatchObject({ block: true, homes: 1 })
@@ -262,7 +251,9 @@ describe.each([
 describe.each([
   [3, file => file, /aucune étude de bureaux en plusieurs groupes/, /any study of offices in several groups/],
   [5, file => usedAs(file, 5), /aucune étude d’école/, /any study of a school/],
-  [7, taught, /une seule étude/, /only one study/]
+  [7, taught, /une seule étude/, /only one study/],
+  [26, file => usedAs(file, 26), /aucune étude de cantine/, /any study of a canteen/],
+  [25, file => usedAs(file, 25), /aucune étude de gymnase/, /any study of a sports hall/]
 ])('a study of use %i in two groups with all of its equipment', (usage, as, french, english) => {
   it('has the Cep of the building by the rules of the page, with its hours', async () => {
     const xml = as(withUnits()),
@@ -488,15 +479,6 @@ it('says that no window lights a sports hall when the file has none for it', () 
     'none, by the windows of the file'
   ])
 })
-it.each([25, 26, 27])('has no DH or Cep of use %i, also when equipment is declared', usage => {
-  const { declaration } = opened(roomsFile(usage)).last,
-    equipped = { ...declaration, officeEquipment: { heating: {}, hotWater: {} } }
-  for (const house of [declaration, equipped]) {
-    expect(whyBbioOnly(house)).toMatch(/que le Bbio/)
-    expect(hasOfficeCep(house)).toBe(false)
-  }
-})
-
 it('does not call the study that we compared "this study", which is the one on screen', () => {
   const house = { building: { zones: [{ usage: 7 }] }, officeEquipment: {} }
   for (const fig of ['bbio', 'dh', 'cep'])

@@ -62,21 +62,6 @@ describe('the DH of teaching', () => {
   }, 60_000)
 })
 
-describe('several groups of a zone', () => {
-  it.each([26, 27])('are refused for canteens (use %i), which have a Bbio only', async usage => {
-    const canteen = id => {
-      const { officeEquipment, ...rest } = teaching(7, { id, factor: 0.5 }), [zone] = rest.building.zones
-      delete rest.dhFiling
-      zone.usage = usage
-      zone.groups[0].roomLighting.locals = [['RESTAURANT', 0.7], ['KITCHEN', 0.2], ['SERVICE_ROOM', 0.1]].map(([type, areaRatio]) => ({ id: type, type, areaRatio, daylightAccessRatio: 0.5 }))
-      return { officeEquipment, rest }
-    }
-    const { officeEquipment, rest } = canteen('a')
-    expect(() => study({ ...rest, officeEquipment })).toThrow(/Only a study of offices or teaching has this field/)
-    await expect(together([rest, canteen('b').rest])).rejects.toThrow(/canteens \(uses 26 and 27\) have a Bbio only/)
-  })
-})
-
 describe('one ventilation unit for several groups', () => {
   let whole
   beforeAll(async () => { whole = await simulate(study(teaching(7, { water: false })), { indicators: ['dh'] }) }, 60000)

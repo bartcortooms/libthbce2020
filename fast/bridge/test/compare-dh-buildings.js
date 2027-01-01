@@ -27,11 +27,11 @@ export async function compareDhBuilding(study, tolerance = 1e-7) {
 }
 
 const EXTRA = { startHour: 22, endHour: 7, startsAboveC: 24, stopsBelowC: 21, smallestDifferenceK: 2, outdoorAboveC: 10 }
-/** Offices and teaching with other ventilation, water and lamps, the same for the same number. */
-export function randomPart(seed) {
-  const { chance, between, one, whole } = dice(seed + 5e6), usage = [3, 3, 4, 5, 7][seed % 5], declaration = part(usage), { officeEquipment } = declaration, { ventilation } = officeEquipment, [group] = declaration.building.zones[0].groups
+/** Offices and teaching, or the use that is given, with other ventilation, water and lamps, the same for the same number. */
+export function randomPart(seed, given) {
+  const { chance, between, one, whole } = dice(seed + 5e6), usage = given ?? [3, 3, 4, 5, 7][seed % 5], declaration = part(usage), { officeEquipment } = declaration, { ventilation } = officeEquipment, [group] = declaration.building.zones[0].groups
   if (usage < 5) delete group.roomLighting.edition
-  declaration.dhFiling.permitDepositDate = usage === 7 ? '2026-06-01' : one(['2025-06-01', '2026-06-01'])
+  declaration.dhFiling.permitDepositDate = usage >= 7 ? '2026-06-01' : one(['2025-06-01', '2026-06-01'])
   delete officeEquipment.start
   for (const { lamps } of group.roomLighting.locals) Object.assign(lamps, { presenceControl: whole(0, 4), daylightControl: whole(0, 4), separateDaylightControl: chance(0.5) })
   const side = declared => {
@@ -50,9 +50,17 @@ export function randomPart(seed) {
   if (chance(0.4)) ventilation.airingByHand = { flowInUse: between(50, 400), flowWhenEmpty: one([0, 40]) }
   if (chance(0.4)) ventilation.extractOnly = [{ id: 'toilets', ...side({ terminals: [{ id: 't', flowInUse: 90, flowWhenEmpty: 0, control: 'NONE', excess: 'DEFAULT' }], ducts: { ...unit.extract.ducts } }), fan: { inUseW: 40, whenEmptyW: 0 } }]
   if (chance(0.2)) { ventilation.unit = 'NONE'; ventilation.airingByHand = { flowInUse: 600, flowWhenEmpty: 0 } }
-  if (chance(0.2)) officeEquipment.hotWater = { kind: 'NONE_IN_THE_PROJECT' }
+  if (chance(0.2) && usage <= 7) officeEquipment.hotWater = { kind: 'NONE_IN_THE_PROJECT' }
   againstHeat(seed, declaration)
   return declaration
+}
+/** A school canteen with one meal a day or three, in turn. */
+export const randomCanteen = seed => randomPart(seed, 26 + seed % 2)
+/** A sports hall, in every second one with a window of the other rooms. */
+export function randomHall(seed) {
+  const hall = randomPart(seed, 25), { windows } = hall.building.envelope
+  if (seed % 2 === 1 && windows.length > 1) windows.at(-1).lights = 'OTHER_ROOMS'
+  return hall
 }
 /** Water that evaporates in the stale air, in every second office, and windows that a control opens. Dice of its own: the rest of an office stays as it was. */
 function againstHeat(seed, { building, officeEquipment }) {
@@ -87,6 +95,8 @@ export async function* rooms(from = 0, number = 5, of = randomPart) {
 }
 export const handling = (from, number) => rooms(from, number, seed => withRecirculation(seed, seed % 2 === 1))
 export const blinds = (from, number) => rooms(from, number, blinded(randomPart))
+export const canteens = (from, number) => rooms(from, number, seed => seed % 3 === 2 ? blinded(randomCanteen)(seed) : randomCanteen(seed))
+export const halls = (from, number) => rooms(from, number, seed => seed % 3 === 2 ? blinded(randomHall)(seed) : randomHall(seed))
 const homes = study => profile => T.withComfortProfile(study, profile)
 export async function* flats(from = 0, number = 5) {
   for (const seed of count(from, +number)) {
@@ -108,7 +118,7 @@ export async function* imported(weather, by, ...files) {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [kind, ...rest] = process.argv.slice(2), from = { rooms, blinds, handling, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
+  const [kind, ...rest] = process.argv.slice(2), from = { rooms, canteens, halls, blinds, handling, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
   for await (const [name, studyBy] of from(...rest)) for (const profile of ['published', 'closest']) {
     let line
     try { line = await compareDhBuilding(studyBy(profile)) } catch (error) { line = { library: String(error.stack ?? error).slice(0, 300) } }

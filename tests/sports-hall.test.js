@@ -1,16 +1,22 @@
-// Municipal and school sports halls: use 25 of Annexe III Tableau 4 (AMB-500 to AMB-503). Every building is invented.
+// Municipal and school sports halls: use 25 of Annexe III Tableau 4 (AMB-500 to AMB-503, AMB-643). Every building is invented.
 import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { expect, it } from 'vitest'
-import { bioclimaticDeclaration, compile, compileBioclimatic, exampleBbioParts, exampleShell, simulate, simulateBbioParts, siteOf, sportsHallBbioCeiling, teachingClimate } from 'libthbce2020'
+import { bioclimaticDeclaration, compile, compileBioclimatic, exampleBbioParts, exampleShell, simulate, simulateBbioParts, simulateGroups, siteOf, sportsHallBbioCeiling, sportsHallCepCeilings, teachingClimate } from 'libthbce2020'
 import { occupancyForShutters } from '../dist/method/core/internal-gains/conventional-scenario.js'
 import { useScenario } from '../dist/method/core/internal-gains/use-scenarios.js'
+import { tripsOf } from '../dist/method/core/lifts.js'
+import { calculateOfficeDhMaximum } from '../dist/method/core/regulatory/calculators/dh-maximum-office.js'
 import { roomLightingBaseWPerM2, roomLightingControlledWPerM2 } from '../dist/method/core/lighting/room-lighting.js'
 import { addFluxes, groupDaylight, noFluxes } from '../dist/method/core/lighting/window-rooms.js'
 import { figure34UsageParameters } from '../dist/method/core/solar/gpm-constants.js'
 import { atNight, blindFamilyOf, secondBlindLimit } from '../dist/method/core/solar/gpm-families.js'
+import { calculateOfficeCep } from '../dist/method/indicators/cep/office-cep.js'
 import { resolveSurventilationTraversant } from '../dist/method/core/ventilation/surventilation-traversance.js'
 import { bbioVentilationFlowsWithRooms } from '../dist/method/core/ventilation/tertiary-bbio-ventilation.js'
+import { waterOfUse } from '../dist/method/simulation/office-hot-water.js'
+import { loadFast } from '../fast/index.js'
+import { part } from './part-of-offices.js'
 
 const SPORTS = 25
 /** The first day of a week of the conventional year. Day 1 is a Monday. */
@@ -132,6 +138,51 @@ it('has the highest Bbio of the regulation from 1 May 2026', () => {
     .toEqual([94, 145.7, 79.9, 131.6, 98.7].map(points => expect.closeTo(points, 9)))
   expect(() => at({ permitDepositDate: '2026-04-30' })).toThrow(/1 May 2026/)
 })
+
+it('has the highest DH, Cep and Cep,nr of the regulation from 1 May 2026 (AMB-643)', () => {
+  const dh = (category, facts = {}) => calculateOfficeDhMaximum({ usage: SPORTS, category, partId: 'part', permitDepositDate: '2026-05-01', climateZone: 'H1a', airConditioned: false, ...facts })?.dhMaxRaw
+  expect([dh(1), dh(1, { climateZone: 'H3', airConditioned: true }), dh(2), dh(3)]).toEqual([2000, 4600, 5000, undefined])
+  expect(() => dh(1, { permitDepositDate: '2026-04-30' })).toThrow(/sports halls needs a real filing date from 2026-05-01/)
+  const at = (facts = {}) => { const { cep, cepNr } = sportsHallCepCeilings({ permitDepositDate: '2026-07-01', climateZone: 'H1a', altitude: 0, ...facts }); return [cep.maximum, cepNr.maximum] }
+  // III.II: 116 and 94 kWh/m². III.II.25: nothing in H1a and + 0.4 in H2d below 400 m, − 0.05 in H2c from 400 to 800 m and + 0.15 in H1b above.
+  expect([at(), at({ climateZone: 'H2d' }), at({ climateZone: 'H2c', altitude: 500 }), at({ climateZone: 'H1b', altitude: 900 })])
+    .toEqual([1, 1.4, 0.95, 1.15].map(factor => [expect.closeTo(116 * factor, 9), expect.closeTo(94 * factor, 9)]))
+  expect(() => at({ permitDepositDate: '2026-04-30' })).toThrow(/1 May 2026/)
+})
+
+it('has the hot water, the trips and the lump sum of its use (Tableaux 277, 279, 310 and 335)', () => {
+  const { hotWaterLitresPerM2AndWeek, hotWaterFactors } = useScenario(SPORTS), week = from(monday(3), monday(3) + 6).flatMap(day => hoursWhen(() => true).map(hour => hotWaterFactors(day, hour)))
+  expect(hotWaterLitresPerM2AndWeek).toBe(13.2)
+  // A full week in January, whose factor is 1.2 in the sheet of chapter 15.
+  expect(week.reduce((sum, { annual, weekly }) => sum + annual * weekly, 0)).toBeCloseTo(1.2, 2)
+  expect(waterOfUse(SPORTS)).toEqual({ emitter: { usage: SPORTS }, network: { coldPlugsPerHour: 2 } })
+  expect(tripsOf(SPORTS)).toBe(2680)
+  const none = { heating: 0, cooling: 0, hotWater: 0, lighting: 0, ventilation: 0, pumps: 0 }
+  const cep = degreeHours => calculateOfficeCep({ usage: SPORTS, electricityWh: none, usefulAreaM2: 200, degreeHours, highestDegreeHours: 2000, climateZone: 'H1b', altitude: 0 }).cep
+  // By hand, from 350 up to the highest DH: 0.009 × 650 and 0.009 × 1650.
+  expect([cep(300), cep(1000), cep(3000)]).toEqual([0, expect.closeTo(5.85, 12), expect.closeTo(14.85, 12)])
+})
+
+it('has a DH and a Cep with installed equipment, as the calculation in Rust', async () => {
+  // Windows that stay shut: with open ones a difference in the last digit can grow (AMB-217).
+  const declared = more => { const own = part(SPORTS, more); delete own.officeEquipment.start; for (const window of own.building.envelope.windows) window.aouvMaxFraction = 0; return own }
+  const declaration = declared(), weather = teachingClimate(siteOf(declaration)), study = own => compileBioclimatic(own, weather), fast = await loadFast()
+  const { dh, limits, office: { cep } } = await simulate(study(declaration), { indicators: ['dh', 'cep'] })
+  expect(limits.dh.value.dhMaxRaw ?? limits.dh.value).toBe(2000)
+  expect(dh.value).toBeGreaterThan(2000)
+  // By hand: 0.009 × 1650 of primary energy, and 2.3 for electricity.
+  expect(cep.detail.coolingLumpSum.finalKWhPerM2 * 2.3).toBeCloseTo(14.85, 6)
+  expect(fast.dh(study(declaration)).dh).toBeCloseTo(dh.value, 6)
+  expect(fast.cep(study(declaration)).cep).toBeCloseTo(cep.value, 6)
+  // Two alike groups on one unit have the DH and the Cep of the whole.
+  const groups = [['a', 0.3], ['b', 0.7]].map(([id, factor]) => declared({ id, factor, sharedAs: 'unit' })), together = await simulateGroups(groups.map(study), { indicators: ['dh', 'cep'] })
+  for (const { dh: own } of together.groups) expect(own.value).toBeCloseTo(dh.value, 5)
+  expect(together.cep.value).toBeCloseTo(cep.value, 5)
+  // §9.24.2 (p. 1294) has no sports hall among the uses that get heaters by default.
+  const without = declared()
+  without.officeEquipment.hotWater = { kind: 'NONE_IN_THE_PROJECT' }
+  expect(() => study(without)).toThrow(/assumes no hot water for a school canteen or a sports hall/)
+}, 90000)
 
 const { parts: [, work] } = exampleBbioParts(), climate = teachingClimate(siteOf(work.declaration))
 const copy = value => JSON.parse(JSON.stringify(value))

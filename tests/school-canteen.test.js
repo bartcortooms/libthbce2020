@@ -1,12 +1,18 @@
 // School canteens: uses 26 (one meal a day) and 27 (three meals) of Annexe III Tableau 4 (AMB-483, AMB-484). Everything is invented.
 import { expect, it } from 'vitest'
-import { compileBioclimatic, exampleBbioParts, schoolCanteenBbioCeiling, simulate, simulateBbioParts, siteOf, teachingClimate } from 'libthbce2020'
+import { compileBioclimatic, exampleBbioParts, schoolCanteenBbioCeiling, schoolCanteenCepCeilings, simulate, simulateBbioParts, simulateGroups, siteOf, teachingClimate } from 'libthbce2020'
 import { occupancyForShutters } from '../dist/method/core/internal-gains/conventional-scenario.js'
 import { useScenario } from '../dist/method/core/internal-gains/use-scenarios.js'
+import { tripsOf } from '../dist/method/core/lifts.js'
+import { calculateOfficeDhMaximum } from '../dist/method/core/regulatory/calculators/dh-maximum-office.js'
 import { roomLightingBaseWPerM2 } from '../dist/method/core/lighting/room-lighting.js'
 import { figure34UsageParameters } from '../dist/method/core/solar/gpm-constants.js'
 import { atNight, blindFamilyOf } from '../dist/method/core/solar/gpm-families.js'
+import { calculateOfficeCep } from '../dist/method/indicators/cep/office-cep.js'
 import { bbioVentilationFlowsWithRooms } from '../dist/method/core/ventilation/tertiary-bbio-ventilation.js'
+import { waterOfUse } from '../dist/method/simulation/office-hot-water.js'
+import { loadFast } from '../fast/index.js'
+import { part } from './part-of-offices.js'
 
 const ONE = 26, THREE = 27, PRIMARY = 4
 /** The first day of a week of the conventional year. Day 1 is a Monday. */
@@ -100,6 +106,62 @@ it('has the highest Bbio of the regulation from 1 May 2026', () => {
   expect(() => at(ONE, { permitDepositDate: '2026-04-30' })).toThrow(/1 May 2026/)
   expect(() => at(PRIMARY)).toThrow(/usage 26/)
 })
+
+it('has the highest DH, Cep and Cep,nr of the regulation from 1 May 2026 (AMB-646)', () => {
+  const dh = (usage, category, facts = {}) => calculateOfficeDhMaximum({ usage, category, partId: 'part', permitDepositDate: '2026-05-01', climateZone: 'H1a', airConditioned: false, ...facts })?.dhMaxRaw
+  const south = { climateZone: 'H3', airConditioned: true }
+  for (const [usage, ...found] of [[ONE, 40, 170, 170], [THREE, 260, 650, 650]]) expect([dh(usage, 1), dh(usage, 1, south), dh(usage, 2), dh(usage, 3)]).toEqual([...found, undefined])
+  expect(() => dh(ONE, 1, { permitDepositDate: '2026-04-30' })).toThrow(/school canteens needs a real filing date from 2026-05-01/)
+  const at = (usage, facts = {}) => { const { cep, cepNr } = schoolCanteenCepCeilings({ permitDepositDate: '2026-07-01', climateZone: 'H1a', altitude: 0, usage, ...facts }); return [cep.maximum, cepNr.maximum] }
+  // III.II: 251 and 119, 329 and 153 kWh/m². III.II.26 and 27: + 0.1 and + 0.05 in H1a, + 0.1 and + 0.1 in H3 above 800 m, − 0.15 and − 0.05 in H3 by the sea.
+  const near = (...values) => values.map(value => expect.closeTo(value, 9))
+  expect([at(ONE), at(THREE)]).toEqual([near(251 * 1.1, 119 * 1.1), near(329 * 1.05, 153 * 1.05)])
+  expect([ONE, THREE].map(use => at(use, { climateZone: 'H3', altitude: 900 }))).toEqual([near(251 * 1.1, 119 * 1.1), near(329 * 1.1, 153 * 1.1)])
+  expect([ONE, THREE].map(use => at(use, { climateZone: 'H3' }))).toEqual([near(251 * 0.85, 119 * 0.85), near(329 * 0.95, 153 * 0.95)])
+  expect(() => at(ONE, { permitDepositDate: '2026-04-30' })).toThrow(/1 May 2026/)
+})
+
+it('has the hot water and the trips of its use (Tableaux 277, 279 and 310)', () => {
+  // A full week in January: all shares of the hours and the factor of the week, 1, with 4.5 and 9.8 L/m².
+  for (const [use, litres] of [[ONE, 4.5], [THREE, 9.8]]) {
+    const { hotWaterLitresPerM2AndWeek, hotWaterFactors } = useScenario(use), week = from(monday(3), monday(3) + 6).flatMap(day => hoursWhen(() => true).map(hour => hotWaterFactors(day, hour)))
+    expect(hotWaterLitresPerM2AndWeek).toBe(litres)
+    expect(week.reduce((sum, { annual, weekly }) => sum + annual * weekly, 0)).toBeCloseTo(1, 2)
+    expect(waterOfUse(use)).toEqual({ emitter: { usage: use }, network: { coldPlugsPerHour: 2 } })
+  }
+  expect([tripsOf(ONE), tripsOf(THREE)]).toEqual([402, 1206])
+})
+
+it('has the lump sum for cooling only where more than 350 °C·h are allowed (Eq. 2493 and Tableau 335)', () => {
+  const none = { heating: 0, cooling: 0, hotWater: 0, lighting: 0, ventilation: 0, pumps: 0 }
+  const cep = (usage, degreeHours, highestDegreeHours) => calculateOfficeCep({ usage, electricityWh: none, usefulAreaM2: 200, degreeHours, highestDegreeHours, climateZone: 'H1b', altitude: 0 }).cep
+  expect([cep(ONE, 500, 40), cep(THREE, 500, 260), cep(ONE, 30, 40)]).toEqual([0, 0, 0])
+  // By hand, in category 2 with three meals, where the highest DH is 650: 0.009 × 150 and 0.009 × 300.
+  expect([cep(THREE, 500, 650), cep(THREE, 900, 650)]).toEqual([expect.closeTo(1.35, 12), expect.closeTo(2.7, 12)])
+})
+
+it.each([ONE, THREE])('has a DH and a Cep with installed equipment (use %i), as the calculation in Rust', async use => {
+  const declared = more => { const own = part(use, more); delete own.officeEquipment.start; for (const window of own.building.envelope.windows) window.aouvMaxFraction = 0; return own }
+  const declaration = declared(), climate = teachingClimate(siteOf(declaration)), study = own => compileBioclimatic(own, climate), fast = await loadFast()
+  const { dh, limits, office: { cep, finalEnergy } } = await simulate(study(declaration), { indicators: ['dh', 'cep', 'finalEnergy'] })
+  expect(dh.value).toBeGreaterThan(350)
+  expect(limits.dh.value.dhMaxRaw ?? limits.dh.value).toBe(use === ONE ? 40 : 260)
+  // The DH counts for the sum of Eq. 2493 up to the highest one allowed, which is below the 350 °C·h from which it counts. So nothing is added.
+  expect(cep.detail.coolingLumpSum).toMatchObject({ degreeHours: dh.value, finalKWhPerM2: 0 })
+  expect(cep.value).toBeCloseTo(2.3 * Object.values(finalEnergy.detail.uses).reduce((sum, value) => sum + value, 0) / declaration.building.zones[0].groups[0].area, 6)
+  expect(fast.dh(study(declaration)).dh).toBeCloseTo(dh.value, 6)
+  expect(fast.cep(study(declaration)).cep).toBeCloseTo(cep.value, 6)
+  if (use === THREE) {
+    // Two alike groups on one unit have the DH and the Cep of the whole.
+    const groups = [['a', 0.3], ['b', 0.7]].map(([id, factor]) => declared({ id, factor, sharedAs: 'unit' })), together = await simulateGroups(groups.map(study), { indicators: ['dh', 'cep'] })
+    for (const { dh: own } of together.groups) expect(own.value).toBeCloseTo(dh.value, 5)
+    expect(together.cep.value).toBeCloseTo(cep.value, 5)
+  }
+  // §9.24.2 (p. 1294) has no canteen among the uses that get heaters by default.
+  const without = declared()
+  without.officeEquipment.hotWater = { kind: 'NONE_IN_THE_PROJECT' }
+  expect(() => study(without)).toThrow(/assumes no hot water for a school canteen/)
+}, 90000)
 
 it('is a part of a school building', async () => {
   const { parts: [, work] } = exampleBbioParts(), climate = teachingClimate(siteOf(work.declaration)), permitDepositDate = '2026-06-01'

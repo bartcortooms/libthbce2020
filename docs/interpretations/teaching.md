@@ -2,7 +2,7 @@
 
 Section and equation numbers are those of Annexe III unless another source is named. The interpretations have no official standing. [Every AMB number and its page](README.md).
 
-The Bbio is calculated for primary schools (4), secondary schools (5), buildings for higher education, research and teaching of an unusual kind (7, « enseignements atypiques »), and school canteens with one meal a day (26) or three (27). Uses 4, 5 and 7 also have a DH ([below](#dh-of-teaching)) and a Cep ([below](#cep-of-teaching)). **No study has checked schools and canteens.** The Bbio and the DH of [one building](../validation.md#a-building-for-higher-education-dh-predicted-first) of use 7 have been compared, and [its Cep](../validation.md#a-building-for-higher-education-cep-predicted-first) agrees with the file. `importRsee` opens study files of uses 4, 5 and 7. A canteen is declared.
+The Bbio is calculated for primary schools (4), secondary schools (5), buildings for higher education, research and teaching of an unusual kind (7, « enseignements atypiques »), and school canteens with one meal a day (26) or three (27). They also have a DH ([below](#dh-of-teaching)) and a Cep ([below](#cep-of-teaching)), canteens with [numbers of their own](#dh-and-cep-of-school-canteens). **No study has checked schools and canteens.** The Bbio and the DH of [one building](../validation.md#a-building-for-higher-education-dh-predicted-first) of use 7 have been compared, and [its Cep](../validation.md#a-building-for-higher-education-cep-predicted-first) agrees with the file. `importRsee` opens study files of uses 4, 5 and 7. A canteen is declared.
 
 ## Bbio of teaching
 
@@ -49,7 +49,7 @@ The Bbio is calculated for primary schools (4), secondary schools (5), buildings
 
 - **AMB-485 · DH of teaching** (§13.5, §4.1.3 and chapter 15, §7.1.3, §9.6.3.3 and §9.24). Uses 4, 5 and 7 have the DH of [offices](offices.md#dh-of-offices), with installed equipment declared in the same `officeEquipment`. The rules are the same and the numbers are those of their own use. The DH of [one study](../validation.md#a-building-for-higher-education-dh-predicted-first) of use 7 has been compared, and none of a school.
   - *What is their own:* the hours with people, air and light, the heat and water of people and equipment, the lamps (C1 of Tableau 78 for each way to switch them), the way people work blinds and windows, and the hot water.
-  - *Several groups.* `simulateGroups` takes offices, schools and higher education (uses 3, 4, 5 and 7), also with one ventilation unit for all (AMB-486). Canteens (uses 26 and 27) have no DH at all.
+  - *Several groups.* `simulateGroups` takes offices, schools, higher education and canteens (uses 3, 4, 5, 7, 26 and 27), also with one ventilation unit for all (AMB-486).
   - *Hot water.* The workbook gives 0.2 L of water at 40 °C per m² and week in all three uses, against 1.25 in offices. No part of it is for showers (Table 274). An hour with a draw loses two cold plugs in primary schools and three in secondary schools and use 7 (Table 279). A project without hot water gets the electric heaters of §9.24, as in offices.
   - *Oddities of the workbook,* kept as they are. In use 7 the shares of the hours add up to 0.9972 of a week, not 1. Its hot water counts 1.2 times from November to March, except in the fourth week of March, and half in July and August.
   - *Lamps on desks* count only in offices of an office building (§7.1.3.2.3, p. 481). In a school the installed power is that of the project.
@@ -99,3 +99,29 @@ The Bbio is calculated for primary schools (4), secondary schools (5), buildings
 - **AMB-571 · A date without a category of external constraint** (annex to article R. 172-4, chapter III.IV). `dhFiling` can have the date of the permit alone. The date still decides the edition (AMB-363 and AMB-491), and there is no highest DH, because the annex gives one for each category. The importers write the date alone when `Categorie_CE` is missing, and say so (`NO_NOISE_CATEGORY`). Before this the date was dropped too, and the lifts of such offices made the trips of 2026 whatever its date.
   - *Lump sum for cooling.* It stops at the highest DH of category 1, as without a filing (AMB-399).
   - *Doubt:* small.
+
+## DH and Cep of school canteens
+
+- **AMB-646 · DH and Cep of school canteens** (§13.5, §13.3.3, §4.1.3 and chapter 15, §5.9.3.6, §7.1.3, §9.5, §9.6, §9.24 and §10.1; annex to article R. 172-4, II.II, III.II.26 and 27, and III.IV). Uses 26 and 27 have the DH and the Cep of [offices](offices.md#dh-of-offices), as teaching has (AMB-485 and AMB-489), with the same `officeEquipment` and the numbers of their own use. **No study of a canteen has been compared with any of this.**
+
+  | | One meal (26) | Three meals (27) | Where |
+  | --- | ---: | ---: | --- |
+  | Highest DH in category 1, °C·h | 40 | 260 | III.IV |
+  | The same when air-conditioned in H2d or H3, and in category 2 | 170 | 650 | III.IV |
+  | Cep and Cep,nr before the term for the place, kWh of primary energy per m² | 251 and 119 | 329 and 153 | II.II |
+  | Hot water at 40 °C, litres per m² and week | 4.5 | 9.8 | Tableau 277, p. 1054 |
+  | Cold plugs in an hour with a draw | 2 | 2 | Tableau 279, p. 1072 |
+  | Trips in a lift for each person in a year | 402 | 1206 | Tableau 310, p. 1301 |
+  | Cooling allowance, kWh of primary energy per m² and °C·h | 0.009 | 0.009 | Tableau 335, pp. 1383 and 1384 |
+
+  - *Maxima.* They hold for permits from 1 May 2026. The edition from that day and the one from 1 July 2026 have the same values, and the new term for the height of the ceiling is 0 for these uses. In category 3 there is no highest DH. `schoolCanteenCepCeilings` gives the two of the energy, in which only the place counts.
+  - *Cooling allowance.* It counts the DH from 350 °C·h up to the highest one allowed. In category 1 that is below 350, so there is no allowance, however warm the canteen gets: Eq. 2493 (p. 1383) never lets the allowance fall below 0.
+  - *A project without hot water.* §9.24.2 (p. 1294) lists the uses that then get small electric heaters, and it names no canteen. So we refuse it: a Cep without hot water would leave out a large part. No part of the water is for showers (Tableau 274, p. 1047).
+  - *Lamps.* C1 is 1 in the dining room and the kitchen, so no switch or detector lowers their light. In the service rooms it is 0.06, 0.05, 0.04 and 0.02 (Tableau 78, p. 490).
+  - *Shutters and blinds after a hot day* have the column of restaurants in Tableau 34 (p. 218): at least 70 % closed by day with a motor and 60 % without, and at most 70 % at night, for roller blinds too.
+  - *Kitchen.* The method counts neither the electricity nor the heat of cooking (AMB-483).
+  - *Closest rules* are those of offices and teaching (AMB-531), now also the two of the Bbio that came with version 0.25.0 (AMB-625 and AMB-626). The physics is the same. Nothing supports or contradicts them in a canteen. In four invented canteens they raise the closest Bbio by 0.15 to 0.33 %.
+  - *Checked.* The calculation in Rust was written from the specification alone. Its DH in nine invented canteens and its Cep in twelve are those of the library within 1e-9, published and closest.
+  - *Doubt: medium.* The numbers are printed, and no result has confirmed them.
+- **AMB-642 · Equipment of a school canteen in a study file** (`importRseeOfficeGroups`). It is read as that of a school (AMB-570): the format has one description of equipment for every use. A file without hot water has a DH and no Cep (AMB-646).
+  - *Doubt: medium.* We have seen no file of a canteen, so neither the codes nor a result has been checked. The note `CANTEEN_YEAR_NOT_COMPARED` says so.

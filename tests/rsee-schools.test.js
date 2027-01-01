@@ -1,6 +1,6 @@
-// A study file of a primary or secondary school with its equipment, for the DH and the Cep (AMB-570 and AMB-571). Everything is invented.
+// A study file of a school, its canteen or a sports hall with its equipment, for the DH and the Cep (AMB-570, AMB-571, AMB-642 and AMB-644). Everything is invented.
 import { expect, it } from 'vitest'
-import { compileBioclimatic, importRsee, importRseeOffice, importRseeOfficeGroups, simulateGroups, siteOf, teachingClimate } from '../dist/index.js'
+import { compileBioclimatic, importRseeOffice, importRseeOfficeGroups, simulateGroups, siteOf, teachingClimate } from '../dist/index.js'
 import { equipped } from './rsee-office-groups-file.js'
 import { roomsFile, usedAs } from './rsee-teaching-file.js'
 
@@ -12,23 +12,27 @@ async function yearOf(groups, indicators = ['dh', 'finalEnergy', 'cep']) {
   return simulateGroups(declarations.map(declaration => compileBioclimatic(declaration, climate)), { indicators })
 }
 /** The rooms that stand for the offices, meeting rooms, circulation and toilets of the invented file. */
-const rooms = { 4: ['CLASSROOM', 'REST_ROOM', 'CIRCULATION', 'SANITARY'], 5: ['CLASSROOM', 'LIBRARY', 'STAFF_ROOM', 'MULTIPURPOSE_ROOM'] }
+const rooms = { 4: ['CLASSROOM', 'REST_ROOM', 'CIRCULATION', 'SANITARY'], 5: ['CLASSROOM', 'LIBRARY', 'STAFF_ROOM', 'MULTIPURPOSE_ROOM'],
+  25: ['SPORTS_HALL', 'SHOWERS', 'CIRCULATION', 'SANITARY'], 26: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM', 'SERVICE_ROOM'], 27: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM', 'SERVICE_ROOM'] }
 
-it.each([4, 5])('reads the equipment of a school of use %i as that of the same offices', usage => {
-  const [{ declaration, approximated, blockers, withoutCep }] = read(school(usage)), office = copy(importRseeOffice(equipped(1)).declaration)
+const used = { 25: ['Sports hall', '2026-07-06', 'SPORTS_HALL_YEAR_NOT_COMPARED'], 4: ['School', '2023-03-06', 'SCHOOL_YEAR_NOT_COMPARED'], 5: ['School', '2023-03-06', 'SCHOOL_YEAR_NOT_COMPARED'], 26: ['Canteen', '2026-07-06', 'CANTEEN_YEAR_NOT_COMPARED'], 27: ['Canteen', '2026-07-06', 'CANTEEN_YEAR_NOT_COMPARED'] }
+it.each([4, 5, 25, 26, 27])('reads the equipment of use %i as that of the same offices', usage => {
+  const [name, date, note] = used[usage], [{ declaration, approximated, blockers, withoutCep }] = read(school(usage, date)), office = copy(importRseeOffice(equipped(1)).declaration)
   expect([blockers, withoutCep]).toEqual([[], []])
-  expect(codes(approximated)).toContain('SCHOOL_YEAR_NOT_COMPARED')
+  expect(codes(approximated)).toContain(note)
   expect(codes(approximated)).not.toContain('TEACHING_DH_ONE_STUDY')
-  expect(declaration.dhFiling).toEqual({ permitDepositDate: '2023-03-06', category: 1 })
+  expect(declaration.dhFiling).toEqual({ permitDepositDate: date, category: 1 })
   expect(declaration.officeEquipment).toEqual(office.officeEquipment)
   // By hand: the use and its rooms are the only difference, and lamps on desks are for offices alone (AMB-393).
   const [zone] = office.building.zones, places = { OFFICE: 0, MEETING_ROOM: 1, CIRCULATION: 2, SANITARY: 3 }
   zone.usage = usage
-  zone.name = zone.groups[0].name = 'School'
+  zone.name = zone.groups[0].name = name
   for (const room of zone.groups[0].roomLighting.locals) {
     room.type = rooms[usage][places[room.type]]
     delete room.lamps.desk
   }
+  // The file says it of each window (AMB-505).
+  if (usage === 25) office.building.envelope.windows.forEach((window, i) => { window.lights = i === 0 ? 'LARGE_ROOM' : 'OTHER_ROOMS' })
   expect(declaration.building).toEqual(office.building)
 })
 
@@ -50,13 +54,19 @@ it('gives two alike groups the DH and the Cep of the whole, and each permit the 
   expect(whole.cep.value - later.cep.value).toBeCloseTo((0.016 - 0.009) * (900 - 350), 9)
 }, 90000)
 
-it('names what a school file lacks, and leaves canteens and sports halls to their Bbio', () => {
+it('has no Cep for a canteen or a sports hall without hot water, for which the text assumes none (§9.24.2)', () => {
+  const dry = (usage, date) => read(school(usage, date).replace(/<Emetteur_ECS_Collection>.*?<\/Emetteur_ECS_Collection>/s, ''))[0]
+  expect(dry(5).withoutCep).toEqual([])
+  const { declaration, approximated, withoutCep } = dry(26, '2026-07-06')
+  expect(codes(withoutCep)).toEqual(['OFFICE_WATER'])
+  expect(codes(dry(25, '2026-07-06').withoutCep)).toEqual(['OFFICE_WATER'])
+  expect(codes(approximated)).toContain('HOT_WATER_NOT_COUNTED')
+  expect(declaration.officeEquipment.hotWater).toBeUndefined()
+})
+
+it('names what a school file lacks', () => {
   const [{ declaration, blockers }] = read(roomsFile(4))
   expect(declaration).toBeUndefined()
   expect(blockers.length).toBeGreaterThan(0)
-  for (const usage of [25, 26, 27]) {
-    expect(importRsee(roomsFile(usage)).declaration.building.zones[0].usage).toBe(usage)
-    expect(() => read(roomsFile(usage))).toThrow(/Only its Bbio is calculated/)
-  }
-  expect(() => importRseeOffice(school(4))).toThrow(/importRseeOfficeGroups schools/)
+  expect(() => importRseeOffice(school(4))).toThrow(/importRseeOfficeGroups schools, school canteens, sports halls/)
 })

@@ -36,9 +36,11 @@ const scenarios = {
   [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: scenarioOf(USE_27)
 } as const satisfies Partial<Record<UsageType, UseScenario>>;
 
-/** The uses that have a DH here besides homes. A canteen and a sports hall have a Bbio only. */
-export type UseWithSummer = UsageType.OFFICE | UsageType.PRIMARY_EDUCATION | UsageType.SECONDARY_EDUCATION_DAY | UsageType.HIGHER_EDUCATION;
-const withSummer: ReadonlySet<UsageType> = new Set<UseWithSummer>([UsageType.OFFICE, UsageType.PRIMARY_EDUCATION, UsageType.SECONDARY_EDUCATION_DAY, UsageType.HIGHER_EDUCATION]);
+/** The uses that have a DH here besides homes. */
+export type UseWithSummer = UsageType.OFFICE | UsageType.PRIMARY_EDUCATION | UsageType.SECONDARY_EDUCATION_DAY | UsageType.HIGHER_EDUCATION
+  | UsageType.SCHOOL_CANTEEN_ONE_MEAL | UsageType.SCHOOL_CANTEEN_THREE_MEALS | UsageType.SPORTS_FACILITY;
+const withSummer: ReadonlySet<UsageType> = new Set<UseWithSummer>([UsageType.OFFICE, UsageType.PRIMARY_EDUCATION, UsageType.SECONDARY_EDUCATION_DAY, UsageType.HIGHER_EDUCATION,
+  UsageType.SCHOOL_CANTEEN_ONE_MEAL, UsageType.SCHOOL_CANTEEN_THREE_MEALS, UsageType.SPORTS_FACILITY]);
 export const hasSummer = (usage: UsageType): usage is UseWithSummer => withSummer.has(usage);
 export const isHome = (usage: UsageType): usage is UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING => usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING;
 

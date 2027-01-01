@@ -14,6 +14,12 @@ export const FIRST_PERMITS: Partial<Record<UsageType, string>> = {
 };
 
 const ZONES = ['H1a', 'H1b', 'H1c', 'H2a', 'H2b', 'H2c', 'H2d', 'H3'];
+/** @internal The place of a climate zone in the lists of these tables. */
+export function placeInZones(climateZone: string): number {
+  const place = ZONES.indexOf(climateZone);
+  if (place < 0) throw new Error(`Unknown climate zone: ${climateZone}`);
+  return place;
+}
 interface Ceiling {
   /** Bbio_maxmoyen, in points. */
   readonly mean: number;
@@ -66,9 +72,9 @@ export interface CeilingOfUse { readonly base: number; readonly exact: ExactRegu
 
 /** Undefined for a use that is not in this file. */
 export function bbioCeilingOfUse(usage: UsageType, { climateZone, altitude, category }: PlaceOfCeiling): CeilingOfUse | undefined {
-  const found = ceilings[usage], place = ZONES.indexOf(climateZone);
+  const found = ceilings[usage];
   if (found === undefined) return undefined;
-  if (place < 0) throw new Error(`Unknown climate zone: ${climateZone}`);
+  const place = placeInZones(climateZone);
   if (found.noise && category !== 1 && category !== 2 && category !== 3) throw new Error(`constraintCategory must be 1, 2 or 3 for usage ${usage}; received ${String(category)}.`);
   const geography = found.geography[getAltitudeBand(altitude)][place]!, noise = category === 3 ? found.noise?.[place] ?? 0 : 0;
   return { base: found.mean, geography, noise, exact: multiply(decimal(found.mean), add(add(decimal(1), decimal(geography)), decimal(noise))) };

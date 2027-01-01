@@ -10,8 +10,8 @@ const cases = name => JSON.parse(readFileSync(new URL(`../spec/vectors/${name}.j
 
 const adaptive = g => g.calculation === 'Th-D' && g.is_confort_adaptatif === 1
 
-/** The library has the tables for homes and offices. By hand it has Table 34 for homes only here. */
-const covered = g => ['1', '2', '3'].includes(g.Usage_number) && (g.Usage_number !== '3' || !adaptive(g)) && (g.i_occ_zone === 1) === (g.i_occ_gpm === 1)
+/** The uses whose family of tables the library has. */
+const covered = g => [1, 2, 3, 4, 5, 7, 25, 26, 27].includes(Number(g.Usage_number)) && (g.i_occ_zone === 1) === (g.i_occ_gpm === 1)
 
 function closing (g) {
   const { pocc: poccZ, pderog: pderogZ } = figure34UsageParameters(Number(g.Usage_number))
