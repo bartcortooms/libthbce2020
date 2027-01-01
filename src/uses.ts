@@ -1,4 +1,4 @@
-// Several uses in one building, such as a school with its canteen or homes above offices, each with its own plants and ventilation: the DH of each, and the Cep of the building (AMB-647, AMB-648 and AMB-652).
+// Several uses in one building, such as a school with its canteen or homes above offices, each with its own ventilation: the DH of each, and the Cep of the building (AMB-462, AMB-647, AMB-648 and AMB-652).
 import { check, generationsOf, same } from './common-plant.js'
 import { HouseInputError } from './input.js'
 import { groupsOfUse, zoneOfGroups, type GroupsOptions, type GroupsReport } from './groups.js'

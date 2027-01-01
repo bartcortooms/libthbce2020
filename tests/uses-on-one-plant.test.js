@@ -2,6 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { compile, compileBioclimatic, compileDeclaration, declaration, exampleCombi, exampleFloorPv, simulate, simulateUses, siteOf, teachingClimate } from '../dist/index.js'
 import { flatsOf, onHeatNetwork } from './flats-fixture.js'
+import { loadFast } from '../fast/index.js'
 import { part } from './part-of-offices.js'
 import { tankByHand } from './tank-by-hand.js'
 import { weatherFor } from '../dist/climate.js'
@@ -18,12 +19,13 @@ const plantIn = study => study.installation.components.find(({ kind }) => /COMBI
 const { installation: photovoltaic } = declaration(compile(exampleFloorPv(), teachingClimate(siteOf(exampleFloorPv())))).installation.components.find(({ kind }) => kind === 'BUILDING_PHOTOVOLTAIC')
 const PROFILES = { dh: 'comfortProfile', thc: 'comparisonProfile' }
 
+const without = (value, ...keys) => Object.fromEntries(Object.entries(value).filter(([key]) => !keys.includes(key)))
 /** Flats on a boiler, or on what `edit` makes of it. */
 function homes({ edit = () => {}, profile, connection = 'ISOLATABLE', withTank = false } = {}) {
   const study = flatsOf(declaration(compile(exampleCombi(), climate)), flats), boiler = plantIn(study), { installation } = boiler
   installation.homes = flats
   Object.assign(installation.generator, { location: 'HEATED_VOLUME' })
-  const { constantWaterC: _constant, ...control } = installation.generationControl
+  const control = without(installation.generationControl, 'constantWaterC')
   installation.generationControl = { ...control, kind: 'NETWORK_FOLLOWING' }
   installation.hydraulic.intergroup = { kind: 'SHARED_PIPES', homes: flats, heatedLengthM: 40, heatedLinearUWattsPerMK: 0.2, unheatedLengthM: 0, unheatedLinearUWattsPerMK: 0, bufferThermalCoefficient: 1, pumpControl: 'CONSTANT_SPEED', pumpPowerW: 30 }
   if (withTank) {
@@ -44,7 +46,7 @@ const heatingEmitter = { convectionCategory: 'WALL_RADIANT', spatialClass: 'B3',
 /** A school that has its heat and its hot water from the plant of these flats. */
 function school(of, { usage = 5, edit = () => {}, sharedAs = true, hotWater = true } = {}) {
   const { installation, hotWater: water } = plantIn(of), { generator, tank: behind, ecsOperatingWaterC } = installation, declared = part(usage, { id: 'group-school', factor: 1 }), { officeEquipment: own } = declared
-  const { service: _s, generatorId: _g, generationId, groupId: _i, productId: _p, source: _o, basis: _b, kind, nominalPower, ...machine } = generator, { pipes, taps } = own.hotWater, { temperature: _t, ...others } = pipes
+  const { generationId, kind, nominalPower } = generator, machine = without(generator, 'service', 'generatorId', 'generationId', 'groupId', 'productId', 'source', 'basis', 'kind', 'nominalPower'), { pipes, taps } = own.hotWater, others = without(pipes, 'temperature')
   const name = sharedAs ? { sharedAs: generationId, connection: of.installation.house.thc.seasonalNetworkConnections.connection } : {}, warm = { ...others, temperatureC: water.declaration.distributionTemperature }
   own.heatingEmitter = heatingEmitter
   own.heating = kind === 'HEAT_NETWORK_SUBSTATION' ? { kind: 'HEAT_NETWORK', ...name, restart: 'OPTIMIZER', substation: { ...machine, nominalPowerW: nominalPower }, radiators } : { kind: 'BOILER', ...name, restart: 'OPTIMIZER', boiler: { kind, nominalPower, ...machine }, radiators }
@@ -151,6 +153,9 @@ describe('flats and a school on one heat network, under the same solar panels', 
 describe('a plant that is not described alike', () => {
   const refused = (given, options = { indicators: ['dh'] }) => expect(simulateUses(given, options)).rejects
   it('is refused, with what differs', async () => {
+    // The fast calculation knows no common plant, for DH neither.
+    const fast = await loadFast()
+    for (const indicator of ['dhUses', 'cepUses']) expect(fast[indicator](pair())).toMatchObject({ refused: 'EQUIPMENT', reason: expect.stringContaining('boilers or a heat network') })
     const change = edit => pair({ withTank: true }, { edit: ({ officeEquipment: own }) => edit(own) })
     await refused(change(({ heating }) => { heating.boiler.nominalPower += 1 })).toThrow(/common boilers or substations.*same words/)
     await refused(change(({ heating }) => { heating.sharedAs = 'another' })).toThrow(/No other use of the building has equipment with this name/)

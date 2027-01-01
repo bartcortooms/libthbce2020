@@ -174,7 +174,7 @@ function prepareServices({ heating, heatingEmitter: emitter, hotWater, energyPro
   const boilers = common ? undefined : boilersOf(heating, group.id, generatorRulesOf(takes));
   const heaters: PreparedOfficeHeating = common?.heaters ?? prepareOfficeHeating(heating!, emitter, group, site, among, takes('STANDBY_OF_COOLING_MODE') ? 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE' : undefined, boilers);
   const water = common?.makesHotWater ? undefined : prepareOfficeHotWater(hotWater!, group, 'TH_C', heating, usage, among, takes('TANK_ROOM_20C'), boilers);
-  return { heaters,
+  return { heaters, sharedSeason: among?.plant?.season,
     start: (firstHour: WeatherData) => water ? leftOut.state(water.start(firstHour)) : common!.start(firstHour),
     *hour(now: Pick<HourOnPlant, 'climate' | 'air'> & { readonly water: OfficeHotWaterState }, need: NeedOfRooms): Generator<PlantOfOfficesRequest | PlantRequest, { readonly drawn: OfficeHotWaterHour; readonly heat: OfficeHeatingHour }, unknown> {
       const { endHour, authorized, askedWh } = need, apart = water && leftOut.hour(yield* hotWaterHour(water, endHour, now.climate, now.air, now.water, { heating: authorized, cooling: need.cooling?.authorized ?? false }));
@@ -194,7 +194,7 @@ export function* officeEnergyYear({ building: actual, weather, equipment, editio
   const density = densityWithoutHumidity(takes('AIR_DENSITY_WITHOUT_HUMIDITY')), takesUnitMass = takes('DOUBLE_FLOW_AIR_MASS');
   const inertia = { id: groupId, area: squareMeters(group.area), inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) };
   const { programming } = resolveThCHeatingProgramming({ kind: declared.restart, exteriorBaseTemperature: { kind: 'SOURCE_DEPARTMENT_ALTITUDE' } }, building.location);
-  const services = prepareServices(equipment, group, building.location, usage, profile, among), { heaters } = services, sharedSeason = among?.plant?.season;
+  const services = prepareServices(equipment, group, building.location, usage, profile, among), { heaters, sharedSeason } = services;
   const season = seasonOf(group.area, weather, heaters.cooling !== undefined, profile, timetable, sharedSeason), coolingOf = coolingControl(heaters.cooling, season, officeTimetable(usage, 'coolingState'));
   const integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_C, undefined, undefined, undefined, profile), rooms = prepareOfficeRooms(building, resolveThCDailyInertia(inertia), equipment);
   const windows = openingWindows(building.envelope.windows, groupId);
