@@ -158,7 +158,9 @@
 //!    - 4 a heat pump on a source of 11 of the building: the number of the source, from 0; what it stands on, 1 water in probes, 2 ground water, 3 refrigerant in the soil; and the machine as with 2, with the COP and the kW of its own table:
 //!      with 1 for -6.5, -1.5, 3.5, 8.5 and 13.5 °C, with 2 for 3.5, 8.5, 13.5 and 18.5 °C, and with 3 for a bath of -4, 1.5, 4 and 6.5 °C (pp. 770, 772 and 778). The tables for hot water have the same temperatures (pp. 788, 790 and 792).
 //!      On the stale air of the ventilation, kind 5 of 11, it stands on 4, 5 or 6, by its table: 4 the table for outdoor air, 25 COP and 25 kW as with 2, and for hot water 35 and 35; 5 only for hot water, 42 COP and 42 kW from stale air of 5 to 30 °C (Figure 127, p. 785), which the flow of the air limits (p. 929);
-//!      6 the machine of sheet 16.6 (pp. 1448 to 1472) with extracted air alone, 25 and 25 for 5, 10, 15, 20 and 25 °C (Table 364) and for hot water 42 and 42 (Table 372), without that limit. Its mixture with outdoor air is not here: the sheet has one flow of 350 m³/h for the machine of one home.
+//!      6 the machine of sheet 16.6 (pp. 1448 to 1472) with extracted air alone, 25 and 25 for 5, 10, 15, 20 and 25 °C (Table 364) and for hot water 42 and 42 (Table 372), without that limit;
+//!      7, only on kind 6 of 11, the same machine where it adds outdoor air from -5 to 10 °C outdoors: its two tables behind each other, first 25 and 25 as with 6, then 30 COP and 30 kW for the mixture of 0, 5, 10, 15, 20 and 25 °C (Table 363). For hot water 42 and 42, then 49 and 49 for 0 to 30 °C (Table 371). All tables
+//!      are complete (`extract-air-heat-pump-performance-table` with the factors of `extract-air-heat-pump-at-full-load`). Its W at rest refer to the kW of the mixture at the pivot, 15 °C (reading nominal-power). It is a machine for one home, and its hot water (6 or 7 in 3) is from 7 too;
 //!      A first heater that stands on 4 or 6 goes with hot water (6 in 3) from 4, 5 or 6. The general sheet has a table for stale air to the air that is blown in (`Sys_Thermo_Ch` 3), and none to water, so 4 for the rooms is the reading kinds-of-machine of `heat-pump-extract-air-limit`: the temperature of the stale air, and no limit;
 //!    - 5 a wood boiler: the numbers of `flat_plant::wood_boiler`. It counts as a boiler wherever this text asks for one;
 //!    - 6 several equal boilers as one heater (`R_dim`, pp. 695 and 704 to 708): their number, from 1, and then 1 or 5 and the numbers of one of them. They share the demand equally and always work together. All that follows from the power is that of one boiler: the default
@@ -214,7 +216,7 @@
 use crate::air_machine::*;
 use crate::air_systems::{airing, AirSystem};
 use crate::beside::{self, heats_nothing, warms_no_water, Beside, ColdLink, Cooled, Host, Link};
-use crate::boiler::{Boiler, Flue};
+use crate::boiler::Boiler;
 use crate::buildings::{cep, own_electricity, Book, Buildings, Shares};
 use crate::calendar::HOURS;
 use crate::climate::Climate;
@@ -580,8 +582,8 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
             4 => WaterBy::Direct(r.num()?),
             5 => WaterBy::Instant(r.num()?),
             6 => {
-                water_from = r.index(6)?;
-                let m = *HOT_WATER_FROM.get(water_from.wrapping_sub(1)).ok_or("CEP-HEATER: hot water from a source needs a number from 1 to 6")?;
+                water_from = r.index(7)?;
+                let m = *HOT_WATER_FROM.get(water_from.wrapping_sub(1)).ok_or("CEP-HEATER: hot water from a source needs a number from 1 to 7")?;
                 WaterBy::FirstPump(tank(r)?, exchanger(r)?, table(r, m)?, limits(r, false)?)
             }
             _ => {
@@ -618,7 +620,7 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
         let h = match kind {
             0 => Heater::Joule(r.num()?),
             1 => {
-                let b = Boiler::of(r.list()?, [Flue::NoFan, Flue::Fan, Flue::Damper][r.index(2)?])?.times(count);
+                let b = gas_boiler(r)?.times(count);
                 if first_power == 0.0 {
                     first_power = b.power();
                 }
@@ -668,7 +670,7 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
         // A heat pump in front of it only warms the rooms, as in a hybrid (kinds 1 and 2, p. 1431).
         Some(WaterBy::FirstBoiler(..) | WaterBy::Direct(_)) if matches!(first, Some(Heater::Pump(..))) => g.in_turn && g.heat.is_some() && matches!(g.heaters.get(1), Some((Heater::Boiler(_) | Heater::Network(_), _))),
         Some(WaterBy::FirstBoiler(..)) => g.in_turn && matches!(first, Some(Heater::Boiler(_) | Heater::Network(_))),
-        Some(WaterBy::FirstPump(..)) => g.in_turn && g.heat.is_some() && matches!(first, Some(Heater::Pump(..))) && first_from.map(|f| f.min(4)) == Some(water_from.min(4)),
+        Some(WaterBy::FirstPump(..)) => g.in_turn && g.heat.is_some() && matches!(first, Some(Heater::Pump(..))) && first_from.map(stands_on) == Some(stands_on(water_from)),
         Some(WaterBy::Direct(_)) => g.heaters.len() == 1 && matches!(first, Some(Heater::Boiler(_) | Heater::Network(_))),
         // Its tank may have a boiler as the second heater, alone or as one of those of the rooms, or a heat network alone.
         Some(WaterBy::OwnPump(tank, ..)) if tank.backup_asks().is_some() => g.in_turn && match g.heaters.get(g.helps_the_tank()) {
@@ -783,9 +785,9 @@ fn cools_rooms(rules: &Rules, r: &mut Reader, piped: &[Option<CoolingPipes>], co
 
 /// The number of a source and what the machine on it stands on, for `on`.
 fn on_a_source(r: &mut Reader, on: &mut Vec<(usize, usize)>) -> R<(usize, usize)> {
-    let at = (r.index(1000)?, r.index(6)?);
+    let at = (r.index(1000)?, r.index(7)?);
     if at.1 == 0 {
-        return heaters_error("a heat pump on a source stands on 1 water in probes, 2 ground water, 3 refrigerant in the soil, or 4 to 6 stale air");
+        return heaters_error("a heat pump on a source stands on 1 water in probes, 2 ground water, 3 refrigerant in the soil, 4 to 6 stale air, or 7 stale air mixed with outdoor air");
     }
     on.push(at);
     Ok(at)
@@ -804,8 +806,12 @@ pub(crate) fn sources(r: &mut Reader, on: &[(usize, usize)], systems: &[&AirSyst
     Ok(sources)
 }
 /// From stale air (4 and 5) the general sheet has no table for the water of the heating, so the one for outdoor air stands there. 6 is sheet 16.6.
-const HEATING_FROM: [Machine; 6] = [Machine::HeatingFromProbes, Machine::HeatingFromGroundWater, Machine::HeatingFromSoil, Machine::HeatingWater, Machine::HeatingWater, Machine::HeatingFromExtractedAir];
-const HOT_WATER_FROM: [Machine; 6] = [Machine::HotWaterFromProbes, Machine::HotWaterFromGroundWater, Machine::HotWaterFromSoil, Machine::HotWater, Machine::HotWaterFromStaleAir, Machine::HotWaterFromExtractedAir];
+const HEATING_FROM: [Machine; 7] = [Machine::HeatingFromProbes, Machine::HeatingFromGroundWater, Machine::HeatingFromSoil, Machine::HeatingWater, Machine::HeatingWater, Machine::HeatingFromExtractedAir, Machine::HeatingFromMixedAir];
+const HOT_WATER_FROM: [Machine; 7] = [Machine::HotWaterFromProbes, Machine::HotWaterFromGroundWater, Machine::HotWaterFromSoil, Machine::HotWater, Machine::HotWaterFromStaleAir, Machine::HotWaterFromExtractedAir, Machine::HotWaterFromMixedAir];
+/// What a machine with the tables of a family stands on. For stale air alone they may differ between its two uses.
+fn stands_on(family: usize) -> usize {
+    if family == 7 { 7 } else { family.min(4) }
+}
 
 /// `units`: whether each system has a cold coil, and whether it has pipes already.
 fn cooler(r: &mut Reader, units: &mut [(bool, bool)], on: &mut Vec<(usize, usize)>) -> R<Cooler> {
@@ -1301,7 +1307,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
             let schedule = x.rooms[rooms].usage.schedule;
             let homes = parts[k].own.as_ref().map_or(1.0, |o| o.0);
             let own = e.as_mut().map(|e| {
-                let mut plant = HousePlant::new(rules, Calc::ThC, x.hours, schedule, x.climate, e);
+                let mut plant = HousePlant::new(rules, Calc::ThC, x.rooms[rooms].usage.homes, x.hours, schedule, x.climate, e);
                 plant.warms = parts[k].warms;
                 (plant, homes)
             });
@@ -1313,18 +1319,19 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
     let of_groups = b.buildings.of_groups(x.ranges);
     let at: Vec<usize> = host.iter().map(|k| of_groups[*k]).collect();
     let (at, one) = (&at, b.buildings.count == 1);
+    let coils_of = |g: &Generation| g.heat.iter().flat_map(|h| &h.coils).flat_map(|c| behind_unit(c.system)).collect::<Vec<usize>>();
     let mut makers: Vec<Running> = b
         .generations
         .iter()
         .map(|g| {
             let nets: Vec<HeatingPipes> = g.heated().iter().filter_map(|k| parts[*k].pipes.map(|p| p.0)).collect();
             let taps: Vec<f64> = g.water.iter().flat_map(|w| &w.0).map(|l| l.groups.iter().filter_map(|k| parts[*k].taps.map(|t| t.1.theta)).fold(f64::MIN, f64::max)).collect();
-            Running::new(rules, Calc::ThC, g, &nets, &taps)
+            let homes = g.groups(&coils_of(g)).iter().all(|k| x.rooms[host[*k]].usage.homes);
+            Running::new(rules, Calc::ThC, homes, g, &nets, &taps)
         })
         .collect();
     // The groups that each serves with either service, one network after the other, with their part of the floor of that network, and then all of them (Eqs. 988 and 989).
     let shares = |l: &[usize]| beside::shares_of_floor(l, host, |k| area(&k));
-    let coils_of = |g: &Generation| g.heat.iter().flat_map(|h| &h.coils).flat_map(|c| behind_unit(c.system)).collect::<Vec<usize>>();
     let served: Vec<[Vec<(usize, f64)>; 3]> = b.generations.iter().enumerate().map(|(m, g)| [g.heat.iter().flat_map(|h| &h.nets).flat_map(|n| shares(&n.pipes.groups)).collect(), g.water.iter().flat_map(|w| &w.0).flat_map(|l| shares(&l.groups)).collect(), {
         // With those that its heat pump cools.
         let mut all = coils_of(g);

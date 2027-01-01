@@ -59,8 +59,20 @@ pub struct StaleAirSource {
     /// `R_dim`: equal machines that share the air (Eq. 1453, p. 929), and the lowest temperature to which they may cool it, °C.
     pub machines: f64,
     pub lowest: f64,
+    /// Only for the machine of sheet 16.6: it can add outdoor air, and whether it does in this hour.
+    pub can_mix: bool,
+    pub mixes: bool,
     /// kg/s in this hour.
     mass: f64,
+}
+
+/// Component `extract-air-heat-pump-source` (pp. 1458 and 1478 to 1480): the temperature in front of a machine that adds outdoor air until 350 m³/h pass, from -5 to 10 °C outdoors, both included. `None` if it adds none then.
+/// `stale`: °C and kg/s of the extracted air. `density`: that of the rooms, the mean of several groups, kg/m³. More extracted air than that stays alone.
+pub fn mixed_air(theta_e: f64, stale: (f64, f64), density: f64) -> Option<f64> {
+    (-5.0..=10.0).contains(&theta_e).then(|| {
+        let outdoors = (350.0 / 3600.0 * density - stale.1).max(0.0);
+        (stale.0 * stale.1 + theta_e * outdoors) / (stale.1 + outdoors)
+    })
 }
 
 /// What a system draws out in an hour: m³/h out of the rooms and through the fan, and W/K of the ducts, for each group with its air and moisture at the end of the hour before.
@@ -196,8 +208,18 @@ impl Source {
         if of.is_empty() || !(machines >= 1.0) || of.iter().any(|d| !(d.r_ducts >= 0.0 && d.fan.iter().all(|w| *w >= 0.0))) {
             return Err("a source of heat pumps: stale air needs a ventilation system, 1 machine or more, and ducts and fans that are not below 0".into());
         }
-        let air = Some(StaleAirSource { of, machines, lowest, mass: 0.0 });
+        let air = Some(StaleAirSource { of, machines, lowest, can_mix: false, mixes: false, mass: 0.0 });
         Ok(Source { air, ..Source::new(SourceKind::StaleAir, [0.0, 0.0, 1.0], [0.0; 2], GroundPump::OnDemand, [0.0; 2])? })
+    }
+
+    /// The same for the machine of sheet 16.6 that can add outdoor air. Its flow of 350 m³/h is that of the one machine of a home.
+    pub fn of_mixed_air(of: Vec<Drawn>, machines: f64, lowest: f64) -> R<Source> {
+        if machines != 1.0 {
+            return Err("a source of heat pumps: air that is mixed up to 350 m³/h is for one machine (p. 1479)".into());
+        }
+        let mut s = Source::of_air(of, machines, lowest)?;
+        s.air.iter_mut().for_each(|a| a.can_mix = true);
+        Ok(s)
     }
 
     /// The stale air of this hour, before `begin`. `system`: the first group of a system by its place, the system, and whether it is an occupied hour and one with stronger ventilation. `rooms`: the air and its moisture in each group at the end of the hour before.
@@ -214,11 +236,25 @@ impl Source {
             }),
             theta_e,
         );
+        if air.can_mix {
+            let drawn = air.of.iter().flat_map(|d| {
+                let (first, s, ..) = system(d.system);
+                s.groups.iter().map(move |g| rooms[first + g.group])
+            });
+            let (sum, n) = drawn.fold((0.0, 0.0), |(sum, n), (theta_i, omega)| (sum + rho_room(theta_i, omega), n + 1.0));
+            let mixture = mixed_air(theta_e, (self.theta, air.mass), sum / n);
+            air.mixes = mixture.is_some();
+            self.theta = mixture.unwrap_or(self.theta);
+        }
     }
 
     /// Full load of a machine on it, with the limit of its stale air.
     #[inline]
     pub fn full_load(&self, table: &Table, aval: f64) -> (f64, f64) {
+        let table = match (&self.air, &table.mixed) {
+            (Some(a), Some(mixed)) if a.mixes => mixed,
+            _ => table,
+        };
         let full = table.full_load(self.theta, aval);
         match &self.air {
             Some(a) if table.limited => limited_by_air(full, (self.theta, a.mass / a.machines), a.lowest),
@@ -309,12 +345,16 @@ impl Source {
     /// - `R_dim`, how many equal machines share the air (Eq. 1453, p. 929), 1 if one table stands for all of them. With the kind 8 of the hot water, equal tanks with a machine each, it is their number;
     /// - the lowest temperature to which a machine may cool the air, `T_air_lim`, °C, -99 without one. Only a machine with a table from stale air to hot water (5) has this limit.
     ///
+    /// Kind 6, the same air for the machine of sheet 16.6 that adds outdoor air to it (`extract-air-heat-pump-source`, pp. 1478 to 1480): the same numbers, with 1 for `R_dim`. The lowest temperature has no effect: the sheet has no such limit.
+    /// From -5 to 10 °C outdoors 350 m³/h pass the machine, and what the rooms do not give comes from outdoors. Otherwise it gets the stale air alone. Only machines with the two tables of 7 stand on it. Its fans count in the kW of the tables.
+    ///
     /// Machines of several generations may stand on it, and each gets all the air, as the reading air-for-several-uses says.
     pub(crate) fn read(r: &mut Reader) -> R<Source> {
-        let kind = r.index(5)?;
-        if kind == 5 {
+        let kind = r.index(6)?;
+        if kind > 4 {
             let of = r.many(1000, |r| Ok(Drawn { system: r.index(100_000)?, r_ducts: r.num()?, b: r.num()?, fan: r.list()? }))?;
-            return Source::of_air(of, r.index(100_000)? as f64, r.num()?);
+            let (machines, lowest) = (r.index(100_000)? as f64, r.num()?);
+            return if kind == 6 { Source::of_mixed_air(of, machines, lowest) } else { Source::of_air(of, machines, lowest) };
         }
         let year = r.list()?;
         let resistance = if kind == 1 || kind == 4 {
@@ -338,14 +378,14 @@ impl Source {
                 let e = GroundWaterExchanger { ground: ground * 1000.0 / 3600.0, second: second * density / 3600.0, heat, ua, flows };
                 Source::new(SourceKind::Exchanger(e), year, steps, control, [power, second_power])
             }
-            _ => Err("a source of heat pumps: its kind is a number from 1 to 5".into()),
+            _ => Err("a source of heat pumps: its kind is a number from 1 to 6".into()),
         }
     }
 
-    /// Whether machines with the tables of a family fit: 1 water in probes, 2 ground water, 3 refrigerant in the soil, and for stale air 4 that of outdoor air, 5 stale air to hot water, 6 that of sheet 16.6.
+    /// Whether machines with the tables of a family fit: 1 water in probes, 2 ground water, 3 refrigerant in the soil, and for stale air 4 that of outdoor air, 5 stale air to hot water, 6 that of sheet 16.6. 7 that of the same sheet for air that can be mixed with outdoor air.
     pub fn fits(&self, family: usize) -> bool {
-        if self.air.is_some() {
-            return (4..=6).contains(&family);
+        if let Some(a) = &self.air {
+            return if a.can_mix { family == 7 } else { (4..=6).contains(&family) };
         }
         family == match self.kind {
             SourceKind::Probes(_) => 1,
