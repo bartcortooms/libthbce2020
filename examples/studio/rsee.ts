@@ -1,7 +1,7 @@
 // Open a study exported by an RE2020 tool (RSEE, XML). The file is read on this device, one
 // house of it becomes a declaration, and the import report says what was kept.
 import { howDhCounts } from './offices.ts'
-import { comparedOf, useWords, withoutHomes, wordsOfUsage } from './use-words.ts'
+import { comparedOf, isUncompared, useWords, withoutHomes, wordsOfUsage } from './use-words.ts'
 import { flatsOf, groupsIn, hasLift, inParts, isHouse } from './home-words.ts'
 import { nearestOf, printedParts } from './parts.ts'
 import {
@@ -594,44 +594,46 @@ export function reportBox(study: OpenedStudy) {
  * differ, because the page lowers its summer year for the closest rules. A DH under 1 °C·h is left out: the page shows
  * it as 0.
  */
-export function shiftOfWeather(fig: Figure, zone: string, by: Rules = rules()) {
+export function shiftOfWeather(fig: Figure, zone: string, by: Rules = rules(), house?: unknown) {
+  // None of them has a use that was never compared.
+  const others = isUncompared(house) ? { fr: ' d’autres usages', en: ' of other uses' } : { fr: '', en: '' }
   const dh: Record<string, () => string> = {
     H1c: () => {
       const less = lowering('H1c', 'now', by)
       return less
         ? loweredWords(zone, less) +
             L(
-              ' Avec cette météo abaissée, les DH étaient plus bas de 1 à 14 % qu’avec la météo officielle dans les six études que nous avons comparées.',
-              ' With this lowered weather DH was 1 to 14 % lower than with the official weather in the six studies that we compared.'
+              ` Avec cette météo abaissée, les DH étaient plus bas de 1 à 14 % qu’avec la météo officielle dans les six études${others.fr} que nous avons comparées.`,
+              ` With this lowered weather DH was 1 to 14 % lower than with the official weather in the six studies${others.en} that we compared.`
             )
         : L(
-            'Dans cette zone, elle augmente beaucoup les DH : de 31 à 97 % dans les six études que nous avons comparées.',
-            'In this zone it raises DH a lot: by 31 to 97 % in the six studies that we compared.'
+            `Dans cette zone, elle augmente beaucoup les DH : de 31 à 97 % dans les six études${others.fr} que nous avons comparées.`,
+            `In this zone it raises DH a lot: by 31 to 97 % in the six studies${others.en} that we compared.`
           )
     },
     H2d: () =>
       L(
-        'Dans cette zone, elle réduit les DH : de 10 à 28 % dans les deux études que nous avons comparées.',
-        'In this zone it lowers DH: by 10 to 28 % in the two studies that we compared.'
+        `Dans cette zone, elle réduit les DH : de 10 à 28 % dans les deux études${others.fr} que nous avons comparées.`,
+        `In this zone it lowers DH: by 10 to 28 % in the two studies${others.en} that we compared.`
       )
   }
   const moved = {
     bbio: () =>
       L(
-        'À elle seule, elle a changé le Bbio de 11 % au plus dans les études que nous avons comparées.',
-        'By itself it changed the Bbio by at most 11 % in the studies that we compared.'
+        `À elle seule, elle a changé le Bbio de 11 % au plus dans les études${others.fr} que nous avons comparées.`,
+        `By itself it changed the Bbio by at most 11 % in the studies${others.en} that we compared.`
       ),
     dh:
       dh[zone] ??
       (() =>
         L(
-          'À elle seule, elle a changé les DH de 18 % au plus dans les études que nous avons comparées dans les zones autres que H1c et H2d.',
-          'By itself it changed DH by at most 18 % in the studies that we compared in zones other than H1c and H2d.'
+          `À elle seule, elle a changé les DH de 18 % au plus dans les études${others.fr} que nous avons comparées dans les zones autres que H1c et H2d.`,
+          `By itself it changed DH by at most 18 % in the studies${others.en} that we compared in zones other than H1c and H2d.`
         )),
     cep: () =>
       L(
-        'À elle seule, elle a changé le Cep de 10 % au plus dans les études que nous avons comparées.',
-        'By itself it changed the Cep by at most 10 % in the studies that we compared.'
+        `À elle seule, elle a changé le Cep de 10 % au plus dans les études${others.fr} que nous avons comparées.`,
+        `By itself it changed the Cep by at most 10 % in the studies${others.en} that we compared.`
       )
   }[fig]()
   // Among those studies this year put some Bbio and DH above their maximum, and no Cep.
@@ -803,7 +805,9 @@ export const reasonOfWeather = ({ last, example }: OpenedStudy, fig: Figure) =>
         'This example was written by the Atelier. Its two figures come from the same calculation, with the same weather. With a real study the weather would be another one.'
       )
     : statement(last.report, ownWeather(), inFuture()) +
-      (example || ownWeather() || inFuture() ? '' : ' ' + shiftOfWeather(fig, last.report.verdict.weather.climateZone))
+      (example || ownWeather() || inFuture()
+        ? ''
+        : ' ' + shiftOfWeather(fig, last.report.verdict.weather.climateZone, rules(), last.declaration))
 /** Under the DH of a study whose summer year the page lowers: where that is explained. */
 export const linkOfWeather = ({ last, example }: OpenedStudy, fig: Figure) =>
   fig === 'dh' && !example && loweredIn(last.report.verdict.weather.climateZone, state.inputs)

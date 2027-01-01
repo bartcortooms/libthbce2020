@@ -1,6 +1,6 @@
 // What the pictures read from a run: one number per hour and per quantity. The full records of the 8,760 hours take
 // some 100 MB and stay in the worker. These curves take under 2 MB, so two houses can be compared hour by hour.
-import { withoutHomes } from './use-words.ts'
+import { insideHeat, withoutHomes } from './use-words.ts'
 import { shownIn, wholeOf } from './home-words.ts'
 import { L, n, upper } from './i18n.ts'
 import type { Curves, EnergyCurves, EnergyRun, NeedCurves, Run, Series, SummerCurves, Use } from './types.ts'
@@ -260,7 +260,7 @@ export const series = (house?: unknown, tanks?: ReturnType<typeof waterHeatersOf
     ],
     [
       'need.people',
-      L('Occupants et appareils', 'People and appliances'),
+      insideHeat(house),
       'W',
       'heat',
       L(

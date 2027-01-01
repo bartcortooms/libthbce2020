@@ -129,7 +129,7 @@ function ceiling(run: HeatRun) {
         note:
           kind &&
           (useWords(run.house)
-            ? useWords(run.house)!.kind + L(' de catégorie ', ' of category ') + kind
+            ? useWords(run.house)!.kind + L(', catégorie ', ', category ') + kind
             : L('logement de catégorie ' + kind, 'category ' + kind + ' dwelling'))
       }),
       [fixed(limits.dh, 1), '.res']
