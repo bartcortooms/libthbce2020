@@ -2,7 +2,7 @@
 // kWh of primary energy. The DH of the house is a part of the Cep, as the lump sum for cooling.
 import * as lib from './library.js'
 import { fansOf } from './fans.js'
-import { blindsIn, complete, hasColdWater, hasNormalWind, inletsOf, namesOf, openedBays, raw, roomsOf, rulesOfProfile } from './layout.js'
+import { blindsIn, complete, hasColdWater, hasNormalWind, inletsOf, namesOf, openedBays, raw, refuseBoilers, roomsOf, rulesOfProfile } from './layout.js'
 import { burnsWood, coolingOf, emitterOf, equipmentOf, onRoomMachine } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { supportedCep } from './rules.js'
@@ -21,6 +21,7 @@ export function preparedCep(study, ofGroup) {
   const plan = ofGroup ? { ...lib.planOf(study), plan: ofGroup } : lib.planOf(study)
   const prepared = plan.kind === 'house' ? ofPermit(plan) : officesOf(plan)
   refuse(!(prepared?.thc || prepared?.equipment) || !prepared.building, 'NOT_PREPARED')
+  refuseBoilers('cep', profileOf(prepared), prepared.thc ?? prepared.equipment)
   refuse(!study.climate.available.thc || !hasColdWater(study.climate), 'NO_WEATHER')
   return prepared
 }

@@ -234,6 +234,27 @@ The rule `boiler-electricity` ([AMB-353](interpretations/boilers.md)) came with 
 
 Most of them move away from the file, `rset-k` the most, by 0.2 %. The rule stays, because the electricity itself agrees better.
 
+### The heat and the efficiency of gas boilers
+
+The rules `boiler-heat` and `boiler-efficiency` ([AMB-638 and AMB-639](interpretations/boilers.md)) came with version 0.25.0. When a boiler in the home makes hot water, more of what it loses warms the rooms, and its efficiency follows the water and the load a little differently. Together they fit every hour that we compared, in two buildings. DH now takes the rule for hot water at full load too.
+
+`rset-r` had a part in finding the rules for the Cep. The DH of no study had, and neither had `rset-k` and `rset-j`. We wrote down beforehand that DH would rise in `rset-r` and `rset-k`, and what both rules would do to the Cep. `rset-j` was kept until the rules were fixed.
+
+| Against the file, closest | Cep before | Cep with the rules | DH before | DH with the rules |
+| --- | ---: | ---: | ---: | ---: |
+| `rset-k`, two buildings | −0.07, −0.16 % | +0.01, −0.03 % | −1.8, −2.0 % | 0.0, 0.0 % |
+| `rset-r` | +0.29 % | −0.06 % | −2.6 % | −0.3 % |
+| `rset-j` | +0.42 % | −0.05 % | +7.6 % | +4.1 % |
+| `rset-ae` | +0.64 % | +0.40 % | 0.0 % | 0.0 % |
+| `rset-aa`, two buildings | −0.75, −0.37 % | −0.88, −0.49 % | no change | no change |
+| `rset-u` | −0.71 % | −0.75 % | no change | no change |
+| `rset-y`, two buildings | +0.20, +0.41 % | +0.22, +0.42 % | no change | no change |
+
+- **Boilers in the homes** are the first four. The mean size of the difference of their Cep goes from 0.23 to 0.04 %. Their gas for heating was 0.3 kWh/m² too high in `rset-k` and `rset-r`, and is now right to the rounding of the file.
+- **One boiler for the building**, outside the heated rooms, is in the other six. Only the efficiency counts there. `rset-ae` comes closer, and the others move away by at most 0.13 %. Something else is in them.
+- **Where we were wrong.** We expected the efficiency to lower the Cep of `rset-k` and `rset-r`. It raises it by 0.1 %. We also expected a larger rise of the DH of `rset-r`: it is 2.3 %, and we had written 3 to 10 %.
+- **`rset-j`** has a small DH, 74.9 °C·h, that falls with more heat from the boilers. A tiny change [moves it between two values](#homes-with-different-equipment-in-one-group-predicted-first), so it says little.
+
 ### Standby of air conditioning
 
 The rule `cooling-standby` ([AMB-318](interpretations/air-to-air.md)) came with version 0.15.0. A reversible machine then takes in cooling the power at rest of its cooling mode. These are the studies with such machines that the library can calculate, with the closest rules, against their files:

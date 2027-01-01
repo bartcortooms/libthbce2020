@@ -3,7 +3,7 @@ import { loadFast } from '../fast/index.js'
 import { describe, expect, it } from 'vitest'
 import {
   closestToOfficialResults, compare, compile, compileDeclaration, declaration, energyProfileOf, exampleCombi, exampleFloorPv, exampleGasWater, exampleHouse, explain, simulate,
-  siteOf, teachingClimate, withEnergyProfile
+  siteOf, teachingClimate, withComfortProfile, withEnergyProfile
 } from 'libthbce2020'
 import { calculateSharedBoilersHour, prepareSharedNaturalGasCondensingBoiler } from '../dist/method/core/generation/shared-natural-gas-condensing-boiler.js'
 import { calculateSharedAirWaterHeatPumpHour, prepareSharedAirWaterHeatPump, sampleSharedEcsFullLoadPoint } from '../dist/method/core/generation/shared-air-water-heat-pump.js'
@@ -291,6 +291,48 @@ describe('what the equipment gets without data of the maker', () => {
       expect(compared.dh.value).toBe(published.dh.value)
     }
   }, 120000)
+
+  describe('a condensing gas boiler, closest to official results', () => {
+    const owner = { generatorId: 'boiler', generationId: 'gas', groupId: 'home' }, measured = value => ({ status: 'MEASURED', value, source: 'test' }), certified = valuePercentPCS => ({ status: 'CERTIFIED', valuePercentPCS, source: 'test' })
+    const machine = { ...owner, kind: 'NATURAL_GAS_CONDENSING_BOILER', fuel: 'NATURAL_GAS', technology: 'CONDENSING', count: 1, productId: 'test', source: 'test', basis: 'ACTUAL_DECLARATION', location: 'HEATED_VOLUME',
+      nominalPower: 20000, intermediatePower: 6000, nominalEfficiency: certified(88), intermediateEfficiency: certified(97), standbyLoss: measured(40), standbyAuxiliary: measured(4), intermediateAuxiliary: measured(30), nominalAuxiliary: measured(50), wallLossCategory: 2 }
+    const rested = { suppliedEnergy: 0, waterTemperatureC: 20, runtimeRatio: 0 }
+
+    it('warms the rooms with more of what it loses for hot water', () => {
+      const hour = (heat, heating) => calculateSharedBoilersHour(prepareSharedNaturalGasCondensingBoiler({ ...machine, service: 'HEATING_AND_ECS' }, undefined, undefined, heat && { heat }), { ...owner, endHour: 1, heatingEnabled: true, ecsEnabled: true,
+        ambientTemperatureC: 20, ecs: { requestedEnergyIncludingCarry: 1000, waterTemperatureC: 50 }, heating: { requestedEnergyIncludingCarry: heating, waterTemperatureC: 50 }, previous: { ...owner, endHour: 0, ecs: rested, heating: rested } })
+      for (const heating of [0, 2000]) {
+        const printed = hour(undefined, heating), compared = hour('OWN_HYPOTHESIS:BOILER_HEAT_BY_SERVICE', heating)
+        // Table 121 gives 75 % at rest with a fan, and Table 122 30 % at work. Without heating all that the boiler loses belongs to hot water or to rest.
+        const atRestShare = printed.ecs.thermalLossEnergy + (heating ? 0 : printed.heating.thermalLossEnergy)
+        near(compared.componentAmbientEnergy - printed.componentAmbientEnergy, 0.45 * atRestShare, `heat to the rooms with ${heating} Wh of heating`)
+        expect(atRestShare).toBeGreaterThan(50)
+        expect(compared.ecs).toEqual(printed.ecs)
+      }
+    })
+
+    it('follows its water and its load in another way', () => {
+      const gas = (given, water, rules, lowest = {}) => calculateNaturalGasCondensingBoilerHour(prepareNaturalGasCondensingBoiler({ ...machine, ...lowest, service: 'HEATING_ONLY' }, undefined, rules), { ...owner, endHour: 1, enabled: true,
+        requestedEnergyIncludingCarry: given, waterTemperatureC: water, ambientTemperatureC: 20, previous: { ...owner, endHour: 0, suppliedEnergy: 0, waterTemperatureC: 20, runtimeRatio: 0 } }).gasEnergy
+      const rules = { efficiency: 'OWN_HYPOTHESIS:BOILER_EFFICIENCY_IN_USE' }, full = 88 + 0.2 / 1.11 * (70 - 50), part = 97 + 0.2 / 1.11 * (33 - 50)
+      // Half of the hour at 6000 W as entered, and half at rest with water 30 K above the air: 40 W over 88 % × 1.11.
+      near(gas(3000, 50, rules), (3000 / (part / 100) + 0.5 * 40 / 0.9768) / 1.11, 'up to part load')
+      // 6000 W above part load, of 20000 × full / 88 at most.
+      near(gas(12000, 50, rules), 12000 / ((part + 6000 / (20000 * full / 88) * (full - part)) / 100) / 1.11, 'above part load')
+      // Water of 25 °C, where the maker allows 24 °C.
+      near(gas(6000, 25, rules, { lowestWaterC: 24 }), 6000 / ((97 + 0.2 / 1.11 * 8) / 100) / 1.11, 'cool water')
+      expect(gas(6000, 25, undefined, { lowestWaterC: 24 })).toBe(gas(6000, 30))
+      expect(gas(6000, 25, rules)).toBe(gas(6000, 30, rules))
+    })
+
+    it('changes the DH and the Cep of a house', async () => {
+      const study = compile(exampleCombi(), climate), both = 'hypotheses:boiler-heat+boiler-efficiency+hot-water-at-full-load'
+      const [published, compared] = await Promise.all([study, withComfortProfile(withEnergyProfile(study, both), both)].map(each => simulate(each, { indicators: ['dh', 'cep'] })))
+      expect(compared.dh.value).toBeGreaterThan(published.dh.value)
+      expect(Math.abs(compared.cep.value / published.cep.value - 1)).toBeLessThan(0.02)
+      expect(compared.cep.value).not.toBe(published.cep.value)
+    }, 60000)
+  })
 
   it('gives a small heat pump on outdoor air at −7 °C the share of a large one', async () => {
     const study = compile(exampleHouse('air-water'), climate), { system } = declaration(study).installation.components.find(({ kind }) => kind.endsWith('SHARED_AIR_WATER_HEAT_PUMP'))

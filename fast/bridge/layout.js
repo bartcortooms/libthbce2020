@@ -1,7 +1,7 @@
 // From a study that the library has prepared to the list of numbers that `engine/src/flat.rs` reads, in the same order.
 import * as lib from './library.js'
 import { Refused, refuse } from './refusal.js'
-import { nameInEngine, supported } from './rules.js'
+import { boilerRules, nameInEngine, supported } from './rules.js'
 import { behindGlass, checkSunspaces, envelopeWithout, sunspacesOf } from './sunspaces.js'
 import { timetablesOf, timetablesOfUse } from './timetables.js'
 
@@ -52,6 +52,12 @@ export const rulesOfRooms = ({ zones }, ids) => ['zone-schedules.last-day-of-the
 export const rulesOfLamps = ({ zones }) => zones.some(({ usage, groups }) => usage === 4 && groups.some(({ roomLighting }) => roomLighting.edition === 'BEFORE_MAY_2026'))
   ? ['rooms-and-lamps-of-other-uses.rest-room-of-a-primary-school=like-other-rooms'] : []
 export const namesOf = (indicator, profile) => profile === undefined || profile === 'published' ? [] : lib.rulesOfProfile(indicator, profile) ?? []
+/** Whether a boiler of one of these kinds stands anywhere in what a home or a building declares. */
+const hasBoiler = (part, kinds) => part !== null && typeof part === 'object' && (kinds.includes(part.kind) || Object.values(part).some(one => hasBoiler(one, kinds)))
+/** Refuses a study with a boiler whose rules the engine does not have yet. */
+export function refuseBoilers(indicator, profile, declared) {
+  for (const id of namesOf(indicator, profile)) refuse(boilerRules[indicator][id] !== undefined && hasBoiler(declared, boilerRules[indicator][id]), 'RULE', id)
+}
 export function rulesOfProfile(indicator, profile, known) {
   if (profile === undefined || profile === 'published') return []
   const ids = lib.rulesOfProfile(indicator, profile)

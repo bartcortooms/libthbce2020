@@ -27,6 +27,8 @@ export interface NaturalGasBoilerProduct extends BoilerOwner {
   readonly intermediateAuxiliary: BoilerPowerElection;
   readonly nominalAuxiliary: BoilerPowerElection;
   readonly wallLossCategory: 1 | 2 | 3;
+  /** °C: the lowest temperature of its water, where the maker states one. The published method takes that of p. 699 for each kind of boiler. Only results closest to official ones use this one (AMB-639). */
+  readonly lowestWaterC?: number;
 }
 /** REQ-099: one actual heating-only water boiler; elections remain visible in the frozen raw declaration. */
 export interface NaturalGasCondensingBoilerDeclaration extends NaturalGasBoilerProduct {
@@ -44,9 +46,17 @@ export interface PreparedNaturalGasCondensingBoiler extends BoilerOwner {
   readonly intermediateAuxiliary: Watts;
   readonly nominalAuxiliary: Watts;
   readonly oneLine?: BoilerElectricityOnOneLine;
+  readonly rules?: BoilerRules;
 }
 /** AMB-353: the electricity follows one line from rest to full load, for a comparison with official results. */
 export type BoilerElectricityOnOneLine = 'OWN_HYPOTHESIS:BOILER_ELECTRICITY_ON_ONE_LINE';
+/** Two hypotheses of ours for a condensing gas boiler, for a comparison with official results (AMB-638 and AMB-639). */
+export interface BoilerRules {
+  /** Table 122 holds for the loss of the heating alone. What hot water and rest lose has the share of Table 121. */
+  readonly heat?: 'OWN_HYPOTHESIS:BOILER_HEAT_BY_SERVICE' | undefined;
+  /** How the efficiency follows the water and the load, and how large the loss at rest is. */
+  readonly efficiency?: 'OWN_HYPOTHESIS:BOILER_EFFICIENCY_IN_USE' | undefined;
+}
 /** Electricity in Wh of a boiler that gives `supplied` Wh in `time` hours, with its powers in W corrected for the water (Eqs. 1093 and 1096, AMB-069). */
 export function electricityOfWorkingBoiler(system: Pick<PreparedNaturalGasCondensingBoiler, 'standbyAuxiliary' | 'intermediateAuxiliary' | 'nominalAuxiliary' | 'oneLine'>,
   supplied: number, power: { readonly maximum: number; readonly intermediate: number }, time: number): number {
@@ -86,6 +96,9 @@ const EFFICIENCY_AT = {
 } as const;
 /** ✅ AMB-190. §8.19.3.1.2 (p. 699) and Eq. 1083: the coolest water of a boiler that works. */
 export const LOWEST_BOILER_WATER_C: Readonly<Record<BoilerTechnology, number>> = { CONDENSING: 30, NON_CONDENSING: 40, WOOD: 70 };
+/** The same by the rule for the efficiency: the temperature that the maker states, where there is one. */
+export const lowestWaterOf = (technology: BoilerTechnology, { lowestWaterC }: Pick<NaturalGasBoilerProduct, 'lowestWaterC'>, rules: BoilerRules | undefined): number =>
+  rules?.efficiency !== undefined && lowestWaterC !== undefined ? lowestWaterC : LOWEST_BOILER_WATER_C[technology];
 /** ✅ Table 116 (p. 699): the higher over the lower heating value of what the boiler burns. */
 export const HIGHER_OVER_LOWER: Readonly<Record<BoilerTechnology, number>> = { CONDENSING: 1.11, NON_CONDENSING: 1.11, WOOD: 1.08 };
 /** ✅ Table 122 (p. 708): the part of its losses that a boiler that works gives to the air around it. */
@@ -94,10 +107,22 @@ export const WALL_LOSSES_AT_WORK: Readonly<Record<BoilerTechnology, number>> = {
  * Annexe III Eqs. 1078 and 1079: an efficiency at the temperature of the water, for the losses and for the power.
  * @source 🔧 AMB-100. At most 100 % of the higher heating value: a boiler gives no more heat than its gas holds.
  */
-export function correctedEfficiencyPercentPCS(entered: number, load: 'nominal' | 'intermediate', waterC: number, technology: BoilerTechnology = 'CONDENSING'): number {
+export function correctedEfficiencyPercentPCS(entered: number, load: 'nominal' | 'intermediate', waterC: number, technology: BoilerTechnology = 'CONDENSING', rule?: BoilerRules['efficiency']): number {
   const at = EFFICIENCY_AT[technology][load];
-  return Math.min(100, entered + at.lostPerK * (at.waterC - waterC));
+  return Math.min(100, entered + at.lostPerK / (rule === undefined ? 1 : HIGHER_OVER_LOWER[technology]) * (at.waterC - waterC));
 }
+/**
+ * What a working boiler loses in W at a load, by the rule for its efficiency. Up to the power at part load it works on and off, and above it the
+ * efficiency falls in a straight line with the heat that it gives. `intermediate` is the power as entered, and the efficiencies are those at this water.
+ */
+export function lossInUse(loadW: number, power: { readonly maximum: number; readonly intermediate: number }, percent: { readonly nominal: number; readonly intermediate: number }, atRestW: number): number {
+  const above = loadW - power.intermediate;
+  if (above <= 0) return loadW * (100 / percent.intermediate - 1) + (1 - loadW / power.intermediate) * atRestW;
+  return loadW * (100 / (percent.intermediate + above / power.maximum * (percent.nominal - percent.intermediate)) - 1);
+}
+/** The loss at rest of Eq. 1080 as it is, or by the rule over the efficiency at full load on the lower heating value, as for the heaters of Eq. 1127. */
+const lossAtRest = (enteredW: number, nominalPercentPCS: number, rules: BoilerRules | undefined) =>
+  rules?.efficiency === undefined ? enteredW : enteredW * 100 / (nominalPercentPCS * PCSI);
 function record(value: unknown, path: string): Record<string, unknown> {
   if (value === null || typeof value !== 'object' || Array.isArray(value) ||
     (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null))
@@ -165,7 +190,7 @@ export function captureNaturalGasCondensingBoilerDeclaration(value: unknown): Na
   const path = 'boiler', input = record(value, path);
   keys(input, ['kind', 'fuel', 'technology', 'service', 'count', 'generatorId', 'generationId', 'groupId', 'productId',
     'source', 'basis', 'location', 'nominalPower', 'intermediatePower', 'nominalEfficiency', 'intermediateEfficiency',
-    'standbyLoss', 'standbyAuxiliary', 'intermediateAuxiliary', 'nominalAuxiliary', 'wallLossCategory'], path);
+    'standbyLoss', 'standbyAuxiliary', 'intermediateAuxiliary', 'nominalAuxiliary', 'wallLossCategory', ...('lowestWaterC' in input ? ['lowestWaterC'] : [])], path);
   if (input.kind !== 'NATURAL_GAS_CONDENSING_BOILER' || input.fuel !== 'NATURAL_GAS' || input.technology !== 'CONDENSING' ||
     input.service !== 'HEATING_ONLY' || input.count !== 1) fail(path, 'Supported scope is count 1 NATURAL_GAS CONDENSING HEATING_ONLY.');
   if (input.basis !== 'ACTUAL_DECLARATION' && input.basis !== 'REFERENCE_EQUIPMENT') fail(`${path}.basis`, 'Declare the actual product basis.');
@@ -185,7 +210,8 @@ export function captureNaturalGasCondensingBoilerDeclaration(value: unknown): Na
     standbyLoss: powerElection(input.standbyLoss, `${path}.standbyLoss`),
     standbyAuxiliary: powerElection(input.standbyAuxiliary, `${path}.standbyAuxiliary`),
     intermediateAuxiliary: powerElection(input.intermediateAuxiliary, `${path}.intermediateAuxiliary`),
-    nominalAuxiliary: powerElection(input.nominalAuxiliary, `${path}.nominalAuxiliary`) });
+    nominalAuxiliary: powerElection(input.nominalAuxiliary, `${path}.nominalAuxiliary`),
+    ...('lowestWaterC' in input ? { lowestWaterC: temperature(input.lowestWaterC, `${path}.lowestWaterC`) } : {}) });
 }
 const preparedObjects = new WeakSet<PreparedNaturalGasCondensingBoiler>();
 const PCSI = 1.11; // ✅ §8.19 Table116, natural gas PCS/PCI.
@@ -193,7 +219,7 @@ const PCSI = 1.11; // ✅ §8.19 Table116, natural gas PCS/PCI.
  * @source ✅ Arrêté du 4 août 2021, Annexe III §8.19.3.1.3–4, Eqs. 1072–1077 and Tables 118–119.
  * Conventional values require explicit selection. A measured zero stays zero.
  */
-export function prepareNaturalGasCondensingBoiler(value: unknown, oneLine?: BoilerElectricityOnOneLine): PreparedNaturalGasCondensingBoiler {
+export function prepareNaturalGasCondensingBoiler(value: unknown, oneLine?: BoilerElectricityOnOneLine, rules?: BoilerRules): PreparedNaturalGasCondensingBoiler {
   const declaration = captureNaturalGasCondensingBoilerDeclaration(value);
   const pnKW = declaration.nominalPower / 1000, pintKW = declaration.intermediatePower / 1000;
   function efficiency(election: BoilerEfficiencyElection, nominal: boolean): number {
@@ -226,14 +252,15 @@ export function prepareNaturalGasCondensingBoiler(value: unknown, oneLine?: Boil
     const row = declaration.wallLossCategory === 1 ? { e: 2.5, f: -.8 } : { e: 1.75, f: -.55 };
     return 1000 * pnKW * (row.e + row.f * Math.log10(pnKW)) / 100;
   }
+  const nominalEfficiencyPercentPCS = positive(efficiency(declaration.nominalEfficiency, true), 'boiler.nominalEfficiency');
   const result: PreparedNaturalGasCondensingBoiler = Object.freeze({ declaration,
     generatorId: declaration.generatorId, generationId: declaration.generationId, groupId: declaration.groupId,
-    nominalEfficiencyPercentPCS: positive(efficiency(declaration.nominalEfficiency, true), 'boiler.nominalEfficiency'),
+    nominalEfficiencyPercentPCS,
     intermediateEfficiencyPercentPCS: positive(efficiency(declaration.intermediateEfficiency, false), 'boiler.intermediateEfficiency'),
-    standbyLoss: power(declaration.standbyLoss, declaration.standbyLoss.status === 'MEASURED' ? 0 : defaultStandbyLoss()),
+    standbyLoss: watts(lossAtRest(power(declaration.standbyLoss, declaration.standbyLoss.status === 'MEASURED' ? 0 : defaultStandbyLoss()), nominalEfficiencyPercentPCS, rules)),
     standbyAuxiliary: power(declaration.standbyAuxiliary, 20),
     intermediateAuxiliary: power(declaration.intermediateAuxiliary, 15 * pintKW ** .48),
-    nominalAuxiliary: power(declaration.nominalAuxiliary, 45 * pnKW ** .48), ...(oneLine === undefined ? {} : { oneLine }) });
+    nominalAuxiliary: power(declaration.nominalAuxiliary, 45 * pnKW ** .48), ...(oneLine === undefined ? {} : { oneLine }), ...(rules === undefined ? {} : { rules }) });
   preparedObjects.add(result); return result;
 }
 /**
@@ -261,13 +288,14 @@ export function calculateNaturalGasCondensingBoilerHour(system: PreparedNaturalG
   if (typeof input.enabled !== 'boolean') fail('request.enabled', 'Declare actual generation authorization.');
   const requestedEnergy = wattHours(nonnegative(input.requestedEnergyIncludingCarry, 'request.requestedEnergyIncludingCarry'));
   const requestedWaterC = temperature(input.waterTemperatureC, 'request.waterTemperatureC');
+  const lowestWaterC = lowestWaterOf('CONDENSING', system.declaration, system.rules);
   // ✅ AMB-190. §8.19.3.1.2 and Eq1083: a condensing boiler that works has water of at least 30 °C.
-  const waterTemperatureC = input.enabled && requestedEnergy > 0 ? celsius(Math.max(30, requestedWaterC)) : requestedWaterC;
+  const waterTemperatureC = input.enabled && requestedEnergy > 0 ? celsius(Math.max(lowestWaterC, requestedWaterC)) : requestedWaterC;
   const ambientTemperatureC = temperature(input.ambientTemperatureC, 'request.ambientTemperatureC');
   const previousSupplied = nonnegative(previous.suppliedEnergy, 'request.previous.suppliedEnergy');
   const previousWater = temperature(previous.waterTemperatureC, 'request.previous.waterTemperatureC');
-  if (previousSupplied > 0 && previousWater < 30) fail('request.previous.waterTemperatureC', 'Actual prior active boiler water must satisfy the 30–100 Celsius operating range.');
-  const d = system.declaration;
+  if (previousSupplied > 0 && previousWater < lowestWaterC) fail('request.previous.waterTemperatureC', 'Actual prior active boiler water must have at least the lowest temperature of its water.');
+  const d = system.declaration, efficiencyRule = system.rules?.efficiency;
   function standbyLoss(water: number): number {
     // ✅ Eq1080 physical nonnegative temperature difference; avoids negative fractional powers/NaN.
     return nonnegative(system.standbyLoss * (Math.max(0, water - ambientTemperatureC) / 30) ** 1.25, 'boiler.hour.standbyLoss');
@@ -278,8 +306,8 @@ export function calculateNaturalGasCondensingBoilerHour(system: PreparedNaturalG
   if (input.enabled) {
     auxiliaryEnergy = wattHours(system.standbyAuxiliary);
     if (requestedEnergy > 0) {
-      nominalEfficiencyPercentPCS = positive(correctedEfficiencyPercentPCS(system.nominalEfficiencyPercentPCS, 'nominal', waterTemperatureC), 'boiler.hour.nominalEfficiency');
-      intermediateEfficiencyPercentPCS = positive(correctedEfficiencyPercentPCS(system.intermediateEfficiencyPercentPCS, 'intermediate', waterTemperatureC), 'boiler.hour.intermediateEfficiency');
+      nominalEfficiencyPercentPCS = positive(correctedEfficiencyPercentPCS(system.nominalEfficiencyPercentPCS, 'nominal', waterTemperatureC, 'CONDENSING', efficiencyRule), 'boiler.hour.nominalEfficiency');
+      intermediateEfficiencyPercentPCS = positive(correctedEfficiencyPercentPCS(system.intermediateEfficiencyPercentPCS, 'intermediate', waterTemperatureC, 'CONDENSING', efficiencyRule), 'boiler.hour.intermediateEfficiency');
       maximumPower = watts(positive(d.nominalPower * nominalEfficiencyPercentPCS / system.nominalEfficiencyPercentPCS, 'boiler.hour.maximumPower'));
       intermediatePower = watts(positive(d.intermediatePower * intermediateEfficiencyPercentPCS / system.intermediateEfficiencyPercentPCS, 'boiler.hour.intermediatePower'));
       // AMB-574: warm water can make the power at part load the larger one. The boiler then cycles at every load.
@@ -288,7 +316,8 @@ export function calculateNaturalGasCondensingBoilerHour(system: PreparedNaturalG
       const intermediateLoss = intermediatePower * (100 / intermediateEfficiencyPercentPCS - 1);
       const lower = suppliedEnergy <= intermediatePower;
       const fraction = lower ? suppliedEnergy / intermediatePower : (suppliedEnergy - intermediatePower) / (maximumPower - intermediatePower);
-      thermalLossEnergy = wattHours(lower ? fraction * intermediateLoss + (1 - fraction) * standbyLoss(waterTemperatureC)
+      thermalLossEnergy = wattHours(efficiencyRule !== undefined ? lossInUse(suppliedEnergy, { maximum: maximumPower, intermediate: d.intermediatePower }, { nominal: nominalEfficiencyPercentPCS, intermediate: intermediateEfficiencyPercentPCS }, standbyLoss(waterTemperatureC))
+        : lower ? fraction * intermediateLoss + (1 - fraction) * standbyLoss(waterTemperatureC)
         : fraction * nominalLoss + (1 - fraction) * intermediateLoss);
       // AMB-069, DEC007 explicit correction assumption, not an official erratum or a Waux_min invention.
       auxiliaryEnergy = wattHours(electricityOfWorkingBoiler(system, suppliedEnergy, { maximum: maximumPower, intermediate: intermediatePower }, 1));

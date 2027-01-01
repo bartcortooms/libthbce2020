@@ -1,3 +1,4 @@
+import type { BoilerRules } from '../core/generation/natural-gas-condensing-boiler.js';
 import { describeRules, rulesOfProfile, unknownProfile, type ComparisonProfile, type DifferenceOf, type Hypothesis } from './official-differences.js';
 
 /** One rule of ours for the year of the equipment: see the register in official-differences.ts. */
@@ -19,6 +20,12 @@ export const unknownEnergyProfile = (value: unknown): string => unknownProfile('
 /** Whether the year of the equipment takes one of our rules. The published method takes none. */
 export const usesEnergyRule = (profile: EnergyComparisonProfile | undefined, id: DifferenceOf<'cep'>): boolean =>
   profile !== undefined && rulesOf(profile)!.includes(id);
+
+/** The rules for a condensing gas boiler that a profile takes. */
+export const boilerRulesOf = (profile: EnergyComparisonProfile | undefined): BoilerRules => boilerRules(id => usesEnergyRule(profile, id));
+export const boilerRules = (takes: (id: 'BOILER_HEAT_BY_SERVICE' | 'BOILER_EFFICIENCY_IN_USE') => boolean): BoilerRules => ({
+  heat: takes('BOILER_HEAT_BY_SERVICE') ? 'OWN_HYPOTHESIS:BOILER_HEAT_BY_SERVICE' : undefined,
+  efficiency: takes('BOILER_EFFICIENCY_IN_USE') ? 'OWN_HYPOTHESIS:BOILER_EFFICIENCY_IN_USE' : undefined });
 
 export const energyComparisonBasis = (profile: EnergyComparisonProfile): EnergyComparisonBasis =>
   ({ profile, rules: describeRules(rulesOf(profile)!) });

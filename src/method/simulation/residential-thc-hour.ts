@@ -77,7 +77,7 @@ import { SeasonType, type SeasonalAuthorization } from '../core/seasonal/types.j
 import { prepareDirectJouleTankHour, type DhDirectJouleTankSystem,
   type DhDirectJouleTankCheckpoint } from './dh-direct-joule-tank-hour.js';
 import { type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
-import { usesEnergyRule, type EnergyComparisonProfile } from './energy-comparison.js';
+import { boilerRulesOf, usesEnergyRule, type EnergyComparisonProfile } from './energy-comparison.js';
 import { prepareAirOfTankPump } from './heat-pump-before-substation.js';
 import { prepareExtractedAirOf, prepareWaterHeatersHour } from './water-heaters-hour.js';
 import type { TankHeater } from '../core/generation/tank-element.js';
@@ -1343,7 +1343,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
     throw new Error('Manual log family requires exact independent finite heating owners and a separate electric tank, without cooling.');
   }
   const oneLine = usesEnergyRule(input.comparisonProfile, 'BOILER_ELECTRICITY_ON_ONE_LINE') ? 'OWN_HYPOTHESIS:BOILER_ELECTRICITY_ON_ONE_LINE' : undefined;
-  const gasPrepared = gasInput === undefined ? undefined : prepareGasRadiatorHeating(gasInput.gasHeatingInstallation, group.id, oneLine);
+  const gasPrepared = gasInput === undefined ? undefined : prepareGasRadiatorHeating(gasInput.gasHeatingInstallation, group.id, oneLine, boilerRulesOf(input.comparisonProfile));
   if (gasInput !== undefined && (
       !((gasInput.domesticHotWater.kind === 'SINGLE_DWELLING_INSTANTANEOUS_JOULE' && input.domesticHotWater.kind === 'SINGLE_DWELLING_INSTANTANEOUS_JOULE' && tank === undefined && cet === undefined) ||
         (gasInput.domesticHotWater.kind === 'DIRECT_JOULE_STORAGE' && storageSelected && tank !== undefined && cet === undefined) ||
@@ -1356,7 +1356,7 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   const sharedGasPrepared = sharedGasInput === undefined ? undefined : prepareBoilersOfGroup(sharedGasInput.sharedGasHeatingInstallation, group.id, { taps: input.ecsEmitter, mode: 'TH_C', room20C: usesEnergyRule(input.comparisonProfile, 'TANK_ROOM_20C') },
     usesEnergyRule(input.comparisonProfile, 'TANK_REFILLED_COLD') ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined,
     { fullLoad: usesEnergyRule(input.comparisonProfile, 'HOT_WATER_AT_FULL_LOAD') ? 'OWN_HYPOTHESIS:HOT_WATER_AT_FULL_LOAD' : undefined,
-      woodLoss: usesEnergyRule(input.comparisonProfile, 'WOOD_BOILER_LOSS_OF_2012') ? 'OWN_HYPOTHESIS:WOOD_BOILER_LOSS_OF_2012' : undefined, oneLine });
+      woodLoss: usesEnergyRule(input.comparisonProfile, 'WOOD_BOILER_LOSS_OF_2012') ? 'OWN_HYPOTHESIS:WOOD_BOILER_LOSS_OF_2012' : undefined, oneLine, boiler: boilerRulesOf(input.comparisonProfile) });
   // REQ-106: a cooled group is admitted beside the combi boiler (assessResidentialCooledThC above); the boiler's Eq839 Aut_fr^gen
   // stays 0, so its §8.17.3.5.8 ambient reads its heating season only (`ambientsOf`).
   if (sharedGasInput !== undefined && (input.domesticHotWater.kind !== 'SINGLE_DWELLING_INSTANTANEOUS_SHARED_GAS' ||
