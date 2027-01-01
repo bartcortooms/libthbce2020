@@ -98,7 +98,7 @@ export function prepareMachineForRooms(declared: OfficeAirWaterMachine, floor: O
   const circuit = waterCircuitOf(water, groupId, 'floor', pipes, undefined, site), highestC = deriveUnderfloorIntergroupMaximum(circuit);
   const control = { kind: 'NETWORK_FOLLOWING', distributionMaximumC: highestC, generatorMaximumC: highestC } as const;
   const waterOf = (askedWh: number, meanIndoorAirC: Celsius, outdoorAirC: Celsius, relaunch: boolean) =>
-    calculateHydronicRadiatorHydraulicHour(circuit, { groupId, emitterWaterRequest: wattHours(askedWh), meanIndoorAirC, outdoorAirC, unheatedBufferFactor: bufferFactor, relaunch, anyDeparture: true });
+    calculateHydronicRadiatorHydraulicHour(circuit, { groupId, emitterWaterRequest: wattHours(askedWh), meanIndoorAirC, outdoorAirC, unheatedBufferFactor: bufferFactor, relaunch });
   waterOf(1, celsius(20), celsius(0), false); // Refuses a circuit that the year could not calculate.
   const cold: CoolingWithWater | undefined = cooling && { machine: cooling.machine, programming: { kind: cooling.restart }, circuit: cooling.circuit,
     emitter: { kind: 'COOLED_FLOOR', ceilingBand: floor.ceilingBand, temporalControl: cooling.temporalControl, backLossFraction: floor.backLossFraction } };

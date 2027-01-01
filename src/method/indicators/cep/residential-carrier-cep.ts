@@ -45,9 +45,9 @@ const modulation: Record<ClimateZone, readonly [number, number, number]> = {
   [ClimateZone.H2d]: [1.2, 1, .8], [ClimateZone.H3]: [1.2, 1, .8],
 };
 
-/** The cooling-forfait refusal (REQ-064, AMB-057), shared by every converter. */
+/** What the lump sum for cooling refuses (REQ-064), shared by every converter. */
 export class ResidentialElectricCepInputError extends Error {
-  constructor(readonly code: 'CEP_SOURCE_BOUNDARY_UNRESOLVED' | 'CEP_INPUT_MISMATCH',
+  constructor(readonly code: 'CEP_INPUT_MISMATCH',
     readonly inputPaths: string[], message: string) { super(message); this.name = 'ResidentialElectricCepInputError'; }
 }
 function requireForfait(condition: boolean, paths: string[], message: string): asserts condition {
@@ -79,15 +79,11 @@ export interface CoolingForfaitNotApplicable {
 
 /** Table 336, for every use. */
 export function climateAltitudeFactor(climateZone: ClimateZone, altitude: number): number {
-  // AMB-057: printed Table336 columns overlap exactly here; no applicable precedence is established.
-  if (altitude === 400 || altitude === 800) throw new ResidentialElectricCepInputError(
-    'CEP_SOURCE_BOUNDARY_UNRESOLVED', ['building.location.altitude'],
-    'Annexe III §13.3 Table336 overlaps at exactly 400m and 800m; positive cooling forfait needs an applicable precedence rule.');
-  const band = altitude < 400 ? 0 : altitude < 800 ? 1 : 2;
+  // AMB-057: two printed columns hold 400 and 800 m. The lower one counts, as on p. 32.
+  const band = altitude <= 400 ? 0 : altitude <= 800 ? 1 : 2;
   return modulation[climateZone][band];
 }
 
-/** Positive-forfait exact 400/800m cases have overlapping printed Table336 columns. */
 export function calculateResidentialCoolingForfait(dh: number, climateZone: ClimateZone, altitude: number): CoolingForfait {
   requireForfait(Number.isFinite(dh) && dh >= 0, ['dh.degreeHours'], 'Raw Th-D group DH must be nonnegative and finite.');
   requireForfait(Number.isFinite(altitude) && altitude >= 0, ['building.location.altitude'],

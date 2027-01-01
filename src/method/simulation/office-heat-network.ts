@@ -71,7 +71,7 @@ export function prepareOfficeNetworkHeating(heating: OfficeNetworkHeating, emitt
   const highestC = celsius(Math.max(deriveUnderfloorIntergroupMaximum(rooms), coil ? deriveUnderfloorIntergroupMaximum(coil) + coil.nominalEmitterDropK / 2 : -Infinity));
   const control = { kind: 'NETWORK_FOLLOWING', distributionMaximumC: highestC, generatorMaximumC: highestC } as const;
   const waterOf = (circuit: HydronicRadiatorHydraulicCircuit, askedWh: number, meanIndoorAirC: typeof AROUND_C, outdoorAirC: typeof AROUND_C, relaunch: boolean) =>
-    calculateHydronicRadiatorHydraulicHour(circuit, { groupId, emitterWaterRequest: wattHours(askedWh), meanIndoorAirC, outdoorAirC, unheatedBufferFactor: bufferFactor, relaunch, anyDeparture: true });
+    calculateHydronicRadiatorHydraulicHour(circuit, { groupId, emitterWaterRequest: wattHours(askedWh), meanIndoorAirC, outdoorAirC, unheatedBufferFactor: bufferFactor, relaunch });
   for (const circuit of coil ? [rooms, coil] : [rooms]) waterOf(circuit, 1, AROUND_C, celsius(0), false); // Refuses a circuit that the year could not calculate.
   let left = wattHours(0), water = { generationId, endHour: 0, operatingWaterC: AROUND_C };
   const circuitsIn = ({ askedWh, airUnitWh, restarting, outdoorC, indoorC }: WarmWaterNeed) => [waterOf(rooms, askedWh, indoorC, outdoorC, restarting), ...(coil ? [waterOf(coil, airUnitWh, AROUND_C, outdoorC, restarting)] : [])];

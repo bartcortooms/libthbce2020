@@ -48,6 +48,13 @@ function byHand (blind, lux, hot, wind, season) {
   return blind ? 0.1 : 0.8
 }
 
+it('refuses a control with another name, and does not take the shutter as one that never moves', async () => {
+  const wrong = JSON.parse(JSON.stringify(declaration(compile(house('electric'), weather))))
+  for (const bay of wrong.building.envelope.windows) bay.gpmControl = 'automatic'
+  const { bbio } = await simulate(compileDeclaration(wrong, weather), { indicators: ['bbio'] })
+  expect(bbio.error.message).toMatch(/requires gpmControl/)
+})
+
 describe('automatic shutters in summer comfort (Th-D)', () => {
   it.each([[false], [true]])('closes them every hour as Figures 35, 38 and 44 and Table 34 say, roller blind %s', async blind => {
     const report = await simulate(compile(house('electric', { blind }), weather), { indicators: ['dh'], hours: allHours })

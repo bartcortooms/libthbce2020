@@ -60,15 +60,13 @@ describe('a study that the library refuses with its figures', () => {
   })
 })
 
-it('a house on which the library stops during the year, because the water for the radiators would be too hot', async () => {
+it('a house that a small flow asks for water above 100 °C goes on in both (AMB-419)', async () => {
   // It comes back at 37.5 °C. With 60 litres an hour and 1.16 Wh for a litre and a degree, 5 kW needs water that leaves 72 K warmer.
-  // It starts warmer, or the first hour already asks for too much and nothing begins.
   const input = exampleOf('air-water', ({ initial }) => { initial.thC.massC = 19 }), { hydraulic } = component(input, 'SHARED_AIR_WATER_HEAT_PUMP')
   Object.assign(hydraulic, { flowControl: 'CONSTANT_CONTINUOUS', nominalFlowM3PerHour: 0.06 })
   const study = compileDeclaration(input, teachingClimate(siteOf(input)))
   for (const key of ['dh', 'cep']) {
-    expect(JSON.stringify((await simulate(study, { indicators: [key] }))[key])).toMatch(/Temperature 1\d\d\.\d+°C is outside valid range/)
-    expect(fast[key](study)).toMatchObject({ refused: 'STOPPED', reason: expect.stringMatching(/the water of the heating: a temperature of 1\d\d/) })
+    expect(fast[key](study)[key]).toBeCloseTo((await simulate(study, { indicators: [key] }))[key].value, 5)
   }
 }, 60000)
 

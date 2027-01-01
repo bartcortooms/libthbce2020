@@ -153,7 +153,7 @@ function prepareWarmSide({ emitters, commonPipes = {}, airUnit, bufferFactor = 1
   const networks = networksOf(onWater, commonPipes.warm ?? []), unit = airUnit?.warm && circuitOf(airUnit.warm, 'air-unit');
   type Circuit = ReturnType<typeof circuitOf>;
   const hourOf = (circuit: Circuit, askedWh: number, meanIndoorAirC: Celsius, { outdoorC, restarting }: Around) =>
-    calculateHydronicRadiatorHydraulicHour(circuit, { groupId, emitterWaterRequest: wattHours(askedWh), meanIndoorAirC, outdoorAirC: outdoorC, unheatedBufferFactor: bufferFactor, relaunch: restarting, anyDeparture: true });
+    calculateHydronicRadiatorHydraulicHour(circuit, { groupId, emitterWaterRequest: wattHours(askedWh), meanIndoorAirC, outdoorAirC: outdoorC, unheatedBufferFactor: bufferFactor, relaunch: restarting });
   for (const { circuit } of [...onWater, ...(unit ? [{ circuit: unit }] : [])]) hourOf(circuit, 1, AROUND_WARM_C, { indoorC: AROUND_WARM_C, outdoorC: celsius(0), restarting: false }); // Refuses a circuit that the year could not calculate.
 
   const networkHour = ({ pipes, items }: typeof networks[number], askedWh: number, around: Around): OnMachines => {
