@@ -38,36 +38,56 @@ async function bundle(name) {
   if (output.length !== 1 || output[0].type !== 'chunk') throw new Error('Expected one standalone script for ' + name)
   return output[0].code
 }
-/** Where the scripts of the studio find what both of them need. */
-const shared = 'AtelierShared'
+/** Where the scripts of the studio find what both of them need, and what the page has for the code that comes later. */
+const shared = 'AtelierShared',
+  ofPage = 'AtelierPage'
+/** Code of the page that comes when it is asked for: `import()` of this file. It is a part, as the weather is (pieces.ts). */
+const later = 'each-change-view'
 /**
  * The page and its worker both hold the library and much of the Atelier. The file carries that part once, as a script of
  * its own: the page runs it, and the worker gets its text before its own (studio-worker-factory.ts).
+ * What the page imports later is a script of its own too.
  * A split bundle comes as modules, which a page opened from disk may not load, so each part becomes a plain script.
  */
 async function studioScripts() {
   const { output } = await split({
       input: { studio: 'examples/studio.ts', worker: 'examples/studio-worker.ts' },
-      output: { format: 'es', chunkFileNames: 'shared.js', entryFileNames: '[name].js' }
+      // The page gives to the code that comes later what both use.
+      preserveEntrySignatures: 'allow-extension',
+      output: {
+        format: 'es',
+        chunkFileNames: ({ isDynamicEntry }) => (isDynamicEntry ? '[name].js' : 'shared.js'),
+        entryFileNames: '[name].js'
+      }
     }),
     parts = Object.fromEntries(output.map(part => [part.fileName, part.code]))
-  if (Object.keys(parts).sort().join() !== 'shared.js,studio.js,worker.js')
-    throw new Error('Expected the studio, its worker and one shared part, not ' + Object.keys(parts))
+  if (Object.keys(parts).sort().join() !== [later + '.js', 'shared.js', 'studio.js', 'worker.js'].join())
+    throw new Error('Expected the studio, its worker, one shared part and one for later, not ' + Object.keys(parts))
+  const asked = new RegExp('import\\((["\'`])\\./' + later + '\\.js\\1\\)', 'g')
+  if (parts['studio.js'].match(asked)?.length !== 1) throw new Error('The studio asks for ' + later + ' in another way')
+  parts['studio.js'] = parts['studio.js'].replace(asked, `AtelierCode("${later}")`)
   const script = async name => {
     const { output } = await split(
       {
         input: name,
-        external: name === 'shared.js' ? [] : ['./shared.js'],
-        output: { format: 'iife', name: name === 'shared.js' ? shared : undefined, globals: () => shared }
+        external: ['./shared.js', './studio.js'],
+        output: {
+          format: 'iife',
+          name: { 'shared.js': shared, 'studio.js': ofPage, [later + '.js']: 'AtelierPart' }[name],
+          globals: id => (id.endsWith('studio.js') ? ofPage : shared)
+        }
       },
       { name: 'parts', enforce: 'pre', resolveId: id => (id === name ? id : null), load: id => parts[id] }
     )
-    if (name !== 'shared.js' && !output[0].code.includes(`(${shared})`))
+    if (name !== 'shared.js' && !new RegExp(`\\([^()]*\\b${shared}\\b[^()]*\\);?\\s*$`).test(output[0].code))
       throw new Error(name + ' does not get the shared part')
     return output[0].code
   }
-  const [common, page, worker] = await Promise.all(['shared.js', 'studio.js', 'worker.js'].map(script))
-  return { common, page, worker }
+  const [common, page, worker, last] = await Promise.all(
+    ['shared.js', 'studio.js', 'worker.js', later + '.js'].map(script)
+  )
+  // It stands in a script of the offline file, and may not end that.
+  return { common, page, worker, last: last.replace(/<\/script/gi, '<\\/script') }
 }
 async function split(rollupOptions, ...plugins) {
   const result = await build({
@@ -206,6 +226,7 @@ const parts = Object.fromEntries(
 )
 /** The engine of the fast calculation, for figures beside a choice: docs/fast.md. */
 parts['fast-engine'] = gzipSync(await readFile('fast/thbce.wasm'), { level: 9 }).toString('base64')
+parts[later] = scripts.last
 const weather = JSON.stringify(packed)
 const carried = Object.entries(parts)
   .map(([name, text]) => `<script id="${name}" type="application/json">${text}</script>`)

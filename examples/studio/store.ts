@@ -303,7 +303,7 @@ export function dropEmpty() {
 /** The house that the choices of a setting start from: the one before its trial, or the one on screen. */
 export const startOf = (setting: Setting): Base => (state.trial?.setting === setting ? state.start! : state)
 /** A house with one setting changed. On a described house a chosen value is a decided one: this is the only place where it is asked. */
-function changedBy(from: Inputs, setting: Setting, patch: Patch, own?: string): Inputs {
+export function changedBy(from: Inputs, setting: Setting, patch: Patch, own?: string): Inputs {
   const known =
     isDescribed(from) && decisions.includes(setting as Decision)
       ? { own: own ?? patch.own ?? decide(from.own, setting as Decision) }

@@ -906,7 +906,9 @@ export class SharedZoneBbioHour {
   finish(): SharedZoneBbioHourResult {
     requireShared(this.completed.length === this.zone.groups.length && this.hall !== undefined,
       'hour has not completed every real group and its Hall.');
-    const values = [...this.ventilation.byGroup.values()];
+    // In the order of the zone. With a real Hall the groups are calculated in an order that follows the air of the hour, and another order of the
+    // same terms gives another last digit: Eq. 382 would then take more values than its two flows have.
+    const values = this.zone.groups.map(group => this.ventilation.byGroup.get(group.id)!);
     this.ventilation.totalHourlyAirRenewalCoefficient = wattsPerKelvin(values.reduce((sum, value) => sum + value.hourlyAirRenewalCoefficient, 0));
     this.ventilation.totalExteriorReferencedAirRenewalCoefficient = wattsPerKelvin(values.reduce((sum, value) => sum + value.exteriorReferencedAirRenewalCoefficient, 0));
     this.ventilation.totalConventionalBbioHventCoefficient = wattsPerKelvin(values.reduce((sum, value) => {
