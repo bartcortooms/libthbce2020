@@ -1876,7 +1876,7 @@ fn winter_coil(g: &G, _: &Rules) -> Out {
         return Err(Refused("air that is too warm, cold or humid".into()));
     }
     let y = if g.b("i_rafnoc_active") { air_systems::Treated { t: air.0, omega: air.1, ..Default::default() } } else { t.hour(air, g.n("q_m_sou_cond"), g.n("theta_ext"), &air_systems::Works { heats: g.b("Aut_ch"), ..Default::default() }) };
-    Ok(vec![("theta_souf3", v(y.t)), ("coil and steam", v(y.heat)), ("omega_souf3", v(y.omega)), ("W_aux_chaudHR", v(y.pump))])
+    Ok(vec![("theta_souf3", v(y.t)), ("coil and steam", v(y.heat + y.steam)), ("omega_souf3", v(y.omega)), ("W_aux_chaudHR", v(y.pump))])
 }
 fn evaporative_cooler(g: &G, _: &Rules) -> Out {
     let (t, omega, q) = (g.n("theta_in"), g.n("omega_in"), g.n("q_m").abs());
