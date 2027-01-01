@@ -71,6 +71,19 @@ Another choice of the same setting takes the place of the first, and both are co
 | Heating | Cep | Without a heat pump every kWh is bought. With wood, Cep and Cep,nr part ways |
 | Solar panels | Cep | The allocation is hourly: a midday surplus does not cancel an evening purchase |
 
+### The effect of each change
+
+**Les changements · Changes**, beside **L’image · Picture** and **Le calcul · Calculation**, puts a table in the place of the picture: a row for each change, with what it does to Bbio, DH and Cep, each by itself. On a phone the link under the picture leads there. The list beside the picture ranks the settings on one figure, and this table shows what a change that is good for one figure does to the other two.
+
+- **What a row is.** Insulation, glazing, airtightness, thermal breaks and weight take the next step of their list, where glazing leaves out the older double one, which nobody buys now. For every other setting it is the choice that helps a figure most, so a setting can have more than one row. A change is in the table when it lowers at least one of the three figures by a hundredth of its ceiling. A choice is left out when it raises a figure by more than three times what it takes off another, both as a share of their ceilings: an electric tank can take a little off the DH and use far more energy. A ticked change stays. Each kind of [glazing](own-house.md) that a window has gets a row of its own, as **Vitrage B (3 fenêtres) · Glazing B (3 windows)**. The row names the present value and the new one, and says when the present one is only assumed.
+- **The order** is that of the figure on screen. The head of another column chooses that figure, as its tab does. The first seven rows are in sight, six on a phone.
+- **Several ticked together** are calculated as one house. The page says that their effects do not add up only when the figures show it. It gives no sum for two choices of one setting, or for equipment that the calculation does not take together: it says why. **En faire une variante · Make it a variant** makes an ordinary [variant](#variants-of-a-house) of them.
+- **Two calculations.** The fast calculation gives all the figures first. The library then calculates the rows in sight and the ticked changes together, so an effect ends as the one that you get when you try the change. A figure can be corrected once by that, and no row moves. A difference between two houses is taken within one calculation. Between two fast figures, less than 0.1 point of Bbio, 3 °C·h or 0.1 kWh/m² is shown as a dash.
+- **Automatic shutters** give two years. Both are shown where they are far apart, and the less favourable one counts for the order and for what is said of several together.
+- **While the years come** the rows keep their place, and they are ordered once all are known. A study, a declaration and a shell without equipment have no such table. Where the fast calculation does not take a house, the page says so.
+
+`each-change.ts` holds the rules and `each-change-view.ts` the table. Their code comes when the table is first opened: `build.js` makes a part of it, as of the weather, and `each-change-door.ts` asks for it.
+
 ### Variants of a house
 
 A variant is the same house with something else about it: a stove, thicker walls, other windows. **Every change beside a picture is part of one.** So the house itself changes in one place only, **Corriger la maison · Correct the house**, and looking around or trying something can never change it.

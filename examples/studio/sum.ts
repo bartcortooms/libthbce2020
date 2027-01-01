@@ -10,7 +10,8 @@ import { byUse, uses } from './curves.ts'
 import { annual, sourceOf, useNames } from './energy.ts'
 import { hasLift } from './home-words.ts'
 import { allowanceFrom, asOne, digits, figuresOf, names } from './figures.ts'
-import { isNarrow } from './screen.ts'
+import { hasChanges } from './each-change-door.ts'
+import { isNarrow, phone } from './screen.ts'
 import { toView } from './view.ts'
 import { daysDrawn, theseDays } from './time.ts'
 import { legal, lengthOf, monthOfDay, rowsIn, sum } from './tools.ts'
@@ -254,11 +255,21 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
 const toNumbers = () =>
   state.view === 'calc'
     ? null
-    : h(
-        'button.link.toNumbers',
-        { type: 'button', onclick: () => toView('calc') },
-        L('Voir le calcul', 'See the calculation')
-      )
+    : [
+        h(
+          'button.link.toNumbers',
+          { type: 'button', onclick: () => toView('calc') },
+          L('Voir le calcul', 'See the calculation')
+        ),
+        // A phone has no room for the switch over its picture.
+        phone() && hasChanges()
+          ? h(
+              'button.link.toChanges',
+              { type: 'button', onclick: () => toView('changes') },
+              L('Voir l’effet de chaque changement', 'See the effect of each change')
+            )
+          : null
+      ]
 export function adds(run: ShownRun) {
   const { fig, near, hour } = state as { fig: Figure; near: Near; hour: number },
     days = near === 1 ? daysDrawn(state) : undefined,

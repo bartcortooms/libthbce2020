@@ -146,6 +146,18 @@ The ridge, the edges of a garage and a sunspace and the wall towards the attic k
 | H2b | 64.7 | 63.9 | 685 | 513 |
 | H3 | 73.4 | 62.7 | 1342 | 1136 |
 
+**With one storey it is usually worse in winter.** The edge of the floor between levels is the junction where insulation outside saves most, and such a house has none. Its slab, gables, corners and windows all lose more. A drawn plan of 68 m² with 8 corners (H2b) loses 18 W/K along its junctions in place of 9, and 2.5 W/K more at the edges of its windows. Its Bbio goes from 87.6 to 96.6 with the heavier construction. The slab counts for most, and its value depends on how far down the insulation goes: 0.16 to 0.40.
+
+**The page says why**, with the setting and under the [table of changes](changes.md#the-effect-of-each-change) ([side-reason.ts](../../examples/studio/side-reason.ts)): what the junctions lose on either side and where the difference is largest, when they lose more outside, and that there is no upper floor, when there is none. It also gives the Bbio at both ends of the range for the slab, by the fast calculation, and says whether that can turn the result. Closest to official results, in H2b with the usual answers:
+
+| House | Bbio inside | Outside, slab at 0.16 | Outside, slab at 0.40 |
+| --- | ---: | ---: | ---: |
+| Two storeys, 115 m² | 64.7 | 61.1 | 66.4 |
+| One storey, 89 m² | 67.1 | 68.3 | 77.8 |
+| The drawn plan of 68 m² | 87.6 | 90.5 | 103.1 |
+
+So one storey loses at either end here, and for two storeys this detail decides.
+
 Without thermal breaks the same house has a Bbio of 76.7 in H2b. The sentence beside the choice is written from the two years on screen.
 
 **A light construction is not asked.** Its insulation is in the frame, and these values are those of masonry. If a house becomes light later, the answer stays without effect, and the page says so. Walls of concrete, insulation on both sides and the position of the window are not there yet, and the model does not draw the insulation.
