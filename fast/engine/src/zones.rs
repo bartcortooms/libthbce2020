@@ -32,7 +32,7 @@ pub(crate) struct Walk<'a> {
     pub moved: Vec<Moved>,
     guess: Vec<f64>,
     before: Vec<Before>,
-    states: Vec<(&'a AirBalance, f64, f64, f64)>,
+    states: Vec<GroupAir<'a>>,
     flows: Vec<AirFlows>,
     hall: Vec<f64>,
     after: Vec<After>,
@@ -73,7 +73,7 @@ impl<'a> Walk<'a> {
                 place += 1;
             }
             states.clear();
-            states.extend(range.clone().map(|k| (&x.rooms[k].balance, before[k - range.start].theta_i, before[k - range.start].omega, moved[k].q_souffle + moved[k].q_repris)));
+            states.extend(range.clone().map(|k| (&x.rooms[k].balance, before[k - range.start].theta_i, before[k - range.start].omega, moved[k].q_souffle + moved[k].q_repris, gs[k].air_at_the_inlets())));
             if x.exchange[z] != Exchange::None {
                 zone_air_balance(states, air.t_e, air.we, air.wind, guess[range.start], flows, hall);
                 guess[range.start] = flows[0].p_ib;
@@ -81,7 +81,7 @@ impl<'a> Walk<'a> {
                 flows.clear();
                 hall.clear();
                 for (s, guess) in states.iter().zip(&mut guess[range.clone()]) {
-                    let f = s.0.solve(air.t_e, air.we, air.wind, s.1, s.2, s.3, *guess);
+                    let f = s.0.solve_behind(s.4, air.t_e, air.we, air.wind, s.1, s.2, s.3, *guess);
                     *guess = f.p_ib;
                     flows.push(f);
                     hall.push(0.0);

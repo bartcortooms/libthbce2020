@@ -290,7 +290,7 @@ fn opening(g: &G, r: &Rules) -> Out {
 }
 
 fn space(g: &G) -> Sunspace {
-    Sunspace { faces: vec![], floor: 0.0, u_floor: 0.0, base: 0.0, httf: 0.0, blinds: Blinds::None, wind_limit: 15.0, night_share: g.0.get("Part_ouv_et_inocc").and_then(|x| x.num()).unwrap_or(0.0), sides: vec![] }
+    Sunspace { faces: vec![], floor: 0.0, u_floor: 0.0, base: 0.0, httf: 0.0, blinds: Blinds::None, wind_limit: 15.0, night_share: g.0.get("Part_ouv_et_inocc").and_then(|x| x.num()).unwrap_or(0.0), sides: vec![], inlets: vec![] }
 }
 fn warm_side(g: &G, _: &Rules) -> Out {
     let [w, o, b, t] = ["H_ges_set", "H_Th_set_op", "H_Th_set_pt", "theta_i_fin"].map(|k| g.l(k));
@@ -358,9 +358,8 @@ fn balance(g: &G, r: &Rules) -> Out {
     }
     let leaks = Leaks { cp_v: g.n("Cp_v"), cp_s: g.n("Cp_s"), cp_t: g.n("Cp_t"), c_def_facade: g.n("C_def_facade"), c_def_toit: g.n("C_def_toit"), vertical: g.b("delta_permea_verticale"), roof_at: None };
     let i = Inlets { self_regulating: g.w("regulation") == "self-regulating", m: g.n("M"), m_prime: g.n("M_prime"), dp_1: g.n("dP_1"), dp_2: g.n("dP_2"), r: g.n("r") };
-    only(g.n("T_AN") == g.n("theta_ext"), "air that a sunspace warms")?;
     let b = AirBalance::new(r, leaks, i, g.n("z"), g.n("h_plancher"), g.n("h_zone")).map_err(|e| if e.contains("without any leak") { Skip(e) } else { Refused(e) })?;
-    let x = b.solve(g.n("theta_ext"), g.n("we"), g.n("V_ventc"), g.n("theta_i_fin"), g.n("omega_i_fin"), g.n("q_m_spec_souffle") + g.n("q_m_spec_repris"), 40.0);
+    let x = b.solve_behind(Some(g.n("T_AN")), g.n("theta_ext"), g.n("we"), g.n("V_ventc"), g.n("theta_i_fin"), g.n("omega_i_fin"), g.n("q_m_spec_souffle") + g.n("q_m_spec_repris"), 40.0);
     Ok(vec![("P_ib", v(x.p_ib)), ("q_m_def", v(x.q_m_def)), ("q_m_EA", v(x.q_m_ea)), ("q_m_neuf", v(x.q_m_neuf_def + x.q_m_neuf_ea)), ("rho_int", v(x.rho_int))])
 }
 
@@ -370,7 +369,6 @@ fn balance_of_groups(g: &G, r: &Rules) -> Out {
         return Err(Refused("no group".into()));
     }
     let l = |k: &str| g.l(k);
-    only(l("T_AN").iter().all(|t| *t == g.n("theta_ext")), "air that a sunspace warms")?;
     only(l("C_def_facade").iter().chain(&l("C_def_toit")).any(|c| *c > 0.0), "a zone without any leak")?;
     let mut b = vec![];
     for i in 0..n {
@@ -378,7 +376,7 @@ fn balance_of_groups(g: &G, r: &Rules) -> Out {
         let inlets = Inlets { self_regulating: g.w("regulation") == "self-regulating", m: l("M")[i], m_prime: l("M_prime")[i], dp_1: g.n("dP_1"), dp_2: g.n("dP_2"), r: l("r")[i] };
         b.push(AirBalance::of_a_group(r, leaks, inlets, g.n("z"), g.n("h_plancher"), g.n("h_zone"))?);
     }
-    let groups: Vec<_> = (0..n).map(|i| (&b[i], l("theta_i_fin")[i], l("omega_i_fin")[i], l("q_m_spec_souffle")[i] + l("q_m_spec_repris")[i])).collect();
+    let groups: Vec<_> = (0..n).map(|i| (&b[i], l("theta_i_fin")[i], l("omega_i_fin")[i], l("q_m_spec_souffle")[i] + l("q_m_spec_repris")[i], Some(l("T_AN")[i]))).collect();
     let (mut x, mut hall) = (vec![], vec![]);
     zone_air_balance(&groups, g.n("theta_ext"), g.n("we"), g.n("V_ventc"), 40.0, &mut x, &mut hall);
     let of = |f: fn(&AirFlows) -> f64| x.iter().map(f).collect::<Vec<_>>();

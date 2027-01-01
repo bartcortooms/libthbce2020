@@ -432,6 +432,8 @@ pub struct Group<'a> {
     opened: bool,
     /// `None` for a group without a sunspace, which is nearly every one.
     behind: Option<Box<Behind>>,
+    /// Temperature of the air of a sunspace that its inlets take in this hour.
+    theta_an: Option<f64>,
     // The hour that is being calculated.
     b: Begun,
     w: Warmed,
@@ -489,7 +491,7 @@ impl<'a> Group<'a> {
             topj: 0.0, topj_1: 0.0, storage, fans: AllFans::new(r.fans, r.room.a_gr, r.volume, r.usage.fan_shares, r.usage.sleeps), fan_heat: 0.0, speeds: vec![Speed::Stopped; r.local.len()], occupied: false, lamps_before: 0.0, latents: vec![0.0; r.coolers.len()], passive_season: false,
             season: Season::FIRST, eff: [true; 367], aut_ch_eff: true, aut_fr_eff: false, sums: Sums::default(), past: Vec::with_capacity(400),
             hourly: if by_hours { Past::new() } else { Past::default() }, by_hours, at_once, start_of_cooling: (calc != Calc::ThD && r.usage.homes && rules.cooling_start == CoolingStart::Closest).then(StartOfCooling::default),
-            start_of_heating: (calc != Calc::ThD && r.usage.homes && rules.heating_start == HeatingStart::Closest).then(StartOfHeating::default), today: Day::default(), opened: false, behind: None, b: Begun::default(), w: Warmed::default(),
+            start_of_heating: (calc != Calc::ThD && r.usage.homes && rules.heating_start == HeatingStart::Closest).then(StartOfHeating::default), today: Day::default(), opened: false, behind: None, theta_an: None, b: Begun::default(), w: Warmed::default(),
         }
     }
 
@@ -542,6 +544,16 @@ impl<'a> Group<'a> {
         for k in windows {
             all.windows[*k] = Some(b);
         }
+    }
+
+    /// Its air inlets take the air of a sunspace, with this temperature in this hour (T_AN, p. 142).
+    pub fn breathes_from(&mut self, theta: f64) {
+        self.theta_an = Some(theta);
+    }
+
+    #[inline(always)]
+    pub fn air_at_the_inlets(&self) -> Option<f64> {
+        self.theta_an
     }
 
     /// Whether the equipment takes over the season in hour `i`, as `seasons` does it: at the first hour of a day in Th-C.
@@ -859,7 +871,14 @@ impl<'a> Group<'a> {
         let air = &r.climate.air[i];
         let (theta_i, theta_rm_fin, mq, omega, aut_ch_eff, aut_fr_eff) = (self.theta_i, self.theta_rm_fin, self.mq, self.omega, self.aut_ch_eff, self.aut_fr_eff);
         let mut e = Entering::default();
-        e.add(flows.q_m_neuf_def + flows.q_m_neuf_ea, air.t_e, air.we);
+        match self.theta_an {
+            None => e.add(flows.q_m_neuf_def + flows.q_m_neuf_ea, air.t_e, air.we),
+            // Reading air-from-a-buffer-space of `air-entering-a-group`: at the temperature of the space, with the moisture of outdoors.
+            Some(t) => {
+                e.add(flows.q_m_neuf_def, air.t_e, air.we);
+                e.add(flows.q_m_neuf_ea, t, air.we);
+            }
+        }
         let mut open_flow = 0.0;
         if b.total > 0.0 {
             open_flow = window_airflow(rules, r.crossed, b.total, &b.a1, &b.a2, r.httf, air.wind, air.t_e, theta_i).1;
@@ -1095,7 +1114,7 @@ pub fn run<P: Plant>(r: &Rooms, plant: &mut P, mut look: impl FnMut(&Trace)) -> 
         let air = &r.climate.air[i];
         let (theta_i, omega) = g.air();
         let moved = plant.air(i, theta_i, omega, g.may_heat());
-        let flows = r.balance.solve(air.t_e, air.we, air.wind, theta_i, omega, moved.q_souffle + moved.q_repris, pressure);
+        let flows = r.balance.solve_behind(g.theta_an, air.t_e, air.we, air.wind, theta_i, omega, moved.q_souffle + moved.q_repris, pressure);
         pressure = flows.p_ib;
         g.temperatures(i, plant, moved, flows, None)?;
         // The equipment, whose losses warm the rooms in the next hour.
@@ -1133,7 +1152,7 @@ pub(crate) fn run_zones<P: Plant>(groups: &[Rooms], zones: &[(usize, Exchange)],
             g.begin(i);
             let (theta_i, omega) = g.air();
             moved[k] = plants[k].air(i, theta_i, omega, g.may_heat());
-            states.push((&groups[k].balance, theta_i, omega, moved[k].q_souffle + moved[k].q_repris));
+            states.push((&groups[k].balance, theta_i, omega, moved[k].q_souffle + moved[k].q_repris, g.theta_an));
         }
         let air = &climate.air[i];
         let mut from = 0;
@@ -1143,7 +1162,7 @@ pub(crate) fn run_zones<P: Plant>(groups: &[Rooms], zones: &[(usize, Exchange)],
             if exchange == Exchange::None {
                 for k in r {
                     let s = &states[k];
-                    let f = s.0.solve(air.t_e, air.we, air.wind, s.1, s.2, s.3, guess[k]);
+                    let f = s.0.solve_behind(s.4, air.t_e, air.we, air.wind, s.1, s.2, s.3, guess[k]);
                     guess[k] = f.p_ib;
                     gs[k].temperatures(i, &mut plants[k], moved[k], f, None)?;
                 }

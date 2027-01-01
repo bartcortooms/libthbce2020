@@ -112,6 +112,16 @@ pub fn space_beside(size: f64, sides: &[(usize, f64)]) -> Vec<f64> {
     v
 }
 
+/// The same space, whose air the inlets of these groups take. `air`: m³/h that always pass through it, if not its own.
+pub fn space_with_inlets(size: f64, sides: &[(usize, f64)], inlets: &[f64], air: Option<f64>) -> Vec<f64> {
+    let mut v = space_beside(size, sides);
+    // The number of masks and of faces, and ten numbers of each face.
+    let at = 2 + 2 * 10;
+    v[at + 2] = air.unwrap_or(v[at + 2]);
+    v[at + 4] += 3.0;
+    joined(&[&v, &[inlets.len() as f64], inlets])
+}
+
 /// The list of one group for `Flat::part`, from the walls, bridges and windows of a building of `year/buildings`.
 pub fn part(house: &Json, g: &Json, moisture: f64, n: &Numbers) -> Vec<f64> {
     let (a_mq, c_mq) = daily_inertia("medium").unwrap();
