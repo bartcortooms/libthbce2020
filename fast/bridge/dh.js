@@ -7,7 +7,8 @@ import { besideOf, emitterOf, equipmentOf, hasBeside, hasCoils, heatersOf, tankO
 import { refuse, refuseField } from './refusal.js'
 import { supportedDh } from './rules.js'
 import { timetablesOf, timetablesOfUse } from './timetables.js'
-import { systemsOfFlats, systemsOfOffices, waterInUnits } from './systems.js'
+import { systemsOfFlats, systemsOfOffices } from './systems.js'
+import { commonTank, gather, tapsBehind } from './circuits.js'
 
 /** What `hours` holds for each hour, in this order. */
 export const hourColumnsDh = ['heatingAuthorized', 'correctedComfortC', 'shutters', 'openAreaM2', 'airOutsideWK', 'windowsWK', 'sunToRoomsW', 'sunInGlassAndSkyW',
@@ -111,18 +112,21 @@ export const lampsOf = ({ lamps }) => [lamps.powerWPerM2, lamps.controlPowerWPer
 /** The tanks, each with its part of the taps. Heaters are not described: the DH has no heat from their pipes (AMB-385 to AMB-391). */
 /** Whether the project has no hot water and the rules leave out the tanks that the text assumes (AMB-397). */
 export const hasNoWater = (ids, hotWater) => hotWater?.kind === 'NONE_IN_THE_PROJECT' && ids.includes('NO_ASSUMED_HOT_WATER')
-/** The tanks of one group. Those that the text assumes serve all groups of the zone together. */
-export function tanksOf(hotWater, area, several) {
+/** The tanks of one group, or of several with `sharedAs`. Those that the text assumes serve the whole zone, of `zoneArea` m². */
+export function tanksOf(hotWater, area, zoneArea) {
   const assumed = hotWater.kind === 'NONE_IN_THE_PROJECT'
   refuse(hotWater.kind === 'TANK_OF_THE_MACHINE', 'EQUIPMENT', 'the tank of a machine that also heats the rooms of offices')
-  refuse(hotWater.sharedAs !== undefined || (assumed && several), 'EQUIPMENT', 'tanks for several groups of offices')
-  return assumed ? lib.assumedOfficeTanks(area, hotWater.storeyAreasM2) : hotWater
+  const tanks = assumed ? { ...lib.assumedOfficeTanks(zoneArea, hotWater.storeyAreasM2), ...(zoneArea > area && { sharedAs: 'assumed' }) } : hotWater
+  refuse(tanks.sharedAs !== undefined && zoneArea === area, 'EQUIPMENT', 'a tank for several groups of offices, in a study of one')
+  return tanks
 }
-function waterOfOffices(hotWater, { area, usage, several }) {
-  if (hotWater === undefined) return [0, 0, 53, 0, 0, 0, 0]
-  const tanks = tanksOf(hotWater, area, several)
-  return [1, tanks.count, 0, ...tankOfOffices(tanks, { usage, area }), 0]
+/** What a group has for its water, and the common tanks behind it. */
+function waterOfOffices(hotWater, { area, usage, zoneArea, place }) {
+  if (hotWater === undefined) return { own: [0, 0, 53, 0, 0, 0, 0], common: [] }
+  const tanks = tanksOf(hotWater, area, zoneArea), numbers = tankOfOffices(tanks, { usage, area })
+  return tanks.sharedAs === undefined ? { own: [1, tanks.count, 0, ...numbers, 0], common: [] } : { own: [0, ...tapsBehind(numbers, tanks.count), 0], common: [{ name: tanks.sharedAs, place, numbers, count: tanks.count }] }
 }
+export const areaOfAll = members => members.reduce((total, { building }) => total + raw(building.zones[0].groups[0].area), 0)
 export function checkOffices(equipment) {
   for (const [name, value] of Object.entries(equipment)) refuseField(value !== undefined && !OFFICE_FIELDS.has(name), name)
   refuse(!hasNormalWind(equipment), 'SITE_WIND')
@@ -136,27 +140,23 @@ function emitterInSummer({ heating, heatingEmitter }) {
   refuse(heatingEmitter === undefined, 'EQUIPMENT', heating?.kind)
   return lib.emitterOfOffices(heatingEmitter)
 }
-/** One group of offices or teaching, with the ventilation and the lamps of the project. `at` as in `circuitsOf`. */
-function officeInSummer({ building, equipment }, at, { anyway, several }) {
+/** One group of offices or teaching, with the lamps of the project. */
+function officeInSummer({ building, equipment }, { place, anyway, zoneArea }) {
   checkOffices(equipment)
-  const [zone] = building.zones, [group] = zone.groups, { usage } = zone, area = raw(group.area), { ventilation } = equipment
+  const [zone] = building.zones, [group] = zone.groups, { usage } = zone, area = raw(group.area)
   if (!anyway) checkRooms(building)
-  const ids = namesOf('dh', profileOf({ equipment }))
+  const ids = namesOf('dh', profileOf({ equipment })), { own, common } = waterOfOffices(hasNoWater(ids, equipment.hotWater) ? undefined : equipment.hotWater, { area, usage, zoneArea, place })
   const inertia = { ...equipment.slowInertia, area: group.area, daily: { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) } }
   const { rooms, solar } = groupOf(building, { opens: undefined, blinds: blindsIn('dh', ids), automatic: equipment.automaticWindows, inlets: inletsOf('NONE'), light: lightOf(building, zone, group, lampsOf), amongOthers: true })
-  return { numbers: [...rooms, ...solar(), ...slowOf(inertia), ...emitterOf({ emitter: emitterInSummer(equipment) }), 0, ...airedBy(ventilation), ...waterOfOffices(hasNoWater(ids, equipment.hotWater) ? undefined : equipment.hotWater, { area, usage, several })],
-    systems: systemsOfOffices(ventilation, at.place), wet: waterInUnits(ventilation, at.systems) }
+  return { numbers: [...rooms, ...solar(), ...slowOf(inertia), ...emitterOf({ emitter: emitterInSummer(equipment) }), 0, ...airedBy(equipment.ventilation), ...own], common }
 }
 /** Every number of the groups of one zone of offices or teaching. `air` as in `zoneBefore`. */
 export function officesInSummer(members, timetables, { air = 0, anyway = false } = {}) {
-  const [{ building, equipment }] = members, groups = [], systems = [], wet = []
+  const [{ building, equipment }] = members, zoneArea = areaOfAll(members), { systems, wet } = systemsOfOffices(members.map(one => one.equipment.ventilation))
   requireLeaks(members.map(one => one.building))
-  members.forEach((one, place) => {
-    const own = officeInSummer(one, { place, systems: systems.length }, { anyway, several: members.length > 1 })
-    groups.push(...own.numbers); systems.push(...own.systems); wet.push(...own.wet)
-  })
-  return complete([BUILDING_VERSION, ...zoneBefore(building, { timetables: timetables(timetablesOfUse(building.zones[0].usage)), floorAboveGround: equipment.floorAboveGround, air, groups: members.length }), ...groups, ...list(systems), 0, 0, 0,
-    ...(wet.length ? [...list(wet), 0, 0] : [])])
+  const groups = members.map((one, place) => officeInSummer(one, { place, anyway, zoneArea })), tanks = gather(groups.flatMap(({ common }) => common)).map(commonTank)
+  return complete([BUILDING_VERSION, ...zoneBefore(building, { timetables: timetables(timetablesOfUse(building.zones[0].usage)), floorAboveGround: equipment.floorAboveGround, air, groups: members.length }), ...groups.flatMap(({ numbers }) => numbers), ...list(systems), 0, 0, 0,
+    ...(wet.length || tanks.length ? [...list(wet), 0, 0, ...(tanks.length ? list(tanks) : [])] : [])])
 }
 
 /** Every number of flats, offices or teaching for the DH, or a refusal. `timetables` is that of `numbersOf`. `anyway` is for a comparison: the engine calculates by its own reading in place of a refusal by `checkRooms`. */

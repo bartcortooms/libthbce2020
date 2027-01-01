@@ -1,6 +1,7 @@
-// Offices, schools and higher education in two to four groups that share the air of one zone, each with ventilation, heaters and tanks of its own, beside the library.
+// Offices, schools and higher education in two to four groups that share the air of one zone, most with ventilation, heaters and tanks of their own, beside the library.
+// With `shared` some of them have a ventilation unit, electric heaters or a tank together.
 //
-//   npm run fast:compare-office-groups -- [first seed] [number]
+//   npm run fast:compare-office-groups -- [first seed] [number] [shared]
 import { equipment, groupId } from '../../../tests/office-of-the-specification.js'
 import { fast, T } from './compare.js'
 import { randomOffices, withCircuits, withNetwork, withUnits } from './compare-cep-buildings.js'
@@ -36,11 +37,41 @@ export function officeGroups(seed) {
   })
   return { declared, ...(chance(0.3) ? { options: { hall: { groupId: 'part-1' } } } : {}) }
 }
+const isPlain = unit => unit !== undefined && unit !== 'NONE' && ['preheating', 'frostProtection', 'precooling'].every(name => unit[name] === undefined)
+const kindsOf = all => [all.some(({ ventilation: { unit } }) => unit.sharedAs) && 'unit', all.some(({ heating }) => heating.sharedAs) && 'heaters', all.some(({ heating }) => heating.heaters?.some(({ sharedAs }) => sharedAs)) && 'heaters beside a machine', all.some(({ hotWater }) => hotWater.sharedAs) ? all.find(({ hotWater }) => hotWater.sharedAs).hotWater.count + ' tanks' : all.every(({ hotWater }) => hotWater.kind === 'NONE_IN_THE_PROJECT') && 'assumed tank'].filter(Boolean)
+/** The same zones with equipment for several of their groups: always at least one kind. */
+export function sharedGroups(seed) {
+  const zone = officeGroups(seed), { declared } = zone, { chance, between, one, whole } = dice(seed + 13e6), all = declared.map(({ officeEquipment }) => officeEquipment), copy = value => structuredClone(value)
+  const first = one(['unit', 'heaters', 'tank']), kinds = new Set([first, ...['unit', 'heaters', 'tank'].filter(() => chance(0.5))])
+  const some = list => list.length > 2 && chance(0.5) ? list.slice(1) : list, scaled = (side, size) => ({ ducts: { ...side.ducts, resistanceM2KPerW: side.ducts.resistanceM2KPerW * between(0.5, 2) },
+    terminals: side.terminals.map(terminal => Object.fromEntries(Object.entries(terminal).map(([name, value]) => [name, /[fF]low/.test(name) && typeof value === 'number' ? size * value : value]))) })
+  const unit = all.map(({ ventilation }) => ventilation.unit).find(isPlain), free = all.filter(({ heating }) => heating.airUnit === undefined)
+  if (kinds.has('unit') && unit && free.length > 1) for (const own of some(free)) own.ventilation = { ...own.ventilation, unit: { ...copy(unit), sharedAs: 'air', supply: scaled(copy(unit.supply), between(0.3, 0.8)), extract: scaled(copy(unit.extract), between(0.3, 0.8)) } }
+  if (kinds.has('heaters')) {
+    const nominalPowerW = one([40, 15]) * declared.reduce((sum, { building }) => sum + building.zones[0].groups[0].area, 0), { heatingEmitter } = randomOffices(seed - seed % 3).officeEquipment.heating.kind === 'ELECTRIC' ? randomOffices(seed - seed % 3).officeEquipment : equipment
+    for (const study of some(declared.filter(({ officeEquipment: { heating } }) => heating.airUnit === undefined))) {
+      const { heating: own } = study.officeEquipment
+      if (own.kind === 'REVERSIBLE_AIR_TO_AIR' && chance(0.7)) { own.heaters = [...own.heaters ?? [], { servedAreaRatio: between(0.05, 0.3), nominalPowerW, sharedAs: 'heaters', ...equipment.heatingEmitter }]; continue }
+      Object.assign(study.officeEquipment, { heating: { kind: 'ELECTRIC', restart: one(['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'OPTIMIZER']), nominalPowerW, sharedAs: 'heaters' }, heatingEmitter: copy(heatingEmitter) })
+      study.building.zones[0].isCooled = false
+      if (study.officeEquipment.hotWater.kind === 'TANK_OF_THE_MACHINE') study.officeEquipment.hotWater = copy(equipment.hotWater)
+    }
+    const on = all.flatMap(({ heating }) => [heating, ...heating.heaters ?? []]).filter(({ sharedAs }) => sharedAs)
+    if (on.length === 1) delete on[0].sharedAs
+  }
+  if (kinds.has('tank')) {
+    const { hotWater } = all.find(own => own.hotWater.kind === 'ELECTRIC_TANKS'), count = one([1, 2, 3])
+    const areaM2 = declared.reduce((sum, { building }) => sum + building.zones[0].groups[0].area, 0), storeys = whole(1, 3), storeyAreasM2 = Array(storeys).fill(areaM2 / storeys)
+    if (chance(0.4)) for (const own of all) own.hotWater = { kind: 'NONE_IN_THE_PROJECT', storeyAreasM2 }
+    else for (const own of some(all)) own.hotWater = { ...copy(hotWater), count, sharedAs: 'tank', needAreaM2: between(50, 300), pipes: { ...copy(hotWater.pipes), lengthM: one(['DEFAULT', 12]) } }
+  }
+  return { ...zone, shared: kindsOf(all) }
+}
 /** Each gives a name, and the studies by a profile. */
-async function* zones(from = 0, number = 5) {
+async function* zones(from = 0, number = 5, kind) {
   for (let seed = +from; seed < +from + +number; seed++) {
-    const { declared, options } = officeGroups(seed), climate = await yearsAt(declared[0])
-    yield [`${seed}, use ${declared[0].building.zones[0].usage}`, profile => ({ options, studies: declared.map(study => T.compileBioclimatic({ ...study, officeEquipment: { ...study.officeEquipment, comfortProfile: profile, energyProfile: profile } }, climate)) })]
+    const { declared, options, shared = [] } = (kind === 'shared' ? sharedGroups : officeGroups)(seed), climate = await yearsAt(declared[0])
+    yield [[seed, 'use ' + declared[0].building.zones[0].usage, ...shared].join(', '), profile => ({ options, studies: declared.map(study => T.compileBioclimatic({ ...study, officeEquipment: { ...study.officeEquipment, comfortProfile: profile, energyProfile: profile } }, climate)) })]
   }
 }
 const tried = ask => { try { return ask() } catch (error) { if (error.code === undefined) throw error; return { refused: error.code, where: error.where ?? error.message } } }
@@ -49,5 +80,5 @@ if (process.argv[1] === new URL(import.meta.url).pathname) for await (const [nam
   const { studies, options } = by(profile), dh = tried(() => fast.dhGroups(studies, options)), cep = tried(() => fast.cepGroups(studies, options))
   const library = await T.simulateGroups(studies, { ...options, indicators: ['dh', 'cep', 'cepNr'] }), apart = (value, of) => value - (of.value ?? NaN)
   console.log(JSON.stringify({ name, profile, groups: studies.length, hall: options !== undefined,
-    dh: dh.refused ? dh : dh.groups.map((group, i) => apart(group.dh, library.groups[i].dh)), cep: cep.refused ? cep : apart(cep.cep, library.cep), cepNr: cep.refused ? undefined : apart(cep.cepNr, library.cepNr) }))
+    dh: dh.refused ? dh : dh.groups.map((group, i) => apart(group.dh, library.groups[i].dh)), cep: cep.refused ? cep : apart(cep.cep, library.cep), cepNr: cep.refused ? undefined : apart(cep.cepNr, library.cepNr), ...(library.cep?.value === undefined ? { library: JSON.stringify(library.cep).slice(0, 250) } : {}) }))
 }

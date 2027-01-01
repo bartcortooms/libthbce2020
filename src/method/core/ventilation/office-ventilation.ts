@@ -486,7 +486,8 @@ function prepareUnit(machine: OfficeBalancedUnit) {
     const flows = flowsOf(groups, unitNow, indoors), { blown, drawn, supplyW, extractW } = flows;
     const drawnKgPerS = drawn.map(({ fan }, i) => densityOf(indoors[i]) * fan / 3600), drawnTotal = sumOf(drawnKgPerS); // Eqs. 443, 444 and 452
     const indoor = meanOf(indoors, drawnKgPerS);
-    const evaporates = flows.evaporates ?? mayEvaporate(unitNow, indoor);
+    // ✅ p. 363, AMB-486: a unit that blows air of the rooms in again takes the temperatures and the air of the hour before.
+    const evaporates = flows.evaporates ?? mayEvaporate(unitNow, machine.recirculation === undefined ? indoor : roomsBefore(indoors));
     // Eqs. 492–496 and 776: extra ventilation goes past the exchanger, with or without a bypass. Evaporation keeps it shut.
     const past = extra || (!evaporates && bypassOpen(outdoor, indoor, unitNow.heatingSeason));
     const blownKgPerS = blown.map(({ fan }, i) => groups[i].supplyDensity * fan / 3600), blownTotal = sumOf(blownKgPerS); // Eqs. 420 and 421

@@ -86,6 +86,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Extra ventilation* starts when the warmest group asks for it, and stops when the coolest is too cool.
   - *Electricity* goes to the groups by the mass of fresh air that each gets (Eq. 570). [AMB-608](offices.md#cep-of-offices) has the hours without air.
   - *Our choices.* The mean temperature of the rooms is weighted by the mass of air drawn from each. The text has the mean without its weights. When no air is drawn it is the plain mean. For a unit that blows in no air, the electricity goes by the air drawn out.
+  - *Which hour gives the weights.* Whether water may evaporate depends on the temperatures at the end of the hour before (p. 363), and the text does not say which hour's air weighs them. A unit that blows air of the rooms in again takes the air of the hour before too, as the [specification](../../spec/README.md) does: in one whose flow follows the need, the air of this hour would run in a circle (AMB-595). A unit with outdoor air alone takes the air of this hour, as for its bypass.
   - *What is not calculated:* a unit that serves groups of several zones.
   - *Check.* Two alike parts of 30 and 70 % on one unit have the DH of the whole to six decimals. Extra ventilation and the stale air agree with the test cases of the [specification](../../spec/README.md) with several groups.
   - *Doubt:* small, and medium for the weights of the mean temperature. *Effect of the weights:* none when the groups are equally warm.

@@ -1,6 +1,7 @@
 // Heaters, tanks, lifts and panels that serve several groups of one zone of offices or higher education (AMB-492 and AMB-493). Everything is invented.
 import { describe, expect, it } from 'vitest'
 import { compileBioclimatic, simulate, simulateGroups, siteOf, teachingClimate } from '../dist/index.js'
+import { loadFast } from '../fast/index.js'
 import { prepareOfficeHeating } from '../dist/method/simulation/office-heating.js'
 import { prepareOfficeHotWater } from '../dist/method/simulation/office-hot-water.js'
 import { celsius, celsiusToKelvin } from '../dist/method/utils/units.js'
@@ -34,6 +35,21 @@ describe.each([3, 7])('two alike parts of 30 and 70 %% of use %i on common equip
     expect(report.cep.value).toBeCloseTo(whole.office.cep.value, 5)
   }, 120000)
 })
+
+it('has the DH and the Cep of the calculation in Rust, for unlike groups on one unit, one set of heaters and two tanks', async () => {
+  // That was written from the specification alone (docs/fast.md). Alike parts would not show a wrong division between the groups.
+  const unlike = halves(7), [, { officeEquipment: second }] = unlike, { supply, extract } = second.ventilation.unit, fast = await loadFast()
+  for (const { terminals } of [supply, extract]) for (const terminal of terminals) terminal.flowInUse *= 0.5
+  Object.assign(second, { heating: { ...second.heating, restart: 'FIXED_CLOCK' }, hotWater: { ...second.hotWater, needAreaM2: 20 } })
+  for (const { officeEquipment } of unlike) {
+    delete officeEquipment.start
+    officeEquipment.hotWater.count = 2
+  }
+  const studies = unlike.map(study), report = await simulateGroups(studies, { indicators: ['dh', 'cep'] }), [one, other] = report.groups.map(({ dh }) => dh.value)
+  expect(Math.abs(one - other)).toBeGreaterThan(1)
+  fast.dhGroups(studies).groups.forEach(({ dh }, i) => expect(dh).toBeCloseTo([one, other][i], 6))
+  expect(fast.cepGroups(studies).cep).toBeCloseTo(report.cep.value, 7)
+}, 90000)
 
 it('assumes one tank for a zone without hot water, whatever its number of groups (§9.24.3)', async () => {
   const none = { hotWater: { kind: 'NONE_IN_THE_PROJECT' } }
