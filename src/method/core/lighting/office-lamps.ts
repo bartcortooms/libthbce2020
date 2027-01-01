@@ -28,7 +28,7 @@ export interface OfficeLamps {
 
 type Factors = readonly [number, number, number, number, number];
 type FactorsOfRooms = Readonly<Partial<Record<RoomLightingLocalType, Factors>>>;
-const AS_IN_CLASSROOMS: Factors = [1, 0.95, 0.9, 0.85, 0.75], AS_IN_MEETINGS: Factors = [1, 0.8, 0.75, 0.7, 0.6];
+const AS_IN_CLASSROOMS: Factors = [1, 0.95, 0.9, 0.85, 0.75], AS_IN_MEETINGS: Factors = [1, 0.8, 0.75, 0.7, 0.6], NEVER_LESS: Factors = [1, 1, 1, 1, 1];
 const inTeaching = { CLASSROOM: AS_IN_CLASSROOMS, OFFICE: [1, 0.9, 0.85, 0.8, 0.7], MEETING_ROOM: AS_IN_MEETINGS, CIRCULATION: [1, 0.6, 0.55, 0.5, 0.4], SANITARY: [1, 0.7, 0.65, 0.6, 0.5] } as const satisfies FactorsOfRooms;
 
 /** ✅ No way to switch the lamps lowers them where people eat and cook (pp. 489 and 490). */
@@ -38,7 +38,7 @@ const IN_SPORTS: FactorsOfRooms = { SPORTS_HALL: [1, 0.9, 0.85, 0.8, 0.7], CIRCU
 
 const IN_SHOPS: FactorsOfRooms = { SANITARY: [1, 0.7, 0.65, 0.6, 0.5], SHOWERS: [1, 0.7, 0.65, 0.6, 0.5], LARGE_SALES_AREA: [1, 1, 1, 1, 1], SALES_AREA: [1, 1, 1, 1, 1], CIRCULATION: [1, 1, 1, 1, 1], SERVICE_ROOM: [1, 0.06, 0.05, 0.04, 0.02] };
 
-/** ✅ Table 78 (pp. 488 to 491), rows of uses 3, 4, 5, 6, 7, 12 to 18 and 25 to 28, column C1 by Gest_ecl. */
+/** ✅ Table 78 (pp. 488 to 491), rows of uses 3 to 7, 10 to 18, 21, 22 and 25 to 28, column C1 by Gest_ecl. */
 const PRESENCE_FACTORS: Partial<Record<UsageType, FactorsOfRooms>> = {
   [UsageType.OFFICE]: { OFFICE: [1, 0.9, 0.85, 0.8, 0.7], MEETING_ROOM: [1, 0.7, 0.65, 0.6, 0.5], CIRCULATION: [1, 0.8, 0.75, 0.7, 0.6], SANITARY: [1, 0.7, 0.65, 0.6, 0.5] },
   // The edition of 2026 prints 0.60 for a switch in a rest room, less than for a switch with a clock. We follow the print from the day on which it holds (AMB-485, AMB-491).
@@ -50,6 +50,10 @@ const PRESENCE_FACTORS: Partial<Record<UsageType, FactorsOfRooms>> = {
   [UsageType.LIBRARY]: { CIRCULATION: AS_IN_MEETINGS, SANITARY: inTeaching.SANITARY, SERVICE_ROOM: [1, 0.06, 0.05, 0.04, 0.02], OFFICE: inTeaching.OFFICE, MEETING_ROOM: AS_IN_MEETINGS, LIBRARY: AS_IN_MEETINGS, MULTIPURPOSE_ROOM: AS_IN_MEETINGS },
   [UsageType.DAY_NURSERY]: { OFFICE: inTeaching.OFFICE, CIRCULATION: inTeaching.CIRCULATION, MEETING_ROOM: AS_IN_MEETINGS, PLAYROOM: AS_IN_CLASSROOMS, REST_ROOM: AS_IN_MEETINGS, SANITARY: inTeaching.SANITARY },
   [UsageType.CHANGING_ROOMS]: { SHOWERS: inTeaching.SANITARY, SANITARY: inTeaching.SANITARY, CIRCULATION: AS_IN_MEETINGS },
+  [UsageType.HOTEL_DAY]: { OFFICE: AS_IN_MEETINGS, CIRCULATION: AS_IN_MEETINGS, SANITARY: inTeaching.SANITARY, BREAKFAST_ROOM: NEVER_LESS },
+  [UsageType.LARGE_HOTEL_DAY]: { OFFICE: inTeaching.OFFICE, CIRCULATION: AS_IN_MEETINGS, SANITARY: inTeaching.SANITARY, BREAKFAST_ROOM: NEVER_LESS, MEETING_ROOM: AS_IN_MEETINGS, BAR: NEVER_LESS },
+  [UsageType.HEALTH_DAY]: { MEETING_ROOM: [1, 0.7, 0.65, 0.6, 0.5], SHOWERS: inTeaching.SANITARY, SANITARY: inTeaching.SANITARY, CIRCULATION: NEVER_LESS, OFFICE: inTeaching.OFFICE, PRODUCTION_AREA: [1, 1, 0.95, 0.9, 0.8], WAITING_ROOM: NEVER_LESS },
+  [UsageType.AIRPORT]: { PASSENGER_AREA: NEVER_LESS, CIRCULATION: [1, 1, 0.75, 0.7, 0.6], SHOP: NEVER_LESS, OFFICE: inTeaching.OFFICE, SANITARY: inTeaching.SANITARY, SECURITY_CHECK: NEVER_LESS },
   [UsageType.RESTAURANT_ALL_DAY]: IN_RESTAURANTS, [UsageType.RESTAURANT_ONE_MEAL]: IN_RESTAURANTS, [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: IN_RESTAURANTS, [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: IN_RESTAURANTS, [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: IN_RESTAURANTS, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: IN_RESTAURANTS,
 };
 

@@ -55,6 +55,9 @@ export const POCC_LOGEMENT_COLLECTIF = 0.7;
  *   6  médiathèques                  Pocc 0,7  Pderog 0,4
  *  12  petite enfance                Pocc 0,7  Pderog 0,4
  *  18  vestiaires seuls              Pocc 0,9  Pderog 0
+ *  10 et 11  hôtels, partie jour    Pocc 0,8  Pderog 0,25
+ *  21  santé, partie jour            Pocc 0,5  Pderog 0,25
+ *  22  aérogares                     Pocc 0,9  Pderog 0
  *  17  commerces                     Pocc 0,7  Pderog 0,1
  *  26  restaurant scolaire, 1 repas     Pocc 0,9  Pderog 0,1
  *  27  restaurant scolaire, 3 repas     Pocc 0,9  Pderog 0,1
@@ -62,38 +65,25 @@ export const POCC_LOGEMENT_COLLECTIF = 0.7;
  * inferred from a neighbouring family (NO SILENT DEFAULTS).
  */
 export function figure34UsageParameters(usage: UsageType): { pocc: number; pderog: number } {
-  switch (usage) {
-    case UsageType.SINGLE_FAMILY_HOUSE:
-      return { pocc: POCC_MAISON_INDIVIDUELLE, pderog: PDEROG_MAISON_INDIVIDUELLE };
-    case UsageType.COLLECTIVE_HOUSING:
-      return { pocc: POCC_LOGEMENT_COLLECTIF, pderog: PDEROG_LOGEMENT_COLLECTIF };
-    case UsageType.PRIMARY_EDUCATION:
-    case UsageType.SECONDARY_EDUCATION_DAY:
-    case UsageType.HIGHER_EDUCATION:
-    case UsageType.LIBRARY:
-    case UsageType.DAY_NURSERY:
-      return { pocc: 0.7, pderog: 0.4 };
-    case UsageType.RESTAURANT_ALL_DAY:
-    case UsageType.RESTAURANT_ONE_MEAL:
-    case UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS:
-    case UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS:
-    case UsageType.SCHOOL_CANTEEN_ONE_MEAL:
-    case UsageType.SCHOOL_CANTEEN_THREE_MEALS:
-      return { pocc: 0.9, pderog: 0.1 };
-    case UsageType.SPORTS_FACILITY:
-    case UsageType.PRIVATE_SPORTS_FACILITY:
-    case UsageType.CHANGING_ROOMS:
-      return { pocc: 0.9, pderog: 0 };
-    case UsageType.SHOP:
-      return { pocc: 0.7, pderog: 0.1 };
-    case UsageType.OFFICE:
-      return { pocc: 0.5, pderog: 0.25 };
-    default:
-      throw new Error(
-        `Figure 34 (Annexe III §5.9.3.3.1) carries no Pocc/Pderog row for usage ${String(usage)} in this engine; ` +
-          'add the row from the source table before simulating this usage.'
-      );
+  // Inside the function, because the numbers of homes stand below it.
+  const rows: Partial<Record<UsageType, readonly [pocc: number, pderog: number]>> = {
+    [UsageType.SINGLE_FAMILY_HOUSE]: [POCC_MAISON_INDIVIDUELLE, PDEROG_MAISON_INDIVIDUELLE],
+    [UsageType.COLLECTIVE_HOUSING]: [POCC_LOGEMENT_COLLECTIF, PDEROG_LOGEMENT_COLLECTIF],
+    [UsageType.PRIMARY_EDUCATION]: [0.7, 0.4], [UsageType.SECONDARY_EDUCATION_DAY]: [0.7, 0.4], [UsageType.HIGHER_EDUCATION]: [0.7, 0.4], [UsageType.LIBRARY]: [0.7, 0.4], [UsageType.DAY_NURSERY]: [0.7, 0.4],
+    [UsageType.RESTAURANT_ALL_DAY]: [0.9, 0.1], [UsageType.RESTAURANT_ONE_MEAL]: [0.9, 0.1], [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: [0.9, 0.1], [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: [0.9, 0.1], [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: [0.9, 0.1], [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: [0.9, 0.1],
+    [UsageType.SPORTS_FACILITY]: [0.9, 0], [UsageType.PRIVATE_SPORTS_FACILITY]: [0.9, 0], [UsageType.CHANGING_ROOMS]: [0.9, 0], [UsageType.AIRPORT]: [0.9, 0],
+    [UsageType.SHOP]: [0.7, 0.1],
+    [UsageType.OFFICE]: [0.5, 0.25], [UsageType.HEALTH_DAY]: [0.5, 0.25],
+    [UsageType.HOTEL_DAY]: [0.8, 0.25], [UsageType.LARGE_HOTEL_DAY]: [0.8, 0.25],
+  };
+  const row = rows[usage];
+  if (row === undefined) {
+    throw new Error(
+      `Figure 34 (Annexe III §5.9.3.3.1) carries no Pocc/Pderog row for usage ${String(usage)} in this engine; ` +
+        'add the row from the source table before simulating this usage.'
+    );
   }
+  return { pocc: row[0], pderog: row[1] };
 }
 
 // REQ-024 ✅ Annexe III §5.9.3.3.1 Figure 34: Pderog[z] — share of bays in

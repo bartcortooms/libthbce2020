@@ -26,7 +26,7 @@ import {
 
 /**
  * What the maximum of a part with rooms needs. Offices give the year up to 2025, or the date. From 2026 the date is needed, because the light of
- * meeting rooms changes on 1 May (AMB-363). Libraries (use 6), higher education (7), crèches (12) and shops (17) give the date and the category, and schools (uses 4 and 5),
+ * meeting rooms changes on 1 May (AMB-363). Libraries (use 6), higher education (7), hotels (10 and 11), crèches (12), shops (17), health establishments (21) and airports (22) give the date and the category, and schools (uses 4 and 5),
  * restaurants (uses 13 to 16), school canteens (26 and 27) and sports halls (25 and 28) the date.
  */
 export type PartWithRoomsFiling = { permitYear: 2022 | 2023 | 2024 | 2025, constraintCategory: 1 | 2 | 3 }

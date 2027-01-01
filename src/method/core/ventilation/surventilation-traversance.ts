@@ -21,7 +21,8 @@ const TABLE_43: Partial<Record<UsageType, boolean>> = {
   [UsageType.SPORTS_FACILITY]: true, [UsageType.PRIVATE_SPORTS_FACILITY]: true, [UsageType.SHOP]: true, [UsageType.CHANGING_ROOMS]: true,
   [UsageType.OFFICE]: false, [UsageType.PRIMARY_EDUCATION]: false, [UsageType.SECONDARY_EDUCATION_DAY]: false, [UsageType.HIGHER_EDUCATION]: false,
   [UsageType.RESTAURANT_ALL_DAY]: false, [UsageType.RESTAURANT_ONE_MEAL]: false, [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: false, [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: false,
-  [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: false, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: false, [UsageType.LIBRARY]: false, [UsageType.DAY_NURSERY]: false
+  [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: false, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: false, [UsageType.LIBRARY]: false, [UsageType.DAY_NURSERY]: false,
+  [UsageType.HOTEL_DAY]: false, [UsageType.LARGE_HOTEL_DAY]: false, [UsageType.HEALTH_DAY]: false, [UsageType.AIRPORT]: true
 };
 
 export function resolveSurventilationTraversant(

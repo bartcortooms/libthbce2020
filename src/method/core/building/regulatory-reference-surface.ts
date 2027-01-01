@@ -113,6 +113,30 @@ const USAGE_DEFINITIONS: Readonly<Record<number, RegulatoryUsageDefinition>> = {
     surfaceBasis: 'SU',
     residential: false,
   },
+  [UsageType.HOTEL_DAY]: {
+    usage: UsageType.HOTEL_DAY,
+    label: 'hôtel de 0 à 2 étoiles, partie jour',
+    surfaceBasis: 'SU',
+    residential: false,
+  },
+  [UsageType.LARGE_HOTEL_DAY]: {
+    usage: UsageType.LARGE_HOTEL_DAY,
+    label: 'hôtel de 3 à 5 étoiles, partie jour',
+    surfaceBasis: 'SU',
+    residential: false,
+  },
+  [UsageType.HEALTH_DAY]: {
+    usage: UsageType.HEALTH_DAY,
+    label: 'établissement de santé, partie jour',
+    surfaceBasis: 'SU',
+    residential: false,
+  },
+  [UsageType.AIRPORT]: {
+    usage: UsageType.AIRPORT,
+    label: 'aérogare',
+    surfaceBasis: 'SU',
+    residential: false,
+  },
   [UsageType.CHANGING_ROOMS]: {
     usage: UsageType.CHANGING_ROOMS,
     label: 'vestiaires seuls',

@@ -8,7 +8,8 @@ import type { ResidentialBbioVentilationFlows } from './types.js';
 const rowOfTable: Record<UseWithRooms, TertiaryVentilationUsage> = {
   [UsageType.OFFICE]: 'office', [UsageType.PRIMARY_EDUCATION]: 'primary_education', [UsageType.SECONDARY_EDUCATION_DAY]: 'secondary_education',
   [UsageType.HIGHER_EDUCATION]: 'higher_education', [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: 'school_canteen', [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: 'school_canteen', [UsageType.SPORTS_FACILITY]: 'sports_facility',
-  [UsageType.RESTAURANT_ALL_DAY]: 'restaurant', [UsageType.RESTAURANT_ONE_MEAL]: 'restaurant', [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: 'restaurant', [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: 'restaurant', [UsageType.PRIVATE_SPORTS_FACILITY]: 'sports_facility', [UsageType.SHOP]: 'shop', [UsageType.LIBRARY]: 'library', [UsageType.DAY_NURSERY]: 'day_nursery', [UsageType.CHANGING_ROOMS]: 'changing_rooms'
+  [UsageType.RESTAURANT_ALL_DAY]: 'restaurant', [UsageType.RESTAURANT_ONE_MEAL]: 'restaurant', [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: 'restaurant', [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: 'restaurant', [UsageType.PRIVATE_SPORTS_FACILITY]: 'sports_facility', [UsageType.SHOP]: 'shop', [UsageType.LIBRARY]: 'library', [UsageType.DAY_NURSERY]: 'day_nursery', [UsageType.CHANGING_ROOMS]: 'changing_rooms',
+  [UsageType.HOTEL_DAY]: 'hotel_day', [UsageType.LARGE_HOTEL_DAY]: 'large_hotel_day', [UsageType.HEALTH_DAY]: 'health_day', [UsageType.AIRPORT]: 'airport'
 };
 
 /**

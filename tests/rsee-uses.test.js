@@ -22,7 +22,7 @@ const lightsIn = text => importRsee(text).declaration.building.envelope.windows.
 
 describe('a study file of a canteen, a restaurant or a sports hall alone', () => {
   it.each([[26, 'CANTEEN_NOT_COMPARED'], [27, 'CANTEEN_NOT_COMPARED'], [25, 'SPORTS_HALL_NOT_COMPARED'],
-    ...[13, 14, 15, 16].map(usage => [usage, 'RESTAURANT_NOT_COMPARED']), [28, 'SPORTS_HALL_NOT_COMPARED'], ...[6, 12, 17, 18].map(usage => [usage, 'USE_NOT_COMPARED'])])('reads use %i', (usage, code) => {
+    ...[13, 14, 15, 16].map(usage => [usage, 'RESTAURANT_NOT_COMPARED']), [28, 'SPORTS_HALL_NOT_COMPARED'], ...[6, 10, 11, 12, 17, 18, 21, 22].map(usage => [usage, 'USE_NOT_COMPARED'])])('reads use %i', (usage, code) => {
     const text = roomsFile(usage), { declaration: { building }, report } = importRsee(text)
     expect(inspectRsee(text).buildings[0]).toMatchObject({ importable: true, usages: [usage], usefulM2: 100 })
     expect(report.building).toMatchObject({ usage, dwellings: 0 })

@@ -40,15 +40,15 @@ export function higherEducationBbioCeiling(facts: HigherEducationBbioFacts): Cei
   })
 }
 
-/** The facts of a library (use 6), a crèche (12), a restaurant (13 to 16), a shop (17), changing rooms (18), a sports hall (25 and 28) or a school canteen (26 and 27). The place changes all their maxima, and the category and the area those of some. */
+/** The facts of a library (use 6), the day part of a hotel (10 and 11), a crèche (12), a restaurant (13 to 16), a shop (17), changing rooms (18), the day part of a health establishment (21), an airport (22), a sports hall (25 and 28) or a school canteen (26 and 27). The place changes all their maxima, and the category and the area those of some. */
 export interface UseCeilingFacts extends Pick<HouseCeilingFacts, 'permitDepositDate' | 'climateZone' | 'altitude'> {
-  usage: 6 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 25 | 26 | 27 | 28
-  /** The category of external constraints of Chapter V. Libraries, crèches and shops need it, and the others leave it out. */
+  usage: 6 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 21 | 22 | 25 | 26 | 27 | 28
+  /** The category of external constraints of Chapter V. Libraries, hotels, crèches and shops need it, and the others leave it out. */
   category?: 1 | 2 | 3
-  /** The useful area in m² of all parts of the building with this use. Shops need it, and the others leave it out. */
+  /** The useful area in m² of all parts of the building with this use. Shops and health establishments need it, and the others leave it out. */
   referenceArea?: number
 }
-const withOwnCeilings: readonly number[] = [6, 12, 13, 14, 15, 16, 17, 18, 25, 26, 27, 28] satisfies readonly UseCeilingFacts['usage'][]
+const withOwnCeilings: readonly number[] = [6, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 22, 25, 26, 27, 28] satisfies readonly UseCeilingFacts['usage'][]
 
 function placeOf(facts: UseCeilingFacts, among = withOwnCeilings): UseCeilingFacts {
   const input = snapshot(facts, 'ceilings')
@@ -81,13 +81,13 @@ export interface CepCeilings {
 }
 
 /**
- * ✅ Annexe à l'article R.172-4, II.I, III.I.6, III.I.12 to 18 and III.I.25 to 28 (AMB-484, AMB-503, AMB-662, AMB-664 and AMB-666): the highest Bbio allowed for
+ * ✅ Annexe à l'article R.172-4, II.I, III.I.6, 10 to 18, 21, 22 and 25 to 28 (AMB-484, AMB-503, AMB-662, AMB-664, AMB-666 and AMB-668): the highest Bbio allowed for
  * the uses of `UseCeilingFacts`. Like use 7 they came with décret 2026-16.
  */
 export const bbioCeilingOf = (facts: UseCeilingFacts): Ceiling<'points', UseCeilingTerms> => guarded(() => bbioOf(placeOf(facts)))
 
 /**
- * ✅ The same annexe, II.II, III.II.6, III.II.12 to 18 and III.II.25 to 28 (AMB-646, AMB-643, AMB-662, AMB-664 and AMB-666): the highest Cep and Cep,nr allowed for these uses.
+ * ✅ The same annexe, II.II, III.II.6, 10 to 18, 21, 22 and 25 to 28 (AMB-646, AMB-643, AMB-662, AMB-664, AMB-666 and AMB-668): the highest Cep and Cep,nr allowed for these uses.
  * The values are the same in the editions from 1 May and from 1 July 2026.
  */
 export const cepCeilingsOf = (facts: UseCeilingFacts): CepCeilings => guarded(() => cepOf(placeOf(facts)))

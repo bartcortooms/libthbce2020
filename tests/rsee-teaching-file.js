@@ -1,5 +1,5 @@
-// Study files of buildings without homes: teaching, sports halls, canteens, restaurants, shops, libraries, crèches, changing rooms, and offices in several groups. All are invented.
-// Those of sports halls, canteens, restaurants and shops follow from the published format alone (AMB-504, AMB-505, AMB-663, AMB-665 and AMB-667): we have seen no real one.
+// Study files of buildings without homes: teaching, sports halls, canteens, restaurants, shops, libraries, crèches, changing rooms, hotels and health establishments by day, airports, and offices in several groups. All are invented.
+// Those of sports halls, canteens, restaurants and shops follow from the published format alone (AMB-504, AMB-505, AMB-663, AMB-665, AMB-667 and AMB-669): we have seen no real one.
 import { syntheticRsee } from './rsee-fixture.js'
 import { change, officeFile } from './rsee-office-file.js'
 
@@ -21,6 +21,10 @@ const kinds = {
   // The reading room has half of the floor, and so have the playroom and the showers.
   6: { field: 'Locaux_Mediatheque', rooms: [5, 4, 0, 2], flow: 560, permit: '2026-07-06' },
   12: { field: 'Locaux_Creche_Garderie_Pouponieres', rooms: [3, 4, 1, 5], flow: 470, empty: 75, permit: '2026-07-06' },
+  10: { field: 'Locaux_Hotel_1_ou_2etoiles_Jour', rooms: [3, 3, 1, 2], flow: 800, permit: '2026-07-06' },
+  11: { field: 'Locaux_Hotel_3_ou_4etoiles_Jour', rooms: [4, 5, 1, 2], flow: 700, permit: '2026-07-06' },
+  21: { field: 'Locaux_Hopital_partie_jour', rooms: [6, 5, 3, 2], flow: 450, permit: '2026-07-06' },
+  22: { field: 'Locaux_Transport_Aerogare', rooms: [0, 5, 1, 4], flow: 400, permit: '2026-07-06' },
   18: { field: 'Locaux_Vestiaires', rooms: [0, 1, 2, 1], flow: 670, empty: 670, permit: '2026-07-06' },
   28: { field: 'Locaux_Gymnase_salle_de_sport_prive', rooms: [1, 4, 0, 3], flow: 300, permit: '2026-07-06' }
 }
