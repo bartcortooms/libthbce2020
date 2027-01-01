@@ -1,0 +1,91 @@
+//! Rules for the energy use that are not in the text, with values worked out by hand: `TANK_REFILLED_COLD`, `WOOD_BOILER_LOSS_OF_2012` and `DRAW_BY_THE_SECOND_TANK`. `energy.rs` has years.
+
+mod common;
+use common::near;
+use thbce::boiler::*;
+use thbce::generation::*;
+use thbce::pipes::C_W;
+use thbce::plant::Place;
+use thbce::rules::Rules;
+use thbce::seasons::Calc;
+use thbce::tank::*;
+
+fn with(rule: &str) -> Rules {
+    let mut r = Rules::default();
+    r.set(rule, "closest").unwrap();
+    r
+}
+fn tank(litres: f64) -> Tank {
+    Tank::new(&TankData { litres, insulation: Insulation::Certified(0.0), row: TankRow::Other, hours: TankHours::Permanent, hysteresis: 2.0, sensor: 1, theta_max: 90.0, setpoint: 55.0, departure: 45.0 }).unwrap()
+}
+fn two(first: f64, second: f64) -> Tank {
+    let element = Element { hours: TankHours::Permanent, hysteresis: 2.0, sensor: 1, zone: 1, power: 1e5 };
+    tank(first).with_second(tank(second).with_element(element).unwrap()).unwrap()
+}
+
+/// 200 L without losses at 50 °C, cold water of 10 °C, and a loop of 10 W/K inside that loses 10 · (45.5 - 20) = 255 Wh for taps of 48 °C. With that loss the tank gives the heat of 60 L · 40 K.
+/// As published 255 / 5 = 51 Wh/K of 43 °C come back and mix with the cold water, and the lowest zone ends with that mixture. With the rule 60 L of 10 °C enter: 50 L fill the lowest zone, and 10 L go on to the second.
+#[test]
+fn a_tank_behind_a_loop_refilled_cold() {
+    let zones = |rules: &Rules, calc: Calc, kind: LoopKind| {
+        let pipes = Loop { groups: vec![0], kind, u: 1.0, inside: 10.0, outside: 0.0, b: 1.0, pump: 30.0, stops: false, own_heater: false };
+        let g = Generation { place: Place::Inside, heat: None, water: Some((pipes, WaterBy::Element(tank(200.0), 1e-9))), in_turn: true, heaters: vec![] };
+        let mut run = Running::new(rules, calc, &g, &[], 48.0);
+        let asks = Asking { water: C_W * 2400.0 - 255.0, on: true, ..Default::default() };
+        let y = run.hour(&asks, &Outside { theta_e: 5.0, theta_cw: 10.0, hleg_deb: 12 }, None, &mut []).unwrap();
+        near(y.water, C_W * 2400.0 - if kind == LoopKind::Loop { 0.0 } else { 255.0 }, 1e-12);
+        run.g.water.as_ref().unwrap().1.tank().unwrap().now
+    };
+    let (published, cold) = (Rules::default(), with("TANK_REFILLED_COLD"));
+    let flow = (C_W * 2400.0 - 255.0) / 38.0;
+    near(zones(&published, Calc::ThC, LoopKind::Loop)[0], (flow * 10.0 + 51.0 * 43.0) / (flow + 51.0), 1e-9);
+    for (x, y) in zones(&cold, Calc::ThC, LoopKind::Loop).iter().zip([10.0, (40.0 * 50.0 + 10.0 * 10.0) / 50.0, 50.0, 50.0]) {
+        near(*x, y, 1e-9);
+    }
+    // Without a loop, and in the summer comfort, nothing changes.
+    assert_eq!(zones(&cold, Calc::ThC, LoopKind::None), zones(&published, Calc::ThC, LoopKind::None));
+    assert_eq!(zones(&cold, Calc::ThD, LoopKind::Loop), zones(&published, Calc::ThD, LoopKind::Loop));
+}
+
+/// In an hour without demand after one with heat the fuel is the loss at rest: 8.5 % · 20^-0.4 of 20 kW are 85 · 20^0.6 = 512.9 W at every temperature, and above 400 kW the share stays 8.5 % · 400^-0.4 = 0.7737 %.
+#[test]
+fn the_loss_of_a_wood_boiler_of_2012() {
+    let wood = |kw: f64, loss: f64| Boiler::of_wood(Fuel::Pellets, Loading::ByItselfWithFan, [kw, -1.0, -1.0, -1.0, loss, -1.0, -1.0, -1.0], Flue::Fan).unwrap();
+    let at_rest = |b: &Boiler, amb: f64| {
+        let ask = |q| BoilerInput { heats: true, makes_water: false, q_req_ecs: 0.0, q_req_ch: q, theta_ecs: 0.0, theta_ch: 50.0, theta_amb: amb, aut_ch: true, inside: true, full_load: false, one_line: false, loss_at_70: false };
+        let mut s = BoilerState::default();
+        b.hour(&ask(5000.0), &mut s).unwrap();
+        b.hour(&ask(0.0), &mut s).unwrap().fuel_ch
+    };
+    for amb in [5.0, 20.0] {
+        near(at_rest(&wood(20.0, -1.0).with_the_loss_of_2012(), amb), 512.91, 1e-4);
+        near(at_rest(&wood(500.0, -1.0).with_the_loss_of_2012(), amb), 500_000.0 * 0.0077374, 1e-4);
+        // As published 14 % · P^-0.28 with 30 K, at 70 °C. A declared loss stays.
+        near(at_rest(&wood(20.0, -1.0), amb), 140.0 * 20f64.powf(0.72) * ((70.0 - amb) / 30.0).powf(1.25), 1e-9);
+        assert_eq!(at_rest(&wood(20.0, 300.0).with_the_loss_of_2012(), amb), at_rest(&wood(20.0, 300.0), amb));
+    }
+}
+
+/// 100 L before 200 L at 50 °C, 60 L drawn with cold water of 10 °C. With the rule a pass takes 50 L, twice a zone of the first tank: its lowest zone becomes 2 · 10 - 50 = -30 °C, and then with 10 L more (15 · -30 + 10 · 10) / 25 = -14 °C.
+#[test]
+fn a_draw_in_steps_of_the_second_tank() {
+    let steps = |first: f64, second: f64| {
+        let mut t = two(first, second);
+        t.in_steps_of_the_second();
+        t
+    };
+    let mut t = steps(100.0, 200.0);
+    assert_eq!((two(100.0, 200.0).passes(), t.passes()), ((12, 25.0), (12, 50.0)));
+    t.begin(20.0);
+    assert_eq!(t.draw(&Rules::default(), C_W * 60.0 * 40.0, 3, 0, 45.0, 10.0), 0.0);
+    for (x, y) in t.now.iter().zip([-14.0, (15.0 * 50.0 - 10.0 * 30.0) / 25.0, 50.0, 50.0]) {
+        near(*x, y, 1e-9);
+    }
+    // The second tank got 60 L of 50 °C, and all the heat came from the first.
+    assert_eq!(t.last().now, [50.0; 4]);
+    near(25.0 * (200.0 - t.now.iter().sum::<f64>()), 60.0 * 40.0, 1e-9);
+    // More than twice the first, and a second tank that is the smaller one.
+    for (first, second) in [(100.0, 204.0), (200.0, 100.0)] {
+        assert_eq!(steps(first, second).passes(), two(first, second).passes());
+    }
+}

@@ -239,7 +239,7 @@ impl ZonePart {
             }
             let inlets = if inlets { g.inlets } else { none };
             let new = if self.exchange != Exchange::None { AirBalance::of_a_group } else { AirBalance::new };
-            all.push(new(rules, leaks, inlets, self.z, self.h_plancher, g.flat.height)?);
+            all.push(new(rules, leaks, inlets, self.z, self.h_plancher, g.flat.height)?.with_dry_air(dry_air(rules, self.usage <= 2)));
         }
         Ok(all)
     }
@@ -321,7 +321,7 @@ impl Desk {
                 for (g, x) in z.groups.iter().zip(&mut of) {
                     rooms.push(x.rooms(r, usage, &self.hours, &p.climate, &g.flat, g.lamps.as_ref(), None)?);
                     plants.push(match z.usage {
-                        1 | 2 => BbioPlant::constant(&p.climate, g.flat.supply, g.flat.extract),
+                        1 | 2 => BbioPlant::constant(r, &p.climate, g.flat.supply, g.flat.extract),
                         n => BbioPlant::by_hours(&p.climate, usage.schedule, bbio_flows_of_other_uses(n, g.flat.reference)),
                     });
                 }

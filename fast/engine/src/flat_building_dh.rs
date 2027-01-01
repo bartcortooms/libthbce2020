@@ -105,6 +105,7 @@
 //!
 //! The first hour follows the rule `group-heat-balance.start-of-the-summer-year`: 19 °C and 18 °C in the mass, 19 °C in the mass of a day too, or repeated for the whole building until it ends as it began. `flat_dh.rs` always repeats it.
 
+use crate::emitters::NO_COOLING_RESTART;
 use crate::air_systems::*;
 use crate::air_units::{Follows, FreshControl, Handler, HandlerSide};
 use crate::beside::{self, Beside, Host};
@@ -645,7 +646,7 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<DhBuilding> {
         };
         Host { usage, heat: &s.heat, asked: &mut s.asked, own, by_unit }
     });
-    let beside = beside::read(rules, r, hosts.collect())?;
+    let beside = beside::read(rules, r, hosts.collect(), false)?;
     let own = || zones.iter().flat_map(|z| z.summer.iter().map(|s| &s.heaters));
     let piped: Vec<bool> = own().map(|h| matches!(h, Heaters::Pipes { net: Some(_), .. })).collect();
     let tapped: Vec<bool> = own().map(|h| !matches!(h, Heaters::Own { equipment, .. } if !matches!(equipment.water, WaterSource::Instant(_)))).collect();
@@ -920,7 +921,7 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
         }
         for o in &mut others {
             o.air(i, &gs[o.group]);
-            let more = o.hour(gs[o.group].asked(), 0.0)?;
+            let more = o.hour(gs[o.group].asked(), [0.0, NO_COOLING_RESTART], &[])?;
             given[o.group].q_req_gen_ch += more.q_req_gen_ch;
             warm_up(&mut given[o.group], more);
         }
@@ -1054,6 +1055,7 @@ impl Desk {
                     fans: &s.fans,
                     local: &[],
                     coil: Coil::REFRIGERANT,
+                    coolers: &[],
                     limits: Some(Limits { theta_iifr_plus: usage.theta_iifr_plus, correction: 0.0, home: of_homes(z.zone.usage) }),
                     storage: Some(Storage::of(s.slow[0], s.slow[1], s.slow[2], s.slow[3])),
                     omega_first: None,

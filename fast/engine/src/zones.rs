@@ -62,7 +62,7 @@ impl<'a> Walk<'a> {
                 gs[k].begin(i);
                 let (theta_i, omega) = gs[k].air();
                 plants[k].air(i, theta_i, omega, gs[k].may_heat());
-                before.push(Before { theta_i, omega, operative: gs[k].operative(), cooling_season: gs[k].cooling_season(), cooled: gs[k].cooled(), cools: gs[k].may_cool(), restarts: plants[k].starts_again(i, gs[k].may_heat(), gs[k].may_cool()) });
+                before.push(Before { theta_i, omega, operative: gs[k].operative(), cooling_season: gs[k].cooling_season(), cooled: gs[k].cooled(), cools: gs[k].may_cool(), restarts: plants[k].starts_again(i, gs[k].may_heat(), gs[k].may_cool()), dry: dry_air(rules, x.rooms[k].usage.homes) });
                 let through = x.aired[k][(slot.i_vent > 0.0) as usize];
                 moved[k] = Moved { q_aeration: if through > 0.0 { aired(through, air) } else { 0.0 }, ..Default::default() };
             }

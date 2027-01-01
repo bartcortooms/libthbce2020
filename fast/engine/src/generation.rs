@@ -159,6 +159,14 @@ pub struct Generation {
 }
 
 impl Generation {
+    /// The place in the list of the heater that makes the hot water, if it is a boiler or a network: the first one, or behind a heat pump that has no part in it the second (p. 1431).
+    pub fn makes_the_water(&self) -> usize {
+        matches!(self.heaters.first(), Some((Heater::Pump(..), _))) as usize
+    }
+    /// The place of the boiler that is the second heater of a tank. Behind a heat pump for hot water alone it is the only boiler, and else the second heater of the rooms.
+    pub fn helps_the_tank(&self) -> usize {
+        if matches!(self.water, Some((_, WaterBy::OwnPump(..)))) { self.heaters.iter().position(|h| matches!(h.0, Heater::Boiler(_))).unwrap_or(0) } else { 1 }
+    }
     /// Every group that it serves, once. `coils`: those behind ventilation units.
     pub fn groups(&self, coils: &[usize]) -> Vec<usize> {
         let mut l: Vec<usize> = self.heat.iter().flat_map(|h| &h.pipes.groups).chain(self.water.iter().flat_map(|w| &w.0.groups)).chain(coils).copied().collect();
@@ -273,6 +281,19 @@ pub struct Running<'a> {
 impl<'a> Running<'a> {
     /// `nets`: the pipes of its groups. `theta_taps`: the warmest hot water of its groups, °C.
     pub fn new(rules: &'a Rules, calc: Calc, g: &Generation, nets: &[HeatingPipes], theta_taps: f64) -> Self {
+        let mut g = g.clone();
+        if calc == Calc::ThC {
+            if rules.draw_steps == DrawSteps::Closest {
+                g.water.iter_mut().filter_map(|w| w.1.tank_mut()).for_each(Tank::in_steps_of_the_second);
+            }
+            if rules.wood_boiler_loss == WoodBoilerLoss::Closest {
+                for h in &mut g.heaters {
+                    if let Heater::Boiler(b) = &mut h.0 {
+                        *b = b.with_the_loss_of_2012();
+                    }
+                }
+            }
+        }
         Running {
             rules,
             calc,
@@ -287,7 +308,7 @@ impl<'a> Running<'a> {
             theta: 50.0,
             boilers: vec![BoilerState::default(); g.heaters.len()],
             cold: 0,
-            g: g.clone(),
+            g,
         }
     }
 
@@ -346,7 +367,10 @@ impl<'a> Running<'a> {
         let (mut asked, mut enters) = (0.0, o.theta_cw);
         if let Some((l, _)) = &self.g.water {
             let y = l.hour(a.water, self.theta_taps, a.on, o);
-            (asked, enters) = (y.asks, y.enters);
+            asked = y.asks;
+            if !(rules.tank_refill == TankRefill::Closest && self.calc == Calc::ThC && l.kind == LoopKind::Loop) {
+                enters = y.enters;
+            }
             (out.water, out.inside[1]) = (y.asks, y.inside);
             // The heater in the loop belongs to the generation (p. 687).
             out.electricity[1] += y.heater;
@@ -430,6 +454,8 @@ impl<'a> Running<'a> {
         let power: f64 = self.g.heaters.iter().skip(cold.asked as usize).map(|h| h.1).sum();
         let mut open = if season { all } else { 0.0 };
         let mut given = 0.0;
+        // The heater of the hot water, if one of these makes it alone, and the one that helps a heat pump in its tank.
+        let (water_at, backup_at) = (self.g.makes_the_water(), self.g.helps_the_tank());
         for (k, (heater, nominal)) in self.g.heaters.iter().enumerate() {
             // The last heater of a cascade, or the only one, does not count in a restart.
             let left_out = self.g.in_turn && a.restart && season && k + 1 == n && (n > 1 || rules.single_restart == SingleRestart::AsPrinted);
@@ -441,7 +467,7 @@ impl<'a> Running<'a> {
             }
             let free = if k == 0 { free } else { 1.0 };
             let mut gives = 0.0;
-            let makes_water = k == 0 && matches!(self.g.water, Some((_, WaterBy::FirstBoiler(..) | WaterBy::Direct(_))));
+            let makes_water = k == water_at && matches!(self.g.water, Some((_, WaterBy::FirstBoiler(..) | WaterBy::Direct(_))));
             match heater {
                 Heater::Joule(w) => {
                     gives = asks.min(*w);
@@ -491,8 +517,8 @@ impl<'a> Running<'a> {
                     }
                 }
                 Heater::Boiler(b) => {
-                    // The second heater of the cascade may also be that of the tank (step 4, p. 1161). The first one has ended its part above.
-                    let backup = if k == 1 { self.g.water.as_ref().and_then(|w| w.1.tank()).and_then(Tank::backup_asks) } else { None };
+                    // This heater may also be the second one of the tank (step 4, p. 1161). The first one has ended its part above.
+                    let backup = if k == backup_at { self.g.water.as_ref().and_then(|w| w.1.tank()).and_then(Tank::backup_asks) } else { None };
                     if let Some(x) = backup {
                         first_water = (x.q, if x.q > 0.0 { x.exchanger.water(rules, x.meets, x.q, b.power(), x.litres) } else { x.meets });
                     }
@@ -528,8 +554,8 @@ impl<'a> Running<'a> {
                         tank.backup(y.q_fou_ecs);
                     }
                     match &mut self.g.water {
-                        Some((_, WaterBy::FirstBoiler(tank, ..))) if k == 0 => out.electricity[1] += tank.end([y.q_fou_ecs, 0.0, 0.0, 0.0]),
-                        Some((_, WaterBy::Direct(_))) if k == 0 => left = w_req - y.q_fou_ecs,
+                        Some((_, WaterBy::FirstBoiler(tank, ..))) if makes_water => out.electricity[1] += tank.end([y.q_fou_ecs, 0.0, 0.0, 0.0]),
+                        Some((_, WaterBy::Direct(_))) if makes_water => left = w_req - y.q_fou_ecs,
                         _ => {}
                     }
                 }
