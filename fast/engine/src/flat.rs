@@ -102,11 +102,26 @@ impl Reader<'_> {
     }
 }
 
+/// What shades a surface, `shading-by-masks` (pp. 42 to 51) and `shading-by-horizon` (pp. 49 and 50):
+/// - width and height of the surface, depth of the left fin seen from outdoors and its distance from the edge, the same of the right fin, depth of the overhang and its height above the upper edge, depth of the reveal, m;
+/// - 1 with a horizon and 0 without, and 2 more if there are more fins or overhangs than one on an edge. With a horizon its height in the 36 sectors around the surface, degrees;
+/// - the list of trees with their own dates: two times in hours since the start of the year and 36 sectors;
+/// - only with 2 or 3 above, the list of more masks. Each has six numbers, in the order of the fins and the overhang above, 0 for what is not there. Their factors multiply with the others (Eqs. 23 and 24, p. 51).
 pub(crate) fn masks(r: &mut Reader) -> R<Masks> {
     let [l_p, h_p, d_vg, d_pg, d_vd, d_pd, d_hm, d_hp, reveal] = r.list()?;
-    let horizon = if r.flag()? { Some(r.list::<36>()?.to_vec()) } else { None };
-    let leaves = r.many(50, |r| Ok((r.num()?, r.num()?, r.list::<36>()?.to_vec())))?;
-    Ok(Masks { l_p, h_p, d_vg, d_pg, d_vd, d_pd, d_hm, d_hp, reveal, horizon, leaves, ..Masks::default() })
+    let kind = r.index(3)?;
+    let horizon = if kind % 2 == 1 { Some(r.list::<36>()?.to_vec()) } else { None };
+    let leaves = trees(r)?;
+    let more = if kind > 1 { r.many(50, |r| r.list::<6>())? } else { Vec::new() };
+    if more.iter().flatten().any(|x| *x < 0.0) {
+        return Err("flat: a fin or an overhang has a depth and a distance from 0 on".into());
+    }
+    Ok(Masks { l_p, h_p, d_vg, d_pg, d_vd, d_pd, d_hm, d_hp, more, reveal, horizon, leaves, ..Masks::default() })
+}
+
+/// Trees with their own dates, or another obstacle for a part of the year: see `masks`.
+pub(crate) fn trees(r: &mut Reader) -> R<Vec<(f64, f64, Vec<f64>)>> {
+    r.many(50, |r| Ok((r.num()?, r.num()?, r.list::<36>()?.to_vec())))
 }
 
 pub(crate) fn factors(r: &mut Reader) -> R<Factors> {
@@ -114,6 +129,9 @@ pub(crate) fn factors(r: &mut Reader) -> R<Factors> {
     Ok(Factors { sw1, sw2, sw3, tli, tlid })
 }
 
+/// The protection of a window is 0 none, 1 a shutter, 2 a roller blind or 3 a venetian blind, and 5, 6 or 7 for these three with a second one inside against glare (`PM2`, pp. 179 and 214 to 216), a screen that people close by hand.
+/// It has no numbers of its own: it changes the light alone (p. 214), with a transmission of 0.1 (Table 35), and how people use the first one (Figures 35 to 40-3). 4 would be the screen alone, for which the text has no limits: refused.
+///
 /// A window behind a venetian blind for one position of the sun or of the slats, `window-factors`: 14 numbers without a unit. `Sw1`, `Sw2` and `Sw3` for direct sunlight, then for diffuse and then for reflected sunlight, and `Tli_dir`,
 /// `Tlid_dir`, `Tld_dif`, `Tld_ref` and `Tlid_ref`.
 ///
@@ -204,7 +222,11 @@ impl Flat {
         let windows = r.many(10_000, |r| {
             let [area, alpha, beta, u_sp, u_ap] = r.list()?;
             let (sp, ap) = (factors(r)?, factors(r)?);
-            let protection = [Protection::None, Protection::Shutter, Protection::RollerBlind, Protection::Venetian][r.index(3)?];
+            let kind = r.index(7)?;
+            let (protection, second) = ([Protection::None, Protection::Shutter, Protection::RollerBlind, Protection::Venetian][kind % 4], kind > 3);
+            if kind == 4 {
+                return Err("flat: a protection against glare comes beside a first protection: for a window without one the text has no light at which it closes (p. 215)".into());
+            }
             let outside = r.flag()?;
             let kind = r.index(2)?;
             let presence_detector = r.flag()?;
@@ -217,7 +239,7 @@ impl Flat {
             let mut w = Window {
                 area, alpha, beta, u_sp: (u_sp, u_sp), u_ap: (u_ap, u_ap), sp: [sp; 2], ap: [ap; 2], slats: None, protection, outside,
                 control: match kind { 0 => Control::ByHand, 1 => Control::Motor, _ => Control::Automatic(auto) },
-                second: false,
+                second,
                 rouvmax: r.num()?,
                 opening: opening(r)?,
                 passage: r.index(5)?,
@@ -226,7 +248,7 @@ impl Flat {
             };
             if protection == Protection::Venetian {
                 if beta != 90.0 {
-                    return Err("flat: a venetian blind on a window that is not vertical (p. 234)".into());
+                    return Err("flat: a venetian blind on a window that is not vertical (pp. 179 and 234)".into());
                 }
                 if kind == 1 {
                     return Err("flat: a venetian blind is moved by hand, 0, or by its control, 2: a motor is no kind of its own (p. 182)".into());

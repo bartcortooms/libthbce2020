@@ -826,8 +826,9 @@ impl<'a> Group<'a> {
             s1 += o * p.s1[0] + q * p.s1[1];
             s2 += o * p.s2[0] + q * p.s2[1];
             s3 += o * p.s3[0] + q * p.s3[1];
-            light += o * p.light[0] + q * p.light[1];
-            bays[k] = [o * p.s1[0] + q * p.s1[1], o * p.s2[0] + q * p.s2[1], o * p.s3[0] + q * p.s3[1], o * p.light[0] + q * p.light[1], q, 0.0, p.etp];
+            let lit = if shutters[k].second { light_behind_a_screen(p.light, y.screen * p.etp, &c, glare_protection(&shutters[k], &sh, p.etp)) } else { o * p.light[0] + q * p.light[1] };
+            light += lit;
+            bays[k] = [o * p.s1[0] + q * p.s1[1], o * p.s2[0] + q * p.s2[1], o * p.s3[0] + q * p.s3[1], lit, q, 0.0, p.etp];
             if k == 0 {
                 sun_first = s1 + s2 + s3;
                 shut_first = q;
