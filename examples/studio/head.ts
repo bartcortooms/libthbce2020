@@ -7,11 +7,11 @@ import { h, part, show } from './live.ts'
 import { Adding } from './so-far.ts'
 import type { SoFar } from './so-far.ts'
 import { cross, fold, menu, popover } from './controls.ts'
-import { L, n, p, signed, fixed, language, setLanguage } from './i18n.ts'
+import { L, n, p, signed, fixed, language, monthNames, months, setLanguage } from './i18n.ts'
 import { look, setLook } from './look.ts'
 import { onScreen } from './house-list.ts'
 import { canUndo, undo, undoWords } from './history.ts'
-import { state, ahead, houseOf, go, shown, reference, draw, emit, yearBefore } from './store.ts'
+import { state, ahead, estimateOf, houseOf, go, shown, reference, draw, emit, waits, yearBefore } from './store.ts'
 import { phone } from './screen.ts'
 import {
   figuresOf,
@@ -562,11 +562,32 @@ const ranked = (key: Figure, ends: Figures[]) => {
     )
     .toSorted((a, b) => a.value - b.value)
 }
+/** The figure at the end of a gauge: that of the ceiling, of the house and of the one before all have room. */
+const endOf = (limit: number | undefined, value: number, was = 0) =>
+  Math.max((limit ?? value) * 1.25, value * 1.04, was * 1.04, 1e-9)
+/**
+ * The gauge while the library calculates: pale up to the estimate, and filled as far as its year is. It has no colour of a
+ * verdict. Without an estimate nothing says where it will end: then it fills over its whole length.
+ */
+function filling(key: Figure, estimate: Figures | undefined, before: Figures | undefined) {
+  const attributes = { 'aria-hidden': 'true' }
+  if (!estimate) return h('span.gauge.fills', attributes, h('i.fill.plain', { key: 'whole', style: { width: '100%' } }))
+  const [{ key: by, value, limit }] = ranked(key, [estimate]),
+    top = endOf(limit, value, before?.values[by]),
+    style = { width: (100 * value) / top + '%' }
+  return h(
+    'span.gauge.fills',
+    attributes,
+    h('i.fill', { key: 'bar', style }),
+    h('i.pale', { style }),
+    limit === undefined ? null : h('i.limit', { style: { left: (100 * limit) / top + '%' } })
+  )
+}
 function gauge(key: Figure, ends: Figures[], before: Figures | undefined, stand: Stand | undefined, share = 1) {
   const [low, high = low] = ranked(key, ends),
     { key: by, value, limit } = low,
     was = before?.values[by],
-    top = Math.max((limit ?? high.value) * 1.25, high.value * 1.04, (was ?? 0) * 1.04, 1e-9),
+    top = endOf(limit, high.value, was),
     at = (x: number) => (100 * x) / top + '%',
     tone = (near: Known) =>
       limit === undefined || near.tooLow || stand === 'near' || stand === 'open'
@@ -579,13 +600,35 @@ function gauge(key: Figure, ends: Figures[], before: Figures | undefined, stand:
   return h(
     'span.gauge',
     { 'aria-hidden': 'true' },
-    h('i', { class: tone(low), style: { width: at(value * share) } }),
+    h('i', { key: 'bar', class: tone(low), style: { width: at(value * share) } }),
     high.value > value
       ? h('i.upTo', { class: tone(high), style: { left: at(value), width: at(high.value - value) } })
       : null,
     was !== undefined && Math.abs(was - value) / top > 0.004 ? h('i.was', { style: { left: at(was) } }) : null,
     limit === undefined ? null : h('i.limit', { style: { left: at(limit) } })
   )
+}
+/** An estimate is rounded: whole points, and tens of degree-hours. The exact figure is within one such step of it. */
+const roughly = (key: Figure, value: number) => {
+  const step = key === 'dh' ? 10 : 1
+  return '≈\u00a0' + n(Math.round(value / step) * step, 0)
+}
+const ofMonth = (month: string) => L(/^[ao]/.test(month) ? 'd’' : 'de ', '') + month
+/** Under a figure that is on its way: the month that is being calculated, or what comes first. A phone has room for a word. */
+function waitingFor(key: Figure) {
+  const { done, doing } = state,
+    row = mains.filter(fig => done[fig] !== undefined),
+    at = row.indexOf(key),
+    short = (fig: Figure) => names()[fig].short,
+    after = (fig: Figure) => L('Après le ', 'After the ') + short(fig)
+  if (doing?.fig === key)
+    return phone()
+      ? L('calcul ', 'calculating ') + ofMonth(months()[doing.month])
+      : L('Calcul ', 'Calculating ') + ofMonth(monthNames()[doing.month])
+  if (done[key] === 1) return L('Avec les autres parties', 'With the other parts')
+  if (!doing && at === 0) return L('Début du calcul', 'Starting')
+  // A second year begins again with the first figure.
+  return after(row.at(at - 1)!)
 }
 /** What a figure is judged. While the figures are old it gives its place to why they are pale. */
 const say = (cls: string, ...inside: Child[]) =>
@@ -722,24 +765,24 @@ const partOfTab = () => {
   const near = nearestPart(shown())
   return near ? h('span', { 'aria-hidden': 'true' }, ' ' + near.short) : null
 }
-/** In the place of a figure that is on its way. */
-const coming = '…'
 /** Why a tab has no figure. */
 const missingWords = (key: Figure, study: boolean, run: Run | undefined, item: Figures | undefined) =>
-  study
-    ? key === 'cep' && lacksCepHere(state.inputs)
-      ? L('Pas dans ce fichier, ni calculé pour ', 'Not in this file, nor calculated for ') +
-        useWords(heldWithoutHomes(state.inputs))!.this
-      : L('Pas dans ce fichier', 'Not in this file')
-    : state.broken !== undefined
-      ? L('Pas de chiffre', 'No figure')
-      : key === 'cep' && useWords(run?.house)
-        ? L('Pas calculé pour ', 'Not calculated for ') + useWords(run?.house)!.this
-        : run?.shell
-          ? L('Pas dans l’enveloppe seule', 'Not from the envelope alone')
-          : item || run
-            ? L('Pas calculé pour ', 'Not calculated for ') + homeOf(run).this
-            : coming
+  state.busy && !study
+    ? L('Pas calculé ici', 'Not calculated here')
+    : study
+      ? key === 'cep' && lacksCepHere(state.inputs)
+        ? L('Pas dans ce fichier, ni calculé pour ', 'Not in this file, nor calculated for ') +
+          useWords(heldWithoutHomes(state.inputs))!.this
+        : L('Pas dans ce fichier', 'Not in this file')
+      : state.broken !== undefined
+        ? L('Pas de chiffre', 'No figure')
+        : key === 'cep' && useWords(run?.house)
+          ? L('Pas calculé pour ', 'Not calculated for ') + useWords(run?.house)!.this
+          : run?.shell
+            ? L('Pas dans l’enveloppe seule', 'Not from the envelope alone')
+            : item || run
+              ? L('Pas calculé pour ', 'Not calculated for ') + homeOf(run).this
+              : '…'
 interface InTab {
   item: Figures | undefined
   /** At both ends of automatic shutters. */
@@ -750,6 +793,8 @@ interface InTab {
   before?: Figures | undefined
   /** It is that of the house under a slider. */
   hand?: true
+  /** The library is still calculating it: `item` is an estimate, where there is one. */
+  waits?: true
 }
 /** What a tab shows: its figure for the new house as soon as that is known, and until then that of the house before. */
 function inTab(key: Figure, file: Figures | undefined): InTab {
@@ -757,6 +802,10 @@ function inTab(key: Figure, file: Figures | undefined): InTab {
   const item = current(key),
     ends = item ? currentEnds(item, key) : [item],
     hand = underHand(key, ends)
+  if (hand?.held) return inHand(key, hand)
+  if (waits(key)) return { item: estimateOf(key), ends: [], whole: [], before: beforeOf(yearBefore()), waits: true }
+  // This figure of the house before has no successor.
+  if (state.busy && state.done[key] === undefined && !ahead(key)) return { item: undefined, ends: [], whole: [] }
   if (hand) return inHand(key, hand)
   return {
     item,
@@ -796,8 +845,17 @@ function saysOther(key: Figure, { whole, stand }: InTab) {
 /** The headroom under the headline is of the house before, and so is the headline where the words beside a figure say something else. */
 function markHand(tabs: Map<Figure, InTab>) {
   const moving = [...tabs.values()].some(({ hand, item }) => hand && item?.fast),
-    other = moving && [...tabs].some(([key, tab]) => tab.item?.values[key] !== undefined && saysOther(key, tab))
+    other =
+      moving && [...tabs].some(([key, tab]) => !tab.waits && tab.item?.values[key] !== undefined && saysOther(key, tab))
   document.body.dataset.hand = other ? 'other' : moving ? 'moves' : ''
+}
+/** The words under the figures change with the month, and not with every step of the calculation. */
+let wordsNow = ''
+export function renderWait() {
+  const words = state.busy ? mains.map(key => (waits(key) ? waitingFor(key) : '')).join('|') : ''
+  if (words === wordsNow) return
+  wordsNow = words
+  if (words) renderTabs()
 }
 export function renderTabs() {
   const file = ofFile(),
@@ -808,7 +866,7 @@ export function renderTabs() {
   markHand(seen)
   const tab = (key: Figure, ...inside: Child[]) =>
     h(
-      'button#tab-' + key + '.tab' + (ahead(key) || seen.get(key)!.hand ? '.ahead' : ''),
+      'button#tab-' + key + '.tab' + (ahead(key) || seen.get(key)!.hand || seen.get(key)!.waits ? '.ahead' : ''),
       {
         type: 'button',
         role: 'tab',
@@ -837,7 +895,7 @@ export function renderTabs() {
   show(
     el('tabs'),
     mains.map(key => {
-      const { item, ends, whole, stand, before, hand } = seen.get(key)!
+      const { item, ends, whole, stand, before, hand, waits: waiting } = seen.get(key)!
       // Judged by the ceiling of Cep,nr, the figure takes its name, unless wood sets the two values apart.
       const one = (figures: Figures | undefined) => !figures || figures.values.cep === undefined || asOne(figures),
         named =
@@ -854,10 +912,28 @@ export function renderTabs() {
         ' ',
         h('small', short, phone() && key === 'dh' ? partOfTab() : null)
       )
-      if (value === undefined) {
-        const words = missingWords(key, study, run, item)
-        return tab(key, label, h('span.standing' + (words === coming ? '.coming' : ''), words))
-      }
+      const ours = study ? h('em.whose', file ? L('étude', 'study') : L('notre calcul', 'our calculation')) : null
+      // It has the lines of a figure that is there, so nothing moves when that comes. Who listens hears of that one alone.
+      const wait = () =>
+        tab(
+          key,
+          label,
+          h(
+            'span.tabValue',
+            ours,
+            h('span.unseen', L('en cours de calcul', 'being calculated')),
+            h(
+              `b#value-${key}.estimate`,
+              { 'aria-hidden': 'true' },
+              value === undefined ? '\u00a0' : roughly(key, value)
+            )
+          ),
+          filling(key, item, before),
+          h('span.standing', { 'aria-hidden': 'true' }, waitingFor(key)),
+          phone() ? h('span.max', { 'aria-hidden': 'true' }, waitingFor(key)) : null
+        )
+      if (waiting) return part(Adding, { key, fig: key, draw: wait })
+      if (value === undefined) return tab(key, label, h('span.standing', missingWords(key, study, run, item)))
       const face = (adding: SoFar | undefined) => {
         // A year that adds up in the picture is that of the house before.
         const sum = hand ? undefined : adding
@@ -867,7 +943,7 @@ export function renderTabs() {
           h(
             'span.tabValue',
             // With a study on screen each figure says whose it is.
-            study ? h('em.whose', file ? L('étude', 'study') : L('notre calcul', 'our calculation')) : null,
+            ours,
             // The figure before stands first: a difference written after a figure was read as a part of it.
             moved
               ? h(

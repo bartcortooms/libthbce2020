@@ -9,6 +9,7 @@ import { isInParts, partsInZones, prepareParts } from './parts.ts'
 import { addHighest, isOneMachine, partYear, yearOfParts } from './parts-year.ts'
 import { besideOf, hasCepBeside, isLeftOpen } from './uses.ts'
 import { inTurn } from './in-turn.ts'
+import type { Sharing } from './in-turn.ts'
 import type {
   BioclimaticDeclaration,
   Climate,
@@ -33,7 +34,7 @@ interface Asked {
   /** The hours of the part on screen are wanted for a picture. */
   hours: boolean
   /** How much of all uses together is calculated. */
-  progress?: ((share: number) => void) | undefined
+  progress?: Sharing | undefined
 }
 interface PanelsYear {
   /** The figures of the part on screen. */
@@ -193,7 +194,9 @@ export async function yearUnderPanels(
 ): Promise<PanelsYear | undefined> {
   // Each use has a year of its summer and one of its energy, which a zone announces for itself.
   const told = houses.map((house, i) =>
-    inTurn(isInParts(house) ? 2 * partsInZones(house).length : 2, share => progress?.((i + share) / houses.length))
+    inTurn(isInParts(house) ? 2 * partsInZones(house).length : 2, (share, hour) =>
+      progress?.((i + share) / houses.length, hour)
+    )
   )
   try {
     const year = await simulateUses(

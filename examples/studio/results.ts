@@ -175,13 +175,14 @@ interface Urgent {
   /** How long one house took, in ms, unless the engine had to start first. */
   told: (took?: number) => void
 }
-let urgent: Urgent | undefined,
-  /** Those on their way. Nobody waits for them in vain when the workers are sent away. */
-  underWay: Urgent | undefined,
-  paused = false
-/** Asks the fast calculation for these houses at once. One order at a time: whoever asks waits for `told`. */
-export function hurry(probes: readonly Probe[], request: Means['request'], told: Urgent['told']) {
-  urgent = { probes: probes.map(wanted), request, told }
+let paused = false
+/** Those that wait for a worker: one for a slider, and one for the house on screen. A newer one takes the place of the older. */
+const urgent = new Map<'hand' | 'house', Urgent>()
+/** Those on their way. Nobody waits for them in vain when the workers are sent away. */
+const underWay = new Set<Urgent>()
+/** Asks the fast calculation for these houses at once. A slider asks one thing at a time, and waits for `told`. */
+export function hurry(by: 'hand' | 'house', probes: readonly Probe[], request: Means['request'], told: Urgent['told']) {
+  urgent.set(by, { probes: probes.map(wanted), request, told })
   resume()
 }
 /** While a slider is in the hand nothing else is started, so that its figures find a worker free. */
@@ -191,14 +192,25 @@ export function pause(yes: boolean) {
   if (!yes) resume()
 }
 async function workUrgent(mine: Urgent) {
-  const idle = [...crew].filter(([, task]) => !task).map(([worker]) => worker),
+  const take = () => {
+    for (const [by, order] of urgent) if (order === mine) urgent.delete(by)
+  }
+  let worker: Worker | undefined
+  try {
+    const idle = [...crew].filter(([, task]) => !task).map(([one]) => one)
     worker =
       idle.find(one => equipped.has(one)) ?? idle[0] ?? (crew.size <= spareWorkers() ? createWorker() : undefined)
+  } catch {
+    // The browser gives no worker: there is no estimate then.
+    take()
+    await undefined
+    return mine.told()
+  }
   // The next worker that is done takes it.
   if (!worker) return
   clearTimeout(resting)
-  urgent = undefined
-  underWay = mine
+  take()
+  underWay.add(mine)
   const known = equipped.has(worker),
     from = performance.now()
   await workQuick(worker, mine.probes, {
@@ -207,8 +219,7 @@ async function workUrgent(mine: Urgent) {
     busy: () => false,
     lost: error => means?.lost?.(error)
   })
-  if (underWay !== mine) return
-  underWay = undefined
+  if (!underWay.delete(mine)) return
   mine.told(known ? (performance.now() - from) / mine.probes.length : undefined)
 }
 
@@ -226,9 +237,9 @@ function lose(worker: Worker, error: NotLoaded, { lost }: Means) {
 /** Gives every free worker its next task. */
 export function resume() {
   if (stopped) return
-  if (urgent) {
+  if (urgent.size) {
     if (!isWhole()) return void whole().then(resume)
-    void workUrgent(urgent)
+    for (const order of [...urgent.values()]) void workUrgent(order)
   }
   if (!means || paused) return
   clearTimeout(resting)
@@ -259,9 +270,10 @@ export function dismiss() {
   for (const worker of crew.keys()) worker.terminate()
   crew.clear()
   queue = []
-  const lost = underWay
-  underWay = undefined
-  lost?.told()
+  urgent.delete('house')
+  const lost = [...underWay]
+  underWay.clear()
+  for (const { told } of lost) told()
 }
 /** One order and its answer. */
 const ask = <Type extends 'probe' | 'quick'>(worker: Worker, order: Order) =>

@@ -24,6 +24,7 @@ import type {
   Request,
   Rules,
   Run,
+  State,
   Site,
   WeatherFiles
 } from './types.ts'
@@ -31,7 +32,7 @@ import type { DesignInput, Progress } from '../../dist/index.js'
 
 /** What the page is told of a calculation, besides its result. */
 interface Listener {
-  progress: (share: number, done: Partial<Record<Figure, number>>) => void
+  progress: (share: number, done: Partial<Record<Figure, number>>, doing: State['doing']) => void
   /** A figure of the year is there before the rest. It is among those of results.ts. */
   early: () => void
   failed: (message: string, error?: unknown) => void
@@ -117,6 +118,8 @@ const passes: [mode: Progress['mode'], figure: Figure][] = [
   ['dh', 'dh'],
   ['thc', 'cep']
 ]
+/** The month in which the next hour is calculated, from 0. */
+const monthAt = (hour: number) => new Date(Date.UTC(2021, 0, 1 + Math.min(364, Math.floor(hour / 24)))).getUTCMonth()
 const passesOf = ({ house, shell, rules: by }: Pick<Run, 'house' | 'shell' | 'rules'>) =>
   passes.slice(0, shell ? 1 : hasOfficeDh(house) && (!hasOfficeCep(house) || isLeftOpen(house, by)) ? 2 : 3)
 function engine(): Worker {
@@ -131,10 +134,12 @@ function engine(): Worker {
       const { order, shell, house, rules: by } = job as AskedJob,
         [years, total] = order.part ?? [0, 1],
         under = passesOf({ house, shell, rules: by }),
-        at = under.findIndex(([mode]) => mode === data.mode) + data.completed / data.total
+        pass = under.findIndex(([mode]) => mode === data.mode),
+        at = pass + data.completed / data.total
       tell.progress(
         (years + Math.min(1, at / under.length)) / total,
-        Object.fromEntries(under.map(([, figure], i) => [figure, (years + Math.max(0, Math.min(1, at - i))) / total]))
+        Object.fromEntries(under.map(([, figure], i) => [figure, (years + Math.max(0, Math.min(1, at - i))) / total])),
+        under[pass] && { fig: under[pass][1], month: monthAt(data.hour ?? data.completed) }
       )
     }
     if (data.type === 'early' && !job?.silent) {
@@ -277,6 +282,16 @@ export async function compute(inputs: Inputs, files: WeatherFiles, then: (run: R
   }
 }
 
+/** The figures that a year will bring for a house. */
+export function awaited(inputs: Inputs): Figure[] {
+  try {
+    const house = declare(inputs)
+    return passesOf({ house, shell: isEnvelope(house), rules: rules() }).map(([, figure]) => figure)
+  } catch {
+    // What is wrong with it is said where it is calculated.
+    return [...mains]
+  }
+}
 /** Starts the worker with the weather of the house on screen, before anything is asked of it. */
 export async function makeReady(inputs: Inputs) {
   const idle = () => !worker && !wanted && !job

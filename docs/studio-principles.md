@@ -12,7 +12,7 @@ These are the reasons behind the [Atelier](studio.md), for whoever changes it ne
 ## It never claims more than it knows
 
 5. **What we do not know, we do not draw or say as if we did.** Someone who knows their house and sees it drawn wrong stops believing the rest. What is assumed looks assumed until the visitor confirms it.
-6. **An estimate is not a verdict.** The page concludes only when its known error could not turn the conclusion around. "Too close to say" is a good answer.
+6. **An estimate is not a verdict.** The page concludes only when its known error could not turn the conclusion around. "Too close to say" is a good answer. An estimate may be shown if it looks like one: while the library calculates, the figure of the fast calculation is pale, rounded and has **≈** before it, and nothing is judged by it. Over 267 invented houses the exact figure was within one step of its rounding in all but one (1 point of Bbio or Cep, 10 °C·h of DH; the one was 15 °C·h away).
 7. **How far off we can be is part of the result.** It is measured against real studies and said where the figure is read, also when it is unflattering.
 8. **Refuse with a reason.** A house the calculation does not cover gets a plain sentence, not a figure that looks like the others.
 

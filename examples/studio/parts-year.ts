@@ -22,7 +22,7 @@ import type {
 import type { InParts } from './parts.ts'
 import type { Amounts } from './building-energy.ts'
 import type { OnePlant } from './plant-year.ts'
-import type { AnnualReport, Curves, Figure, PartYear } from './types.ts'
+import type { AnnualReport, Curves, Figure, PartYear, YearStep } from './types.ts'
 
 interface Asked {
   figs: readonly Figure[]
@@ -30,7 +30,7 @@ interface Asked {
   days?: readonly number[]
   /** Our own hypotheses, for a figure once more: see other-assumption.ts. */
   assume?: (study: Study) => Study
-  progress?: (progress: Progress) => void
+  progress?: (progress: YearStep) => void
   /** The report as far as it is there, with the years of the parts when they are. */
   early?: (report: AnnualReport, parts?: (PartYear | undefined)[]) => void
 }
@@ -66,9 +66,9 @@ async function together(
   // Each of two zones announces its own years, and their summers can take turns with their energy. So the years are counted
   // in a row, and the page is told of the summer first.
   const row: Progress['mode'][] = cepToo ? ['dh', 'thc'] : ['dh'],
-    ofBoth = inTurn(2 * row.length, share => {
+    ofBoth = inTurn(2 * row.length, (share, hour) => {
       const at = Math.min(row.length - 1, Math.floor(share * row.length))
-      progress?.({ mode: row[at], completed: (share * row.length - at) * 8760, total: 8760 })
+      progress?.({ mode: row[at], completed: (share * row.length - at) * 8760, total: 8760, hour })
     }),
     asked = {
       indicators: cepToo ? (['dh', 'finalEnergy', 'cep', 'cepNr'] as const) : (['dh'] as const),
@@ -144,7 +144,7 @@ async function officesTogether(
       ...(progress && {
         progressEvery: 'day' as const,
         onProgress: ({ mode, completed, total }: Progress) =>
-          progress({ mode: 'thc', completed: (completed + (mode === 'thc' ? total : 0)) / 2, total })
+          progress({ mode: 'thc', completed: (completed + (mode === 'thc' ? total : 0)) / 2, total, hour: completed })
       })
     })
     return {
@@ -168,7 +168,7 @@ async function summersOf(parts: readonly (Study | undefined)[], { days, progress
           ...(days ? { hours: 'all' as const } : {}),
           progressEvery: 'day',
           onProgress: ({ mode, completed, total }) =>
-            progress?.({ mode, completed: (i * total + completed) / parts.length, total })
+            progress?.({ mode, completed: (i * total + completed) / parts.length, total, hour: completed })
         }))
     )
   return years

@@ -381,22 +381,24 @@ tr > :first-child { text-align: left; padding-left: 0; }
 #busy b.bad { color: var(--over); }
 /* While a year is calculated the picture stays uncovered: this is for who listens. What is pale is still the house before. */
 #busy:not(.still) { inset: auto auto auto 0; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; opacity: 0; pointer-events: none; }
-/* Three calculations, three figures: each tab has a line that fills while its own is made. The fill is moved by a transform,
-   which goes on while the page is drawn. Until the first day is calculated the first line breathes. */
+/* Three calculations, three figures: each gauge fills while its own is made, over a pale bar up to the estimate. The fill is
+   moved by a transform, which goes on while the page is drawn. Until the first day is calculated the first gauge breathes. */
 #tab-bbio { --done: var(--bbio); } #tab-dh { --done: var(--dh); } #tab-cep { --done: var(--cep); }
-[data-work] .tab:has(.tabValue, .coming)::before, [data-work] .tab:has(.tabValue, .coming)::after { content: ""; position: absolute; inset: auto var(--side, 12px) 3px; height: 2px; background: var(--track); animation: lineIn .3s; }
-[data-work] .tab:has(.tabValue, .coming)::after { background: var(--accent); transform: scaleX(var(--done, 0)); transform-origin: 0 0; transition: transform var(--pace, 0s) linear; }
-[data-work] .starting .tab:first-child::before { animation: lineIn .3s, lineWaits .6s .3s ease-in-out infinite alternate; }
-[data-work="done"] .tab:has(.tabValue, .coming)::before, [data-work="done"] .tab:has(.tabValue, .coming)::after { animation: lineOut .5s forwards; }
-@keyframes lineWaits { to { opacity: .3; } } @keyframes lineIn { from { opacity: 0; } } @keyframes lineOut { to { opacity: 0; } }
+.gauge.fills > .fill { transform: scaleX(var(--done, 0)); transform-origin: 0 0; transition: transform var(--pace, 0s) linear; }
+.gauge > .pale { inset: 0 auto 0 0; background: var(--level); opacity: .32; border-radius: var(--r-1) 0 0 var(--r-1); }
+/* Past the ceiling both bars show through the hatching. */
+.gauge.fills > .limit { background: var(--hatched); }
+.starting .tab:first-child .gauge { animation: gaugeWaits .6s .3s ease-in-out infinite alternate; }
+.tabValue .estimate { color: var(--faint); font-weight: 400; }
+@keyframes gaugeWaits { to { opacity: .55; } }
 #image, #numbers, .strip > *, .stripFoot { transition: opacity .25s; }
 /* The strip lies over the picture when it holds to the foot of the screen: its paper stays, what is on it goes pale. */
 [data-pale="true"] :is(.strip > *, .stripFoot, #numbers) { opacity: .45; } [data-work="on"][data-pale="true"]:not([data-describing="true"]) #image > :not(.stageTop, .trial) { opacity: .65; }
 .tab > * { transition: opacity .25s; } [data-pale="true"]:not([data-ahead="true"]) .tab:not(.ahead) > :not(.tabName, .standing), [data-pale="true"] .exactly > summary, [data-hand]:not([data-hand=""]) .exactly > summary, [data-pale="true"] .exactly > .readings > * { opacity: .45; }
 /* Pale is old, grey is not concluded: the line under the bar says which, at full strength. */
 .standing { position: relative; } .again { display: none; } [data-pale="true"]:not([data-ahead="true"]) .tab:not(.ahead) .standing:has(.again) { visibility: hidden; } [data-pale="true"]:not([data-ahead="true"]) .tab:not(.ahead) .again { display: block; visibility: visible; position: absolute; inset: 0 auto auto 0; white-space: nowrap; color: var(--ink); }
-/* A house that is being described or drawn is on screen at once: only what is judged of it waits. */
-[data-describing="true"][data-pale="true"]:not([data-ahead="true"]) #headline, [data-hand="other"] #headline { color: var(--faint); }
+/* The headline is a verdict: until the exact figures are there it is that of the house before. */
+[data-pale="true"]:not([data-ahead="true"]) #headline, [data-hand="other"] #headline { color: var(--faint); }
 .stageHead { display: flex; justify-content: space-between; gap: 26px; align-items: flex-start; min-height: 66px; }
 .stageHead:not(:has(> div:first-child p)) { min-height: 0; margin-bottom: 8px; }
 .stageHead h2, .absent h2 { font: 500 var(--t-large)/1.1 var(--text); letter-spacing: -.016em; text-wrap: pretty; }
@@ -991,7 +993,6 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
 .reasons { margin: 4px 0 8px; padding: 0; list-style: none; } .reasons li { padding: 5px 0; font-size: var(--t-small); color: var(--soft); } .reasons li b { color: var(--ink); font-weight: 600; }
 .ofStudy > p { font-size: var(--t-small); color: var(--soft); } .ofStudy h3 { margin-top: 18px; font-size: var(--t-text); color: var(--ink); } .ofStudy .note { font-size: var(--t-small); color: var(--faint); }
 .tabValue .whose { margin-right: 6px; font-size: var(--t-mark); color: var(--faint); }
-#tabs.ofFile .tab::before, #tabs.ofFile .tab::after { display: none; }
 .private { font-size: var(--t-mark); color: var(--faint); }
 /* Without its words the title of a study has the names of the colours under it, and the bars beside both. */
 [data-narrow="false"] .studyLead:not(:has(.studySays p)) { grid-template-rows: auto 1fr; } [data-narrow="false"] .studyLead:not(:has(.studySays p)) .beside { display: contents; } [data-narrow="false"] .studyLead:not(:has(.studySays p)) .twoBars { grid-area: 1 / 2 / 3 / 3; } [data-narrow="false"] .studyLead:not(:has(.studySays p)) .besideKeys { grid-area: 2 / 1; margin: 0; }

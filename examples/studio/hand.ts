@@ -117,7 +117,7 @@ function next() {
 
   function ask(list: typeof probes, house: Inputs) {
     running = true
-    hurry(list, request, time => {
+    hurry('hand', list, request, time => {
       running = false
       took = time ?? took
       if (!hand) return settle()

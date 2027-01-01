@@ -13,6 +13,7 @@ import { loadFast } from '../fast/index.js'
 import { hasOfficeCep, hasOfficeDh, isExpanded, prepare } from './studio/compile.ts'
 import { isInParts } from './studio/parts.ts'
 import { inTurn } from './studio/in-turn.ts'
+import type { Sharing } from './studio/in-turn.ts'
 import { yearOfParts } from './studio/parts-year.ts'
 import { plantOf, yearOnPlant } from './studio/plant-year.ts'
 import { amountsOfOffices, energyOfOffices } from './studio/office-energy.ts'
@@ -59,6 +60,7 @@ import type {
   Rules,
   Run,
   Series,
+  YearStep,
   WorkerInput
 } from './studio/types.ts'
 
@@ -105,7 +107,7 @@ async function addPlant(
   house: Declared,
   climate: Climate,
   rules: Rules,
-  tell: { progress?: (progress: Progress) => void; figures?: (amounts: Amounts) => void } = {}
+  tell: { progress?: (progress: YearStep) => void; figures?: (amounts: Amounts) => void } = {}
 ): Promise<Curves> {
   const shared = plantOf(house),
     year = shared && (await yearOnPlant(shared, climate, { assume: study => assume(study, rules), ...tell }))
@@ -120,7 +122,7 @@ async function yearOfOffices(
   rules: Rules,
   figs: readonly Figure[],
   /** With `early` the hours are wanted for a picture. */
-  tell?: { progress: (progress: Progress) => void; early?: (figures: Figures) => void }
+  tell?: { progress: (progress: YearStep) => void; early?: (figures: Figures) => void }
 ) {
   const study = assume(prepare(house, climate), rules),
     own = figs.filter(fig => fig !== 'cep'),
@@ -146,7 +148,7 @@ async function yearOfOffices(
       progressEvery: 'day',
       // The year of the allowance follows that of the energy. The page is told of one.
       onProgress: ({ mode, completed, total }: Progress) =>
-        tell.progress({ mode: 'thc', completed: (completed + (mode === 'dh' ? total : 0)) / 2, total })
+        tell.progress({ mode: 'thc', completed: (completed + (mode === 'dh' ? total : 0)) / 2, total, hour: completed })
     })
   })
   const energy = energyOfOffices(second.hours)
@@ -162,7 +164,7 @@ async function addBbioBeside(
   beside: readonly Beside[],
   climate: Climate,
   rules: Rules,
-  tell?: (share: number) => void
+  tell?: Sharing
 ) {
   if (!computed(report.bbio)) return
   const all = [report.bbio],
@@ -186,7 +188,7 @@ async function yearOfCep(
   house: BioclimaticDeclaration,
   climate: Climate,
   rules: Rules,
-  tell?: (share: number) => void
+  tell?: Sharing
 ): Promise<AnnualReport> {
   const told = (years: number) => tell && inTurn(years, tell),
     offices = hasOfficeDh(house)
@@ -216,7 +218,7 @@ async function addCepBeside(
   beside: readonly Beside[],
   climate: Climate,
   rules: Rules,
-  tell?: (share: number) => void
+  tell?: Sharing
 ): Promise<Curves> {
   if (hasCepBeside(house) && !isLeftOpen(house, rules) && isUnderPanels(report)) {
     const year = await yearUnderPanels([house, ...beside.map(({ declaration }) => declaration)], climate, {
@@ -236,7 +238,7 @@ async function addCepBeside(
   if (hasCepBeside(house) && !isLeftOpen(house, rules))
     for (const [i, { declaration }] of beside.entries()) {
       if (!all.every(Boolean)) break
-      const told = tell && ((share: number) => tell((i + share) / beside.length))
+      const told: Sharing | undefined = tell && ((share, hour) => tell((i + share) / beside.length, hour))
       all.push(cepIn(await yearOfCep(declaration, climate, rules, told), declaration))
     }
   const known = all.filter(item => item !== undefined)
@@ -262,7 +264,7 @@ async function addBeside(
   climate: Climate,
   rules: Rules,
   figs: readonly Figure[] = mains,
-  tell?: (share: number) => void
+  tell?: Sharing
 ): Promise<Curves> {
   const beside = besideOf(house)
   if (!beside) return {}
@@ -272,7 +274,7 @@ async function addBeside(
   Object.assign(report, { limits })
   const { own, bbio } = sharesOf(house, rules)
   if (figs.includes('bbio'))
-    await addBbioBeside(report, beside, climate, rules, tell && (share => tell(own + share * bbio)))
+    await addBbioBeside(report, beside, climate, rules, tell && ((share, hour) => tell(own + share * bbio, hour)))
   return figs.includes('cep')
     ? addCepBeside(
         report,
@@ -280,14 +282,14 @@ async function addBeside(
         beside,
         climate,
         rules,
-        tell && (share => tell(own + bbio + share * (1 - own - bbio)))
+        tell && ((share, hour) => tell(own + bbio + share * (1 - own - bbio), hour))
       )
     : {}
 }
 /** Where the years of the part on screen and those of the other uses say how far they are. */
 interface Told {
-  progress: (progress: Progress) => void
-  beside: (share: number) => void
+  progress: (progress: YearStep) => void
+  beside: Sharing
 }
 /** The same where one plant serves several uses, with the year of all of them. */
 async function commonYear(house: Declared, climate: Climate, rules: Rules, figs: readonly Figure[], tell?: Told) {
@@ -401,10 +403,10 @@ async function probe({ house, fig, parts: madeOf, thBC, thD, rules }: Extract<Or
 /** The page gets a step at most this often, in ms: a day of the year can take less than one. */
 const often = 80
 /** Passes on the first step of each figure, its last one, and between them no more than the page can show. */
-function teller(send: (progress: Progress) => void) {
+function teller(send: (progress: YearStep) => void) {
   let mode: Progress['mode'] | undefined,
     last = 0
-  return (progress: Progress) => {
+  return (progress: YearStep) => {
     const now = performance.now()
     if (progress.mode === mode && progress.completed < progress.total && now - last < often) return
     mode = progress.mode
@@ -480,9 +482,9 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       // The other uses of a building come after the last figure of the part on screen, and count with it.
       { own } = sharesOf(house, data.rules),
       last = lastOf(house, data.rules),
-      onProgress = ({ mode, completed, total }: Progress) =>
-        tell({ mode, completed: mode === last ? completed * own : completed, total }),
-      beside = (share: number) => tell({ mode: last, completed: share * 8760, total: 8760 })
+      onProgress = ({ mode, completed, total, hour = completed }: YearStep) =>
+        tell({ mode, completed: mode === last ? completed * own : completed, total, hour }),
+      beside: Sharing = (share, hour) => tell({ mode: last, completed: share * 8760, total: 8760, hour })
     if (hasCommonPlant(house)) {
       return send(data.run, await madeOnCommonPlant(house, climate, data.rules, { progress: onProgress, beside }))
     }

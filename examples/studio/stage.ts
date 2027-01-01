@@ -466,18 +466,18 @@ function stand(run: Run, other: Run | undefined, study: unknown, parts: Node[]) 
 let leaving: ReturnType<typeof setTimeout> | undefined, coming: ReturnType<typeof setTimeout> | undefined
 /** A year that is there within this time changes the picture without a flicker. */
 const patience = 500
-/** What the lines show, when the last step came, and how long the last ones took, in ms. */
+/** What the bars show, when the last step came, and how long the last ones took, in ms. */
 let filled = 0,
   stepped = 0,
   lately: number[] = []
 /**
- * How long a line takes to what was calculated: a little longer than the last steps took, so that it has not stopped when
+ * How long a bar takes to what was calculated: a little longer than the last steps took, so that it has not stopped when
  * the next one comes.
  */
 function pace() {
   const now = performance.now(),
     full = mains.reduce((sum, key) => sum + (state.done[key] ?? 0), 0)
-  if (full < filled || isStarting()) lately = []
+  if (full < filled || !state.doing) lately = []
   else if (full > filled) lately = [...lately, now - stepped].slice(-4)
   else return
   // Back to the start it goes at once.
@@ -487,26 +487,26 @@ function pace() {
   stepped = now
 }
 /** The worker has the order, and no day is calculated yet. */
-const isStarting = () => state.busy && mains.every(key => state.done[key] === state.progress)
-/** Each figure is a calculation of its own: the line in its tab fills while it is made. See `.tab::after`. */
+const isStarting = () => state.busy && !state.doing && !calmly()
+/** Who asks the browser for less motion sees the bars in a few steps. */
+const calmly = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+const reached = (share: number) => (calmly() ? Math.floor(share * 4 + 1e-9) / 4 : share)
+/** Each figure is a calculation of its own: the bar in its tab fills while it is made. See `filling` in head.ts. */
 function showWork() {
   const { dataset } = document.body
   if (state.busy) pace()
-  else el('tabs').style.setProperty('--pace', '150ms')
-  for (const key of mains) el('tabs').style.setProperty('--' + key, String(state.busy ? (state.done[key] ?? 0) : 1))
+  for (const key of mains)
+    el('tabs').style.setProperty('--' + key, String(state.busy ? reached(state.done[key] ?? 0) : 1))
   el('tabs').classList.toggle('starting', isStarting())
   if (state.busy) {
     clearTimeout(leaving)
     leaving = undefined
-    if (dataset.work !== 'on') {
-      dataset.work = 'line'
-      coming ??= setTimeout(renderSlow, patience)
-    }
+    if (dataset.work !== 'on') coming ??= setTimeout(renderSlow, patience)
     return
   }
   clearTimeout(coming)
   coming = undefined
-  if (dataset.work === 'on' || dataset.work === 'line') {
+  if (dataset.work === 'on') {
     dataset.work = 'done'
     leaving = setTimeout(() => delete dataset.work, 600)
   }
@@ -567,7 +567,7 @@ export function renderBusy() {
     const picture = state.describing
         ? known || followed()
           ? ''
-          : L('Les chiffres sont encore ceux d’avant.', 'The figures are still the previous ones.')
+          : L('Les chiffres arrivent un par un.', 'The figures come one by one.')
         : known || followed()
           ? L(
               `Les chiffres sont ceux ${changed}, l’image est encore celle d’avant.`,
@@ -575,12 +575,12 @@ export function renderBusy() {
             )
           : mains.some(key => ahead(key))
             ? L(
-                `Les premiers chiffres sont ceux ${changed}, le reste est encore celui d’avant.`,
-                `The first figures are those ${changed}, the rest is still the previous one.`
+                `Les premiers chiffres sont ceux ${changed}, l’image est encore celle d’avant.`,
+                `The first figures are those ${changed}, the picture is still the previous one.`
               )
             : L(
-                'L’image et les chiffres sont encore ceux d’avant.',
-                'The picture and figures are still the previous ones.'
+                'Les chiffres arrivent un par un, l’image est encore celle d’avant.',
+                'The figures come one by one, the picture is still the previous one.'
               ),
       words = L('Calcul de l’année…', 'Calculating the year…')
     // Said once, and again when the figures come before the picture. The page shows it by what is pale.

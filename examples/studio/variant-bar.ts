@@ -3,7 +3,7 @@
 import { el, h } from './dom.ts'
 import type { Attrs, Child } from './dom.ts'
 import { L } from './i18n.ts'
-import { ahead, go, stale, state } from './store.ts'
+import { ahead, go, stale, state, waits } from './store.ts'
 import { columnsNow } from './comparison.ts'
 import type { Column } from './comparison.ts'
 import { between, bothEnds, endsFor } from './ends.ts'
@@ -20,8 +20,8 @@ export const toColumn = ({ place }: Pick<Column, 'place'>) => showVariant(place 
 function valueOf({ inputs, files, why, here }: Column) {
   if (why) return '–'
   const { fig, run } = state
-  // The tab still has the figure of the slider. Another last digit beside it would look like a mistake.
-  if (here && followed() && !ahead(fig)) return '…'
+  // The tab has an estimate, or the figure of the slider. Another number beside it would look like a mistake.
+  if (here && (waits(fig) || (followed() && !ahead(fig)))) return '…'
   const own = here && !stale() && run ? figuresOf(run.report) : undefined
   return between(endsFor(inputs, files, fig, own), fig, digits[fig]) || '…'
 }
