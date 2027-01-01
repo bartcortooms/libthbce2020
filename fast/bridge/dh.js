@@ -155,7 +155,7 @@ function officeInSummer({ building, equipment }, { at, zoneArea }) {
 }
 /** Every number of the groups of one zone of offices or teaching. `air` as in `zoneBefore`. */
 export function officesInSummer(members, timetables, { air = 0 } = {}) {
-  const [{ building, equipment }] = members, zoneArea = areaOfAll(members), { units, systems, wet, warmed } = systemsOfOffices(members.map(one => one.equipment.ventilation))
+  const [{ building, equipment }] = members, zoneArea = areaOfAll(members), { units, systems, wet, warmed } = systemsOfOffices(members.map(one => one.equipment.ventilation), { rules: new Set(namesOf('dh', profileOf(members[0]))) })
   requireLeaks(members.map(one => one.building))
   const groups = []
   let warmParts = members.length

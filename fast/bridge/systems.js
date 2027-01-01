@@ -74,6 +74,14 @@ function unitOf(served, { inCep }) {
     ...(bypass === 'NONE' ? [0] : [1, bypass.heatingSeason.outdoorAboveC, bypass.heatingSeason.indoorAboveC, bypass.restOfYear.outdoorAboveC, bypass.restOfYear.indoorAboveC]),
     ...(recirculates ? [1, again.control === 'OPTIMISED' ? 1 : 0, again.leastFreshAirUpToC, again.allFreshAirAtC] : []), ...(warm === undefined ? [0] : [1, warm.outdoorBelowC, warm.supplyC]), ...(cold === undefined || !inCep ? [0] : [1, cold.outdoorAboveC, cold.supplyC, cold.coilWaterC])]
 }
+/** What the engine still calculates in another way: the rule EVAPORATION_AS_PRINTED, an exchanger without a bypass and the leaks in empty hours while extra ventilation runs (AMB-653 to AMB-655). */
+function refuseSummerAir({ evaporativeCooling, extraVentilation, exchanger, supply, extract }, rules) {
+  refuse(evaporativeCooling !== 'NONE' && rules.has('EVAPORATION_AS_PRINTED'), 'VENTILATION', 'water that evaporates in the stale air, closest to official results')
+  if (extraVentilation === 'NONE') return
+  refuse(exchanger !== 'NONE' && exchanger.bypass === 'NONE', 'VENTILATION', 'extra ventilation through an exchanger without a bypass')
+  refuse([supply, extract].some(({ terminals }) => terminals.some(({ extraFlow = 0 }) => extraFlow > 0) && ['flowInUse', 'flowWhenEmpty'].some(name => terminals.every(one => one[name] === 0))),
+    'VENTILATION', 'extra ventilation in hours in which the unit stands still otherwise')
+}
 /** In whose stale air water evaporates in summer. The library has no humidifier for winter, and no water in the supply air. */
 const waterIn = ({ evaporativeCooling: water }, place) => water === 'NONE' ? [] : [[place, 0, 0, 2, water.roomsAboveC, water.flow?.startsAfterK ?? 0, water.flow?.overK ?? 0]]
 /** W of an exchanger while the air does not go past it, or the three powers of a fan that only draws air out. Those of a unit are in the unit. */
@@ -82,10 +90,11 @@ const electricityOf = ({ served, side }) => served ? [served[0][1].exchanger ===
  * The units and extractions of one zone of offices or teaching, from the ventilation of each of its groups. A unit that several of them name (`sharedAs`) is there once. A cold coil works in the Cep alone (`inCep`).
  * `units`: for each group the places of its units among `systems`. `wet`: the units with water in their air. `warmed`: those with a coil that warms the fresh air. `electricity`: what follows each system in the Cep.
  */
-export function systemsOfOffices(ventilations, { inCep = false } = {}) {
+export function systemsOfOffices(ventilations, { inCep = false, rules = new Set() } = {}) {
   const found = [], named = new Map()
   const units = ventilations.map((ventilation, place) => {
     const own = lib.unitsOf(ventilation).map(unit => {
+      refuseSummerAir(unit, rules)
       const known = named.get(unit.sharedAs)
       if (known !== undefined) { found[known].served.push([place, unit]); return known }
       if (unit.sharedAs !== undefined) named.set(unit.sharedAs, found.length)

@@ -21,6 +21,7 @@ import { createBbioInternalAirState, createWeatherExternalAirState, densityWitho
 import type { AutomaticWindow } from '../core/ventilation/automatic-bay-opening.js';
 import { controlSeasonOf, prepareDhBayOpenings } from '../core/ventilation/dh-bay-opening.js';
 import type { InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
+import { evaporationRule } from '../core/ventilation/evaporative-cooling.js';
 import { prepareOfficeVentilation, type OfficeVentilation, type OfficeVentilationResult, warmthOfCoils } from '../core/ventilation/office-ventilation.js';
 import { createGroupDhAccumulator, type GroupDhHour } from '../indicators/dh/index.js';
 import { CalculationMode } from '../utils/constants.js';
@@ -143,7 +144,7 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
   const openings = prepareDhBayOpenings(building, windows === 'NONE' ? 'NONE' : { ...windows, initialTemperatureOnlyRatios: windows.bayIds.map(bayId => ({ bayId, ratio: 0 })) },
     { ...windowHypotheses(takes('WINDOWS_AT_SETPOINT'), takes), ...openingHypotheses(takes) }, equipment.automaticWindows);
   const rooms = prepareOfficeRooms(building, resolved, equipment);
-  const ventilation = prepareOfficeVentilation(equipment.ventilation), use = useScenario(zone.usage);
+  const ventilation = prepareOfficeVentilation(equipment.ventilation, evaporationRule(takes('EVAPORATION_AS_PRINTED'))), use = useScenario(zone.usage);
   const emitter = emitterOfOffices(equipment), warmSide = warmSideOf(equipment, group, building.location);
 
   const declared = equipment.hotWater, hotWater = declared === undefined || (takes('NO_ASSUMED_HOT_WATER') && isAssumed(declared)) ? undefined : prepareOfficeHotWater(declared, group, 'TH_D', equipment.heating, zone.usage, among);

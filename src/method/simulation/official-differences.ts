@@ -286,6 +286,17 @@ export const officialDifferences = {
     evidence: 'It fits exactly where we compared it, for two machines. Two other buildings with gas boilers behind the machines come much closer to their files.',
     effect: 'None: it is electric. With several machines the heat pumps heat less and the backup more'
   },
+  EVAPORATION_AS_PRINTED: {
+    subject: 'Water that evaporates in the stale air of a ventilation unit, DH and Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The equations count as printed, with grams of water added to kilograms. The stale air always leaves the humidifier with 80 % of the water that saturated air holds at its temperature before. Its temperature falls by all that water. Such air cannot exist: it holds more water than air can at that temperature, and can be below freezing in summer.',
+    published: 'The grams count as grams. The air takes up 80 % of the water that makes it saturated, and cools by that.',
+    source: 'Annexe III §6.3.3.4.5.3, equations 476 to 483, pp. 375 and 376',
+    appliesTo: 'Offices and teaching with water that evaporates in the stale air of a ventilation unit',
+    words: { dh: 'evaporation', cep: 'evaporation' }, closest: ['dh', 'cep'], offices: ['dh', 'cep'], confidence: 'HIGH',
+    evidence: 'It fits every hour that we compared, in two buildings.',
+    effect: 'None: it is a house. The DH is usually far lower with it, by more than half in an invented office. That comfort comes from air that cannot exist, so do not expect it in the building'
+  },
   LIFT_TRIPS: {
     subject: 'How far and how often a lift moves, Cep',
     status: 'OWN_HYPOTHESIS',

@@ -4,6 +4,7 @@ import { compileBioclimatic, loadClimate, simulate, siteOf } from '../dist/index
 import { calculateOfficeDhMaximum } from '../dist/method/core/regulatory/calculators/dh-maximum-office.js'
 import { computeDhManualShutterRprot } from '../dist/method/core/solar/dh-manual-shutter.js'
 import { fanOfGroup, prepareOfficeVentilation } from '../dist/method/core/ventilation/office-ventilation.js'
+import { coolByEvaporation } from '../dist/method/core/ventilation/evaporative-cooling.js'
 import { calculateResidentialDhRawComfortInputs } from '../dist/method/indicators/dh/comfort-inputs.js'
 import { office, equipment, weather } from './office-of-the-specification.js'
 
@@ -71,18 +72,40 @@ describe('the balanced unit', () => {
     expect([cooled.electricityW > cool.electricityW, winter.electricityW]).toEqual([true, cool.electricityW])
     expect(cooled.supplied).toBeCloseTo(20 + 0.8 * (cooled.stale - 20), 10)
   })
-  it('replaces its flow by the extra one, past the exchanger, until the rooms are cool', () => {
+  it('takes the grams of Eq. 476 for kilograms closest to official results, which cools far more (AMB-653)', () => {
+    // 0.8 × 0.001 × exp(18.8161 − 4110.34 / (θ + 235)) kg/kg, and 2501000 / 1006 K for each kg/kg more. By hand, as the values of the text.
+    const values = [[25, 0.01, [12.307950, 19.2622], [16.182921, 9.6287]], [22, 0.015, [15, 22], [13.455872, 25.8388]]]
+    for (const [temperature, humidity, text, rule] of values) {
+      for (const [by, [grams, cooled]] of [[undefined, text], ['OWN_HYPOTHESIS:EVAPORATION_AS_PRINTED', rule]]) {
+        const behind = coolByEvaporation(temperature, humidity, by)
+        expect(1000 * behind.humidityKgPerKg).toBeCloseTo(grams, 3)
+        expect(behind.temperatureC).toBeCloseTo(cooled, 3)
+      }
+    }
+    // The pump gives no water to air that comes out drier (Eq. 486).
+    const humid = prepareOfficeVentilation({ unit: unitOf({ evaporativeCooling: { roomsAboveC: 21 } }), extractOnly: [], airingByHand: 'NONE' }, 'OWN_HYPOTHESIS:EVAPORATION_AS_PRINTED')
+    expect(humid.advance(hour(1, { previousAir: air(23, 1.2, 0.016) })).unit).toMatchObject({ evaporates: true, electricityW: 20 })
+  })
+  it('replaces its flow by the extra one, past an exchanger with a bypass, until the rooms are cool', () => {
     const settings = { startHour: 21, endHour: 7, startsAboveC: 24, stopsBelowC: 22, smallestDifferenceK: 2, outdoorAboveC: 10 }
     const extra = { supply: { terminals: [terminal(1000, 0, 2000)], ducts: tight }, extract: { terminals: [terminal(1000, 0, 2000)], ducts: tight }, fans: { supply: fan(100, 0, 300), extract: fan(100, 0, 300) },
       extraVentilation: { when: 'SUMMER_NIGHTS', summer: settings, restOfYear: settings } }
     const machine = ventilation(unitOf(extra)), night = (number, previousOperativeC) => machine.advance(hour(number, { legalHour: 23, inUse: false, previousOperativeC })).unit
     const hours = [night(1, 23), night(2, 24.5), night(3, 23), night(4, 21.9), night(5, 23)]
     expect(hours.map(({ extraVentilation }) => extraVentilation)).toEqual([false, true, true, false, false])
-    expect(hours.map(({ blown }) => blown.group)).toEqual([0, 2000, 2000, 0, 0])
-    expect(hours[1]).toMatchObject({ bypassOpen: true, efficiency: 0, electricityW: 600 })
+    // The ducts get 0.05 m² for each m³/h, so 100 m², and lose 3600 × 0.003e-3 × 100 × 250^0.667 m³/h (Eqs. 420 and 761).
+    hours.forEach(({ blown }, i) => expect(blown.group).toBeCloseTo([0, 2042.938784, 2042.938784, 0, 0][i], 5))
+    // Without a bypass the exchanger goes on, and uses its 20 W (AMB-654).
+    expect(hours[1]).toMatchObject({ bypassOpen: false, efficiency: 0.8, electricityW: 620 })
+    const shut = { outdoorAboveC: 40, indoorAboveC: 40 }, bypassed = ventilation(unitOf({ ...extra, exchanger: { ...unitOf().exchanger, bypass: { heatingSeason: shut, restOfYear: shut } } }))
+    expect(bypassed.advance(hour(1, { legalHour: 23, inUse: false })).unit).toMatchObject({ bypassOpen: true, efficiency: 0, electricityW: 600 })
     // Eq. 762: the season of the group counts, and not that of the machines that cool.
     const seasons = [[true, false], [false, true]].map(([coolingSeason, ownCoolingSeason]) => ventilation(unitOf(extra)).advance(hour(1, { legalHour: 23, inUse: false, coolingSeason, ownCoolingSeason })).unit.extraVentilation)
     expect(seasons).toEqual([false, true])
+    // Eqs. 420 and 775: 3600 × 0.027e-3 × 50 × 250^0.667 m³/h leak at night too, half of them in the rooms (AMB-655). Not in an hour without air.
+    const leaky = terminals => ({ terminals, ducts: { leakageClass: 'A', areaM2: 50, shareInHeatedVolume: 0.5, resistanceM2KPerW: 1 } }), sides = leaky([terminal(1000, 0, 800)]), leak = 193.224528
+    const loose = ventilation(unitOf({ ...extra, supply: sides, extract: sides })), flows = [24.5, 21.9].map((previousOperativeC, i) => loose.advance(hour(i + 1, { legalHour: 23, inUse: false, previousOperativeC })).unit.blown)
+    for (const [found, wanted] of [[flows[0].fan, 800 + leak], [flows[0].group, 800 + leak / 2], [flows[1].fan, 0]]) expect(found).toBeCloseTo(wanted, 4)
   })
 })
 

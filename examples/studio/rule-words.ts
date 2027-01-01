@@ -6,6 +6,7 @@ import { orientationToRepositoryAzimuth } from '../../dist/method/core/solar/ori
 import { Orientation, UsageType } from '../../dist/method/core/building/types.js'
 import { resolveDhGroupInertia } from '../../dist/method/core/thermal-model/dh-inertia.js'
 import { hasSummer } from '../../dist/method/core/internal-gains/use-scenarios.js'
+import { unitsOf } from '../../dist/method/core/ventilation/office-ventilation.js'
 import { isForOffices, type officialDifferences } from '../../dist/method/simulation/official-differences.js'
 import type { CarPark } from '../../dist/method/core/car-park.js'
 import type { BioclimaticDeclaration, StudyDeclaration } from '../../dist/index.js'
@@ -462,6 +463,14 @@ const blownAir = (study: Ruled) =>
       'Air that the balanced unit blows in keeps the weight that the unit gives it. In the text the rooms count it with another weight, a little lower.'
     )
   )
+const evaporation = ({ offices = [] }: Ruled) =>
+  rule(
+    offices.some(({ ventilation }) => unitsOf(ventilation).some(unit => unit.evaporativeCooling !== 'NONE')),
+    L(
+      'L’eau qui s’évapore dans l’air extrait refroidit beaucoup plus que dans la réalité : cet air contiendrait plus d’eau que l’air ne peut en porter. Le DH est donc souvent bien plus bas que dans le texte. Ne comptez pas sur ce confort dans le bâtiment.',
+      'Water that evaporates in the stale air cools far more than in reality: this air would hold more water than air can carry. So the DH is often far lower than in the text. Do not count on this comfort in the building.'
+    )
+  )
 const noAssumedWater = ({ offices = [] }: Ruled) =>
   rule(
     offices.some(({ hotWater }) => hotWater?.kind === 'NONE_IN_THE_PROJECT'),
@@ -568,6 +577,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
   dh: {
     AIR_DENSITY_WITHOUT_HUMIDITY: densityOfAir,
     DOUBLE_FLOW_AIR_MASS: blownAir,
+    EVAPORATION_AS_PRINTED: evaporation,
     NO_ASSUMED_HOT_WATER: noAssumedWater,
     CROSSING_AS_ENTERED: crossedInFile,
     AIR_BETWEEN_STOREYS: betweenStoreys,
@@ -651,6 +661,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     AIR_BETWEEN_STOREYS: betweenStoreys,
     AIR_DENSITY_WITHOUT_HUMIDITY: densityOfAir,
     DOUBLE_FLOW_AIR_MASS: blownAir,
+    EVAPORATION_AS_PRINTED: evaporation,
     WINDOWS_FOLLOW_NIGHT: study =>
       rule(
         hasOpenings(study),

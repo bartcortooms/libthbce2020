@@ -496,3 +496,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-644 | Equipment of a sports hall in a study file | [Sports halls](sports-halls.md#sports-halls-and-canteens-in-a-study-file) |
 | AMB-645 | What a tank of heating water owes, closest to official results | [Shared boilers and heat networks](shared-boilers.md#heat-networks) |
 | AMB-646 | DH and Cep of school canteens | [Teaching](teaching.md#dh-and-cep-of-school-canteens) |
+| AMB-653 | Water that evaporates in the stale air, closest to official results | [Offices](offices.md#dh-of-offices) |
+| AMB-654 | Extra ventilation in a unit without a bypass | [Offices](offices.md#dh-of-offices) |
+| AMB-655 | Leaks of the ducts during extra ventilation | [Offices](offices.md#dh-of-offices) |
+| AMB-656 | The area of the ducts of offices in a study file | [Offices](offices.md#dh-of-offices) |
