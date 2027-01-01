@@ -54,7 +54,7 @@ function coldOf({ emitters, commonPipes = {}, bufferFactor = 1, cooling }, pump,
     roomsCooled: networks.length ? networks.map(network => [at.coolers, ...groupsOf(network), ...commonOf(network.pipes, bufferFactor), 0, 1, at.generations]) : [[at.coolers, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, at.generations]] }
 }
 
-/** What a group on such machines adds to the building. `toUnits`: as in `networkOfOffices`. `fanOf`: the fans of an emitter as numbers. `at`: the place of the group, and the places of its ventilation units, and how many generations, cooling machines and parts of groups stand before its own. */
+/** What a group on such machines adds to the building. `toUnits`: as in `networkOfOffices`. `fanOf`: the fans of an emitter as numbers. `at`: the place of the group, and the places of its ventilation units, also as the pipes with warm water name them (`onWater`), and how many generations, cooling machines and parts of groups stand before its own. */
 export function circuitsOf(heating, { location, standby, fanOf, toUnits, at }) {
   const warming = heating.emitters.filter(warms), byUnit = warming.some(ofUnit)
   const { emitters, commonPipes = {}, bufferFactor = 1, machine, cooling } = heating, emission = lib.emittersOfCircuits(heating), { ofRequest } = lib.resolveEmittersOfParts(emission), emitter = emitterOf({ emitter: emission }), asked = emitter.at(-1)
@@ -62,7 +62,7 @@ export function circuitsOf(heating, { location, standby, fanOf, toUnits, at }) {
   const heaters = warming.map((one, k) => ({ ...(isPartly(one) ? one.heating : one), kind: one.kind, asked: asked * ofRequest[k], name: 'emitter-' + (k + 1) }))
   const circuits = numbered(heaters.filter(({ kind }) => kind !== 'ELECTRIC' && kind !== 'SUPPLIED_AIR').map(({ circuit, commonPipes: link, asked: part, name }) => ({ asked: part, link, pipes: circuitOf(circuit, name) })), { place: at.place, next: at.warmParts, byUnit }), [first, ...others] = byUnit ? [undefined, ...circuits] : circuits
   // For each unit one circuit for the coil that warms the fresh air and the one against frost, and one for the coil that cools the air.
-  const toWarm = toUnits.flatMap(({ warm, unit }) => warm ? [[at.units[unit], ...circuitOf(warm, 'air-unit')]] : [])
+  const toWarm = toUnits.flatMap(({ warm, unit }) => warm ? [[at.onWater[unit], ...circuitOf(warm, 'air-unit')]] : [])
   const pump = lib.prepareAirWaterHeatPump({ kind: 'AIR_OUTDOOR_WATER_HEATING', ...IDS, service: 'HEATING', ...machine })
   // It stands in the space of its pipes, and the temperature of its water follows them. All its machines are one heater here, so its part of the nominal power is 1 of 1 W.
   const generation = [0, bufferFactor, 1, ...commonOfAll(networksOf(circuits, commonPipes.warm), bufferFactor), 0, 1, 0, ...list(toWarm), 0, 0, 1, 1, 2, ...heatingPumpOf({ heating: pump })]
@@ -103,12 +103,12 @@ export function boilersOfOffices({ heating, heatingEmitter, hotWater }, size, { 
 function onWarmWater({ radiators: { pipes = lib.NO_PIPES, ...radiators }, sharedPipes, bufferFactor = 1 }, heatingEmitter, { location, toUnits, at, inside, rest, water, heaters }) {
   const circuitOf = (circuit, name, own) => networkOf(lib.waterCircuitOf(circuit, 'g', name, own, undefined, location), bufferFactor)
   // The library has no pipes with losses to the units.
-  const toWarm = toUnits.flatMap(({ warm, unit }) => warm ? [[at.units[unit], ...circuitOf(warm, 'air-unit', lib.NO_PIPES)]] : [])
+  const toWarm = toUnits.flatMap(({ warm, unit }) => warm ? [[at.onWater[unit], ...circuitOf(warm, 'air-unit', lib.NO_PIPES)]] : [])
   return { emitter: emitterOf({ emitter: lib.emitterOfOffices(heatingEmitter) }), pipes: circuitOf(radiators, 'radiators', pipes),
     generations: [[inside ? 1 : 0, bufferFactor, 1, ...list([[at.place]]), ...commonOf(sharedPipes, sharedPipes?.bufferThermalCoefficient), 0, ...rest, ...list(toWarm), ...water, ...heaters]] }
 }
 
-/** What warms a group with water, in the DH: its pipes and generation as in the Cep, but nothing that cools. `warmed`: the ventilation units whose air they warm too. Nothing for other heating. */
+/** What warms a group with water, in the DH: its pipes and generation as in the Cep, but nothing that cools. `warmed`: the ventilation units whose air they warm too, as in `onWater`. Nothing for other heating. */
 export function warmedInSummer({ heating, heatingEmitter, hotWater, ventilation }, size, { location, at }) {
   if (heating === undefined) return undefined
   const toUnits = circuitsToUnits({ heating, ventilation }).filter(({ warm }) => warm), given = { location, at, toUnits }, { cooling, ...others } = heating
@@ -116,7 +116,7 @@ export function warmedInSummer({ heating, heatingEmitter, hotWater, ventilation 
   if (heating.kind === 'AIR_TO_WATER') return oneMachineOf({ heating: others, heatingEmitter, hotWater }, size, given)
   // The library refuses this too: the pipes of such a unit carry the heat for all of its groups (AMB-573).
   refuse(toUnits.some(({ unit }) => lib.unitsOf(ventilation)[unit].sharedAs !== undefined), 'VENTILATION', 'a coil with warm water in a unit for several groups')
-  const warmed = toUnits.map(({ unit }) => at.units[unit])
+  const warmed = toUnits.map(({ unit }) => at.onWater[unit])
   if (heating.kind === 'AIR_TO_WATER_CIRCUITS') return { ...circuitsOf(others, { ...given, fanOf: () => [] }), warmed }
   if (heating.kind === 'BOILER') return { ...boilersOfOffices({ heating, heatingEmitter, hotWater }, size, given), warmed }
   return heating.kind === 'HEAT_NETWORK' ? { ...networkOfOffices(heating, heatingEmitter, given), warmed } : undefined

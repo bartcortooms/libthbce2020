@@ -704,8 +704,6 @@ export const roomCoilsOf = ({ recirculation }: OfficeBalancedUnit): OfficeRoomCo
 const sourceOfSteam = ({ humidifier }: OfficeBalancedUnit) => humidifier?.by === 'STEAM' ? humidifier : undefined;
 /** Whether water gives heat in this unit: to fresh air, against frost, for steam or for the rooms. */
 export const isWarmed = (unit: OfficeBalancedUnit) => [unit.preheating, unit.frostProtection, sourceOfSteam(unit)].some(coil => coil !== undefined && !isElectric(coil)) || roomCoilsOf(unit).heating !== undefined;
-/** Whether electricity warms the fresh air in this unit, or makes its steam (AMB-660 and AMB-661). */
-export const hasElectricCoil = (unit: OfficeBalancedUnit) => [unit.preheating, unit.frostProtection, sourceOfSteam(unit)].some(isElectric);
 /** Whether water warms or cools the air in this unit. */
 export const hasCoil = (unit: OfficeBalancedUnit) => isWarmed(unit) || (unit.precooling ?? roomCoilsOf(unit).cooling) !== undefined;
 

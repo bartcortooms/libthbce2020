@@ -156,18 +156,18 @@ function officeInSummer({ building, equipment }, { at, zoneArea }) {
 }
 /** Every number of the groups of one zone of offices or teaching. `air` as in `zoneBefore`. */
 export function officesInSummer(members, timetables, { air = 0 } = {}) {
-  const [{ building, equipment }] = members, zoneArea = areaOfAll(members), { units, systems, wet, warmed } = systemsOfOffices(members.map(one => one.equipment.ventilation))
+  const [{ building, equipment }] = members, zoneArea = areaOfAll(members), { units, systems, wet, onWater, electric } = systemsOfOffices(members.map(one => one.equipment.ventilation))
   requireLeaks(members.map(one => one.building))
   const groups = []
   let warmParts = members.length
   members.forEach((one, place) => {
-    const group = officeInSummer(one, { at: { place, units: units[place], warmParts }, zoneArea })
+    const group = officeInSummer(one, { at: { place, units: units[place], onWater: onWater[place], warmParts }, zoneArea })
     warmParts += group.warmParts.length
     groups.push(group)
   })
   const all = name => groups.flatMap(({ [name]: own }) => own), byWater = all('warmed'), beside = all('beside')
   // What the coils ask for counts for the season of the heating, whatever warms their water.
-  const generations = [...all('machines'), ...gather(all('common')).map(commonTank), ...warmed.filter(place => !byWater.includes(place)).map(heaterOfCoils)]
+  const generations = [...all('machines'), ...gather(all('common')).map(commonTank), ...[...electric, ...new Set(onWater.flat())].filter(unit => unit !== undefined && !byWater.includes(unit)).map(heaterOfCoils)]
   return complete([BUILDING_VERSION, ...zoneBefore(building, { timetables: timetables(timetablesOfUse(building.zones[0].usage)), floorAboveGround: equipment.floorAboveGround, air, groups: members.length }), ...groups.flatMap(({ numbers }) => numbers), ...list(systems), 0, 0, 0,
     ...(wet.length || beside.length || generations.length ? [...list(wet), 0, ...list(beside), ...(generations.length ? list(generations) : [])] : [])])
 }
