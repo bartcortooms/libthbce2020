@@ -5,6 +5,7 @@
 //! A tank may have a second heater (Table 291, p. 1155): in it (`Type_prod_stockage` 1), or in a second tank behind it (2, `two-tanks-in-series`,
 //! pp. 1161 and 1162, and `passes-of-a-tank`, pp. 1156 and 1157). That heater is an electric element, or a boiler that also heats the rooms.
 
+use crate::hot_water_exchangers::{heat_of, litres_for, Through};
 use crate::pipes::C_W;
 use crate::rules::*;
 
@@ -256,11 +257,7 @@ impl Tank {
             let top = self.last().now[z_p];
             let warm = if rules.exactly_warm == ExactlyWarm::AtLeast { top >= theta_need && top > theta_in } else { top > theta_need };
             if !warm {
-                // Nothing leaves. The passes that follow find the same tank, but for the mixing.
-                mix(&mut self.now, self.data.theta_max);
-                if let Some((second, _)) = &mut self.behind {
-                    mix(&mut second.now, second.data.theta_max);
-                }
+                self.nothing_leaves();
                 continue;
             }
             let v = (q / (C_W * (top - theta_in))).min(most);
@@ -268,18 +265,66 @@ impl Tank {
             if q.abs() <= 1e-9 {
                 q = 0.0;
             }
-            // p. 1162: the top of the first tank, as it was before this pass, enters the second one at the bottom.
-            let between = self.now[3];
-            if self.behind.is_some() {
-                self.push(v, z_in, 3, theta_in);
-            } else {
-                self.push(v, z_in, z_p, theta_in);
-            }
-            if let Some((second, _)) = &mut self.behind {
-                second.push(v, 0, z_p, between);
-            }
+            self.pass(v, z_in, z_p, theta_in);
         }
         q
+    }
+
+    /// The passes that follow find the same tank, but for the mixing.
+    fn nothing_leaves(&mut self) {
+        mix(&mut self.now, self.data.theta_max);
+        if let Some((second, _)) = &mut self.behind {
+            mix(&mut second.now, second.data.theta_max);
+        }
+    }
+
+    /// One pass of `v` litres through this tank, and through the second one behind it.
+    #[inline]
+    fn pass(&mut self, v: f64, z_in: usize, z_p: usize, theta_in: f64) {
+        // p. 1162: the top of the first tank, as it was before this pass, enters the second one at the bottom.
+        let between = self.now[3];
+        self.push(v, z_in, if self.behind.is_some() { 3 } else { z_p }, theta_in);
+        if let Some((second, _)) = &mut self.behind {
+            second.push(v, 0, z_p, between);
+        }
+    }
+
+    /// Component `tank-draw-through-an-exchanger` (pp. 1135 to 1137) with `tank-zones`: the passes for `q` Wh through an exchanger beside the tank, whose water leaves at the top and comes back at the bottom. Gives what is missing.
+    pub fn draw_through(&mut self, t: &Through, mut q: f64) -> f64 {
+        let (passes, most) = self.passes();
+        for _ in 0..passes {
+            if q <= 0.0 {
+                break;
+            }
+            let top = self.last().now[3];
+            if top < t.needs {
+                self.nothing_leaves();
+                continue;
+            }
+            let enters = if t.mixed { t.needs } else { top };
+            let back = enters - t.cools * (enters - t.cold);
+            let v = litres_for(q, top - back).min(most);
+            q -= heat_of(v, top - back);
+            if q.abs() <= 1e-9 {
+                q = 0.0;
+            }
+            self.pass(v, 0, 3, back);
+        }
+        q
+    }
+
+    /// Component `tank-that-keeps-a-loop-warm` (pp. 1138 to 1140) with `tank-zones`: one pass for the `q` Wh that a loop behind the exchanger loses, whose water comes back with `back` °C. `apart`: into the upper half by a connection of its own, and of two tanks only through the second. Gives what is missing.
+    pub fn keeps_a_loop_warm(&mut self, q: f64, back: f64, apart: bool) -> f64 {
+        let (most, top) = (if apart { self.last().v_z } else { self.passes().1 }, self.last().now[3]);
+        if heat_of(most, top - back) < q {
+            return q;
+        }
+        let v = litres_for(q, top - back);
+        match &mut self.behind {
+            Some((second, _)) if apart => second.push(v, 0, 3, back),
+            _ => self.pass(v, if apart { 2 } else { 0 }, 3, back),
+        }
+        0.0
     }
 
     /// Component `tank-zones` in a draw: `v` litres of `theta_in` enter zone `z_in` and push as much out of zone `z_p`.

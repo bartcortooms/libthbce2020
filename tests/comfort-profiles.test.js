@@ -9,7 +9,7 @@ import { DhOperativeDayMaximum } from '../dist/method/core/solar/dh-manual-shutt
 import { scenarioTime } from '../dist/method/core/calendar/conventional-calendar.js'
 
 const solarOnly = 'hypotheses:opaque-sun+bridge-sun'
-const every = solarOnly + '+vent-air+tank-room'
+const every = solarOnly + '+air-density+blown-air+tank-room'
 const air = 'hypotheses:air-between-storeys', airAndSun = solarOnly + '+air-between-storeys'
 const windows = 'hypotheses:windows', windowsAndSun = solarOnly + '+windows'
 
@@ -220,22 +220,6 @@ describe('summer comparison profiles', () => {
     expect(both.dh.value).not.toBe(sun.dh.value)
   }, 60000)
 
-  it('reports an unsupported full ventilation profile before running the year', () => {
-    const source = model('electric')
-    const expanded = declaration(withComfortProfile(source, every))
-    const ventilation = expanded.installation.components.find(component => component.kind === 'FIXED_SINGLE_FLOW_VENTILATION')
-    ventilation.kind = 'ASSESSED_HYGRO_SINGLE_FLOW_VENTILATION'
-    ventilation.system.kind = 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION'
-    expanded.actualEquipment = { ...expanded.scenario.equipment, ventilation: 'HYGRO_SINGLE_FLOW' }
-    expanded.scenario = { id: 'hygro', kind: 'ACTUAL' }
-    const { preflight } = compileDeclaration(expanded, source.climate)
-    expect(preflight.dh.status).toBe('unsupported')
-    expect(preflight.dh.issues[0]).toMatchObject({
-      path: 'installation.house.dh.comfortProfile', code: 'UNSUPPORTED_RESIDENTIAL_SCOPE'
-    })
-    expect(preflight.bbio.status).toBe('ready')
-  })
-
   it('uses the same profile across designs, including a Cep-only comparison', async () => {
     const input = exampleHouse('electric')
     const baseline = { label: 'Original', input }
@@ -270,7 +254,7 @@ describe('summer comparison profiles', () => {
     const ids = report => report.dh.detail.calculationBasis.rules.map(rule => rule.id)
     const sun = ['OPAQUE_WINTER_FACTOR', 'BRIDGE_HORIZONTAL_SUN']
     expect(ids(solar)).toEqual(sun)
-    expect(ids(full)).toEqual([...sun, 'DOUBLE_FLOW_AIR_MASS', 'EXTRACT_AIR_DENSITY', 'TANK_ROOM_20C'])
+    expect(ids(full)).toEqual([...sun, 'DOUBLE_FLOW_AIR_MASS', 'AIR_DENSITY_WITHOUT_HUMIDITY', 'TANK_ROOM_20C'])
     // Each rule is labelled as ours and stands beside the published one, in the report and in its explanation.
     const { notes } = explain(full, 'dh')
     for (const rule of full.dh.detail.calculationBasis.rules) {
@@ -302,7 +286,7 @@ describe('summer comparison profiles', () => {
     expect(s.envelopeRadiationW).toBeCloseTo(s.opaqueSolarW + s.opaqueColdSkyW + s.bridgeSolarW + s.bridgeColdSkyW, 9)
   }, 30000)
 
-  it('balances a double-flow comparison using the group extraction mass and carries its basis into Cep', async () => {
+  it('balances a double-flow comparison, blows in the mass of the unit and carries its basis into Cep', async () => {
     const input = withComfortProfile(model('double-flow'), every)
     const report = await simulate(input, { indicators: ['dh', 'cep', 'cepNr'], hours: [5020, 5021] })
     expect(report.dh.status).toBe('computed')
@@ -312,10 +296,15 @@ describe('summer comparison profiles', () => {
       expect(report[key].detail.rawDh.degreeHours).toBe(report.dh.value)
       expect(explain(report, key).notes.join(' ')).toContain(every)
     }
-    // No distribution leakage surface. Eq. 451 uses dry 20 °C and the last indoor endpoint.
+    // No distribution leakage surface. The extracted air has the dry density of 19 °C (AMB-626), at the last indoor endpoint.
     const [prior, h] = report.hours.comfort
-    expect(h.extractKgPerS).toBeCloseTo(-1.3 * 90 * 1.2 * 293 / (273 + prior.end.airC) / 3600, 12)
-    expect(h.supplyKgPerS).toBeGreaterThan(0)
+    expect(h.extractKgPerS).toBeCloseTo(-1.3 * 90 * 1.2 * 292 / (273 + prior.end.airC) / 3600, 12)
+    // AMB-628: the blown air differs by the reference of 20 °C for 19 °C. In the first hour the rooms are still the same to about 1e-7.
+    const at19 = await simulate(withComfortProfile(model('double-flow'), 'hypotheses:air-density'), { indicators: ['dh'], hours: [0] })
+    const at20 = await simulate(withComfortProfile(model('double-flow'), 'hypotheses:air-density+blown-air'), { indicators: ['dh'], hours: [0] })
+    const [before, after] = [at19, at20].map(({ hours: { comfort: [first] } }) => first)
+    expect(after.supplyKgPerS / before.supplyKgPerS).toBeCloseTo(293 / 292, 6)
+    expect(after.extractKgPerS / before.extractKgPerS).toBeCloseTo(1, 6)
     expect(Math.abs(h.pressureResidualKgPerS)).toBeLessThan(1e-8)
     expect(h.heatPumpWaterHeater).toBeUndefined()
   }, 30000)

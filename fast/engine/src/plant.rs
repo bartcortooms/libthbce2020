@@ -6,6 +6,7 @@ use crate::balanced::Balanced;
 use crate::boiler::*;
 use crate::calendar::Hour;
 use crate::climate::Climate;
+use crate::computers::Computers;
 use crate::emitters::*;
 use crate::gas_water::*;
 use crate::ground::{Ground, GroundLoad};
@@ -72,6 +73,8 @@ pub enum HeatSource {
     Joule(f64),
     /// Component `wood-stove`, pp. 744 to 747: W at full power, Wh of wood for each Wh of heat, and W of its fan at full power.
     Stove { power: f64, wood: f64, fan: f64 },
+    /// Electric radiators with computers in them.
+    Computers(Computers),
     Pump(PumpUse),
     Boiler,
 }
@@ -190,6 +193,10 @@ impl Equipment {
     fn wood_boiler(&self) -> bool {
         self.boiler.as_ref().is_some_and(Boiler::burns_wood)
     }
+    /// Some of its heaters are radiators with computers, which a zone with cooling cannot have (p. 1663).
+    pub fn has_computers(&self) -> bool {
+        self.systems.iter().any(|s| matches!(s.source, HeatSource::Computers(_)))
+    }
     /// The fuel of its heating, and that of its hot water, is wood and not gas.
     pub fn burns_wood(&self) -> [bool; 2] {
         let by_the_boiler = match &self.water {
@@ -248,7 +255,10 @@ pub struct HousePlant<'a> {
     cold: Demand,
     again_fr: f64,
     water: Demand,
-    q_w_before: f64,
+    /// What the heat counts for that its tank and heaters lose in the heated volume: a share by floor of the losses of several tanks (Eqs. 988 and 2362), and not only of its own. 1 as a rule.
+    pub warms: f64,
+    /// The same of its hot water without these losses, in the hour calculated last.
+    pub(crate) q_w_before: f64,
     /// Heat for the hot water of this hour with the losses in its pipes, Wh.
     pub q_2nd: f64,
     boiler: BoilerState,
@@ -323,6 +333,7 @@ impl<'a> HousePlant<'a> {
             water: Demand::default(),
             q_w_before: 0.0,
             q_2nd: 0.0,
+            warms: 1.0,
             boiler: BoilerState::default(),
             gas: GasHeaterState::default(),
             again: 0.0,
@@ -376,7 +387,7 @@ impl Plant for HousePlant<'_> {
             self.fans = moved.electricity;
             return moved;
         }
-        self.rho_q = density(dry_air(self.rules, true), theta_i, omega_i) / 3600.0 * self.e.flows.q_spec;
+        self.rho_q = density(dry_air(self.rules), theta_i, omega_i) / 3600.0 * self.e.flows.q_spec;
         self.fans = self.e.flows.fan;
         Moved { q_repris: self.rho_q, electricity: self.fans, ..Default::default() }
     }
@@ -399,6 +410,7 @@ impl Plant for HousePlant<'_> {
                 half = 0.5 * 0.6 * heater.ua() * (heater.now[0] - e.water_place.air(false, false, self.climate.air[0].t_e));
             }
         }
+        half *= self.warms;
         Given { recup_conv: conv + half, recup_rad: rad + half, ..Default::default() }
     }
 
@@ -587,7 +599,7 @@ impl Plant for HousePlant<'_> {
                     recup_pipes += n.lost_inside;
                     recup_pumps += 0.5 * n.w_pump;
                     month.pumps += n.w_pump;
-                    resid += pipes.q_resid;
+                    resid += lowest_flow(rules, pipes.q_resid, &n);
                     top = top.max(pipes.theta_max());
                     self.nets.push(n);
                 }
@@ -605,7 +617,7 @@ impl Plant for HousePlant<'_> {
                 rest = 0.0;
             }
             let ar = q + rest;
-            let aval = if water { generation_temperature(s.constant, relance, theta_max, q, ar, mean, demand.theta) } else { theta_i };
+            let aval = if water { generation_temperature(rules, s.constant, relance, theta_max, q, ar, mean, demand.theta) } else { theta_i };
             demand.theta = aval;
             // With a tank or a backup in the generation the heaters are a cascade, and its last heater does not count in a restart.
             let cascade = k == 0 && e.water_with_the_rooms();
@@ -616,6 +628,11 @@ impl Plant for HousePlant<'_> {
                 HeatSource::Joule(power) => {
                     fou = req.min(*power);
                     month.ch[0] += fou;
+                }
+                HeatSource::Computers(c) => {
+                    let y = c.hour(req, season);
+                    fou = y.given;
+                    month.ch[0] += y.counted;
                 }
                 HeatSource::Stove { power, wood, fan } => {
                     // Eqs. 1226 to 1234. Its losses go up the chimney and warm no room (Eq. 1235).
@@ -726,7 +743,7 @@ impl Plant for HousePlant<'_> {
         let recup = if self.calc == Calc::ThD && rules.recovery == Recovery::ThCOnly {
             0.0
         } else {
-            recup_pipes + 0.6 * (recup_pumps + w_in + recup_gen)
+            recup_pipes + 0.6 * (recup_pumps + w_in + recup_gen * self.warms)
         };
         Ok(Given { recup_conv: 0.5 * recup, recup_rad: 0.5 * recup, q_req_gen_ch: asked_of_all, q_req_gen_fr: cold_asked, used: [month.ch[0] - before[0], month.ecs[0] - before[1], month.pumps - before[2], month.ch[1] - before[3], month.ecs[1] - before[4], month.fr - before[5]] })
     }

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
-import { numbersOfDh, preparedDh, rulesOfDh, supportedDh } from '../fast/bridge/index.js'
+import { nameInEngine, numbersOfDh, preparedDh, rulesOfDh, supportedDh } from '../fast/bridge/index.js'
 import { instantHouse } from '../fast/bridge/test/random-instant.js'
 import { compareDh, randomFull, summerAt } from '../fast/bridge/test/compare-dh.js'
 import {
@@ -50,8 +50,9 @@ describe('the fast DH agrees with the library', () => {
   // One word can stand for two rules.
   const words = new Set(Object.entries(officialDifferences).filter(([id]) => supportedDh[id] === 'engine').map(([, { words: { dh } }]) => dh))
   for (const word of words) it(`${word} by itself`, async () => {
-    const full = randomFull(8, undefined, word.startsWith('blind') ? 'blinds' : ''), study = withComfortProfile(compileDeclaration(full, await summerAt(full)), 'hypotheses:' + word)
-    expect(rulesOfDh(preparedDh(study))).toEqual(Object.keys(officialDifferences).filter(id => officialDifferences[id].words.dh === word))
+    // House 3 has a unit that blows air in and draws it out. The engine has another name for the rule about it.
+    const full = randomFull(word === 'blown-air' ? 3 : 8, undefined, word.startsWith('blind') ? 'blinds' : ''), study = withComfortProfile(compileDeclaration(full, await summerAt(full)), 'hypotheses:' + word)
+    expect(rulesOfDh(preparedDh(study))).toEqual(Object.keys(officialDifferences).filter(id => officialDifferences[id].words.dh === word).map(nameInEngine))
     await agree(study)
   })
 })

@@ -1,9 +1,10 @@
-//! Rules for the energy use that are not in the text, with values worked out by hand: `TANK_REFILLED_COLD`, `WOOD_BOILER_LOSS_OF_2012` and `DRAW_BY_THE_SECOND_TANK`. `energy.rs` has years.
+//! Rules that are not in the text, with values worked out by hand: `TANK_REFILLED_COLD`, `WOOD_BOILER_LOSS_OF_2012`, `DRAW_BY_THE_SECOND_TANK` and `WINDOWS_IN_HEATING_SEASON`. `energy.rs` has years.
 
 mod common;
 use common::near;
 use thbce::boiler::*;
 use thbce::generation::*;
+use thbce::openings::*;
 use thbce::pipes::C_W;
 use thbce::plant::Place;
 use thbce::rules::Rules;
@@ -28,10 +29,10 @@ fn two(first: f64, second: f64) -> Tank {
 #[test]
 fn a_tank_behind_a_loop_refilled_cold() {
     let zones = |rules: &Rules, calc: Calc, kind: LoopKind| {
-        let pipes = Loop { groups: vec![0], kind, u: 1.0, inside: 10.0, outside: 0.0, b: 1.0, pump: 30.0, stops: false, own_heater: false };
-        let g = Generation { place: Place::Inside, heat: None, water: Some((pipes, WaterBy::Element(tank(200.0), 1e-9))), tanks: 1.0, in_turn: true, heaters: vec![] };
-        let mut run = Running::new(rules, calc, &g, &[], 48.0);
-        let asks = Asking { water: C_W * 2400.0 - 255.0, on: true, ..Default::default() };
+        let pipes = Loop { groups: vec![0], kind, u: 1.0, inside: 10.0, outside: 0.0, b: 1.0, pump: 30.0, stops: false, own_heater: false, modules: None };
+        let g = Generation { place: Place::Inside, heat: None, water: Some((vec![pipes], WaterBy::Element(tank(200.0), 1e-9))), tanks: 1.0, machines_for_a_tank: 1.0, plate: None, in_turn: true, heaters: vec![] };
+        let mut run = Running::new(rules, calc, &g, &[], &[48.0]);
+        let asks = Asking { water: vec![(C_W * 2400.0 - 255.0, true)], ..Default::default() };
         let y = run.hour(&asks, &Outside { theta_e: 5.0, theta_cw: 10.0, hleg_deb: 12 }, None, &mut []).unwrap();
         near(y.water, C_W * 2400.0 - if kind == LoopKind::Loop { 0.0 } else { 255.0 }, 1e-12);
         run.g.water.as_ref().unwrap().1.tank().unwrap().now
@@ -66,6 +67,28 @@ fn the_loss_of_a_wood_boiler_of_2012() {
     }
 }
 
+/// Three equal boilers of 20 kW lose at rest three times what one does, 3 · 512.9 W, and not what one of 60 kW would. So do the other defaults: 74 + 10.5 · 20 W at full load for each (Table 119, p. 701).
+/// Each gets a third of the demand, and with it three times one is the result of all.
+#[test]
+fn equal_wood_boilers() {
+    let of = |kw: f64| Boiler::of_wood(Fuel::Pellets, Loading::ByItselfWithFan, [kw, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0], Flue::Fan).unwrap();
+    let run = |b: &Boiler, asks: [f64; 2]| {
+        let mut s = BoilerState::default();
+        asks.map(|q| b.hour(&BoilerInput { heats: true, makes_water: true, q_req_ecs: 0.2 * q, q_req_ch: q, theta_ecs: 60.0, theta_ch: 50.0, theta_amb: 20.0, aut_ch: true, inside: true, full_load: false, one_line: false, loss_at_70: false }, &mut s).unwrap())
+    };
+    let three = of(20.0).with_the_loss_of_2012().times(3.0);
+    near(run(&three, [15000.0, 0.0])[1].fuel_ch, 3.0 * 512.905, 1e-5);
+    near(run(&of(60.0).with_the_loss_of_2012(), [15000.0, 0.0])[1].fuel_ch, 85.0 * 60f64.powf(0.6), 1e-9);
+    assert_eq!(three.power(), 60_000.0);
+    let full = run(&of(20.0).times(3.0), [1e6, 0.0])[0];
+    near(full.w_ecs + full.w_ch, 3.0 * (74.0 + 10.5 * 20.0), 1e-9);
+    for (x, y) in run(&of(20.0).times(3.0), [15000.0, 0.0]).iter().zip(run(&of(20.0), [5000.0, 0.0])) {
+        for (x, y) in [(x.q_fou_ch, y.q_fou_ch), (x.q_fou_ecs, y.q_fou_ecs), (x.fuel_ch, y.fuel_ch), (x.fuel_ecs, y.fuel_ecs), (x.w_ch, y.w_ch), (x.w_ecs, y.w_ecs), (x.phi_vc, y.phi_vc), (x.phi_vc_ch, y.phi_vc_ch)] {
+            near(x, 3.0 * y, 1e-12);
+        }
+    }
+}
+
 /// 100 L before 200 L at 50 °C, 60 L drawn with cold water of 10 °C. With the rule a pass takes 50 L, twice a zone of the first tank: its lowest zone becomes 2 · 10 - 50 = -30 °C, and then with 10 L more (15 · -30 + 10 · 10) / 25 = -14 °C.
 #[test]
 fn a_draw_in_steps_of_the_second_tank() {
@@ -88,4 +111,16 @@ fn a_draw_in_steps_of_the_second_tank() {
     for (first, second) in [(100.0, 204.0), (200.0, 100.0)] {
         assert_eq!(steps(first, second).passes(), two(first, second).passes());
     }
+}
+
+/// Rule `WINDOWS_IN_HEATING_SEASON`: a warm room in the heating season with a quarter of its people. All of them act: by hand the windows open for 0.3 (Table 42, p. 261), and automatic ones are theirs for one half and open for the other.
+#[test]
+fn all_people_open_windows_in_the_heating_season() {
+    let r = with("WINDOWS_IN_HEATING_SEASON");
+    let h = OpeningHour { calc: Calc::ThD, cooled: false, hleg: 15, hleg_deb: 14, saison: 3, aut_fr_pro: false, i_occ: true, pocc: 0.25, theta_ext: 20.0, theta_iifr_plus: 26.0, theta_iifr: 26.0, dtheta_conf_adapt: 0.0, theta_op_1: 30.0, theta_op_2: 30.0 };
+    let open = |r: &Rules, automatic: bool, pocc: f64| window_opening(r, &OpeningKind { automatic, override_possible: true, br: 1, own: None }, &OpeningHour { pocc, ..h }, &mut OpeningState::default());
+    near(open(&r, false, 0.25), 0.3, 1e-12);
+    near(open(&r, true, 0.25), 0.5 * 0.3 + 0.5, 1e-12);
+    assert_eq!(open(&r, true, 1.0), open(&r, true, 0.25));
+    assert!(open(&Rules::default(), true, 0.25) > 0.8);
 }

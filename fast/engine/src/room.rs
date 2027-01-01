@@ -382,11 +382,15 @@ pub struct Coil {
     pub theta: f64,
     /// The flow of its water follows the need, and so its temperature does.
     pub modulated: bool,
+    /// A refrigerant evaporates in it. Where it has no fan of its own that is given, it keeps its temperature.
+    pub direct: bool,
 }
 
 impl Coil {
     /// The refrigerant of an air conditioner evaporates in the unit, by convention at 9 °C.
-    pub const REFRIGERANT: Coil = Coil { theta: 9.0, modulated: false };
+    pub const REFRIGERANT: Coil = Coil { theta: 9.0, modulated: false, direct: true };
+    /// The same, if the unit follows the need: as warm as the need allows, and never colder than 9 °C (Eqs. 817, 819 and 820, p. 527).
+    pub const REFRIGERANT_BY_NEED: Coil = Coil { modulated: true, ..Coil::REFRIGERANT };
 
     /// The air that it cools to its temperature, kg/s, and the moisture of saturated air there. `q_sys_fr` is the cold in Wh, 0 or below, `theta_i` the mean temperature of the air of the rooms, and
     /// `blown` what its fans move, kg/s.
@@ -399,6 +403,27 @@ impl Coil {
         };
         (air, 1e-3 * (18.8161 - 4110.34 / (theta + 235.0)).exp())
     }
+}
+
+/// The moisture at the end of the hour in the rooms with this `part` of the cooling of a group, and the cold in Wh that condensed the water, 0 or below, for coils whose temperature follows the need. Each of them has its share of the
+/// cooling of the group, its own rooms, and the air of its own fan, m³/h: `fans` (Eqs. 814 to 820 and 835 to 838, pp. 526, 527, 549 and 550). `cold`: that of them all in Wh, 0 or below. The moisture is their mean by share.
+/// What the fans leave of the part are emitters without such a coil: units with a refrigerant that keep 9 °C, or with water none that dries.
+#[allow(clippy::too_many_arguments)]
+pub fn water_balance_of_units(e: &Entering, made: f64, volume: f64, rho_int: f64, omega: f64, part: f64, coil: &Coil, cold: f64, theta_i: f64, fans: impl Iterator<Item = (f64, f64)>) -> (f64, f64) {
+    let unit = |share: f64, coil: &Coil, blown: f64| water_balance_with_drying(e, made, volume, rho_int, omega, share, coil.air(cold * (share / part), theta_i, rho_int * blown / 3600.0), true);
+    let (mut left, mut sum, mut latent) = (part, 0.0, 0.0);
+    for (share, blown) in fans {
+        let (end, more) = unit(share, coil, blown);
+        left -= share;
+        sum += share * end;
+        latent += more;
+    }
+    if left > 1e-9 {
+        let (end, more) = if coil.direct { unit(left, &Coil { modulated: false, ..*coil }, 0.0) } else { (water_balance(e, made, volume, rho_int, omega), 0.0) };
+        sum += left * end;
+        latent += more;
+    }
+    (sum / part, latent)
 }
 
 /// Component `water-balance-with-drying`, pp. 544 to 550, for the rooms of one emitter with this `part` of the group: their moisture at the end of the hour, and the cold in Wh

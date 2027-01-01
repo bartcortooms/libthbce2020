@@ -56,6 +56,9 @@ impl FlatCep {
         if equipment.cooling.as_ref().is_some_and(|c| c.reversible) && !matches!(equipment.systems[0].source, HeatSource::Pump(_)) {
             return Err("flat: a machine that heats and cools needs to be the heat pump of the heating".into());
         }
+        if equipment.cooling.is_some() && equipment.has_computers() {
+            return Err("flat: radiators with computers are for a zone without cooling (p. 1663)".into());
+        }
         let panels = if r.flag()? { (0..HOURS).map(|_| r.num()).collect::<R<Vec<_>>>()? } else { Vec::new() };
         let fans = fans(r)?;
         // May be left out: the fans inside the emitters.

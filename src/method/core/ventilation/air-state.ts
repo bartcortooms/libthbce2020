@@ -42,7 +42,9 @@ export type HumidityRatioProvenance =
   | typeof BBIO_CALCULATED_WATER_PROVENANCE;
 
 /** Our hypothesis AIR_DENSITY_WITHOUT_HUMIDITY (AMB-626): Eqs. 131–133 without their factor for water vapour, so 1.2 × 292 / (273 + θ) as in Eq. 255. */
-export type AirDensityRule = 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY';
+export type AirDensityRule = 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY' | BlownAirRule;
+/** Our hypothesis DOUBLE_FLOW_AIR_MASS (AMB-628): air blown in by a unit that also extracts keeps the density that the unit gives it, dry and with 1.2 kg/m³ at 20 °C (Eq. 564). */
+type BlownAirRule = 'OWN_HYPOTHESIS:DOUBLE_FLOW_AIR_MASS';
 /** How the density of Eqs. 131–133 is found. An air state that is made from another one keeps the convention of that one. */
 export type ZoneAirDensityConvention = 'annex-iii-5.6-humidity-aware-19c' | AirDensityRule;
 const conventionOf = (rule: AirDensityRule | undefined): ZoneAirDensityConvention => rule ?? 'annex-iii-5.6-humidity-aware-19c';
@@ -50,7 +52,7 @@ const conventionOf = (rule: AirDensityRule | undefined): ZoneAirDensityConventio
 export const densityRuleOf = ({ densityConvention }: Pick<HumidityAwareAirState<HumidityAwareAirRole>, 'densityConvention'>): AirDensityRule | undefined =>
   densityConvention === 'annex-iii-5.6-humidity-aware-19c' ? undefined : densityConvention;
 export const isZoneAirDensityConvention = (value: unknown): value is ZoneAirDensityConvention =>
-  value === 'annex-iii-5.6-humidity-aware-19c' || value === 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY';
+  value === 'annex-iii-5.6-humidity-aware-19c' || value === 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY' || value === 'OWN_HYPOTHESIS:DOUBLE_FLOW_AIR_MASS';
 
 export type AirDensityConvention =
   | ZoneAirDensityConvention
@@ -117,7 +119,8 @@ function humidityAwareDensity(
       `Generic humidity-aware air state requires a finite, non-negative humidity ratio in kg/kg; got ${omega}`
     );
   }
-  const temperatureFactor = (273 + HUMIDITY_AWARE_REFERENCE_TEMPERATURE_C) / (273 + theta);
+  const reference = rule === 'OWN_HYPOTHESIS:DOUBLE_FLOW_AIR_MASS' ? CTA_DRY_REFERENCE_TEMPERATURE_C : HUMIDITY_AWARE_REFERENCE_TEMPERATURE_C;
+  const temperatureFactor = (273 + reference) / (273 + theta);
   const humidityFactor = rule ? 1 : (1 + omega) / (1 + omega * AIR_TO_WATER_MOLAR_MASS_RATIO);
   return kilogramsPerCubicMeter(RHO_REF_KG_PER_M3 * temperatureFactor * humidityFactor);
 }
@@ -282,6 +285,13 @@ export function createSupplyAirStateFromExternal(
   }
   return createSupplyAirState(temperature, kilogramsPerKilogram(value), densityRuleOf(externalAir));
 }
+
+/** The rule AIR_DENSITY_WITHOUT_HUMIDITY when a profile asks for it (AMB-626). */
+export const densityWithoutHumidity = (asks: boolean): AirDensityRule | undefined => asks ? 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY' : undefined;
+
+/** The air that a unit with supply and extraction blows in, with the density of the unit when DOUBLE_FLOW_AIR_MASS asks for it. */
+export const blownByUnit = (air: HumidityAwareAirState<'supply'>, takesUnitMass: boolean | undefined): HumidityAwareAirState<'supply'> => !takesUnitMass ? air
+  : humidityAwareState('supply', '133', air.temperature, air.humidityRatio, air.humidityRatioProvenance, 'OWN_HYPOTHESIS:DOUBLE_FLOW_AIR_MASS');
 
 /**
  * Convert an hourly weather record to the exact Eq. 131 role without

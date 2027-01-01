@@ -1,3 +1,4 @@
+import { heatOfCoils } from '../core/ventilation/dh-double-flow.js';
 import { countUndersizedHours, undersizingOf } from '../core/generation/undersized-hours.js';
 import { requireHourlyColdWaterTemperature } from '../core/climate/weather-source-boundary.js';
 import { homeUsage, isOneHome } from '../core/building/one-home.js';
@@ -433,6 +434,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   const schedule = new ResidentialSchedule();
   const bothSeasons = usesEnergyRule(input.comparisonProfile, 'WINDOWS_WITH_BOTH_SEASONS');
   const density = usesEnergyRule(input.comparisonProfile, 'AIR_DENSITY_WITHOUT_HUMIDITY') ? 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY' : undefined;
+  const takesUnitMass = usesEnergyRule(input.comparisonProfile, 'DOUBLE_FLOW_AIR_MASS');
   // It keeps the opening of every bay from hour to hour, as the state does.
   const openingGroup = prepareThCBayOpenings(building, input.bayOpenings, { endHour: state.endHour, states: state.openingStates },
     { ...openingHypotheses(id => usesEnergyRule(input.comparisonProfile, id)), ...windowHypotheses(false, id => usesEnergyRule(input.comparisonProfile, id)) });
@@ -504,10 +506,10 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
       const ventilation = blowsAirIn(input.system)
         ? calculateBlowingHour(input.system, { hour, groupId: group.id, externalAir,
           previousGroup: { endHour: state.endHour, air: previousAir }, previousSupply: state.previousSupply!,
-          heatingAuthorized: effectiveHeating.authorized })
+          heatingAuthorized: effectiveHeating.authorized, takesUnitMass })
         : calculateDhSingleFlowExtractionHour(input.system, { hour, groupId: group.id,
           previousGroup: { endHour: state.endHour, air: previousAir } });
-      const balance = yield* airOfHour({ comparisonMassFlows: undefined, zone: { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
+      const balance = yield* airOfHour({ zone: { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
         siteAltitude: input.siteAltitude, floorAboveGround: input.floorAboveGround, externalAir,
         windSpeed: metersPerSecond(CVENT_LOCAL_WIND_CORRECTION * climate.windSpeed),
         groups: [{ geometry, previous: { groupId: group.id, endHour: state.endHour, air: previousAir }, mechanical: ventilation.pressureMechanical }] } });
@@ -594,7 +596,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         ...(cooledClosing === undefined ? {} : { cooling: cooledClosing.state }) };
       // ✅ §4.6.3.1.3/§13.4.3.1.2: the source history is fresh generation-entry thermal need.
       season.append({ iteration, occupied: control.occupied, thetaOpZeroPowerC: heating.behaviorLine.thetaSd0,
-        qSysChWh: connected.heatingDemand.seasonFreshHeatingNeed,
+        qSysChWh: connected.heatingDemand.seasonFreshHeatingNeed + heatOfCoils(ventilation),
         // REQ-089 §4.6.3.2.4: MG_bfr on the fresh effective Q_req_gen_fr(h) (`closeCooledGroupHour`).
         ...(cooledClosing === undefined ? {} : { qReqGenFrWh: cooledClosing.qReqGenFrWh }) });
       // REQ101: trials and failed physics/season booking never advance the buffer clock.

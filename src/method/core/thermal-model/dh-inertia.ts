@@ -100,10 +100,12 @@ export function resolveDhGroupInertia(input: DhGroupInertiaInput): DhResolvedGro
   const cma = capacityDensity(input.annual, cms, 'annual');
   const ams = nonnegative(input.sequentialExchangeAreaRatio, 'Ams_surf');
   const ama = nonnegative(input.annualExchangeAreaRatio, 'Ama_surf');
+  // AMB-634: a daily class very heavy (370) stores more than a two-week class light (260). By p. 314 the extra capacity is then zero, not negative.
+  const moreInTwoWeeks = Math.max(0, cms - daily.cmqSurf), moreInTheYear = Math.max(0, cma - cms);
   // Eq. 332: without capacity of its own the annual node stores nothing, so an exchange area of zero, which Table 52 allows, has no effect.
-  const inactiveAnnual = ama === 0 && cma === cms;
+  const inactiveAnnual = ama === 0 && moreInTheYear === 0;
   // Eq. 331: so does the two-week node of the classes 1 and 2 of Table 54, which have the daily capacity (AMB-336).
-  const inactiveSequential = ams === 0 && cms === daily.cmqSurf, nothing = { capacityDifference: joulesPerKelvin(0), conductanceDifference: wattsPerKelvin(0) };
+  const inactiveSequential = ams === 0 && moreInTwoWeeks === 0, nothing = { capacityDifference: joulesPerKelvin(0), conductanceDifference: wattsPerKelvin(0) };
   if (daily.amqSurf === 0 || (ams === 0 && !inactiveSequential) || (ama === 0 && !inactiveAnnual)) {
     throw new Error('Unsupported DH zero exchange-area resistance representation (Table 52 allows zero).');
   }
@@ -147,7 +149,7 @@ export function resolveDhGroupInertia(input: DhGroupInertiaInput): DhResolvedGro
     dailyCapacityPerArea: daily.cmqSurf as ThermalCapacityPerArea,
     dailyCapacity: joulesPerKelvin(dailyCapacity),
     Hgis: wattsPerKelvin(Hgis), Hgmqs: wattsPerKelvin(Hgmqs),
-    sequential: inactiveSequential ? nothing : additional('sequential', ams, cms - daily.cmqSurf), annual: inactiveAnnual ? nothing : additional('annual', ama, cma - cms),
+    sequential: inactiveSequential ? nothing : additional('sequential', ams, moreInTwoWeeks), annual: inactiveAnnual ? nothing : additional('annual', ama, moreInTheYear),
   };
 }
 

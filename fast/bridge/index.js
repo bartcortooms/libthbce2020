@@ -15,7 +15,7 @@ import { isBuilding, numbersOf, preparedBbio, rulesOf, rulesOfBuilding, weatherO
 import { Refused, refusals } from './refusal.js'
 import { READINGS } from './rules.js'
 export { Refused, refusals }
-export { supported, supportedCep, supportedDh, unsupported } from './rules.js'
+export { nameInEngine, supported, supportedCep, supportedDh, unsupported } from './rules.js'
 export { cepOf, hourColumnsCep, hourColumnsCepBuilding, hourColumnsCepGroup, numbersOfCep, preparedCep, rulesOfCep }
 export { hourColumnsDh, numbersOfDh, preparedDh, rulesOfDh }
 export { numbersOf, preparedBbio, rulesOf, weatherOf }

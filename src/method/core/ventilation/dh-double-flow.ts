@@ -3,7 +3,7 @@ import {
   type Celsius, type KilogramsPerCubicMeter, celsius, cubicMetersPerHour,
 } from '../../utils/units.js';
 import {
-  type HumidityAwareAirState, createCtaDryAirState, createSupplyAirStateFromExternal,
+  type HumidityAwareAirState, createCtaDryAirState, blownByUnit, createSupplyAirStateFromExternal,
 } from './air-state.js';
 import { requireZoneMoistAir } from './zone-airflow.js';
 import { calculateDhSingleFlowExtractionHour, type DhResidentialExtractionSystem } from './dh-single-flow.js';
@@ -87,6 +87,8 @@ export interface DhDoubleFlowHourInput {
     readonly density: KilogramsPerCubicMeter;
   };
   readonly heatingAuthorized: boolean;
+  /** Our hypothesis DOUBLE_FLOW_AIR_MASS: see blownByUnit. */
+  readonly takesUnitMass?: boolean;
 }
 
 /** @source ✅ Annexe III §6.3 Table61, Cpa in J/(kg.K). */
@@ -129,6 +131,14 @@ function preheatingW(preheating: 'NONE' | ElectricPreheating, heatingSeason: boo
 
 /** What the electric coils of a unit use in an hour, Wh. */
 export interface VentilationCoilsHour { readonly frostWh: number; readonly preheatingWh: number }
+/**
+ * ✅ What the electric coils of the ventilation ask of their own generation in an hour, Wh. It counts in the need that decides on the heating season of the group, with the radiators
+ * (AMB-435). Eqs. 999, 1002 and 2499 (pp. 669 and 1389) add all networks between groups, p. 656 has those to a ventilation unit among them, and p. 610 gives an electric coil one without losses.
+ */
+export function heatOfCoils(ventilation: object): number {
+  const { coils } = ventilation as { readonly coils?: VentilationCoilsHour };
+  return coils === undefined ? 0 : coils.frostWh + coils.preheatingWh;
+}
 const hasCoil = ({ exchanger, extras }: DhDoubleFlowSystem) => exchanger.frostProtection !== 'NONE' || extras.preheating !== 'NONE';
 
 function requireCoils({ exchanger, extras }: DhDoubleFlowSystem): void {
@@ -272,7 +282,7 @@ export function calculateDhDoubleFlowHour(system: DhDoubleFlowSystem, input: DhD
   const behindCoil = afterSupplyFan + preheatW / (AIR_HEAT_CAPACITY * supplyFanMassKgPerS); // Eq522
   const supplyTemperature = celsius(ambient + (behindCoil - ambient) *
     Math.exp(-supplyConductance / (AIR_HEAT_CAPACITY * supplyFanMassKgPerS))); // Eq562
-  const supplyAir = createSupplyAirStateFromExternal(supplyTemperature, input.externalAir); // Eqs514/563 and zone Eq133
+  const supplyAir = blownByUnit(createSupplyAirStateFromExternal(supplyTemperature, input.externalAir), input.takesUnitMass); // Eqs514/563 and zone Eq133
   const nextSupply = createCtaDryAirState(supplyTemperature); // Eq564, distinct dry20C density
   const beside = besideOf(system, input);
   return {

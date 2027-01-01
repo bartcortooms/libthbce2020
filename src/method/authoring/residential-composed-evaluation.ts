@@ -4,7 +4,7 @@
  */
 import { woodBoilerStatements } from '../core/generation/wood-boiler.js';
 import type { SimulationConfig } from '../simulation/types.js';
-import { takesAirOfUnit, unsupportedComparisonSurface } from '../simulation/dh-comparison.js';
+import { unsupportedComparisonSurface } from '../simulation/dh-comparison.js';
 import type { ComfortRecording } from '../simulation/annual-dh.js';
 import type { EnergyTrace } from '../simulation/annual-thc.js';
 import { annexEditionOf } from '../core/regulatory/annex-edition.js';
@@ -526,11 +526,6 @@ export function prepareEvaluation(request: ResidentialComposedEvaluationRequest,
       const issue = unsupportedComparisonSurface(building, declarations.comfortProfile);
       if (issue !== undefined) throw new ConsumerInputError({ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE',
         inputPaths: [profilePath, 'building.envelope'], message: issue });
-      if (takesAirOfUnit(declarations.comfortProfile)) {
-        requireInput(equipment.ventilation === 'FIXED_SINGLE_FLOW' || equipment.ventilation === 'FIXED_DOUBLE_FLOW',
-          'UNSUPPORTED_RESIDENTIAL_SCOPE', [profilePath, graph.ventilationPath],
-          'A profile with vent-air requires fixed single-flow extraction or double flow.');
-      }
     }
     return { graph, declarations, equipment, building };
   });
@@ -624,14 +619,14 @@ function admitComposedCep(request: ResidentialComposedEvaluationRequest, { stage
  * @throws what `evaluateComposedResidential` would report in place of a result.
  */
 export function startResidentialYear(indicator: 'dh' | 'cep', request: ResidentialComposedEvaluationRequest, weather: ResidentialEvaluationWeather, plan: EvaluationPlan,
-  { adultsPerM2, flats, panels }: Pick<GroupOfZone, 'adultsPerM2' | 'flats'> & Pick<NonNullable<Observations['thc']>, 'panels'> = {}): void {
+  { adultsPerM2, flats, panels, aroundSpaces }: Pick<GroupOfZone, 'adultsPerM2' | 'flats'> & Pick<NonNullable<Observations['thc']>, 'panels'> & { readonly aroundSpaces?: readonly string[] } = {}): void {
   if (indicator === 'cep') {
     const issue = assessResidentialPlanarBridgeInputs(request);
     if (issue !== undefined) throw new ConsumerInputError(issue);
     admitComposedCep(request, plan);
-    firstHourAlone(residentialThCYear(thcYearInput(plan, request, () => preparedWeather(request, weather, 'thc')), { retainHourly: false, adultsOfZonePerM2: adultsPerM2, flatsOfZone: flats, ...(panels && { panels }) }));
+    firstHourAlone(residentialThCYear(thcYearInput(plan, request, () => preparedWeather(request, weather, 'thc')), { retainHourly: false, adultsOfZonePerM2: adultsPerM2, flatsOfZone: flats, ...(panels && { panels }) }), aroundSpaces);
   }
-  firstHourAlone(groupDhYear(dhYearInput(plan, () => preparedWeather(request, weather, 'dh')).input, { retainHourly: false }, adultsPerM2));
+  firstHourAlone(groupDhYear(dhYearInput(plan, () => preparedWeather(request, weather, 'dh')).input, { retainHourly: false }, adultsPerM2), aroundSpaces);
 }
 
 export async function evaluateComposedResidential(request: ResidentialComposedEvaluationRequest, weather: ResidentialEvaluationWeather,

@@ -28,6 +28,9 @@ export const supported = {
   BLIND_KEEPS_U_VALUE: 'bridge'
 }
 
+/** The engine has one rule of the library under another name. */
+export const nameInEngine = id => id === 'DOUBLE_FLOW_AIR_MASS' ? 'SUPPLY_AIR_DENSITY_AT_20C' : id
+
 /** Known, for the DH. */
 export const supportedDh = {
   OPAQUE_WINTER_FACTOR: 'engine',
@@ -41,6 +44,8 @@ export const supportedDh = {
   WINDOWS_IN_HEATING_SEASON: 'engine',
   AIR_BETWEEN_STOREYS: 'engine',
   AIR_DENSITY_WITHOUT_HUMIDITY: 'engine',
+  DOUBLE_FLOW_AIR_MASS: 'engine',
+  NO_ASSUMED_HOT_WATER: 'bridge',
   ROOF_BY_SLOPE: 'engine',
   ASSUMED_SHUTTER_LIMITS: 'engine',
   HOUSE_HEIGHT_AS_ENTERED: 'engine',
@@ -66,6 +71,8 @@ export const supportedCep = {
   BRIDGE_HORIZONTAL_SUN: 'engine',
   AIR_BETWEEN_STOREYS: 'engine',
   AIR_DENSITY_WITHOUT_HUMIDITY: 'engine',
+  DOUBLE_FLOW_AIR_MASS: 'engine',
+  NO_ASSUMED_HOT_WATER: 'bridge',
   ROOF_BY_SLOPE: 'engine',
   ASSUMED_SHUTTER_LIMITS: 'engine',
   HOUSE_HEIGHT_AS_ENTERED: 'engine',
@@ -89,7 +96,7 @@ export const supportedCep = {
   MEETING_ROOM_AT_500_LUX: 'bridge',
   NO_HALL_LIGHT: 'engine',
   TANK_REFILLED_COLD: 'engine',
-  HOT_WATER_TIME_PER_MACHINE: 'bridge',
+  HOT_WATER_TIME_PER_MACHINE: 'engine',
   CAR_PARK_DETECTED_ALL_DAY: 'bridge',
   GAS_HEATER_WITHOUT_DEFAULT_LOSS: 'bridge',
   WOOD_BOILER_LOSS_OF_2012: 'engine',
@@ -101,7 +108,7 @@ const cep = 'only in Cep', year = 'only in DH and Cep'
 export const unsupported = {
   OPAQUE_WINTER_FACTOR: dh, WINDOW_FACTORS_BY_SEASON: dh, SHUTTER_DAY_ENDS_AT_21_UTC: dh, BLIND_AS_IN_BBIO: dh, WINDOWS_AT_SETPOINT: dh,
   WINDOWS_FOLLOW_NIGHT: year, WINDOWS_IN_HEATING_SEASON: year, FANS_AT_SETPOINT: dh, SLOW_STORAGE_STANDS_STILL: dh,
-  TANK_REFILLED_COLD: cep, NO_HALL_LIGHT: cep, DOUBLE_FLOW_AIR_MASS: dh, EXTRACT_AIR_DENSITY: dh, TANK_ROOM_20C: cep,
+  TANK_REFILLED_COLD: cep, NO_HALL_LIGHT: cep, DOUBLE_FLOW_AIR_MASS: year, NO_ASSUMED_HOT_WATER: year, TANK_ROOM_20C: cep,
   HOT_WATER_TIME_PER_MACHINE: cep, CAR_PARK_DETECTED_ALL_DAY: cep, SMALL_HEAT_PUMP_IN_FROST: cep, GAS_HEATER_WITHOUT_DEFAULT_LOSS: cep, HOT_WATER_AT_FULL_LOAD: cep,
   EQUIPMENT_FOLLOWS_AT_ONCE: cep, SUMMER_SEASON_WITHOUT_COOLING: cep, STANDBY_OF_COOLING_MODE: cep, INVERTER_CURVE_POINTS: cep, PANEL_TILT_AS_RADIANS: cep, WOOD_BOILER_LOSS_OF_2012: cep, BOILER_ELECTRICITY_ON_ONE_LINE: cep, DRAW_BY_THE_SECOND_TANK: cep
 }

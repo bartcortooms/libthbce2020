@@ -303,6 +303,12 @@ impl CoolingPipes {
     }
 }
 
+/// The lowest flow of a network in the sum of Eq. 903 (reading lowest-flow-of-the-others).
+#[inline]
+pub fn lowest_flow(rules: &Rules, q_resid: f64, now: &Water) -> f64 {
+    if now.runs || rules.lowest_flow == LowestFlow::All { q_resid } else { 0.0 }
+}
+
 /// Component `pipes-between-groups` for a house, whose shared network has no length: heat asked and the mean
 /// temperature of the water of all its networks.
 #[inline]
@@ -322,12 +328,13 @@ pub fn shared_pipes(nets: &[Water], q_resid: f64) -> (f64, f64) {
 
 /// Component `temperature-of-a-generation`: the mean water temperature that the heater sees.
 #[inline]
-pub fn generation_temperature(constant: Option<f64>, restart: bool, theta_max: f64, asked: f64, asked_with_rest: f64, mean: f64, before: f64) -> f64 {
+#[allow(clippy::too_many_arguments)]
+pub fn generation_temperature(rules: &Rules, constant: Option<f64>, restart: bool, theta_max: f64, asked: f64, asked_with_rest: f64, mean: f64, before: f64) -> f64 {
     if let Some(t) = constant {
         t
     } else if restart {
         theta_max
-    } else if asked == 0.0 && asked_with_rest > 0.0 {
+    } else if asked == 0.0 && asked_with_rest > 0.0 || rules.rest_temperature == RestTemperature::WithAnyRest && asked_with_rest > asked {
         before
     } else {
         mean
