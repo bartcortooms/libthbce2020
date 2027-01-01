@@ -4,7 +4,7 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ## 0.25.0
 
-Four cases change for a declaration that 0.24.0 accepts, the first four below. One kind of study file is read in another way:
+Five cases change for a declaration that 0.24.0 accepts, all below but the one about a study file. One kind of study file is read in another way:
 
 ### Calculated results
 
@@ -13,6 +13,7 @@ Four cases change for a declaration that 0.24.0 accepts, the first four below. O
 - **The season of zones and buildings on one generation that is always connected,** in the Cep closest to official results. There the heating follows the season of a group in the hour in which it changes. That of another zone, group or building on the same generation still arrived at the next midnight, by mistake. Now it comes in the same hour, as equations 839 and 840 and page 551 of Annexe III take one season for all. In two invented buildings on one heat pump the Cep goes from 107.08 to 106.71 and from 87.40 to 87.29 kWh/m². In two real buildings of two zones with common electric heaters it moves by less than 0.005 %. The published calculation does not change. [AMB-207](docs/interpretations/seasons.md)
 - **One season of cooling for zones or groups on one machine that is always connected,** published and closest to official results. Where a reversible heat pump, or air-to-air machines in common, cools several of them, all are in season as long as one is, as p. 551 and equations 839 and 840 of Annexe III say. Only their heating season was common, by mistake. In two invented zones with cooled floors on one heat pump the Cep goes from 112.69 to 113.55 kWh/m², and closest to official results it stays 112.69, because there both seasons begin on the same day. In two invented groups on air-to-air machines it goes from 74.90 to 74.94, and from 72.18 to 72.21 closest to official results. None of the homes in our studies has such a machine. [AMB-351](docs/interpretations/shared-heat-pumps.md)
 - **Several groups or zones on one common plant without pipes in between,** such as houses in a row, in a study file. Their heating waters now mix by their flows where they meet, as equations 906, 907 and 918 of Annexe III say (pp. 598 and 602). The import dropped that meeting point, by mistake, and the plant worked at the temperature of the warmest circuit. In the four buildings of the one study that has this the Cep falls by 0.02 to 0.03 kWh/m² (at most 0.06 %). Bbio and DH do not change. (AMB-623)
+- **Homes with an electric coil in their balanced ventilation.** The heat of the coil now counts when a group decides whether its heating season goes on, with that of the heaters in the rooms, as pp. 87, 610, 656 and 1389 of Annexe III say. It was left out by mistake, and not in offices. The heating may end later in spring. In two invented houses the Cep rises by 0.006 and 0.04 kWh/m². The DH follows the same rule, and moves by less than 0.001 in the first. Published and closest to official results. [AMB-435](docs/interpretations/ventilation.md#balanced-ventilation)
 
 ### Declarations and interface
 

@@ -1,5 +1,6 @@
 // The DH, the degree hours of discomfort in summer: from a prepared study to the list of numbers that `engine/src/flat_dh.rs` reads, in the same order.
 import * as lib from './library.js'
+import { heatOfCoils } from './common-plant.js'
 import { fansOf } from './fans.js'
 import { blindsIn, checkBuilding, checkRooms, complete, hasNormalWind, inletsOf, isPlainHouse, leaksOf, lightOf, list, namesOf, openedBays, partOf, peopleOf, raw, roomsOf, rulesOfProfile, rulesOfRooms, spacesOf } from './layout.js'
 import { besideOf, emitterOf, equipmentOf, hasBeside, hasCoils, heatersOf, tankOfOffices } from './plant.js'
@@ -88,9 +89,9 @@ export function zoneOfOne(building, { timetables, floorAboveGround, ...given }) 
   const { rooms, solar } = groupOf(building, given)
   return { rooms: [...zoneBefore(building, { timetables, floorAboveGround, air: 0, groups: 1 }), ...rooms], solar }
 }
-const inSummer = (building, { summer, systems, beside = [], ...rooms }) => {
+const inSummer = (building, { summer, systems, beside = [], generations = [], ...rooms }) => {
   const { rooms: numbers, solar } = zoneOfOne(building, rooms), spaces = spacesOf(building)
-  return complete([BUILDING_VERSION, ...numbers, ...solar(), ...summer, ...list(systems), 0, 0, 0, ...(beside.length || spaces.length ? [0, ...list(spaces), ...list(beside)] : [])])
+  return complete([BUILDING_VERSION, ...numbers, ...solar(), ...summer, ...list(systems), 0, 0, 0, ...(beside.length || spaces.length || generations.length ? [0, ...list(spaces), ...list(beside), ...list(generations)] : [])])
 }
 
 /** Flats, and a house whose equipment needs the list of a building: the library divides a group by its number of homes, and calculates that mean home with the equipment of one. */
@@ -100,7 +101,7 @@ function numbersOfFlats({ building, declarations }, timetables) {
   const context = { group, usage: zone.usage, location: building.location, siteAltitude, coolTankRoom: namesOf('dh', declarations.comfortProfile).includes('TANK_ROOM_20C') }
   return inSummer(building, { opens: openedBays(bayOpenings), blinds: blindsIn('dh', namesOf('dh', declarations.comfortProfile)), timetables: timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction ?? 1, zone.usage === 2)), floorAboveGround, inlets: inletsOf(airInlets, group.id),
     summer: [...slowOf(inertia), ...emitterOf(declarations), ...fansOf(comfortEnhancement), 1, 1, ...heatersOf(declarations, context)],
-    systems: systemsOfFlats(system), beside: besideOf(declarations, context) })
+    systems: systemsOfFlats(system), beside: besideOf(declarations, context), generations: heatOfCoils([system]) })
 }
 
 /** What offices and teaching declare, but for what each figure reads by itself. */

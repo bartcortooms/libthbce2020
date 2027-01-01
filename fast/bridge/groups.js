@@ -96,7 +96,7 @@ export function dhOfGroups(shared, timetables) {
     })
     return zoneNumbers(zone, parts[0].declarations.floorAboveGround, onlyTimetable(zone.prepared, false, timetables), groups, parts.flatMap(({ declarations, own }) => systemsOfFlats(declarations.system, own)))
   })
-  const plants = plantsOf(every, shared, ({ declarations }) => declarations, (members, { meanGroup }) => plantInSummer(members, { group: meanGroup })), of = name => plants.flatMap(plant => plant[name]), generations = of('generations')
+  const plants = plantsOf(every, shared, ({ declarations }) => declarations, (members, { meanGroup }) => plantInSummer(members, { group: meanGroup })), of = name => plants.flatMap(plant => plant[name]), generations = [...of('generations'), ...heatOfCoils(every.map(({ declarations }) => declarations.system))]
   // The last list is that of the sources of heat, which no home has here.
   const buildings = shared.buildings ? [list(generations), 0, ...list(shared.buildings), generations.map(() => 0)].flat() : generations.length ? list(generations) : [], spaces = spacesOf(...every.map(({ whole }) => whole))
   return { rules, numbers: complete([BUILDING_VERSION, ...list(zones), ...list(of('heating')), ...list(of('water')), 0, ...(beside.length || buildings.length || spaces.length ? [0, ...list(spaces), ...list(beside), ...buildings] : [])]) }
