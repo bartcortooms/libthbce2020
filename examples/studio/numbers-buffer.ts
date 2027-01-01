@@ -1,5 +1,6 @@
 // The calculation behind a buffer tank in the heating: what it gets, gives and loses in a year and in an hour, and when it
 // could not keep up. A declaration can have such a tank as well as a described house.
+import { figuresOf } from './figures.ts'
 import { L, n, p, signed } from './i18n.ts'
 import { fold, label, row, table, totalRow, unit } from './ledger.ts'
 import type { EnergyHour } from '../../dist/index.js'
@@ -13,14 +14,6 @@ const wh = (value: number, sign = false) => [[sign ? signed(value, 0) : n(value,
 /** The tank as the calculation took it. */
 interface Ran {
   pairedSharedSystem?: { thc?: { bufferTank?: { volume: number; setpointC: number } } }
-}
-/** The method warns after more hours in a row than this (Annexe III, Eq. 1061). Shorter waits are made up for later. */
-const longestWait = 72
-const longestRun = (owed: ArrayLike<number>) => {
-  let longest = 0,
-    now = 0
-  for (let hour = 0; hour < owed.length; hour++) longest = Math.max(longest, (now = owed[hour] > 0 ? now + 1 : 0))
-  return longest
 }
 export function bufferTank(run: EnergyRun) {
   const year = run.report.finalEnergy.detail.annual.bufferTank,
@@ -59,7 +52,7 @@ export function bufferTank(run: EnergyRun) {
         ],
         { cls: 'narrow' }
       ),
-      longestRun(run.curves.energy.owed) > longestWait
+      figuresOf(run.report).tooLow
         ? p(
             'Ce ballon est trop petit ou trop froid pour suivre. La méthode compte pourtant les pièces comme chauffées : le Cep est trop bas ici.',
             'This tank is too small or too cool to keep up. The method still counts the rooms as warm: Cep is too low here.'

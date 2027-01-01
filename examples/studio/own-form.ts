@@ -71,6 +71,8 @@ import { overGarage } from './plan-upper.ts'
 import { nearest, Refused } from './plan-house.ts'
 import { brought, partOf, withoutPlan, withPart } from './plan-own.ts'
 import { garageLine, guessesOf, lostWords, placesWindows, wallsLine, windowsLine } from './plan-summary.ts'
+import { tooLowWords } from './figures.ts'
+import { chosenFigures } from './results.ts'
 import { rangeBox, undecided } from './own-range.ts'
 import { asksRecharge, hasTank, hoursOpen, rechargeable, rechargeHours } from './own-water.ts'
 import { airLimits } from './air-living.ts'
@@ -760,13 +762,8 @@ function bufferQuestions({ own, answers }: Described, inputs: Inputs) {
         [number('bufferLitres', answers), ' L'],
         mark(own, 'bufferLitres'),
         wrong('bufferLitres') ??
-          // From about this volume the tank kept up in the houses that we tried: see docs/buffer-tank.md.
-          (buffer.litres < 200
-            ? L(
-                'Un petit ballon peut paraître meilleur qu’il n’est : la méthode compte les pièces comme chauffées, même quand il ne suit pas.',
-                'A small tank can look better than it is: the method counts the rooms as warm, even when it cannot keep up.'
-              )
-            : null)
+          // Only a calculated year tells it. Until then nothing is said.
+          (chosenFigures(inputs, state.files, 'cep')?.tooLow ? h('b', tooLowWords()) : null)
       ),
       question(
         L('Température du ballon tampon', 'Temperature of the buffer tank'),

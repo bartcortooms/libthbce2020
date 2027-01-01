@@ -146,9 +146,10 @@ export function prepareHeatingBufferTank(tank: HeatingBufferTank, highestDepartu
     const deliveredWh = requestWh - drawn.left, aboveMaximumWh = drawn.cappedWh + mixed.capRemoved + pushed.withoutPlaceWh;
     const storedChangeWh = temperatures.reduce((sum, t, z) => sum + (t - previous.temperatures[z]!) * zoneCapacity, 0), residualWh = suppliedWh - deliveredWh - lossWh - aboveMaximumWh - storedChangeWh;
     if (Math.abs(residualWh) > 1e-3) throw new Error(`${LABEL} does not close its energy balance: ${residualWh} Wh.`);
+    const owedHours = countUndersizedHours(previous.owedHours, [drawn.left], restarting);
     const state: HeatingBufferState = Object.freeze({ temperatures, olderSensorTemperature: previous.temperatures[sensor]!, previousSensorLoss: watts(losses[sensor]!), ...(lastFlow && { lastFlow }),
-      belowSetpointHours: temperatures[3] < setpoint ? previous.belowSetpointHours + 1 : 0, owedHours: countUndersizedHours(previous.owedHours, [drawn.left], restarting), recoveredForNextHour: recovered(lossWh) });
-    return Object.freeze({ state, hour: Object.freeze({ operatingWaterC, chargeRequestWh, suppliedWh: wattHours(suppliedWh), deliveredWh: wattHours(deliveredWh), owedWh: wattHours(drawn.left), lossWh: wattHours(lossWh),
+      belowSetpointHours: temperatures[3] < setpoint ? previous.belowSetpointHours + 1 : 0, owedHours, recoveredForNextHour: recovered(lossWh) });
+    return Object.freeze({ state, hour: Object.freeze({ operatingWaterC, chargeRequestWh, suppliedWh: wattHours(suppliedWh), deliveredWh: wattHours(deliveredWh), owedWh: wattHours(drawn.left), owedHours, lossWh: wattHours(lossWh),
       aboveMaximumWh: wattHours(aboveMaximumWh), storedChangeWh: wattHours(storedChangeWh), drawnLitres: hotWaterLitres(drawn.litres), topC: kelvinToCelsius(temperatures[3]), residualWh: wattHours(residualWh) }) });
   };
   return Object.freeze({ setpointC, lossUa, initialState, plan, finish });

@@ -114,6 +114,12 @@ describe('a year with a buffer tank', () => {
   it('warns when a small and cool tank keeps the rooms waiting', async () => {
     const small = await yearOf(withTank(exampleHouse('air-water'), 45, { volume: 100 })), { annual } = small.finalEnergy.detail
     expect(kWh(annual.bufferTank.mostOwed)).toBeGreaterThan(100)
+    // The same count as the hours of the year give, one by one.
+    let longest = 0, now = 0
+    for (const { bufferTank: tank, services: { heating } } of small.hours.energy) { now = heating.remainingWh > 0 ? now + 1 : 0; expect(tank.owedHours).toBe(now); longest = Math.max(longest, now) }
+    expect(annual.bufferTank.longestOwed).toBe(longest)
+    expect(longest).toBeGreaterThan(72)
+    expect(floor.finalEnergy.detail.annual.bufferTank.longestOwed).toBeLessThanOrEqual(72)
     expect(small.diagnostics.messages.some(({ message }) => message.includes('The buffer tank left the heating short'))).toBe(true)
     expect(floor.diagnostics.messages).toEqual([])
   }, 60000)

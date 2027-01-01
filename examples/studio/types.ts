@@ -160,6 +160,8 @@ export interface Figures {
   dhOf?: readonly (number | undefined)[] | undefined
   /** These are of the fast calculation, and not of the library. */
   fast?: true
+  /** The method counts this Cep too low: see `tooLowWords`. */
+  tooLow?: true | undefined
 }
 /** The parts of the figures of a year, as far as a year without its hours tells them. */
 export interface MakeUp {
@@ -183,6 +185,8 @@ export interface Nearest {
   share?: number | undefined
   /** It is of the fast calculation. */
   fast?: true | undefined
+  /** It is under its ceiling only because it is counted too low, so that says nothing. */
+  tooLow?: true | undefined
 }
 /** The full record of the hours stays in the worker. */
 export type AnnualReport = Omit<Report, 'hours'> & {

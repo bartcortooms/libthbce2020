@@ -6,7 +6,7 @@ import { h } from './live.ts'
 import { L, n, fixed, signed, percent, p, upper } from './i18n.ts'
 import { state } from './store.ts'
 import { cepAccount, ceilingOf, isShort, spanOf } from './accounts.ts'
-import { figuresOf } from './figures.ts'
+import { figuresOf, staysLow } from './figures.ts'
 import { coilHeatOf, waterHeatersOf } from './curves.ts'
 import { machinesIn } from './building-energy.ts'
 import { annual, useNames } from './energy.ts'
@@ -196,7 +196,8 @@ function purchases(
 function ceilings(run: EnergyRun) {
   const { report } = run,
     max = (['cep', 'cepNr'] as const).map(key => ceilingOf(report, key)),
-    { values, limits, over } = figuresOf(report)
+    figures = figuresOf(report),
+    { values, limits, over } = figures
   if (max.some(item => !item) || limits.cepNr === undefined)
     return h(
       'div',
@@ -227,7 +228,11 @@ function ceilings(run: EnergyRun) {
     moved = ids.filter(id => max.some(item => Math.abs(share(item!, id)) > 1e-9)),
     none = ids.filter(id => !moved.includes(id))
   const room = (['cep', 'cepNr'] as const).map(key => [
-    h('span', { class: over[key] ? 'over' : 'under' }, fixed(limits[key]! - values[key]!, 2)),
+    h(
+      'span',
+      { class: over[key] ? 'over' : staysLow(figures, key) ? '' : 'under' },
+      fixed(limits[key]! - values[key]!, 2)
+    ),
     '.res'
   ])
   return table(
@@ -249,7 +254,12 @@ function ceilings(run: EnergyRun) {
         '− ' + fixed(values.cep),
         '− ' + fixed(values.cepNr)
       ]),
-      row([L('Reste (négatif : dépassement)', 'Left (negative: over)'), ...room])
+      row([
+        label(L('Reste (négatif : dépassement)', 'Left (negative: over)'), {
+          note: figures.tooLow ? L('avec un Cep compté trop bas', 'with a Cep counted too low') : ''
+        }),
+        ...room
+      ])
     ],
     {
       source: [

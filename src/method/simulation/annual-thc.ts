@@ -395,8 +395,8 @@ export interface ThCPeriodEnergy {
   /** Present only for the indirect tank; charge shortage is diagnostic, never an extra carry. */
   tankCharge?: { controllerRequest: WattHours; suppliedCharge: WattHours; unservedChargeDiagnostic: WattHours;
     deliveredDraw: WattHours; signedStandingLoss: WattHours; capSink: WattHours; storedEnergyChange: WattHours };
-  /** Only with a buffer tank for heating (AMB-632). `supplied` is the heat of the heat pump and `delivered` that of the circuit. */
-  bufferTank?: BufferTankLedger & { hoursOwed: number; mostOwed: WattHours };
+  /** Only with a buffer tank for heating (AMB-632). `supplied` is the heat of the heat pump and `delivered` that of the circuit. `longestOwed`: the most hours in a row with heat owed. Above 72 the Cep is too low. */
+  bufferTank?: BufferTankLedger & { hoursOwed: number; longestOwed: number; mostOwed: WattHours };
   /** REQ-080/081 CET generator ledger: ECS electricity = compressor + cycling + auxiliary (idle included). */
   thermodynamicWaterHeater?: ThermodynamicWaterHeaterPeriod;
   /** REQ-083 air/air heating ledger: heating electricity = compressor + cycling + auxiliary (idle included). */
@@ -1130,7 +1130,7 @@ const beginTankCharge = (): NonNullable<ThCPeriodEnergy['tankCharge']> => ({ con
   unservedChargeDiagnostic: wattHours(0), deliveredDraw: wattHours(0),
   signedStandingLoss: wattHours(0), capSink: wattHours(0), storedEnergyChange: wattHours(0) });
 interface BufferTankLedger { supplied: WattHours; delivered: WattHours; standingLoss: WattHours; aboveMaximum: WattHours; storedChange: WattHours }
-const beginBufferTank = (): NonNullable<ThCPeriodEnergy['bufferTank']> => ({ supplied: wattHours(0), delivered: wattHours(0), standingLoss: wattHours(0), aboveMaximum: wattHours(0), storedChange: wattHours(0), hoursOwed: 0, mostOwed: wattHours(0) });
+const beginBufferTank = (): NonNullable<ThCPeriodEnergy['bufferTank']> => ({ supplied: wattHours(0), delivered: wattHours(0), standingLoss: wattHours(0), aboveMaximum: wattHours(0), storedChange: wattHours(0), hoursOwed: 0, longestOwed: 0, mostOwed: wattHours(0) });
 function accumulateBufferTank({ bufferTank: period }: ThCPeriodEnergy, { bufferTank: hour }: ResidentialThCHour): void {
   if ((period === undefined) !== (hour === undefined)) throw new Error('Th-C period and hour must agree on the buffer tank for heating.');
   if (period === undefined || hour === undefined) return;
@@ -1138,6 +1138,7 @@ function accumulateBufferTank({ bufferTank: period }: ThCPeriodEnergy, { bufferT
   period.standingLoss = wattHours(period.standingLoss + hour.lossWh); period.aboveMaximum = wattHours(period.aboveMaximum + hour.aboveMaximumWh);
   period.storedChange = wattHours(period.storedChange + hour.storedChangeWh);
   if (hour.owedWh > 0) period.hoursOwed++;
+  period.longestOwed = Math.max(period.longestOwed, hour.owedHours);
   period.mostOwed = wattHours(Math.max(period.mostOwed, hour.owedWh));
 }
 function accumulate(period: ThCPeriodEnergy, row: ResidentialThCHour) {

@@ -7,7 +7,7 @@ import { hasColour } from './colours.ts'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { h, part } from './live.ts'
 import type { VNode } from 'preact'
-import { L, fixed, inFull, n, rich, upper } from './i18n.ts'
+import { L, fixed, inFull, lower, n, rich, upper } from './i18n.ts'
 import { attempt, change, describe, go, goOn, shown, startOf, state, yearBefore } from './store.ts'
 import { lossNames, monthsIn } from './budget.ts'
 import { changesBetween, inertiaNames, relevant } from './changes.ts'
@@ -22,7 +22,7 @@ import { rangeOf } from './ranges.ts'
 import { exacts, titles, wordsFor } from './options.ts'
 import { answered, canAssume, hasKinds, kindsOf, knownOf, questionsOf } from './kinds.ts'
 import { phone } from './screen.ts'
-import { computed, digits, mains, names, tightest } from './figures.ts'
+import { computed, digits, mains, names, tightest, tooLowWords } from './figures.ts'
 import { between, endsFor } from './ends.ts'
 import { drop, dropSoon, hold, letGo } from './hand.ts'
 import { shownFigures } from './results.ts'
@@ -639,6 +639,16 @@ const redNote = (seen: ({ key?: unknown } | undefined)[]) =>
           : '.'
       )
     : null
+/** Choices with a Cep that is counted too low: it looks better than it is. */
+function lowNote(list: readonly Choice[], isLow: (item: Choice) => boolean) {
+  const low = list.filter(isLow)
+  if (!low.length) return null
+  return h(
+    'small.foot',
+    low.length === list.length ? null : low.map(({ words }) => words[0]).join(', ') + L(' : ', ': '),
+    low.length === list.length ? tooLowWords() : lower(tooLowWords())
+  )
+}
 /** Takes a choice, or the answer to the question at `at` about its kind. An answer that was assumed can be confirmed. */
 function take(key: Offered, item: Choice, inputs: Inputs, seen: Inputs, at = 0) {
   if (key === 'joint') return attempt(key, { ...item.patch, psi: seen.psi })
@@ -924,6 +934,7 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
         )
       : null,
     redNote(seen),
+    lowNote(list, item => Boolean(figures(item, 'cep')?.tooLow)),
     exactly(key, tried ?? inputs),
     key === 'size' ? part(AnySize, { start: inputs, size: (tried ?? inputs).size }) : null,
     key === 'filing' ? part(FilingDate, { filing: inputs.filing }) : null

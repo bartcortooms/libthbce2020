@@ -437,6 +437,17 @@ describe('What an estimate says of a ceiling', () => {
     expect(standOf('bbio', undefined)).toBe('open')
   })
 
+  it('calls no house under its ceiling because its Cep is counted too low', () => {
+    const [low, sound, over] = [[0.5, true], [0.5], [2.4, true]].map(([share, tooLow]) => ({ ...year('cep', share), tooLow }))
+    expect([standOf('cep', [low]), standOf('cep', [sound]), standOf('cep', [over])]).toEqual(['low', 'under', 'over'])
+    expect(standOf('cep', [sound, low], true)).toBe('open')
+    expect(standOf('dh', [{ ...year('dh', 0.5), tooLow: true }])).toBe('under')
+    expect([tightest(low, 'cep').tooLow, tightest(over, 'cep').tooLow]).toEqual([true, undefined])
+    // More than 72 hours in a row: Annexe III, Eq. 1061.
+    const report = longestOwed => ({ limits: {}, finalEnergy: { status: 'computed', value: 1, detail: { annual: { bufferTank: { longestOwed } } } } })
+    expect([72, 73].map(hours => figuresOf(report(hours)).tooLow)).toEqual([undefined, true])
+  })
+
   it('states the same gaps in both languages', () => {
     vi.stubGlobal('document', { documentElement: {} })
     for (const [language, below, above] of [
@@ -511,6 +522,12 @@ describe('The two ceilings of Cep', () => {
     expect(effects[1].loss).toBeGreaterThan(wall.gain + wall.loss)
     expect(orderOf(effects)).toEqual({ better: ['solar', 'wall'], best: ['roof'], still: ['q4'] })
     expect(effectOf('wall', 'dh', home)).toBeUndefined()
+    // A choice whose Cep is counted too low is not the best one, and beside a house with such a Cep nothing is better.
+    const { patch, figures: before } = effectOf('wall', 'cep', home).best
+    remember({ ...inputs, ...patch }, { ...before, tooLow: true }, files)
+    expect(effectOf('wall', 'cep', home).best.patch).not.toEqual(patch)
+    remember(inputs, { ...effectOf('roof', 'cep', home).home, tooLow: true }, files)
+    expect(Object.keys(gives).map(key => effectOf(key, 'cep', home)).every(({ gain, loss }) => !gain && !loss)).toBe(true)
   })
 })
 

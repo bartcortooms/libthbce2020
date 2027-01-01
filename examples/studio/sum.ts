@@ -9,13 +9,25 @@ import { palette } from './color.ts'
 import { byUse, uses } from './curves.ts'
 import { annual, sourceOf, useNames } from './energy.ts'
 import { hasLift } from './home-words.ts'
-import { allowanceFrom, asOne, digits, figuresOf, names } from './figures.ts'
+import { allowanceFrom, asOne, digits, figuresOf, incomparable, names, tooLowWords } from './figures.ts'
 import { isNarrow } from './screen.ts'
 import { toView } from './view.ts'
 import { daysDrawn, theseDays } from './time.ts'
 import { legal, lengthOf, monthOfDay, rowsIn, sum } from './tools.ts'
 import type { Colour } from './color.ts'
-import type { Carrier, Computed, Curves, EnergyRun, Figure, HeatRun, Near, NeedRun, ShownRun, Use } from './types.ts'
+import type {
+  Carrier,
+  Computed,
+  Curves,
+  EnergyRun,
+  Figure,
+  Figures,
+  HeatRun,
+  Near,
+  NeedRun,
+  ShownRun,
+  Use
+} from './types.ts'
 
 /** The parts of a figure. `step(i)` is what an hour adds, in any unit: the parts of the bar grow with it. */
 type SumPart = [size: number, tone: Colour, name: string, calc: string, step: ((hour: number) => number) | undefined]
@@ -141,6 +153,9 @@ function firstThreshold({ house, report }: ShownRun): [value: number, label: str
     ]
   ]
 }
+/** A Cep that says too little says so right under it. */
+const countedLow = (fig: Figure, item: Figures) =>
+  incomparable(fig, item) ? h('p.tooLow', h('strong', tooLowWords())) : null
 export function total(run: ShownRun, before: ShownRun | undefined) {
   const { fig } = state as { fig: Figure },
     item = figuresOf(run.report),
@@ -176,6 +191,7 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
       style: { '--was': was === undefined ? '' : `calc(${at(was)} - 12px)` }
     },
     h('p', whole ? h('strong', whole + '. ') : null, rich(sentence(run, fig) + '.'), ' ', toNumbers()),
+    countedLow(fig, item),
     h(
       'div.sumBar',
       {
