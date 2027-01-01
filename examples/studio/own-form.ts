@@ -73,6 +73,8 @@ import { garageLine, guessesOf, lostWords, placesWindows, wallsLine, windowsLine
 import { rangeBox, undecided } from './own-range.ts'
 import { asksRecharge, hasTank, hoursOpen, rechargeable, rechargeHours } from './own-water.ts'
 import { airLimits } from './air-living.ts'
+import { groundTrouble, type GroundKey } from './ground-values.ts'
+import { groundOf } from './own-ground.ts'
 import { coldOf, garageWords, unitWords } from './equipment-notes.ts'
 import { inGarage } from './garage-water.ts'
 import { extractWords, onExtract } from './extract-water.ts'
@@ -184,9 +186,9 @@ function orSay(key: Answer, change: (own: Own) => Own, more: () => string = () =
     )
   }
 }
-const answer = (patch: Partial<Answers>) => orSay(Object.keys(patch)[0] as Answer, own => ({ ...own, ...patch }))
+export const answer = (patch: Partial<Answers>) => orSay(Object.keys(patch)[0] as Answer, own => ({ ...own, ...patch }))
 /** Back to what the page assumes. */
-const forget = (keys: readonly Answer[]) =>
+export const forget = (keys: readonly Answer[]) =>
   orSay(keys[0], own => Object.fromEntries(Object.entries(own).filter(([key]) => !keys.includes(key as Answer))) as Own)
 
 /** An answer that is a setting of the page as well, or that setting back at what the page assumes. */
@@ -196,11 +198,11 @@ const settle = (key: Decision, patch: Partial<Inputs>, known: boolean) =>
 // ---- The questions
 type NumberAnswer = Exclude<keyof typeof limits, never>
 /** Says that an answer is assumed. One that was given needs no word: an emptied number is assumed again. */
-const assumedMark = () => h('span.assumed', L('supposé', 'assumed'))
+export const assumedMark = () => h('span.assumed', L('supposé', 'assumed'))
 const mark = (own: Own, ...keys: Answer[]) => (keys.some(key => own[key] !== undefined) ? null : assumedMark())
 const question = (label: Child, id: string, field: Child, tag: Child, note?: Child) =>
   h('div.ask', h('label', { for: id }, label), tag, h('span.field', field), note ? h('small', note) : null)
-function number(key: NumberAnswer, answers: Answers, name?: string) {
+export function number(key: NumberAnswer, answers: Answers, name?: string) {
   const [min, max, step] = limits[key]
   return field(
     'own-' + key,
@@ -244,7 +246,7 @@ function number(key: NumberAnswer, answers: Answers, name?: string) {
     }
   )
 }
-const wrong = (...keys: Answer[]) =>
+export const wrong = (...keys: Answer[]) =>
   fault && keys.includes(fault.key) ? h('small.bad', { role: 'alert' }, fault.words) : null
 /** What the plan has answered: words in the place of the field. */
 const answered = (label: string, words: Child, note?: Child) =>
@@ -615,10 +617,17 @@ function checkApart(own: Own, inputs: Inputs) {
       L(`Au moins ${n(apart.least, 1)} m² : la zone de l’unité a ${reach} m² au plus.`, `At least ${n(apart.least, 1)} m²: the unit can serve ${reach} m² at most.`) // prettier-ignore
     )
 }
+export const groundQuestions: readonly GroundKey[] = ['pumpCop', 'probeM', 'groundWinter', 'groundSummer', 'floorWater', 'floorLimit'] // prettier-ignore
+/** Refuses temperatures that do not go together. */
+function checkGround(own: Own) {
+  const why = groundTrouble(own)
+  if (why) throw new Refused(why)
+}
 const checks: Partial<Record<NumberAnswer, (own: Own, inputs: Inputs) => void>> = {
   living: checkLiving,
   baths: checkBaths,
-  apart: checkApart
+  apart: checkApart,
+  ...Object.fromEntries(groundQuestions.map(key => [key, checkGround]))
 }
 /** The rooms around an air unit in the living room, and the heat that this room needs in the cold. */
 function airQuestions({ own, answers }: Described, inputs: Inputs) {
@@ -901,12 +910,18 @@ const ofEquipment: Partial<Record<Answer, (inputs: Inputs) => boolean>> = {
 export function assumed(inputs: Inputs) {
   const described = describedBy(inputs),
     { own, answers, plan } = described,
-    // What the plan says is counted on the plan.
-    drawn: readonly string[] = [...(plan ? lengthKeys : []), ...(placesWindows(described) ? glassKeys : [])],
-    slopes = answers.storeys === 'slopes'
+    // Counted apart: what the plan says, on the plan, and the questions about a heat pump on the ground, which depend on
+    // the answers.
+    elsewhere: readonly string[] = [
+      ...groundQuestions,
+      ...(plan ? lengthKeys : []),
+      ...(placesWindows(described) ? glassKeys : [])
+    ],
+    slopes = answers.storeys === 'slopes',
+    ground = groundOf(inputs)
   const asked = answerKeys.filter(key => {
     // How the roof ends is no question of the form: only the plan offers it, and gables are the usual answer.
-    if (key === 'ends' || drawn.includes(key)) return false
+    if (key === 'ends' || elsewhere.includes(key)) return false
     const side = sideNames.find(name => key.startsWith(name) && key !== 'front')
     if (side && key.endsWith('Away')) return ['house', 'trees'].includes(answers[`${side}Beside`])
     if (side && key.endsWith('Shift')) return answers[`${side}Beside`] === 'joined'
@@ -919,6 +934,8 @@ export function assumed(inputs: Inputs) {
   return (
     asked.filter(key => own[key] === undefined).length +
     guessesOf(described) +
+    ground.keys.length -
+    ground.given +
     decisions.filter(key => relevant(key, inputs) && !own.decided?.includes(key)).length
   )
 }
