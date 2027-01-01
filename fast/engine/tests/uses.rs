@@ -249,6 +249,8 @@ fn a_health_establishment_by_day() {
 #[test]
 fn a_workshop() {
     other("workshop", 0.0);
+    // With a production area the rule for single rooms changes nothing.
+    other_by("workshop", 0.0, DAYLIGHT_BY_ROOM);
 }
 
 /// Use 9, and 8 with less air and hot water: people at night only, whose shutters and windows are those of homes, and no air between the storeys. Half of a window is in reach at night where there is noise.

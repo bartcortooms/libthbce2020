@@ -1,4 +1,4 @@
-import type { UsageType } from '../../core/building/types.js';
+import { UsageType } from '../../core/building/types.js';
 import { hasSummer, isHome, type UseWithSummer } from '../../core/internal-gains/use-scenarios.js';
 import { HOURS_PER_DAY, HOURS_PER_YEAR, scenarioTime } from '../../core/calendar/conventional-calendar.js';
 import { SimulationMode } from '../../core/modes/types.js';
@@ -176,8 +176,8 @@ export function calculateResidentialDhRawComfortInputs(
     // AMB-160: legal time at the start of the hour, so the day of Eq. 2544 runs from 7:00 to 23:00.
     const legalHour = scenarioTime(hour.endHour - 1).hourOfDay;
     let comfortTemperature = scenario.occupiedCoolingSetpoint;
-    // The night rule names homes and health establishments with beds only (p. 1401). Offices and teaching adapt in all hours.
-    if (!isHome(input.usage) || (legalHour > 6 && legalHour <= 22)) {
+    // The night rule names homes and residential care only (p. 1401, AMB-674). All other uses adapt in all hours.
+    if (!(isHome(input.usage) || input.usage === UsageType.CARE_HOME) || (legalHour > 6 && legalHour <= 22)) {
       // The affine law is defined in Celsius; convert explicitly at this boundary.
       const adaptiveTemperature = celsiusToKelvin(
         celsius(0.33 * kelvinToCelsius(hour.rollingOutdoorTemperature) + 20.8)

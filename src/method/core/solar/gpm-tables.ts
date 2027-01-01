@@ -279,6 +279,34 @@ export const VOLET_DEROGATION_RESTAURANT: DerogationMatrices = {
 /** @source ✅ Annexe III §5.9.3.3.1, Figure 40-1 (p. 201): roller blinds of restaurants worked by hand. Night with people and without. */
 export const STORE_ENROULABLE_MANUAL_RESTAURANT: ManualVoletMatrices = withNights(STORE_ENROULABLE_MANUAL_BUREAU, [0.10, 0.80], [0.10, 0.90]);
 
+/** @source ✅ Annexe III §5.9.3.3.1, Figure 37-2 (p. 199): shutters of the night part of health establishments, new in the edition of 2026. */
+export const VOLET_MANUAL_HOSPITAL: ManualVoletMatrices = {
+  nonMotorized: {
+    occ: {
+      Rprot0: bySeason(0.15, 0.15, 0.20, 0.25), Eclman: bySeason(60000, 80000, 40000, 40000),
+      RprotWithPm2: bySeason(0.15, 0.15, 0.20, 0.40), nightRprot: 0.80, Ecl2: secondBlind(60000, 80000, 40000),
+    },
+    inocc: { RprotDay: bySeason(0.20, 0.20, 0.20, 0.40), nightRprot: 0.70 },
+  },
+  motorized: {
+    occ: {
+      Rprot0: bySeason(0.10, 0.10, 0.20, 0.30), Eclman: bySeason(60000, 80000, 30000, 30000),
+      RprotWithPm2: bySeason(0.10, 0.10, 0.20, 0.40), nightRprot: 0.90, Ecl2: secondBlind(60000, 80000, 30000),
+    },
+    inocc: { RprotDay: bySeason(0.10, 0.10, 0.20, 0.50), nightRprot: 0.80 },
+  },
+};
+export const VOLET_DEROGATION_HOSPITAL: DerogationMatrices = {
+  sansDetecteur: {
+    Rprot0: bySeason(0.10, 0.10, 0.20, 0.30), Eclman: bySeason(60000, 80000, 30000, 30000),
+    RprotWithPm2: bySeason(0.10, 0.10, 0.20, 0.50), nightRprot: 0.80, Ecl2: secondBlind(80000, 80000, 20000),
+  },
+  avecDetecteur: {
+    Rprot0: bySeason(0.10, 0.10, 0.20, 0.30), Eclman: bySeason(60000, 80000, 20000, 20000),
+    RprotWithPm2: bySeason(0.10, 0.10, 0.20, 0.50), nightRprot: 0.90, Ecl2: secondBlind(80000, 80000, 20000),
+  },
+};
+
 /*
  * « Autres usages » (uses 17, 18, 22 to 25 and 28 of Figure 34): Figures 37-3 (p. 199) and 40-3 (p. 202), new in the edition of 2026. Every row
  * prints the same: 20 % closed by day whatever the season, 200 000 lux, and one ratio for all nights, 80 % for shutters and 20 % for roller blinds.

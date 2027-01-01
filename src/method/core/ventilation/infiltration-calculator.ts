@@ -450,7 +450,7 @@ function roofCoefficientBySlope({ envelope }: Building, zone: Building['zones'][
 /**
  * §5.6.3.1.4: « Si i_hebergement = 1 (usage d'habitation ou d'hébergement)
  * ou h_zone < 3 (m), alors δ_permea_verticale = 0 […] Sinon
- * δ_permea_verticale = 1 ». i_hebergement = 1 for homes and hotels at night (§4.1.3.2
+ * δ_permea_verticale = 1 ». i_hebergement = 1 for homes, hotels at night and the two kinds of health establishments with beds (§4.1.3.2
  * Tableau 4), so they are δ = 0 at every h_zone, including heights ≥ 3 m.
  */
 export function resolveVerticalPermeabilityIndicator(usage: UsageType, zoneHeightM: number, hypothesis?: AirBetweenStoreys): 0 | 1 {
@@ -503,8 +503,8 @@ export function resolveDefectHeights(usage: UsageType, zoneHeightM: number, hypo
  * doors (§5.6.3.1.3). The explicit winter declaration owns that conjunction;
  * neither a summer group flag nor missing input supplies it.
  */
-/** ✅ Table 22 (p. 144): air crosses no hotel at night. Flats say it themselves. */
-const NOT_CROSSED: ReadonlySet<UsageType> = new Set([UsageType.HOTEL_NIGHT, UsageType.LARGE_HOTEL_NIGHT]);
+/** ✅ Table 22 (p. 144): air crosses no hotel at night and no care home, and it crosses the night part of a health establishment (AMB-674). Flats say it themselves. */
+const NOT_CROSSED: ReadonlySet<UsageType> = new Set([UsageType.HOTEL_NIGHT, UsageType.LARGE_HOTEL_NIGHT, UsageType.CARE_HOME]);
 export const airCrossesInWinter = (usage: UsageType): boolean => !NOT_CROSSED.has(usage);
 
 export function resolveWinterInfiltrationTraversance(usage: UsageType, declared: boolean | undefined): boolean {

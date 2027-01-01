@@ -31,6 +31,8 @@ const kinds = {
   // Bedrooms, circulation and toilets.
   8: { field: 'Locaux_Hotel_1etoile_Nuit', rooms: [1, 1, 0, 2], flow: 300, empty: 300, permit: '2026-07-06' },
   9: { field: 'Locaux_Hotel_4etoile_Nuit', rooms: [1, 1, 0, 2], flow: 200, empty: 220, permit: '2026-07-06' },
+  19: { field: 'Locaux_Residence_Medicalisee', rooms: [2, 5, 1, 3], flow: 450, empty: 450, permit: '2026-07-06' },
+  20: { field: 'Locaux_Hopital_partie_nuit', rooms: [0, 4, 3, 2], flow: 450, empty: 450, permit: '2026-07-06' },
   18: { field: 'Locaux_Vestiaires', rooms: [0, 1, 2, 1], flow: 670, empty: 670, permit: '2026-07-06' },
   28: { field: 'Locaux_Gymnase_salle_de_sport_prive', rooms: [1, 4, 0, 3], flow: 300, permit: '2026-07-06' }
 }

@@ -6,7 +6,32 @@ import type { Figure } from './types.ts'
 
 /** Annexe III, Tableau 4. */
 export type UseWithoutHomes =
-  3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28
+  | 3
+  | 4
+  | 5
+  | 6
+  | 7
+  | 8
+  | 9
+  | 10
+  | 11
+  | 12
+  | 13
+  | 14
+  | 15
+  | 16
+  | 17
+  | 18
+  | 19
+  | 20
+  | 21
+  | 22
+  | 23
+  | 24
+  | 25
+  | 26
+  | 27
+  | 28
 /** On how little the figures rest: `few` stands beside them, `far` has the amounts, for who asks why there are two. */
 interface Compared {
   few: string
@@ -425,6 +450,43 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
       'offices, circulation, toilets, breakfast room, seminar rooms, bar'
     ),
     compared: noStudyOf('d’hôtel', 'a hotel')
+  }),
+  19: () => ({
+    title: L('Un établissement sanitaire avec hébergement.', 'A care home.'),
+    kind: L('établissement sanitaire avec hébergement', 'care home'),
+    sized: area => L(`${area} d’établissement sanitaire avec hébergement`, `a care home of ${area}`),
+    ofOne: L('d’un établissement sanitaire avec hébergement', 'of a care home'),
+    the: L('l’établissement', 'the care home'),
+    of: L('de l’établissement', 'of the care home'),
+    inside: L('dans l’établissement', 'in the care home'),
+    this: L('cet établissement', 'this care home'),
+    assumedEmpty: L('établissement supposé vide', 'building assumed empty'),
+    empty: L('établissement vide', 'empty building'),
+    occupied: L('établissement occupé', 'building in use'),
+    rooms: L(
+      'chambres, salles communes, bureaux, circulations, sanitaires, locaux de service',
+      'bedrooms, common rooms, offices, circulation, toilets, service rooms'
+    ),
+    compared: noStudyOf('d’établissement sanitaire avec hébergement', 'a care home')
+  }),
+  20: () => ({
+    title: L('Un établissement de santé, partie nuit.', 'A health establishment, its night part.'),
+    kind: L('établissement de santé, partie nuit', 'health establishment, night part'),
+    sized: area =>
+      L(`${area} d’établissement de santé, partie nuit`, `the night part of a health establishment (${area})`),
+    ofOne: L('d’un établissement de santé', 'of a health establishment'),
+    the: L('l’établissement de santé', 'the health establishment'),
+    of: L('de l’établissement de santé', 'of the health establishment'),
+    inside: L('dans l’établissement de santé', 'in the health establishment'),
+    this: L('cet établissement de santé', 'this health establishment'),
+    assumedEmpty: L('établissement supposé vide', 'building assumed empty'),
+    empty: L('établissement vide', 'empty building'),
+    occupied: L('établissement occupé', 'building in use'),
+    rooms: L(
+      'chambres, salles de soins, salles d’attente et de consultation, bureaux, aire de production, circulations, sanitaires, douches',
+      'bedrooms, care rooms, waiting and consulting rooms, offices, production area, circulation, toilets, showers'
+    ),
+    compared: noStudyOf('d’établissement de santé', 'a health establishment')
   }),
   21: () => ({
     title: L('Un établissement de santé, partie jour.', 'A health establishment, its day part.'),

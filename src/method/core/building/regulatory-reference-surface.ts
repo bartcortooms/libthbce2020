@@ -161,6 +161,18 @@ const USAGE_DEFINITIONS: Readonly<Record<number, RegulatoryUsageDefinition>> = {
     surfaceBasis: 'SU',
     residential: false,
   },
+  [UsageType.CARE_HOME]: {
+    usage: UsageType.CARE_HOME,
+    label: 'établissement sanitaire avec hébergement',
+    surfaceBasis: 'SU',
+    residential: false,
+  },
+  [UsageType.HEALTH_NIGHT]: {
+    usage: UsageType.HEALTH_NIGHT,
+    label: 'établissement de santé, partie nuit',
+    surfaceBasis: 'SU',
+    residential: false,
+  },
   [UsageType.CHANGING_ROOMS]: {
     usage: UsageType.CHANGING_ROOMS,
     label: 'vestiaires seuls',

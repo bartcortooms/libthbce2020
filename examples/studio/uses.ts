@@ -26,6 +26,8 @@ const codes: Record<number, Use> = {
   9: 'large-hotel-night',
   10: 'hotel-day',
   11: 'large-hotel-day',
+  19: 'residential-care',
+  20: 'health-night',
   21: 'health-day',
   22: 'airport',
   23: 'industry-three-shifts',
@@ -58,6 +60,8 @@ const uses: readonly Use[] = [
   'large-hotel-night',
   'hotel-day',
   'large-hotel-day',
+  'residential-care',
+  'health-night',
   'health-day',
   'airport',
   'industry-three-shifts',
@@ -343,6 +347,28 @@ const names: Record<Use, () => UseNames> = {
     inStudy: L('La partie jour de l’hôtel de l’étude', 'The day part of the hotel of the study'),
     sized: area => L(`${area} d’hôtel, partie jour`, `the day part of a hotel (${area})`),
     among: L('un hôtel de 3 à 5 étoiles, partie jour', 'a hotel of 3 to 5 stars, day part')
+  }),
+  'residential-care': () => ({
+    title: L('Santé, avec hébergement', 'Care home'),
+    the: L('l’établissement sanitaire avec hébergement', 'the care home'),
+    of: L('de l’établissement sanitaire avec hébergement', 'of the care home'),
+    own: L('de l’établissement sanitaire avec hébergement', 'of the care home'),
+    inStudy: L('L’établissement sanitaire avec hébergement de l’étude', 'The care home of the study'),
+    sized: area => L(`${area} d’établissement sanitaire avec hébergement`, `a care home of ${area}`),
+    among: L('un établissement sanitaire avec hébergement', 'a care home')
+  }),
+  'health-night': () => ({
+    title: L('Santé, partie nuit', 'Health, night part'),
+    the: L('la partie nuit de l’établissement de santé', 'the night part of the health establishment'),
+    of: L('de la partie nuit de l’établissement de santé', 'of the night part of the health establishment'),
+    own: L('de la partie nuit de l’établissement de santé', 'of the night part of the health establishment'),
+    inStudy: L(
+      'La partie nuit de l’établissement de santé de l’étude',
+      'The night part of the health establishment of the study'
+    ),
+    sized: area =>
+      L(`${area} d’établissement de santé, partie nuit`, `the night part of a health establishment (${area})`),
+    among: L('un établissement de santé, partie nuit', 'a health establishment, night part')
   }),
   'health-day': () => ({
     title: L('Santé, partie jour', 'Health, day part'),

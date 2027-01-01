@@ -5,7 +5,7 @@ The official text of Th-BCE 2020 leaves questions open. We chose an answer to ea
 - **A doubt is about the evidence, not about the size of the effect.** The two are shown apart.
 - **The effect** is the change in the yearly results of invented houses when only this answer changes. It says where an answer matters, never which answer is right. Bbio is the need for heating, cooling and light in points, Cep the use of primary energy in kWh/m², DH the discomfort in summer in degree-hours. “Cep +0.09 on 81” means that a Cep of 81 becomes 81.09.
 - **Not measured** means that our buildings do not have the equipment. **Not calculated** means that no formula exists for that answer. Neither means that there is no effect.
-- **Nothing here is measured against the official engine or against any other program**, our own library included. Every number compares this specification with itself, with one answer changed.
+- **Nothing here is measured against the official engine or against any other program**, our own library included. Every number compares this specification with itself, with one answer changed. What is known of the official engine stands on a page of its own, [Which readings do official results fit?](../docs/readings-and-results.md). It changes no choice here.
 - **A reader or judge** is an AI agent that saw only the official pages. All are language models of one family.
 - **Changes together** names the readings that rest on the same question. The effect is then that of all of them, as far as our houses use them and they have a formula.
 

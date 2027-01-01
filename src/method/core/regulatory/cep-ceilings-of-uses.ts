@@ -1,7 +1,7 @@
 /**
- * The highest Cep and Cep,nr of restaurants, shops, libraries, crèches, changing rooms, hotels, the day part of health establishments, airports, industry, sports halls and school canteens, for permits from 1 May 2026. That of homes is in the calculators of their maxima.
- * @source ✅ Annexe à l'article R.172-4, II.II and III.II.6, 8 to 18 and 21 to 28: the table of the means, and Mcgéo, Mcsurf_tot and Mccat of each use. Mccombles, Mcsurf_moy and, from July 2026, McHSP are 0.
- * The edition from 1 May 2026 and the one from 1 July 2026 have the same values (AMB-646, AMB-643, AMB-662, AMB-664, AMB-666, AMB-668, AMB-670 and AMB-672).
+ * The highest Cep and Cep,nr of restaurants, shops, libraries, crèches, changing rooms, hotels, residential care, health establishments, airports, industry, sports halls and school canteens, for permits from 1 May 2026. That of homes is in the calculators of their maxima.
+ * @source ✅ Annexe à l'article R.172-4, II.II and III.II.6, 8 to 28: the table of the means, and Mcgéo, Mcsurf_tot and Mccat of each use. Mccombles, Mcsurf_moy and, from July 2026, McHSP are 0.
+ * The edition from 1 May 2026 and the one from 1 July 2026 have the same values (AMB-646, AMB-643, AMB-662, AMB-664, AMB-666, AMB-668, AMB-670, AMB-672 and AMB-674).
  */
 import { UsageType } from '../building/types.js';
 import { getAltitudeBand } from './climate-zones.js';
@@ -148,6 +148,22 @@ const ceilings: Partial<Record<UsageType, Means>> = {
       '>800m': [0.35, 0.35, 0.35, 0.25, 0.25, 0.2, 0.25, 0.1],
     },
     area: { amount: 81, perM2: 0.081, upToM2: 1000 },
+  },
+  [UsageType.CARE_HOME]: {
+    cep: 252, cepNr: 190,
+    geography: {
+      '<400m': [0.1, 0.1, 0.05, 0, 0, -0.05, 0, -0.05],
+      '400-800m': [0.25, 0.25, 0.2, 0.15, 0.15, 0.1, 0.1, -0.05],
+      '>800m': [0.4, 0.4, 0.35, 0.3, 0.35, 0.2, 0.25, 0.1],
+    },
+  },
+  [UsageType.HEALTH_NIGHT]: {
+    cep: 302, cepNr: 274,
+    geography: {
+      '<400m': [0.05, 0.05, 0.1, 0, 0, 0.05, 0.1, 0.1],
+      '400-800m': [0.05, 0.1, 0.1, 0.05, 0.05, 0.05, 0.1, 0.05],
+      '>800m': [0.1, 0.15, 0.15, 0.1, 0.1, 0.1, 0.1, 0.05],
+    },
   },
   [UsageType.SHOP]: {
     cep: 182, cepNr: 163,
