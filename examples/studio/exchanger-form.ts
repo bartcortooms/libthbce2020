@@ -2,7 +2,7 @@
 // What the method counts without one is said above it, for every house.
 import { L } from './i18n.ts'
 import { exchangerOf } from './own-machine.ts'
-import { choiceRow, productFold, valueRow } from './product-form.ts'
+import { proofRow, productFold, valueRow } from './product-form.ts'
 import type { Child } from './dom.ts'
 import type { Inputs } from './types.ts'
 
@@ -17,13 +17,9 @@ export function exchangerForm(key: string, inputs: Inputs): Child {
     L('Le certificat de votre échangeur', 'The certificate of your exchanger'),
     exchanger,
     () => [
-      choiceRow(
+      proofRow(
         'exchanger',
         inputs,
-        [
-          ['declared', L('non', 'no')],
-          ['certified', L('oui', 'yes')]
-        ],
         L(
           'd’un organisme accrédité, d’après l’essai NF EN 13141-7 ; la fiche du fabricant ne suffit pas',
           'from an accredited body, by the test of EN 13141-7; the data sheet of the maker is not enough'
