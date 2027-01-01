@@ -2267,6 +2267,31 @@ fn the_office() {
     compare(&a, year("Th-C").get("year").unwrap(), year("Th-C").get("checks").unwrap());
 }
 
+/// Fixed lamps of 5 W/m² that need nothing for a lux, the least of Table 77 (p. 477), are enough: people add no lamps, as with those that give exactly the 500 lx asked for (p. 481).
+#[test]
+fn an_office_whose_lamps_are_enough() {
+    let mut s = site();
+    let j = read(&format!("{BUILDINGS}/{OFFICE}-house.json"));
+    const ENOUGH: Kinds = &[
+        ("office", 0.62, 0.8, [5.0, 0.1, 1.0, 2.0, 2.0, 500.0, 0.01]),
+        ("meeting-room", 0.12, 0.7, [6.0, 0.1, 4.0, 2.0, 1.0, 0.0, 0.0]),
+        ("circulation", 0.22, 0.15, [3.0, 0.1, 3.0, 1.0, 1.0, 0.0, 0.0]),
+        ("toilets", 0.04, 0.0, [4.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]),
+    ];
+    const FREE: Kinds = &[
+        ("office", 0.62, 0.8, [5.0, 0.1, 1.0, 2.0, 2.0, 500.0, 0.0]),
+        ("meeting-room", 0.12, 0.7, [6.0, 0.1, 4.0, 2.0, 1.0, 0.0, 0.0]),
+        ("circulation", 0.22, 0.15, [3.0, 0.1, 3.0, 1.0, 1.0, 0.0, 0.0]),
+        ("toilets", 0.04, 0.0, [4.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]),
+    ];
+    let [enough, free, before] = [ENOUGH, FREE, OFFICE_ROOMS].map(|rooms| {
+        let v = work(&mut s, &j, &Work { rooms, ..office() });
+        s.run(&v)
+    });
+    assert_eq!(enough, free);
+    assert!(free[6] < before[6]);
+}
+
 /// The same rules as in `uses.rs`, in the office with its balanced unit. The unit blows in air of 1.2 · 293 in place of 1.2 · 292 kg·K/m³ and without the factor for its moisture, up to 1 % more kilograms. They come from its exchanger, and as much less enters through the leaks from outdoors, so the heating falls a little.
 #[test]
 fn rules_for_an_office() {
