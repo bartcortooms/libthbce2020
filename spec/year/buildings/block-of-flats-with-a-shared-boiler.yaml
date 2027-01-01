@@ -205,12 +205,14 @@ given:
   - { in: [Th-C, Th-D], input: demand-of-a-group-on-the-generators@crossing-flats.Rat_surf_dess, is: 'all_of(own([losses-of-the-shared-heating-pipes@building.Rat_surf_dess_ch]))' }      # the share of this group only
   - { in: [Th-C], input: demand-shares-of-a-generation@crossing-flats/heating.Rat_bes_dp_gr, is: 'all_of(own([losses-of-the-shared-heating-pipes@building.Rat_bes_prim_ch]))' }
   - { in: [Th-C], input: demand-shares-of-a-generation@crossing-flats/hot-water.Rat_bes_dp_gr, is: 'all_of(own([hot-water-pipes-between-groups@building.Rat_besoins_prim_e]))' }
+  - { in: [Th-C, Th-D], input: recovered-losses@crossing-flats.Rat_surf_dp, is: 'all_of(own([losses-of-the-shared-heating-pipes@building.Rat_surf_dess_ch]))' }      # the area that the pipes serve in this group (Eq. 891, p. 593)
   - { in: [Th-C, Th-D], input: recovered-losses@crossing-flats.Rat_surface_prim_e, is: 'all_of(own([hot-water-pipes-between-groups@building.Rat_surface_prim_e]))' }      # the networks of this group only
   - { input: group-heat-balance@one-sided-flats/convective-power.phi_sys_conv, is: 1800 }      # the trial runs: 10 W for each m² (p. 319)
   - { input: group-gains@one-sided-flats/radiant-power.phi_sys_rad, is: 1800 }
   - { in: [Th-C, Th-D], input: demand-of-a-group-on-the-generators@one-sided-flats.Rat_surf_dess, is: 'all_of(own([losses-of-the-shared-heating-pipes@building.Rat_surf_dess_ch]))' }      # the share of this group only
   - { in: [Th-C], input: demand-shares-of-a-generation@one-sided-flats/heating.Rat_bes_dp_gr, is: 'all_of(own([losses-of-the-shared-heating-pipes@building.Rat_bes_prim_ch]))' }
   - { in: [Th-C], input: demand-shares-of-a-generation@one-sided-flats/hot-water.Rat_bes_dp_gr, is: 'all_of(own([hot-water-pipes-between-groups@building.Rat_besoins_prim_e]))' }
+  - { in: [Th-C, Th-D], input: recovered-losses@one-sided-flats.Rat_surf_dp, is: 'all_of(own([losses-of-the-shared-heating-pipes@building.Rat_surf_dess_ch]))' }      # the area that the pipes serve in this group (Eq. 891, p. 593)
   - { in: [Th-C, Th-D], input: recovered-losses@one-sided-flats.Rat_surface_prim_e, is: 'all_of(own([hot-water-pipes-between-groups@building.Rat_surface_prim_e]))' }      # the networks of this group only
   # each draw starts from what the draw before it left. The links hold for the first draw
   - { in: [Th-C, Th-D], input: tank-draw@tank/draw-2|draw-3|draw-4.theta_b1_before, is: '[tank-zones@tank.theta_b1]' }
@@ -672,16 +674,6 @@ data:
     in: [Th-C, Th-D]
     source: "the one shared network for heating and the one generation serve both groups, and the group takes its share by floor area (pp. 1338 and 1339)"
     values: { phi_vent_loc_vc: 0, phi_th_BA_vc: 0, phi_dec_vc_sto: [], phi_dec_vc_gnr: [], phi_pertes_vc_em: [], W_aux_vent_em: [] }
-  - at: crossing-flats
-    component: recovered-losses
-    in: [Th-C, Th-D]
-    source: "its floor area divided by that of both groups: 300 or 180 of 480 m² (the reading area-share-of-heating-networks)"
-    values: { Rat_surf_dp: [0.625] }
-  - at: one-sided-flats
-    component: recovered-losses
-    in: [Th-C, Th-D]
-    source: "its floor area divided by that of both groups: 300 or 180 of 480 m² (the reading area-share-of-heating-networks)"
-    values: { Rat_surf_dp: [0.375] }
   - at: lift
     component: lifts
     in: [Th-C]

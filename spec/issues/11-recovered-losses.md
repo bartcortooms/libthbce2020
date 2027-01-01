@@ -43,7 +43,7 @@ Status: Units. It changes no result with a time step of one hour.
 
 ### Which areas give the share of a group in a shared hot water network?
 
-[Heat from pipes, tanks, pumps and fans that warms a group](../components/recovered-losses.yaml), `area-share-of-hot-water-networks` · Pages 1033, 1039 and 1076 against pp. 1335 and 1338
+[Heat from pipes, tanks, pumps and fans that warms a group](../components/recovered-losses.yaml), `area-share-of-hot-water-networks` · Eqs. 1737 and 1738, pp. 1078 and 1079, with pp. 1033, 1039 and 1076, against pp. 1335 and 1338
 
 - `served-by-hot-water` **(chosen)**: The areas that the hot water emitters on that network serve, in this group and in all groups.
 - `whole-groups`: The whole floor areas of the groups.
@@ -63,12 +63,12 @@ Status: No official answer known.
 
 ### Which areas give the share of a group in a shared heating or cooling network?
 
-[Heat from pipes, tanks, pumps and fans that warms a group](../components/recovered-losses.yaml), `area-share-of-heating-networks` · Table 324, p. 1335, and pp. 592 and 1338 against pp. 591 and 1039
+[Heat from pipes, tanks, pumps and fans that warms a group](../components/recovered-losses.yaml), `area-share-of-heating-networks` · Eqs. 890 to 892, p. 593, with pp. 591 and 1039, against pp. 592, 1335 and 1338
 
-- `whole-groups` **(chosen)**: The floor area of the group, over that of all groups on the network.
-- `served-area`: The area that the network serves in the group, over all that it serves, apart for heating and for cooling.
+- `served-area` **(chosen)**: The area that the network serves in the group, over all that it serves, apart for heating and for cooling.
+- `whole-groups`: The floor area of the group, over that of all groups on the network.
 
-In 2012: Both kinds of ratio, with the same words (pp. 574 and 575), and the group in the table of this sheet (p. 1122).
+In 2012: The same equations (Eqs. 953 and 954, p. 577), the same words (pp. 574, 575 and 1125) and the group in the table of this sheet (p. 1122).
 
 Status: No official answer known.
 
