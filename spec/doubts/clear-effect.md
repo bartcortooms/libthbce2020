@@ -394,7 +394,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Doubt:** medium: one passage in force says otherwise about the same thing, two or more say what we follow.
 
-**Effect:** Bbio of an office −0.19 on 91; DH of an office −24 on 420; Cep of an office −0.21 on 66. No change in Bbio, Cep, Cep with a heat pump for hot water, DH, Cep with a stove and solar hot water, DH with a stove and solar hot water.
+**Effect:** Bbio of an office −0.19 on 91; DH of an office −24 on 420; Cep of an office −0.21 on 66. No change in Bbio, Cep, Cep with a heat pump for hot water, DH, Cep with a stove and solar hot water, DH with a stove and solar hot water. Measured with occupancy-for-shutters 0.1.4, which has changed since.
 
 **Where:** [Whether an empty zone counts as empty by day or by night](../components/occupancy-for-shutters.yaml), `words-or-loops` = `words`.
 

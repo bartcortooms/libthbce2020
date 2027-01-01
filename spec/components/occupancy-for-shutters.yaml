@@ -1,6 +1,6 @@
 id: occupancy-for-shutters
 title: Whether an empty zone counts as empty by day or by night
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -133,7 +133,7 @@ readings:
     status: 'The numbering of p. 56 settles it.'
 
 domain:
-  - { require: p_a_occ == 0 or p_a_occ == 1, because: 'Eq. 50 covers these two values. The workbook has 0.5 in the last week of December for industry (uses 23 and 24), which is refused: see the reading half-a-week of zone-schedules, and pass 1 or 0' }
+  - { require: p_a_occ == 0 or p_a_occ == 1, because: 'Eq. 50 covers these two values. The workbook has 0.5 in the last week of December for industry (uses 23 and 24), which is refused. Pass 1: see the reading half-a-week of zone-schedules' }
   - { require: p_s_occ == 0 or p_s_occ == 1, per: heure, because: Eq. 51 covers these two values }
   - { require: count(heure) == hours_per_day, because: a day of the table has 24 hours }
   - { require: h >= 1 and h <= hours_per_day and h == floor(h), per: heure, because: 'hours are numbered from 1 to 24 (p. 56)' }

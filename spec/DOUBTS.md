@@ -11,11 +11,11 @@ The official text of Th-BCE 2020 leaves questions open. We chose an answer to ea
 
 This page and the folder `doubts` are written by `tools/doubts.py`. Change the component, [questions.yaml](questions.yaml) or the measurement, not these files. [PROCESS.md](PROCESS.md#doubt) has the rule for the levels.
 
-Of 3,105 readings 663 have a doubt: 190 high and 473 medium. Readings that rest on the same question count as one here, which leaves 592.
+Of 3,105 readings 664 have a doubt: 191 high and 473 medium. Readings that rest on the same question count as one here, which leaves 593.
 
 ## Which of these change a result?
 
-32 of the 592 change a yearly result of one of our buildings by 1% or more. These are the 20 largest. The number in the first column leads to the full entry. **Another building can react otherwise**, above all one with other equipment.
+32 of the 593 change a yearly result of one of our buildings by 1% or more. These are the 20 largest. The number in the first column leads to the full entry. **Another building can react otherwise**, above all one with other equipment.
 
 | Entry | Question | Doubt | Largest change |
 | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ The others:
 | 37 | Measured: less than 1% in every building |
 | 62 | Measured, but none of our buildings comes where it matters |
 | 204 | No number: none of our buildings has this equipment or this use |
-| 178 | No number: it is about an input, which the project or the program gives |
+| 179 | No number: it is about an input, which the project or the program gives |
 | 19 | No number: the difference lies in another component |
 | 58 | No number: the other answer has no formula |
 | 2 | No number: with the other answer the calculation stops |
@@ -58,7 +58,7 @@ The others:
 | --- | --- | --- | --- |
 | high | `second-reader` | A second reader chose otherwise, or we call our own choice uncertain | 57 |
 | high | `probable-misprint` | We follow the print, but something else was probably meant | 30 |
-| high | `conflict` | Another passage in force says otherwise about the same thing, and at most one says what we follow | 103 |
+| high | `conflict` | Another passage in force says otherwise about the same thing, and at most one says what we follow | 104 |
 | medium | `judged-again` | It was a high doubt, and a judge who saw only the pages chose as we do, at least 80 % sure | 70 |
 | medium | `outvoted` | One passage in force says otherwise about the same thing, two or more say what we follow | 226 |
 | medium | `medium-confidence` | We state medium confidence ourselves | 36 |
@@ -67,7 +67,7 @@ The others:
 
 Measured: three invented houses in invented weather. base is the house of YEAR.md, heavy the same with thick walls that store much heat, large-windows the same with windows of twice the size. The results with a stove are those of the home of house-stove.json: a pellet stove, electric radiators, sun for the hot water, and solar panels. And seven more invented buildings in invented weather, for the options with a doubt only: a home with cooling, one with a tank for the heating, a small block of flats (YEAR.md), and the four of year/buildings: an office with electric radiators, and homes with a boiler, a reversible heat pump and a solar tank. In the last three only the doubts that the first three houses do not reach were measured.
 
-**5 components have changed since:** cooling-pipes-between-groups 0.1.0, losses-of-the-shared-cooling-pipes 0.1.0, losses-of-the-shared-heating-pipes 0.1.0, pipes-between-groups 0.3.2, recovered-losses 0.1.6. Measure again with `tools/option_effects.py`.
+**7 components have changed since:** cooling-pipes-between-groups 0.1.0, losses-of-the-shared-cooling-pipes 0.1.0, losses-of-the-shared-heating-pipes 0.1.0, occupancy-for-shutters 0.1.4, pipes-between-groups 0.3.2, recovered-losses 0.1.6, zone-schedules 0.1.4. Measure again with `tools/option_effects.py`.
 
 ## The full entries
 
@@ -75,11 +75,11 @@ Measured: three invented houses in invented weather. base is the house of YEAR.m
 
 <a id="a-clear-effect-but-no-evidence-for-the-other-answer"></a>**[A clear effect, but no evidence for the other answer](doubts/no-evidence.md):** 59 options. We see no real doubt there, but a wrong answer would cost most.
 
-<a id="strong-evidence-effect-unknown"></a><a id="small-effect-or-none-in-our-buildings"></a><a id="weaker-evidence-effect-unknown"></a>**The other 560** are in tables by chapter. A question about several components stands under one of them.
+<a id="strong-evidence-effect-unknown"></a><a id="small-effect-or-none-in-our-buildings"></a><a id="weaker-evidence-effect-unknown"></a>**The other 561** are in tables by chapter. A question about several components stands under one of them.
 
 | Sheets | About | Strong evidence, effect unknown | Small effect, or none in our buildings | Weaker evidence, effect unknown |
 | --- | --- | --- | --- | --- |
-| 3.1 to 4.7 | [Weather, surroundings, timetables and indoor conditions](doubts/3-weather-and-timetables.md) | 4 | 12 | 15 |
+| 3.1 to 4.7 | [Weather, surroundings, timetables and indoor conditions](doubts/3-weather-and-timetables.md) | 5 | 12 | 15 |
 | 5.3 to 5.21 | [The building](doubts/5-building.md) | 12 | 22 | 33 |
 | 6.1 to 6.5 | [Ventilation: air handling units and fans](doubts/6-air-handling-and-fans.md) | 10 | 6 | 32 |
 | 6.6 to 6.12 | [Ventilation: natural ventilation, the ground, and extra ventilation](doubts/6-natural-ventilation-and-ground-ducts.md) | 4 | 1 | 20 |

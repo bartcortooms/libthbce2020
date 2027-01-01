@@ -1,6 +1,6 @@
 {
  "component": "occupancy-for-shutters",
- "version": "0.1.4",
+ "version": "0.1.5",
  "absolute": 1e-09,
  "cases": [
   {
@@ -16925,6 +16925,76 @@
     "present": 0,
     "derniere": 16,
     "prochaine": 24,
+    "p_a_occ_gpm": 1
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "p_a_occ": 1,
+    "h": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24
+    ],
+    "p_s_occ": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "h_jour": 8
+   },
+   "expect": {
+    "p_s_occ_gpm": -1,
+    "i_occ_gpm": -1
+   },
+   "intermediate": {
+    "present": 0,
+    "derniere": 5,
+    "prochaine": 12,
     "p_a_occ_gpm": 1
    }
   }
