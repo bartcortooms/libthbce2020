@@ -711,8 +711,8 @@ impl SharedCold {
 /// What cools with one machine. Alone it stands outdoors or loses nothing.
 #[derive(Clone, Debug)]
 pub struct Cooler {
-    /// The rooms that it cools through pipes.
-    pub rooms: Option<SharedCold>,
+    /// The rooms that it cools through pipes, with one network or several beside each other.
+    pub rooms: Vec<SharedCold>,
     /// The generation whose first heat pump it is.
     pub with: Option<usize>,
     pub coils: Vec<ColdCoil>,

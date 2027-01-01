@@ -1149,6 +1149,37 @@ fn a_home_with_fan_coils() {
     same_uses(&a, read("../../spec/year/expected-homes.json").get("runs").unwrap().get("cooled").unwrap().get("year").unwrap());
 }
 
+/// Two equal homes, a zone each, on one machine that cools, with a common network for the cold or one for each (pp. 588 and 603). With half of the pipes and of the pump each that is the same. With all of them for the first, the second has no pump for it.
+#[test]
+fn a_network_of_cold_for_each_home() {
+    let mut s = site();
+    let one = cooled_home(&s, &[[0.95, 0.5, 0.0, 1.8, 0.0, 1.0], [0.95, 0.5, 0.0, -1.8, 0.0, 1.0]], [50.0, 42.0, 8.0, 0.55], 0.0, [7.0, 12.0, 5.0, 1.0], &[]);
+    let homes = |networks: &[f64]| {
+        let behind = joined(&[
+            &[2.0, 0.0, 1.0, 1.0, 2.0, 0.0, 1.0], &NO_SHARED_PIPES, &[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 6900.0, 2.0], &heat_pump(3).0,
+            &[0.0, 1.0, 0.0, 1.0, 2.0, 0.0, 1.0], &NO_SHARED_PIPES, &[0.0, 0.0], &[400.0, 2.8, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 4000.0, 0.0, 0.0],
+            &[1.0, 0.0, 1.0, 0.0, 0.0], &that_cools(), &[0.0; 3], &[1.0, 469.15, 1250.0, 469.15, 1250.0], &[0.0; 2], networks,
+            &[0.0; 4], &[2.0, 0.0, 1.0], &[0.0; 4],
+        ]);
+        joined(&[&[VERSION, 2.0], &one[2..], &one[2..], &behind])
+    };
+    let network = |groups: &[f64], part: f64, flags: &[f64]| joined(&[&[0.0, groups.len() as f64], groups, &[20.0 * part, 0.25, 10.0 * part, 0.25, 1.0, 1.0, 40.0 * part], flags]);
+    let flags = [1.0, 0.0, 0.0];
+    let two = |part: f64, second: &[f64]| joined(&[&[2.0], &network(&[0.0], part, &flags), &network(&[1.0], 1.0 - part, second)]);
+    let common = homes(&joined(&[&[1.0], &network(&[0.0, 1.0], 1.0, &flags)]));
+    let [halves, first, other] = [two(0.5, &flags), two(1.0, &flags), two(0.5, &[0.0; 3])].map(|n| homes(&n));
+    let [common, halves, first] = [common, halves, first].map(|v| s.run(&v));
+    println!("networks of cold: {:?}\n{:?}", &common[..11], by_building(&first, 2));
+    for (x, y) in halves.iter().zip(&common) {
+        near(*x, *y, 1e-9);
+    }
+    parts_make_the_whole(&first, 2);
+    let (parts, same) = (by_building(&first, 2), by_building(&common, 2));
+    assert!(parts[1][9] < same[1][9] && parts[0][9] > same[0][9] && same[0][5] > 0.5);
+    near(parts[0][9] + parts[1][9], 2.0 * same[0][9], 0.02);
+    s.refused(&other, "do not say the same");
+}
+
 /// The cold coils of several emitters whose water follows the need, each with its own fan and its own part of the rooms (Eqs. 814 to 820 and 835, pp. 526 to 549). `fans`: for each its share of the heating and the cooling, and m³/h at high speed.
 /// The cold asked of the generation is that for the rooms and for the water on the coils. Emitters with the same air for each part of the rooms are one large emitter, and with unequal air the sum lies between those with the air of each.
 #[test]

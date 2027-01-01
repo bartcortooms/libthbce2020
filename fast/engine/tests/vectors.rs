@@ -868,7 +868,7 @@ fn shared_cold_water(g: &G, _: &Rules) -> Out {
     only(nets.iter().all(|(p, _)| (p.departure + p.rise - p.ret).abs() < 1e-9), "design temperatures that do not fit each other")?;
     let rooms = SharedCold { pipes: no_length(), pump: Pump::None, pump_power: 0.0, always_connected: true };
     let w = rooms.hour(&nets, 30.0).water;
-    let coldest = Cooler { rooms: Some(rooms), with: None, coils: vec![], constant: None, by: ColdBy::Network { power: 0.0, renewable: 0.0 } }.coldest(&nets.iter().map(|n| n.0).collect::<Vec<_>>());
+    let coldest = Cooler { rooms: vec![rooms], with: None, coils: vec![], constant: None, by: ColdBy::Network { power: 0.0, renewable: 0.0 } }.coldest(&nets.iter().map(|n| n.0).collect::<Vec<_>>());
     Ok(vec![("Q_sys_ds_req_fr", v(-w.q)), ("theta_min_fr", v(coldest)), ("delta_fonct", v(f(w.runs))), ("theta_dep", v(w.departure)), ("theta_ret", v(w.ret)), ("q_eff", v(w.q_eff)), ("theta_moy", v((w.departure + w.ret) / 2.0))])
 }
 fn shared_cold_losses(g: &G, _: &Rules) -> Out {

@@ -37,7 +37,8 @@
 //! 9. May be left out, with nothing behind it: the list of groups with fans inside their emitters, such as fan coils or indoor units whose fans are not in the power of a machine (pp. 524 to 527).
 //!    Each has the number of the group, counted through the building, and the list of its emitters with fans, as `local_fans.rs` reads them. `flat_cep.rs` has the same list of emitters for a house.
 //! 10. May be left out, with nothing behind it: the list of generations that cool rooms through pipes (pp. 578 to 609 and 664 to 680). Each has:
-//!    - its number in the list of generations that only cool, behind 3. Its machine and its temperature stand there, and its list of pipes to ventilation units may then be empty;
+//!    - its number in the list of generations that only cool, behind 3. Its machine and its temperature stand there, and its list of pipes to ventilation units may then be empty. A generation with several networks beside each other, such as one for each building
+//!      (pp. 588 and 603), stands here once for each, with the groups and the pipes of that network and the same flags;
 //!    - the list of the groups that it cools, each with 3 in its item 9. Every such group is in exactly one list;
 //!    - the shared pipes, `losses-of-the-shared-cooling-pipes` (p. 609): `L_vc`, `U_moyen_vc_fr`, `L_hvc`, `U_moyen_hvc_fr`, `b_therm`, their pump (0 none, 1 constant speed, 2 constant pressure, 3 reduced pressure) and its W. All 0 without such pipes;
 //!    - flag `id_raccord_reseau` (Table 90, p. 552): the groups cannot be shut off alone, so each may be cooled while the generation runs;
@@ -593,14 +594,21 @@ fn cools_rooms(rules: &Rules, r: &mut Reader, groups: &[&Behind], cooled: &mut [
     }
     let (always_connected, reversible, with) = (r.flag()?, r.flag()?, r.index(generations.len().max(1) - 1)?);
     let taken = coolers.iter().any(|c| c.with == Some(with));
-    let Some(c) = coolers.get_mut(k).filter(|c| c.rooms.is_none()) else {
-        return heaters_error("no such generation cools rooms, or it is given twice");
+    let Some(c) = coolers.get_mut(k) else {
+        return heaters_error("no such generation cools rooms");
     };
+    let another = match c.rooms.first() {
+        Some(first) if first.always_connected != always_connected || c.with != reversible.then_some(with) => return heaters_error("the networks of a generation that cools do not say the same of it"),
+        first => first.is_some(),
+    };
+    if another && list.is_empty() {
+        return heaters_error("a network of pipes without groups");
+    }
     if list.iter().any(|k| groups[*k].cold_pipes.is_none()) {
         return heaters_error("a generation cools a group through pipes that it does not have");
     }
-    c.rooms = Some(SharedCold { pipes: SharedPipes { groups: list, inside, u_inside, outside, u_outside, b }, pump, pump_power, always_connected });
-    if reversible {
+    c.rooms.push(SharedCold { pipes: SharedPipes { groups: list, inside, u_inside, outside, u_outside, b }, pump, pump_power, always_connected });
+    if reversible && !another {
         let first = generations.get(with).and_then(|g| g.heaters.first());
         let same = matches!((&c.by, first), (ColdBy::Machine(m, a, _), Some((Heater::Pump(p, b), _))) if a == b && (m.part.w_aux == p.part.w_aux || rules.rest_while_cooling == RestWhileCooling::Closest));
         if taken || !same || generations[with].heat.is_none() {
@@ -660,7 +668,7 @@ fn cooler(r: &mut Reader, units: &mut [(bool, bool)], on: &mut Vec<(usize, usize
         };
         ColdBy::Machine(pump_use(r, machine)?, source, nominal)
     };
-    Ok(Cooler { coils, rooms: None, with: None, constant: (!follows).then_some(constant), by })
+    Ok(Cooler { coils, rooms: Vec::new(), with: None, constant: (!follows).then_some(constant), by })
 }
 
 /// `taken`: whether a machine heats and cools each group already.
@@ -759,7 +767,7 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
     let local = if r.at < r.v.len() { r.many(total, |r| Ok((r.index(total - 1)?, r.many(100, LocalFan::read)?)))? } else { Vec::new() };
     let mut cooled = vec![false; total];
     if r.at < r.v.len() {
-        r.many(coolers.len(), |r| cools_rooms(rules, r, &groups, &mut cooled, &mut coolers, &generations))?;
+        r.many(coolers.len() + total, |r| cools_rooms(rules, r, &groups, &mut cooled, &mut coolers, &generations))?;
     }
     if groups.iter().zip(&cooled).any(|(g, c)| g.cold_pipes.is_some() != *c) {
         return heaters_error("no generation cools a group that has pipes for it");
@@ -1119,7 +1127,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
 
     let pipes_of = |c: &Cooler| c.rooms.iter().flat_map(|s| &s.pipes.groups).filter_map(|k| parts[*k].cold_pipes.map(|p| p.0)).collect::<Vec<CoolingPipes>>();
     let mut coolers: Vec<Cooling> = b.coolers.iter().map(|c| Cooling::new(rules, c, &pipes_of(c))).collect();
-    let cooled_rooms: Vec<Vec<(usize, f64)>> = b.coolers.iter().map(|c| shares(c.rooms.as_ref().map_or(&[], |s| &s.pipes.groups))).collect();
+    let cooled_rooms: Vec<Vec<Vec<(usize, f64)>>> = b.coolers.iter().map(|c| c.rooms.iter().map(|s| shares(&s.pipes.groups)).collect()).collect();
     // The cooler that is the first heat pump of each generation, and the generations and coolers on each source.
     let also_cools: Vec<Option<usize>> = (0..makers.len()).map(|m| b.coolers.iter().position(|c| c.with == Some(m))).collect();
     let mut sources = b.sources.clone();
@@ -1187,10 +1195,11 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
             }
         }
         for m in &mut coolers {
-            if let Some(rooms) = m.c.rooms.as_ref().filter(|_| gs[0].equipment_follows(i)) {
-                m.season = rooms.pipes.groups.iter().any(|k| gs[*k].own_cooling_season()) || m.c.coils.iter().any(|c| behind_unit(c.system).any(|k| gs[k].own_cooling_season()));
+            if let Some(rooms) = m.c.rooms.first().filter(|_| gs[0].equipment_follows(i)) {
+                let groups = || m.c.rooms.iter().flat_map(|s| &s.pipes.groups);
+                m.season = groups().any(|k| gs[*k].own_cooling_season()) || m.c.coils.iter().any(|c| behind_unit(c.system).any(|k| gs[k].own_cooling_season()));
                 if rooms.always_connected {
-                    rooms.pipes.groups.iter().for_each(|k| gs[*k].cools_with(m.season));
+                    groups().for_each(|k| gs[*k].cools_with(m.season));
                 }
             }
         }
@@ -1227,11 +1236,11 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
         }
         let outside = Outside { theta_e: air.t_e, theta_cw: air.theta_cw, hleg_deb: h.hleg_deb };
         // What is asked of the coolers.
-        for ((m, floors), parts_of_it) in coolers.iter_mut().zip(&cooled_rooms).zip(&mut cold_parts) {
+        for ((m, networks), parts_of_it) in coolers.iter_mut().zip(&cooled_rooms).zip(&mut cold_parts) {
             parts_of_it.clear();
             m.asks.nets.clear();
             (m.asks.season, m.asks.restart) = (m.season, false);
-            if let Some(shared) = &m.c.rooms {
+            for (shared, floors) in m.c.rooms.iter().zip(networks) {
                 nets.clear();
                 nets.extend(floors.iter().filter_map(|(k, _)| parts[*k].cold_pipes.map(|p| (p.0, plants[*k].cold_water))));
                 let y = shared.hour(&nets, air.t_e);
