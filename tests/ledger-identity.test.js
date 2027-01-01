@@ -28,7 +28,7 @@ const components = groupId => buildGroupEnvelopeTransmission(envelope, groupId, 
 
 // Eqs. 295, 304, 339. HTH = 4 + 2 + 6 + 2 + 2 = 16 W/K and Hgmqs = 80 W/K
 // give Hgem = 20 W/K. The mass path transfers 160 Wh in this one-hour balance.
-function record(componentsFor, hgesWK, hgesOverrideActive) {
+function record(componentsFor, hgesWK, conductances) {
   const entries = []
   const ledger = new BbioLedger(entry => entries.push(entry))
   ledger.prepare(envelope, ['g'], componentsFor)
@@ -39,7 +39,8 @@ function record(componentsFor, hgesWK, hgesOverrideActive) {
     envelopeRadiation: { opaqueSolar: 0, opaqueColdSky: 0, bridgeSolar: 0, bridgeColdSky: 0 },
     internalConvectiveW: 0, internalSurfaceProducedW: 0, internalBayLossW: 0, systemRadiativeBayLossW: 0,
     internalMassW: 0, ventilationLossW: 0, transmissionLossW, surfaceMeanC: 20, massMeanC: 18,
-    exteriorC: 10, hgesWK, hgemWK: 20, glazingReemissionW: 0, hgesOverrideActive, storageW: 0
+    exteriorC: 10, hgesWK, hgemWK: 20, glazingReemissionW: 0, storageW: 0,
+    windowConductances: conductances && new Map(conductances.map((value, i) => [envelope.windows[i], value]))
   })
   ledger.publishHour()
   const recorder = budgetRecorder()
@@ -49,7 +50,7 @@ function record(componentsFor, hgesWK, hgesOverrideActive) {
 
 describe('envelope loss attribution', () => {
   it('keeps the original family and unfiltered bay index through annual aggregation', () => {
-    const { losses, budget } = record(components, 12, false)
+    const { losses, budget } = record(components, 12)
     expect(losses.filter(e => e.componentId === 'shell').map(e => [e.component, e.quantity])).toEqual([
       ['wall', 40], ['floor', 20], ['roof', 60], ['vr-box', 20], ['thermal-bridge', 20]
     ])
@@ -66,12 +67,13 @@ describe('envelope loss attribution', () => {
     expect(budget.annual.lossesKWh).toBeCloseTo(budget.annual.heatingKWh, 12)
   })
 
-  it('preserves the aggregate Hges boundary when hourly protection changes conductance', () => {
-    const { budget } = record(components, 11, true)
-    const directOrPooled = budget.lines.filter(e => e.kind === 'loss' && e.attribution !== 'pro-rata')
-    expect(directOrPooled).toHaveLength(1)
-    expect(directOrPooled[0]).toMatchObject({ component: 'window', attribution: 'aggregate', annualKWh: 0.11 })
-    for (const key of ['componentId', 'orientation', 'bayIndex']) expect(directOrPooled[0]).not.toHaveProperty(key)
+  it('gives each window the conductance of the hour when a protection changes it, and the box its own', () => {
+    // 1 + 1.5 + 2.5 + 4 W/K with the shutters of the two south windows partly shut, and 2 W/K for the box: 11 W/K over 10 K.
+    const { budget } = record(components, 11, [1, 8, 1.5, 2.5, 4])
+    const direct = budget.lines.filter(e => e.kind === 'loss' && e.attribution !== 'pro-rata')
+    expect(direct.map(e => [e.component, e.bayIndex, e.attribution])).toEqual([['vr-box', undefined, 'direct'], ['window', 0, 'direct'],
+      ['window', 2, 'direct'], ['window', 3, 'direct'], ['window', 4, 'direct']])
+    expect(direct.map(e => e.annualKWh)).toEqual([0.02, 0.01, 0.015, 0.025, 0.04])
     expect(budget.annual.lossesKWh).toBeCloseTo(0.27, 12)
   })
 
@@ -112,7 +114,7 @@ describe('envelope loss attribution', () => {
     const b = forcing.results[0].thermalFactor
     expect(b).toBeLessThan(0)
     // Annexe IV §3.2.5.1 Formula 15 gives separate UwAw and UcAc terms on the same boundary.
-    const { losses, budget } = record(id => runtime.groupComponents(id, forcing), 6 + 6 * b, false)
+    const { losses, budget } = record(id => runtime.groupComponents(id, forcing), 6 + 6 * b)
     const east = losses.find(e => e.componentId === 'east')
     const box = losses.find(e => e.componentId === 'east-box')
     expect(east).toMatchObject({ component: 'window', bayIndex: 4, orientation: 'E', attribution: 'direct' })

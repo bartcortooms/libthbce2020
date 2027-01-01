@@ -4,7 +4,7 @@ import { h } from './live.ts'
 import { fold } from './controls.ts'
 import { L, lower, n } from './i18n.ts'
 import { state, go, draw, reference, yearBefore } from './store.ts'
-import { changesBetween, relevant } from './changes.ts'
+import { changesBetween, relevant, type Change } from './changes.ts'
 import { context, effectOf, lacking, lackingProbes, levers, orderOf, slight } from './effects.ts'
 import { chosenFigures, comesSoon } from './results.ts'
 import type { Probe } from './results.ts'
@@ -14,16 +14,20 @@ import { asOne, digits, incomparable, mains, names, tightest, tooLowWords } from
 import { choices, placeOf, possible, settingsOf, titles, wordsFor } from './options.ts'
 import { touch } from './screen.ts'
 import { totalWords } from './junctions.ts'
+import { panesOf } from './pane-words.ts'
 import { askedInForm, decisions, describedBy } from './own.ts'
 import type { Child } from './dom.ts'
 import type { Decision } from './own.ts'
 import type { Effect, Home, Order, Point } from './effects.ts'
 import type { Offered } from './options.ts'
 import { isDescribed } from './house-kind.ts'
-import type { Figure, Inputs, Setting } from './types.ts'
+import type { Figure, Inputs } from './types.ts'
 
 /** The settings that are set in the panel of another one. */
-const within: Partial<Record<Setting, Offered>> = { side: 'open', protectedU: 'shutters', psi: 'joint' }
+const within: Partial<Record<Change['key'], Offered>> = {
+  ...{ side: 'open', protectedU: 'shutters', psi: 'joint' },
+  ...{ glassB: 'glass', glassC: 'glass' }
+}
 /** The value the calculation uses, short enough to stand beside its word. Its unit is with the choices. */
 function valueBeside(key: Offered, inputs: Inputs) {
   if (key === 'inertia') return L(`classe ${inputs.inertia} sur 5`, `class ${inputs.inertia} of 5`)
@@ -49,7 +53,13 @@ const nowIn = (key: Offered, inputs: Inputs) => {
   }
   // A narrow row cuts its end: the total of the junctions is what a word cannot say.
   if (key === 'joint') return [assumedMark(key, inputs), value, h('small', ' · ' + wordsFor(key, inputs)[0])]
-  return [assumedMark(key, inputs), wordsFor(key, inputs)[0], value ? h('small', ' · ' + value) : null]
+  return [
+    // The other kinds are in the panel of this setting.
+    key === 'glass' && panesOf(inputs) ? 'A · ' : null,
+    assumedMark(key, inputs),
+    wordsFor(key, inputs)[0],
+    value ? h('small', ' · ' + value) : null
+  ]
 }
 /** How many settings are in sight at first: those that can change the figure most. */
 const inSight = 5

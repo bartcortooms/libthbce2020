@@ -2657,7 +2657,9 @@ describe('A described house', () => {
   it('asks whether a heated floor is upstairs too only where it can be', () => {
     const count = (own, heat) => assumed({ ...describedInputs(own), heat })
     for (const heat of ['floor', 'ground-floor', 'ground-cooled']) {
-      expect(count({ storeys: 'two' }, heat) - count({ storeys: 'two', heatedFloors: 'both' }, heat)).toBe(1)
+      // Two cooled floors can bring one more question, the limit of the water from the probe. Here it is answered.
+      const two = { storeys: 'two', floorLimit: 16 }
+      expect(count(two, heat) - count({ ...two, heatedFloors: 'both' }, heat)).toBe(1)
       expect(count({ storeys: 'one' }, heat)).toBe(count({ storeys: 'one', heatedFloors: 'both' }, heat))
     }
     expect(count({ storeys: 'two' }, 'pump')).toBe(count({ storeys: 'two', heatedFloors: 'both' }, 'pump'))

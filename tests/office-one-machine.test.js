@@ -15,10 +15,10 @@ const group = { id: 'group', area: 100 }, site = { department: '45', altitude: 1
 /** Ours counts the 15 W of the power at rest for the whole hour in which the rooms ask something, theirs for the time that is left (AMB-167). */
 const restWh = hotWaterTime => 15 * hotWaterTime
 describe('an hour of the machine beside the specification', () => {
-  const hourOf = need => prepareOfficeHeating(heating, heatedFloor, group, site).advance({ endHour: 1, askedWh: 0, airUnitWh: 0, authorized: false, restarting: false, cooling: { askedWh: 0, authorized: false, restarting: false }, ...need })
+  const hourOf = need => prepareOfficeHeating(heating, heatedFloor, group, site).advance({ endHour: 1, askedWh: 0, airUnitWh: 0, authorized: false, restarting: false, cooling: { askedWh: 0, authorized: false }, ...need })
   it('cools after the tank, in summer', () => {
     const { Q_sys_fr_em: [asked], theta_i_mean } = of('summer', 'temperatures-of-the-cooling-pipes@group').inputs, losses = of('summer', 'losses-of-the-cooling-pipes@group').results, wanted = of('summer', 'heat-pump-in-an-hour@pump/cooling')
-    const hotWaterTime = 1 - wanted.inputs.R_puis_dispo, hour = hourOf({ outdoorC: 18.37, indoorC: theta_i_mean, cooling: { askedWh: -asked, authorized: true, restarting: false }, hotWaterTime })
+    const hotWaterTime = 1 - wanted.inputs.R_puis_dispo, hour = hourOf({ outdoorC: 18.37, indoorC: theta_i_mean, cooling: { askedWh: -asked, authorized: true }, hotWaterTime })
     expect(hour.cooling.freshWh).toBeCloseTo(-losses.Q_sys_fr_ds, 5)
     expect(hour.pumpsWh).toBeCloseTo(losses.W_aux_ds, 6)
     expect(hour.cooling.suppliedWh).toBeCloseTo(wanted.results.Q_fou, 5)
@@ -30,7 +30,7 @@ describe('an hour of the machine beside the specification', () => {
   it('takes the power at rest of the cooling mode with the rule for official results (AMB-318, AMB-560)', () => {
     // 1 % of 1500 W in heating at 7 and 32.5 °C. In cooling it absorbs 1900 W at 35 and 9.5 °C.
     const at = (idleRatio, standby) => prepareOfficeHeating({ ...heating, cooling: { ...heating.cooling, machine: { ...heating.cooling.machine, idleRatio } } }, heatedFloor, group, site, undefined, standby)
-      .advance({ endHour: 1, askedWh: 0, airUnitWh: 0, authorized: false, restarting: false, outdoorC: 20, indoorC: 26, hotWaterTime: 0, cooling: { askedWh: 0, authorized: true, restarting: false } }).cooling.consumedWh
+      .advance({ endHour: 1, askedWh: 0, airUnitWh: 0, authorized: false, restarting: false, outdoorC: 20, indoorC: 26, hotWaterTime: 0, cooling: { askedWh: 0, authorized: true } }).cooling.consumedWh
     const rule = 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE'
     expect([at(), at(undefined, rule), at({ status: 'CERTIFIED', ratio: 0.03 }, rule), at({ status: 'THAT_OF_THE_MACHINE' }, rule)]).toEqual([15, 19, 57, 15].map(watts => expect.closeTo(watts, 9)))
   })

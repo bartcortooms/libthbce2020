@@ -14,6 +14,7 @@ import { fall } from './fall.ts'
 import { available, digits, figuresOf, incomparable, names, tightest, tooLowWords } from './figures.ts'
 import { between, chosenEnds, endLine } from './ends.ts'
 import { jumps } from './jumps.ts'
+import { panesTitle } from './pane-words.ts'
 import { direction } from './lessons.ts'
 import { titles, wordsFor } from './options.ts'
 import { phone } from './screen.ts'
@@ -29,8 +30,9 @@ import type { Figure, Figures, Run, Trial } from './types.ts'
 function changeOf({ setting, from, to }: Trial) {
   const key = setting as Offered,
     [a, b] = [wordsFor(key, from), wordsFor(key, to)],
-    at = a[0] === b[0] ? 1 : 0
-  return h('p.trialOf', titles(from)[key] + L(' : ', ': '), a[at], ' → ', h('b', b[at]))
+    at = a[0] === b[0] ? 1 : 0,
+    [was, is] = (setting === 'glass' && panesTitle(from, to)) || [a[at], b[at]]
+  return h('p.trialOf', titles(from)[key] + L(' : ', ': '), was, ' → ', h('b', is))
 }
 /** The figures of the two houses, before their years are there if they are known: one for each end of the shutters. */
 function pairOf({ from, to, stage }: Trial, fig: Figure): (Figures | undefined)[][] {
@@ -171,9 +173,11 @@ const account = (way: Way | undefined, cause: Cause) => (way ? h('p.account', ri
 function where() {
   const { trial } = state
   if (!trial || state.variant === undefined) return null
-  const { setting: key } = trial,
-    house = houseItself().inputs,
+  const house = houseItself().inputs,
     list = changesBetween(house, state.inputs),
+    // Under the glazing any of its kinds can be what was changed.
+    made = changesBetween(trial.from, trial.to),
+    key = trial.setting === 'glass' && made.length === 1 ? made[0].key : trial.setting,
     named = list.find(item => item.key === key),
     link = (id: string, words: string, act: () => void) =>
       h('button.link', { type: 'button', 'data-key': id, onclick: act }, words)
@@ -194,7 +198,7 @@ function where() {
       canStandAlone(key)
         ? link('set-apart', L('L’essayer à part', 'Try it on its own'), () => {
             setApart(key)
-            go({ panel: key })
+            go({ panel: trial.setting })
           })
         : null,
       mine && ' · ',

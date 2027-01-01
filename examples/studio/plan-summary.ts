@@ -53,12 +53,24 @@ export const garageLine = ({ w, d, assumed }: Pick<Garage, 'w' | 'd' | 'assumed'
     `${metres(w)} × ${metres(d)} m` + (assumed ? L(', supposés', ', assumed') : L(', selon le plan', ', from the plan'))
   )
 /** What goes with the plan, for somebody who thinks of leaving it. */
-export const lostWords = ({ walls, upper, garage, sunspace, pergolas = [], open, openings, placed, thick }: Plan) =>
+export const lostWords = ({
+  walls,
+  upper,
+  garage,
+  sunspace,
+  pergolas = [],
+  open,
+  openings,
+  placed,
+  thick,
+  panes
+}: Plan) =>
   L(' : les fenêtres redeviennent une surface par côté', ': the windows become an area for each side again') +
   (upper ? L(', l’étage couvre toute la maison', ', the upper floor covers the whole house') : '') +
   (placed.includes('slopes') && openings.some(({ kind }) => kind === 'roof')
     ? L(', celles du toit disparaissent', ', those in the roof go')
     : '') +
+  (panes ? L(', toutes ont le même vitrage', ', all have the same glazing') : '') +
   (garage ? L(', le garage disparaît', ', the garage goes') : '') +
   (sunspace ? L(', la véranda disparaît', ', the sunspace goes') : '') +
   (pergolas.length > 1

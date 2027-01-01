@@ -18,6 +18,9 @@ import { firstOf } from './variants.ts'
 import { lossOf } from './losses.ts'
 import { sizeOffer } from './equipment.ts'
 import { oldWindows } from './glazing.ts'
+import { countsOf, countWords, panesOf, withPaneU } from './pane-words.ts'
+import { paneKeys } from './panes.ts'
+import { groundForm } from './ground-form.ts'
 import { rangeOf } from './ranges.ts'
 import { exacts, titles, wordsFor } from './options.ts'
 import { answered, canAssume, hasKinds, kindsOf, knownOf, questionsOf } from './kinds.ts'
@@ -161,10 +164,20 @@ const aboutFloor = (key: 'slab' | 'joint', inputs: Inputs) =>
             'La chaleur fuit davantage là où deux parois se rencontrent. Les valeurs sont celles de détails courants, murs isolés par l’intérieur. Elles se changent une à une.',
             'More heat gets out where two surfaces meet. The values are those of usual details, with walls insulated inside. Each can be changed.'
           )
+/** With several kinds, the choices are those of one of them. */
+function onlyA(inputs: Inputs) {
+  if (!panesOf(inputs)) return ''
+  const words = countWords(countsOf(inputs).A)
+  return L(
+    `Ces choix changent le vitrage A seulement : ${words}. Les autres vitrages ont leur valeur exacte plus bas. `,
+    `These choices change glazing A only: ${words}. The other kinds have their exact value further down. `
+  )
+}
 /** The glazing of the example houses has its own data, so nothing is said of it there. */
 const aboutGlass = (inputs: Inputs) =>
   isDescribed(inputs)
-    ? L(
+    ? onlyA(inputs) +
+      L(
         `Ces vitrages laissent tous entrer la même part du soleil dans ce calcul : [[sw|Sw]] = ${n(typicalGlazing.solar, 2)}. Un vrai triple vitrage en laisse souvent entrer un peu moins.`,
         `In this calculation all of these let in the same share of the sun: [[sw|Sw]] = ${n(typicalGlazing.solar, 2)}. Real triple glazing often lets in a little less.`
       )
@@ -333,6 +346,30 @@ function asThickness(key: Offered, { wall, roof, slab }: Inputs) {
     return h('p', inCentimetres(resistanceOf(key, key === 'wall' ? wall : roof), 'wool') + ' ', rich(whichIsBetter()))
   return key === 'slab' && slab >= 0.5 ? h('p', inCentimetres(slab, 'foam')) : null
 }
+/** The other kinds of glazing stay as they were tried, while this setting changes A. */
+const otherPanes = (key: Offered, inputs: Inputs): Patch =>
+  key === 'glass' && panesOf(inputs) ? { own: decide(inputs.own, 'glass') } : {}
+/** The Uw of the other kinds of glazing, each on a slider of its own. A stays as it was tried. */
+const paneSliders = (inputs: Inputs) =>
+  paneKeys.map(kind => {
+    const pane = panesOf(inputs)?.[kind],
+      [[, min, max, step, unit, places]] = exacts('glass', inputs),
+      { glass, protectedU } = inputs,
+      same = (value: number) => value,
+      patch = ({ glass: u }: Patch) => ({ glass, protectedU, own: withPaneU(inputs, kind, u!) })
+    if (!pane) return null
+    const label = L(`Uw du vitrage ${kind}`, `Uw of glazing ${kind}`) + ` (${countWords(countsOf(inputs)[kind])})`
+    return part(Sliders, {
+      key: 'pane' + kind,
+      exact: [['glass', min, max, step, unit, places, label, { name: kind, read: same, write: same }]],
+      inputs: { ...inputs, glass: pane.u },
+      onHold: held => hold('glass', patch(held)),
+      onTry: held => {
+        attempt('glass', patch(held))
+        letGo()
+      }
+    })
+  })
 /** The exact values of a setting, each on its own scale. */
 function exactly(key: Offered, inputs: Inputs) {
   // Another ψ does not say how the upper floor is built: that stays as it was known.
@@ -343,7 +380,10 @@ function exactly(key: Offered, inputs: Inputs) {
   const exact = exacts(key, inputs)
   if (!exact.length) return null
   // The other values of this setting stay as they were tried.
-  const all = Object.fromEntries([key, ...exact.map(([field]) => field)].map(field => [field, inputs[field]])) as Patch
+  const all = {
+    ...Object.fromEntries([key, ...exact.map(([field]) => field)].map(field => [field, inputs[field]])),
+    ...otherPanes(key, inputs)
+  } as Patch
   return h(
     'div.exact',
     h('h3', L('Valeur exacte', 'Exact value')),
@@ -356,13 +396,14 @@ function exactly(key: Offered, inputs: Inputs) {
         letGo()
       }
     }),
+    key === 'glass' ? paneSliders(inputs) : null,
     key === 'wall' || key === 'roof' ? h('small', whatRCounts()) : null,
     key === 'glass' ? ofBefore(inputs) : null
   )
 }
 /** The usual Uw of old windows. They are no choices of the list, which also gives the ends of what is not known yet. */
-const ofBefore = ({ glass: now }: Inputs) => [
-  h('h3', L('Fenêtres anciennes', 'Old windows')),
+const ofBefore = (inputs: Inputs) => [
+  h('h3', L('Fenêtres anciennes', 'Old windows') + (panesOf(inputs) ? L(', pour A', ', for A') : '')),
   h(
     'ul.oldWindows',
     oldWindows().map(({ key, glass, name }) =>
@@ -373,8 +414,8 @@ const ofBefore = ({ glass: now }: Inputs) => [
           {
             type: 'button',
             'data-key': key,
-            'aria-pressed': String(glass === now),
-            onclick: () => attempt('glass', { glass })
+            'aria-pressed': String(glass === inputs.glass),
+            onclick: () => attempt('glass', { glass, ...otherPanes('glass', inputs) })
           },
           upper(name)
         ),
@@ -653,6 +694,7 @@ function lowNote(list: readonly Choice[], isLow: (item: Choice) => boolean, trie
 /** Takes a choice, or the answer to the question at `at` about its kind. An answer that was assumed can be confirmed. */
 function take(key: Offered, item: Choice, inputs: Inputs, seen: Inputs, at = 0) {
   if (key === 'joint') return attempt(key, { ...item.patch, psi: seen.psi })
+  if (key === 'glass') return attempt(key, { ...item.patch, ...otherPanes(key, seen) })
   if (!canAssume(seen) || !hasKinds(key)) return attempt(key, item.patch)
   const after = { ...inputs, ...item.patch, own: seen.own },
     own = answered(key, seen, after, at)
@@ -781,13 +823,20 @@ const FilingDate = ({ filing }: { filing: string }) => {
 }
 /** The house that the choices start from. The ψ of other junctions stay as they were tried, beside those of the upper floor. */
 const beside = (key: Offered, start: Inputs, tried: Inputs | undefined) =>
-  key === 'joint' && tried ? { ...start, psi: tried.psi } : start
+  !tried
+    ? start
+    : key === 'joint'
+      ? { ...start, psi: tried.psi }
+      : key === 'glass'
+        ? { ...start, own: tried.own }
+        : start
 /** The choices of a setting. On a phone they come first, with the answer right under them: what they are about follows. */
 export function panel(key: Offered, answer: Child = null, why: Child = null) {
   const { inputs: start, files } = startOf(key),
     { trial, fig } = state,
     tried = trial?.setting === key ? trial.to : undefined,
     inputs = beside(key, start, tried),
+    onScreen = tried ?? inputs,
     name = titles(inputs)[key],
     list = kindsOf(key, inputs, tried)
   const after = (item: Choice) => ({ ...inputs, ...item.patch }),
@@ -863,7 +912,7 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
         'aria-disabled': item.blocked ? 'true' : undefined,
         'aria-label': [words, value, item.blocked, item.follows, ...spoken(item)].filter(Boolean).join(', '),
         onclick: () => {
-          if (!item.blocked && !on(item)) take(key, item, inputs, tried ?? inputs)
+          if (!item.blocked && !on(item)) take(key, item, inputs, onScreen)
         }
       },
       h(
@@ -894,10 +943,10 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
   const dh = (i: number) => (list[i] ? figures(list[i], 'dh') : undefined),
     intro = introOf(key, inputs, key === 'future' ? coolerWhenWarmer(list, inputs, dh) : ''),
     seen = list.flatMap(item => mains.map(k => near(item, k))).filter(item => item?.over)
-  const words = [intro ? h('p', rich(intro)) : null, asThickness(key, tried ?? inputs), lossHere(key), knownHere(key)],
+  const words = [intro ? h('p', rich(intro)) : null, asThickness(key, onScreen), lossHere(key), knownHere(key)],
     small = phone(),
-    asks = askKind(key, inputs, tried ?? inputs, { cells: item => mains.map(k => cell(item, k)), spoken }),
-    { form, note } = notesOn(key, asks, tried ?? inputs, small)
+    asks = askKind(key, inputs, onScreen, { cells: item => mains.map(k => cell(item, k)), spoken }),
+    { form, note } = notesOn(key, asks, onScreen, small)
   return h(
     'section.house.choose',
     small
@@ -917,9 +966,7 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
                 why
               ),
             notes: list.map(item => item.blocked ?? item.follows),
-            chosen: wordsFor(key, tried ?? inputs)
-              .filter(Boolean)
-              .join(L(' : ', ': '))
+            chosen: wordsFor(key, onScreen).filter(Boolean).join(L(' : ', ': '))
           })
         ]
       : null,
@@ -936,8 +983,9 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
       : null,
     redNote(seen),
     lowNote(list, item => Boolean(figures(item, 'cep')?.tooLow), Boolean(tried)),
-    exactly(key, tried ?? inputs),
-    key === 'size' ? part(AnySize, { start: inputs, size: (tried ?? inputs).size }) : null,
+    exactly(key, onScreen),
+    groundForm(key, onScreen),
+    key === 'size' ? part(AnySize, { start: inputs, size: onScreen.size }) : null,
     key === 'filing' ? part(FilingDate, { filing: inputs.filing }) : null
   )
 }

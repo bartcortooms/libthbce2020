@@ -328,7 +328,7 @@ export function prepareResidentialSharedHpStorageHour(system: ResidentialSharedH
       endHour: input.endHour, heatPumpRemainder: wholeMachine.heating.remainingEnergy,
       heatingAuthorized: plantHeats, restarting });
     const boilerHour = boiler?.hour({ endHour: input.endHour, previous: input.previous.boiler, ambient, heatingEnabled: plantHeats,
-      heatingLeftWh: restarting ? 0 : wholeMachine.heating.remainingEnergy, heatingWaterC: heatingOperatingWaterC });
+      restarting, heatingLeftWh: wholeMachine.heating.remainingEnergy, heatingWaterC: heatingOperatingWaterC });
     // Dividing by the number of tanks may not leave a tank a rounding short of what it asked.
     const charge = wholeMachine.ecs.remainingEnergy > 0 ? wattHours(Math.min(wholeMachine.ecs.suppliedEnergy / tanks, plan.currentControllerChargeRequest)) : plan.currentControllerChargeRequest;
     const wholeTank = tanks === 1 ? storage.finishHour(plan, wholeMachine.ecs.suppliedEnergy, wholeMachine.ecs.remainingEnergy, boilerHour?.heatOfTank)

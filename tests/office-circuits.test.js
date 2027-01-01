@@ -14,8 +14,8 @@ const floor = { kind: 'HEATED_FLOOR', servedAreaRatio: 0.3, ceilingBand: 'BELOW_
 const electric = { kind: 'ELECTRIC', servedAreaRatio: 0.1, nominalPowerW: 1000, convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: control }
 const heating = { kind: 'AIR_TO_WATER_CIRCUITS', restart: 'FIXED_CLOCK', machine, cooling, emitters: [fanCoil, floor, electric] }
 const prepare = (changes = {}) => prepareCircuitsForRooms({ ...heating, ...changes }, { id: 'offices', area: 200 }, { departmentCode: '75', altitude: 50 })
-const winter = { endHour: 1, askedWh: 6000, airUnitWh: 0, airUnitColdWh: 0, authorized: true, restarting: false, arriving: false, airDensity: 1.2, outdoorC: 5, indoorC: 20, hotWaterTime: 0, cooling: { askedWh: 0, authorized: false, restarting: false } }
-const summer = { ...winter, askedWh: 0, authorized: false, outdoorC: 30, indoorC: 26, cooling: { askedWh: 4000, authorized: true, restarting: false } }
+const winter = { endHour: 1, askedWh: 6000, airUnitWh: 0, airUnitColdWh: 0, authorized: true, restarting: false, arriving: false, airDensity: 1.2, outdoorC: 5, indoorC: 20, hotWaterTime: 0, cooling: { askedWh: 0, authorized: false } }
+const summer = { ...winter, askedWh: 0, authorized: false, outdoorC: 30, indoorC: 26, cooling: { askedWh: 4000, authorized: true } }
 
 describe('emitters side by side', () => {
   it('weigh by their part of the floor, and a floor that loses heat gets more', () => {
@@ -69,6 +69,14 @@ describe('an hour of the machines behind several circuits', () => {
     expect(hour.cooling.freshWh).toBeCloseTo(4700, 6)
     expect(hour.cooling.suppliedWh).toBeCloseTo(4700, 6)
     expect(hour.suppliedWh).toBe(0)
+  })
+  it('cools its water as far as the pipes may ask while the heating or the cooling restarts (Eqs. 848, 1006 and 1011)', () => {
+    // At 35 °C outdoors and 7 + 5/2 = 9.5 °C in the pipes the two machines are at their rating point: 2 × 4 kW, and an EER of 3 that is declared counts for 80 %.
+    const at = restarting => prepare().advance({ ...summer, outdoorC: 35, restarting, cooling: { askedWh: 19200, authorized: true } }).cooling
+    expect(at(true).suppliedWh).toBeCloseTo(19200, 6)
+    expect(at(true).consumedWh).toBeCloseTo(8000, 6)
+    // Otherwise it follows the water of this hour, which comes back warmer.
+    expect(at(false).consumedWh).toBeLessThan(0.95 * 8000)
   })
   it('makes cold before heat and leaves the heat for later', () => {
     const plant = prepare(), both = plant.advance({ ...summer, authorized: true, askedWh: 1000 })

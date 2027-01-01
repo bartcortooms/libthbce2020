@@ -1,6 +1,6 @@
 // The rows of the comparison: the results against their ceilings, what differs between the houses, and what the results are
 // made of. The table around them is in comparison-view.ts.
-import { inWords } from './changes.ts'
+import { inWords, type Change } from './changes.ts'
 import { endsOf, warmer, warmerFigures } from './comparison.ts'
 import type { Column } from './comparison.ts'
 import { uses } from './curves.ts'
@@ -13,7 +13,7 @@ import { direction } from './lessons.ts'
 import { h } from './live.ts'
 import { loweredToday, notLowered } from './lowered-weather.ts'
 import { declare } from './model.ts'
-import type { Figures, Judged, MakeUp, Setting } from './types.ts'
+import type { Figures, Judged, MakeUp } from './types.ts'
 
 export const known = (column: Column) => endsOf(column)[0]
 /** One row: its name, and what stands in each column. */
@@ -113,7 +113,7 @@ export function results(columns: Column[], key: Judged, rough: boolean, joint: b
 // ---- What each one changes
 export function differences(columns: Column[]): Row[] {
   const [house] = columns,
-    keys = new Map<Setting, string>()
+    keys = new Map<Change['key'], string>()
   for (const { changes } of columns) for (const { key, label } of changes) keys.set(key, label)
   return [...keys].map(([key, label]) => ({
     key: 'set-' + key,
