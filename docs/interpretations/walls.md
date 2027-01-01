@@ -31,6 +31,13 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *What is left.* In the three houses in the south April still differs by 0.01 to 0.07 °C in the median hour. We do not know why.
   - *Offices and teaching* keep the text in the Cep, because nothing was measured there.
   - *Doubt: none about the text. About the rule in the Cep: medium.* No reason for it is known.
+- **AMB-657 · The season of plants on walls and of trees** (walls and roofs: §5.17.3.3, Eqs. 292 and 293, p. 291, and Table 48, p. 289; trees on the horizon: §3.2.3.15, p. 50, and Table 2, p. 36). A planted wall or roof has solar factors of its own « h > Tsimul_deb_veg ET h < Tsimul_fin_veg », and trees give shade between the same two hours, by convention 2161 and 6553. The text does not say whether the first hour of the year is 0 or 1.
+  - *Our reading.* The first hour is 1 and the last 8760. Then 2161 and 6553 are the first hours of 1 April and 1 October, and the leaves are gone when September ends. Page 1325 counts the hours « de 1 à 8760 », and so do the sums of Eq. 95 (p. 96) and Eq. 1525 (p. 959). The two hours themselves are outside the season, as the signs say.
+  - *Against it.* The table on p. 56 numbers the iterations of the simulation from 0, and Tables 2 and 48 speak of an « heure de simulation ». Their words also put the first hour inside the season.
+  - *Effect.* None with the hours of the convention, which are at night. With other hours the season moves by one hour at each end. In an invented house with plants from hour 2172 to 6540 the Bbio changed by 0.0001 points and the Cep by 0.0008 kWh/m².
+  - *Closest to official results* other walls and roofs keep their winter factor in the DH (`OPAQUE_WINTER_FACTOR`). Those with plants keep both factors by the text, because nothing was compared there.
+  - *In a study file* plants count between the two hours that it gives. Where these make no season, such as 0 and 0, the ordinary factors stay all year and the import says so.
+  - *Doubt: medium about the text, and none that matters with its own hours.*
 
 ## Ground and unheated attic
 

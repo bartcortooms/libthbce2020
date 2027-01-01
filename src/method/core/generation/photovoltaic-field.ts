@@ -736,7 +736,7 @@ export function calculatePhotovoltaicFieldHour(field: PreparedPhotovoltaicField,
   if (masks.kind === 'DECLARED') {
     const azimuthal = calculateAzimuthalMaskDirectFactor({ masks: masks.azimuthalMasks,
       relativeSolarAzimuth: radians(relativeSolarAzimuth), solarHeight: angles.gamma,
-      simulationTime: hours(iteration), context: `Photovoltaic field '${field.declaration.fieldId}' at hour ${iteration}` });
+      simulationTime: hours(iteration + 1), context: `Photovoltaic field '${field.declaration.fieldId}' at hour ${iteration}` });
     const vertical = masks.verticalPlanes.every(plane =>
       photovoltaicVerticalFarMaskFactor(plane, relativeSolarAzimuth, angles.gamma) === 1);
     farMaskDirectFactor = azimuthal === 1 && vertical ? 1 : 0;

@@ -214,7 +214,7 @@ The rules for windows can lower or raise DH. Windows open earlier on hot days, b
 What stays as published:
 
 - **Homes.** The profiles take houses and flats in one zone. Those with `tank-room` take individual houses only.
-- **Opaque surfaces.** The validation of inputs, the solar exposure and the cold-sky calculation. The rule for opaque surfaces does not cover vegetated ones, and a profile with that rule refuses a house with one.
+- **Opaque surfaces.** The validation of inputs, the solar exposure and the cold-sky calculation. The rule for opaque surfaces leaves walls and roofs with plants alone: they keep their own factors by the text, because nothing was compared there.
 - **Bridges.** The cold-sky term of a simplified bridge stays zero. Horizontal incidence gives no ground-reflected term. Detailed bridges keep their declared orientations, masks and seasonal factors.
 - **Air.** The model still solves the pressure balance. Leakage, weather, the heat capacity of moist air, window opening and the moisture balance remain active. With `air-density`, an extracted volume rate Q in m³/h has the signed rate `−Q × 1.2 × 292 / (273 + Tprevious) / 3600` in kg/s. With `blown-air`, what a balanced unit blows in has 293 in place of 292, at its own temperature.
 - **Hot water.** The method also mentions 20 °C in §9.22.3.2.2, as a laboratory condition. It supplies no rule for annual operation.

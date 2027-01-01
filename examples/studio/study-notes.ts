@@ -470,7 +470,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   ],
   GREEN_SURFACE: () => [
     L('Parois végétalisées', 'Planted roofs and walls'),
-    L('même effet du soleil toute l’année', 'the same effect of the sun all year')
+    L(
+      'même effet du soleil toute l’année, sans saison dans le fichier',
+      'the same effect of the sun all year, with no season in the file'
+    )
   ],
   OFFICE_AIRFLOW_DIFFERS: () => [
     L('Ventilation conventionnelle', 'Conventional ventilation'),

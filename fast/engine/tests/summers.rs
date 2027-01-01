@@ -770,6 +770,27 @@ fn a_gas_boiler_in_summer_with_the_rules_closest_to_official_results() {
     }
 }
 
+/// Plants on the roof of a house in the summer comfort. Both factors with leaves count: that of the adaptive comfort period on its days, and the other one on the days before and after them.
+#[test]
+fn a_house_with_a_planted_roof() {
+    let mut s = site();
+    let v = house_with(&s, &known_house(), &[0.95, 0.5, 0.0, 0.4, 0.0, 1.0], &home_with_a_boiler().own, &[]);
+    let bare = s.run(&v);
+    // The same factors with and without leaves.
+    assert_eq!(s.run(&common::planted_roof(&v, [0.8, 0.8, 2161.0, 6553.0])), bare);
+    let [both, hot, other] = [[0.0, 0.0], [0.8, 0.0], [0.0, 0.8]].map(|[c, e]| s.run(&common::planted_roof(&v, [c, e, 2161.0, 6553.0]))[0]);
+    println!("planted roof: {} {both} {hot} {other}", bare[0]);
+    assert!(both < hot && hot < bare[0] && both < other && other <= bare[0]);
+    // Walls that take no sunlight in the adaptive comfort period. The rule gives them their other factor then, and the roof with plants keeps its own.
+    let mut white = common::planted_roof(&v, [0.8, 0.0, 2161.0, 6553.0]);
+    let walls = [17.0, 21.0, 23.0, 21.0].map(|a| a * 0.012);
+    let at = white.windows(4).position(|x| x.iter().zip(&walls).all(|(a, b)| (a - b).abs() < 1e-9)).unwrap();
+    white[at..at + 4].fill(0.0);
+    assert!(s.run(&white)[0] < hot);
+    s.rules = s.desk.rules("specification,OPAQUE_WINTER_FACTOR=closest").unwrap();
+    assert_eq!(s.run(&white)[0], hot);
+}
+
 /// The summer of `year/house-buffer.json`: a buffer tank inside, kept warm all year, makes the rooms warmer. Once with its heat pump, as equipment of the home and as a generation, and once with a heater that is not described.
 #[test]
 fn a_buffer_tank_in_summer() {

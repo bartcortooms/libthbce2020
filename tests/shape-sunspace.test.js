@@ -3,6 +3,7 @@ import {
   compile, compileDeclaration, compileShape, declaration, declareShape, exampleFloorCet, exampleHouse, exampleShading, exportRsee, HouseInputError, measureShape,
   simulate, siteOf, teachingClimate
 } from '../dist/index.js'
+import { withPlants } from '../fast/bridge/test/plants.js'
 import { loadFast } from '../fast/index.js'
 
 const wallM = 0.35, source = 'test', radians = Math.PI / 180
@@ -211,10 +212,20 @@ const figures = async study => {
   return ['bbio', 'dh', 'cep'].map(key => report[key].value ?? JSON.stringify(report[key]))
 }
 
+/** Plants on every second wall that takes sunlight, and on the one behind the glass. */
+function planted(study) {
+  const full = declaration(study)
+  expect(withPlants(full)).toBeGreaterThan(1)
+  expect(full.building.envelope.walls.find(({ declaredEffectiveBoundary: glazed }) => glazed).declaredEffectiveBoundary.factorSource).toBe('VEGETATED')
+  return compileDeclaration(full, study.climate)
+}
+
 describe('the three figures of a house with a sunspace', () => {
   it.each(['electric', 'air-air'])('are those of the same house as a full Building: %s', async kind => {
-    const house = shaped(against(), glazed(), kind), fast = await loadFast(), study = compileShape(house, climateOf(house))
-    const [full, mine, bare] = [await figures(byHand(kind, glazed())), await figures(compileShape(house, climateOf(house))), await figures(compileShape(shaped(plain(), null, kind), climateOf(house)))]
+    const house = shaped(against(), glazed(), kind), fast = await loadFast(), own = compileShape(house, climateOf(house))
+    // The first house has plants on its walls.
+    const change = kind === 'electric' ? planted : same => same, study = change(own)
+    const [full, mine, bare] = [await figures(change(byHand(kind, glazed()))), await figures(study), await figures(compileShape(shaped(plain(), null, kind), climateOf(house)))]
     for (const [i, value] of full.entries()) {
       expect(Math.abs(mine[i] / value - 1)).toBeLessThan(1e-5)
       expect(Math.abs(bare[i] / value - 1)).toBeGreaterThan(1e-3)

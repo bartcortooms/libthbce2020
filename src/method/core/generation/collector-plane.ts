@@ -74,7 +74,7 @@ export function prepareCollectorPlane(plane: CollectorPlane): (iteration: number
     if (masks.kind === 'NO_FAR_MASK') return direct + diffuse + reflected;
     const relativeAzimuth = angles.psi - annexAzimuth;
     const lit = calculateAzimuthalMaskDirectFactor({ masks: masks.azimuthalMasks, relativeSolarAzimuth: radians(relativeAzimuth),
-      solarHeight: angles.gamma, simulationTime: hours(iteration), context }) === 1 &&
+      solarHeight: angles.gamma, simulationTime: hours(iteration + 1), context }) === 1 &&
       masks.verticalPlanes.every(item => photovoltaicVerticalFarMaskFactor(item, relativeAzimuth, angles.gamma) === 1);
     return (lit ? direct : 0) + diffuse + reflected;
   };

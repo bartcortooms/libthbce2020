@@ -469,13 +469,18 @@ function assessGarage(space: LaterSpace, route: ResidentialCepAssembledEnvelope2
  * AMB-104, Annexe III §5.4.1 and Table 48. A wall that gives on a solarised space takes the hourly b of that space for its loss and its
  * sun, and no sky. What stays its own are its U and the two solar factors, which the engine reads from a declared boundary.
  */
+/** What needs a source beside U: the colour, or both factors c of a surface with plants, which Annexe IV §4.3.1.3.3 takes from its table or from another procedure. */
+const solarSources = (solar: { readonly factorSource: string } | undefined): readonly string[] | undefined =>
+  solar?.factorSource === 'COLOR_CLASS' ? ['colorClass'] : solar?.factorSource === 'VEGETATED' ? ['sfC', 'vegetatedSfC'] : undefined;
+
 function assessWallBehindSunspace(wall: LaterWall, path: string, sourceFor: (path: string, componentId: string) => Reason | undefined): Reason | undefined {
   const declared = wall.declaredEffectiveBoundary;
   if (wall.inclination !== 90 || wall.isInterior === true || wall.bufferSpaceId !== undefined || wall.mixedGroundVoid !== undefined ||
       wall.bFactor !== undefined || wall.opaqueSolar !== undefined || declared?.kind !== 'DECLARED_EFFECTIVE' ||
-      declared.factorSource !== 'DECLARED' || declared.sfE === undefined)
+      declared.sfE === undefined || (declared.factorSource === 'VEGETATED' && declared.vegetatedSfE === undefined))
     return boundary([path], 'A wall behind a solarized space is vertical, has complete declared solar factors c and e, and has no competing selector.');
-  for (const field of ['uValue', 'declaredEffectiveBoundary.sfC', 'declaredEffectiveBoundary.sfE']) {
+  const factors = declared.factorSource === 'VEGETATED' ? ['sfC', 'sfE', 'vegetatedSfC', 'vegetatedSfE'] : ['sfC', 'sfE'];
+  for (const field of ['uValue', ...factors.map(factor => 'declaredEffectiveBoundary.' + factor)]) {
     const missing = sourceFor(`${path}.${field}`, wall.id);
     if (missing !== undefined) return missing;
   }
@@ -607,10 +612,10 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
     if (wall.inclination !== 90 || wall.isInterior === true || wall.bufferSpaceId !== undefined ||
         wall.mixedGroundVoid !== undefined || wall.declaredEffectiveBoundary !== undefined ||
         (wall.bFactor !== undefined && wall.bFactor !== 1) ||
-        wall.opaqueSolar?.exposure !== 'EXTERIOR' || wall.opaqueSolar.factorSource !== 'COLOR_CLASS') {
-      return boundary([path], 'Only the selected simple exterior vertical wall with color-class opaque solar input was audited.');
+        wall.opaqueSolar?.exposure !== 'EXTERIOR' || solarSources(wall.opaqueSolar) === undefined) {
+      return boundary([path], 'Only the selected simple exterior vertical wall with a color class, or with the solar factors of its plants, was audited.');
     }
-    for (const field of ['uValue', 'opaqueSolar.colorClass']) {
+    for (const field of ['uValue', ...solarSources(wall.opaqueSolar)!.map(factor => 'opaqueSolar.' + factor)]) {
       const missing = sourceFor(`${path}.${field}`, wall.id);
       if (missing !== undefined) return missing;
     }
@@ -718,10 +723,10 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
       if (missing !== undefined) return missing;
     } else {
       if ((roof.inclination !== 0 && !gableIds.has(roof.id)) || (roof.bFactor !== undefined && roof.bFactor !== 1) ||
-          roof.opaqueSolar?.exposure !== 'EXTERIOR' || roof.opaqueSolar.factorSource !== 'COLOR_CLASS') {
+          roof.opaqueSolar?.exposure !== 'EXTERIOR' || solarSources(roof.opaqueSolar) === undefined) {
         return boundary([path], 'Only the selected ordinary exterior flat roof, explicitly sourced occupied-gable slopes or non-solarized attic is audited.');
       }
-      for (const field of ['uValue', 'opaqueSolar.colorClass']) {
+      for (const field of ['uValue', ...solarSources(roof.opaqueSolar)!.map(factor => 'opaqueSolar.' + factor)]) {
         const missing = sourceFor(`${path}.${field}`, roof.id);
         if (missing !== undefined) return missing;
       }

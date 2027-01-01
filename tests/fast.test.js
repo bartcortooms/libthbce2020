@@ -9,6 +9,7 @@ import { timetablesOf } from '../fast/bridge/timetables.js'
 import { climateOf, compare } from '../fast/bridge/test/compare.js'
 import { compareBuilding } from '../fast/bridge/test/compare-buildings.js'
 import { examples } from '../fast/bridge/test/examples.js'
+import { withPlants } from '../fast/bridge/test/plants.js'
 import { randomRooms } from '../fast/bridge/test/random-building.js'
 import { withScreens } from '../fast/bridge/test/random-blinds.js'
 import { randomHouse } from '../fast/bridge/test/random-house.js'
@@ -21,8 +22,9 @@ import { recordFile, recordOf, wasmFile } from '../tools/fast.js'
 
 const house = exampleHouse('electric'), climate = teachingClimate(siteOf(house))
 const base = bioclimaticDeclaration(compile(house, climate))
-const randomStudy = async seed => {
+const randomStudy = async (seed, plants = false) => {
   const { house } = randomHouse(seed, base)
+  if (plants) expect(withPlants(house)).toBeGreaterThan(0)
   return compileBioclimatic(house, await climateOf(house))
 }
 
@@ -50,9 +52,9 @@ describe('the fast Bbio agrees with the library', () => {
   for (const [name, make] of examples()) for (const profile of both) {
     it(`${name}, ${profile}`, () => agree(withBbioProfile(make(), profile)))
   }
-  // One house in each climate zone.
+  // One house in each climate zone. The first has plants on its walls with the rules of the text.
   for (let seed = 1000; seed < 1008; seed++) for (const profile of both) {
-    it(`random house ${seed}, ${profile}`, async () => agree(withBbioProfile(await randomStudy(seed), profile)))
+    it(`random house ${seed}, ${profile}`, async () => agree(withBbioProfile(await randomStudy(seed, seed === 1000 && profile === 'published'), profile)))
   }
   it('random house 2 with screens against glare, closest', async () => agree(withBbioProfile(compileBioclimatic(...await screened(2)), 'closest')))
   // The two days that stay in the sum of cold (AMB-625) give it another day in autumn: 309 and not 308.
@@ -91,7 +93,6 @@ describe('a refusal', () => {
     POINT_BRIDGE: ({ envelope }) => { envelope.pointThermalBridges = [{}] },
     VENETIAN_BLIND: window({ pmType: 'store_venitien' }),
     SECOND_PROTECTION: window({ pmType: undefined, hasSecondPM: true }),
-    VEGETATED: ({ envelope }) => { envelope.walls.find(wall => wall.opaqueSolar.exposure === 'EXTERIOR').opaqueSolar.factorSource = 'VEGETATED' },
     NEAR_MASKS: ({ envelope }) => { envelope.walls.find(wall => wall.opaqueSolar.exposure === 'EXTERIOR').opaqueSolar.nearMasks = [1, 2].map(width => ({ kind: 'vertical-left', depth: 1, clearance: 0, width })) },
     SITE_WIND: ({ envelope }) => { envelope.windExposure = 'sheltered' },
     NO_LEAK: ({ envelope }) => { envelope.q4PaSurf = 0 },

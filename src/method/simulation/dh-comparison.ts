@@ -35,17 +35,6 @@ export function usesDhRule(profile: DhComparisonProfile | undefined, id: Differe
 export const dhSeasonHour = (profile: DhComparisonProfile | undefined): SeasonHourRule | undefined =>
   usesDhRule(profile, 'SEASON_AT_8_UTC') ? 'OWN_HYPOTHESIS:SEASON_AT_8_UTC' : undefined;
 
-/** Shared preflight and runtime boundary for the shortwave hypotheses. */
-export function unsupportedComparisonSurface(building: Building, profile: DhComparisonProfile): string | undefined {
-  if (!usesDhRule(profile, 'OPAQUE_WINTER_FACTOR')) return undefined;
-  for (const surface of [...building.envelope.walls, ...building.envelope.roofs, ...building.envelope.floors]) {
-    if (surface.declaredEffectiveBoundary?.factorSource === 'VEGETATED' ||
-        ('opaqueSolar' in surface && surface.opaqueSolar?.exposure === 'EXTERIOR' && surface.opaqueSolar.factorSource === 'VEGETATED')) {
-      return `The opaque solar hypothesis does not cover VEGETATED opaque surface '${surface.id}'.`;
-    }
-  }
-}
-
 /**
  * Hypotheses are written for homes in one zone. Offices and teaching take those of officeProfile.
  */
@@ -59,8 +48,6 @@ export function resolveDhCalculationBasis(
       !(ofOffices || usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING)) {
     throw new Error('Th-D comparison requires homes in a single zone, or offices and teaching with rules that their DH takes.');
   }
-  const issue = unsupportedComparisonSurface(building, profile);
-  if (issue !== undefined) throw new Error(issue);
   return { kind: 'OWN_HYPOTHESES', profile, rules: describeRules(rulesOf(profile)!) };
 }
 
@@ -70,10 +57,8 @@ export function calculateDhOpaqueSolarGainForBasis(
 ) {
   const published = calculateDhOpaqueSurfaceSolarGain(input, adaptiveComfortPeriod);
   if (basis.kind === 'PUBLISHED_METHOD' || !usesDhRule(basis.profile, 'OPAQUE_WINTER_FACTOR')) return published;
-  // Check again at evaluation: a caller may have changed a surface after construction.
-  if (input.solar.factorSource === 'VEGETATED') {
-    throw new Error(`${input.context}: The opaque solar hypothesis does not cover VEGETATED surfaces.`);
-  }
+  // A surface with plants has seasons of its own, and nothing was compared there: it keeps Eqs. 292 and 293.
+  if (input.solar.factorSource === 'VEGETATED') return published;
   // Our hypothesis uses the c-factor, including COLOR_CLASS Formula259.
   // The opaque term changes independently of the bridge rule. Keep sky and U unchanged.
   return calculateOpaqueSurfaceSolarGain(input);

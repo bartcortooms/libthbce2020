@@ -115,14 +115,23 @@ fn sun(g: &G, r: &Rules) -> Out {
 }
 
 fn walls(g: &G, _: &Rules) -> Out {
-    // The sun and the sky are taken over the year in one piece, so only the conductance can be laid beside.
+    // The sky is taken over the year in one piece, so only the conductance and the sunlight can be laid beside.
     let mut h = Vec::new();
+    // The sunlight of an hour on each wall, planted or not.
+    let hot = g.w("calculation") == "Th-D" && g.b("is_confort_adaptatif");
+    let sun = (0..g.len("A_k")).map(|i| {
+        let [a, c, e, c_v, e_v, d, f, r, b] = ["A_k", "S_f_c_k", "S_f_e_k", "S_f_c_v_k", "S_f_e_v_k", "Drp_k", "Dfp_k", "Rrp_k", "b_solaire_k"].map(|k| g.l(k)[i]);
+        let planted = (g.l("Type_vegetal")[i] == 1.0).then_some(Planted { sun: a * c_v, summer: a * e_v, from: 2161.0, to: 6553.0 });
+        let wall = Facet { sun: a * c, sky: 0.0, alpha: 0.0, beta: 90.0, around: false, bridge: false, planted, masks: Masks::default() };
+        (if hot { wall.in_summer(a * e) } else { wall }).takes(g.n("h")) * (d + f + r) * b
+    });
+    let sun = sun.collect();
     for (i, w) in g.words("Incl_k").iter().enumerate() {
         let position = match *w { "vertical" => Position::Vertical, "upward" => Position::Upward, _ => Position::Downward };
         let w = Wall { area: g.l("A_k")[i], u: g.l("U_k")[i], b: 1.0, position, beta: g.l("beta_k")[i], alpha: 0.0, s_c: 0.0, s_e: 0.0, sheltered: false, masks: Masks::default() };
         h.push(w.area * u_of_a_wall(&w)?);
     }
-    Ok(vec![("H_Th_set_k", h)])
+    Ok(vec![("H_Th_set_k", h), ("phi_sh_s_k", sun)])
 }
 
 fn windows(g: &G, _: &Rules) -> Out {
