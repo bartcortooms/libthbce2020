@@ -123,7 +123,7 @@ For the DH and the Cep it knows this equipment:
 
 Floors cooled in another way than by the ground or by the heat pump that heats them, a buffer tank behind a heat pump, a heated floor with radiators on a circuit of their own, solar collectors behind distant obstacles, and a heat pump that mixes extracted and outdoor air are refused.
 
-A tank that stays below 55 °C for more than a week gives a result with `coldTank`, as the library gives a message (AMB-290).
+A tank that stays below 55 °C for more than a week gives a result with `coldTank`, as the library gives a message (AMB-290). `extremeWaterHours` counts the hours in which the water in the pipes was warmer than 100 °C or colder than -50 (AMB-419). The library goes on in the same way, without a count.
 
 ### Flats
 
