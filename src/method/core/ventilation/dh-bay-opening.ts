@@ -5,7 +5,7 @@ import { hasSummer, isHome } from '../internal-gains/use-scenarios.js';
 import { HOURS_PER_YEAR, scenarioTime } from '../calendar/conventional-calendar.js';
 import { SimulationMode } from '../modes/types.js';
 import { orientationToRepositoryAzimuth } from '../solar/orientation-conventions.js';
-import { isSupportedShutter, isSupportedVenetian } from '../solar/shutter-support.js';
+import { isSupportedShutter, isSupportedVenetian, isSecondProtectionKnown } from '../solar/shutter-support.js';
 import { CVENT_LOCAL_WIND_CORRECTION, figure34UsageParameters } from '../solar/gpm-constants.js';
 import { type Kelvin, type MetersPerSecond, type SquareMeters, type CubicMetersPerHour,
   type KilogramsPerCubicMeter, celsius, kelvinToCelsius, squareMeters, cubicMetersPerHour } from '../../utils/units.js';
@@ -227,9 +227,9 @@ function prepareResidentialBayOpenings(building: Building, authored: DhBayOpenin
   const noise = resolveBayOpeningNoiseExposure(building);
   const bays: PreparedBay[] = positiveBays.map(bay => {
     const context = `DH opening bay '${bay.id}'`;
-    if (bay.hasSecondPM !== false || bay.nonSolarizedBuffer !== undefined ||
+    if (!isSecondProtectionKnown(bay) || bay.nonSolarizedBuffer !== undefined ||
         bay.baySolar?.exposure !== 'EXTERIOR_AIR' || (bay.type !== undefined && bay.type !== 'window')) {
-      throw new Error(`${context} requires an exterior glazed bay and explicit PM2 absence.`);
+      throw new Error(`${context} requires an exterior glazed bay and an explicit PM2, or none.`);
     }
     validateProtectedPmAirPassageDeclaration(bay, context);
     let protection: PreparedBay['protection'] = 'NONE';

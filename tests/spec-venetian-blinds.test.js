@@ -14,7 +14,7 @@ const covered = g => ['1', '2', '3'].includes(g.Usage_number) && (g.i_occ_zone =
 
 function closing (g) {
   const found = computeManualRprot({
-    pmType: 'store_venitien', mode: MODE[g.calculation], usage: Number(g.Usage_number), hasSecondPM: false,
+    pmType: 'store_venitien', mode: MODE[g.calculation], usage: Number(g.Usage_number), hasSecondPM: g.second_protection === 'present',
     // Eq. 176. The library wants the light on the window itself.
     etpLux: g.b_ecl_b * g.Etp_ev,
     ioccGpm: g.i_occ_gpm, saisonGpm: saisonGpmFromSeasonType(g.Saison_gr), storeIsExterior: g.side === 'outside', windSpeedMs: g.V_ventc,

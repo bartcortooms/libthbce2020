@@ -487,3 +487,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-634 | A two-week class that stores less than the daily one | [Heat balance, people and heat storage](heat-balance.md#heat-storage) |
 | AMB-635 | A heated floor and radiators on two circuits | [Radiators, electric heaters and heating pipes](emitters.md#radiators-beside-electric-heaters) |
 | AMB-636 | Air inlets behind a sunspace | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
+| AMB-640 | A window can have a second protection, a screen inside that only takes away glare … | [Shutters and blinds](shutters.md#screens-against-glare) |

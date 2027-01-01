@@ -36,7 +36,7 @@ export const effects = {
   NOISE_CLASS_UNUSED: none,
   // AMB-448: half a degree at most.
   TILT_ROUNDED: unknown,
-  NEAR_MASKS: none, BRIDGES: none, SUNLIT_SPACE: none,
+  NEAR_MASKS: none, GLARE_SCREENS: none, BRIDGES: none, SUNLIT_SPACE: none,
   // AMB-246: the file has no usable airflow, or its indicator says that there are no blinds beside factors with them. The other reading is possible.
   SUNLIT_SPACE_AIR: unknown, SUNLIT_SPACE_BLINDS: unknown,
   // AMB-605: 0 m² divides by zero in Eq. 125, and Tableau 14 does not have 180°. Another program may read them in another way.

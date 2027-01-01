@@ -84,7 +84,7 @@ It refuses a study before it calculates anything, except for `STOPPED`, with a c
 | `BUFFER_WINDOW` | A window stands towards an unheated space with its own heat balance |
 | `POINT_BRIDGE` | There are point thermal bridges |
 | `VENETIAN_BLIND` | A window with a Venetian blind is not vertical, or its slats or its control are not declared |
-| `SECOND_PROTECTION` | A window has a second protection, against glare. The library refuses it too |
+| `SECOND_PROTECTION` | A window has a second protection, against glare, without a shutter or blind as the first. The library refuses it too |
 | `VEGETATED` | A wall or roof has plants on it |
 | `NEAR_MASKS` | The fins and overhangs of one surface are made for different sizes of it |
 | `SITE_WIND` | The building says that its site is sheltered from the wind or exposed to it. The method knows only the ordinary site (p. 145 of Annexe III), and the library refuses another too |
