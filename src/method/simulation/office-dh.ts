@@ -4,7 +4,7 @@
  * storage, air balance, emission and count. What differs is the timetable, the limit without a night rule, the lamps and the ventilation.
  * §13.5.3.1 switches cooling off, so a cooled office is calculated as one that is not. Interpretations: AMB-385 to AMB-391.
  */
-import type { Building } from '../core/building/types.js';
+import type { Building, UsageType } from '../core/building/types.js';
 import { scenarioTime } from '../core/calendar/conventional-calendar.js';
 import { runningMeanByDay } from '../core/climate/running-mean.js';
 import type { AnnualWeatherData } from '../core/climate/types.js';
@@ -32,10 +32,11 @@ import { emittersOfCircuits } from './office-circuits.js';
 import { boilersOf, emitterOf, prepareOfficeHeating, type OfficeHeating, type WarmWaterNeed } from './office-heating.js';
 import type { LiftInstallation } from '../core/lifts.js';
 import type { OfficeLift } from './office-lifts.js';
+import { canBeCommon, prepareOnCommonPlant } from './office-common-plant.js';
 import { hotWaterHour, isAssumed, prepareOfficeHotWater, type OfficeHotWater } from './office-hot-water.js';
 import type { BuildingPhotovoltaicInstallation } from '../core/generation/photovoltaic-field.js';
 import type { CarParkInstallation } from '../core/car-park.js';
-import { dhSeasonHour, usesDhRule, type ComfortProfile } from './dh-comparison.js';
+import { dhSeasonHour, usesDhRule, type ComfortProfile, type DhComparisonProfile } from './dh-comparison.js';
 import { officeProfile, type DifferenceOf } from './official-differences.js';
 import { generatorRulesOf, type EnergyProfile } from './energy-comparison.js';
 import type { PreparedOfficeBoilers } from './office-boiler.js';
@@ -111,6 +112,14 @@ function emitterOfOffices({ heating, heatingEmitter }: Pick<OfficeEquipment, 'he
   return emitterOf(heatingEmitter);
 }
 
+/** The plant that the group has with other uses of the building, with the rules of homes for it (AMB-462). */
+function commonPlantOf({ heating, heatingEmitter: emitter, hotWater, comfortProfile }: OfficeEquipment, group: Building['zones'][number]['groups'][number], site: Building['location'], usage: UsageType, among: AmongGroups | undefined) {
+  return among?.plant && canBeCommon(heating) ? prepareOnCommonPlant({ heating, emitter, hotWater, usage }, group, site, among.plant, generatorRulesOf(id => !isOfEnergyAlone(id) && usesDhRule(comfortProfile as DhComparisonProfile | undefined, id))) : undefined;
+}
+const ENERGY_ALONE = ['WOOD_BOILER_LOSS_OF_2012', 'WOOD_BOILER_IN_USE_OF_2012', 'BOILER_ELECTRICITY_ON_ONE_LINE'] as const;
+/** Rules of boilers that change what they use and not the DH. */
+const isOfEnergyAlone = (id: string): id is typeof ENERGY_ALONE[number] => ENERGY_ALONE.some(one => one === id);
+
 /** Eq. 2499 (p. 1389), p. 87 and §11.1 (AMB-061 and AMB-412): what the group asks of its generations in an hour, and the heat of its warm pipes for the next one. The season counts what the rooms would ask without it. Boilers also warm the rooms themselves, so they run through every hour (AMB-650). */
 function warmSideOf({ heating, heatingEmitter }: OfficeEquipment, group: Building['zones'][number]['groups'][number], site: Building['location'], boilers: PreparedOfficeBoilers | undefined) {
   const heaters = heating && prepareOfficeHeating(heating, heatingEmitter, group, site, undefined, undefined, boilers), pipes = heaters?.pipes;
@@ -148,11 +157,11 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
     { ...windowHypotheses(takes('WINDOWS_AT_SETPOINT'), takes), ...openingHypotheses(takes) }, equipment.automaticWindows);
   const rooms = prepareOfficeRooms(building, resolved, equipment);
   const ventilation = prepareOfficeVentilation(equipment.ventilation, unitRules(takes)), use = useScenario(zone.usage);
-  const emitter = emitterOfOffices(equipment), boilers = boilersOf(equipment.heating, groupId, generatorRulesOf(id => id !== 'WOOD_BOILER_LOSS_OF_2012' && id !== 'WOOD_BOILER_IN_USE_OF_2012' && id !== 'BOILER_ELECTRICITY_ON_ONE_LINE' && takes(id)));
-  const warmSide = warmSideOf(equipment, group, building.location, boilers);
+  const emitter = emitterOfOffices(equipment), boilers = boilersOf(equipment.heating, groupId, generatorRulesOf(id => !isOfEnergyAlone(id) && takes(id)));
+  const common = commonPlantOf(equipment, group, building.location, zone.usage, among), warmSide = warmSideOf(equipment, group, building.location, boilers);
 
-  const declared = equipment.hotWater, hotWater = declared === undefined || (takes('NO_ASSUMED_HOT_WATER') && isAssumed(declared)) ? undefined : prepareOfficeHotWater(declared, group, 'TH_D', equipment.heating, zone.usage, among, false, boilers);
-  let water = hotWater?.start(weather.getHour(0));
+  const declared = equipment.hotWater, hotWater = declared === undefined || common?.makesHotWater || (takes('NO_ASSUMED_HOT_WATER') && isAssumed(declared)) ? undefined : prepareOfficeHotWater(declared, group, 'TH_D', equipment.heating, zone.usage, among, false, boilers);
+  let water = hotWater ? hotWater.start(weather.getHour(0)) : common?.makesHotWater ? common.start(weather.getHour(0)) : undefined;
 
   const from = equipment.start ?? startOfRooms(weather);
   let state = { air: celsiusToKelvin(celsius(from.airC)), resolution: celsiusToKelvin(celsius(from.surfaceC)), mass: celsiusToKelvin(celsius(from.massC)) };
@@ -211,7 +220,10 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
       zoneOccupied: control.zoneOccupied, adaptiveComfortPeriod: control.adaptivePeriod };
     const contribution = accumulator.add(dh), need = heating.ungatedEmitterEnergyRequest;
     const warm = warmSide({ endHour, authorized: authorization.heatingAuthorized, askedWh: heating.emitterEnergyRequest, inSeasonWh: need, airUnitWh: warmthOfCoils(air), outdoorC: climate.temperature, indoorC: kelvinToCelsius(heating.thermal.meanTemperatures.air) });
-    pipeHeat = warm.recovered;
+    const served = common && (yield* common.hour({ endHour, climate, air: { mean: heating.thermal.meanTemperatures.air, end: state.air }, water,
+      need: { authorized: authorization.heatingAuthorized, askedWh: heating.emitterEnergyRequest, airUnitWh: warmthOfCoils(air), restarting: false, outdoorC: climate.temperature, indoorC: kelvinToCelsius(heating.thermal.meanTemperatures.air) } }));
+    if (served?.drawn) water = served.drawn.next;
+    pipeHeat = served?.heat.recovered ?? warm.recovered;
     season.pushHour({ iteration, occupied: control.zoneOccupied, thetaOpZeroPowerC: heating.thermal.behaviorLine.thetaSd0, qSysChWh: warm.seasonWh });
     recording?.onHour?.({ ventilation: air, row: comfortHour({ ...gains, legalHour: hourOfDay, openingExchange },
       { injectedRecoveredHeat: gains.other, heating, moisture, airflow: flow, heatCapacityFlow, enteringAirCorrectionW, pressureResidualKgPerS: residualKgPerS, ...(balance.fromGroups && { fromGroups: balance.fromGroups }) }, dh, contribution, need, undefined) });

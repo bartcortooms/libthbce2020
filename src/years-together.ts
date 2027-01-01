@@ -12,6 +12,8 @@ type ResultOf<Year extends 'dh' | 'thc' | 'officeDh' | 'officeThc'> = Awaited<Re
 type Member<Result> = Parameters<YearTogether<Result>>[0]
 interface Arrived<Result> { readonly group: GroupInZone<Result>, readonly resolve: (result: Result) => void, readonly reject: (error: unknown) => void }
 
+/** The year of the DH, or that of the consumption. */
+export type YearName = 'Th-D' | 'Th-C'
 /** Who run side by side, and how. */
 interface Together {
   readonly word: 'group' | 'zone' | 'member' | 'building'
@@ -20,7 +22,7 @@ interface Together {
   /** The number of the building of each, where a plant serves several. */
   readonly buildings?: readonly number[]
   /** Runs the years of all of them, hour by hour. */
-  readonly run: <Result>(years: readonly GroupInZone<Result>[]) => Result[]
+  readonly run: <Result>(years: readonly GroupInZone<Result>[], name: YearName) => Result[] | Promise<Result[]>
 }
 const anotherFailed = (word: Together['word']) => new ConsumerInputError({ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: [word === 'member' ? 'zones' : `${word}s`],
   message: word === 'group' ? 'Another group of this zone cannot be calculated. The groups share their air, so none of them has a result.'
@@ -33,7 +35,7 @@ class Meeting<Result> {
   readonly #arrived = new Map<number, Arrived<Result>>()
   #missing = false
   #failed: number | undefined
-  constructor(private readonly name: 'Th-D' | 'Th-C', private readonly all: Together) {}
+  constructor(private readonly name: YearName, private readonly all: Together) {}
 
   join(index: number): YearTogether<Result> {
     return ({ within, ...member }: Member<Result>) => new Promise((resolve, reject) => {
@@ -42,7 +44,7 @@ class Meeting<Result> {
         within: body => {
           try { return within(() => withInvariantViolationScope(`${this.name} annual year, ${this.all.word === 'group' || this.all.word === 'member' ? 'group' : 'zone'} ${groupId}`, body)) } catch (error) { this.#failed = index; throw error }
         } } })
-      this.#go()
+      void this.#go()
     })
   }
 
@@ -50,10 +52,10 @@ class Meeting<Result> {
   left(index: number): void {
     if (this.#arrived.has(index)) return
     this.#missing = true
-    this.#go()
+    void this.#go()
   }
 
-  #go(): void {
+  async #go(): Promise<void> {
     const waiting = [...this.#arrived.values()]
     if (this.#missing) {
       for (const { reject } of waiting) reject(anotherFailed(this.all.word))
@@ -62,7 +64,8 @@ class Meeting<Result> {
     if (waiting.length < this.all.ids.length) return
     try {
       const inOrder = this.all.ids.map((_, i) => this.#arrived.get(i)!)
-      this.all.run(inOrder.map(({ group }) => group)).forEach((result, i) => inOrder[i]!.resolve(result))
+      const results = await this.all.run(inOrder.map(({ group }) => group), this.name)
+      results.forEach((result, i) => { inOrder[i]!.resolve(result) })
     } catch (error) {
       for (const [i, { reject }] of this.#arrived) reject(this.#failed === undefined || this.#failed === i ? error : anotherFailed(this.all.word))
     }
