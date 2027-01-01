@@ -127,11 +127,12 @@ function electricGeneration(parts, places) {
 /** Whether the heat pump of the rooms also cools their floors. */
 const coolsFloors = thc => thc.heatingInstallation?.cooling !== undefined
 /** What homes declare for the Cep, after refusing what the engine does not take. The lifts stand in every group of a zone in the same words, with all flats of the zone, and so do the panels. */
-function checkedCep({ thc, building: { zones: [zone] }, edition }, placeOfZone) {
+function checkedCep(prepared, placeOfZone) {
+  const { thc, building: { zones: [zone] }, edition } = prepared
   refuse((zone.isCooled === true) !== (thc.cooling !== undefined || coolsFloors(thc)), 'COOLING', 'without the machine')
   for (const [name, value] of Object.entries(thc)) refuseField(value !== undefined && !fields.has(name), name)
   refuse(!hasNormalWind(thc), 'SITE_WIND')
-  return sharedUsesOf(thc, zone, edition, placeOfZone).lifts
+  return sharedUsesOf(thc, zone, edition, placeOfZone, rulesHere(prepared)).lifts
 }
 /** The lifts of the building. Two zones name the same ones, or each its own. */
 function liftsOfZones(all) {

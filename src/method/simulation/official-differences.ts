@@ -286,6 +286,17 @@ export const officialDifferences = {
     evidence: 'It fits exactly where we compared it, for two machines. Two other buildings with gas boilers behind the machines come much closer to their files.',
     effect: 'None: it is electric. With several machines the heat pumps heat less and the backup more'
   },
+  LIFT_TRIPS: {
+    subject: 'How far and how often a lift moves, Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'A mean trip has 1.1 × (N + 1) / 2N of the height of the lift, with N floors above the lowest stop. People in flats make 1,582.4 trips a year, whatever the date of the permit.',
+    published: 'A mean trip has 1.1 × (N + 1) / (N + 2) of the height. In flats with a permit from before May 2026 people make 1,600 trips.',
+    source: 'Annexe III §10.1, equation 2286 and table 310, pp. 1300 and 1305',
+    appliesTo: 'Lifts. With two floors above the lowest stop the trip stays the same',
+    words: { cep: 'lift-trips' }, closest: ['cep'], offices: ['cep'], confidence: 'HIGH',
+    evidence: 'EVIDENCE',
+    effect: 'None: it has no lift. EFFECT'
+  },
   CAR_PARK_DETECTED_ALL_DAY: {
     subject: 'Presence detection in a car park, Cep',
     status: 'OWN_HYPOTHESIS',

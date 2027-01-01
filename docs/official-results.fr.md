@@ -194,6 +194,7 @@ Une partie de ces études a servi à trouver les règles. Ces chiffres montrent 
 | Sujet | Le texte | Ce que suggèrent les résultats | Confiance |
 | --- | --- | --- | --- |
 | **Éclairage des circulations communes**, §7.2, éq. 791 à 794, et §13.3.3 <!-- NO_HALL_LIGHT --> | Compté dans l’éclairage. | Absent de la consommation. | Élevée |
+| **Trajets des ascenseurs**, §10.1, éq. 2286 et tableau 310 <!-- LIFT_TRIPS --> | Un trajet moyen fait 1,1 × (N + 1) / (N + 2) de la hauteur, avec N étages au-dessus du niveau le plus bas. Les habitants font 1 600 trajets par an si le permis date d’avant mai 2026. | Il en fait 1,1 × (N + 1) / 2N. Les habitants font 1 582,4 trajets quelle que soit la date. | Élevée : exacte à toutes les heures comparées, dans un bâtiment |
 | **Parking avec détection de présence**, §10.4.3, éq. 2351 à 2353 <!-- CAR_PARK_DETECTED_ALL_DAY --> | La détection n’agit qu’aux heures saisies. | Elle agit à toute heure dès que des heures sont saisies. | Élevée |
 | **Début et fin des saisons pour les équipements**, §8.4.3, éq. 839 à 841 <!-- EQUIPMENT_FOLLOWS_AT_ONCE --> | Les équipements suivent le lendemain. | Ils suivent dans l’heure. | Élevée |
 | **Plusieurs pompes à chaleur identiques sur un ballon**, §8.23.3, éq. 1293 <!-- HOT_WATER_TIME_PER_MACHINE --> | Le chauffage reçoit le reste de l’heure de chaque machine. | Le temps passé à l’eau chaude est multiplié par le nombre de machines avant ce calcul. | Élevée |

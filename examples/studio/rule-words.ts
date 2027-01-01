@@ -71,6 +71,16 @@ const sharesHour = (study: Ruled) =>
     }
     return (system?.heatPump?.heating?.identicalMachines ?? 1) > (system?.tanks ?? 1)
   })
+/** A lift with more than two floors above its lowest stop. */
+const hasLift = ({ installations, offices = [] }: Ruled) =>
+  [
+    ...installations.map(
+      ({ house }) =>
+        (house as { thc?: { installedUses: { lifts?: { lifts: readonly { floors: number }[] } } } }).thc?.installedUses
+          .lifts?.lifts
+    ),
+    ...offices.map(({ lifts }) => lifts)
+  ].some(lifts => lifts?.some(({ floors }) => floors > 2))
 /** A car park with presence detection for a part of the day or of the week. */
 const detectsInPart = ({ installations, offices = [] }: Ruled) =>
   [
@@ -761,6 +771,14 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
         )
       ),
     INVERTER_CURVE_POINTS: { saidWith: 'PANEL_TILT_AS_RADIANS' },
+    LIFT_TRIPS: study =>
+      rule(
+        hasLift(study),
+        L(
+          'Les trajets d’un ascenseur sont plus courts quand il dessert plus de deux étages au-dessus du niveau le plus bas. Dans le texte, ils s’allongent avec le nombre d’étages.',
+          'The trips of a lift are shorter when it serves more than two floors above the lowest stop. In the text they become longer with the number of floors.'
+        )
+      ),
     CAR_PARK_DETECTED_ALL_DAY: study =>
       rule(
         detectsInPart(study),

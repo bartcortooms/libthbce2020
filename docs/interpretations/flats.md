@@ -59,3 +59,10 @@ Section and equation numbers are those of Annexe III unless another source is na
   - `TechMac` has the order of the table: 0 with a gear, 1 without one, 2 hydraulic, 3 other. A missing kind is refused.
   - `ScVeille` 0 says that the standby is not known. All five numbers of the standby then take their default, also when the file holds some: programs fill the fields in. The text has no rule for a 0 beside known numbers. With 1 the rules of p. 1304 hold: a missing power makes all five the default, and a step counts with both its numbers.
   - `C` lists the zones by their `Index`. A zone written several times counts once.
+- **AMB-640 · How far and how often a lift moves, closest to official results** (§10.1, Eq. 2286, p. 1305, and Table 310, p. 1300). A mean trip is `Ch` times the height of the lift. The text gives 1.1 × (N + 1) / (N + 2), with N floors above the lowest stop. The published calculation follows it, in flats, offices and teaching.
+  - *In the mode closest to official results* (`lift-trips`) it is 1.1 × (N + 1) / 2N. Trips then become shorter as the number of floors grows, and not longer. With two floors both give the same.
+  - *Trips.* People in flats then make 1,582.4 trips a year, also with a permit from before May 2026, for which the text has 1,600 (AMB-491). Offices and teaching keep the trips of their edition, because we compared flats only.
+  - *Is it an error of print?* Something is wrong in the text: above nine floors a mean trip is longer than the whole height ([errors in the text](../errors-in-the-text.md)). But the text does not say what is meant. (N + 1) / 2N is what trips between the lowest stop and every floor alike would give. That is our explanation, not a reading, so this is no correction. The [specification](../../spec/components/lifts.yaml) does not change.
+  - *What we compared.* It fits every hour that we compared, in one building. What AMB-203 reads in Eqs. 2299, 2300 and 2303 fits there too.
+  - *What it changes.* [Validation](../validation.md#the-trips-of-lifts) has the figures.
+  - *Doubt: low* for the height, *medium* for offices and teaching, which have no hours.
