@@ -4,7 +4,7 @@ Section and equation numbers are those of Annexe III unless another source is na
 
 ## Heating and cooling seasons
 
-- **AMB-054 · First spring restart test** (§4.6.3.1, Eqs. 68 and 78). The first test counts cold discomfort during the first complete 09:00-to-09:00 interval with heating effectively off. Th-B can therefore restart the next morning, while Th-C waits for the shutdown to reach the equipment at the next UTC day boundary before counting a complete interval. The text also supports a start one day later ([below](#when-heating-may-restart-in-spring-amb-054)).
+- **AMB-054 · First spring restart test** (§4.6.3.1, Eqs. 68 and 78). The first test counts cold discomfort during the first complete 09:00-to-09:00 interval with heating effectively off. Th-B can therefore restart the next morning, while Th-C waits for the shutdown to reach the equipment at the next UTC day boundary before counting a complete interval. If others on the same generation make it heat again, the test waits for the next stop, and the sum begins afresh. The text also supports a start one day later ([below](#when-heating-may-restart-in-spring-amb-054)).
 - **AMB-044 · Heating demand after a restart** (§4.6.3.1.2, Eqs. 73–75). One week after the group restarts, the model sums heating needs over seven local days and divides by area and 168 hours, resolving the conflict with Eq. 73’s printed one-day sum. The divisor stays at 168 even if the spring clock change leaves only 167 simulated hours.
 - **AMB-052 · The limit for the start of the cooling season** (§4.6.3.2.1, Tables 9 and 10, p. 91, against Eqs. 82–84, pp. 91 and 92). An occupied hour counts from the comfort limit of category 1 upwards: 0.33 × θrm + 20.8 °C, and never less than the cooling setpoint (Eq. 58, p. 76). θrm is the running mean of the outdoor temperature. The limit leaves the setpoint of 26 °C when θrm passes 15.8 °C. The temperature of the rooms is the one without heating or cooling in that hour.
   - *Why.* Section 4.6.3.2.1 has one purpose: to say which excess to take. Table 9 gives the one of category 1 for `Cat_amb` = 1, and Table 10 gives every use 1. Table 8 (pp. 81 and 83) names the excess to add up without « cons ». Equations 82 to 84 print the excess above the setpoint, `Δθop_inc_cons,fr`. With that, both tables and `Cat_amb` would do nothing.
@@ -62,6 +62,15 @@ In spring, heating stops when the mean need of four weeks falls to 2 Wh/m². It 
 
 - **One day after the stop.** Eq. 78 (p. 88) tests when `Aut_ch,eff(j−1) = 0`, once « une journée de coupure effective est passée ». Page 86 also says that the sum is calculated when the restart is examined. **We follow this one**, so that the test has a sum on its first day.
 - **Two days after the stop.** Page 86 starts the sum on the second day, when `Aut_ch,eff(j−2) = 0`. This is a possible reading too.
+
+**Others can heat a group again.** Homes on one generation that is always connected are all heated for as long as one of them is in its season (Eq. 839, AMB-206). Eq. 78 asks every morning whether the heating was off the day before:
+
+- **It was on,** because another zone restarted: the season of this group stays closed. There is no test, and no sum either, since page 86 calculates it only after a stop that takes effect. The other zone heats this one all the same, and its restart does not count as one of this group.
+- **It was off:** the group is tested. After the other zone has stopped, the sum begins again with that one day, and this group still has its own restart left.
+
+The day on which the other zone restarts, at 9 h, is still a day without heating for its neighbour, because the heaters follow at the next midnight (AMB-207). Closest to official results they follow at once, so there it is not.
+
+Up to version 0.24.0 the Cep asked this once, after the first stop, by mistake. A second zone could then open its season on a day on which the first one still heated, and kept both warm for some days longer. Bbio and DH have no common season, so they did not have it.
 
 **What follows for a reader.** This is one of the ways in which [a tiny change moves a result](../small-changes.md). A small change in a house can move the restart, or the last stop, by days or weeks. The Bbio can then step by a point or two, also downwards when an outdoor wall is added. An invented house of 8 × 10 m on two levels, between two neighbours, shows it when it stands in front of one of them:
 
