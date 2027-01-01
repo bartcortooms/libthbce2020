@@ -9,7 +9,7 @@ const A = 18.8161, B = 4110.34, C = 235;
 /** ✅ Table 61 (p. 347): efficiency of the humidifier. */
 export const HUMIDIFIER_EFFICIENCY = 0.8;
 /** ✅ Table 61 (p. 352): heat that evaporates one kg of water, J/kg. */
-const EVAPORATION_HEAT = 2501000;
+export const EVAPORATION_HEAT = 2501000;
 /** ✅ Eq. 476: °C that air cools for each gram of water, and the step of the loop in g/kg. */
 const FALL_C_PER_GRAM = 2.5, STEP = 0.1;
 /** ✅ §6.3.3.4.2: the rooms must be above the setting of the unit, and always above this. */
@@ -33,7 +33,7 @@ export function adiabaticWaterGramsPerKg(temperatureC: number, humidityKgPerKg: 
   return gain - STEP * after / (after - before);
 }
 
-/** ✅ Eq. 566, p. 386: W that the pump of the humidifier uses for the water that the air takes up, in kg/s as Eq. 486 gives it (AMB-388). */
+/** ✅ Eqs. 566 and 568, p. 386: W that the pump of the humidifier uses for the water that the air takes up, in kg/s as Eq. 486 gives it (AMB-388). */
 export const pumpOfHumidifierW = (waterKgPerS: number) => (-0.0057 * waterKgPerS ** 2 - 0.7842 * waterKgPerS + 18778) * (waterKgPerS / 3600) / (-3e-7 * waterKgPerS ** 2 + 0.0004 * waterKgPerS + 0.0031);
 
 /** Our hypothesis EVAPORATION_AS_PRINTED (AMB-653), for a comparison with official results: Eqs. 478 to 482 as they stand. */

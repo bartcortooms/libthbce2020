@@ -300,7 +300,9 @@ const read: Partial<Record<Code, string>> = {
   COOLING_SWITCHED_OFF:
     'Il y a une climatisation. Le DH se calcule comme si elle était éteinte (annexe III, § 13.5.3.1).',
   WINTER_AIR_TREATMENT:
-    'En hiver, la centrale de ventilation humidifie l’air neuf, ou le chauffe sans dire à quelles températures. Cela n’est pas compté, car tout s’arrête bien avant la période du DH (AMB-393).',
+    'En hiver, la centrale de ventilation chauffe l’air neuf sans dire à quelles températures, ou l’humidifie sans dire jusqu’où. Cela n’est pas compté, car tout s’arrête bien avant la période du DH (AMB-393).',
+  OFFICE_HUMIDIFIER_UNUSED:
+    'Une centrale de ventilation qui chauffe ou refroidit les locaux selon leur besoin a un humidificateur d’hiver. Dans l’annexe III, une telle centrale n’humidifie jamais l’air en hiver (p. 380 et Éq. 600, AMB-661). Il n’est donc pas compté.',
   SUPPLY_COOLING_OFF:
     'La centrale de ventilation peut refroidir l’air neuf. C’est de la climatisation, éteinte pour le DH (annexe III, § 13.5.3.1).',
   AUTOMATIC_WINDOWS:
@@ -374,12 +376,14 @@ const read: Partial<Record<Code, string>> = {
     'Des panneaux solaires sur le bâtiment. Ils couvrent une part de chaque usage de l’électricité pendant l’heure où ils la produisent (annexe III, § 13.4.3, AMB-413).',
   OFFICE_ELECTRIC_COIL:
     'De l’électricité réchauffe l’air neuf dans une batterie de la centrale de ventilation. Elle compte dans le chauffage. Aucune étude avec une telle batterie n’a été comparée (annexe III, § 8.11 et 8.18, AMB-660).',
+  OFFICE_HUMIDIFIER:
+    'Un humidificateur humidifie l’air soufflé pendant la saison de chauffage. La chaleur de sa vapeur compte dans le chauffage. L’eau qui s’évapore refroidit l’air, et sa pompe compte avec les ventilateurs. Aucune étude avec un tel humidificateur n’a été comparée (annexe III, § 6.3.3.4.9.2, AMB-661).',
   PREHEATING_COIL:
     'La batterie qui préchauffe l’air soufflé pendant la saison de chauffage (annexe III, § 6.3.3.4.9.1).',
   OFFICE_CAR_PARKS:
     'L’éclairage et les ventilateurs des parkings et des locaux à vélos, au prorata de la surface (annexe III, § 10.3 et 10.4).',
   OFFICE_ENERGY_NOT_COUNTED:
-    'Le bâtiment a des équipements dont l’énergie n’est pas encore calculée : un chauffage ou une climatisation autres que des émetteurs électriques, des machines air/air, un réseau de chaleur, une machine pour un plancher et l’eau chaude ou des machines à circuits d’eau, un air humidifié, un escalier mécanique, des panneaux solaires dont une valeur manque, ou une eau chaude qui n’est pas calculée. Il n’a pas de Cep.',
+    'Le bâtiment a des équipements dont l’énergie n’est pas encore calculée : un chauffage ou une climatisation autres que des émetteurs électriques, des machines air/air, un réseau de chaleur, une machine pour un plancher et l’eau chaude ou des machines à circuits d’eau, un humidificateur dont une valeur manque, un escalier mécanique, des panneaux solaires dont une valeur manque, ou une eau chaude qui n’est pas calculée. Il n’a pas de Cep.',
   HOT_WATER_ASSUMED:
     'Le fichier n’a pas d’eau chaude. Le texte suppose alors des ballons électriques de 15 litres, avec leurs tuyaux (annexe III, § 9.24, AMB-397).',
   HOT_WATER_NOT_COUNTED:
@@ -1093,6 +1097,13 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Surface des conduits', 'Area of the ducts'),
     L('0,05 m² par m³/h, le défaut du texte', '0.05 m² for each m³/h, the default of the text')
   ],
+  OFFICE_HUMIDIFIER_UNUSED: () => [
+    L('Humidificateur d’hiver', 'Humidifier for winter'),
+    L(
+      'non compté : selon le texte, une centrale qui suit le besoin des locaux n’humidifie pas en hiver',
+      'not counted: by the text, a unit that follows the need of the rooms does not moisten in winter'
+    )
+  ],
   WINTER_AIR_TREATMENT: () => [
     L('Air neuf traité en hiver', 'Fresh air treated in winter'),
     L('non compté, il s’arrête avant la période du DH', 'not counted, it stops before the period of DH')
@@ -1762,8 +1773,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_AIR_TREATMENT: () => [
     L('le traitement de l’air soufflé', 'the treatment of the supplied air'),
     L(
-      'La ventilation humidifie l’air, ou le chauffe pour protéger son échangeur du gel sans circuit d’eau que nous sachions calculer.',
-      'The ventilation humidifies the air, or warms it to protect its exchanger from frost without a water circuit that we can calculate.'
+      'En hiver, la ventilation humidifie l’air sans que le fichier dise jusqu’où, ou son humidificateur à vapeur ou sa protection contre le gel n’a pas de circuit d’eau que nous sachions calculer.',
+      'In winter the ventilation moistens the air and the file does not say how much, or its steam humidifier or its protection against frost has no water circuit that we can calculate.'
     )
   ],
   OFFICE_UNIT_COILS: () => [

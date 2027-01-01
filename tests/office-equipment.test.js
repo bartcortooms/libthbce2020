@@ -234,6 +234,7 @@ describe('an air handling unit that blows air from the rooms in again (AMB-587)'
     expect(coiled('TEMPERATURE', { heating: { supplyC: 30 } })).toThrow(/supplyC/)
     expect(coiled('TEMPERATURE', { cooling: {} })).toThrow(/coilWaterC/)
     expect(coiled('TEMPERATURE', undefined, { preheating: { outdoorBelowC: 15, supplyC: 18 } })).toThrow(/pp. 380/)
+    expect(coiled('TEMPERATURE', undefined, { humidifier: { by: 'EVAPORATION', humidity: 0.006 } })).toThrow(/Eq. 600/)
   })
 })
 

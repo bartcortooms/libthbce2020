@@ -200,11 +200,11 @@ function officeOf({ building, equipment }, { climate, standby, lossOf2012, zoneA
 }
 /** Every number of the groups of one zone of offices or teaching, that name the same lifts, car parks and panels. `air` as in `zoneBefore`. */
 export function numbersOfOffices(members, climate, timetables, { air = 0 } = {}) {
-  const [first] = members, { building, equipment: { lifts, carParks, photovoltaic, floorAboveGround }, edition } = first, rules = rulesHere(first), { usage } = building.zones[0], area = areaOfAll(members), { units, systems, electricity, wet, electric } = systemsOfOffices(members.map(one => one.equipment.ventilation), { inCep: true })
+  const [first] = members, { building, equipment: { lifts, carParks, photovoltaic, floorAboveGround }, edition } = first, rules = rulesHere(first), { usage } = building.zones[0], area = areaOfAll(members), { units, systems, electricity, wet, onWater, electric } = systemsOfOffices(members.map(one => one.equipment.ventilation), { inCep: true })
   const all = { groups: [], generations: [], coolers: [], roomsCooled: [], unitFans: [], byNeed: [], heaters: [], tanks: [], beside: [], besideCools: [], warmParts: [], coldParts: [] }
   requireLeaks(members.map(one => one.building))
   members.forEach((one, place) => {
-    const own = officeOf(one, { climate, standby: standbyOf(rules), lossOf2012: rules.has('WOOD_BOILER_LOSS_OF_2012'), zoneArea: area, at: { place, units: units[place], generations: all.generations.length, coolers: all.coolers.length, beside: all.beside.length, warmParts: members.length + all.warmParts.length, coldParts: members.length + all.coldParts.length } })
+    const own = officeOf(one, { climate, standby: standbyOf(rules), lossOf2012: rules.has('WOOD_BOILER_LOSS_OF_2012'), zoneArea: area, at: { place, units: units[place], onWater: onWater[place], generations: all.generations.length, coolers: all.coolers.length, beside: all.beside.length, warmParts: members.length + all.warmParts.length, coldParts: members.length + all.coldParts.length } })
     for (const [name, found] of Object.entries(own)) all[name].push(...found)
   })
   const { heaters, tanks, ...others } = all, generations = [...all.generations, ...gather(heaters).map(electricHeaters), ...gather(tanks).map(commonTank), ...electric.map(heaterOfCoils)]
