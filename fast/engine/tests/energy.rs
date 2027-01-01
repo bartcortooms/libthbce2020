@@ -855,8 +855,9 @@ fn a_buffer_tank_beside_one_for_hot_water() {
     for (a, b) in own[..28].iter().zip(&shared) {
         near(*a, *b, 1e-9);
     }
-    // Warmer water for the heat pump, the losses of a second tank, and a heat pump in service for the rooms all year, whose 15 W at rest then count with the heating and not with the hot water.
-    assert!(own[3] > without[3] + 0.5 && own[5] < without[5] && without[5] - own[5] < 15.0 * 8.76 / 120.0);
+    // Warmer water for the heat pump and the losses of a second tank. The heat pump is in service for the rooms all year, but its 15 W at rest count with the hot water outside the heating season (p. 819), as without the buffer tank.
+    assert!(own[3] > without[3] + 0.5);
+    near(own[5], without[5], 0.02);
     // The other reading switches the buffer tank off outside the heating season. Then the hot water is as without it.
     s.rules = s.desk.rules("specification,tank-thermostat.days-without-hot-water=switched-off").unwrap();
     let (off, shared) = (rooms.own(&mut s, &with.own), rooms.shared(&mut s, &with));
@@ -866,6 +867,45 @@ fn a_buffer_tank_beside_one_for_hot_water() {
     }
     assert!(without[3] < off[3] && off[3] < own[3]);
     near(off[5], without[5], 0.02);
+}
+
+/// A heat pump that heats, cools and makes hot water, before a buffer tank that it keeps warm all year: as equipment of the home and as a generation.
+/// Its power at rest counts once, by the season (p. 819): in the cooling season alone with the cooling, and without any season with the hot water. Hours without a demand for cold and without hot water show it alone.
+#[test]
+fn a_buffer_tank_of_a_machine_that_also_cools() {
+    let mut s = site();
+    let plain = home_with_a_heat_pump();
+    let mut cold = split_unit()[1].clone();
+    // As the machine for heating, by the table of `heat_pump(2)`.
+    let machine = heat_pump(2).0;
+    let (n, m) = (cold.len(), machine.len());
+    let at_rest = machine[m - 7];
+    cold[n - 7] = at_rest;
+    let own = common::home_with_a_buffer(&plain, &[(1.0, plain.pipes.clone())], Some(&common::BUFFER)).own;
+    let emitter = [0.95, 0.5, 0.0, 0.4, 0.0, 1.0];
+    let own = house_with(&s, "../../spec/year/house.json", HOUSE, [0.3, 2.0], known_air(), &emitter, &joined(&[&[1.0], &own, &SPLIT_COLD, &cold]), &[0.0]);
+    let mut shared = reversible(&s, &joined(&[&[2.0], &heat_pump(3).0]), &of_the_tank(&performance_table(Machine::HotWater, &Known::Declared { cop: 2.7, pabs: 1.6 }).unwrap()), 2.0, &joined(&[&[0.0], &that_cools()]), &[]);
+    let start = joined(&[&[1.0, 1.0, 0.0, 1.0, 1.0, 0.0], &NO_SHARED_PIPES]);
+    let at = shared.windows(start.len()).position(|x| x == start).unwrap();
+    shared[at + 3] = 2.0;
+    shared.splice(at + 4..at + 4, common::BUFFER);
+    let warm = heat_pump(3).0;
+    for (name, v, at_rest) in [("its own", own, at_rest), ("a generation", shared, warm[warm.len() - 7])] {
+        let a = s.desk.building_cep(s.place, s.rules, &v, &[], true).unwrap();
+        let hours = &a[a.len() - 8760 * (16 + 6)..];
+        let (building, group) = hours.split_at(8760 * 16);
+        let mut seen = [0; 2];
+        for (x, g) in building.chunks(16).zip(group.chunks(6)) {
+            // No heating season. `x`: heating, cooling and hot water. The hours in which the buffer tank is warmed count its compressor alone.
+            let cools = g[5] == 1.0;
+            if g[4] == 0.0 && x[0] == 0.0 && g[3] == 0.0 && (!cools && x[1] == 0.0 && x[2] < 20.0 || cools && x[2] == 0.0) {
+                near(if cools { x[1] } else { x[2] }, at_rest, 1e-9);
+                seen[cools as usize] += 1;
+            }
+        }
+        println!("buffer tank of a machine that also cools, {name}: {:?}, hours at rest {seen:?}", &a[..11]);
+        assert!(seen[0] > 100 && seen[1] > 100);
+    }
 }
 
 /// A heated floor and radiators in one home, each on a circuit of its own (pp. 519 to 524, 597, 598 and 656), on one heat pump that also warms a tank for hot water, without and with a buffer tank before both.
@@ -1550,12 +1590,17 @@ fn hot_water_behind_an_exchanger() {
     assert_eq!(tank[6], 55.0);
     tank[6] = 60.0;
     let behind = joined(&[&[1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 1.0, 3.0, 9000.0, 0.0], &[water[0]], &water[2..]]);
-    let mut of = |n: usize, pipes: &[f64], plate: &[f64]| {
+    let ways = ["tank-thermostat.water-for-a-loop=does-not-count", "TANK_EXCHANGER_BY_WHAT_IS_OWED=closest"].map(|r| (r, s.desk.rules(&format!("specification,{r}")).unwrap()));
+    let text = s.rules;
+    let rules = std::cell::Cell::new(text);
+    let of = |s: &mut Site, tank: &[f64], n: usize, pipes: &[f64], plate: &[f64]| {
         let groups: Vec<f64> = (0..n).map(|k| k as f64).collect();
         let equal: &[f64] = if n > 1 { &[8.0, 2.0] } else { &[] };
-        let g = joined(&[&[1.0, 1.0, 0.0, 0.0, 1.0, n as f64], &groups, pipes, plate, equal, &[7.0, 0.0, 5.0, 500.0], &tank, machine, &[0.0, 0.0]]);
-        s.run(&homes_on_stale_air(&rooms, &behind, n, &g, n as f64))
+        let g = joined(&[&[1.0, 1.0, 0.0, 0.0, 1.0, n as f64], &groups, pipes, plate, equal, &[7.0, 0.0, 5.0, 500.0], tank, machine, &[0.0, 0.0]]);
+        s.desk.building_cep(s.place, rules.get(), &homes_on_stale_air(&rooms, &behind, n, &g, n as f64), &[], false)
     };
+    let with_a_tank = of;
+    let mut of = |n: usize, pipes: &[f64], plate: &[f64]| with_a_tank(&mut s, &tank, n, pipes, plate).unwrap();
     let same = |one: &[f64], two: &[f64]| (0..28).filter(|k| *k != 2).for_each(|k| near(two[k], one[k], 1e-9));
     let none = [0.0; 8];
     // 35 kW and 1 m³/h for several homes, a pump of one speed.
@@ -1566,10 +1611,31 @@ fn hot_water_behind_an_exchanger() {
     let pipes = |n: f64| [1.0, 1.0, 10.0 * n, 0.0, 1.0, 20.0 * n, 0.0, 0.0];
     let looped = of(1, &pipes(1.0), &plate(40.0, 15.0));
     same(&looped, &of(2, &pipes(2.0), &plate(40.0, 15.0)));
+    // The heaters that wait for the sensor after the loop, and the rule for what is owed.
+    for (name, way) in ways {
+        rules.set(way);
+        let other = of(1, &pipes(1.0), &plate(40.0, 15.0));
+        same(&other, &of(2, &pipes(2.0), &plate(40.0, 15.0)));
+        println!("exchanger beside a tank with a loop, {name}: {:.4}, by the text {:.4}", other[5], looped[5]);
+        assert!(other[5] != looped[5] && (other[5] / looped[5] - 1.0).abs() < 0.05);
+    }
+    rules.set(text);
     // Modules in the heated volume at 56 °C, with an exchanger of 5 kW/K, a small flow, and 0.5 W/K of main pipes and as much to the modules.
     let modules = |n: f64, electronics: f64| joined(&[&[4.0, 1.0, 1.0, n, 56.0, 0.0, 0.0, 5000.0, 1.0, 0.01, 45.0, 0.02, 0.036, 0.24, 1.4, 0.5, electronics, electronics], &[1.0, 20.0 * n, 0.0, 0.0], &[10.0 * n, 0.05, 0.0, 0.0, 1.0, 5.0 * n, 0.1, 0.0, 0.0]]);
     let (stations, lit) = (of(1, &modules(1.0, 0.0), &[]), of(1, &modules(1.0, 2.0), &[]));
     same(&lit, &of(2, &modules(2.0, 2.0), &[]));
+    // A second heater that gives nothing. By the rule the water of the heat pump before it follows what that could give in the hour before, which moves its electricity a little.
+    rules.set(ways[1].1);
+    let second = joined(&[&tank[..8], &[1.0, 0.0, 2.0, 3.0, 3.0, 1e-9], &tank[9..]]);
+    let [alone, before_it] = [&tank, &second].map(|t| with_a_tank(&mut s, t, 1, &pipes(1.0), &plate(40.0, 15.0)).unwrap()[5]);
+    rules.set(text);
+    let by_the_text = with_a_tank(&mut s, &second, 1, &pipes(1.0), &plate(40.0, 15.0)).unwrap()[5];
+    println!("with a second heater that gives nothing: {before_it:.6} and {alone:.6}, by the text {by_the_text:.6} and {:.6}", looped[5]);
+    near(by_the_text, looped[5], 1e-9);
+    assert!(before_it != alone && (before_it / alone - 1.0).abs() < 0.01);
+    // An exchanger of 5 kW needs warmer water than this tank has, which then owes its heat for more than 12 hours on end (p. 1140).
+    let e = with_a_tank(&mut s, &tank, 1, &none, &[10.0, 5.0, 1.0, 1.0, 0.0, 0.3, 40.0, 0.0, 0.0]).unwrap_err();
+    assert!(e.starts_with("TANK_OWES_HEAT"), "{e}");
     println!("hot water: tank {:.4} exchanger {:.4} with pump {:.4}, loop {:.4}, modules {:.4} {:.4}", tank_of_water[5], still[5], pumped[5], looped[5], stations[5], lit[5]);
     let hours = (pumped[5] - still[5]) * pumped[2] / (0.04 * 0.26);
     assert!((365.0..8760.0).contains(&hours), "{hours}");

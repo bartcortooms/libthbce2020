@@ -221,6 +221,10 @@ impl Tank {
         self.element.is_some()
     }
 
+    pub fn has_a_second_heater(&self) -> bool {
+        self.in_two() || self.has_element()
+    }
+
     /// The tank from which the hot water leaves.
     pub fn last(&self) -> &Tank {
         self.behind.as_ref().map_or(self, |b| &b.0)
@@ -361,30 +365,73 @@ impl Tank {
                 self.nothing_leaves();
                 continue;
             }
-            let enters = if t.mixed { t.needs } else { top };
-            let back = enters - t.cools * (enters - t.cold);
-            let v = litres_for(q, top - back).min(most);
-            q -= heat_of(v, top - back);
-            if q.abs() <= 1e-9 {
-                q = 0.0;
-            }
-            self.pass(v, 0, 3, back);
+            q = self.pass_through(t, q, most);
         }
         q
     }
 
+    /// The same by the rule TANK_EXCHANGER_BY_WHAT_IS_OWED: as many passes as it takes, as long as the top is warm enough.
+    pub fn draw_all_through(&mut self, t: &Through, mut q: f64) -> f64 {
+        let most = self.passes().1;
+        while q > 0.0 && self.last().now[3] >= t.needs {
+            q = self.pass_through(t, q, most);
+        }
+        q
+    }
+
+    /// One of these passes, of `most` litres. Gives what is missing of `q` Wh.
+    fn pass_through(&mut self, t: &Through, mut q: f64, most: f64) -> f64 {
+        let top = self.last().now[3];
+        let enters = if t.mixed { t.needs } else { top };
+        let back = enters - t.cools * (enters - t.cold);
+        let v = litres_for(q, top - back).min(most);
+        q -= heat_of(v, top - back);
+        if q.abs() <= 1e-9 {
+            q = 0.0;
+        }
+        self.pass(v, 0, 3, back);
+        q
+    }
+
+    /// The most litres of the pass for a loop, and the temperature at the top from which they leave.
+    fn for_a_loop(&self, apart: bool) -> (f64, f64) {
+        (if apart { self.last().v_z } else { self.passes().1 }, self.last().now[3])
+    }
+
     /// Component `tank-that-keeps-a-loop-warm` (pp. 1138 to 1140) with `tank-zones`: one pass for the `q` Wh that a loop behind the exchanger loses, whose water comes back with `back` °C. `apart`: into the upper half by a connection of its own, and of two tanks only through the second. Gives what is missing.
-    pub fn keeps_a_loop_warm(&mut self, q: f64, back: f64, apart: bool) -> f64 {
-        let (most, top) = (if apart { self.last().v_z } else { self.passes().1 }, self.last().now[3]);
+    /// `counts`: this water starts the heaters, as a draw does (reading `water-for-a-loop` of `tank-thermostat`). If not, they see the cooler zone in the next hour.
+    pub fn keeps_a_loop_warm(&mut self, q: f64, back: f64, apart: bool, counts: bool) -> f64 {
+        let (most, top) = self.for_a_loop(apart);
         if heat_of(most, top - back) < q {
             return q;
         }
-        let v = litres_for(q, top - back);
+        self.pass_for_a_loop(litres_for(q, top - back), back, apart, counts);
+        0.0
+    }
+
+    /// The same by the rule TANK_EXCHANGER_BY_WHAT_IS_OWED: if the top is at `need` °C or above, the loop gets what one zone can give of `q` Wh.
+    pub fn gives_a_loop(&mut self, q: f64, back: f64, need: f64, apart: bool, counts: bool) -> f64 {
+        let (most, top) = self.for_a_loop(apart);
+        if !(top >= need && top > back) {
+            return q;
+        }
+        let given = q.min(heat_of(most, top - back));
+        self.pass_for_a_loop(litres_for(given, top - back), back, apart, counts);
+        q - given
+    }
+
+    fn pass_for_a_loop(&mut self, v: f64, back: f64, apart: bool, counts: bool) {
+        let drawn = [self.drawn, self.last().drawn];
         match &mut self.behind {
             Some((second, _)) if apart => second.push(v, 0, 3, back),
             _ => self.pass(v, if apart { 2 } else { 0 }, 3, back),
         }
-        0.0
+        if !counts {
+            self.drawn = drawn[0];
+            if let Some((second, _)) = &mut self.behind {
+                second.drawn = drawn[1];
+            }
+        }
     }
 
     /// Component `tank-zones` in a draw: `v` litres of `theta_in` enter zone `z_in` and push as much out of zone `z_p`.

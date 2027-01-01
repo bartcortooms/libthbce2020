@@ -1295,7 +1295,7 @@ fn keeps_a_loop_warm(g: &G, _: &Rules) -> Out {
     let p = Plate::new(10.0, 10.0, false, None, 0.0, apart, g.n("Pw_circ_prim_RB"))?;
     let (mut rest, mut w) = (before, g.n("W_circ_prim_puis"));
     if q > 0.0 {
-        rest += t.keeps_a_loop_warm(q, g.n("theta_retour_boucle"), apart);
+        rest += t.keeps_a_loop_warm(q, g.n("theta_retour_boucle"), apart, true);
         w += p.pumps_for_the_loop(&Draws { qv: 1.0, cold: 10.0, warm: 50.0, time: g.n("t_puis") });
     }
     Ok(vec![("V_p", v(t.drawn)), ("z_inj", v(if apart { 3.0 } else { 1.0 })), ("Q_w_sto_unit_report", v(rest)), ("W_circ_prim", v(w))])
