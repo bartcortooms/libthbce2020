@@ -1003,7 +1003,7 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
             given[o.group].q_req_gen_ch += more.q_req_gen_ch;
             warm_up(&mut given[o.group], more);
         }
-        // The coils of the ventilation units, and the pipes to them. Nothing cools, and the moisture stays that of the first calculation.
+        // The coils of the ventilation units, and the pipes to them. Nothing cools, and the moisture stays that of the first calculation (how_to_use of `air-for-the-balance-of-water`).
         walk.coils(x, i, &mut gs, |_| [false; 2], |k| [parts[k].of_the_unit(), 1.0], false, |place, _, _, w| asks[place] = w.heat + w.frost);
         for c in &building.coils {
             let (first, s) = walk.system(x, c.system);

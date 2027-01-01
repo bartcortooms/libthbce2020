@@ -2,6 +2,7 @@
 
 mod common;
 use common::{a_network_for_each, air_unit_rooms, air_units, block_boiler, block_generation, boiler_behind, cells, heat_pump, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, joined, lines, list, listed, near, num, one_machine_for_air_and_water, plant_of_several_uses, quiet_plant, part_unit, read, room_kinds, second_heaters, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use thbce::air_units::{coil, supply_air, Active};
 use thbce::{boiler::*, flat::Desk, flat_building_cep::{LOOK_BUILDING, LOOK_GROUP, VERSION}, heat_pump::*, json::Json, pipes::{tap_correction, weekly_litres, Bath}, schedule};
 
 const BUILDINGS: &str = "../../spec/year/buildings";
@@ -2863,6 +2864,21 @@ fn one_machine_for_both_coils_of_air_units() {
     for more in [place(5.0, [0.0, 1.0]), place(0.0, [0.0; 2]), place(0.0, [1.0, 1.0]), twice] {
         s.refused(&ends(&one, &more), "a place without groups");
     }
+}
+
+/// A unit with a varying flow whose air is cold enough without its coil, in front of ducts that lose 10 % of the difference with 28 °C around them (Eqs. 590, 591 and 595, pp. 391 and 392). The coil gives exactly nothing, whatever rounding leaves of the temperature.
+/// With air of 20 °C the outlets get 16 °C, so the coil cools it to (16 - 2.8) / 0.9 = 14.6667 °C, for 1000 / (9 c) of the hour, where c is the heat of its air: 5.3333 · 1000 / 9 = 592.5926 Wh.
+#[test]
+fn a_coil_with_nothing_to_do() {
+    let group = Active { cond: 1.5, kept: 0.9, around: 28.0, spec: 1.5, theta_i: 25.0 };
+    let hour = |t: f64| {
+        let front = (t, 0.006);
+        let behind = supply_air(&[group], true, -1000.0, 0.0, front, 16.0, false);
+        (behind.1 - t, coil(-1000.0, behind, front, 1.5, Some(9.5)))
+    };
+    let traces = (0..100).map(|k| hour(10.0 + 0.04 * k as f64)).inspect(|(_, c)| assert_eq!((c.gives, c.dries), (0.0, 0.0))).filter(|(d, _)| *d < 0.0).count();
+    assert!(traces > 0);
+    near(hour(20.0).1.gives, -592.592592592, 1e-9);
 }
 
 /// Pipes without a length and without a pump, as `flat_plant::network` reads them.
