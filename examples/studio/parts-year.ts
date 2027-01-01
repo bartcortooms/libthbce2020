@@ -210,7 +210,7 @@ export function addHighest(report: AnnualReport, years: Years = []) {
   if (top !== undefined) Object.assign(report, { dh: years[top]!.dh })
 }
 /** Whether every part has the equipment that Cep needs. */
-const hasCepEquipment = (house: InParts) =>
+export const hasCepEquipment = (house: InParts) =>
   hasOfficeDh(house) ? hasOfficeCep(house) : house.parts.every(part => part && 'cep' in part && part.cep)
 export async function yearOfParts(house: InParts, climate: Climate, asked: Asked): Promise<PartsYear> {
   const { figs, days, assume = (study: Study) => study, progress, early } = asked,
