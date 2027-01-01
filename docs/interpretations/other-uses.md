@@ -2,7 +2,7 @@
 
 Section and equation numbers are those of Annexe III unless another source is named. The interpretations have no official standing. [Every AMB number and its page](README.md).
 
-The Bbio, DH, Cep and Cep,nr are calculated for the four kinds of restaurants (uses 13 to 16 of Annexe III Tableau 4), for private sports buildings (use 28), for shops (use 17), for libraries (use 6), for crèches (use 12), for changing rooms on their own (use 18), for the day parts of hotels (uses 10 and 11) and of health establishments (use 21) and for airports (use 22). **No study has checked them.** A restaurant goes the same way as a [school canteen](teaching.md#dh-and-cep-of-school-canteens), and a private sports building the same way as a [school sports hall](sports-halls.md). A shop goes the way of [offices](offices.md), and its large sales area that of a sports hall. So do libraries, hotels, health establishments and airports, and crèches with the blinds of teaching. What is said there holds here too, with the numbers of this page. They are declared as in the guide ([restaurants](../parts.md#restaurants), [shops](../parts.md#shops), [libraries, crèches and changing rooms](../parts.md#libraries-crèches-and-changing-rooms), [hotels, health establishments and airports](../parts.md#hotels-and-health-establishments-by-day-and-airports)), or read from a [study file](../rsee/import.md#canteens-restaurants-and-sports-halls).
+The Bbio, DH, Cep and Cep,nr are calculated for the four kinds of restaurants (uses 13 to 16 of Annexe III Tableau 4), for private sports buildings (use 28), for shops (use 17), for libraries (use 6), for crèches (use 12), for changing rooms on their own (use 18), for the day parts of hotels (uses 10 and 11) and of health establishments (use 21) for airports (use 22) and for industry (uses 23 and 24). **No study has checked them.** A restaurant goes the same way as a [school canteen](teaching.md#dh-and-cep-of-school-canteens), and a private sports building the same way as a [school sports hall](sports-halls.md). A shop goes the way of [offices](offices.md), and its large sales area that of a sports hall. So do libraries, hotels, health establishments and airports, and crèches with the blinds of teaching. Industry does too, with a production hall that is lit as a sports hall. What is said there holds here too, with the numbers of this page. They are declared as in the guide ([restaurants](../parts.md#restaurants), [shops](../parts.md#shops), [libraries, crèches and changing rooms](../parts.md#libraries-crèches-and-changing-rooms), [hotels, health establishments and airports](../parts.md#hotels-and-health-establishments-by-day-and-airports), [industry](../parts.md#industry)), or read from a [study file](../rsee/import.md#canteens-restaurants-and-sports-halls).
 
 ## Bbio, DH and Cep
 
@@ -88,16 +88,6 @@ The Bbio, DH, Cep and Cep,nr are calculated for the four kinds of restaurants (u
   - *Closest rules* are those of offices and teaching, as the same physics. Nothing supports or contradicts them here.
   - *Doubt:* small, but for what is said above.
 
-## In a study file
-
-- **AMB-663 · Restaurants and private sports buildings in a study file** (Tableau 78 and chapter 15). The format has a field of its own for the rooms of each use: `Locaux_Restauration_Continue` (13), `Locaux_Restaurant_1_Repas_5_7` (14), `Locaux_Restaurant_2_Repas_jour_7_7` (15), `Locaux_Restaurant_2_Repas_jour_6_7` (16) and `Locaux_Gymnase_salle_de_sport_prive` (28). It gives three numbers for a restaurant and five for a sports building. We read them in the order of chapter 15, as for canteens and school halls (AMB-504).
-  - *One field for two uses.* A canteen with one meal a day has the same field as use 14, because the format has none with « scolaire ». The usage of the zone tells them apart.
-  - *Windows of a private sports building* say which rooms they light, as those of a school hall (AMB-505).
-  - *Doubt:* medium. We have seen no file with these uses.
-- **AMB-665 · Shops in a study file** (Tableau 78, chapter 15 and Tableau 35). `Locaux_Commerce_Magazin_ZI` numbers the rooms from 0 to 5. We read them in the order of chapter 15: toilets, showers, sales areas above and up to 300 m², circulation and reception, and service rooms.
-  - *Windows.* In a group with a large sales area, `Type_volume` and `Type_Baie` say which rooms each window lights, as in a sports hall (AMB-505). In a group without one, a window that the file gives to a large volume lights the other rooms, with the note `NO_LARGE_ROOM`. Otherwise its light would be lost.
-  - *Default airtightness* (`Valeur_Saisie_Defaut_Q4PaSurf` 0) is 3 m³/(h·m²) (AMB-572).
-  - *Doubt:* medium. We have seen no file with a shop.
 - **AMB-668 · Hotels and health establishments by day, and airports** (§4.1.3, chapter 15, and the tables below). The text splits a hotel and a health establishment into a day part and a night part, each a use of its own. Here are the day parts.
 
   | | Hotel, 0 to 2 stars (10) | Hotel, 3 to 5 stars (11) | Health (21) | Airport (22) | Source |
@@ -123,9 +113,47 @@ The Bbio, DH, Cep and Cep,nr are calculated for the four kinds of restaurants (u
   - *The workshop of a health establishment* (« aire de production ») is no room of large volume: the list on p. 482 names those of industry only. Nor do the lamps of shops in an airport count at least 4.5 W/m², which p. 481 says of shops as a building.
   - *No hot water* in the project: heaters are assumed in an airport, and not in the other three, which the list of §9.24.2 (p. 1294) leaves out. Without hot water these have no Cep.
   - *Closest rules* are those of offices, as the same physics. Nothing supports or contradicts them here.
+- **AMB-670 · Industry and crafts** (§4.1.3, chapter 15, and the tables below). Use 23 works in three shifts and never empties. Use 24 works from 8 to 18 h.
 
+  | | Three shifts (23) | By day (24) | Source |
+  | --- | --- | --- | --- |
+  | People, air and light | day and night, every day | Monday to Friday, 8 to 18 h | chapter 15 |
+  | Normal and lowered heating | 15, 7 and 7 °C | 15, 7 and 7 °C | chapter 15 |
+  | Fresh air with and without people, m³/h per m² | 3.1 and 0 | 3.1 and 0 | Tableau 56-1, p. 335 |
+  | Highest Bbio before the other terms | 257 | 69 | II.I and III.I.23 and 24 |
+  | Highest DH in category 1, with cooling in H2d and H3, and in category 2 | 3200, 8000 and 8000 °C·h | 900, 2200 and 2200 °C·h | III.III and III.IV |
+  | Cep and Cep,nr before the other terms | 365 and 290 | 116 and 94 | II.II and III.II.23 and 24 |
+  | Hot water at 40 °C, L per m² and week | 0.24 | 0.24 | Tableau 277, p. 1054 |
+  | Cold plugs | 2 | 2 | Tableau 279, p. 1072 |
+  | Trips in a lift for each person in a year | 2190 | 1040 | Tableau 310, p. 1301 |
+  | Part of the floor with people by day and by night, for ceiling fans | 0.7 and 0.6 | 0.7 and 0 | Tableau 257, p. 996 |
+  | Shutters: family, Pocc and Pderog | « autres usages », 0.7 and 0.1 | « autres usages », 0.7 and 0.1 | Figure 34, p. 196 |
+  | Air crosses the building through open windows | yes | yes | Tableau 43, p. 266 |
+
+  - *The last week of December.* Chapter 15 says « occupée à 50 % », and the workbook has 0.5 in every table of that week, also in those for people and setpoints, which Tableaux 5 and 6 (p. 58) know as yes or no only. We take half of the people, with half of their heat and appliances, hot water, light and trips in the lift. Somebody is there, so heating and fresh air run as in any week. This is how the workbook itself treats the same words in schools, for July and August. The specification finds no row for a half and refuses such a week ([`half-a-week`](../../spec/issues/4.1-timetables.md)). It names two ways to go on: an ordinary week, or holidays. We need a value for the whole year, so we take the ordinary week for occupation, heating and cooling, and keep the half where the equations multiply (Eqs. 31, 38, 42, 46 and 54). Holidays fit less well: the workbook writes −1 for heating in holidays and not 0.5, and « occupée à 50 % » says that people come. *Doubt:* medium, for one week of winter.
+  - *The production hall* (`PRODUCTION_HALL`) is a room of large volume in these two uses (p. 482). So each window says whether it lights the hall or the other rooms, as in a [sports hall](sports-halls.md) (AMB-501).
+  - *Heat of the machines.* The text has 2 W/m² in the hall, whatever is made there. Nothing of the project changes it.
+  - *Maxima.* They hold for permits from 1 May 2026, and category 3 has no highest DH. All depend on the area S up to 5000 m². The Bbio has 50 − 0.01 S points more in three shifts and 65 − 0.013 S by day. The Cep,nr has 15 − 0.003 S kWh/m² more in three shifts and 265 − 0.053 S by day, and the Cep the same share of its own mean. So a small workshop that works by day may use almost four times the mean.
+  - *A classed heat network* gives a building that works by day 365 − 0.073 S instead, for a permit before 2028 (p. 56). The heads of that table read « Année 2025 à 2028 » and « à partir de l’année 2028 ». We let 2028 belong to the second. `cepCeilingsOf` asks for `heatNetwork`.
+  - *No hot water* in the project: heaters are assumed, as in offices (§9.24.2, p. 1294).
+  - *Closest rules* are those of offices, as the same physics. Nothing supports or contradicts them here.
+
+## In a study file
+
+- **AMB-663 · Restaurants and private sports buildings in a study file** (Tableau 78 and chapter 15). The format has a field of its own for the rooms of each use: `Locaux_Restauration_Continue` (13), `Locaux_Restaurant_1_Repas_5_7` (14), `Locaux_Restaurant_2_Repas_jour_7_7` (15), `Locaux_Restaurant_2_Repas_jour_6_7` (16) and `Locaux_Gymnase_salle_de_sport_prive` (28). It gives three numbers for a restaurant and five for a sports building. We read them in the order of chapter 15, as for canteens and school halls (AMB-504).
+  - *One field for two uses.* A canteen with one meal a day has the same field as use 14, because the format has none with « scolaire ». The usage of the zone tells them apart.
+  - *Windows of a private sports building* say which rooms they light, as those of a school hall (AMB-505).
+  - *Doubt:* medium. We have seen no file with these uses.
+- **AMB-665 · Shops in a study file** (Tableau 78, chapter 15 and Tableau 35). `Locaux_Commerce_Magazin_ZI` numbers the rooms from 0 to 5. We read them in the order of chapter 15: toilets, showers, sales areas above and up to 300 m², circulation and reception, and service rooms.
+  - *Windows.* In a group with a large sales area, `Type_volume` and `Type_Baie` say which rooms each window lights, as in a sports hall (AMB-505). In a group without one, a window that the file gives to a large volume lights the other rooms, with the note `NO_LARGE_ROOM`. Otherwise its light would be lost.
+  - *Default airtightness* (`Valeur_Saisie_Defaut_Q4PaSurf` 0) is 3 m³/(h·m²) (AMB-572).
+  - *Doubt:* medium. We have seen no file with a shop.
 - **AMB-667 · Libraries, crèches and changing rooms in a study file** (Tableau 78 and chapter 15). `Locaux_Mediatheque` numbers the rooms of a library from 0 to 6, `Locaux_Creche_Garderie_Pouponieres` those of a crèche from 0 to 5, and `Locaux_Vestiaires` those of changing rooms from 0 to 2. The format does not explain the numbers. We read them in the order of the workbook: circulation, offices, toilets, service rooms, meeting rooms, reading rooms and multi-purpose rooms. In a crèche they are offices, circulation, meeting rooms, playrooms, rest rooms and toilets, and in changing rooms showers, toilets with changing rooms, and circulation.
   - *Doubt:* medium. We have seen no file of these uses.
 
 - **AMB-669 · Hotels and health establishments by day, and airports in a study file** (Tableau 78 and chapter 15). `Locaux_Hotel_1_ou_2etoiles_Jour` numbers the rooms of a small hotel from 0 to 3, `Locaux_Hotel_3_ou_4etoiles_Jour` those of a larger one from 0 to 5, `Locaux_Hopital_partie_jour` those of a health establishment from 0 to 6 and `Locaux_Transport_Aerogare` those of an airport from 0 to 5. The format does not explain the numbers. We read them in the order of the workbook. In a hotel: offices, circulation, toilets, breakfast rooms, and then seminar rooms and bars. In a health establishment: meeting rooms, showers, toilets, circulation, offices, production areas, and waiting and consulting rooms. In an airport: passenger areas, circulation, shops, offices, toilets with changing rooms, and security checks.
   - *Doubt:* medium. We have seen no file of these uses, and Tableau 78 has another order for all four.
+
+- **AMB-671 · Industry in a study file** (Tableau 78 and chapter 15). `Locaux_Industrie_3_8` and `Locaux_Industrie_8h_18` number the rooms from 0 to 5. The format does not explain the numbers. We read them in the order of the workbook: offices, production halls, circulation, toilets with changing rooms, showers, and service rooms.
+  - *Windows.* In a group with a production hall, `Type_volume` and `Type_Baie` say which rooms each window lights (AMB-505). In a group without one they light its rooms, whatever the file says, with the note `NO_LARGE_ROOM`, as in a shop (AMB-665).
+  - *Doubt:* medium. We have seen no file of these uses, and Tableau 78 has the circulation before the production hall.

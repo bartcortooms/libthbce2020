@@ -518,5 +518,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-665 | Shops in a study file | [Uses that came in 2026](other-uses.md#in-a-study-file) |
 | AMB-666 | Libraries, crèches and changing rooms | [Uses that came in 2026](other-uses.md#bbio-dh-and-cep) |
 | AMB-667 | Libraries, crèches and changing rooms in a study file | [Uses that came in 2026](other-uses.md#in-a-study-file) |
-| AMB-668 | Hotels and health establishments by day, and airports | [Uses that came in 2026](other-uses.md#in-a-study-file) |
+| AMB-668 | Hotels and health establishments by day, and airports | [Uses that came in 2026](other-uses.md#bbio-dh-and-cep) |
 | AMB-669 | Hotels and health establishments by day, and airports in a study file | [Uses that came in 2026](other-uses.md#in-a-study-file) |
+| AMB-670 | Industry and crafts | [Uses that came in 2026](other-uses.md#bbio-dh-and-cep) |
+| AMB-671 | Industry in a study file | [Uses that came in 2026](other-uses.md#in-a-study-file) |

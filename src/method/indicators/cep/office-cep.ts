@@ -12,14 +12,16 @@ import { climateAltitudeFactor, ELECTRIC_NONRENEWABLE_FACTOR, ELECTRIC_PRIMARY_F
 const PRIMARY_PER_DEGREE_HOUR = { [UsageType.OFFICE]: 0.009, [UsageType.PRIMARY_EDUCATION]: 0.016, [UsageType.SECONDARY_EDUCATION_DAY]: 0.009, [UsageType.HIGHER_EDUCATION]: 0.009,
   [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: 0.009, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: 0.009, [UsageType.SPORTS_FACILITY]: 0.009,
   [UsageType.RESTAURANT_ALL_DAY]: 0.009, [UsageType.RESTAURANT_ONE_MEAL]: 0.009, [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: 0.009, [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: 0.009, [UsageType.PRIVATE_SPORTS_FACILITY]: 0.009, [UsageType.SHOP]: 0.009, [UsageType.LIBRARY]: 0.009, [UsageType.DAY_NURSERY]: 0.009, [UsageType.CHANGING_ROOMS]: 0.009,
-  [UsageType.HOTEL_DAY]: 0.009, [UsageType.LARGE_HOTEL_DAY]: 0.009, [UsageType.HEALTH_DAY]: 0.009, [UsageType.AIRPORT]: 0.009 } as const;
+  [UsageType.HOTEL_DAY]: 0.009, [UsageType.LARGE_HOTEL_DAY]: 0.009, [UsageType.HEALTH_DAY]: 0.009, [UsageType.AIRPORT]: 0.009,
+  [UsageType.INDUSTRY_THREE_SHIFTS]: 0.009, [UsageType.INDUSTRY_DAY]: 0.009 } as const;
 /** The table that is struck out held until May 2026, with 0.016 for secondary schools too. The other uses in it have the same number in both (AMB-491). */
 const primaryPerDegreeHourOf = (usage: UseWithSummer, edition: AnnexEdition | undefined) => edition === 'BEFORE_MAY_2026' && usage === UsageType.SECONDARY_EDUCATION_DAY ? 0.016 : PRIMARY_PER_DEGREE_HOUR[usage];
 /** ✅ Annexe R.172-4, Chapter III.IV: the highest DH in category 1, which stands for a study that declares none (AMB-399, AMB-489, AMB-646, AMB-643). */
 export const HIGHEST_DH: Readonly<Record<UseWithSummer, number>> = { [UsageType.OFFICE]: 1150, [UsageType.PRIMARY_EDUCATION]: 900, [UsageType.SECONDARY_EDUCATION_DAY]: 900, [UsageType.HIGHER_EDUCATION]: 900,
   [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: 40, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: 260, [UsageType.SPORTS_FACILITY]: 2000,
   [UsageType.RESTAURANT_ALL_DAY]: 2500, [UsageType.RESTAURANT_ONE_MEAL]: 250, [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: 1600, [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: 1250, [UsageType.PRIVATE_SPORTS_FACILITY]: 2000, [UsageType.SHOP]: 3300, [UsageType.LIBRARY]: 900, [UsageType.DAY_NURSERY]: 550, [UsageType.CHANGING_ROOMS]: 1000,
-  [UsageType.HOTEL_DAY]: 1300, [UsageType.LARGE_HOTEL_DAY]: 1300, [UsageType.HEALTH_DAY]: 1250, [UsageType.AIRPORT]: 12100 };
+  [UsageType.HOTEL_DAY]: 1300, [UsageType.LARGE_HOTEL_DAY]: 1300, [UsageType.HEALTH_DAY]: 1250, [UsageType.AIRPORT]: 12100,
+  [UsageType.INDUSTRY_THREE_SHIFTS]: 3200, [UsageType.INDUSTRY_DAY]: 900 };
 
 export const OFFICE_USES = ['heating', 'cooling', 'hotWater', 'lighting', 'ventilation', 'pumps', 'lifts'] as const;
 export type OfficeUse = typeof OFFICE_USES[number];

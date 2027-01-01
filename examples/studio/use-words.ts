@@ -1,4 +1,4 @@
-// The uses of a building without homes that the page shows, from a study: offices, schools, restaurants, shops, libraries, crèches, changing rooms, hotels and health establishments by day, airports, canteens, sports halls and higher education. All that
+// The uses of a building without homes that the page shows, from a study: offices, schools, restaurants, shops, libraries, crèches, changing rooms, hotels and health establishments by day, airports, industry, canteens, sports halls and higher education. All that
 // is said of one use and not of the others stands in this record: a new use needs its words here and nothing else. What
 // holds for each of them says « le bâtiment » and stands where it is said.
 import { L } from './i18n.ts'
@@ -6,7 +6,7 @@ import type { Figure } from './types.ts'
 
 /** Annexe III, Tableau 4. */
 export type UseWithoutHomes =
-  3 | 4 | 5 | 6 | 7 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 21 | 22 | 25 | 26 | 27 | 28
+  3 | 4 | 5 | 6 | 7 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28
 /** On how little the figures rest: `few` stands beside them, `far` has the amounts, for who asks why there are two. */
 interface Compared {
   few: string
@@ -63,7 +63,7 @@ const noHall = (): Compared => ({
     'We have not opened or compared any study of a sports hall yet.'
   )
 })
-/** Nor of a use that stands in the text alone (AMB-664, AMB-666 and AMB-668). */
+/** Nor of a use that stands in the text alone (AMB-664, AMB-666, AMB-668 and AMB-670). */
 const noStudyOf = (fr: string, en: string): UseWords['compared'] => {
   const found = {
     few: L(
@@ -431,6 +431,45 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
       'passenger areas, circulation, shops, offices, toilets, security check'
     ),
     compared: noStudyOf('d’aérogare', 'an airport terminal')
+  }),
+  23: () => ({
+    title: L('Un bâtiment industriel ou artisanal, en 3 × 8 h.', 'An industrial building that works in three shifts.'),
+    kind: L('industrie ou artisanat, 3 × 8 h', 'industry, three shifts'),
+    ofArea: L('d’industrie en 3 × 8 h', 'of industry in three shifts'),
+    ofOne: L('d’un bâtiment industriel ou artisanal', 'of an industrial building'),
+    the: L('le bâtiment industriel', 'the industrial building'),
+    of: L('du bâtiment industriel', 'of the industrial building'),
+    inside: L('dans le bâtiment industriel', 'in the industrial building'),
+    this: L('ce bâtiment industriel', 'this industrial building'),
+    assumedEmpty: L('bâtiment supposé vide', 'building assumed empty'),
+    empty: L('bâtiment vide', 'empty building'),
+    occupied: L('bâtiment occupé', 'building in use'),
+    rooms: L(
+      'aire de production, bureaux, circulations, sanitaires et vestiaires, douches, locaux de service',
+      'production hall, offices, circulation, toilets and changing rooms, showers, service rooms'
+    ),
+    compared: noStudyOf('de bâtiment industriel', 'an industrial building')
+  }),
+  24: () => ({
+    title: L(
+      'Un bâtiment industriel ou artisanal, ouvert de 8 h à 18 h.',
+      'An industrial building, open from 8 to 18 h.'
+    ),
+    kind: L('industrie ou artisanat, 8 h à 18 h', 'industry, 8 to 18 h'),
+    ofArea: L('d’industrie, de 8 h à 18 h', 'of industry, 8 to 18 h'),
+    ofOne: L('d’un bâtiment industriel ou artisanal', 'of an industrial building'),
+    the: L('le bâtiment industriel', 'the industrial building'),
+    of: L('du bâtiment industriel', 'of the industrial building'),
+    inside: L('dans le bâtiment industriel', 'in the industrial building'),
+    this: L('ce bâtiment industriel', 'this industrial building'),
+    assumedEmpty: L('bâtiment supposé vide', 'building assumed empty'),
+    empty: L('bâtiment vide', 'empty building'),
+    occupied: L('bâtiment occupé', 'building in use'),
+    rooms: L(
+      'aire de production, bureaux, circulations, sanitaires et vestiaires, douches, locaux de service',
+      'production hall, offices, circulation, toilets and changing rooms, showers, service rooms'
+    ),
+    compared: noStudyOf('de bâtiment industriel', 'an industrial building')
   }),
   18: () => ({
     title: L('Des vestiaires seuls.', 'Changing rooms on their own.'),

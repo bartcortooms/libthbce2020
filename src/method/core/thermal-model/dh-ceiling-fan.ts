@@ -127,9 +127,10 @@ function statusFactor(status: DhFanProductStatus, quantity: 'power' | 'flow'): n
 const BY_DAY: Readonly<Record<UseWithSummer, number>> = { [UsageType.OFFICE]: .7, [UsageType.PRIMARY_EDUCATION]: .85, [UsageType.SECONDARY_EDUCATION_DAY]: .75, [UsageType.HIGHER_EDUCATION]: .75,
   [UsageType.SPORTS_FACILITY]: .75, [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: .7, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: .7,
   [UsageType.RESTAURANT_ALL_DAY]: .7, [UsageType.RESTAURANT_ONE_MEAL]: .7, [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: .7, [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: .7, [UsageType.PRIVATE_SPORTS_FACILITY]: .75, [UsageType.SHOP]: .93, [UsageType.LIBRARY]: .75, [UsageType.DAY_NURSERY]: .728, [UsageType.CHANGING_ROOMS]: .75,
-  [UsageType.HOTEL_DAY]: .5179, [UsageType.LARGE_HOTEL_DAY]: .79, [UsageType.HEALTH_DAY]: .65, [UsageType.AIRPORT]: 1 };
+  [UsageType.HOTEL_DAY]: .5179, [UsageType.LARGE_HOTEL_DAY]: .79, [UsageType.HEALTH_DAY]: .65, [UsageType.AIRPORT]: 1,
+  [UsageType.INDUSTRY_THREE_SHIFTS]: .7, [UsageType.INDUSTRY_DAY]: .7 };
 /** ✅ The same table, by night. 0 for every other use here: nobody is there. */
-const BY_NIGHT: Partial<Record<UseWithSummer, number>> = { [UsageType.RESTAURANT_ALL_DAY]: .7 };
+const BY_NIGHT: Partial<Record<UseWithSummer, number>> = { [UsageType.RESTAURANT_ALL_DAY]: .7, [UsageType.INDUSTRY_THREE_SHIFTS]: .6 };
 export const isFanUsage = (usage: unknown): usage is DhCeilingFanSystem['usage'] => usage === 'INDIVIDUAL_HOUSE' || usage === 'COLLECTIVE_HOUSING' || typeof usage === 'number' && Object.hasOwn(BY_DAY, usage);
 /** ✅ §8.32.3.2.3 / Table257: collective .54/.36 already includes its scenario partition; Agr/Vol remain group operands, with no second .9. */
 export function fanActivityRatio(usage: DhCeilingFanSystem['usage'], period: DhCeilingFanSystem['period']): number {

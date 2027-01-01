@@ -137,6 +137,18 @@ const USAGE_DEFINITIONS: Readonly<Record<number, RegulatoryUsageDefinition>> = {
     surfaceBasis: 'SU',
     residential: false,
   },
+  [UsageType.INDUSTRY_THREE_SHIFTS]: {
+    usage: UsageType.INDUSTRY_THREE_SHIFTS,
+    label: 'industrie ou artisanat 3x8h',
+    surfaceBasis: 'SU',
+    residential: false,
+  },
+  [UsageType.INDUSTRY_DAY]: {
+    usage: UsageType.INDUSTRY_DAY,
+    label: 'industrie ou artisanat 8h à 18h',
+    surfaceBasis: 'SU',
+    residential: false,
+  },
   [UsageType.CHANGING_ROOMS]: {
     usage: UsageType.CHANGING_ROOMS,
     label: 'vestiaires seuls',

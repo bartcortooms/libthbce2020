@@ -1,5 +1,5 @@
 /**
- * Explicit lighting locals of offices, teaching, canteens, shops, sports halls, libraries, crèches, changing rooms, hotels and health establishments by day, and airports, Annexe III §7.1.
+ * Explicit lighting locals of offices, teaching, canteens, shops, sports halls, libraries, crèches, changing rooms, hotels and health establishments by day, airports and industry, Annexe III §7.1.
  *
  * The project integration ratios in §7.1.2 / §7.1.3.3 are distinct from
  * ch.15's conventional occupant/equipment scenario shares (REQ-039).
@@ -16,10 +16,10 @@ export type OfficeRoomType = 'OFFICE' | 'MEETING_ROOM' | 'CIRCULATION' | 'SANITA
 /** The rooms of the uses in the library. Which of them a use has follows from Tableau 78. */
 export type RoomLightingLocalType = OfficeRoomType | 'CLASSROOM' | 'LECTURE_HALL' | 'COMPUTER_ROOM' | 'LIBRARY' | 'REST_ROOM' | 'STAFF_ROOM' | 'MULTIPURPOSE_ROOM'
   | 'RESTAURANT' | 'KITCHEN' | 'SERVICE_ROOM' | 'SPORTS_HALL' | 'SHOWERS' | 'SALES_AREA' | 'LARGE_SALES_AREA' | 'PLAYROOM'
-  | 'BREAKFAST_ROOM' | 'BAR' | 'PRODUCTION_AREA' | 'WAITING_ROOM' | 'PASSENGER_AREA' | 'SHOP' | 'SECURITY_CHECK';
+  | 'BREAKFAST_ROOM' | 'BAR' | 'PRODUCTION_AREA' | 'WAITING_ROOM' | 'PASSENGER_AREA' | 'SHOP' | 'SECURITY_CHECK' | 'PRODUCTION_HALL';
 
-/** ✅ §7.1.3.3 (p. 482): of the rooms here, only the hall of a sports building and a sales area of more than 300 m² count as a large volume (AMB-664). */
-export const isLargeRoom = (type: RoomLightingLocalType): boolean => type === 'SPORTS_HALL' || type === 'LARGE_SALES_AREA';
+/** ✅ §7.1.3.3 (p. 482): of the rooms here, only the hall of a sports building, a sales area of more than 300 m² and the production hall of industry count as a large volume (AMB-664 and AMB-670). */
+export const isLargeRoom = (type: RoomLightingLocalType): boolean => type === 'SPORTS_HALL' || type === 'LARGE_SALES_AREA' || type === 'PRODUCTION_HALL';
 export const hasLargeRoom = (locals: readonly Pick<RoomLightingLocal, 'type'>[]): boolean => locals.some(({ type }) => isLargeRoom(type));
 
 export interface RoomLightingLocal {
@@ -195,6 +195,16 @@ const AIRPORT_LIGHTING_PARAMETERS: RoomRows = {
   SECURITY_CHECK: { eiRefLux: 500, c1: 1.00 },
 };
 
+/** @source ✅ The same table (pp. 490 and 491), rows of uses 23 and 24. PRODUCTION_HALL is « Aire de production », a room of large volume in industry only (p. 482, AMB-670). */
+const INDUSTRY_LIGHTING_PARAMETERS: RoomRows = {
+  OFFICE: { eiRefLux: 500, c1: 0.85 },
+  PRODUCTION_HALL: { eiRefLux: 300, c1: 1.00 },
+  CIRCULATION: { eiRefLux: 100, c1: 0.75 },
+  SANITARY: { eiRefLux: 200, c1: 0.65 },
+  SHOWERS: { eiRefLux: 200, c1: 0.65 },
+  SERVICE_ROOM: { eiRefLux: 200, c1: 0.05 },
+};
+
 const parametersByUse: Partial<Record<UsageType, RoomRows>> = {
   [UsageType.SPORTS_FACILITY]: SPORTS_FACILITY_LIGHTING_PARAMETERS,
   [UsageType.PRIVATE_SPORTS_FACILITY]: SPORTS_FACILITY_LIGHTING_PARAMETERS,
@@ -206,6 +216,8 @@ const parametersByUse: Partial<Record<UsageType, RoomRows>> = {
   [UsageType.LARGE_HOTEL_DAY]: LARGE_HOTEL_DAY_LIGHTING_PARAMETERS,
   [UsageType.HEALTH_DAY]: HEALTH_DAY_LIGHTING_PARAMETERS,
   [UsageType.AIRPORT]: AIRPORT_LIGHTING_PARAMETERS,
+  [UsageType.INDUSTRY_THREE_SHIFTS]: INDUSTRY_LIGHTING_PARAMETERS,
+  [UsageType.INDUSTRY_DAY]: INDUSTRY_LIGHTING_PARAMETERS,
   [UsageType.RESTAURANT_ALL_DAY]: RESTAURANT_LIGHTING_PARAMETERS,
   [UsageType.RESTAURANT_ONE_MEAL]: RESTAURANT_LIGHTING_PARAMETERS,
   [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: RESTAURANT_LIGHTING_PARAMETERS,
@@ -218,7 +230,7 @@ const parametersByUse: Partial<Record<UsageType, RoomRows>> = {
 };
 
 /** Whether a building of this use can have a room of large volume. */
-export const canHaveLargeRooms = (usage: UsageType): boolean => isSportsUse(usage) || usage === UsageType.SHOP;
+export const canHaveLargeRooms = (usage: UsageType): boolean => isSportsUse(usage) || [UsageType.SHOP, UsageType.INDUSTRY_THREE_SHIFTS, UsageType.INDUSTRY_DAY].includes(usage);
 
 /** The light that the rooms of offices need (Eiref), by the edition that holds for the permit. */
 export const officeRoomsOf = (edition: RoomLightEdition | undefined): Readonly<Record<OfficeRoomType, RoomParameters>> =>

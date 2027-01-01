@@ -26,6 +26,8 @@ const codes: Record<number, Use> = {
   11: 'large-hotel-day',
   21: 'health-day',
   22: 'airport',
+  23: 'industry-three-shifts',
+  24: 'industry-day',
   25: 'sports-hall',
   26: 'canteen',
   27: 'canteen-three-meals',
@@ -54,6 +56,8 @@ const uses: readonly Use[] = [
   'large-hotel-day',
   'health-day',
   'airport',
+  'industry-three-shifts',
+  'industry-day',
   'sports-hall',
   'private-sports'
 ]
@@ -335,6 +339,26 @@ const names: Record<Use, () => UseNames> = {
     inStudy: L('L’aérogare de l’étude', 'The airport terminal of the study'),
     ofArea: L('d’aérogare', 'of airport terminal'),
     among: L('une aérogare', 'an airport terminal')
+  }),
+  'industry-three-shifts': () => ({
+    title: L('Industrie, 3 × 8 h', 'Industry, three shifts'),
+    the: L('le bâtiment industriel', 'the industrial building'),
+    of: L('du bâtiment industriel', 'of the industrial building'),
+    own: L('du bâtiment industriel', 'of the industrial building'),
+    inStudy: L('Le bâtiment industriel de l’étude', 'The industrial building of the study'),
+    ofArea: L('d’industrie', 'of industry'),
+    among: L('une industrie en 3 × 8 h', 'industry in three shifts'),
+    masculine: L('ce bâtiment industriel', 'this industrial building')
+  }),
+  'industry-day': () => ({
+    title: L('Industrie, 8 h à 18 h', 'Industry, 8 to 18 h'),
+    the: L('le bâtiment industriel', 'the industrial building'),
+    of: L('du bâtiment industriel', 'of the industrial building'),
+    own: L('du bâtiment industriel', 'of the industrial building'),
+    inStudy: L('Le bâtiment industriel de l’étude', 'The industrial building of the study'),
+    ofArea: L('d’industrie', 'of industry'),
+    among: L('une industrie de 8 h à 18 h', 'industry from 8 to 18 h'),
+    masculine: L('ce bâtiment industriel', 'this industrial building')
   }),
   'private-sports': () => ({
     title: L('Établissement sportif privé', 'Private sports building'),

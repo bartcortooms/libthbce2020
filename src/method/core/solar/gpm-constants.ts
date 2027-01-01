@@ -58,6 +58,7 @@ export const POCC_LOGEMENT_COLLECTIF = 0.7;
  *  10 et 11  hôtels, partie jour    Pocc 0,8  Pderog 0,25
  *  21  santé, partie jour            Pocc 0,5  Pderog 0,25
  *  22  aérogares                     Pocc 0,9  Pderog 0
+ *  23 et 24  industrie ou artisanat Pocc 0,7  Pderog 0,1
  *  17  commerces                     Pocc 0,7  Pderog 0,1
  *  26  restaurant scolaire, 1 repas     Pocc 0,9  Pderog 0,1
  *  27  restaurant scolaire, 3 repas     Pocc 0,9  Pderog 0,1
@@ -72,7 +73,7 @@ export function figure34UsageParameters(usage: UsageType): { pocc: number; pdero
     [UsageType.PRIMARY_EDUCATION]: [0.7, 0.4], [UsageType.SECONDARY_EDUCATION_DAY]: [0.7, 0.4], [UsageType.HIGHER_EDUCATION]: [0.7, 0.4], [UsageType.LIBRARY]: [0.7, 0.4], [UsageType.DAY_NURSERY]: [0.7, 0.4],
     [UsageType.RESTAURANT_ALL_DAY]: [0.9, 0.1], [UsageType.RESTAURANT_ONE_MEAL]: [0.9, 0.1], [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: [0.9, 0.1], [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: [0.9, 0.1], [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: [0.9, 0.1], [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: [0.9, 0.1],
     [UsageType.SPORTS_FACILITY]: [0.9, 0], [UsageType.PRIVATE_SPORTS_FACILITY]: [0.9, 0], [UsageType.CHANGING_ROOMS]: [0.9, 0], [UsageType.AIRPORT]: [0.9, 0],
-    [UsageType.SHOP]: [0.7, 0.1],
+    [UsageType.SHOP]: [0.7, 0.1], [UsageType.INDUSTRY_THREE_SHIFTS]: [0.7, 0.1], [UsageType.INDUSTRY_DAY]: [0.7, 0.1],
     [UsageType.OFFICE]: [0.5, 0.25], [UsageType.HEALTH_DAY]: [0.5, 0.25],
     [UsageType.HOTEL_DAY]: [0.8, 0.25], [UsageType.LARGE_HOTEL_DAY]: [0.8, 0.25],
   };

@@ -7,6 +7,7 @@ import { hasLargeRoom } from '../../dist/method/core/lighting/room-lighting.js'
 import { isSportsUse, Orientation, UsageType } from '../../dist/method/core/building/types.js'
 import { resolveDhGroupInertia } from '../../dist/method/core/thermal-model/dh-inertia.js'
 import { hasSummer } from '../../dist/method/core/internal-gains/use-scenarios.js'
+import { isAlwaysCrossed } from '../../dist/method/core/ventilation/surventilation-traversance.js'
 import { unitsOf } from '../../dist/method/core/ventilation/office-ventilation.js'
 import { isForOffices, type officialDifferences } from '../../dist/method/simulation/official-differences.js'
 import type { CarPark } from '../../dist/method/core/car-park.js'
@@ -192,12 +193,6 @@ const rule = (there: boolean, words: string) => (there ? [words] : [])
 type Zones = Building['zones']
 const isOfHomes = ({ usage }: Zones[number]) =>
   usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING
-/** Uses that air always crosses through open windows (Annexe III, Tableau 43). In flats the group says it. */
-const crossedUses: ReadonlySet<UsageType> = new Set([
-  UsageType.SINGLE_FAMILY_HOUSE,
-  UsageType.SPORTS_FACILITY,
-  UsageType.PRIVATE_SPORTS_FACILITY
-])
 const betweenStoreys = ({ building: { zones } }: Ruled) =>
   rule(
     // Where there are no homes the text lets it pass as well.
@@ -303,7 +298,7 @@ const roofWindowsInWind = ({ building: { zones, envelope } }: Ruled) =>
   rule(
     groupsOf(zones).some(
       ({ usage, group }) =>
-        (usage === UsageType.COLLECTIVE_HOUSING ? group.surventilationTraversant : crossedUses.has(usage)) &&
+        (usage === UsageType.COLLECTIVE_HOUSING ? group.surventilationTraversant : isAlwaysCrossed(usage)) &&
         [
           ...envelope.windows.filter(({ groupId, type }) => groupId === group.id && type !== 'door'),
           ...(group.windowsToUnheatedSpaces ?? [])
@@ -321,7 +316,7 @@ const roofWindowsInWind = ({ building: { zones, envelope } }: Ruled) =>
 const sectorLimit = ({ building: { zones, envelope } }: Ruled) =>
   rule(
     groupsOf(zones).some(({ usage, group }) => {
-      const crossed = usage === UsageType.COLLECTIVE_HOUSING ? group.surventilationTraversant : crossedUses.has(usage)
+      const crossed = usage === UsageType.COLLECTIVE_HOUSING ? group.surventilationTraversant : isAlwaysCrossed(usage)
       if (!crossed) return false
       const directions = [
         ...envelope.windows,
@@ -401,7 +396,7 @@ const meetingRooms = ({ building: { zones } }: Ruled) =>
       'A meeting room needs 500 lux, as before May 2026. The text prints 50 since then, probably by mistake.'
     )
   )
-/** Rooms that daylight does not reach altogether, beside others that it does. A sports hall keeps the text, and so does a group with a large sales area. */
+/** Rooms that daylight does not reach altogether, beside others that it does. A sports hall keeps the text, and so does a group with another room of large volume. */
 const hasRoomsInTheDark = ({ building: { zones } }: Ruled) =>
   groupsOf(zones).some(({ usage, group: { roomLighting } }) => {
     const shares = roomLighting?.locals.map(({ daylightAccessRatio }) => daylightAccessRatio) ?? []

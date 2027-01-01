@@ -355,7 +355,7 @@ const read: Partial<Record<Code, string>> = {
   CANTEEN_YEAR_NOT_COMPARED: 'Aucun DH ni Cep d’une cantine scolaire n’a encore été comparé avec ce calcul (AMB-642).',
   RESTAURANT_YEAR_NOT_COMPARED: 'Aucun DH ni Cep d’un restaurant n’a encore été comparé avec ce calcul (AMB-662).',
   USE_YEAR_NOT_COMPARED:
-    'Aucun DH ni Cep de cet usage n’a encore été comparé avec ce calcul (AMB-664, AMB-666 et AMB-668).',
+    'Aucun DH ni Cep de cet usage n’a encore été comparé avec ce calcul (AMB-664, AMB-666, AMB-668 et AMB-670).',
   SPORTS_HALL_YEAR_NOT_COMPARED: 'Aucun DH ni Cep d’un gymnase n’a encore été comparé avec ce calcul (AMB-644).',
   NO_NOISE_CATEGORY:
     'Le fichier ne donne pas la catégorie de contraintes extérieures (Categorie_CE) : le DH maximal n’est donc pas connu. La date du permis sert quand même (AMB-571).',
@@ -501,8 +501,8 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   NO_LARGE_ROOM: () => [
     L('Fenêtres rangées dans un « grand volume »', 'Windows given to a room of « large volume »'),
     L(
-      'comptées pour les autres locaux : aucune aire de vente de plus de 300 m²',
-      'counted for the other rooms: no sales area above 300 m²'
+      'comptées pour les autres locaux : aucune aire de vente de plus de 300 m² ni aire de production',
+      'counted for the other rooms: no sales area above 300 m² or production hall'
     )
   ],
   HALL_WITHOUT_DAYLIGHT: () => [
