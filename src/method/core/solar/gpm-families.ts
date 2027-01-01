@@ -1,6 +1,6 @@
 /**
  * ✅ Annexe III §5.9.3.3, Figure 34 (pp. 195 and 196, AMB-475 for teaching, AMB-483 for school canteens, AMB-500 for sports halls, AMB-662 for restaurants and private sports buildings): the uses are sorted into families, and each family has its own tables for shutters and
- * blinds. The library has those of homes, offices, teaching, restaurants and « autres usages ». Any other use is refused, not given the tables of a neighbour.
+ * blinds. The library has those of homes and hotels at night, offices, teaching, restaurants and « autres usages ». Any other use is refused, not given the tables of a neighbour.
  */
 import { UsageType } from '../building/types.js';
 import { STORE_ENROULABLE_DEROGATION_BUREAU, STORE_ENROULABLE_DEROGATION_HAB, STORE_ENROULABLE_DEROGATION_OTHERS, STORE_ENROULABLE_DEROGATION_TEACHING, STORE_ENROULABLE_MANUAL_BUREAU,
@@ -47,7 +47,7 @@ const others: BlindFamily = {
 
 /** The family of each use in Figure 34. */
 const FAMILIES = {
-  [UsageType.SINGLE_FAMILY_HOUSE]: homes, [UsageType.COLLECTIVE_HOUSING]: homes,
+  [UsageType.SINGLE_FAMILY_HOUSE]: homes, [UsageType.COLLECTIVE_HOUSING]: homes, [UsageType.HOTEL_NIGHT]: homes, [UsageType.LARGE_HOTEL_NIGHT]: homes,
   [UsageType.OFFICE]: offices, [UsageType.LIBRARY]: offices, [UsageType.HOTEL_DAY]: offices, [UsageType.LARGE_HOTEL_DAY]: offices, [UsageType.HEALTH_DAY]: offices,
   [UsageType.PRIMARY_EDUCATION]: teaching, [UsageType.SECONDARY_EDUCATION_DAY]: teaching, [UsageType.HIGHER_EDUCATION]: teaching, [UsageType.DAY_NURSERY]: teaching,
   [UsageType.RESTAURANT_ALL_DAY]: restaurants, [UsageType.RESTAURANT_ONE_MEAL]: restaurants, [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: restaurants, [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: restaurants, [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: restaurants, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: restaurants,
@@ -57,6 +57,8 @@ const FAMILIES = {
 export type UsageWithBlinds = keyof typeof FAMILIES;
 const hasFamily = (usage: UsageType): usage is UsageWithBlinds => Object.hasOwn(FAMILIES, usage);
 
+/** « Habitation, hôtellerie et hébergement » of Figure 34. */
+export const hasBlindsOfHomes = (usage: UsageType): boolean => blindFamilyOf(usage) === homes;
 /** « Autres usages » of Figure 34. */
 export const isOtherUse = (usage: UsageType): boolean => blindFamilyOf(usage) === others;
 export const isRestaurant = (usage: UsageType): boolean => blindFamilyOf(usage) === restaurants;

@@ -6,7 +6,7 @@ import type { Figure } from './types.ts'
 
 /** Annexe III, Tableau 4. */
 export type UseWithoutHomes =
-  3 | 4 | 5 | 6 | 7 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28
+  3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28
 /** On how little the figures rest: `few` stands beside them, `far` has the amounts, for who asks why there are two. */
 interface Compared {
   few: string
@@ -359,6 +359,36 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
       'playrooms, rest rooms, offices, meeting rooms, circulation, toilets'
     ),
     compared: noStudyOf('de crèche', 'a crèche')
+  }),
+  8: () => ({
+    title: L('Un hôtel de 0 à 2 étoiles, partie nuit.', 'A hotel of 0 to 2 stars, its night part.'),
+    kind: L('hôtel de 0 à 2 étoiles, partie nuit', 'hotel of 0 to 2 stars, night part'),
+    ofArea: L('d’hôtel, partie nuit', 'of hotel, night part'),
+    ofOne: L('d’un hôtel', 'of a hotel'),
+    the: L('l’hôtel', 'the hotel'),
+    of: L('de l’hôtel', 'of the hotel'),
+    inside: L('dans l’hôtel', 'in the hotel'),
+    this: L('cet hôtel', 'this hotel'),
+    assumedEmpty: L('hôtel supposé vide', 'hotel assumed empty'),
+    empty: L('hôtel vide', 'empty hotel'),
+    occupied: L('hôtel occupé', 'hotel in use'),
+    rooms: L('chambres, circulations, sanitaires, locaux de service', 'bedrooms, circulation, toilets, service rooms'),
+    compared: noStudyOf('d’hôtel', 'a hotel')
+  }),
+  9: () => ({
+    title: L('Un hôtel de 3 à 5 étoiles, partie nuit.', 'A hotel of 3 to 5 stars, its night part.'),
+    kind: L('hôtel de 3 à 5 étoiles, partie nuit', 'hotel of 3 to 5 stars, night part'),
+    ofArea: L('d’hôtel, partie nuit', 'of hotel, night part'),
+    ofOne: L('d’un hôtel', 'of a hotel'),
+    the: L('l’hôtel', 'the hotel'),
+    of: L('de l’hôtel', 'of the hotel'),
+    inside: L('dans l’hôtel', 'in the hotel'),
+    this: L('cet hôtel', 'this hotel'),
+    assumedEmpty: L('hôtel supposé vide', 'hotel assumed empty'),
+    empty: L('hôtel vide', 'empty hotel'),
+    occupied: L('hôtel occupé', 'hotel in use'),
+    rooms: L('chambres, circulations, sanitaires, locaux de service', 'bedrooms, circulation, toilets, service rooms'),
+    compared: noStudyOf('d’hôtel', 'a hotel')
   }),
   10: () => ({
     title: L('Un hôtel de 0 à 2 étoiles, partie jour.', 'A hotel of 0 to 2 stars, its day part.'),

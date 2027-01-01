@@ -109,7 +109,7 @@ describe('shutters and blinds of offices (Annexe III §5.9.3.3)', () => {
   })
 
   it('refuses a use whose tables it does not have', () => {
-    expect(() => computeManualRprot({ ...common, usage: 8, pmType: 'volet', motorized: false, hasSecondPM: false, etpLux: 0, ioccGpm: 1, saisonGpm: 'winter' })).toThrow(/usage 8/)
+    expect(() => computeManualRprot({ ...common, usage: 29, pmType: 'volet', motorized: false, hasSecondPM: false, etpLux: 0, ioccGpm: 1, saisonGpm: 'winter' })).toThrow(/usage 29/)
   })
 
   it('counts an empty office as empty at night, also in the evening light and at weekends (Eqs. 50 to 53)', () => {

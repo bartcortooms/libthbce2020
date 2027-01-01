@@ -86,10 +86,10 @@ export function fansOf(reading: Reading, id: string, home: Home, isCooled: boole
 
 /** One type of fan in a building without homes. */
 function officeFanOf(reading: OfFile, fan: XmlNode, id: string, group: Omit<Home, 'groupId'>, usage: UseWithSummer): OfficeCeilingFan | undefined {
-  const { records } = reading, control = controlOf(reading, fan), share = records.amount(fan, 'Rat_surf')
-  if (periods[records.number(fan, 'Us') ?? -1] !== 'DAY' || !share || !control || otherShare(reading, fan, fanActivityRatio(usage, 'DAY'))) return undefined
+  const { records } = reading, control = controlOf(reading, fan), share = records.amount(fan, 'Rat_surf'), period = periods[records.number(fan, 'Us') ?? -1]
+  if (!period || !share || !control || otherShare(reading, fan, fanActivityRatio(usage, period))) return undefined
   const { thresholds, absoluteTrigger } = { thresholds: undefined, absoluteTrigger: undefined, ...control }
-  return { id, count: records.amount(fan, 'Nb') ?? 0, roomsAreaM2: share * group.area, ceilingHeightM: group.volume / group.area, control: control.control,
+  return { id, ...(period === 'NIGHT' ? { period } : {}), count: records.amount(fan, 'Nb') ?? 0, roomsAreaM2: share * group.area, ceilingHeightM: group.volume / group.area, control: control.control,
     ...(thresholds && { differences: { stopDropK: thresholds.stopDrop, fullSpeedRiseK: thresholds.maximumRise, startRiseK: thresholds.startRise } }), ...(absoluteTrigger === undefined ? {} : { startsAtC: records.number(fan, 'Theta_op_dec_auto') }),
     maxFlowM3PerHour: records.amount(fan, 'Qv_air_max'), maxPowerW: records.amount(fan, 'P_elec_max'),
     flowStatus: statuses[records.number(fan, 'Type_Qv_air_max') ?? -1], powerStatus: statuses[records.number(fan, 'Type_P_elec_max') ?? -1] } as OfficeCeilingFan

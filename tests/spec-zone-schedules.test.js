@@ -86,7 +86,7 @@ describe('what a zone does in one hour', () => {
 
   it('numbers offices as Table 4 (p. 57) does', () => {
     expect(UsageType.OFFICE).toBe(3)
-    // 8 is the part of a simple hotel where people sleep.
-    expect(() => requireConventionalScenarioUsage(8, 'zone')).toThrow(/no Th-B conventional scenario/)
+    // Table 4 ends at 28.
+    expect(() => requireConventionalScenarioUsage(29, 'zone')).toThrow(/no Th-B conventional scenario/)
   })
 })

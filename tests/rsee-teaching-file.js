@@ -28,6 +28,9 @@ const kinds = {
   // The production hall, which the first window lights, showers, circulation and toilets.
   23: { field: 'Locaux_Industrie_3_8', rooms: [1, 4, 2, 3], flow: 310, permit: '2026-07-06' },
   24: { field: 'Locaux_Industrie_8h_18', rooms: [1, 4, 2, 3], flow: 310, permit: '2026-07-06' },
+  // Bedrooms, circulation and toilets.
+  8: { field: 'Locaux_Hotel_1etoile_Nuit', rooms: [1, 1, 0, 2], flow: 300, empty: 300, permit: '2026-07-06' },
+  9: { field: 'Locaux_Hotel_4etoile_Nuit', rooms: [1, 1, 0, 2], flow: 200, empty: 220, permit: '2026-07-06' },
   18: { field: 'Locaux_Vestiaires', rooms: [0, 1, 2, 1], flow: 670, empty: 670, permit: '2026-07-06' },
   28: { field: 'Locaux_Gymnase_salle_de_sport_prive', rooms: [1, 4, 0, 3], flow: 300, permit: '2026-07-06' }
 }

@@ -55,6 +55,7 @@ export const POCC_LOGEMENT_COLLECTIF = 0.7;
  *   6  médiathèques                  Pocc 0,7  Pderog 0,4
  *  12  petite enfance                Pocc 0,7  Pderog 0,4
  *  18  vestiaires seuls              Pocc 0,9  Pderog 0
+ *   8 et 9  hôtels, partie nuit     Pocc 0,8  Pderog 0,25
  *  10 et 11  hôtels, partie jour    Pocc 0,8  Pderog 0,25
  *  21  santé, partie jour            Pocc 0,5  Pderog 0,25
  *  22  aérogares                     Pocc 0,9  Pderog 0
@@ -75,7 +76,7 @@ export function figure34UsageParameters(usage: UsageType): { pocc: number; pdero
     [UsageType.SPORTS_FACILITY]: [0.9, 0], [UsageType.PRIVATE_SPORTS_FACILITY]: [0.9, 0], [UsageType.CHANGING_ROOMS]: [0.9, 0], [UsageType.AIRPORT]: [0.9, 0],
     [UsageType.SHOP]: [0.7, 0.1], [UsageType.INDUSTRY_THREE_SHIFTS]: [0.7, 0.1], [UsageType.INDUSTRY_DAY]: [0.7, 0.1],
     [UsageType.OFFICE]: [0.5, 0.25], [UsageType.HEALTH_DAY]: [0.5, 0.25],
-    [UsageType.HOTEL_DAY]: [0.8, 0.25], [UsageType.LARGE_HOTEL_DAY]: [0.8, 0.25],
+    [UsageType.HOTEL_DAY]: [0.8, 0.25], [UsageType.LARGE_HOTEL_DAY]: [0.8, 0.25], [UsageType.HOTEL_NIGHT]: [0.8, 0.25], [UsageType.LARGE_HOTEL_NIGHT]: [0.8, 0.25],
   };
   const row = rows[usage];
   if (row === undefined) {

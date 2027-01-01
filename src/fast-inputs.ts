@@ -36,6 +36,7 @@ export const timetablesOfUses = { 4: USE_4, 5: USE_5, 6: USE_6, 7: USE_7, 12: US
   25: USE_25, 26: USE_26, 27: USE_27, 28: USE_28 }
 export * as offices from './method/core/internal-gains/bureaux-scenario.js'
 export { roomDaylightFactor } from './method/core/lighting/room-lighting.js'
+export { requireLamps } from './method/core/lighting/office-lamps.js'
 export { hasRooms, hasSummer, useScenario } from './method/core/internal-gains/use-scenarios.js'
 export { officeProfile } from './method/simulation/official-differences.js'
 export { assumedOfficeTanks, PIPE_M_PER_M2, storageOf as storageOfOffices, waterOfUse } from './method/simulation/office-hot-water.js'

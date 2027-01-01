@@ -25,7 +25,7 @@
  * 156 and 167. The dry approximation is separate and cannot initialize humidity.
  */
 import { hasRooms } from '../internal-gains/use-scenarios.js';
-import { Building, UsageType } from '../building/types.js';
+import { Building, peopleSleepIn, UsageType } from '../building/types.js';
 import type { ThermalGroup } from '../types.js';
 import {
   HUMIDITY_AWARE_REFERENCE_TEMPERATURE_C,
@@ -450,12 +450,12 @@ function roofCoefficientBySlope({ envelope }: Building, zone: Building['zones'][
 /**
  * §5.6.3.1.4: « Si i_hebergement = 1 (usage d'habitation ou d'hébergement)
  * ou h_zone < 3 (m), alors δ_permea_verticale = 0 […] Sinon
- * δ_permea_verticale = 1 ». i_hebergement = 1 for usages 1 and 2 (§4.1.3.2
- * Tableau 4), so housing is δ = 0 at every h_zone, including heights ≥ 3 m.
+ * δ_permea_verticale = 1 ». i_hebergement = 1 for homes and hotels at night (§4.1.3.2
+ * Tableau 4), so they are δ = 0 at every h_zone, including heights ≥ 3 m.
  */
 export function resolveVerticalPermeabilityIndicator(usage: UsageType, zoneHeightM: number, hypothesis?: AirBetweenStoreys): 0 | 1 {
   const isHebergement = hypothesis === undefined &&
-    (usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING);
+    peopleSleepIn(usage);
   return isHebergement || zoneHeightM < DEFECT_HEIGHT_CAP_NO_VERTICAL_TRANSFER_M ? 0 : 1;
 }
 
@@ -503,6 +503,10 @@ export function resolveDefectHeights(usage: UsageType, zoneHeightM: number, hypo
  * doors (§5.6.3.1.3). The explicit winter declaration owns that conjunction;
  * neither a summer group flag nor missing input supplies it.
  */
+/** ✅ Table 22 (p. 144): air crosses no hotel at night. Flats say it themselves. */
+const NOT_CROSSED: ReadonlySet<UsageType> = new Set([UsageType.HOTEL_NIGHT, UsageType.LARGE_HOTEL_NIGHT]);
+export const airCrossesInWinter = (usage: UsageType): boolean => !NOT_CROSSED.has(usage);
+
 export function resolveWinterInfiltrationTraversance(usage: UsageType, declared: boolean | undefined): boolean {
   if (declared !== undefined && typeof declared !== 'boolean') {
     throw new Error('Winter infiltration traversance requires a boolean declaration.');
@@ -516,10 +520,11 @@ export function resolveWinterInfiltrationTraversance(usage: UsageType, declared:
   if (usage !== UsageType.SINGLE_FAMILY_HOUSE && !hasRooms(usage)) {
     throw new Error(`Table 22 winter traversance is not supported for usage ${String(usage)}.`);
   }
-  if (declared === false) {
-    throw new Error(`Table 22 fixes winterTraversant=true for usage ${usage}; a false declaration contradicts the convention.`);
+  const crossed = airCrossesInWinter(usage);
+  if (declared !== undefined && declared !== crossed) {
+    throw new Error(`Table 22 fixes winterTraversant=${crossed} for usage ${usage}; a ${declared} declaration contradicts the convention.`);
   }
-  return true;
+  return crossed;
 }
 
 /**

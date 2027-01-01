@@ -12,9 +12,11 @@ import { prepareDhCeilingFanEnsemble, type DhCeilingFanEnsemble } from '../core/
 import { RCNetwork3Node } from '../core/thermal-model/rc-network.js';
 import { celsius, celsiusToKelvin, kelvinToCelsius, type Kelvin, type ThermalCapacityPerArea } from '../utils/units.js';
 
-/** One type of fan, fixed to the ceiling. These fans are for the day, from 7 to 23 h (AMB-659). In a restaurant that is open all day Tableau 257 allows them by night too, which is not calculated (AMB-662). */
+/** One type of fan, fixed to the ceiling. AMB-659. */
 export interface OfficeCeilingFan {
   readonly id: string;
+  /** By day from 7 to 23 h, or by night, where Tableau 257 has people at night. Omit it for the day. */
+  readonly period?: 'DAY' | 'NIGHT';
   readonly count: number;
   /** The floor area of all closed rooms in which these fans hang. A room has one type of fan only (p. 989). */
   readonly roomsAreaM2: number;
@@ -43,9 +45,9 @@ function controlOf({ id, control, differences, startsAtC }: OfficeCeilingFan): D
 /** The fans as the method describes them, with their rooms as one. */
 function ensembleOf(fans: readonly OfficeCeilingFan[], groupId: string, usage: UseWithSummer): DhCeilingFanEnsemble {
   const source = 'officeEquipment.ceilingFans', declaration = { source, roomSource: source, basis: 'ACTUAL_DECLARATION' };
-  return { kind: 'RESIDENTIAL_DAY_NIGHT_FAN_ENSEMBLE', ensembleId: 'fans', groupId, usage, ownership: { kind: 'DISJOINT_ENCLOSED_ROOMS_DISTINCT_TYPES', source }, types: fans.map(fan => ({
-    kind: 'RESIDENTIAL_CEILING_FAN', fanTypeId: fan.id, groupId, usage, mounting: 'CEILING_FIXED', period: 'DAY', count: fan.count, ...controlOf(fan), declaration,
-    servedRooms: [{ activity: 'DAY', id: fan.id, groupId, area: fan.roomsAreaM2, ceilingHeight: fan.ceilingHeightM }],
+  return { kind: 'RESIDENTIAL_DAY_NIGHT_FAN_ENSEMBLE', ensembleId: 'fans', groupId, usage, ownership: { kind: 'DISJOINT_ENCLOSED_ROOMS_DISTINCT_TYPES', source }, types: fans.map(({ period = 'DAY', ...fan }) => ({
+    kind: 'RESIDENTIAL_CEILING_FAN', fanTypeId: fan.id, groupId, usage, mounting: 'CEILING_FIXED', period, count: fan.count, ...controlOf(fan), declaration,
+    servedRooms: [{ activity: period, id: fan.id, groupId, area: fan.roomsAreaM2, ceilingHeight: fan.ceilingHeightM }],
     maxFlow: fan.maxFlowM3PerHour, maxPower: fan.maxPowerW, flowStatus: fan.flowStatus, powerStatus: fan.powerStatus })) } as unknown as DhCeilingFanEnsemble;
 }
 
