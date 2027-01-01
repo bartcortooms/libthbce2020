@@ -739,8 +739,8 @@ function floorsQuestion({ own, answers }: Described, inputs: Inputs) {
         )
       : heatedFloors === 'radiators'
         ? L(
-            `L’eau part à ${n(departureC, 1)} °C vers les radiateurs et à 35 °C vers la dalle. La pompe à chaleur fait la plus chaude des deux, donc elle consomme plus qu’avec des planchers partout.`,
-            `The water leaves at ${n(departureC, 1)} °C for the radiators and at 35 °C for the slab. The heat pump makes the warmer of the two, so it uses more than with floors everywhere.`
+            `L’eau part à ${n(departureC, 1)} °C vers les radiateurs et à 35 °C vers la dalle. La pompe à chaleur fait la plus chaude des deux, ce qui lui demande plus d’électricité.`,
+            `The water leaves at ${n(departureC, 1)} °C for the radiators and at 35 °C for the slab. The heat pump makes the warmer of the two, which takes more electricity.`
           )
         : null
   )
