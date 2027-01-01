@@ -5,6 +5,7 @@ import { nameInEngine, numbersOfCep, preparedCep, rulesOfCep, supportedCep } fro
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
 import { compareCepBuilding, machines, network, parts } from '../fast/bridge/test/compare-cep-buildings.js'
 import { compareDhBuilding } from '../fast/bridge/test/compare-dh-buildings.js'
+import { withPlants } from '../fast/bridge/test/plants.js'
 import { withScreens } from '../fast/bridge/test/random-blinds.js'
 import { instantHouse } from '../fast/bridge/test/random-instant.js'
 import { yearsAt } from '../fast/bridge/test/compare-dh.js'
@@ -49,9 +50,9 @@ describe('the fast Cep agrees with the library', () => {
     const outside = kind === 'electric-pv' && profile === 'closest'
     it(`example ${kind}, ${profile}${outside ? ', with its tank outside' : ''}`, () => agree(withEnergyProfile(outside ? tankOutside(example(kind)) : example(kind), profile)))
   }
-  // A heat pump with its tank, panels and extraction; the same with balanced ventilation; a boiler with a heat pump for the water and extraction
+  // A heat pump with its tank, panels and extraction, in a house with plants on its walls; the same with balanced ventilation; a boiler with a heat pump for the water and extraction
   // by humidity; a heat pump that blows warm air, with a heat pump of variable speed for the water, extraction by humidity and panels.
-  for (const [[seed, air, change], profile] of inTurn([[25, 'extract'], [27, 'balanced'], [19, 'humidity'], [24, 'humidity', varies]])) {
+  for (const [[seed, air, change], profile] of inTurn([[25, 'extract', ({ building }) => expect(withPlants(building)).toBeGreaterThan(0)], [27, 'balanced'], [19, 'humidity'], [24, 'humidity', varies]])) {
     it(`random house ${seed}, ${profile}`, async () => agree(withEnergyProfile(await random(seed, air, undefined, change), profile)))
   }
 })

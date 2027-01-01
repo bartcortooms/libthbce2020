@@ -37,7 +37,7 @@ function wall (g, i) {
   const solar = solarProperties(g, i, context)
   // The library leaves a wall without area out before this step, and refuses it here.
   if (area === 0) return { present: false, H: 0, solar: 0, sky: 0 }
-  // The library's yearly run passes hours counted from 0 here, and the specification counts from 1. These cases cannot show it.
+  // The yearly run of the library counts the hours from 1 here too (AMB-647). These cases cannot show it, the planted houses of the fast calculation do.
   // Eq. 288 is a sum that the library makes where it calculates the irradiance, so the test adds the three parts itself.
   const input = { area, uKBeta, irradiance: g.Drp_k[i] + g.Dfp_k[i] + g.Rrp_k[i], solar, simulationTime: g.h, context }
   return {

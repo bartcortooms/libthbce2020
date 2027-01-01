@@ -107,6 +107,16 @@ class Masks {
   }
 }
 
+/** A wall or roof with plants: the kind 2, the sunlight that it takes while they have leaves, outside the adaptive comfort period and in it, and the two hours between which that is.
+ *  Only the DH needs the factor for that period: `check` stops without it, as the library does. */
+function plantsOf(unit) {
+  const { solar } = unit, { vegetationStart, vegetationEnd } = solar
+  // An hour with leaves, whatever the season of this wall.
+  const leaves = { ...unit, solar: { ...solar, vegetationStart: 0, vegetationEnd: 2 }, simulationTime: 1 }
+  const check = () => raw(lib.calculateDhOpaqueSurfaceSolarGain(leaves, true))
+  return { check, numbers: [2, raw(lib.calculateOpaqueSurfaceSolarGain(leaves)), solar.vegetatedSfE === undefined ? 0 : check(), raw(vegetationStart), raw(vegetationEnd)] }
+}
+
 /** Sunlight that a wall, roof or floor takes, in m², and what it gives to the sky, in W/K. Undefined where it sees neither.
  *  `summer` is for the DH: not a thermal bridge, and the sunlight it takes in the adaptive comfort period. */
 function facetOf(surface, kind, masks) {
@@ -115,15 +125,18 @@ function facetOf(surface, kind, masks) {
     bFactor: surface.bFactor, atticBFactor: surface.atticBFactor, context: where })
   if (effective === undefined && (kind === 'Floor' || authored.exposure === 'NOT_EXPOSED')) return undefined
   const solar = effective ?? authored
-  refuse(solar.factorSource === 'VEGETATED', 'VEGETATED', where)
   const uKBeta = lib.opaqueUValueAtRealInclination(surface, kind)
   // Both are proportional to what arrives, so one unit gives the whole year.
   const unit = { area: surface.area, uKBeta: surface.uValue, irradiance: 1, solar, simulationTime: 0, context: where }
   const sun = raw(lib.calculateOpaqueSurfaceSolarGain(unit))
   const sky = raw(lib.calculateOpaqueSurfaceColdSkyGain({ area: surface.area, uKBeta, coldSkyFluxDensity: 25, exposure: solar, context: where }))
-  return { row: [sun, sky, annex(surface.orientation), kind === 'Floor' ? 180 : raw(surface.inclination), 0, 0,
+  const planted = solar.factorSource === 'VEGETATED' ? plantsOf(unit) : undefined
+  return { row: [sun, sky, annex(surface.orientation), kind === 'Floor' ? 180 : raw(surface.inclination), 0, ...(planted?.numbers ?? [0]),
     masks.add({ near: solar.nearMasks, azimuthal: solar.azimuthalMasks, where })],
-  summer: () => [raw(lib.calculateDhOpaqueSurfaceSolarGain(unit, true))] }
+  summer: () => {
+    planted?.check()
+    return [raw(lib.calculateDhOpaqueSurfaceSolarGain(unit, true))]
+  } }
 }
 
 function facetsOfBridge(bridge, masks) {

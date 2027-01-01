@@ -1843,7 +1843,8 @@ export class ModuleIntegrator {
               uKBeta: declared.uValue,
               irradiance: wattsPerSquareMeter(irradiance.total),
               solar,
-              simulationTime: hours(hour),
+              // The season of plants counts the hours from 1 (AMB-647).
+              simulationTime: hours(hour + 1),
               context,
           };
           groupOpaqueSolarGain += getRawValue(this.mode === CalculationMode.TH_D

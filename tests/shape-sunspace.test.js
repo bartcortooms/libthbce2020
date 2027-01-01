@@ -3,6 +3,7 @@ import {
   compile, compileDeclaration, compileShape, declaration, declareShape, exampleFloorCet, exampleHouse, exampleShading, exportRsee, HouseInputError, measureShape,
   simulate, siteOf, teachingClimate
 } from '../dist/index.js'
+import { withPlants } from '../fast/bridge/test/plants.js'
 import { loadFast } from '../fast/index.js'
 
 const wallM = 0.35, source = 'test', radians = Math.PI / 180
@@ -211,10 +212,21 @@ const figures = async study => {
   return ['bbio', 'dh', 'cep'].map(key => report[key].value ?? JSON.stringify(report[key]))
 }
 
+/** Plants on every wall that takes sunlight, behind the glass too. */
+function planted(study) {
+  const full = declaration(study)
+  expect(withPlants(full.building)).toBeGreaterThan(1)
+  // The Cep follows drawn walls to their colours otherwise. These have finished values.
+  full.cep.thermalInputRoute = { kind: 'FINISHED_VALUES_NOT_CHECKED_2026', appliesToPartId: full.building.id, source }
+  return compileDeclaration(full, study.climate)
+}
+
 describe('the three figures of a house with a sunspace', () => {
   it.each(['electric', 'air-air'])('are those of the same house as a full Building: %s', async kind => {
-    const house = shaped(against(), glazed(), kind), fast = await loadFast(), study = compileShape(house, climateOf(house))
-    const [full, mine, bare] = [await figures(byHand(kind, glazed())), await figures(compileShape(house, climateOf(house))), await figures(compileShape(shaped(plain(), null, kind), climateOf(house)))]
+    const house = shaped(against(), glazed(), kind), fast = await loadFast(), own = compileShape(house, climateOf(house))
+    // The first house has plants on its walls.
+    const change = kind === 'electric' ? planted : same => same, study = change(own)
+    const [full, mine, bare] = [await figures(change(byHand(kind, glazed()))), await figures(study), await figures(compileShape(shaped(plain(), null, kind), climateOf(house)))]
     for (const [i, value] of full.entries()) {
       expect(Math.abs(mine[i] / value - 1)).toBeLessThan(1e-5)
       expect(Math.abs(bare[i] / value - 1)).toBeGreaterThan(1e-3)
