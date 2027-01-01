@@ -5,7 +5,7 @@
 import { calculateThermodynamicWaterHeaterHour, prepareThermodynamicWaterHeaterGenerator, type ThermodynamicWaterHeaterGenerator } from '../core/generation/ecs-only-air-heat-pump.js';
 import type { HeatNetworkSubstationDeclaration } from '../core/generation/heat-network-substation.js';
 import type { SharedBoilerHour } from '../core/generation/shared-natural-gas-condensing-boiler.js';
-import type { HumidityAwareAirState } from '../core/ventilation/air-state.js';
+import { densityWithVapour, type HumidityAwareAirState } from '../core/ventilation/air-state.js';
 import type { prepareIndirectHpStorage, IndirectHpStoragePlan } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import type { TankBoilerBackup } from '../core/thermal-model/tank-boiler-backup.js';
 import type { DhInstalledVentilation } from '../core/ventilation/dh-supply-flow.js';
@@ -44,7 +44,7 @@ export type PreparedHeatPumpOfTank = ReturnType<typeof prepareHeatPumpOfTank>;
 export function prepareAirOfTankPump(heatPump: HeatPumpOfTank | undefined, ventilation: DhInstalledVentilation) {
   const source = heatPump?.generator.extractedAir, air = source && prepareExtractedAir(ventilation, source);
   return (rooms: HumidityAwareAirState<'internal'>, outdoorC: Celsius): { readonly airOfTankPump?: AirOfTankPump } => heatPump === undefined ? {}
-    : { airOfTankPump: { outdoorC, ...(air && { extractedAir: air({ roomC: rooms.temperature, roomDensityKgPerM3: rooms.density, outdoorC }) }) } };
+    : { airOfTankPump: { outdoorC, ...(air && { extractedAir: air({ roomC: rooms.temperature, roomDensityKgPerM3: densityWithVapour(rooms), outdoorC }) }) } };
 }
 
 /** The heat pumps give what they can of what the thermostat asks for the whole tank. The substation is then asked for what its zones still miss below 55 °C. */

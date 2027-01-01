@@ -25,8 +25,8 @@ export function preparedBbio(study) {
 /** The ids of the rules that a study asks for in place of the published ones. */
 export function rulesOf({ building, bbio }) {
   const ids = rulesOfProfile('bbio', bbio.comparisonProfile, supported)
-  // This one was found in homes, and the library keeps it for them.
-  return building?.zones.some(({ usage }) => lib.hasRooms(usage)) ? [...ids.filter(id => id !== 'COOLING_START_THRESHOLD'), ...rulesOfRooms(building, namesOf('bbio', bbio.comparisonProfile))] : ids
+  // These two were found in homes, and the library keeps them for homes.
+  return building?.zones.some(({ usage }) => lib.hasRooms(usage)) ? [...ids.filter(id => id !== 'COOLING_START_THRESHOLD' && id !== 'HEATING_START_SUM'), ...rulesOfRooms(building, namesOf('bbio', bbio.comparisonProfile))] : ids
 }
 const has500Lux = ({ usage, groups }) => {
   const old = usage === OFFICES ? groups.filter(({ roomLighting }) => roomLighting.edition !== 'FROM_MAY_2026') : []

@@ -22,6 +22,7 @@ import {
   REFERENCE_AIR_DENSITY,
   createNaturalOpeningExternalAirState,
   createSupplyAirStateFromExternal,
+  isZoneAirDensityConvention,
   toAirStateDiagnostic,
 } from './air-state.js';
 import {
@@ -209,7 +210,7 @@ export class VentilationCalculator {
     validateHeatRecoveryEfficiency(config.heatRecoveryEfficiency);
     if (
       externalAir.role !== 'external' ||
-      externalAir.densityConvention !== 'annex-iii-5.6-humidity-aware-19c' ||
+      !isZoneAirDensityConvention(externalAir.densityConvention) ||
       externalAir.sourceEquation !== '131'
     ) {
       throw new Error('Ventilation requires an Annexe III §5.6 Eq. 131 external-air state.');

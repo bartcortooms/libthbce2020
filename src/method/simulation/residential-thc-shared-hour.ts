@@ -13,7 +13,7 @@ import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { saisonGpmFromSeasonType, type AutoGpmThermalState } from '../core/solar/gpm-control.js';
 import { calculateDhSingleFlowExtractionHour } from '../core/ventilation/dh-single-flow.js';
 import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, requirePreviousSupply, type DhInstalledVentilation, type PreviousSupply } from '../core/ventilation/dh-supply-flow.js';
-import { createBbioInternalAirState, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
+import { createBbioInternalAirState, createWeatherExternalAirState, densityWithVapour } from '../core/ventilation/air-state.js';
 import { prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import type { ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
 import { airOfHour, exchangeWithGroups, groupsAroundSpaces } from './shared-zone-dh.js';
@@ -392,7 +392,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
     usesEnergyRule(input.comparisonProfile, 'EQUIPMENT_FOLLOWS_AT_ONCE') ? 'OWN_HYPOTHESIS:EQUIPMENT_FOLLOWS_AT_ONCE' : undefined, undefined,
     usesEnergyRule(input.comparisonProfile, 'SEASON_AT_8_UTC') ? 'OWN_HYPOTHESIS:SEASON_AT_8_UTC' : undefined,
     usesEnergyRule(input.comparisonProfile, 'COOLING_START_THRESHOLD') ? 'OWN_HYPOTHESIS:COOLING_START' : undefined,
-    usesEnergyRule(input.comparisonProfile, 'SUMMER_SEASON_WITHOUT_COOLING') ? 'OWN_HYPOTHESIS:SUMMER_SEASON_WITHOUT_COOLING' : undefined);
+    usesEnergyRule(input.comparisonProfile, 'SUMMER_SEASON_WITHOUT_COOLING') ? 'OWN_HYPOTHESIS:SUMMER_SEASON_WITHOUT_COOLING' : undefined,
+    usesEnergyRule(input.comparisonProfile, 'HEATING_START_SUM') ? 'OWN_HYPOTHESIS:HEATING_START' : undefined);
   if (state.endHour % 24 !== 0 && season.effectiveForNextHour().authorized !== state.effectiveHeating.authorized) {
     throw new Error('Shared Th-C effective checkpoint contradicts its season history.');
   }
@@ -432,6 +433,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
     zone.dwellingInfo.averageDwellingArea, zone.dwellingInfo.numberOfDwellings, zone.groups.length);
   const schedule = new ResidentialSchedule();
   const bothSeasons = usesEnergyRule(input.comparisonProfile, 'WINDOWS_WITH_BOTH_SEASONS');
+  const density = usesEnergyRule(input.comparisonProfile, 'AIR_DENSITY_WITHOUT_HUMIDITY') ? 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY' : undefined;
   // It keeps the opening of every bay from hour to hour, as the state does.
   const openingGroup = prepareThCBayOpenings(building, input.bayOpenings, { endHour: state.endHour, states: state.openingStates },
     { ...openingHypotheses(id => usesEnergyRule(input.comparisonProfile, id)), ...windowHypotheses(false, id => usesEnergyRule(input.comparisonProfile, id)) });
@@ -497,8 +499,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
         occupiedCoolingSetpoint: celsiusToKelvin(RESIDENTIAL_SETPOINTS.cooling.comfort),
         pm1Closures: openingGroup.protectedBays.map(bay => integrator.getThCProtectedRprot(hour, group.id, bay)) });
       const fans = ceilingFans.advance(hour, season.inSeasonAsIfCooled(), state);
-      const externalAir = createWeatherExternalAirState(climate);
-      const previousAir = createBbioInternalAirState(kelvinToCelsius(state.thermal.air), bbioCalculatedWater(state.humidity));
+      const externalAir = createWeatherExternalAirState(climate, density);
+      const previousAir = createBbioInternalAirState(kelvinToCelsius(state.thermal.air), bbioCalculatedWater(state.humidity), density);
       // REQ-051 §6.3.3.1.5: actual supply precedes thermal needs and reads h−1 states.
       const ventilation = blowsAirIn(input.system)
         ? calculateBlowingHour(input.system, { hour, groupId: group.id, externalAir,
@@ -561,7 +563,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
       const connected = prepared.evaluate({ ...asking, beside: together?.beside }, together?.asked.demand.heating);
       const moisture = calculateDhMoistureHour({ groupId: group.id, endHour: hour,
         previous: { groupId: group.id, endHour: state.endHour, humidity: state.humidity }, volume: group.volume,
-        previousAirDensity: previousAir.density,
+        previousAirDensity: densityWithVapour(previousAir),
         inlets: inlets.map(inlet => ({ id: inlet.id, massFlowKgPerS: inlet.massFlowKgPerS, humidityKgPerKg: inlet.air.humidityRatio })),
         // ✅ §4.1 Eq40: 55g/h per awake equivalent adult; no kitchen/WC process injection (§8.3).
         internalProductionKgPerS: occupancyDensity * zone.area * schedule.getSchedule(control.dayOfYear, control.hourOfDay).occupancyRate * .055 / 3600,

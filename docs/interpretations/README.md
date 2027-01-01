@@ -476,6 +476,8 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-621 | Several buildings on one generation of electric heaters | [Shared boilers and heat networks](shared-boilers.md#several-zones-buildings-or-houses-on-one-plant) |
 | AMB-622 | The wind at windows below 60° | [Opening the windows, and air through the envelope](openings.md#how-far-a-window-can-open) |
 | AMB-623 | Several groups without pipes in between | [Shared boilers and heat networks](shared-boilers.md#several-zones-buildings-or-houses-on-one-plant) |
+| AMB-625 | The day on which heating starts in autumn, and again in spring, closest to official results | [Heating and cooling seasons](seasons.md#heating-and-cooling-seasons) |
+| AMB-626 | Density of the air, closest to official results | [Opening the windows, and air through the envelope](openings.md#air-inlets-and-leaks) |
 | AMB-630 | Heated floors on two storeys | [Radiators, electric heaters and heating pipes](emitters.md#radiators-beside-electric-heaters) |
 | AMB-631 | Floors on two storeys, cooled with the ground | [Heat pumps on water and on the ground](heat-pumps.md#a-heat-pump-on-the-ground) |
 | AMB-636 | Air inlets behind a sunspace | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |

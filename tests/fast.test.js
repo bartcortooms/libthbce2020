@@ -45,10 +45,12 @@ describe('the fast Bbio agrees with the library', () => {
   for (let seed = 1000; seed < 1008; seed++) for (const profile of both) {
     it(`random house ${seed}, ${profile}`, async () => agree(withBbioProfile(await randomStudy(seed), profile)))
   }
+  // The two days that stay in the sum of cold (AMB-625) give it another day in autumn: 309 and not 308.
+  it('random house 27, closest', async () => agree(withBbioProfile(await randomStudy(27), 'closest')))
   for (const [id, { words }] of Object.entries(officialDifferences)) if (words.bbio && supported[id] === 'engine') {
     it(`${id} by itself`, async () => {
-      // In house 89 the heating and the cooling season run together.
-      const study = withBbioProfile(await randomStudy(id === 'WINDOWS_WITH_BOTH_SEASONS' ? 89 : 6), 'hypotheses:' + words.bbio)
+      // In house 89 the heating and the cooling season run together. In 27 the heating starts again in spring, a day later than by the text.
+      const study = withBbioProfile(await randomStudy({ WINDOWS_WITH_BOTH_SEASONS: 89, HEATING_START_SUM: 27 }[id] ?? 6), 'hypotheses:' + words.bbio)
       expect(rulesOf(preparedBbio(study))).toEqual([id])
       await agree(study)
     })
