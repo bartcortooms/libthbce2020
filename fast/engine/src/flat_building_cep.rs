@@ -178,7 +178,7 @@
 //! kWh for each m² of the reference area of the building, if nothing else stands there.
 //! 1. The Cep, the Cep,nr (`cep-of-a-building`, pp. 1371 to 1377), and the reference area in m².
 //! 2. Electricity that the building uses, by use: heating, cooling, hot water, light, ventilation, distribution, lifts, appliances. The same as the grid gives it. The appliances are not in the Cep.
-//! 3. Gas for heating, gas for hot water, wood for heating (that for hot water stands in 12), and energy of a network for heating, for hot water and for cooling.
+//! 3. Gas for heating, gas for hot water, wood for heating (that for hot water stands in 13), and energy of a network for heating, for hot water and for cooling.
 //! 4. The lump sum for cooling. It is in the Cep, and not in 2.
 //! 5. Electricity of the panels, and the part of it that the building uses.
 //! 6. For each group: its lump sum for each of its own m²; hours in which its heating may run, and its cooling; of its own equipment the hours in which heat was missing, in which hot water was missing, and in which a heater did not count because of a
@@ -189,14 +189,14 @@
 //! 8. For each ventilation system the hours in which it runs, in which the air goes past the exchanger, and with stronger ventilation.
 //! 9. kWh in the year, not for each m²: the light of the common parts of each zone, each lift, and the light and the fans of each car park.
 //! 10. For each machine for the air of several groups: kWh of heat asked of it and given, hours in which it was missing, the same for cold, and hours in which the heat of the cooled rooms was enough for the others.
-//! 11. Only with 15, for each building 28 numbers, for each m² of its own reference area: its Cep, its Cep,nr, its reference area in m², its lump sum for cooling, the eight uses of 2 as used and as the grid gives them, the six energies of 3, and the two numbers of 5, with its
-//!     part of the panels on the plot. Then 1 is their mean by reference area, and what one building makes and does not use is not passed on to another.
-//! 12. Only if a wood boiler stands somewhere in the input: wood for hot water, for each m² as 3, and with 15 the same for each building. 3 has its wood for heating.
-//!     What equipment of 16 uses for its cold stands with the cooling in 2.
-//! 13. If asked, for every hour `LOOK_BUILDING` numbers in Wh: the eight uses of 2 as used, the six energies of 3, where the wood is that for heating and hot water together, and the two numbers of 5. Then for each group every hour with `LOOK_GROUP` numbers: air and operative temperature, need of heat and of cold in Wh,
-//!     and flags: the heating may run, and the cooling.
-//! 14. Only if it happens in a group, as the last numbers: for each group the hours in which water in pipes for it was colder than -50 or warmer than 100 °C, such as the water of a floor at a constant flow after a weekend. The method has no limit there: the power of the emitters
+//! 11. For each group the hours in which water in pipes for it was colder than -50 or warmer than 100 °C, and 0 if that never happens, such as the water of a floor at a constant flow after a weekend. The method has no limit there: the power of the emitters
 //!     counts as infinite (p. 576), and Table 95 (p. 571) prints no highest temperature. A boiler has one, 100 °C for the mean of its water (pp. 699 and 704), and there the year still stops.
+//! 12. Only with 15, for each building 28 numbers, for each m² of its own reference area: its Cep, its Cep,nr, its reference area in m², its lump sum for cooling, the eight uses of 2 as used and as the grid gives them, the six energies of 3, and the two numbers of 5, with its
+//!     part of the panels on the plot. Then 1 is their mean by reference area, and what one building makes and does not use is not passed on to another.
+//! 13. Only if a wood boiler stands somewhere in the input: wood for hot water, for each m² as 3, and with 15 the same for each building. 3 has its wood for heating.
+//!     What equipment of 16 uses for its cold stands with the cooling in 2.
+//! 14. If asked, as the last numbers, for every hour `LOOK_BUILDING` numbers in Wh: the eight uses of 2 as used, the six energies of 3, where the wood is that for heating and hot water together, and the two numbers of 5. Then for each group every hour with `LOOK_GROUP` numbers: air and operative temperature, need of heat and of cold in Wh,
+//!     and flags: the heating may run, and the cooling.
 //!
 //! # What is refused
 //!
@@ -249,7 +249,7 @@ use crate::zones::{Ground, Walk};
 use std::ops::Range;
 
 /// Changes with every change of the layout above.
-pub const VERSION: f64 = 2.0;
+pub const VERSION: f64 = 3.0;
 /// Values of one hour of the answer, for the building and for a group.
 pub const LOOK_BUILDING: usize = 16;
 pub const LOOK_GROUP: usize = 6;
@@ -1918,6 +1918,7 @@ impl Desk {
             }
             out.push(m.hours_moved as f64);
         }
+        out.extend(a.groups.iter().map(|g| g.hours_extreme as f64));
         for y in a.buildings.iter().filter(|_| b.buildings.given) {
             let per = 1000.0 * y.reference;
             out.extend([y.cep, y.cep_nr, y.reference, y.lump_sum]);
@@ -1928,9 +1929,6 @@ impl Desk {
             out.extend(a.buildings.iter().filter(|_| b.buildings.given).map(|y| y.fuels[6] / (1000.0 * y.reference)));
         }
         out.extend(hours.into_iter().flatten());
-        if a.groups.iter().any(|g| g.hours_extreme > 0) {
-            out.extend(a.groups.iter().map(|g| g.hours_extreme as f64));
-        }
         Ok(out)
     }
 }

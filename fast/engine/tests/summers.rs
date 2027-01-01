@@ -782,7 +782,7 @@ fn a_buffer_tank_in_summer() {
     near(buffered, cooled, 0.01 * (warm - cooled));
 }
 
-/// Water above 100 °C as in `energy.rs`: the year goes on, and its last number counts these hours.
+/// Water above 100 °C as in `energy.rs`: the year goes on, and its last number counts these hours, which is 0 elsewhere.
 #[test]
 fn heating_water_above_100_degrees() {
     let mut s = site();
@@ -800,6 +800,8 @@ fn heating_water_above_100_degrees() {
     assert!(*a.last().unwrap() > 10.0 && a.last() == b.last());
     // One number for the only group behind the two for the building, its seven and the three of its system.
     assert_eq!(a.len(), 2 + 7 + 3 + 1);
+    let usual = s.run(&house_with(&s, &known_house(), &emitter, &home_with_a_heat_pump().own, &[]));
+    assert_eq!((usual.len(), *usual.last().unwrap()), (a.len(), 0.0));
 }
 
 /// Half of the home has a heat pump and the other half a gas boiler: as its own equipment, and as two generations, of which one heats a part of the group. Then the share of losses of `energy.rs`.
@@ -895,7 +897,7 @@ fn the_block_with_its_boiler() {
     let (pipes, outside, inside) = (s.run(&with(BLOCK_PIPES)), s.run(&boiler([0.0, 1.0])), s.run(&boiler([1.0, 0.0])));
     println!("block with its boiler: {outside:?} {inside:?}");
     timed("block with its boiler", || drop(s.run(&boiler([1.0, 0.0]))));
-    for (x, y) in outside.iter().zip(&pipes) {
+    for (x, y) in outside.iter().zip(&pipes[..pipes.len() - 2]) {
         near(*x, *y, 1e-9);
     }
     let found = other("block-with-its-boiler-inside");
@@ -959,7 +961,7 @@ fn a_tank_for_two_groups() {
         assert!(by_hand[k] > none[k] + 1.0);
     }
     // kWh of the year, from 50 °C in the first hour.
-    near(shared[shared.len() - 2], 320.0 * 8.76, 0.1);
+    near(shared[shared.len() - 2 - 2], 320.0 * 8.76, 0.1);
     assert_ne!(areas[0], areas[1]);
     // The same with a building for each group, a zone each (11 of the layout). The tank stands in the first, so that one gets all of its 320 W and the other nothing (Eqs. 988 and 989).
     let apart = |s: &mut Site, more: &[f64]| s.run(&joined(&[&[VERSION, 2.0], &[2.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups[..1]), &[0.0], &[2.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups[1..]), &[0.0], more]));
@@ -1056,7 +1058,7 @@ fn flats_and_an_office() {
     let both = joined(&[&[VERSION, 2.0], &zones(&below, BLOCK_PIPES.len()), &zones(&above, 3), BLOCK_PIPES]);
     let (a, b, c) = (s.run(&below), s.run(&above), s.run(&both));
     assert_eq!(c[2..16], a[2..16]);
-    assert_eq!(c[16..], b[2..]);
+    assert_eq!(c[16..26], b[2..12]);
     assert_eq!(c[0], a[0].max(b[0]));
 }
 

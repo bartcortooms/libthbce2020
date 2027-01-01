@@ -233,7 +233,7 @@ fn two_unequal_buildings() {
     near(first[26] * areas[0], 50.0 * 8760.0, 1e-12);
     near(first[27], first[4..12].iter().sum(), 1e-9);
     assert_eq!([first[10], second[26], second[27]], [0.0; 3]);
-    let checks = &a[a.len() - 2 * 28 - 5..];
+    let checks = &a[a.len() - 2 * 28 - 2 - 5..];
     near(second[10] * areas[1], checks[2], 1e-9);
     // The same car park for the second building alone moves only its light.
     let v = two_blocks(&mut s, false, 0.0, 0.0, &more, &joined(&[&[2.0, 0.0, 1.0, 0.0, 1.0, 1.0], &panels]));
@@ -971,7 +971,7 @@ fn shares_of_the_losses_of_tanks() {
     }
 }
 
-/// The method has no highest temperature for the water in the pipes (p. 576): the year goes on, and the last number counts the hours. At a constant flow of q m³/h that comes back at 42 °C the water leaves at 42 + Q / (998 · 1.163 · q) °C (Eqs. 857 and 860).
+/// The method has no highest temperature for the water in the pipes (p. 576): the year goes on, and a number of the answer counts the hours. At a constant flow of q m³/h that comes back at 42 °C the water leaves at 42 + Q / (998 · 1.163 · q) °C (Eqs. 857 and 860).
 #[test]
 fn heating_water_above_100_degrees() {
     let mut s = conventional();
@@ -981,13 +981,14 @@ fn heating_water_above_100_degrees() {
     let own = rooms.layout(&joined(&[&[1.0, 1.0, 1.0], &home.own, &[0.0]]), &[0.0], &[0.0]);
     let shared = rooms.layout(&joined(&[&[0.0, 0.0], &home.pipes, &home.taps]), &home.generation, &[0.0]);
     let [a, b] = [&own, &shared].map(|v| s.desk.building_cep(s.place, s.rules, v, &[], true).unwrap());
-    let need = |v: &[f64]| (0..8760).filter(|i| rooms.emitter[5] * v[v.len() - 1 - 8760 * LOOK_GROUP + i * LOOK_GROUP + 2] > (100.2 - 42.0) * 998.0 * 1.163 * FLOW).count() as f64;
-    let (x, y) = (*a.last().unwrap(), *b.last().unwrap());
+    let need = |v: &[f64]| (0..8760).filter(|i| rooms.emitter[5] * v[v.len() - 8760 * LOOK_GROUP + i * LOOK_GROUP + 2] > (100.2 - 42.0) * 998.0 * 1.163 * FLOW).count() as f64;
+    let [x, y] = [&a, &b].map(|v| v[v.len() - 8760 * (LOOK_GROUP + LOOK_BUILDING) - 1]);
     println!("hours with water above 100 °C: {x} {y}");
     assert!(x > 10.0 && x == y && x == need(&a) && x == need(&b));
-    // Without such an hour the answer has no such number.
+    // Without such an hour it is 0, in the same place, and the last number without the hours of the year.
     let usual = rooms.layout(&joined(&[&[0.0, 0.0], &home_with_a_heat_pump().pipes, &home.taps]), &home.generation, &[0.0]);
-    assert_eq!(s.run(&usual).len() + 1, s.run(&shared).len());
+    let [usual, shared] = [&usual, &shared].map(|v| s.run(v));
+    assert_eq!((usual.len(), *usual.last().unwrap(), *shared.last().unwrap()), (shared.len(), 0.0, x));
 }
 
 /// With the option only-with-declared-fans each unit with a declared fan dries the air of its part of the rooms, and one without dries nothing. Half of the units with a fan are then an emitter with a coil beside one without, for water, and a unit
@@ -2171,7 +2172,8 @@ fn a_school_with_a_lift() {
         w.system = vec![0.0, 0.0, 0.0, 1.0, 0.0, 3.0, 0.0, 0.0, 2.0, 300.0, 20.0, 0.9, 1.3, 0.0, 0.0, 120.0, 0.0, 1.0, 1.15, 0.0, 0.0, 20.0, 110.0, 0.0];
         w.lifts = vec![1.0, 2.0, 1000.0, 0.6, 6.0, 2.0, 0.0, 0.0, 0.0, 1.0, 0.0, 60.0, 1000.0];
     });
-    near(*a.last().unwrap(), num(found.get("checks").unwrap(), "electricity of the lift, kWh"), 1e-8);
+    // Behind it stands the number of the only group.
+    near(a[a.len() - 2], num(found.get("checks").unwrap(), "electricity of the lift, kWh"), 1e-8);
 }
 
 /// A unit that runs faster at night against heat, in the whole year.
@@ -2548,7 +2550,7 @@ fn an_office_with_one_machine_for_its_air() {
     }
     near(a[0], per_year(cep, "Cep"), 1e-8);
     // The machine: heat asked and given, hours in which some was missing, the same for cold, and hours in which the heat of the meeting rooms was enough.
-    let machine = &a[a.len() - 7..];
+    let machine = &a[a.len() - 7 - 2..][..7];
     for (x, k) in [(0, "heat asked of the machine, kWh"), (1, "heat of the machine, kWh"), (4, "cold of the machine, kWh")] {
         near(machine[x], num(checks, k), 1e-8);
     }
