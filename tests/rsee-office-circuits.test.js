@@ -81,6 +81,14 @@ describe('machines behind several circuits in the file of an office', () => {
     expect([blockers, codes(withoutCep)]).toEqual([[], ['OFFICE_UNIT_COILS']])
   })
 
+  it('has the steam of a humidifier on the circuit of its unit, and none in a unit that follows the need of the rooms (AMB-661)', () => {
+    const steam = ['<Is_Antigel>1</Is_Antigel><T_sec', '<Is_Antigel>1</Is_Antigel><Is_ChaudHR>1</Is_ChaudHR><Type_Humidification>0</Type_Humidification><W_cons>0.006</W_cons><T_sec'], { declaration, withoutCep } = read(steam, ['<Is_ChaudHR>0<', '<Is_ChaudHR>1<'])
+    expect([codes(withoutCep), declaration.officeEquipment.ventilation.unit.humidifier]).toEqual([[], { by: 'STEAM', humidity: 0.006 }])
+    expect(codes(read(steam).withoutCep)).toContain('OFFICE_HEATING')
+    const own = importRseeOffice(byNeed(3, steam))
+    expect([codes(own.withoutCep), codes(own.approximated).includes('OFFICE_HUMIDIFIER_UNUSED'), own.declaration.officeEquipment.ventilation.unit.humidifier]).toEqual([[], true, undefined])
+  })
+
   it.each([
     ['OFFICE_HEATING', 'fan coils whose flow of water is the control', ['<Id_Regul_Batt>0<', '<Id_Regul_Batt>1<']],
     ['OFFICE_HEATING', 'machines inside the rooms', ['<Pos_Gen>0<', '<Pos_Gen>1<']],

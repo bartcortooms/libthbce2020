@@ -17,17 +17,22 @@ export function check(condition: unknown, path: string, message: string): assert
 export const isOffice = ({ building }: Pick<BioclimaticDeclaration, 'building'>): boolean =>
   Array.isArray(building?.zones) && building.zones.length > 0 && building.zones.every(zone => zone?.usage === UsageType.OFFICE)
 
-/** Offices, teaching, school canteens and sports halls: they have a DH too (AMB-485, AMB-646, AMB-643). */
+/** Offices, teaching, restaurants, school canteens and sports halls: they have a DH too (AMB-485, AMB-646, AMB-643, AMB-662). */
 export const hasDhWithRooms = ({ building }: Pick<BioclimaticDeclaration, 'building'>): boolean =>
   Array.isArray(building?.zones) && building.zones.length > 0 && building.zones.every(zone => zone && hasSummer(zone.usage))
 
-/** Offices, teaching, school canteens and sports halls. */
+/** The same uses, by their rooms. */
 export const isBuildingWithRooms = ({ building }: Pick<BioclimaticDeclaration, 'building'>): boolean =>
   Array.isArray(building?.zones) && building.zones.length > 0 && building.zones.every(zone => zone && hasRooms(zone.usage))
 
-/** Until version 0.16 an office was usage 16, which is a restaurant in Annexe III Tableau 4. Only an office has the rooms of an office. */
+/**
+ * Until version 0.16 an office was usage 16, which is a restaurant in Annexe III Tableau 4. Its rooms tell them apart: those of Tableau 78 for a restaurant
+ * are none of an office. Up to version 0.19 they stood in `bureauxLighting`.
+ */
 export function readSavedOffice(zone: BioclimaticDeclaration['building']['zones'][number]) {
-  if (Number(zone?.usage) === 16 && zone.groups?.[0]?.roomLighting !== undefined) zone.usage = UsageType.OFFICE
+  if (Number(zone?.usage) !== 16) return
+  const [group] = zone.groups ?? [], saved = group as SavedGroup, rooms = (saved?.roomLighting ?? saved?.bureauxLighting) as { readonly locals?: readonly { readonly type?: unknown }[] } | undefined
+  if (Array.isArray(rooms?.locals) && rooms.locals.some(room => ['OFFICE', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY'].includes(String(room?.type)))) zone.usage = UsageType.OFFICE
 }
 
 type SavedGroup = { bureauxLighting?: unknown, roomLighting?: unknown } | undefined
@@ -54,7 +59,7 @@ export function readSavedRooms(declaration: { building: { zones: readonly unknow
 function checkGroup(group: Building['zones'][number]['groups'][number], usage: UsageType, path: string) {
   check(group && Number.isFinite(group.area) && group.area > 0 && Number.isFinite(group.volume) && group.volume > 0,
     path, 'Supply positive group area and volume.')
-  check(group.residentialBbioVentilationSystems === undefined, path, 'Offices, teaching, canteens and sports halls have no ventilation of dwellings.')
+  check(group.residentialBbioVentilationSystems === undefined, path, 'A building without homes has no ventilation of dwellings.')
   validateRoomLighting(group.roomLighting, usage, path)
 }
 
@@ -62,18 +67,18 @@ function checkGroup(group: Building['zones'][number]['groups'][number], usage: U
 function checkSharedAir(air: { readonly hall?: unknown, readonly hallGroupId?: unknown, readonly hallVentilationSystems?: unknown, readonly airInlets?: unknown } | undefined, groups: readonly { readonly id: string }[], path: string) {
   if (!air) return
   check(air.hall === 'REAL' ? groups.some(({ id }) => id === air.hallGroupId) : air.hall === 'FICTITIOUS' && air.hallGroupId === undefined, path,
-    "The groups of offices, of teaching, of a canteen or of a sports hall share their air through a Hall. Declare hall 'FICTITIOUS' for one without volume, or 'REAL' with the hallGroupId of one of the groups (AMB-470).")
+    "The groups of a building without homes share their air through a Hall. Declare hall 'FICTITIOUS' for one without volume, or 'REAL' with the hallGroupId of one of the groups (AMB-470).")
   check(air.airInlets === 'NONE' && air.hallVentilationSystems === undefined, path, "The use of these rooms fixes the airflow of each group in Bbio. Declare airInlets 'NONE' and no hallVentilationSystems (AMB-470).")
 }
 
 /**
- * Offices, teaching, a school canteen or a sports hall: usages 3, 4, 5, 7, 25, 26 and 27 of Annexe III Tableau 4. They have rooms with their own light, the air flows of Tableau 56-1 and the
- * timetable of their use, so nothing of a dwelling belongs in them. No study has checked schools, their canteens and sports halls (AMB-471, AMB-483, AMB-500). One zone, with one group
+ * A building without homes: offices, teaching, a restaurant, a school canteen or a sports hall, usages 3, 4, 5, 7, 13 to 16 and 25 to 28 of Annexe III Tableau 4. They have rooms with their own light, the air flows of Tableau 56-1 and the
+ * timetable of their use, so nothing of a dwelling belongs in them. No study has checked schools, restaurants, canteens and sports halls (AMB-471, AMB-483, AMB-500, AMB-662). One zone, with one group
  * or with several that share its air (AMB-470).
  */
 export function buildingWithRooms({ building, bbio }: OfficeRequest, path: string): Building {
   const zone = building.zones[0]!
-  check(building.zones.length === 1 && Array.isArray(zone.groups) && zone.groups.length > 0, path, 'Offices, teaching, a canteen or a sports hall are one zone with at least one complete group.')
+  check(building.zones.length === 1 && Array.isArray(zone.groups) && zone.groups.length > 0, path, 'A building without homes is one zone with at least one complete group.')
   check(!Array.isArray(bbio?.sharedZoneBbio) && (bbio?.sharedZoneBbio !== undefined) === (zone.groups.length > 1), path,
     'Declare bbio.sharedZoneBbio for a zone of several groups, and only for that.')
   checkSharedAir(bbio?.sharedZoneBbio as Parameters<typeof checkSharedAir>[0], zone.groups, path)
@@ -81,7 +86,7 @@ export function buildingWithRooms({ building, bbio }: OfficeRequest, path: strin
     'Declare actual isHeated and isCooled flags.')
   for (const group of zone.groups) checkGroup(group, zone.usage, path)
   check(!('area' in zone) && !('volume' in zone), path, 'Zone area and volume come from the group.')
-  check(zone.dwellingInfo === undefined, path, 'Offices, teaching, canteens and sports halls have no dwellings.')
+  check(zone.dwellingInfo === undefined, path, 'A building without homes has no dwellings.')
   check(zone.infiltrationGeometry?.winterTraversant === true && zone.infiltrationGeometry.pressureHeightBand !== undefined,
     path, 'Supply infiltrationGeometry with hZone, winterTraversant and pressureHeightBand.')
   for (const key of ['walls', 'windows', 'floors', 'roofs', 'linearThermalBridges', 'pointThermalBridges'] as const) {

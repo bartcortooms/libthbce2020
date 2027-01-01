@@ -214,7 +214,7 @@ export class SharedZoneBbioRuntime {
     this.density = densityIn(zone);
     const withRooms = hasRooms(zone.usage);
     requireSharedInput(!withRooms || (input.hall !== 'NONE' && input.airInlets === 'NONE' && input.hallVentilationSystems === undefined),
-      'groups of offices, of teaching, of a canteen or of a sports hall share their air through a FICTITIOUS or REAL Hall, without airInlets or hallVentilationSystems (AMB-470).');
+      'groups of a building without homes share their air through a FICTITIOUS or REAL Hall, without airInlets or hallVentilationSystems (AMB-470).');
     requireSharedInput((withRooms || zone.usage === UsageType.SINGLE_FAMILY_HOUSE || zone.usage === UsageType.COLLECTIVE_HOUSING) &&
       Array.isArray(zone.groups) && (input.hall === 'NONE' ? zone.groups.length === 1 : zone.groups.length >= 2),
       'NONE Hall requires exactly one ordinary group; FICTITIOUS or REAL Hall requires at least two.');

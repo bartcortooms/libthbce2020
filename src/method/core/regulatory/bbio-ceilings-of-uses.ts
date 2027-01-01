@@ -11,6 +11,7 @@ import type { AltitudeBand, BbioThresholdResult, ClimateZone } from './types.js'
 export const FIRST_PERMITS: Partial<Record<UsageType, string>> = {
   [UsageType.OFFICE]: '2022-07-01', [UsageType.PRIMARY_EDUCATION]: '2022-07-01', [UsageType.SECONDARY_EDUCATION_DAY]: '2022-07-01', [UsageType.HIGHER_EDUCATION]: '2026-05-01',
   [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: '2026-05-01', [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: '2026-05-01', [UsageType.SPORTS_FACILITY]: '2026-05-01',
+  [UsageType.RESTAURANT_ALL_DAY]: '2026-05-01', [UsageType.RESTAURANT_ONE_MEAL]: '2026-05-01', [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: '2026-05-01', [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: '2026-05-01', [UsageType.PRIVATE_SPORTS_FACILITY]: '2026-05-01',
 };
 
 const ZONES = ['H1a', 'H1b', 'H1c', 'H2a', 'H2b', 'H2c', 'H2d', 'H3'];
@@ -28,7 +29,17 @@ interface Ceiling {
   /** Mbbruit for category 3 of external constraints. It is 0 for each noise class, and without this list for every building. */
   readonly noise?: readonly number[];
 }
+/** III.I.25 and 28, one table for both (AMB-503 and AMB-662). */
+const SPORTS: Ceiling = {
+  mean: 94,
+  geography: {
+    '<400m': [0, 0.1, 0.25, -0.15, 0, 0.1, 0.55, 0.55],
+    '400-800m': [0, 0.05, 0.15, -0.15, -0.05, -0.05, 0.4, 0.3],
+    '>800m': [0.05, 0.1, 0.15, -0.05, 0, -0.05, 0.25, 0.15],
+  },
+};
 const ceilings: Partial<Record<UsageType, Ceiling>> = {
+  [UsageType.SPORTS_FACILITY]: SPORTS, [UsageType.PRIVATE_SPORTS_FACILITY]: SPORTS,
   // III.I.7 (AMB-474).
   [UsageType.HIGHER_EDUCATION]: {
     mean: 122,
@@ -39,13 +50,40 @@ const ceilings: Partial<Record<UsageType, Ceiling>> = {
     },
     noise: [0.1, 0.05, 0.1, 0.1, 0.15, 0.2, 0.1, 0.15],
   },
-  // III.I.25 (AMB-503).
-  [UsageType.SPORTS_FACILITY]: {
-    mean: 94,
+  // III.I.13 (AMB-662).
+  [UsageType.RESTAURANT_ALL_DAY]: {
+    mean: 245,
     geography: {
-      '<400m': [0, 0.1, 0.25, -0.15, 0, 0.1, 0.55, 0.55],
-      '400-800m': [0, 0.05, 0.15, -0.15, -0.05, -0.05, 0.4, 0.3],
-      '>800m': [0.05, 0.1, 0.15, -0.05, 0, -0.05, 0.25, 0.15],
+      '<400m': [0.05, 0.1, 0.2, -0.05, 0, 0.05, 0.25, 0.15],
+      '400-800m': [0.15, 0.2, 0.25, 0.05, 0.1, 0.05, 0.25, 0.15],
+      '>800m': [0.3, 0.35, 0.35, 0.2, 0.25, 0.15, 0.3, 0.15],
+    },
+  },
+  // III.I.14 (AMB-662).
+  [UsageType.RESTAURANT_ONE_MEAL]: {
+    mean: 100,
+    geography: {
+      '<400m': [0.1, 0.15, 0.2, 0, 0, -0.05, 0.2, 0.1],
+      '400-800m': [0.3, 0.35, 0.3, 0.2, 0.2, 0.05, 0.2, 0.15],
+      '>800m': [0.55, 0.55, 0.5, 0.45, 0.45, 0.25, 0.3, 0.2],
+    },
+  },
+  // III.I.15 (AMB-662).
+  [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: {
+    mean: 206,
+    geography: {
+      '<400m': [0.05, 0.1, 0.15, -0.05, 0, 0, 0.15, 0.1],
+      '400-800m': [0.2, 0.25, 0.25, 0.1, 0.15, 0.05, 0.2, 0.1],
+      '>800m': [0.35, 0.4, 0.35, 0.25, 0.3, 0.15, 0.25, 0.15],
+    },
+  },
+  // III.I.16 (AMB-662).
+  [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: {
+    mean: 177,
+    geography: {
+      '<400m': [0.05, 0.15, 0.15, -0.05, 0, 0, 0.2, 0.1],
+      '400-800m': [0.2, 0.25, 0.25, 0.05, 0.15, 0.05, 0.2, 0.15],
+      '>800m': [0.35, 0.4, 0.35, 0.25, 0.3, 0.15, 0.3, 0.2],
     },
   },
   // III.I.26 and III.I.27 (AMB-484).

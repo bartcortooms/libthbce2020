@@ -1,5 +1,5 @@
 // Offices on a heat network in a study file: the substation, the radiators with their pipes and pumps, and the coil of the ventilation unit (AMB-412).
-import { isElectricCoil, networksOnWater } from './rsee-coils.js'
+import { networksOnWater, warmedByWater } from './rsee-coils.js'
 import type { OfficeNetworkHeating, OfficeWaterCircuit } from './method/simulation/office-heat-network.js'
 import { circuitOf } from './rsee-energy.js'
 import { branchOf } from './rsee-loop.js'
@@ -34,17 +34,17 @@ export function waterOf({ hydraulic }: Read): OfficeWaterCircuit {
   return { flowControl, temperatureControl, pumpControl, designDropK, nominalFlowM3PerHour, ...(residualFlowM3PerHour === undefined ? {} : { residualFlowM3PerHour }), pumpPowerW } as unknown as OfficeWaterCircuit
 }
 
-/** The circuits to the coils that warm the supplied air, one for each unit in their order (AMB-573): nothing without such a coil or when a unit also serves other groups, or undefined when the pipes or something else in one is not calculated. */
+/** The circuits to the coils and the steam for the supplied air, one for each unit in their order (AMB-573): nothing without such a coil or when a unit also serves other groups, or undefined when the pipes or something else in one is not calculated. */
 export function coilsOfUnits(reading: Reading, generation: XmlNode): Pick<OfficeNetworkHeating, 'airUnit' | 'otherAirUnits'> | undefined {
-  const { records } = reading, systems = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique').filter(system => !records.off(system, 'Is_Prechaud') && !isElectricCoil(records, system, 'Is_Prechaud'))
+  const { records } = reading, systems = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique').filter(system => warmedByWater(records, system).some(name => name !== 'Is_Antigel'))
   if (systems.some(servesOthers(records))) return {}
   const [airUnit, ...otherAirUnits] = systems.map(system => coilOf(reading, generation, system)), isRead = (circuit: OfficeWaterCircuit | undefined) => circuit !== undefined
   if (!airUnit) return systems.length ? undefined : {}
   return otherAirUnits.every(isRead) ? { airUnit, ...(otherAirUnits.length ? { otherAirUnits: otherAirUnits as OfficeWaterCircuit[] } : {}) } : undefined
 }
 function coilOf(reading: Reading, generation: XmlNode, system: XmlNode): OfficeWaterCircuit | undefined {
-  const { records } = reading, circuits = networksOnWater(records, system), [circuit] = circuits
-  if (circuits.length !== 1 || !circuit || records.number(circuit, 'Type_2nd') !== 1 || records.number(circuit, 'Is_Prechaud') !== 1 || !records.off(circuit, 'Is_Antigel', 'Is_ChaudHR', 'Lvc', 'Lhvc') ||
+  const { records } = reading, circuits = networksOnWater(records, system), [circuit] = circuits, warmed = warmedByWater(records, system)
+  if (circuits.length !== 1 || !circuit || records.number(circuit, 'Type_2nd') !== 1 || (['Is_Prechaud', 'Is_ChaudHR'] as const).some(name => (records.number(circuit, name) === 1) !== warmed.includes(name)) || !records.off(circuit, 'Is_Antigel', 'Lvc', 'Lhvc') ||
       records.number(circuit, 'Id_Gen') !== records.number(generation, 'Index')) return undefined
   const read = circuitOf(reading, circuit, names)
   return read && waterOf(read)

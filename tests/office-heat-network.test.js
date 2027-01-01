@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { compileBioclimatic, loadClimate, simulate, siteOf } from '../dist/index.js'
 import { createWeatherExternalAirState, createBbioInternalAirState } from '../dist/method/core/ventilation/air-state.js'
+import { moistened } from '../dist/method/core/ventilation/winter-humidifier.js'
 import { behindWarmCoil, prepareOfficeVentilation } from '../dist/method/core/ventilation/office-ventilation.js'
 import { prepareOfficeHeating } from '../dist/method/simulation/office-heating.js'
 import { office, equipment, weather } from './office-of-the-specification.js'
@@ -71,13 +72,32 @@ describe('one hour of the network', () => {
 describe('the coil that warms the supplied air', () => {
   const side = { terminals: [{ id: 'one', flowInUse: 1000, flowWhenEmpty: 1000, control: 'NONE', excess: 1 }], ducts: { leakageClass: 'C', areaM2: 0, shareInHeatedVolume: 1, resistanceM2KPerW: 1 } }, fan = { inUseW: 0, whenEmptyW: 0 }
   const unit = { supply: side, extract: side, ductAmbientReductionFactor: 1, fans: { supply: fan, extract: fan }, exchanger: 'NONE', evaporativeCooling: 'NONE', extraVentilation: 'NONE', preheating: { outdoorBelowC: 15, supplyC: 18 } }
-  const run = (temperature, own) => prepareOfficeVentilation({ unit, extractOnly: [], airingByHand: 'NONE' }).advance({ hour: 1, externalAir: createWeatherExternalAirState({ temperature, humidityRatio: 0.004 }),
+  const run = (temperature, own, more) => prepareOfficeVentilation({ unit: { ...unit, ...more }, extractOnly: [], airingByHand: 'NONE' }).advance({ hour: 1, externalAir: createWeatherExternalAirState({ temperature, humidityRatio: 0.004 }),
     previousAir: createBbioInternalAirState(20, 0.006), previousOperativeC: 20, inUse: true, legalHour: 10, heatingSeason: true, coolingSeason: false, ...own }).unit
-  const cases = JSON.parse(readFileSync('spec/vectors/winter-treatment-of-an-air-unit.json', 'utf8')).cases.filter(({ given, readings, expect: wanted }) => given.Is_prechaud === '1' && !readings && Number.isFinite(wanted?.Q_prechaud))
+  const all = JSON.parse(readFileSync('spec/vectors/winter-treatment-of-an-air-unit.json', 'utf8')).cases.filter(({ readings }) => !readings)
+  const cases = all.filter(({ given, expect: wanted }) => given.Is_prechaud === '1' && Number.isFinite(wanted?.Q_prechaud)), wet = all.filter(({ given, expect: wanted }) => given.type_hiver !== 'none' && Number.isFinite(wanted?.omega_souf3))
   it('has the cases of the specification', () => expect(cases.length).toBeGreaterThan(20))
   it.each(cases.map(one => [one.id, one]))('%s', (_, { given, expect: wanted }) => {
     const behind = behindWarmCoil({ outdoorBelowC: given.T_ex_prechaud, supplyC: given.T_cons_prechaud }, given.theta_ext, given.Aut_ch === 1, given.i_rafnoc_active === 1, given.theta_souf2)
     expect(1006 * given.q_m_sou_cond * (behind - given.theta_souf2)).toBeCloseTo(wanted.Q_prechaud, 6)
+  })
+  it('has the humidifiers of the specification too', () => expect(['steam', 'evaporation'].map(type => wet.filter(({ given }) => given.type_hiver === type).length)).toEqual([expect.toSatisfy(n => n > 10), expect.toSatisfy(n => n > 10)]))
+  it.each(wet.map(one => [one.id, one]))('moistens: %s', (_, { given, expect: wanted }) => {
+    const on = given.Aut_ch === 1 && given.i_rafnoc_active === 0, coil = { outdoorBelowC: given.Is_prechaud === '1' ? given.T_ex_prechaud : -Infinity, supplyC: given.T_cons_prechaud }
+    const air = moistened({ by: given.type_hiver.toUpperCase(), humidity: given.omega_cons }, { temperatureC: behindWarmCoil(coil, given.theta_ext, on, false, given.theta_souf2), humidity: given.omega_souf2, kgPerS: given.q_m_sou_cond, on })
+    for (const [found, name] of [[air.humidity * 1000, 'omega_souf3'], [air.temperatureC, 'theta_souf3'], [air.steamW, 'Q_HR'], [air.pumpW, 'W_aux_chaudHR']]) {
+      if (wanted[name] !== undefined) expect(found, name).toBeCloseTo(name === 'omega_souf3' ? wanted[name] * 1000 : wanted[name], 6)
+    }
+  })
+  it('makes steam with the heat of the plant or with electricity, and a pump counts with the fans (AMB-661)', () => {
+    // From 4 to 7 g/kg behind the coil of 18 °C, for 1.2 kg/m³ × 1000 m³/h: 0.001 kg/s of water × 2501000 J/kg.
+    const wetAir = (humidifier, now) => run(5, now, { humidifier }), humidity = 0.007, coil = 1.2 * 1000 / 3600 * 1006 * 13, steamW = expect.closeTo(2501, 6)
+    expect(wetAir({ by: 'STEAM', humidity })).toMatchObject({ supplied: expect.closeTo(18, 9), humidity, steamW, onWaterW: expect.closeTo(coil + 2501, 3), electricCoilsW: 0, electricityW: 0 })
+    expect(wetAir({ by: 'STEAM', humidity, heatedBy: 'ELECTRICITY' })).toMatchObject({ steamW, onWaterW: expect.closeTo(coil, 3), electricCoilsW: expect.closeTo(2501, 6) })
+    // To 6 g/kg the air cools by 2501000 / 1006 × 0.002 = 4.9722 K. The pump moves 0.000666667 kg/s: 18777.99948 × 0.000666667 / 3600 / 0.00310026667 = 1.121648 W.
+    expect(wetAir({ by: 'EVAPORATION', humidity: 0.006 })).toMatchObject({ supplied: expect.closeTo(18 - 4.972167, 5), humidity: 0.006, steamW: 0, electricityW: expect.closeTo(1.121648, 5) })
+    expect(wetAir({ by: 'STEAM', humidity }, { heatingSeason: false })).toMatchObject({ humidity: 0.004, steamW: 0 })
+    for (const wrong of [{ by: 'STEAM', humidity: 7 }, { by: 'EVAPORATION', humidity, heatedBy: 'ELECTRICITY' }, { by: 'WATER', humidity }]) expect(() => wetAir(wrong)).toThrow(/humidifier/)
   })
   it('brings the air to its temperature', () => {
     // 1.2 kg/m³ × 1000 m³/h × 1006 J/(kg·K) × 13 K.

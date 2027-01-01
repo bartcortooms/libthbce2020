@@ -289,6 +289,23 @@ export function withElectricCoils(seed) {
   return declaration
 }
 export const electricCoils = (from, number) => rooms(from, number, withElectricCoils)
+/** A ventilation unit with one coil on the water of a heat network, boilers or machines, and one with electricity: against frost in even seeds, and behind the exchanger in odd ones (AMB-660). */
+export function withTwoSources(seed) {
+  const declaration = [withNetwork, withBoilers, withCircuits][(seed >> 1) % 3](seed), { ventilation: { unit }, heating: { airUnit } } = declaration.officeEquipment, { one } = dice(seed + 25e6)
+  if (unit === 'NONE' || unit.exchanger === 'NONE' || airUnit === undefined || ('cold' in airUnit && airUnit.warm === undefined)) return withTwoSources(seed + 1000)
+  unit.preheating = { outdoorBelowC: one([12, 15]), supplyC: one([17, 19]), ...(seed % 2 && { heatedBy: 'ELECTRICITY' }) }
+  unit.frostProtection = { staleAirAboveC: one([1, 5]), ...(!(seed % 2) && { heatedBy: 'ELECTRICITY' }) }
+  return declaration
+}
+export const twoSources = (from, number) => rooms(from, number, withTwoSources)
+/** A humidifier for winter, with steam on electricity or on the water that warms a coil too, or with water that evaporates (AMB-661). */
+export function withHumidifier(seed) {
+  const kind = seed % 3, declaration = (kind === 1 ? withTwoSources : withElectricCoils)(seed), { unit } = declaration.officeEquipment.ventilation, humidity = dice(seed + 26e6).one([0.005, 0.006, 0.008])
+  if (unit.recirculation?.follows !== undefined) return withHumidifier(seed + 999)
+  unit.humidifier = kind === 2 ? { by: 'EVAPORATION', humidity } : { by: 'STEAM', humidity, ...(kind === 0 && { heatedBy: 'ELECTRICITY' }) }
+  return declaration
+}
+export const humidified = (from, number) => rooms(from, number, withHumidifier)
 /** Ceiling fans in offices or teaching, a canteen or a hall, of one or two types with each of the three controls (§8.32, AMB-659). They have rooms of 12 to 18 m² a fan, and never more than are in use. */
 export function withCeilingFans(seed) {
   const declaration = randomOffices(seed, [randomPart, randomPart, randomCanteen, randomHall][seed % 4]), { area } = declaration.building.zones[0].groups[0], { one, chance, between } = dice(seed + 23e6)

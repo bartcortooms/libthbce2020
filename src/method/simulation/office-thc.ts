@@ -105,7 +105,7 @@ function requireSuppliedAir(unit: OfficeBalancedUnit | undefined, heating: Offic
 function requireCoilCircuits(unit: OfficeBalancedUnit | undefined, { warm, cold }: CircuitsOfUnit) {
   const { cooling: coldRooms } = unit ? roomCoilsOf(unit) : {}, isWarm = unit !== undefined && isWarmed(unit), isCold = (unit?.precooling ?? coldRooms) !== undefined;
   if (isWarm !== (warm !== undefined)) {
-    throw new Error('A coil that warms the air of the ventilation unit needs a circuit of warm water: give preheating, frostProtection or recirculation.coils.heating in officeEquipment.ventilation.unit together with officeEquipment.heating.airUnit. For a coil with a heating element give heatedBy.');
+    throw new Error('A coil that warms the air of the ventilation unit needs a circuit of warm water: give preheating, frostProtection, a humidifier with steam or recirculation.coils.heating in officeEquipment.ventilation.unit together with officeEquipment.heating.airUnit. For a coil with a heating element give heatedBy.');
   }
   if (isCold !== (cold !== undefined)) throw new Error('The cold coil of the ventilation unit needs a circuit of cold water: give officeEquipment.ventilation.unit.precooling or recirculation.coils.cooling, and officeEquipment.heating.airUnit.cold together.');
 }

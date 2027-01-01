@@ -4,12 +4,12 @@ import { wholeOf } from './home-words.ts'
 import { comparedOf, withoutHomes } from './use-words.ts'
 import { example } from './example-house.ts'
 import { bioclimaticDeclaration, siteOf, teachingClimate } from '../../dist/index.js'
-import { h } from './live.ts'
+import { h, show } from './live.ts'
 import { fold } from './controls.ts'
 import { L, fixed, n, upper } from './i18n.ts'
 import { palette } from './color.ts'
 import { prepare } from './compile.ts'
-import { asOne, computed, digits, figuresOf, figuresOfRun, names, tightest } from './figures.ts'
+import { asOne, computed, digits, figuresOf, figuresOfRun, names, roughly, tightest } from './figures.ts'
 import { declare } from './model.ts'
 import {
   buildingChoice,
@@ -27,7 +27,8 @@ import {
 } from './rsee.ts'
 import { phone } from './screen.ts'
 import { onScreen } from './house-list.ts'
-import { go, shown, state } from './store.ts'
+import { knownFor } from './results.ts'
+import { estimateOf, go, shown, state } from './store.ts'
 import { headlineOf, meaningOf, pointsOf, printed, titleOf, titleOfParts } from './study-figures.ts'
 import { inView, partShown, plantWords, sizeOfPart, partsWords } from './study-parts.ts'
 import { divisionOf, numbersOf, partNames, partOfStudy, printedParts } from './parts.ts'
@@ -71,20 +72,38 @@ interface Bar {
   value: number | undefined
   /** Said in the place of a value that is not there. */
   none?: string
+  /** Its year is being calculated: the bar fills, up to the estimate where there is one. */
+  waits?: { estimate: string; to: number } | 'long'
   parts?: number[] | undefined
   limit?: number | undefined
   digits: number
 }
+const estimateIn = (waits: Bar['waits']) => (waits === 'long' ? undefined : waits)
+/** Who listens hears of the exact figure alone. */
+const roughlyIn = (estimate: string) => [
+  h('span.unseen', L('en cours de calcul', 'being calculated')),
+  h('b.estimate', { 'aria-hidden': 'true' }, estimate)
+]
+/** The bar of a figure that is being calculated, as the gauge of its tab: stage.ts says how far it is. */
+const filling = (width: string, pale: boolean) =>
+  h('div.twoWait', { class: pale ? '' : 'long', style: { width } }, h('i.fill'), pale ? h('i.pale') : null)
 /** Figures of one kind on one scale. A ceiling only stands on the bar it was printed with. */
 function bars(list: Bar[], tones: [Colour, string][] = []) {
-  const top = 1.06 * Math.max(1e-9, ...list.flatMap(({ value = 0, limit = 0 }) => [value, limit])),
+  const top =
+      1.06 *
+      Math.max(1e-9, ...list.flatMap(({ value = 0, limit = 0, waits }) => [value, limit, estimateIn(waits)?.to ?? 0])),
     at = (value: number) => (100 * value) / top + '%',
-    longest = Math.max(...list.map(({ value, digits }) => (value === undefined ? 1 : fixed(value, digits).length)))
+    longest = Math.max(
+      ...list.map(({ value, digits, waits }) => {
+        const known = value ?? estimateIn(waits)?.to
+        return known === undefined ? 1 : fixed(known, digits).length
+      })
+    )
   return h(
     'div.twoBars',
     // The bars leave room for the longest figure, and end at one place.
     { style: { '--longest': longest } },
-    list.map(({ over, name, value, none, parts, limit, digits }) => {
+    list.map(({ over, name, value, none, waits, parts, limit, digits }) => {
       const sum = parts?.reduce((acc, part) => acc + part, 0) ?? 0
       const bar = h(
         'div.twoBar',
@@ -93,7 +112,7 @@ function bars(list: Bar[], tones: [Colour, string][] = []) {
           'div.twoTrack',
           { 'aria-hidden': 'true' },
           value === undefined
-            ? null
+            ? waits && filling(waits === 'long' ? '100%' : at(waits.to), waits !== 'long')
             : h(
                 'div.twoValue',
                 { style: { width: at(value) } },
@@ -108,7 +127,9 @@ function bars(list: Bar[], tones: [Colour, string][] = []) {
               ),
           limit === undefined ? null : h('i.twoLimit', { style: { left: at(limit) } })
         ),
-        h('b', value === undefined ? (none ?? '–') : fixed(value, digits)),
+        value === undefined && estimateIn(waits)
+          ? roughlyIn(estimateIn(waits)!.estimate)
+          : h('b', value === undefined ? (none ?? '–') : fixed(value, digits)),
         h('small', limit === undefined ? '' : L(`plafond ${n(limit, digits)}`, `ceiling ${n(limit, digits)}`))
       )
       return over ? [h('p.twoOver', over), bar] : bar
@@ -117,6 +138,19 @@ function bars(list: Bar[], tones: [Colour, string][] = []) {
 }
 /** The figures of our own year, while the house on screen is that of the study. */
 const ours = (run: Run | undefined) => (run && isStudy(run.inputs) ? run : undefined)
+/** Whether the library is calculating the year that this figure waits for. */
+const isMade = (fig: Figure) => state.busy && state.done[fig] !== undefined
+/**
+ * Our figure of the study while its year is not there: the exact one as soon as the worker has told it, and until then how
+ * far it is, with what the fast calculation says of it.
+ */
+function onItsWay(key: Judged): Pick<Bar, 'value' | 'waits'> {
+  const fig = key === 'cepNr' ? 'cep' : key
+  if (!isMade(fig)) return { value: undefined }
+  const value = knownFor(state.inputs, state.files, fig)?.values[key],
+    about = estimateOf(fig)?.values[key]
+  return { value, waits: about === undefined ? 'long' : { estimate: roughly(key, about), to: about } }
+}
 /** On a phone the explanation is in the sheet of the house. Beside the picture it is already there. */
 function toWhy() {
   if (phone()) go({ sheet: 'house', panel: '' })
@@ -129,6 +163,7 @@ const namesIn = ({ last, parts }: OpenedStudy) =>
 function barsOfParts(study: OpenedStudy, alone: boolean): Bar[] {
   const run = ours(shown()),
     years = (run?.whole ?? run)?.parts,
+    told = isMade('dh') ? knownFor(state.inputs, state.files, 'dh')?.dhOf : undefined,
     given = printedParts(study),
     chosen = alone || given.length <= 2 ? undefined : partShown()
   return given.flatMap(({ value, limit }, part) => {
@@ -137,7 +172,8 @@ function barsOfParts(study: OpenedStudy, alone: boolean): Bar[] {
       late = !run && !state.error && standingOf(partOfStudy(study, part), 'dh') === 'ready',
       own: Bar = {
         name: L('Notre calcul', 'Our calculation'),
-        value: computed(measure) ? measure.value : undefined,
+        value: computed(measure) ? measure.value : run ? undefined : told?.[part],
+        ...(late && isMade('dh') ? { waits: 'long' } : {}),
         none: late ? '…' : '–',
         digits: digits.dh
       },
@@ -198,6 +234,8 @@ function barsOfUse(
     own = ({ key, unit }: OfUse, from: OfUse['part']): Bar => ({
       name: L('Notre calcul', 'Our calculation') + unit,
       value: from?.value,
+      // The fast calculation has no Bbio or Cep of such a building.
+      ...(!run && isMade(fig) ? { waits: 'long' } : {}),
       none: run ? '–' : late,
       parts: from?.parts,
       digits: digits[key]
@@ -246,7 +284,7 @@ function barsOf(fig: Figure, file: RseeFileResults, alone = false): [Bar[], [Col
           : [
               {
                 name: mine + unit,
-                value: computed(measure) ? measure.value : undefined,
+                ...(run ? { value: computed(measure) ? measure.value : undefined } : onItsWay(key)),
                 none: run ? '–' : late,
                 parts: more.own,
                 digits: digits[key]
@@ -353,6 +391,19 @@ function amountsOf({ last }: OpenedStudy, fig: Figure) {
   const told = comparedOf(last.declaration, fig)
   return told && (told.far ?? told.few) + ' '
 }
+/** The bars stay the same elements while figures come, so that one that fills goes on. */
+let besides: HTMLElement | undefined
+/** What came for the bars of the study meanwhile: an estimate, or the first exact figures. */
+export function renderBesides() {
+  const now = studyOnScreen()
+  if (now && besides?.isConnected) show(besides, twoOf(state.fig, now))
+}
+function keptBesides(now: { study: OpenedStudy; file: RseeFileResults }) {
+  besides = document.createElement('div')
+  besides.className = 'besides'
+  show(besides, twoOf(state.fig, now))
+  return besides
+}
 /** Over the picture of a figure: what the study says, and our calculation of it. */
 export function studyLead() {
   const now = studyOnScreen(),
@@ -368,7 +419,7 @@ export function studyLead() {
         whoseFigures(now.study, fig, isOurs(fig)),
         fig === 'dh' ? withoutPart(now.study) : null
       ),
-      twoOf(fig, now)
+      keptBesides(now)
     )
   )
 }

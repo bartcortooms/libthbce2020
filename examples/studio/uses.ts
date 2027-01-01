@@ -14,9 +14,14 @@ const codes: Record<number, Use> = {
   4: 'primary-school',
   5: 'secondary-school',
   7: 'higher-education',
+  13: 'restaurant-all-day',
+  14: 'restaurant-one-meal',
+  15: 'restaurant-seven-days',
+  16: 'restaurant-six-days',
   25: 'sports-hall',
   26: 'canteen',
-  27: 'canteen-three-meals'
+  27: 'canteen-three-meals',
+  28: 'private-sports'
 }
 export const useOfUsage = (usage: number | undefined): Use | undefined =>
   usage === undefined ? undefined : codes[usage]
@@ -29,7 +34,12 @@ const uses: readonly Use[] = [
   'offices',
   'canteen',
   'canteen-three-meals',
-  'sports-hall'
+  'restaurant-all-day',
+  'restaurant-one-meal',
+  'restaurant-seven-days',
+  'restaurant-six-days',
+  'sports-hall',
+  'private-sports'
 ]
 /** Each use once, in that order. */
 export const inOrder = (some: readonly (Use | undefined)[]) => uses.filter(use => some.includes(use))
@@ -165,6 +175,64 @@ const names: Record<Use, () => UseNames> = {
     ofArea: L('de cantine de trois repas par jour', 'of canteen with three meals a day'),
     among: L('une cantine de trois repas par jour', 'a canteen with three meals a day')
   }),
+  'restaurant-all-day': () => ({
+    title: L('Restaurant en continu', 'Restaurant, open all day'),
+    the: L('le restaurant ouvert en continu', 'the restaurant that is open all day'),
+    of: L('du restaurant ouvert en continu', 'of the restaurant that is open all day'),
+    own: L('du restaurant ouvert en continu', 'of the restaurant that is open all day'),
+    inStudy: L('Le restaurant de l’étude', 'The restaurant of the study'),
+    ofArea: L('de restaurant ouvert en continu', 'of restaurant that is open all day'),
+    among: L('un restaurant ouvert en continu', 'a restaurant that is open all day'),
+    masculine: L('ce restaurant', 'this restaurant')
+  }),
+  'restaurant-one-meal': () => ({
+    title: L('Restaurant, 1 repas', 'Restaurant, 1 meal'),
+    the: L('le restaurant d’un repas par jour', 'the restaurant with one meal a day'),
+    of: L('du restaurant d’un repas par jour', 'of the restaurant with one meal a day'),
+    own: L('du restaurant d’un repas par jour', 'of the restaurant with one meal a day'),
+    inStudy: L('Le restaurant de l’étude', 'The restaurant of the study'),
+    ofArea: L('de restaurant d’un repas par jour', 'of restaurant with one meal a day'),
+    among: L('un restaurant d’un repas par jour', 'a restaurant with one meal a day'),
+    masculine: L('ce restaurant', 'this restaurant')
+  }),
+  'restaurant-seven-days': () => ({
+    title: L('Restaurant, 2 repas, 7 j/7', 'Restaurant, 2 meals, 7 days'),
+    the: L('le restaurant de deux repas par jour, 7 jours sur 7', 'the restaurant with two meals a day, 7 days a week'),
+    of: L(
+      'du restaurant de deux repas par jour, 7 jours sur 7',
+      'of the restaurant with two meals a day, 7 days a week'
+    ),
+    own: L(
+      'du restaurant de deux repas par jour, 7 jours sur 7',
+      'of the restaurant with two meals a day, 7 days a week'
+    ),
+    inStudy: L('Le restaurant de l’étude', 'The restaurant of the study'),
+    ofArea: L(
+      'de restaurant de deux repas par jour, 7 jours sur 7',
+      'of restaurant with two meals a day, 7 days a week'
+    ),
+    among: L('un restaurant de deux repas par jour, 7 jours sur 7', 'a restaurant with two meals a day, 7 days a week'),
+    masculine: L('ce restaurant', 'this restaurant')
+  }),
+  'restaurant-six-days': () => ({
+    title: L('Restaurant, 2 repas, 6 j/7', 'Restaurant, 2 meals, 6 days'),
+    the: L('le restaurant de deux repas par jour, 6 jours sur 7', 'the restaurant with two meals a day, 6 days a week'),
+    of: L(
+      'du restaurant de deux repas par jour, 6 jours sur 7',
+      'of the restaurant with two meals a day, 6 days a week'
+    ),
+    own: L(
+      'du restaurant de deux repas par jour, 6 jours sur 7',
+      'of the restaurant with two meals a day, 6 days a week'
+    ),
+    inStudy: L('Le restaurant de l’étude', 'The restaurant of the study'),
+    ofArea: L(
+      'de restaurant de deux repas par jour, 6 jours sur 7',
+      'of restaurant with two meals a day, 6 days a week'
+    ),
+    among: L('un restaurant de deux repas par jour, 6 jours sur 7', 'a restaurant with two meals a day, 6 days a week'),
+    masculine: L('ce restaurant', 'this restaurant')
+  }),
   'sports-hall': () => ({
     title: L('Gymnase', 'Sports hall'),
     the: L('le gymnase', 'the sports hall'),
@@ -174,6 +242,16 @@ const names: Record<Use, () => UseNames> = {
     ofArea: L('de gymnase', 'of sports hall'),
     among: L('un gymnase', 'a sports hall'),
     masculine: L('ce gymnase', 'this sports hall')
+  }),
+  'private-sports': () => ({
+    title: L('Établissement sportif privé', 'Private sports building'),
+    the: L('l’établissement sportif privé', 'the private sports building'),
+    of: L('de l’établissement sportif privé', 'of the private sports building'),
+    own: L('de l’établissement sportif privé', 'of the private sports building'),
+    inStudy: L('L’établissement sportif privé de l’étude', 'The private sports building of the study'),
+    ofArea: L('d’établissement sportif privé', 'of private sports building'),
+    among: L('un établissement sportif privé', 'a private sports building'),
+    masculine: L('cet établissement sportif', 'this sports building')
   })
 }
 export const useNames = (use: Use) => names[use]()

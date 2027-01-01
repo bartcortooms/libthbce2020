@@ -101,6 +101,18 @@ const ofHomes = /\bmaisons?\b|\bhouses?\b|\blogements?\b|\bhomes?\b|\bflats?\b|\
     [26, 1, /^Une cantine scolaire\. .*aucune étude de cantine/, /^A school canteen\. .*any study of a canteen/],
     [27, 1, /^Une cantine scolaire de trois repas par jour\. /, /^A school canteen with three meals a day\. /],
     [
+      13,
+      1,
+      /^Un restaurant ouvert en continu\. .*aucune étude de restaurant/,
+      /^A restaurant that is open all day\. .*any study of a restaurant/
+    ],
+    [
+      28,
+      1,
+      /^Un établissement sportif privé\. .*aucune étude de gymnase/,
+      /^A private sports building\. .*any study of a sports hall/
+    ],
+    [
       25,
       2,
       /^Un gymnase\. .*2 groupes.*aucune étude de gymnase/,
@@ -245,6 +257,7 @@ describe.each([
   [5, file => usedAs(file, 5), /aucune étude d’école/, /any study of a school/],
   [7, taught, /une seule étude/, /only one study/],
   [26, file => usedAs(file, 26), /aucune étude de cantine/, /any study of a canteen/],
+  [14, file => usedAs(file, 14), /aucune étude de restaurant/, /any study of a restaurant/],
   [25, file => usedAs(file, 25), /aucune étude de gymnase/, /any study of a sports hall/]
 ])('a study of use %i in two groups with all of its equipment', (usage, as, french, english) => {
   it('has the Cep of the building by the rules of the page, with its hours', async () => {
@@ -275,10 +288,7 @@ describe.each([
       expect(asText.report.cep.value).not.toBe(cep.value)
     }
     // The lump sum for cooling rests on the DH beside it, by either choice.
-    for (const [{ parts }, { groups }] of [
-      [year, expected],
-      ...(published ? [[asText, published]] : [])
-    ])
+    for (const [{ parts }, { groups }] of [[year, expected], ...(published ? [[asText, published]] : [])])
       expect(parts.map(({ report }) => report.dh.value)).toEqual(
         groups.map(({ office }) => office.cep.detail.coolingLumpSum.degreeHours)
       )
@@ -448,7 +458,9 @@ it('says in its own words why a file cannot be read', async () => {
   expect(await refusal(roomsFile(7).replace(/<Eclairage_Collection>.*?<\/Eclairage_Collection>/s, ''))).toMatch(
     /quels locaux a ce bâtiment/
   )
-  expect(await refusal(roomsFile(7, 2).replaceAll('<Is_Hall>0<', '<Is_Hall>1<'))).toMatch(/plusieurs groupes comme le hall/)
+  expect(await refusal(roomsFile(7, 2).replaceAll('<Is_Hall>0<', '<Is_Hall>1<'))).toMatch(
+    /plusieurs groupes comme le hall/
+  )
   // A sports hall whose windows or rooms cannot be read (AMB-504 and AMB-505).
   const hall = roomsFile(25)
   for (const wrong of [
@@ -481,7 +493,8 @@ it('does not call the study that we compared "this study", which is the one on s
 })
 
 it('says why there is no ceiling for DH', () => {
-  const said = dhFiling => inBoth(() => wordsOf(withoutCeiling({ house: { building: { zones: [{ usage: 3 }] }, dhFiling } })))
+  const said = dhFiling =>
+    inBoth(() => wordsOf(withoutCeiling({ house: { building: { zones: [{ usage: 3 }] }, dhFiling } })))
   expect(said({ category: 3 })[0]).toMatch(/n’en fixe pas pour ces bureaux/)
   expect(said(undefined)[0]).toMatch(/date du permis et de la catégorie/)
 })

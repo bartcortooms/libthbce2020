@@ -8,7 +8,7 @@
  * the latter does not certify the physical coverage of the whole group.
  */
 import type { AnnexEdition } from '../regulatory/annex-edition.js';
-import { UsageType } from '../building/types.js';
+import { isSportsUse, UsageType } from '../building/types.js';
 import { c2Generic, computeC2AePae, ctrlEclEinat } from './einat.js';
 import type { OfficeLamps } from './office-lamps.js';
 
@@ -100,14 +100,14 @@ const SECONDARY_EDUCATION_LIGHTING_PARAMETERS: RoomRows = {
   SANITARY: { eiRefLux: 200, c1: 0.65 },
 };
 
-/** @source ✅ Annexe III of 2026, Tableau 78, rows of uses 26 and 27, for Gest_ecl=2. SERVICE_ROOM is « Local service ». */
-const SCHOOL_CANTEEN_LIGHTING_PARAMETERS: RoomRows = {
+/** @source ✅ Annexe III of 2026, Tableau 78, rows of uses 13 to 16 (p. 489), 26 and 27 (p. 490), for Gest_ecl=2. SERVICE_ROOM is « Local service ». */
+const RESTAURANT_LIGHTING_PARAMETERS: RoomRows = {
   RESTAURANT: { eiRefLux: 200, c1: 1.00 },
   KITCHEN: { eiRefLux: 200, c1: 1.00 },
   SERVICE_ROOM: { eiRefLux: 200, c1: 0.05 },
 };
 
-/** @source ✅ Annexe III of 2026, Tableau 78 (p. 490), rows of use 25. Chapter 15 calls the toilets « Sanitaires vestiaires » (AMB-500). */
+/** @source ✅ Annexe III of 2026, Tableau 78 (pp. 490 and 491), rows of uses 25 and 28. Chapter 15 calls the toilets « Sanitaires vestiaires » (AMB-500). */
 const SPORTS_FACILITY_LIGHTING_PARAMETERS: RoomRows = {
   SPORTS_HALL: { eiRefLux: 300, c1: 0.85 },
   CIRCULATION: { eiRefLux: 100, c1: 0.75 },
@@ -118,15 +118,20 @@ const SPORTS_FACILITY_LIGHTING_PARAMETERS: RoomRows = {
 
 const parametersByUse: Partial<Record<UsageType, RoomRows>> = {
   [UsageType.SPORTS_FACILITY]: SPORTS_FACILITY_LIGHTING_PARAMETERS,
+  [UsageType.PRIVATE_SPORTS_FACILITY]: SPORTS_FACILITY_LIGHTING_PARAMETERS,
+  [UsageType.RESTAURANT_ALL_DAY]: RESTAURANT_LIGHTING_PARAMETERS,
+  [UsageType.RESTAURANT_ONE_MEAL]: RESTAURANT_LIGHTING_PARAMETERS,
+  [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: RESTAURANT_LIGHTING_PARAMETERS,
+  [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: RESTAURANT_LIGHTING_PARAMETERS,
   [UsageType.PRIMARY_EDUCATION]: PRIMARY_EDUCATION_LIGHTING_PARAMETERS,
   [UsageType.SECONDARY_EDUCATION_DAY]: SECONDARY_EDUCATION_LIGHTING_PARAMETERS,
   [UsageType.HIGHER_EDUCATION]: HIGHER_EDUCATION_LIGHTING_PARAMETERS,
-  [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: SCHOOL_CANTEEN_LIGHTING_PARAMETERS,
-  [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: SCHOOL_CANTEEN_LIGHTING_PARAMETERS,
+  [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: RESTAURANT_LIGHTING_PARAMETERS,
+  [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: RESTAURANT_LIGHTING_PARAMETERS,
 };
 
 /** Whether a building of this use can have a room of large volume. */
-export const hasLargeRooms = (usage: UsageType): boolean => usage === UsageType.SPORTS_FACILITY;
+export const hasLargeRooms = (usage: UsageType): boolean => isSportsUse(usage);
 
 /** The light that the rooms of offices need (Eiref), by the edition that holds for the permit. */
 export const officeRoomsOf = (edition: RoomLightEdition | undefined): Readonly<Record<OfficeRoomType, RoomParameters>> =>

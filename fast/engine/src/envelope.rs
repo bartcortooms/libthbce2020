@@ -211,7 +211,8 @@ impl View {
 /// Years of sunlight, kept for the surfaces that do not change.
 #[derive(Default)]
 pub struct Suns {
-    known: Vec<(View, [f64; 2], Rc<Vec<Rays>>)>,
+    /// Each with the rules for the light and the shade on a surface: another zone or study at the same place may have others.
+    known: Vec<(View, [f64; 2], (RevealEdges, GroundFromBelow), Rc<Vec<Rays>>)>,
 }
 
 impl Suns {
@@ -219,14 +220,15 @@ impl Suns {
         self.known.clear();
     }
     pub fn get(&mut self, rules: &Rules, climate: &Climate, view: View, alb: [f64; 2]) -> Rc<Vec<Rays>> {
-        if let Some((_, _, r)) = self.known.iter().find(|(v, a, _)| *v == view && *a == alb) {
-            return r.clone();
+        let by = (rules.reveal_edges, rules.ground_from_below);
+        if let Some(x) = self.known.iter().find(|(v, a, b, _)| *v == view && *a == alb && *b == by) {
+            return x.3.clone();
         }
         let r = Rc::new(year_on_a_surface(rules, &climate.sun, view.alpha, view.beta, &view.masks, alb[0], alb[1]));
         if self.known.len() > 40 {
             self.known.remove(0);
         }
-        self.known.push((view, alb, r.clone()));
+        self.known.push((view, alb, by, r.clone()));
         r
     }
 }

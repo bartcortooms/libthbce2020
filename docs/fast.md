@@ -78,7 +78,7 @@ It refuses a study before it calculates anything, except for `STOPPED`, with a c
 | `NO_WEATHER` | The climate has no typical year (Th-BC), or none for the DH (Th-D), or no cold water for the Cep |
 | `RULE` | The profile has a rule that this calculation does not know |
 | `SEVERAL_ZONES` | DH and Cep: the building has more than one zone or thermal group. The groups of one zone go to `dhGroups` and `cepGroups`, one study for each, and two zones of homes to `dhZones` and `cepZones`. Several buildings go to `dhBuildings` and `cepBuildings` |
-| `NOT_A_HOUSE` | The use is none that the library has for this indicator |
+| `NOT_A_HOUSE` | The use is none that this calculation has for the indicator. Restaurants (13 to 16) and private sports buildings (28) are not in it yet. `where` has the number of the use |
 | `SHARED_AIR` | The groups of a zone share their air in a way that it does not know |
 | `SOLARIZED_BUFFER` | A window behind a veranda or another sunlit unheated space has a box for its shutter, or a bridge there has no radiation in detail |
 | `BUFFER_WINDOW` | A window stands towards an unheated space with its own heat balance |
@@ -162,7 +162,8 @@ The Cep knows the same ventilation, lamps and hot water, and besides:
 - **One machine on outdoor air for a floor and a tank,** which may cool the floor (AMB-415). After a weekend the floor can need water above 100 °C for an hour, and the calculation goes on, as in the library (AMB-419).
 - **A heat network** that warms radiators through pipes and pumps, and the coils that warm the fresh air of one or several ventilation units. In 22 invented offices and schools the Cep is within 1e-8 kWh/m².
 - **Coils on water in two ventilation units** of a group (AMB-573), from a heat network, boilers or machines. In 30 invented offices and schools, with each of the two sets of rules, the Cep is within 1e-10 kWh/m² and the DH within 1e-8 °C·h.
-- **Electric coils in a ventilation unit** (AMB-660), also in one for several groups. In 30 invented offices and schools, with each of the two sets of rules, the Cep is within 1e-8 kWh/m² and the DH within 1e-8 °C·h. A unit with one electric coil and one on water is refused.
+- **Electric coils in a ventilation unit** (AMB-660), also in one for several groups. In 30 invented offices and schools, with each of the two sets of rules, the Cep is within 1e-8 kWh/m² and the DH within 1e-8 °C·h. A unit may have one electric coil and one on water, either way round: in 30 more, the Cep is within 1e-10 kWh/m² and the DH within 1e-7 °C·h.
+- **Humidifiers for winter in a ventilation unit** (AMB-661), with steam or with water that evaporates, also in one for several groups. In 30 invented offices and schools, with each of the two sets of rules, the Cep is within 1e-7 kWh/m² and the DH within 1e-8 °C·h.
 - **Ceiling fans** ([AMB-659](interpretations/fans.md)), in the DH too. In a cooled group they count for the DH only.
 - **Condensing gas boilers or wood boilers** for the same radiators and coils, and for the hot water with a tank or without, by the text and closest to official results. In one of 45 invented buildings, by the text, the Cep is 0.000002 kWh/m² higher than that of the library, and single hours are up to 0.15 % apart: a wood boiler in the heated volume with declared efficiencies, which also warms the air of a ventilation unit. That is rounding, which its open windows make larger: the library moves as much by itself when one U-value changes by one part in 10¹⁰, and with a tenth of the opening the two agree to 1e-11.
 - **Lifts and car parks** of the project, and solar panels.

@@ -3,6 +3,7 @@
 // ones built in for a zone without such a part (`engine/src/timetables.json`), and a test holds the two together.
 
 import * as lib from './library.js'
+import { refuse } from './refusal.js'
 
 const week = (workday, wednesday, weekend) => [workday, workday, wednesday, workday, workday, weekend, weekend]
 /** One value for each week of the 12 months. The last week of the year is a holiday. */
@@ -74,6 +75,7 @@ const ofOthers = use => ({ ...use, ...Object.fromEntries(['occupancy', 'heatingS
 
 /** The timetables of a use that is not a home, with the rooms of its zone. `lifts`: also how much people move about. */
 export function timetablesOfUse(usage, lifts = false) {
+  refuse(usage !== 3 && !Object.hasOwn(lib.timetablesOfUses, usage), 'NOT_A_HOUSE', 'use ' + usage + ' of Annexe III Tableau 4')
   const use = usage === 3 ? ofOffices() : ofOthers(lib.timetablesOfUses[usage]), { heating, cooling, rooms } = use, each = of => rooms.map(of), several = tables => ({ rooms: tables })
   const equipment = several(each(room => room.equipment))
   return { values: { theta_iich_plus: heating.normal, theta_iich_0: heating.reducedShort, theta_iich_minus: heating.reducedLong,

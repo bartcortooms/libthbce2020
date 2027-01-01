@@ -153,8 +153,8 @@ it('refuses what several groups cannot have, for their consumption and not for t
   expect(groups[0].office).toBeUndefined()
 }, 60000)
 
-it('has the electric coil of a shared unit, which has no pipes, in the energy of each group by its air (AMB-660)', async () => {
-  const change = { unit: { preheating: { outdoorBelowC: 15, supplyC: 18, heatedBy: 'ELECTRICITY' } } }, heatingOf = ({ office: { finalEnergy } }) => finalEnergy.detail.uses.heating
+it('has the electric coil and the electric steam of a shared unit, which have no pipes, in the energy of each group by its air (AMB-660 and AMB-661)', async () => {
+  const change = { unit: { preheating: { outdoorBelowC: 15, supplyC: 18, heatedBy: 'ELECTRICITY' }, humidifier: { by: 'STEAM', humidity: 0.006, heatedBy: 'ELECTRICITY' } } }, heatingOf = ({ office: { finalEnergy } }) => finalEnergy.detail.uses.heating
   const alone = await simulate(study(part(7, { change })), { indicators: all }), pair = ['a', 'b'].map((id, i) => part(7, { id, factor: [0.3, 0.7][i], sharedAs: 'unit', change })), { groups, cep } = await together(pair, { indicators: all })
   // By hand, as above: both parts are always as warm as each other.
   groups.forEach((group, i) => expect(heatingOf(group)).toBeCloseTo([0.3, 0.7][i] * heatingOf(alone), 3))

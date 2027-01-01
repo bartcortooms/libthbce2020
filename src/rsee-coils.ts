@@ -1,4 +1,4 @@
-// The electric coils in balanced ventilation from a study file, of homes (AMB-435 and AMB-436) and of offices and teaching (AMB-660).
+// What warms the air in balanced ventilation from a study file: electric coils of homes (AMB-435 and AMB-436) and of offices and teaching (AMB-660), and the steam of a humidifier (AMB-661).
 import type { DhDoubleFlowSystem } from './method/core/ventilation/dh-double-flow.js'
 import { heaterName } from './rsee-equipment.js'
 import type { Records } from './rsee-records.js'
@@ -49,10 +49,20 @@ function isElectricNetwork(records: Records, network: XmlNode | undefined) {
 const networksOf = (records: Records, unit: XmlNode) => records.list(unit, 'Distribution_CTA_Chaud_Collection', 'Distribution_CTA_Chaud')
 /** The networks of a unit that bring water to its coils. */
 export const networksOnWater = (records: Records, unit: XmlNode) => networksOf(records, unit).filter(network => !isElectricNetwork(records, network))
-/** Whether electricity warms this coil. Annexe III pp. 610 and 615: each coil hangs on one network, also a coil with a heating element, which has no pipes. */
-export function isElectricCoil(records: Records, unit: XmlNode, service: 'Is_Prechaud' | 'Is_Antigel') {
+/** The services of a network of warm water: the coil behind the exchanger, that against frost, and the steam of a humidifier (p. 615). */
+export type WarmService = 'Is_Prechaud' | 'Is_Antigel' | 'Is_ChaudHR'
+/** Whether electricity gives this heat. Annexe III pp. 610 and 615: each service hangs on one network, also one with a heating element, which has no pipes. */
+export function isElectricCoil(records: Records, unit: XmlNode, service: WarmService) {
   const own = networksOf(records, unit).filter(network => records.number(network, service) === 1)
   return own.length === 1 && isElectricNetwork(records, own[0])
+}
+
+/** Whether the unit has a humidifier that works in winter. Those of types 3 and 4 have none (Annexe III p. 380 and Eq. 600, p. 393). */
+export const humidifiesInWinter = (records: Records, unit: XmlNode) => !records.off(unit, 'Is_ChaudHR') && ![3, 4].includes(records.number(unit, 'Type_Ventilation_Mecanique') ?? 0)
+/** What needs warm water in a unit: what has no electricity of its own (AMB-660). Water that evaporates needs no heat (Eq. 533). */
+export function warmedByWater(records: Records, unit: XmlNode): readonly WarmService[] {
+  const makesSteam = humidifiesInWinter(records, unit) && records.number(unit, 'Type_Humidification') === 0
+  return (['Is_Prechaud', 'Is_Antigel', 'Is_ChaudHR'] as const).filter(name => (name === 'Is_ChaudHR' ? makesSteam : !records.off(unit, name)) && !isElectricCoil(records, unit, name))
 }
 
 /** What the winter side of a unit is in a declaration. */

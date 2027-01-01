@@ -4,7 +4,7 @@ export const refusals = {
   NO_WEATHER: 'the climate of the study has no year for the indicator',
   RULE: 'the profile of the study has a rule that this calculation does not know, or the library reads the text in a way that it does not have',
   SEVERAL_ZONES: 'the building has more than one zone or thermal group, which only the Bbio has here',
-  NOT_A_HOUSE: 'the use is not one that this indicator has here: the Bbio has those of the library, and the Cep houses of one or two dwellings',
+  NOT_A_HOUSE: 'the use is none that this calculation has for the indicator',
   SHARED_AIR: 'the groups of a zone share their air in a way that this calculation does not know',
   SOLARIZED_BUFFER: 'a glazed space (véranda) has something behind it that this calculation does not know',
   BUFFER_WINDOW: 'a window stands towards an unheated space with its own heat balance',

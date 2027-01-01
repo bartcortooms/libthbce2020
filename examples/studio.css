@@ -976,6 +976,10 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
 .twoOver { margin-top: 5px; font-size: var(--t-small); color: var(--soft); } .twoOver b { color: var(--ink); font-weight: 600; } .twoOver:first-child { margin-top: 0; }
 .partSwitch { margin-top: 10px; } .partSwitch .seg { flex-wrap: wrap; } .studyOnly.ofPart { padding-top: 4px; }
 .twoTrack { position: relative; height: 16px; } .twoValue { display: flex; height: 100%; transition: width .5s; } .twoValue i { height: 100%; }
+/* Our bar while its year is calculated: it fills as the gauge of the tab does. */
+.besides { display: contents; } .twoWait { position: absolute; inset: 0 auto 0 0; } .twoWait.long { background: var(--track); } .twoWait > i { position: absolute; inset: 0; background: var(--mark); }
+.twoWait > .fill { transform: scaleX(var(--done, 0)); transform-origin: 0 0; transition: transform var(--pace, 0s) linear; } .twoWait > .pale { opacity: .32; }
+.twoBar > .estimate { justify-self: end; white-space: nowrap; color: var(--faint); font-weight: 400; } #month-now { margin-top: -6px; font-size: var(--t-small); }
 .twoLimit { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); }
 .besideKeys { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 3px 0 0 114px; font-size: var(--t-mark); color: var(--soft); }
 .besideKeys i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; } .besideKeys .link { margin-left: auto; font-size: var(--t-small); }

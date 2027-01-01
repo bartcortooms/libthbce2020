@@ -1,5 +1,5 @@
-// Study files of buildings without homes: teaching, sports halls, canteens, and offices in several groups. All are invented.
-// Those of sports halls and canteens follow from the published format alone (AMB-504 and AMB-505): we have seen no real one.
+// Study files of buildings without homes: teaching, sports halls, canteens, restaurants, and offices in several groups. All are invented.
+// Those of sports halls, canteens and restaurants follow from the published format alone (AMB-504 and AMB-505): we have seen no real one.
 import { syntheticRsee } from './rsee-fixture.js'
 import { change, officeFile } from './rsee-office-file.js'
 
@@ -11,7 +11,12 @@ const kinds = {
   // The hall has half of the floor. The first window lights it, and the others the other rooms.
   25: { field: 'Locaux_Gymnase_municipal_scolaire', rooms: [1, 4, 0, 3], flow: 300, permit: '2026-07-06' },
   26: { field: 'Locaux_Restaurant_1_Repas_5_7', rooms: [0, 1, 2, 2], flow: 800, permit: '2026-07-06' },
-  27: { field: 'Locaux_Restaurant_3_Repas_jour_5_7', rooms: [0, 1, 2, 2], flow: 800, permit: '2026-07-06' }
+  27: { field: 'Locaux_Restaurant_3_Repas_jour_5_7', rooms: [0, 1, 2, 2], flow: 800, permit: '2026-07-06' },
+  13: { field: 'Locaux_Restauration_Continue', rooms: [0, 1, 2, 2], flow: 1000, permit: '2026-07-06' },
+  14: { field: 'Locaux_Restaurant_1_Repas_5_7', rooms: [0, 1, 2, 2], flow: 1000, permit: '2026-07-06' },
+  15: { field: 'Locaux_Restaurant_2_Repas_jour_7_7', rooms: [0, 1, 2, 2], flow: 1000, permit: '2026-07-06' },
+  16: { field: 'Locaux_Restaurant_2_Repas_jour_6_7', rooms: [0, 1, 2, 2], flow: 1000, permit: '2026-07-06' },
+  28: { field: 'Locaux_Gymnase_salle_de_sport_prive', rooms: [1, 4, 0, 3], flow: 300, permit: '2026-07-06' }
 }
 /** With what a study would have found. */
 const offices = () => syntheticRsee({ buildings: [{ usage: 3, exact: true }], full: true })
@@ -20,7 +25,7 @@ function asUse(file, usage) {
   const { field, rooms, flow } = kinds[usage]
   const written = change(file.replace(/<Locaux_Bureau>(\d)<\/Locaux_Bureau>/g, (_, office) => `<${field}>${rooms[office]}</${field}>`).replaceAll('<Qv_occ_BBIO>400<', `<Qv_occ_BBIO>${flow}<`), ['<Usage>3<', `<Usage>${usage}<`])
   // Each group has a hall of its own.
-  return usage === 25 ? written.replace(/<Groupe>.*?<\/Groupe>/gs, own => change(own, ['<Type_volume>1</Type_volume><Type_Baie>2<', '<Type_volume>0</Type_volume><Type_Baie>0<'])) : written
+  return usage === 25 || usage === 28 ? written.replace(/<Groupe>.*?<\/Groupe>/gs, own => change(own, ['<Type_volume>1</Type_volume><Type_Baie>2<', '<Type_volume>0</Type_volume><Type_Baie>0<'])) : written
 }
 /** Offices, with whatever equipment, as a building of another use with a permit of this date. */
 export const usedAs = (file, usage, permit = kinds[usage].permit) => change(asUse(file, usage), ['</Simu>', `<Date_depot_PC>${permit}</Date_depot_PC></Simu>`])

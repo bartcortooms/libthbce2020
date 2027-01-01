@@ -43,7 +43,7 @@ export function wrongWindowLights(windows: readonly LightingWindow[], group: { r
   const inGroup = windows.filter(({ groupId }) => groupId === group.id), large = hasLargeRooms(usage);
   for (const window of inGroup) {
     const problem = large ? problemOf(window, inGroup, group.roomLighting?.locals ?? [])
-      : window.lights === undefined ? undefined : `leave out \`lights\`. Only the windows of a sports hall (use 25) say which rooms they light, not those of use ${String(usage)}.`;
+      : window.lights === undefined ? undefined : `leave out \`lights\`. Only the windows of a sports hall (uses 25 and 28) say which rooms they light, not those of use ${String(usage)}.`;
     if (problem !== undefined) return { index: windows.indexOf(window), message: `Window '${window.id}': ${problem}` };
   }
   return undefined;

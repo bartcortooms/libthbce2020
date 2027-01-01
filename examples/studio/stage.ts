@@ -10,7 +10,7 @@ import { canVary, correctHouse, removeVariant } from './variant-acts.ts'
 import { fitTabs, hasTabs, houseTabs } from './variant-bar.ts'
 import { el, fill, h, tooltip } from './dom.ts'
 import { isValid, made, show } from './live.ts'
-import { L } from './i18n.ts'
+import { L, monthNames } from './i18n.ts'
 import { backToShown, houseBefore } from './house-list.ts'
 import { followed } from './hand.ts'
 import { ahead, change, go, reference, retry, shown, stale, state } from './store.ts'
@@ -36,7 +36,7 @@ import { fold } from './controls.ts'
 import { detailsUnder, uncounted } from './head.ts'
 import { isOurs, lacksPart, partPicture, studyLead, studyOnScreen, studyPicture, whosePicture } from './study.ts'
 import { partSwitch, useSwitch } from './study-parts.ts'
-import { listOf, useNames, useOf, usesOf } from './uses.ts'
+import { hasCommonPlant, listOf, useNames, useOf, usesOf } from './uses.ts'
 import { adds } from './sum.ts'
 import { answerOver, changedHere } from './trial.ts'
 import { movedNote } from './uncounted.ts'
@@ -231,6 +231,7 @@ function showCalculation(root: HTMLElement) {
 let underPicture: Node[] = []
 export function renderStage() {
   drawStage()
+  passOn()
   // An open plan is not drawn anew, so what stood under it goes first.
   for (const old of underPicture) old.parentNode?.removeChild(old)
   underPicture = []
@@ -244,7 +245,8 @@ export function renderStage() {
 function firstYear(root: HTMLElement) {
   fill(
     root,
-    houseTabs() && topRow(),
+    // The row over a study has nothing to switch yet, and keeps its room so that the study stays where it is.
+    houseTabs() ? topRow() : studyOnScreen() ? h('div.stageTop', judgesHere()) : null,
     studyLead(),
     useSwitch(),
     partSwitch(),
@@ -259,6 +261,7 @@ function firstYear(root: HTMLElement) {
             : L('L’année se calcule', 'The year is being calculated')
       ),
       h('p', state.error || waitingWords()),
+      state.busy ? h('p#month-now', { 'aria-hidden': 'true' }, monthNow()) : null,
       state.notice ? chooseWeather() : state.error ? again() : h('progress.unseen', { max: 1, value: state.progress }),
       toEarlier()
     )
@@ -491,12 +494,35 @@ const isStarting = () => state.busy && !state.doing && !calmly()
 /** Who asks the browser for less motion sees the bars in a few steps. */
 const calmly = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const reached = (share: number) => (calmly() ? Math.floor(share * 4 + 1e-9) / 4 : share)
+/** The month that is being calculated, and of which figure. */
+const monthNow = () => {
+  const { doing } = state
+  return doing ? `${names()[doing.fig].short}, ${monthNames()[doing.month]}` : L('Début du calcul', 'Starting')
+}
+/** The figures of a building with several uses come together, at the end of all years. Without a common plant its DH comes before. */
+const comesLast = () => {
+  const declared = studyOnScreen()?.study.last.declaration
+  return Boolean(useOf(declared)) && (state.fig !== 'dh' || hasCommonPlant(declared))
+}
+/** The same in the place of a first picture: the bars of a study fill with the tabs, and the month stands in words. */
+function passOn() {
+  if (!state.busy) return
+  const { style } = el('tabs'),
+    words = document.getElementById('month-now'),
+    done = comesLast() ? String(reached(state.progress)) : style.getPropertyValue('--' + state.fig)
+  for (const bars of document.querySelectorAll<HTMLElement>('.studyLead .twoBars')) {
+    bars.style.setProperty('--done', done)
+    bars.style.setProperty('--pace', style.getPropertyValue('--pace'))
+  }
+  if (words) words.textContent = monthNow()
+}
 /** Each figure is a calculation of its own: the bar in its tab fills while it is made. See `filling` in head.ts. */
 function showWork() {
   const { dataset } = document.body
   if (state.busy) pace()
   for (const key of mains)
     el('tabs').style.setProperty('--' + key, String(state.busy ? reached(state.done[key] ?? 0) : 1))
+  passOn()
   el('tabs').classList.toggle('starting', isStarting())
   if (state.busy) {
     clearTimeout(leaving)

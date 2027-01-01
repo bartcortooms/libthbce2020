@@ -3,7 +3,7 @@
 import { L } from './i18n.ts'
 import { assumedShutterLimits } from '../../dist/method/core/solar/assumed-shutter-limits.js'
 import { orientationToRepositoryAzimuth } from '../../dist/method/core/solar/orientation-conventions.js'
-import { Orientation, UsageType } from '../../dist/method/core/building/types.js'
+import { isSportsUse, Orientation, UsageType } from '../../dist/method/core/building/types.js'
 import { resolveDhGroupInertia } from '../../dist/method/core/thermal-model/dh-inertia.js'
 import { hasSummer } from '../../dist/method/core/internal-gains/use-scenarios.js'
 import { unitsOf } from '../../dist/method/core/ventilation/office-ventilation.js'
@@ -192,7 +192,11 @@ type Zones = Building['zones']
 const isOfHomes = ({ usage }: Zones[number]) =>
   usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING
 /** Uses that air always crosses through open windows (Annexe III, Tableau 43). In flats the group says it. */
-const crossedUses: ReadonlySet<UsageType> = new Set([UsageType.SINGLE_FAMILY_HOUSE, UsageType.SPORTS_FACILITY])
+const crossedUses: ReadonlySet<UsageType> = new Set([
+  UsageType.SINGLE_FAMILY_HOUSE,
+  UsageType.SPORTS_FACILITY,
+  UsageType.PRIVATE_SPORTS_FACILITY
+])
 const betweenStoreys = ({ building: { zones } }: Ruled) =>
   rule(
     // Where there are no homes the text lets it pass as well.
@@ -400,7 +404,7 @@ const meetingRooms = ({ building: { zones } }: Ruled) =>
 const hasRoomsInTheDark = ({ building: { zones } }: Ruled) =>
   groupsOf(zones).some(({ usage, group: { roomLighting } }) => {
     const shares = roomLighting?.locals.map(({ daylightAccessRatio }) => daylightAccessRatio) ?? []
-    return usage !== UsageType.SPORTS_FACILITY && shares.some(share => share < 1) && shares.some(share => share > 0)
+    return !isSportsUse(usage) && shares.some(share => share < 1) && shares.some(share => share > 0)
   })
 const lightOfRooms = (study: Ruled) =>
   rule(
@@ -454,7 +458,7 @@ const startOfCooling =
       )
     )
 
-/** Homes, offices, teaching, canteens and sports halls: the uses that take these two rules. */
+/** Homes and the uses with rooms: those that take these two rules. */
 const takesBoth = (zone: Zones[number]) => isOfHomes(zone) || hasSummer(zone.usage)
 const startOfHeating = ({ building }: Ruled) =>
   rule(
