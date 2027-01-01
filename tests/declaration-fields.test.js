@@ -46,6 +46,23 @@ describe('the fields of a declaration', () => {
     expect(() => library[name](shell, climateOf(shell))).toThrow('envelope.wall.misspelled · Unknown field for this declaration.')
   })
 
+  it('have no value that the method fixes and that would change nothing', () => {
+    const study = compile(exampleHouse('electric'), climateOf(exampleHouse('electric'))), full = library.declaration(study), rooms = library.bioclimaticDeclaration(study)
+    const changes = {
+      'envelope.windExposure': building => { building.envelope.windExposure = 'sheltered' },
+      'envelope.windows[0].type': building => { building.envelope.windows[0].type = 'skylight' },
+      'envelope.floors[0].type': building => { building.envelope.floors[0].type = 'GROUND' },
+      'location.timeZone': building => { building.location.timeZone = 2 },
+      'zones[0].groups[0].heatingSetpoint': building => { building.zones[0].groups[0].heatingSetpoint = 20 },
+      'zones[0].groups[0].coolingSetpoint': building => { building.zones[0].groups[0].coolingSetpoint = 28 }
+    }
+    for (const [path, change] of Object.entries(changes)) for (const [whole, make] of [[full, library.compileDeclaration], [rooms, library.compileBioclimatic]]) {
+      const changed = globalThis.structuredClone(whole)
+      change(changed.building)
+      expect(() => make(changed, study.climate), path).toThrow('building.' + path)
+    }
+  })
+
   it('leave out the equipment of another installation', () => {
     const house = exampleHouse('gas')
     house.installation.heatingBackup = { nominalPowerW: 3000 }
