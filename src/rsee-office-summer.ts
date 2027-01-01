@@ -14,11 +14,13 @@ import type { GroupsOptions } from './groups.js'
 import type { BioclimaticDeclaration } from './house.js'
 import type { OfficeDhFiling } from './office-dh.js'
 import { sharedHeatersOf } from './method/simulation/shared-heaters-of-offices.js'
-import { groupsOf, importRsee, readStudy, refuse, zonesOf, type RseeImport, type RseeImportOptions } from './rsee.js'
+import { groupsOf, importRsee, refuse, zonesOf, type RseeImport, type RseeImportOptions } from './rsee.js'
 import { Ledger } from './rsee-account.js'
+import { officeFansOf } from './rsee-fans.js'
 import { NoteLines, Records } from './rsee-records.js'
 import { roomsOf, saidOf } from './rsee-office.js'
 import { roomsOfUnits } from './rsee-office-circuits.js'
+import { isElectricCoil, readPlant } from './rsee-coils.js'
 import { servesOthers } from './rsee-office-network.js'
 import { officeEnergyOf, type OfficeEnergyEquipment, type OfficeEnergyGap } from './rsee-office-energy.js'
 import { officeHotWaterOf } from './rsee-office-water.js'
@@ -44,6 +46,7 @@ const wording = {
   OFFICE_BOILER: 'Gas or wood boilers: the pipes and pumps of the radiators, the coil that warms the supplied air, and the hot water with its tank if they make it. No study of such a building with a boiler was compared (Annexe III §8.7 to §8.12, §8.19 and §9.14, AMB-650).',
   OFFICE_MACHINE: 'One machine on outdoor air that warms the water of a floor and that of the taps, and cools the floor in summer if the offices are cooled (Annexe III §8.7 to §8.10, §8.23.3 and §9.14, AMB-415 to AMB-419).',
   OFFICE_PANELS: 'Solar panels on the building. They cover a part of every use of electricity in the hour in which they make it (Annexe III §13.4.3, AMB-413).',
+  OFFICE_ELECTRIC_COIL: 'Electricity warms the fresh air in a coil of the ventilation unit. It counts as heating. No study with such a coil was compared (Annexe III §8.11 and §8.18, AMB-660).',
   PREHEATING_COIL: 'The coil that warms the supplied air in the heating season (Annexe III §6.3.3.4.9.1).',
   OFFICE_CAR_PARKS: 'The light and the fans of car parks and bicycle parks, by the share of the floor area (Annexe III §10.3 and §10.4).',
   SHARED_UNIT: 'One balanced ventilation unit for several groups. Each has its own outlets and ducts, and the fans are those of the whole unit (AMB-486).',
@@ -58,6 +61,7 @@ const wording = {
   RUN_OPTION: 'The file asks its program for an option (Simu/Option_Sensibilite) that neither the published format nor Annexe III explains. It is not used (AMB-488).',
   TEACHING_DH_ONE_STUDY: 'The DH of only one building for higher education has been compared with this calculation (AMB-485).',
   SCHOOL_YEAR_NOT_COMPARED: 'No DH or Cep of a school has been compared with this calculation yet (AMB-570).',
+  OFFICE_FANS_NOT_COMPARED: 'Ceiling fans in a building without homes. They follow the text, and no study with such fans has been compared (AMB-659).',
   CANTEEN_YEAR_NOT_COMPARED: 'No DH or Cep of a school canteen has been compared with this calculation yet (AMB-642).',
   SPORTS_HALL_YEAR_NOT_COMPARED: 'No DH or Cep of a sports hall has been compared with this calculation yet (AMB-644).',
   NO_NOISE_CATEGORY: 'The file does not give the category of external constraint (Categorie_CE), so the highest DH allowed is not known. The date of the permit is still used (AMB-571).',
@@ -83,7 +87,7 @@ const wording = {
   EXTRACTION_KEEPS_ITS_FLOW: 'A system that only draws air out has settings for extra ventilation. It keeps its usual airflow (AMB-395).',
   // No Cep.
   OFFICE_HEATING: 'Heating by something else than one sort of electric heaters, of air-to-air machines, of radiators on a heat network or behind gas or wood boilers, of one machine that warms a floor and the taps, or of machines on outdoor air behind fan coils and floors, or with values that are missing.',
-  OFFICE_PREHEATING: 'A coil that warms the supplied air, without the circuit of a heat network or of machines on outdoor air behind it, or without its temperatures. Coils in more than one ventilation unit of a group have this code too (AMB-573).',
+  OFFICE_PREHEATING: 'A coil that warms the supplied air, without electricity, or the circuit of a heat network, of boilers or of machines on outdoor air, behind it, or without its temperatures. A coil in a ventilation unit for several groups has this code too (AMB-573).',
   OFFICE_WATER: 'Hot water from something else than electric tanks in the heated rooms or the machine of the heating, or with values that are missing. Or offices of more than 750 m² without hot water, for which the text needs the area of each storey, or a school canteen or sports hall without any, for which the text assumes none (AMB-646 and AMB-643).',
   OFFICE_COOLING: 'Cooling of the supplied air, or of the rooms, by something else than machines on outdoor air that also heat them.',
   OFFICE_AIR_TREATMENT: 'A ventilation unit that humidifies the air in winter, or that protects its exchanger from frost without a circuit of warm water that can be calculated.',
@@ -99,7 +103,7 @@ const wording = {
   OFFICE_UNIT_CODE: 'An air handling unit of another type than 1 with the code Type_CTA_DAC. The published format does not explain this code. Its effect is not known, so the unit is not calculated (AMB-601).',
   OFFICE_VENTILATION_VALUES: 'Airflows, ducts, fans, an exchanger or settings of the ventilation which are missing or contradict each other.',
   OFFICE_WINDOW_SETTINGS: 'Windows that open automatically whose settings cannot be used: the file does not say whether they are its own or the default ones, a season is missing or the temperatures are out of order (AMB-584).',
-  OFFICE_CEILING_FANS: 'Ceiling fans, which are not calculated for offices.',
+  OFFICE_CEILING_FANS: 'Ceiling fans that are not calculated: in a cooled group, for the night, without readable values, in rooms of 3 m or more on average, or in more rooms than Annexe III Tableau 257 counts as in use (§8.32, AMB-659).',
   OFFICE_SUNLIT_SPACE: 'A sunlit unheated space, such as a glazed hall. The Bbio counts it, and the DH and the Cep of buildings without homes do not have it yet.',
   OFFICE_PROTECTION: 'Bays with an automatic protection without its settings, a second protection or a type which is not recognised.',
   OFFICE_CONTENT: 'The thermal input holds content which the importer does not recognise.'
@@ -249,16 +253,17 @@ function exchangerOf(records: Records, system: XmlNode): OfficeBalancedUnit['exc
   return { efficiency, efficiencyStatus, electricalPowerW: records.amount(system, 'P_elec_ech') ?? 0, ...(hasLimit ? { frostLimitC } : {}), bypass: passes === 1 ? { heatingSeason, restOfYear } : 'NONE' }
 }
 
+const sourceOf = (records: Records, system: XmlNode, coil: 'Is_Prechaud' | 'Is_Antigel') => isElectricCoil(records, system, coil) ? { heatedBy: 'ELECTRICITY' as const } : {}
 /** The coil that warms the supplied air, when the file says at which temperatures. */
 function preheatingOf(records: Records, system: XmlNode): OfficeBalancedUnit['preheating'] {
   const outdoorBelowC = records.number(system, 'T_ex_prechaud'), supplyC = records.number(system, 'T_cons_prechaud')
-  return records.off(system, 'Is_Prechaud') || outdoorBelowC === undefined || supplyC === undefined ? undefined : { outdoorBelowC, supplyC }
+  return records.off(system, 'Is_Prechaud') || outdoorBelowC === undefined || supplyC === undefined ? undefined : { outdoorBelowC, supplyC, ...sourceOf(records, system, 'Is_Prechaud') }
 }
 
 /** The coil that keeps frost out of the exchanger: the limit is −10 to 10 °C (Tableau 61). */
 function frostProtectionOf(records: Records, system: XmlNode): OfficeBalancedUnit['frostProtection'] {
   const staleAirAboveC = records.number(system, 'T_sec_h_rep_LIM')
-  return records.off(system, 'Is_Antigel') || records.off(system, 'Type_Echangeur') || staleAirAboveC === undefined || Math.abs(staleAirAboveC) > 10 ? undefined : { staleAirAboveC }
+  return records.off(system, 'Is_Antigel') || records.off(system, 'Type_Echangeur') || staleAirAboveC === undefined || Math.abs(staleAirAboveC) > 10 ? undefined : { staleAirAboveC, ...sourceOf(records, system, 'Is_Antigel') }
 }
 /** The coil that cools the supplied air. Its surface is 2 K above `Theta_dim_fr`, and it cannot cool below that. */
 function precoolingOf(records: Records, system: XmlNode): OfficeBalancedUnit['precooling'] {
@@ -276,6 +281,7 @@ function noteAirTreatment({ records, mapped, approximated }: Reading, system: Xm
   const { preheating, frostProtection } = coilsOf(records, system)
   if (preheating) mapped.add('PREHEATING_COIL')
   if (frostProtection) mapped.add('FROST_COIL')
+  if (preheating?.heatedBy ?? frostProtection?.heatedBy) mapped.add('OFFICE_ELECTRIC_COIL')
   if (!records.off(system, 'Is_ChaudHR', ...(preheating || hasRoomCoils(records, system) ? [] : ['Is_Prechaud']), ...(frostProtection ? [] : ['Is_Antigel']))) approximated.add('WINTER_AIR_TREATMENT')
   if (!records.off(system, 'Is_Prefroid')) approximated.add('SUPPLY_COOLING_OFF')
   if (!records.off(system, 'Is_Rafnoc')) mapped.add('EXTRA_VENTILATION')
@@ -465,13 +471,12 @@ function heatingOf({ records, mapped, approximated, withoutCep, inGroups }: Read
 const heatingEmitter: OfficeHeatingEmitter = { convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: 'TOTAL_SHUTOFF' }
 
 const runOption = 'Simu/Option_Sensibilite='
-function compareEnvelope({ declaration, report }: RseeImport, { records, approximated, blockers, inGroups }: Reading) {
+function compareEnvelope({ declaration, report }: RseeImport, { approximated, blockers, inGroups }: Reading) {
   const lines = new Map([...report.approximated, ...report.dropped].map(line => [line.code as string, line.count]))
   if (['AUTOMATIC_PROTECTION', 'VENETIAN_SETTINGS', 'VENETIAN_BLIND', 'VENETIAN_SLATS', 'SECOND_PROTECTION', 'UNKNOWN_PROTECTION'].some(code => lines.has(code))) blockers.add('OFFICE_PROTECTION')
   const unread = report.unrecognised.filter(({ name }) => !inGroups || !name.startsWith(runOption))
   if (unread.length < report.unrecognised.length) approximated.add('RUN_OPTION')
   if (unread.length) blockers.add('OFFICE_CONTENT', unread.length)
-  if (records.list(records.group, 'Brasseur_Air_Collection', 'Brasseur_Air').some(fan => !records.off(fan, 'Nb'))) blockers.add('OFFICE_CEILING_FANS')
   if (declaration.building.solarizedBuffers?.length) blockers.add('OFFICE_SUNLIT_SPACE')
   if (declaration.building.zones[0]!.isCooled) approximated.add('COOLING_SWITCHED_OFF')
 }
@@ -536,8 +541,16 @@ export function importRseeOffice(xml: string, options: RseeImportOptions = {}): 
     blockers.add('OFFICE_GROUPS', envelope.declaration.building.zones[0]!.groups.length)
     return { envelope, mapped: [], approximated: [], blockers: blockers.list(), withoutCep: [] }
   }
-  const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!
+  const ledger = new Ledger(), source = readPlant(xml, ledger), node = source.buildings[envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!
   return studyOf(envelope, source.simulation, new Records(source.input, node, zone, groupsOf(ledger, zone)[0]!), areaOf(envelope))
+}
+
+/** The ceiling fans of the group (AMB-659). */
+function ceilingFansOf({ records, approximated, blockers }: Reading, notes: { readonly mapped: Lines, readonly approximated: Lines }, { zones: [zone] }: RseeImport['declaration']['building']) {
+  const fans = officeFansOf({ records, ...notes }, zone!.groups[0]!, zone!)
+  if (fans === 'REFUSED') blockers.add('OFFICE_CEILING_FANS')
+  else if (fans.length) approximated.add('OFFICE_FANS_NOT_COMPARED')
+  return fans === 'REFUSED' ? [] : fans
 }
 
 /** One group with its equipment, beside its envelope. */
@@ -549,6 +562,7 @@ function studyOf(envelope: RseeImport, simulation: XmlNode, records: Records, zo
   const automaticWindows = automaticWindowsOf(reading, building.envelope.windows)
   const { usage } = building.zones[0]!, ventilation = ventilationOf(reading, shared.blockers), lighting = lampsOf(reading, usage, group.roomLighting!)
   const hotWater = hotWaterOf(reading, usage, group.area, zoneAreaM2), equipment = { ...hotWater, ...heatingOf(reading, { ...hotWater, ...(ventilation ? { ventilation } : {}) }) }
+  const ceilingFans = ceilingFansOf(reading, shared, building)
   noteHotWater(reading, equipment.hotWater)
   if (usage === 7) reading.approximated.add('TEACHING_DH_ONE_STUDY')
   if (isSchool(usage)) reading.approximated.add('SCHOOL_YEAR_NOT_COMPARED')
@@ -568,7 +582,7 @@ function studyOf(envelope: RseeImport, simulation: XmlNode, records: Records, zo
   if (report.blockers.length || !ventilation || !inertia) return report
 
   const { sequential, annual, sequentialExchangeAreaRatio, annualExchangeAreaRatio } = inertia
-  const officeEquipment = { ventilation, ...equipment, floorAboveGround: 0, windExposure: 'average', ...(automaticWindows.length ? { automaticWindows } : {}),
+  const officeEquipment = { ventilation, ...equipment, floorAboveGround: 0, windExposure: 'average', ...(automaticWindows.length ? { automaticWindows } : {}), ...(ceilingFans.length ? { ceilingFans } : {}),
     slowInertia: { sequential, annual, sequentialExchangeAreaRatio, annualExchangeAreaRatio } } as unknown as OfficeEquipment
   Object.assign(group, { roomLighting: lighting })
   return { ...report, withoutCep: reading.withoutCep.list(), declaration: { ...declaration, officeEquipment, ...(dhFiling ? { dhFiling } : {}), assumptions: [...declaration.assumptions,
@@ -609,12 +623,14 @@ function envelopeOfGroup(whole: RseeImport, place: number, isCooled: boolean): R
  * Import a building of offices, a school, a school canteen, a sports hall or a building for higher education in one or several groups, for the DH of each and for the Cep. Give the declarations of all groups together to
  * `simulateGroups` with `options`: they share the air of their zone, and perhaps a ventilation unit, heaters or a tank. The envelope is the one of `importRsee`, and the same options apply.
  */
-export function importRseeOfficeGroups(xml: string, options: RseeImportOptions = {}): RseeOfficeGroupsImport {
+export const importRseeOfficeGroups = (xml: string, options: RseeImportOptions = {}): RseeOfficeGroupsImport => officeGroupsIn(xml, options)
+/** The same of one use of a building. `onCommonPlant`: what heats its rooms also serves another use, which is not in this file. */
+export function officeGroupsIn(xml: string, options: RseeImportOptions, onCommonPlant = false): RseeOfficeGroupsImport {
   const envelope = importRsee(xml, options), rooms = roomsOf(envelope.report.building.usage)
   if (!rooms) refuse('UNSUPPORTED_ELEMENT', 'This building has homes. importRseeOfficeGroups reads offices, schools, school canteens, sports halls and higher education.')
-  const ledger = new Ledger(), source = readStudy(xml, ledger), node = source.buildings[envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!, nodes = groupsOf(ledger, zone)
+  const ledger = new Ledger(), source = readPlant(xml, ledger), node = source.buildings[envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!, nodes = groupsOf(ledger, zone)
   const read = (among: AmongGroups) => nodes.map((group, i) => {
-    const records = new Records(source.input, node, zone, group)
+    const records = new Records(source.input, node, zone, group, onCommonPlant)
     return studyOf(envelopeOfGroup(envelope, i, records.number(group, 'Is_Climatise') === 1), source.simulation, records, areaOf(envelope), among)
   })
   const whole = read({ energy: true, tanks: true }), energy = whole.every(({ withoutCep }) => !withoutCep.length), tanks = whole.every(({ approximated }) => !approximated.some(({ code }) => code === 'HOT_WATER_NOT_COUNTED'))

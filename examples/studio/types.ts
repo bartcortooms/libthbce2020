@@ -370,11 +370,18 @@ export type Order =
       engine?: Uint8Array<ArrayBuffer> | undefined
       list: readonly (({ house: Declared } & WorkerInput['weather']) | undefined)[]
     }
+  /** The weather of a house that has its year: its first change then does not wait for it. Nothing is answered. */
+  | ({ type: 'weather'; house: Declared } & WorkerInput['weather'])
   /** The text or the bytes of a gbXML file, to be read. */
   | { type: 'shape'; source: string | Uint8Array }
+/**
+ * A step of the calculation. One figure can take several years in a row, which are one to the page: `hour` is where the year
+ * under way is.
+ */
+export type YearStep = Progress & { hour?: number }
 /** What the worker answers. `run` is that of the order. */
 export type Answer = { run?: number | undefined } & (
-  | ({ type: 'progress' } & Progress)
+  | ({ type: 'progress' } & YearStep)
   /** Bbio or DH, while the rest of the year is still being calculated. */
   | { type: 'early'; figures: Figures }
   | { type: 'result'; shell: boolean; report: AnnualReport; curves: Curves; parts?: Run['parts'] }
@@ -438,6 +445,7 @@ export type EquipmentNote = Omit<RseeEnergyNote, 'code'> & {
     | RseeOfficeCode
     | 'OTHER_BUILDING'
     | 'BUILDINGS_ON_ONE_PLANT'
+    | 'PLANT_OF_SEVERAL_USES'
     | 'OFFICES'
     | 'BBIO_ALONE'
     | 'USE_WITHOUT_CEP'
@@ -613,6 +621,8 @@ export interface State extends View, Version {
   progress: number
   /** How much of the calculation of each figure is done, from 0 to 1. Without equipment there is only Bbio. */
   done: Partial<Record<Figure, number>>
+  /** The figure that is being calculated, and the month of its year, from 0. Not there before the first day. */
+  doing: { fig: Figure; month: number } | undefined
   error: string
   notice: string
   /** A part of the page did not come: over the line, or because the site has changed since. */

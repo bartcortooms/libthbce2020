@@ -402,7 +402,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-448 | A tilt just beyond vertical or horizontal in a study file | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
 | AMB-460 | Homes and offices are calculated apart and added up | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-461 | Unheated spaces beside homes and offices | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
-| AMB-462 | Equipment that serves homes and offices | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
+| AMB-462 | Boilers or a heat network for several uses | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-463 | No Cep from a part alone | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-464 | No highest Bbio from the file | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-470 | Groups of offices that share their air | [Zones and groups that share their air](zones.md#pressure-and-height-of-a-zone) |
@@ -465,7 +465,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-587 | Air handling units that blow air from the rooms in again | [Offices](offices.md#dh-of-offices) |
 | AMB-590 | The first day of cooling, closest to official results | [Heating and cooling seasons](seasons.md#heating-and-cooling-seasons) |
 | AMB-591 | Sun on a thermal bridge without an orientation, closest to official results | [Walls, ground and unheated spaces](walls.md#walls-and-what-meets-them) |
-| AMB-595 | Air handling units that heat or cool the rooms by their need, in the DH | [Offices](offices.md#dh-of-offices) |
+| AMB-595 | The air of handling units that follow the need of the rooms, before they heat or cool it | [Offices](offices.md#dh-of-offices) |
 | AMB-600 | A blind with the air class of a window without one, in a study file | [Opening the windows, and air through the envelope](openings.md#air-inlets-and-leaks) |
 | AMB-601 | A code of the air handling unit that the format does not explain | [Offices](offices.md#dh-of-offices) |
 | AMB-605 | A sunlit unheated space without a floor, or with a surface that looks down | [Walls, ground and unheated spaces](walls.md#sunspaces-and-other-unheated-spaces) |
@@ -507,4 +507,6 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-655 | Leaks of the ducts during extra ventilation | [Offices](offices.md#dh-of-offices) |
 | AMB-656 | The area of the ducts of offices in a study file | [Offices](offices.md#dh-of-offices) |
 | AMB-657 | The season of plants on walls and of trees | [Walls, ground and unheated spaces](walls.md#walls-and-what-meets-them) |
-| AMB-658 | Air handling units that heat or cool the rooms by their need, in the Cep | [Offices](offices.md#dh-of-offices) |
+| AMB-658 | Air handling units that heat or cool the rooms by their need, in DH and Cep | [Offices](offices.md#dh-of-offices) |
+| AMB-659 | Ceiling fans in offices, teaching, canteens and sports halls | [Ceiling fans](fans.md#ceiling-fans) |
+| AMB-660 | Electric coils in the ventilation unit of offices and teaching | [Offices](offices.md#cep-of-offices) |

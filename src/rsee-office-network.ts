@@ -1,8 +1,9 @@
 // Offices on a heat network in a study file: the substation, the radiators with their pipes and pumps, and the coil of the ventilation unit (AMB-412).
+import { isElectricCoil, networksOnWater } from './rsee-coils.js'
 import type { OfficeNetworkHeating, OfficeWaterCircuit } from './method/simulation/office-heat-network.js'
 import { circuitOf } from './rsee-energy.js'
 import { branchOf } from './rsee-loop.js'
-import type { Reading } from './rsee-equipment.js'
+import { tanksOf, type Reading } from './rsee-equipment.js'
 import type { Records } from './rsee-records.js'
 import { factorOf, sharedPipesOf } from './rsee-shared-plant.js'
 import { substationValues } from './rsee-shared-boiler.js'
@@ -33,23 +34,37 @@ export function waterOf({ hydraulic }: Read): OfficeWaterCircuit {
   return { flowControl, temperatureControl, pumpControl, designDropK, nominalFlowM3PerHour, ...(residualFlowM3PerHour === undefined ? {} : { residualFlowM3PerHour }), pumpPowerW } as unknown as OfficeWaterCircuit
 }
 
-/** The circuit of the coil that warms the supplied air, 'NONE' without such a coil or when its pipes belong to several units or groups (AMB-573), or undefined when its pipes or something else in it is not calculated. */
-export function coilOf(reading: Reading, generation: XmlNode): OfficeWaterCircuit | 'NONE' | undefined {
-  const { records } = reading, systems = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique').filter(system => !records.off(system, 'Is_Prechaud'))
-  if (!systems.length || systems.length > 1 || systems.some(servesOthers(records))) return 'NONE'
-  const circuits = systems.flatMap(system => records.list(system, 'Distribution_CTA_Chaud_Collection', 'Distribution_CTA_Chaud')), [circuit] = circuits
+/** The circuits to the coils that warm the supplied air, one for each unit in their order (AMB-573): nothing without such a coil or when a unit also serves other groups, or undefined when the pipes or something else in one is not calculated. */
+export function coilsOfUnits(reading: Reading, generation: XmlNode): Pick<OfficeNetworkHeating, 'airUnit' | 'otherAirUnits'> | undefined {
+  const { records } = reading, systems = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique').filter(system => !records.off(system, 'Is_Prechaud') && !isElectricCoil(records, system, 'Is_Prechaud'))
+  if (systems.some(servesOthers(records))) return {}
+  const [airUnit, ...otherAirUnits] = systems.map(system => coilOf(reading, generation, system)), isRead = (circuit: OfficeWaterCircuit | undefined) => circuit !== undefined
+  if (!airUnit) return systems.length ? undefined : {}
+  return otherAirUnits.every(isRead) ? { airUnit, ...(otherAirUnits.length ? { otherAirUnits: otherAirUnits as OfficeWaterCircuit[] } : {}) } : undefined
+}
+function coilOf(reading: Reading, generation: XmlNode, system: XmlNode): OfficeWaterCircuit | undefined {
+  const { records } = reading, circuits = networksOnWater(records, system), [circuit] = circuits
   if (circuits.length !== 1 || !circuit || records.number(circuit, 'Type_2nd') !== 1 || records.number(circuit, 'Is_Prechaud') !== 1 || !records.off(circuit, 'Is_Antigel', 'Is_ChaudHR', 'Lvc', 'Lhvc') ||
       records.number(circuit, 'Id_Gen') !== records.number(generation, 'Index')) return undefined
   const read = circuitOf(reading, circuit, names)
   return read && waterOf(read)
 }
 
-/** The only generator of the rooms, a substation for heating alone (Id_Fou_Gen 1). */
+/** The only substation of a generation. Its tank, or hot water at the moment of use, is that of another use (Id_Fou_Gen 4). Else it heats rooms alone (1). */
+function recordOf(records: Records, generation: XmlNode): { readonly record: XmlNode, readonly assemblies: number } | undefined {
+  const own = records.child(generation, 'Generateur_Collection')?.children ?? [], tanks = tanksOf(records, generation), [tank] = tanks, [record] = own, serves = (item: XmlNode, service: number) => records.number(item, 'Id_Fou_Gen') === service
+  if (own.length === 1 && !tanks.length && record!.name === 'Generateur_Reseau_Fourniture') return serves(record!, 1) || (records.onCommonPlant && serves(record!, 4)) ? { record: record!, assemblies: 1 } : undefined
+  const sources = records.child(tank, 'Source_Ballon_Base_Collection')?.children ?? [], [source] = sources
+  return records.onCommonPlant && !own.length && tank && tanks.length === 1 && sources.length === 1 && source!.name === 'Source_Ballon_Base_Reseau_Fourniture' && serves(source!, 4) &&
+    !records.any(tank, 'Source_Ballon_Appoint_Collection') ? { record: source!, assemblies: records.number(tank, 'nb_assembl') ?? 1 } : undefined
+}
+
+/** The substation that heats the rooms, when nothing else does. */
 function substationOf(reading: Reading, generation: XmlNode): Pick<OfficeNetworkHeating, 'substation' | 'bufferFactor'> | undefined {
-  const { records } = reading, [record, ...others] = records.child(generation, 'Generateur_Collection')?.children ?? [], place = records.number(generation, 'Pos_Gen'), count = records.number(record, 'Rdim') ?? 0
-  if (record?.name !== 'Generateur_Reseau_Fourniture' || others.length || records.number(record, 'Id_Fou_Gen') !== 1 || !records.off(record, 'Reseau') || !Number.isInteger(count) || count < 1 ||
+  const { records } = reading, found = recordOf(records, generation), place = records.number(generation, 'Pos_Gen'), count = (records.number(found?.record, 'Rdim') ?? 0) * (found?.assemblies ?? 1)
+  if (!found || !records.off(found.record, 'Reseau') || !Number.isInteger(count) || count < 1 ||
       (place !== 0 && place !== 1) || records.number(generation, 'Type_Gestion_Chaud_Gen') !== 2) return undefined
-  const values = substationValues(records, record), bufferFactor = place === 1 ? 1 : factorOf(reading, generation)
+  const values = substationValues(records, found.record), bufferFactor = place === 1 ? 1 : factorOf(reading, generation)
   if (!values || bufferFactor === undefined) return undefined
   const { nominalPower: nominalPowerW, ...kind } = values
   return { substation: { ...kind, count, nominalPowerW, location: place === 1 ? 'HEATED_VOLUME' : 'UNHEATED' }, ...(bufferFactor === 1 ? {} : { bufferFactor }) }
@@ -71,8 +86,8 @@ export function networkOf(records: Records, generations: readonly XmlNode[], emi
   const { reading, tell } = readingOfPlant(records), [emitter] = emitters
   const branch = emitter && branchOf(records, emitter, records.building)?.branch, generation = branch && generations.find(item => records.number(item, 'Index') === records.number(branch, 'Id_Gen'))
   if (emitters.length !== 1 || !emitter || !generation) return undefined
-  const substation = substationOf(reading, generation), radiators = substation && radiatorsOf(reading, emitter, generation, substation.bufferFactor ?? 1), coil = coilOf(reading, generation)
-  if (!substation || !radiators || !coil) return undefined
+  const substation = substationOf(reading, generation), radiators = substation && radiatorsOf(reading, emitter, generation, substation.bufferFactor ?? 1), coils = coilsOfUnits(reading, generation)
+  if (!substation || !radiators || !coils) return undefined
   tell(note)
-  return { generation, heating: { kind: 'HEAT_NETWORK', restart, ...substation, ...radiators, ...(coil === 'NONE' ? {} : { airUnit: coil }) } }
+  return { generation, heating: { kind: 'HEAT_NETWORK', restart, ...substation, ...radiators, ...coils } }
 }

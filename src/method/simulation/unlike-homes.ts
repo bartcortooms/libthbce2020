@@ -36,7 +36,7 @@ export interface HomesOnBoilers {
 }
 type PipesToTaps = Omit<DhDomesticHotWaterInput, 'kind' | 'groupId' | 'heatedPipeLength'> & { readonly heatedPipeLength: number };
 /** Equal gas boilers of another sort, with their own radiators, circuit and pipes to the taps. */
-export interface OtherBoilers extends HomesOnBoilers, Omit<SharedGasRadiatorHeatingInstallation<SharedNaturalGasCondensingBoilerDeclaration>, 'tank' | 'homes' | 'unlikeHomes' | 'ecsOperatingWaterC' | 'ecsOperatingWaterSource'> {
+export interface OtherBoilers extends HomesOnBoilers, Omit<SharedGasRadiatorHeatingInstallation<SharedNaturalGasCondensingBoilerDeclaration>, 'tank' | 'homes' | 'unlikeHomes' | 'servesOtherUses' | 'ecsOperatingWaterC' | 'ecsOperatingWaterSource'> {
   readonly ecsOperatingWaterC: number;
   readonly ecsOperatingWaterSource: string;
   readonly pipes: PipesToTaps;

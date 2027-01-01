@@ -68,10 +68,16 @@ const NAMES = { [BOILER]: 'boiler', [WOOD]: 'boiler', [SUBSTATION]: 'substation'
 const plantOf = ({ installation }: StudyDeclaration) => installation.components.findIndex(isPlant)
 const generationOf = (plant: Plant) => isPump(plant) ? plant.system.heatPump.generationId : plant.installation.generator.generationId
 
+/** The boiler or substation of a study of homes, with its path. One with other homes that have boilers of their own (`unlikeHomes`) serves nobody else. */
+export function boilerIn(study: StudyDeclaration): { readonly path: string, readonly boiler: Boiler } | undefined {
+  const at = plantOf(study), plant = study.installation.components[at]
+  return plant && isPlant(plant) && !isPump(plant) && !isHeatingPump(plant) && plant.installation.unlikeHomes === undefined ? { path: `installation.components[${at}]`, boiler: plant } : undefined
+}
+
 /** What all of them say in the same words about their boiler or substation. The circuits and the radiators in the flats are their own. */
 function boilerWords(boiler: Boiler) {
-  const { generator, homes, tank, ecsOperatingWaterC, unheatedBufferFactor, generationControl } = boiler.installation
-  return { 'installation.generator': { ...generator, groupId: undefined }, 'installation.homes': homes, 'installation.tank': tank, 'installation.ecsOperatingWaterC': ecsOperatingWaterC,
+  const { generator, homes, servesOtherUses, tank, ecsOperatingWaterC, unheatedBufferFactor, generationControl } = boiler.installation
+  return { 'installation.generator': { ...generator, groupId: undefined }, 'installation.homes': homes, 'installation.servesOtherUses': servesOtherUses, 'installation.tank': tank, 'installation.ecsOperatingWaterC': ecsOperatingWaterC,
     'installation.unheatedBufferFactor': unheatedBufferFactor, 'installation.generationControl': { ...generationControl, distributionMaximumC: undefined } }
 }
 

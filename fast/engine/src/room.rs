@@ -419,9 +419,9 @@ impl Coil {
 
 /// The moisture at the end of the hour in the rooms with this `part` of the cooling of a group, and the cold in Wh that condensed the water, 0 or below, for coils whose temperature follows the need. Each of them has its share of the
 /// cooling of the group, its own rooms, and the air of its own fan, m³/h: `fans` (Eqs. 814 to 820 and 835 to 838, pp. 526, 527, 549 and 550). `cold`: that of them all in Wh, 0 or below. The moisture is their mean by share.
-/// What the fans leave of the part are emitters without such a coil: units with a refrigerant that keep 9 °C, or with water none that dries.
+/// What the fans leave of the part are emitters without such a coil: units with a refrigerant that keep 9 °C, or with water none that dries. `dries`: the part of those with a refrigerant that dries the air, by the air that their cold needs (Eqs. 817 and 822, p. 527).
 #[allow(clippy::too_many_arguments)]
-pub fn water_balance_of_units(e: &Entering, made: f64, volume: f64, rho_int: f64, omega: f64, part: f64, coil: &Coil, cold: f64, theta_i: f64, fans: impl Iterator<Item = (f64, f64)>) -> (f64, f64) {
+pub fn water_balance_of_units(e: &Entering, made: f64, volume: f64, rho_int: f64, omega: f64, part: f64, coil: &Coil, cold: f64, theta_i: f64, fans: impl Iterator<Item = (f64, f64)>, dries: f64) -> (f64, f64) {
     let unit = |share: f64, coil: &Coil, blown: f64| water_balance_with_drying(e, made, volume, rho_int, omega, share, coil.air(cold * (share / part), theta_i, rho_int * blown / 3600.0), true);
     let (mut left, mut sum, mut latent) = (part, 0.0, 0.0);
     for (share, blown) in fans {
@@ -430,10 +430,15 @@ pub fn water_balance_of_units(e: &Entering, made: f64, volume: f64, rho_int: f64
         sum += share * end;
         latent += more;
     }
-    if left > 1e-9 {
-        let (end, more) = if coil.direct { unit(left, &Coil { modulated: false, ..*coil }, 0.0) } else { (water_balance(e, made, volume, rho_int, omega), 0.0) };
-        sum += left * end;
+    let keeps = if coil.direct { dries * left } else { 0.0 };
+    if keeps > 1e-9 {
+        let (end, more) = unit(keeps, &Coil { modulated: false, ..*coil }, 0.0);
+        left -= keeps;
+        sum += keeps * end;
         latent += more;
+    }
+    if left > 1e-9 {
+        sum += left * water_balance(e, made, volume, rho_int, omega);
     }
     (sum / part, latent)
 }

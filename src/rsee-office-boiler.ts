@@ -5,7 +5,7 @@ import { constantWaterOf } from './rsee-constant-water.js'
 import { neededC } from './rsee-energy.js'
 import { tankControlOf, tanksOf, type Reading } from './rsee-equipment.js'
 import { branchOf } from './rsee-loop.js'
-import { coilOf, radiatorsOf, readingOfPlant, type NoteOfPlant } from './rsee-office-network.js'
+import { coilsOfUnits, radiatorsOf, readingOfPlant, type NoteOfPlant } from './rsee-office-network.js'
 import { tapsOf } from './rsee-office-water.js'
 import { condenses } from './rsee-shared-boiler.js'
 import { factorOf } from './rsee-shared-plant.js'
@@ -55,8 +55,8 @@ function tankIn(reading: Reading, tank: XmlNode, taps: NonNullable<ReturnType<ty
 /** The hot water of these boilers, 'NONE' when they make none, or undefined when it is not calculated. */
 function waterOfBoilers(reading: Reading, generation: XmlNode, record: XmlNode, tank: XmlNode | undefined, boilerWaterC: number): OfficeWaterOfBoiler | 'NONE' | undefined {
   const { records } = reading, taps = tapsBehind(records, generation)
-  // A tank without taps would lose heat that nobody asked for.
-  if (taps === 'NONE') return tank ? undefined : 'NONE'
+  // A tank without taps would lose heat that nobody asked for. That of a common plant has the taps of another use.
+  if (taps === 'NONE') return tank && !records.onCommonPlant ? undefined : 'NONE'
   if (!taps || records.number(record, 'Id_Fou_Gen_1') !== 4) return undefined
   return tank ? tankIn(reading, tank, taps) : { kind: 'FROM_THE_BOILER', boilerWaterC, ...taps }
 }
@@ -78,11 +78,11 @@ function boilersAndWater(reading: Reading, { generation, record, tank }: Plant) 
 
 /** The circuits, with water that follows their need or has one temperature. Below what the radiators need the text does not allow that (Eq. 983). */
 function circuitsBehind(reading: Reading, { emitter, generation, bufferFactor }: Plant) {
-  const { records } = reading, radiators = radiatorsOf(reading, emitter, generation, bufferFactor), coil = coilOf(reading, generation), constantWaterC = constantWaterOf(reading, generation)
-  if (!radiators || !coil) return undefined
-  const circuits = { ...radiators, ...(coil === 'NONE' ? {} : { airUnit: coil }), ...(bufferFactor === 1 ? {} : { bufferFactor }) }
+  const { records } = reading, radiators = radiatorsOf(reading, emitter, generation, bufferFactor), coils = coilsOfUnits(reading, generation), constantWaterC = constantWaterOf(reading, generation)
+  if (!radiators || !coils) return undefined
+  const circuits = { ...radiators, ...coils, ...(bufferFactor === 1 ? {} : { bufferFactor }) }
   if (constantWaterC === undefined) return records.number(generation, 'Type_Gestion_Chaud_Gen') === 2 ? circuits : undefined
-  return coil === 'NONE' && constantWaterC >= (neededC(records, records.child(emitter, 'Distribution_Groupe_Chaud')) ?? Infinity) ? { ...circuits, constantWaterC } : undefined
+  return !coils.airUnit && constantWaterC >= (neededC(records, records.child(emitter, 'Distribution_Groupe_Chaud')) ?? Infinity) ? { ...circuits, constantWaterC } : undefined
 }
 
 /** The boilers that heat these radiators, or undefined when something in them is not calculated. */

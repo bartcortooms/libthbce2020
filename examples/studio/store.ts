@@ -8,12 +8,15 @@ import { withGlass } from './glazing.ts'
 import { plain } from './messages.ts'
 import { decide, decisions } from './own.ts'
 import type { Decision } from './own.ts'
-import { NotLoaded } from './pieces.ts'
-import { again, dismiss, knownFor, lookWith } from './results.ts'
+import { mains } from './figures.ts'
+import { signature } from './options.ts'
+import { NotLoaded, savesData } from './pieces.ts'
+import { canBeQuick } from './quick.ts'
+import { again, dismiss, hurry, knownFor, lookWith, quickFor } from './results.ts'
 import { keepRules, rules } from './rules.ts'
 import { firstOfStudy, highest, yearOfPart } from './parts.ts'
 import { firstOf, isChanged, mostVariants, newId } from './variants.ts'
-import { compute, fetchDay, halt, listen, recall, recordAt } from './worker.ts'
+import { awaited, compute, fetchDay, halt, listen, recall, recordAt, request } from './worker.ts'
 import type { Part } from './worker.ts'
 import { isDescribed } from './house-kind.ts'
 import { buildingWords, holdsNoHomes } from './offices.ts'
@@ -71,6 +74,7 @@ export const state: State = {
   busy: false,
   progress: 0,
   done: {},
+  doing: undefined,
   error: '',
   notice: '',
   unloaded: undefined,
@@ -137,6 +141,20 @@ export function ahead(fig?: Figure) {
   const figures = knownFor(state.inputs, state.files, fig)
   return figures?.values[fig ?? 'bbio'] === undefined ? undefined : figures
 }
+/** A figure that the library is still calculating for the house on screen. */
+export const waits = (fig: Figure) =>
+  state.busy &&
+  state.broken === undefined &&
+  state.done[fig] !== undefined &&
+  knownFor(state.inputs, state.files, fig)?.values[fig] === undefined
+/** What the fast calculation says of it meanwhile. It is an estimate, and is only shown as one: see head.ts. */
+export const estimateOf = (fig: Figure) => quickFor(state.inputs, state.files, fig)
+/** The year never waits for the estimate. Without it the tab shows how far the year is, and no number. */
+function estimate() {
+  const { inputs, files } = state
+  if (savesData() || !mains.some(waits) || !canBeQuick(signature(inputs, files))) return
+  hurry('house', [{ inputs, files }], request, () => emit('hand'))
+}
 /** The house that a figure on screen belongs to. With `fig` this one alone: a tab can be ahead of the others. */
 export const houseOf = (fig?: Figure): Base => (ahead(fig) ? state : (shown() ?? state))
 export const changes = () => {
@@ -158,11 +176,14 @@ export const hasEarlier = () => {
 /** The year being calculated is that of the house to compare with. The one on screen comes after it. */
 let underway = false
 listen({
-  progress(share, done) {
-    Object.assign(state, { progress: share, done })
+  progress(share, done, doing) {
+    // The house to compare with can have more figures than the one on screen.
+    const own = Object.entries(state.done).map(([fig, before]) => [fig, done[fig as Figure] ?? before])
+    Object.assign(state, { progress: share, done: Object.fromEntries(own), doing })
     emit('progress')
   },
   early() {
+    emit('hand')
     emit('figures')
     emit('progress')
   },
@@ -202,9 +223,14 @@ function calculate({ inputs, files }: Base, then: (run: Run) => void, part?: Par
     state.busy = false
     return then(known)
   }
-  Object.assign(state, { busy: true, progress: part ? part[0] / part[1] : 0, done: {} })
+  const progress = part ? part[0] / part[1] : 0
+  const done = Object.fromEntries(awaited(state.inputs).map(fig => [fig, progress]))
+  Object.assign(state, { busy: true, progress, done, doing: undefined })
+  // The worker gets its order first: the page takes a while to draw.
+  const asked = compute(inputs, files, then, part)
+  estimate()
   draw()
-  return compute(inputs, files, then, part)
+  return asked
 }
 
 function land(run: Run) {
@@ -244,12 +270,14 @@ function begin(second = false) {
   const { start } = state
   if (!start || inForce(start.run) || same(start, state)) return calculate(state, land, second ? [1, 2] : undefined)
   underway = true
+  // A year in memory takes no time, so it is no part of the wait.
+  const calculated = !recall(start.inputs)
   return calculate(
     start,
     run => {
       underway = false
       if (state.start && same(state.start, run)) state.start = { ...state.start, run }
-      begin(true)
+      begin(calculated)
     },
     [0, 2]
   )

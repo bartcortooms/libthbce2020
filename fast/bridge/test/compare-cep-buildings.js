@@ -224,17 +224,83 @@ export function withParts(seed) {
     { kind: 'ELECTRIC', servedAreaRatio: 0.05, nominalPowerW: 900, convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: 'TOTAL_SHUTOFF' }]
   return declaration
 }
-/** An air handling unit whose air heats the rooms, by its temperature for an odd number and by its flow for an even one (types 3 and 4, AMB-658). Its machines do not cool: the engine has no place for one machine behind both coils. */
-export function withSuppliedAir(seed) {
-  const declaration = withCircuits(4 * seed), { heating, ventilation: { unit } } = declaration.officeEquipment, [{ ceilingBand, heating: { servedAreaRatio, spatialClass, temporalControl, circuit } }] = heating.emitters, { one } = dice(seed + 22e6), follows = seed % 2 ? 'TEMPERATURE' : 'FLOW'
+const ofRooms = ({ servedAreaRatio, spatialClass, temporalControl }) => ({ servedAreaRatio, ...(spatialClass ? { spatialClass } : {}), temporalControl })
+/** Gives the unit of the offices coils for the rooms, an odd number by its temperature, an even one by its flow (types 3 and 4, AMB-658), and their air the place of the fan coils `coils`. */
+function blowInPlaceOf({ ceilingBand, heating: warm, cooling: cold }, seed, { heating, ventilation: { unit } }) {
+  const { one } = dice(seed + 22e6), follows = seed % 2 ? 'TEMPERATURE' : 'FLOW', blown = degrees => follows === 'FLOW' ? { supplyC: degrees } : {}
   for (const name of ['preheating', 'precooling', 'frostProtection']) delete unit[name]
-  Object.assign(unit.recirculation, { follows, coils: { heating: follows === 'FLOW' ? { supplyC: one([30, 35]) } : {} } })
-  for (const name of ['cooling', 'commonPipes']) delete heating[name]
-  Object.assign(heating, { emitters: [{ kind: 'SUPPLIED_AIR', ceilingBand, heating: { servedAreaRatio, spatialClass, temporalControl } }], airUnit: { warm: circuit } })
-  declaration.building.zones[0].isCooled = false
+  Object.assign(unit.recirculation, { follows, coils: { ...(warm ? { heating: blown(one([30, 35])) } : {}), ...(cold ? { cooling: { coilWaterC: 9.5, ...blown(one([14, 16])) } } : {}) } })
+  heating.airUnit = { ...(warm ? { warm: warm.circuit } : {}), ...(cold ? { cold: cold.circuit } : {}) }
+  return { kind: 'SUPPLIED_AIR', ceilingBand, ...(warm ? { heating: ofRooms(warm) } : {}), ...(cold ? { cooling: ofRooms(cold) } : {}) }
+}
+/** An air handling unit whose air heats the rooms, and cools them where the machines do. */
+export function withSuppliedAir(seed) {
+  const declaration = withCircuits(4 * seed), { heating } = declaration.officeEquipment
+  heating.emitters = [blowInPlaceOf(heating.emitters[0], seed, declaration.officeEquipment)]
+  delete heating.commonPipes
+  return declaration
+}
+/** The same beside other emitters: by turns fan coils, a heated floor and an electric heater; fan coils; an electric heater; fan coils that only cool and a floor, with a unit that only heats; and fan coils that only heat, with a unit that only cools. */
+export function withUnitBeside(seed) {
+  const declaration = withParts(2 * seed), { officeEquipment } = declaration, { heating } = officeEquipment, [first, second, floor, electric] = heating.emitters, kind = seed % 5
+  if (kind === 3) { delete second.cooling; if (first.cooling) delete first.heating }
+  if (kind === 4 && first.cooling) { delete second.heating; delete first.cooling }
+  const blown = blowInPlaceOf(second, seed, officeEquipment)
+  heating.emitters = [[first, blown, floor, electric], [first, blown], [blown, electric], [first, blown, floor], [first, blown]][kind]
+  for (const does of ['heating', 'cooling']) {
+    const parts = heating.emitters.flatMap(one => one[does] ?? (does === 'heating' && one.servedAreaRatio ? one : [])), all = parts.reduce((sum, { servedAreaRatio }) => sum + servedAreaRatio, 0)
+    for (const part of parts) part.servedAreaRatio /= all
+  }
   return declaration
 }
 export const supplied = (from, number) => rooms(from, number, withSuppliedAir)
+export const besides = (from, number) => rooms(from, number, withUnitBeside)
+/** Two ventilation units for the same rooms, each with pipes of its own from a heat network, boilers or machines that may cool too (AMB-573). Behind machines the second has now and then one of the two coils alone. */
+export function withTwoUnits(seed) {
+  const declaration = [withNetwork, withBoilers, withCircuits][seed % 3](seed), { officeEquipment } = declaration, { ventilation, heating } = officeEquipment, { one, between, chance } = dice(seed + 23e6), { unit } = ventilation
+  if (heating.airUnit === undefined) return withTwoUnits(seed + 999)
+  const other = structuredClone(unit), part = between(0.3, 0.9), circuits = structuredClone(heating.airUnit)
+  for (const name of ['supply', 'extract']) {
+    for (const terminal of other[name].terminals) for (const key of Object.keys(terminal)) if (key.endsWith('Flow') || key.startsWith('flow') || key.startsWith('fresh')) if (typeof terminal[key] === 'number') terminal[key] *= part
+    for (const key of Object.keys(other.fans[name])) other.fans[name][key] *= part
+  }
+  if (other.preheating) Object.assign(other.preheating, { outdoorBelowC: one([11, 16]), supplyC: one([16, 20]) })
+  for (const circuit of circuits.warm || circuits.cold ? Object.values(circuits) : [circuits]) Object.assign(circuit, { nominalFlowM3PerHour: between(1, 3), pumpPowerW: between(30, 90) })
+  if (circuits.warm && circuits.cold && chance(0.6)) {
+    if (chance(0.5)) { delete circuits.warm; delete other.preheating; delete other.frostProtection } else { delete circuits.cold; delete other.precooling }
+  }
+  ventilation.otherUnits = [other]
+  heating.otherAirUnits = [circuits]
+  return declaration
+}
+export const twoUnits = (from, number) => rooms(from, number, withTwoUnits)
+/** A ventilation unit with electric coils beside electric heaters, a heat network, boilers or machines that may cool its air too (AMB-660). */
+export function withElectricCoils(seed) {
+  const declaration = [randomOffices, withNetwork, withBoilers, withCircuits][seed % 4](seed), { ventilation: { unit }, heating } = declaration.officeEquipment, { one, chance } = dice(seed + 24e6)
+  if (unit === 'NONE') return withElectricCoils(seed + 1000)
+  const warm = chance(0.7), frost = unit.exchanger !== 'NONE' && (!warm || chance(0.5)), cold = heating.airUnit?.cold
+  delete unit.preheating
+  delete unit.frostProtection
+  delete heating.airUnit
+  if (cold) heating.airUnit = { cold }
+  if (!warm && !frost) return withElectricCoils(seed + 1000)
+  if (warm) unit.preheating = { outdoorBelowC: one([12, 15]), supplyC: one([17, 19]), heatedBy: 'ELECTRICITY' }
+  if (frost) unit.frostProtection = { staleAirAboveC: one([1, 5]), heatedBy: 'ELECTRICITY' }
+  return declaration
+}
+export const electricCoils = (from, number) => rooms(from, number, withElectricCoils)
+/** Ceiling fans in offices or teaching, a canteen or a hall, of one or two types with each of the three controls (§8.32, AMB-659). They have rooms of 12 to 18 m² a fan, and never more than are in use. */
+export function withCeilingFans(seed) {
+  const declaration = randomOffices(seed, [randomPart, randomPart, randomCanteen, randomHall][seed % 4]), { area } = declaration.building.zones[0].groups[0], { one, chance, between } = dice(seed + 23e6)
+  const differences = { stopDropK: one([0, 1]), fullSpeedRiseK: one([1, 2, 3]), startRiseK: one([0, 0.5]) }, proof = () => one(['CERTIFIED', 'JUSTIFIED', 'DECLARED'])
+  declaration.officeEquipment.ceilingFans = Array.from({ length: chance(0.4) ? 2 : 1 }, (_, k) => {
+    const roomsAreaM2 = between(0.1, 0.34) * area, control = ['MANUAL', 'THERMOSTAT', 'FULLY_AUTOMATIC'][(seed + k) % 3]
+    return { id: `fan-${k}`, count: Math.ceil(roomsAreaM2 / between(12, 18)), roomsAreaM2, ceilingHeightM: 2.7, maxFlowM3PerHour: between(5000, 12000), maxPowerW: between(15, 60), flowStatus: proof(), powerStatus: proof(), control,
+      ...(control === 'MANUAL' ? {} : { differences }), ...(control === 'FULLY_AUTOMATIC' ? { startsAtC: one([25, 26.5]) } : {}) }
+  })
+  return declaration
+}
+export const fanned = (from, number) => rooms(from, number, withCeilingFans)
 export const parts = (from, number) => rooms(from, number, withParts)
 export const circuits = (from, number) => rooms(from, number, withCircuits)
 export const units = (from, number) => rooms(from, number, withUnits)
@@ -252,7 +318,7 @@ export async function* flats(from = 0, number = 5, more = '') {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [kind, ...rest] = process.argv.slice(2), from = { rooms, canteens, halls, units, circuits, parts, machines, network, blinds, handling, supplied, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
+  const [kind, ...rest] = process.argv.slice(2), from = { rooms, canteens, halls, units, circuits, parts, machines, network, blinds, handling, supplied, besides, twoUnits, fanned, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
   for await (const [name, studyBy] of from(...rest)) for (const profile of ['published', 'closest']) {
     let line
     try { line = await compareCepBuilding(studyBy(profile)) } catch (error) { line = { library: String(error.stack ?? error).slice(0, 300) } }

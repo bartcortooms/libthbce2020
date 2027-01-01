@@ -39,17 +39,21 @@ describe.each([3, 4])('the rules that the page names for a building of use %i', 
       const { office, ...report } = await simulate(compileBioclimatic(own, climate), { indicators: [figure] })
       return (figure === 'cep' ? office.cep : report[figure]).value
     }
-    const sentences = rulesFor(figure, ruled), published = await valueOf(), moving = []
+    const sentences = rulesFor(figure, ruled), published = await valueOf(), named = [], unnamed = []
     expect(published).toBeGreaterThan(0)
     for (const [id, { closest, words }] of Object.entries(officialDifferences)) {
       if (!closest.includes(figure)) continue
       const said = saidOf[figure][id], own = 'saidWith' in said ? saidOf[figure][said.saidWith](ruled) : said(ruled)
       if (figure !== 'bbio' && !isForOffices(id, figure)) continue
-      if (await valueOf('hypotheses:' + words[figure]) === published) continue
-      moving.push(id)
-      expect(own.length > 0 && own.every(line => sentences.includes(line)), id).toBe(true)
+      const isNamed = own.length > 0 && own.every(line => sentences.includes(line))
+      ;(isNamed ? named : unnamed).push([id, words[figure]])
     }
-    expect(moving.length).toBeGreaterThanOrEqual(atLeast)
+    const moves = async ([, word]) => await valueOf('hypotheses:' + word) !== published
+    for (const rule of unnamed) expect(await moves(rule), rule[0]).toBe(false)
+    // A rule that is named needs no calculation of its own: enough of them show that the building has something for the rules.
+    const moving = []
+    for (const rule of named) if (moving.length < atLeast && await moves(rule)) moving.push(rule[0])
+    expect(moving.length).toBe(atLeast)
     // Rules of homes alone.
     expect(sentences.filter(line => /\b50 °C·h|logement|\bhome/.test(line))).toEqual([])
   }, 120000)

@@ -1,5 +1,5 @@
 /** REQ-055/078, AMB-106: any number of actual types with their own rooms and control, one physical MI group. */
-import { prepareDhCeilingFan, exceeds, fanActivityRatio, fanCoverageRefusal, type DhFanControl, type DhFanRoom, type DhCeilingFanSystem, type DhCeilingFanState,
+import { prepareDhCeilingFan, exceeds, isFanUsage, fanActivityRatio, fanCoverageRefusal, type DhFanControl, type DhFanRoom, type DhCeilingFanSystem, type DhCeilingFanState,
   type DhCeilingFanGates, type DhCeilingFanGeometry, type DhCeilingFanHourInput, type DhCeilingFanHourResult } from './dh-ceiling-fan.js';
 import { scenarioTime } from '../calendar/conventional-calendar.js';
 import { squareMeters, meters, cubicMetersPerHour, watts, wattHours, kelvin, kelvinDifference } from '../../utils/units.js';
@@ -194,7 +194,7 @@ function requireDistinctCoverage(types: readonly DhEnsembleRoomFan[], usage: Fan
 }
 
 function capturedHomes(value: unknown, usage: FanUsage, path: string): number {
-  if (usage === 'INDIVIDUAL_HOUSE') return value === undefined ? 1 : fail(path, 'Only the fans of flats are declared for several homes together. Leave this out for a house.');
+  if (usage !== 'COLLECTIVE_HOUSING') return value === undefined ? 1 : fail(path, 'Only the fans of flats are declared for several homes together. Leave this out for a house.');
   if (!Number.isSafeInteger(value) || (value as number) < 1) fail(path, 'Give the number of flats whose fans and rooms are declared here together.');
   return value as number;
 }
@@ -208,8 +208,7 @@ export function captureDhCeilingFanEnsemble(value: unknown, home: Omit<DhCeiling
   const ensemble = captureFanEnsembleRecord(value, ['kind', 'ensembleId', 'groupId', 'usage', 'ownership', 'types'], path, ['homes']);
   if (ensemble.kind !== 'RESIDENTIAL_DAY_NIGHT_FAN_ENSEMBLE') fail(`${path}.kind`, 'Declare the separate DAY/NIGHT ensemble.');
   if (ensemble.groupId !== home.groupId) fail(`${path}.groupId`, 'Ensemble must belong to the actual physical group.');
-  const usage: FanUsage = ensemble.usage === 'INDIVIDUAL_HOUSE' || ensemble.usage === 'COLLECTIVE_HOUSING' ? ensemble.usage
-    : fail(`${path}.usage`, 'Declare INDIVIDUAL_HOUSE or COLLECTIVE_HOUSING.');
+  const usage: FanUsage = isFanUsage(ensemble.usage) ? ensemble.usage : fail(`${path}.usage`, 'Declare INDIVIDUAL_HOUSE, COLLECTIVE_HOUSING or the number of another use.');
   const homes = capturedHomes(ensemble.homes, usage, `${path}.homes`);
   const geometry = { ...home, homes };
   const ownership = captureFanEnsembleRecord(ensemble.ownership, ['kind', 'source'], `${path}.ownership`);

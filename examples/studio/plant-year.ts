@@ -4,7 +4,7 @@ import { compileDeclaration, simulateBuildings } from '../../dist/index.js'
 import { amountsOf, energyOf, homesIn, othersOf } from './building-energy.ts'
 import type { Climate, Progress, Study, StudyDeclaration } from '../../dist/index.js'
 import type { Amounts, Member } from './building-energy.ts'
-import type { Curves } from './types.ts'
+import type { Curves, YearStep } from './types.ts'
 
 export interface OnePlant {
   /** Every building on the plant with the study of each of its zones, in the order of the file. */
@@ -25,7 +25,7 @@ export function besidesOf(house: unknown) {
 interface Asked {
   /** The rules of the calculation. They hold for every building on the plant. */
   assume: (study: Study) => Study
-  progress?: ((progress: Progress) => void) | undefined
+  progress?: ((progress: YearStep) => void) | undefined
   /** The hours are wanted for a picture. The figures are told as soon as they are there: the hours take another year. */
   figures?: ((amounts: Amounts) => void) | undefined
 }
@@ -47,7 +47,7 @@ export async function yearOnPlant(
     (first: number) =>
     ({ mode, completed, total }: Progress) => {
       done = Math.max(done, (first + (mode === 'thc' && !first ? 1 : 0) + completed / total) / years)
-      progress?.({ mode: 'thc', completed: done * total, total })
+      progress?.({ mode: 'thc', completed: done * total, total, hour: completed })
     }
   try {
     const studies = buildings.map(zones => zones.map(zone => assume(compileDeclaration(zone, climate)))),
@@ -58,6 +58,7 @@ export async function yearOnPlant(
       // Cep takes the summer of every building too.
       whole = await simulateBuildings(studies, {
         indicators: ['finalEnergy', 'cep', 'cepNr'],
+        progressEvery: 'day',
         onProgress: from(0)
       }),
       amounts = amountsOf(whole.buildings[here], membersOf(whole.buildings)[here], true)
@@ -68,6 +69,7 @@ export async function yearOnPlant(
     const hours = await simulateBuildings(studies, {
         indicators: ['finalEnergy'],
         hours: 'all',
+        progressEvery: 'day',
         onProgress: from(2)
       }),
       members = membersOf(hours.buildings)

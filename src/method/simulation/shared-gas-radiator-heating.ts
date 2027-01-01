@@ -31,6 +31,8 @@ export interface SharedGasRadiatorHeatingInstallation<Generator extends SharedHe
   readonly homes?: number;
   /** AMB-372: this boiler serves some homes of the group, and the others have equipment of another sort. */
   readonly unlikeHomes?: UnlikeHomes;
+  /** AMB-462: this boiler or network also serves another use of the building, such as offices. Its DH and Cep are then calculated with those of that use, and not without. */
+  readonly servesOtherUses?: true;
 }
 /** The names of this equipment in the scenario of a study. */
 export const equipmentOfBoiler = ({ generator, tank }: Pick<SharedGasRadiatorHeatingInstallation, 'generator' | 'tank'>) => isSubstation(generator)
@@ -53,9 +55,9 @@ export interface SharedGasDhHeatingCheckpoint extends SharedGasHeatingCheckpoint
 }
 export function prepareSharedGasRadiatorHeating(raw: SharedGasRadiatorHeatingInstallation, groupId: string, hypothesis?: TankRefilledCold, rules?: GeneratorRules) {
   const installation = captureOwnData(raw, 'sharedGasInstallation');
-  const { generator, ecsOperatingWaterC, ecsOperatingWaterSource, tank, homes = 1, unlikeHomes, ...hydraulicInstallation } = installation;
+  const { generator, ecsOperatingWaterC, ecsOperatingWaterSource, tank, homes = 1, unlikeHomes, servesOtherUses, ...hydraulicInstallation } = installation;
   if (Object.keys(installation).some(key => !['generator', 'emitter', 'hydraulic', 'generationControl',
-    'unheatedBufferFactor', 'source', 'basis', 'ecsOperatingWaterC', 'ecsOperatingWaterSource', 'tank', 'homes', 'unlikeHomes'].includes(key)) ||
+    'unheatedBufferFactor', 'source', 'basis', 'ecsOperatingWaterC', 'ecsOperatingWaterSource', 'tank', 'homes', 'unlikeHomes', 'servesOtherUses'].includes(key)) ||
       (tank === undefined && !isOperatingWater(ecsOperatingWaterC, ecsOperatingWaterSource))) {
     throw new Error('Shared gas installation requires an explicit attributed ECS operating-water temperature.');
   }
@@ -63,6 +65,7 @@ export function prepareSharedGasRadiatorHeating(raw: SharedGasRadiatorHeatingIns
     throw new Error('ecsOperatingWaterC: leave this out. The exchanger of the tank gives the temperature of the water in the boiler.');
   }
   if (!Number.isInteger(homes) || homes < 1) throw new Error('homes: give the number of homes that the boiler heats, from 1 up.');
+  if (servesOtherUses !== undefined && (servesOtherUses !== true || unlikeHomes !== undefined)) throw new Error('servesOtherUses: give true for a boiler or network that serves all homes of the group and another use of the building, or leave it out.');
   if (unlikeHomes !== undefined && (tank !== undefined || homes !== 1 || generator.kind !== 'NATURAL_GAS_CONDENSING_BOILER')) throw new Error('unlikeHomes: this is for gas boilers that each heat one home, and its water without a tank.');
   requireRadiatorsOf({ ...hydraulicInstallation, generator }, groupId);
   const boiler = prepareSharedHeatGenerator(generator, rules), { nominalPower, count } = isSubstation(generator) ? forHotWater(generator) : generator;

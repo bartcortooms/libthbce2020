@@ -19,9 +19,11 @@
 //!    - flag: 0 a loop with a pump, 1 a pipe with an electric wire; `U_prim_e` in W/(m·K), and the length inside the heated volume in m. What is outside warms no rooms.
 //!      A loop behind a central tank with backup heaters in the homes (`depart_ballon`) is not here.
 //! 5. The list of pipes to the warm coils of ventilation units, also to the coils of a unit of type 1, against frost and for the fresh air, `pipes-to-an-air-handling-unit` and `losses-of-the-pipes-to-an-air-handling-unit` (pp. 610 to 620). Each has
-//!    the number of its unit, counted through the systems of the whole building, and the numbers of `flat_plant::network` (part 7 of a group). Each unit once. A warm coil
+//!    the number of its unit, counted through the systems of the whole building, and the numbers of `flat_plant::network` (part 7 of a group). A warm coil
 //!    needs them, also an electric one, with lengths and a pump of 0. The coils of a balanced unit do not: without them they are electric, and lose nothing. What a generation could not give in the hour before is not asked again here: this calculation has no generation.
 //!    A humidifier with steam (6) can have them too.
+//!    Pipes serve all of these that the unit has, and then it has them once. If its coils have different sources (p. 615), add to the number of the unit 100,000 for its coil against frost, 200,000 for that which warms the supplied air, 400,000 for the steam, or the sum for those that share pipes.
+//!    None may have pipes twice. A coil against frost or steam without pipes is electric and loses nothing. The same numbers stand in the pipes of the generations.
 //! 6. May be left out: the list of ventilation units with water in their air. Each has the number of its unit as in 5; for winter 0 nothing, 1 steam or 2 water that evaporates (`winter-treatment-of-an-air-unit`, p. 381, only types 1 and 2),
 //!    and `omega_cons`, the moisture that it aims at in kg of water per kg of dry air, 0 without; for summer 0 nothing, 1 direct, in the supply air, or 2 indirect, in the stale air in front of the exchanger (`evaporative-cooler-of-an-air-unit`,
 //!    pp. 375 and 384); `theta_i_base` in °C, above which the rooms call for it, raised to 22; and the two widths in K of Figure 73 (p. 366), `delta_theta_1` and `delta_theta_2`, which only a unit of type 4 uses, 0 otherwise.
@@ -59,7 +61,7 @@
 //! 6. Only from use 3 on: the list of rooms that people air by opening windows because no system does, `airing-flow-outside-homes` (p. 331): `q_fournir_occ`, `q_extraire_occ`, `q_fournir_inocc`, `q_extraire_inocc`.
 //! 7. What heats the rooms and the water. First its kind.
 //!    - 0: pipes only. Litres of water at 40 °C a week for the whole group; temperature of the water in its hot water pipes `theta_2nd_e`; what these lose inside and outside in the first hour of a draw in W/K,
-//!      `1.163 · 1000 · V · n` with their content V in m³ and the number of plugs n of Table 279 (p. 1072: 3 in homes and schools, 2 in offices, canteens and sports halls), and `b_therm` around those outside (`hot-water-pipes-of-a-group`, pp. 1070 to 1073); 0 no heating pipes, 2 the warm coil of a ventilation unit heats the rooms, or 1 heating pipes, and with 1 the numbers of `flat_plant::network`:
+//!      `1.163 · 1000 · V · n` with their content V in m³ and the number of plugs n of Table 279 (p. 1072: 3 in homes and schools, 2 in offices, canteens and sports halls), and `b_therm` around those outside (`hot-water-pipes-of-a-group`, pp. 1070 to 1073); 0 no heating pipes, 2 the warm coil of a ventilation unit heats the rooms, or what the parts of 4 and the equipment of `beside.rs` leave of them, or 1 heating pipes, and with 1 the numbers of `flat_plant::network`:
 //!      flow (0 continuous, 1 intermittent, 2 variable), regulation (0 constant departure, 1 constant return, 2 outdoor temperature), pump (0 none, 1 constant speed, 2 constant pressure, 3 reduced pressure),
 //!      departure, return and drop at design, lowest departure, outdoor temperature at which it is reached, temperature of the coldest day (°C, K), design flow and lowest flow in m³/h, W of the pump, metres and
 //!      W/(m·K) inside, the same outside, and `b_therm` there. Without heating pipes the heaters lose nothing, such as electric ones.
@@ -180,6 +182,13 @@ pub struct Summer {
     pub warms: f64,
 }
 
+impl Summer {
+    /// The part of the heat of the group that the warm coil of a ventilation unit is asked for. What stands beside it has the rest: `beside.rs`.
+    fn of_the_unit(&self) -> f64 {
+        if matches!(self.heaters, Heaters::Pipes { by_unit: true, .. }) { self.asked / self.heat.asked } else { 1.0 }
+    }
+}
+
 /// Pipes for heating that several groups share: metres, W/(m·K) and the surroundings.
 #[derive(Clone, Debug)]
 pub struct SharedPipes {
@@ -241,20 +250,40 @@ pub struct DhBuilding {
 #[derive(Clone, Debug)]
 pub struct UnitPipes {
     pub system: usize,
+    /// Which of `AirSystem::takes_heat` they serve. `None`: all that the unit has.
+    pub only: Option<[bool; 3]>,
     pub pipes: HeatingPipes,
     pub coldest: f64,
 }
 
 impl UnitPipes {
-    /// `systems`: whether each system has something for such pipes, which the caller compares once all is read, and whether it has them already.
-    pub(crate) fn read(r: &mut Reader, systems: &mut [(bool, bool)]) -> R<UnitPipes> {
-        let system = r.index(systems.len().max(1) - 1)?;
-        if !systems.get(system).is_some_and(|s| !s.1) {
-            return Err("building: pipes to a ventilation unit without a warm coil, or that has them already".into());
+    /// The number of the unit, and what the pipes serve: 100,000 more for the coil against frost, 200,000 for that which warms the supplied air, 400,000 for the steam, and the sum for several. Without any of these the pipes serve all that the unit has (p. 615).
+    /// `systems`: what has pipes already in each system. The caller compares it with what each has once all is read, with `UnitHeat::fits`.
+    pub(crate) fn read(r: &mut Reader, systems: &mut [UnitHeat]) -> R<UnitPipes> {
+        let n = r.index(7 * SERVICE + systems.len().clamp(1, SERVICE) - 1)?;
+        let (system, services) = (n % SERVICE, n / SERVICE);
+        let only = (services > 0).then(|| [1, 2, 4].map(|bit| services & bit > 0));
+        let serves = only.unwrap_or([true; 3]);
+        let Some(s) = systems.get_mut(system).filter(|s| s.piped.iter().zip(serves).all(|(has, more)| !(*has && more))) else {
+            return Err("building: pipes to a ventilation unit that is not there, or for a coil or a humidifier that has them already".into());
+        };
+        for k in 0..3 {
+            s.piped[k] |= serves[k];
+            s.named[k] |= only.is_some() && serves[k];
         }
-        systems[system].1 = true;
         let (pipes, coldest) = network(r)?;
-        Ok(UnitPipes { system, pipes, coldest })
+        Ok(UnitPipes { system, only, pipes, coldest })
+    }
+
+    /// Eqs. 939 and 940 (p. 615): what these pipes are asked for, of the heat for each of `AirSystem::takes_heat`.
+    pub fn asked(&self, heat: [f64; 3]) -> f64 {
+        let [frost, warm, steam] = self.only.map_or(heat, |only| [0, 1, 2].map(|k| if only[k] { heat[k] } else { 0.0 }));
+        frost + (warm + steam)
+    }
+
+    /// Whether they serve the coil that warms the supplied air.
+    pub fn warms(&self) -> bool {
+        self.only.is_none_or(|only| only[1])
     }
 
     /// The water of an hour in which the coils ask for `q` Wh. The rooms count as 20 °C.
@@ -264,9 +293,22 @@ impl UnitPipes {
     }
 }
 
-/// Each system has a warm coil, one against frost or a humidifier with steam.
-pub(crate) fn warm_coils<'a>(systems: impl Iterator<Item = &'a AirSystem>) -> Vec<(bool, bool)> {
-    systems.map(|s| (s.takes_heat(), false)).collect()
+/// What `UnitPipes::read` adds to the number of a unit for pipes that do not serve all of it.
+const SERVICE: usize = 100_000;
+
+/// Which of `AirSystem::takes_heat` of a unit has pipes, and which of them the pipes name.
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct UnitHeat {
+    pub piped: [bool; 3],
+    pub named: [bool; 3],
+}
+
+impl UnitHeat {
+    /// The pipes name only what the unit has, and it has something for them.
+    pub(crate) fn fits(&self, s: &AirSystem) -> bool {
+        let takes = s.takes_heat();
+        (0..3).all(|k| takes[k] || !self.named[k]) && (self.piped == [false; 3] || takes.contains(&true))
+    }
 }
 
 pub(crate) fn ventilators(r: &mut Reader, usage: u8, area: f64) -> R<Vec<Fans>> {
@@ -319,9 +361,6 @@ fn summer(rules: &Rules, r: &mut Reader, usage: u8, g: &mut crate::flat_building
             return Err("building: hot water below 0".into());
         }
         let by = r.index(2)?;
-        if by == 2 && links.iter().any(|l| l.net.is_some()) {
-            return Err("building: a part of a group with heaters beside the warm coil of a ventilation unit, whose part of the heating is not known".into());
-        }
         Heaters::Pipes { litres, taps: TapLosses::of(theta, inside, outside, b).plugs(plugs(usage)), net: if by == 1 { Some(network(r)?) } else { None }, by_unit: by == 2 }
     };
     Ok(Summer { facets, slow, asked, heat, fans, aired, heaters, links, warms: 1.0 })
@@ -662,7 +701,7 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<DhBuilding> {
         let [u, inside] = r.list()?;
         if u < 0.0 || inside < 0.0 { Err("building: shared pipes with a length or a loss below 0".into()) } else { Ok(SharedTaps { groups, traced, u, inside }) }
     })?;
-    let mut systems = warm_coils(zones.iter().flat_map(|z| &z.systems));
+    let mut systems = vec![UnitHeat::default(); zones.iter().map(|z| z.systems.len()).sum()];
     let coils = r.many(1000, |r| UnitPipes::read(r, &mut systems))?;
     if r.at < r.v.len() {
         water_in_units(r, zones.iter_mut().flat_map(|z| &mut z.systems).collect())?;
@@ -670,11 +709,8 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<DhBuilding> {
     let sunspaces = sunspace::read(r, zones.iter_mut().map(|z| &mut z.zone).collect())?;
     let hosts = zones.iter_mut().flat_map(|z| z.summer.iter_mut().map(|s| (z.zone.usage, s)));
     let hosts = hosts.map(|(usage, s)| {
-        let (own, by_unit) = match &mut s.heaters {
-            Heaters::Own { equipment, .. } => (Some(equipment), false),
-            Heaters::Pipes { by_unit, .. } => (None, *by_unit),
-        };
-        Host { usage, heat: &s.heat, asked: &mut s.asked, own, by_unit }
+        let own = if let Heaters::Own { equipment, .. } = &mut s.heaters { Some(equipment) } else { None };
+        Host { usage, heat: &s.heat, asked: &mut s.asked, own }
     });
     let mut beside = beside::read(rules, r, hosts.collect(), false)?;
     let own = || zones.iter().flat_map(|z| z.summer.iter().map(|s| &s.heaters));
@@ -683,11 +719,11 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<DhBuilding> {
     let mut on = Vec::new();
     let mut generations = if r.at < r.v.len() { r.many(1000, |r| generation(r, &piped, &tapped, &mut heated, &mut watered, &mut systems, &mut on))? } else { Vec::new() };
     let sources = sources(r, &on, &zones.iter().flat_map(|z| &z.systems).collect::<Vec<_>>())?;
-    if zones.iter().flat_map(|z| &z.systems).zip(&systems).any(|(s, x)| s.handler.as_ref().is_some_and(|h| h.warm.is_some()) && !x.1) {
+    if zones.iter().flat_map(|z| &z.systems).zip(&systems).any(|(s, x)| s.handler.as_ref().is_some_and(|h| h.warm.is_some()) && !x.piped[1]) {
         return Err("building: the warm coil of a ventilation unit has no pipes".into());
     }
-    if zones.iter().flat_map(|z| &z.systems).zip(&systems).any(|(s, x)| x.1 && !s.takes_heat()) {
-        return Err("building: pipes to a ventilation unit without a warm coil".into());
+    if zones.iter().flat_map(|z| &z.systems).zip(&systems).any(|(s, x)| !x.fits(s)) {
+        return Err("building: pipes to a ventilation unit without such a warm coil".into());
     }
     let buildings = Buildings::read(r, zones.len(), generations.len(), 0)?;
     let host: Vec<usize> = (0..piped.len() - links.len()).chain(zones.iter().flat_map(|z| &z.summer).enumerate().flat_map(|(k, s)| s.links.iter().map(move |_| k))).collect();
@@ -863,9 +899,9 @@ impl<'a> Maker<'a> {
     }
 }
 
-/// An hour of the pipes to the coils of the unit `s`, which ask `heat` Wh, and what its groups get of it. `given` begins with the first group of its zone.
-fn pipes_to_a_unit(rules: &Rules, c: &UnitPipes, s: &AirSystem, heat: f64, theta_e: f64, given: &mut [Given]) -> R<Water> {
-    let w = c.hour(heat, theta_e)?;
+/// An hour of the pipes to the coils of the unit `s`, which ask `heat` Wh for each of `AirSystem::takes_heat`, and what its groups get of it. `given` begins with the first group of its zone.
+fn pipes_to_a_unit(rules: &Rules, c: &UnitPipes, s: &AirSystem, heat: [f64; 3], theta_e: f64, given: &mut [Given]) -> R<Water> {
+    let w = c.hour(c.asked(heat), theta_e)?;
     let too_far = extreme("the water for a ventilation unit", &w)?;
     for (g, size, flow) in shares_of_a_unit(s) {
         let g = &mut given[g];
@@ -909,7 +945,7 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
     let area_of = |k: usize| x.rooms[host[k]].room.a_gr;
     let mut systems: Vec<Vec<AirSystem>> = building.zones.iter().map(|z| z.systems.clone()).collect();
     // What the coils of each system ask, and the groups with pipes to one.
-    let mut asks = vec![0.0; systems.iter().map(Vec::len).sum()];
+    let mut asks = vec![[0.0; 3]; systems.iter().map(Vec::len).sum()];
     let mut piped: Vec<bool> = parts.iter().map(|s| s.links.iter().any(|l| l.net.is_some())).collect();
     let places: Vec<(usize, &AirSystem)> = x.ranges.iter().zip(&systems).flat_map(|(r, l)| l.iter().map(|s| (r.start, s))).collect();
     for c in &building.coils {
@@ -1002,8 +1038,8 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
             given[o.group].q_req_gen_ch += more.q_req_gen_ch;
             warm_up(&mut given[o.group], more);
         }
-        // The coils of the ventilation units, and the pipes to them. Nothing cools, and the moisture stays that of the first calculation.
-        walk.coils(x, i, &mut gs, |_| [false; 2], false, |place, _, _, w| asks[place] = w.heat + w.frost);
+        // The coils of the ventilation units, and the pipes to them. Nothing cools, and the moisture stays that of the first calculation (how_to_use of `air-for-the-balance-of-water`).
+        walk.coils(x, i, &mut gs, |_| [false; 2], |k| [parts[k].of_the_unit(), 1.0], false, |place, _, _, w| asks[place] = w.heat);
         for c in &building.coils {
             let (first, s) = walk.system(x, c.system);
             pipes_to_a_unit(rules, c, s, asks[c.system], air.t_e, &mut given[first..])?;
@@ -1233,7 +1269,7 @@ mod tests {
             departure: 50.0, ret: 40.0, drop: 10.0, flow: FlowMode::Continuous, regulation: Regulation::ConstantDeparture, pump: Pump::ConstantSpeed, pump_power: 40.0, q_nom: 0.5, q_resid: 0.0,
             departure_min: 20.0, outdoor_limit: 20.0, inside: 12.0, u_inside: 0.2, outside: 8.0, u_outside: 0.3, b: 1.0,
         };
-        let c = UnitPipes { system: 0, pipes, coldest: -5.0 };
+        let c = UnitPipes { system: 0, only: None, pipes, coldest: -5.0 };
         let unit = |flows: &[(f64, f64)]| {
             let served = |(group, &(most, blown)): (usize, &(f64, f64))| Served { group, extract: Side::default(), supply: Side::default(), h_extract: 0.0, h_supply: 0.0, rho: 1.2, most, blown, heats: true, cools: false };
             AirSystem { groups: flows.iter().enumerate().map(served).collect(), extra: None, unit: None, handler: None }
@@ -1245,12 +1281,17 @@ mod tests {
         };
         let rules = Rules::default();
         let mut two = [Given::default(); 2];
-        let w = pipes_to_a_unit(&rules, &c, &unit(&[(600.0, 300.0), (200.0, 200.0)]), 1500.0, 5.0, &mut two).unwrap();
+        let w = pipes_to_a_unit(&rules, &c, &unit(&[(600.0, 300.0), (200.0, 200.0)]), [0.0, 1500.0, 0.0], 5.0, &mut two).unwrap();
         for (a, b) in [(w.ret, 47.415295), (w.lost_inside, 68.898354), (w.lost_outside, 104.898354), (w.w_pump, 40.0), (w.q, 1673.796708), (two[0].q_req_gen_ch, 1004.278025), (two[1].q_req_gen_ch, 669.518683), (warms(&two[0]), 40.004259), (warms(&two[1]), 13.334753)] {
             near(a, b);
         }
+        // Only for the coil against frost, which asks for the same 1500 Wh: that in front of the rooms and the steam ask others for theirs (Eq. 939).
+        let frost = UnitPipes { only: Some([true, false, false]), ..c.clone() };
+        let y = pipes_to_a_unit(&rules, &frost, &unit(&[(600.0, 300.0), (200.0, 200.0)]), [1500.0, 700.0, 90.0], 5.0, &mut [Given::default(); 2]).unwrap();
+        assert_eq!((y.q, y.ret), (w.q, w.ret));
+        assert_eq!([None, Some([false, true, true])].map(|only| UnitPipes { only, ..c.clone() }.asked([1500.0, 700.0, 90.0])), [2290.0, 790.0]);
         let mut one = [Given::default()];
-        let [a, b] = [900.0, 600.0].map(|q| pipes_to_a_unit(&rules, &c, &unit(&[(400.0, 300.0)]), q, 5.0, &mut one).unwrap());
+        let [a, b] = [900.0, 600.0].map(|q| pipes_to_a_unit(&rules, &c, &unit(&[(400.0, 300.0)]), [0.0, q, 0.0], 5.0, &mut one).unwrap());
         for (a, b) in [(a.ret, 48.449177), (b.ret, 48.966118), (a.lost_inside + b.lost_inside, 140.898354), (a.lost_outside + b.lost_outside, 212.898354), (a.q, 1076.278025), (one[0].q_req_gen_ch, 1853.796708), (warms(&one[0]), 108.539012)] {
             near(a, b);
         }

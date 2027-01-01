@@ -1,7 +1,7 @@
 // Homes that a study file describes in several thermal groups of one zone, for the DH of each (AMB-230) and the Cep of all (AMB-233). Each group becomes a study of its own,
 // read as the only group of a zone is. `simulateGroups` runs the groups of a zone together, because they share its air.
 import { groupsOf, importHousing, zonesOf, type RseeImport } from './rsee.js'
-import { readHomes } from './rsee-coils.js'
+import { readPlant } from './rsee-coils.js'
 import { Ledger } from './rsee-account.js'
 import { withoutCeilings } from './rsee-ceilings.js'
 import { isBalanced } from './rsee-balanced.js'
@@ -240,7 +240,7 @@ function withNotes({ declaration, ...said }: RseeEnergyImport, machines: { reado
  * Give the declarations of a zone together to `simulateGroups`, with the `options` of that zone: those of `groups` for DH, or those of `energy` for DH and Cep.
  */
 export function importRseeGroups(xml: string, { permitDepositDate, ...options }: RseeEnergyOptions = {}): RseeGroupsImport {
-  const envelope = importHousing(xml, options), ledger = new Ledger(), source = readHomes(xml, ledger), { input } = source, node = source.buildings[envelope.report.building.position]!
+  const envelope = importHousing(xml, options), ledger = new Ledger(), source = readPlant(xml, ledger), { input } = source, node = source.buildings[envelope.report.building.position]!
   const nodes = zonesOf(ledger, node), records = new Records(input, node, nodes[0]!, groupsOf(ledger, nodes[0]!)[0]!), everywhere = everyGroup(input, records), flats = isFlats(envelope), permit = permitOf(ledger, source.simulation, permitDepositDate)
   const zones = nodes.map((zone, z) => zoneAlone({ envelope, records, flats, everywhere, z, zone, index: ledger.text(zone, 'Index'), members: groupsOf(ledger, zone) })), all = zones.flatMap(({ places }) => places), { id } = envelope.declaration
   const homesIn = zones.map(({ homes, declared }) => homes ? sum(homes) : declared.dwellingInfo!.numberOfDwellings), several = all.length > 1

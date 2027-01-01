@@ -35,6 +35,20 @@ describe('the balanced unit', () => {
     const groups = both.map(machine => machine.onUnits(still)[0].group)
     expect(both.map((machine, own) => machine.advance(still, new Map([['one', { groups, own }]])).fansW)).toEqual([5, 15])
   })
+  it('divides the heat of its coil by the volume of air that enters each group (Eq. 946), and its fans by the mass (Eq. 570)', () => {
+    // 1000 and 3000 m³/h through ducts of 200 and 600 m² in rooms of 15 and 25 °C, so three times as much leaks too. The colder air of the first weighs more from the second hour on.
+    const rooms = [15, 25], preheating = { outdoorBelowC: 15, supplyC: 18, heatedBy: 'ELECTRICITY' }
+    const both = [1000, 3000].map(flow => { const side = { terminals: [terminal(flow, 0)], ducts: { ...tight, areaM2: flow / 5, shareInHeatedVolume: 0, resistanceM2KPerW: 0.3 } }; return ventilation(unitOf({ sharedAs: 'one', supply: side, extract: side, exchanger: 'NONE', ductAmbientReductionFactor: 0, fans: { supply: fan(400), extract: fan(0) }, preheating })) })
+    const at = number => {
+      const nows = rooms.map(indoorC => hour(number, { heatingSeason: true, coolingSeason: false, previousOperativeC: indoorC, externalAir: air(0), previousAir: air(indoorC) })), groups = both.map((machine, i) => machine.onUnits(nows[i])[0].group)
+      return both.map((machine, own) => machine.advance(nows[own], new Map([['one', { groups, own }]])))
+    }
+    at(1)
+    const [a, b] = at(2), coil = ({ units: [{ electricCoilsW }] }) => electricCoilsW
+    expect(coil(a)).toBeGreaterThan(1000)
+    expect(coil(b) / coil(a)).toBeCloseTo(3, 10)
+    expect(b.fansW / a.fansW).toBeLessThan(2.99)
+  })
   it('exchanges no heat while it blows no fresh air in, although it draws air out (AMB-386)', () => {
     // 20 °C as outdoors, and not 20 + 0.8 × (25 − 20) = 24.
     const { unit } = ventilation(unitOf({ extract: { terminals: [terminal(1000, 200)], ducts: tight } })).advance(hour(1, { inUse: false }))

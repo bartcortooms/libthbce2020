@@ -14,7 +14,7 @@ import { onPhoneChange, phone } from './studio/screen.ts'
 import { catchDrops, restoreFromLink } from './studio/open.ts'
 import { fillTabs } from './studio/variant-bar.ts'
 import { keepLater, keepOnLeaving, restoreSession } from './studio/session.ts'
-import { renderTop, renderVerdict, renderTabs } from './studio/head.ts'
+import { renderTop, renderVerdict, renderTabs, renderWait } from './studio/head.ts'
 import { renderRules } from './studio/rules-switch.ts'
 import { renderToast } from './studio/houses.ts'
 import { bindUndo, record } from './studio/history.ts'
@@ -82,7 +82,10 @@ on('language', () => {
   el('foot').setAttribute('aria-label', L('Réglages', 'Settings'))
   draw()
 })
-on('progress', renderBusy)
+on('progress', () => {
+  renderBusy()
+  safely('tabs', renderWait)
+})
 on('day', () => {
   safely('image', () => {
     renderNumbers()

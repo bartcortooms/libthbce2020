@@ -332,7 +332,7 @@ const read: Partial<Record<Code, string>> = {
   OFFICE_RECIRCULATION:
     'Une centrale à débit constant qui souffle de nouveau une partie de l’air repris (type 2, annexe III, § 6.3.3.4.3). La part d’air neuf dépend de l’heure et des températures (éq. 432 à 441). Aucune étude avec une telle centrale n’a encore été comparée (AMB-587).',
   OFFICE_UNIT_BY_NEED:
-    'Une centrale qui chauffe ou refroidit les locaux selon leur besoin, par la température de son air (type 3) ou par son débit (type 4). Pendant la période où le DH est compté, il n’y a ni chauffage ni refroidissement : le premier calcul de l’heure suffit (annexe III, § 6.3.3.1.5). Le Cep a aussi le second, avec les batteries (§ 6.3.3.5). Aucune étude avec une telle centrale n’a encore été comparée (AMB-595 et AMB-658).',
+    'Une centrale qui chauffe ou refroidit les locaux selon leur besoin, par la température de son air (type 3) ou par son débit (type 4). L’heure est calculée une seconde fois quand ses batteries chauffent ou refroidissent (annexe III, § 6.3.3.1.5 et 6.3.3.5). Aucune étude avec une telle centrale n’a encore été comparée (AMB-595 et AMB-658).',
   FRESH_SHARE_CONTRADICTED:
     'La part d’air neuf écrite pour la centrale (T_aux_AN) n’est pas celle de ses débits. Le texte de 2020 n’utilise pas ce champ : ses débits comptent (annexe III, éq. 393, AMB-587).',
   OFFICE_UNIT_CODE_UNUSED:
@@ -348,12 +348,16 @@ const read: Partial<Record<Code, string>> = {
   TEACHING_DH_ONE_STUDY: 'Le DH d’un seul bâtiment d’enseignement supérieur a été comparé avec ce calcul (AMB-485).',
   SCHOOL_YEAR_NOT_COMPARED:
     'Aucun DH ni Cep d’une école, d’un collège ou d’un lycée n’a encore été comparé avec ce calcul (AMB-570).',
+  OFFICE_FANS_NOT_COMPARED:
+    'Des brasseurs d’air dans un bâtiment sans logements. Ils suivent le texte, et aucune étude avec de tels brasseurs n’a encore été comparée (AMB-659).',
   CANTEEN_YEAR_NOT_COMPARED: 'Aucun DH ni Cep d’une cantine scolaire n’a encore été comparé avec ce calcul (AMB-642).',
   SPORTS_HALL_YEAR_NOT_COMPARED: 'Aucun DH ni Cep d’un gymnase n’a encore été comparé avec ce calcul (AMB-644).',
   NO_NOISE_CATEGORY:
     'Le fichier ne donne pas la catégorie de contraintes extérieures (Categorie_CE) : le DH maximal n’est donc pas connu. La date du permis sert quand même (AMB-571).',
   NO_CEP_OF_GROUPS:
     'Un autre groupe de la zone a des équipements dont l’énergie n’est pas calculée. Les groupes partagent leur air et peut-être leurs équipements : aucun d’eux n’a donc de Cep.',
+  PLANT_OF_SEVERAL_USES:
+    'La chaufferie ou la sous-station sert plusieurs usages du bâtiment. Ce qu’elle consomme à chaque heure dépend de ce que tous demandent : nous les calculons ensemble. Chacun compte selon ce qu’il demande, et la chaleur que l’équipement perd dans les locaux se partage selon les surfaces, ce que le texte ne dit pas clairement (annexe III, éq. 988 à 998, AMB-462). Aucune étude avec une telle production n’a encore été comparée.',
   SHARED_PLANT:
     'Des émetteurs électriques ou un ballon d’eau chaude servent plusieurs groupes. Chaque groupe reçoit sa part de l’électricité selon ce qu’il demande dans l’heure, et de la chaleur que perd un ballon selon sa surface (annexe III, éq. 988 à 998, AMB-492).',
   WATER_PIPE_LENGTHS:
@@ -368,6 +372,8 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier donne les valeurs de froid de la machine à d’autres températures que celles qu’il dit avoir choisies. Elles servent aux températures où elles se trouvent. Les autres s’en déduisent par les rapports par défaut (annexe III, § 8.23.3.5.1 et tableau 195, AMB-418).',
   OFFICE_PANELS:
     'Des panneaux solaires sur le bâtiment. Ils couvrent une part de chaque usage de l’électricité pendant l’heure où ils la produisent (annexe III, § 13.4.3, AMB-413).',
+  OFFICE_ELECTRIC_COIL:
+    'De l’électricité réchauffe l’air neuf dans une batterie de la centrale de ventilation. Elle compte dans le chauffage. Aucune étude avec une telle batterie n’a été comparée (annexe III, § 8.11 et 8.18, AMB-660).',
   PREHEATING_COIL:
     'La batterie qui préchauffe l’air soufflé pendant la saison de chauffage (annexe III, § 6.3.3.4.9.1).',
   OFFICE_CAR_PARKS:
@@ -394,6 +400,8 @@ const readInEnglish: Partial<Record<Code, string>> = {
     'For DH the heating is replaced by one electric emitter. It never runs in the period in which DH is counted (Annexe III §4.6.3 and §13.5).',
   MEAN_HOME:
     'Several homes described together. An average home is calculated: its DH and its consumption per m² are those of the whole.',
+  PLANT_OF_SEVERAL_USES:
+    'The boiler room or the substation serves several uses of the building. What it uses in each hour depends on what all of them ask for: we calculate them together. Each counts by what it asks for, and the heat that the equipment loses in the rooms is divided by floor area, which the text does not say clearly (Annexe III, Eqs. 988 to 998, AMB-462). No study with such a plant has been compared yet.',
   BUILDINGS_ON_ONE_PLANT:
     'The heating plant also serves other buildings of the file. What it uses in each hour depends on what all of them ask for: we calculate them together, and each keeps its own Cep (Annexe III, Eqs. 993 to 1004, AMB-256).',
   SHARED_ELECTRIC_GENERATOR:
@@ -966,6 +974,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       'codes of the file read in the order of the text, mean height of the rooms'
     )
   ],
+  OFFICE_FANS_NOT_COMPARED: () => [
+    L('Brasseurs d’air', 'Ceiling fans'),
+    L('aucune étude sans logements comparée', 'no study without homes compared')
+  ],
   CEILING_FAN_SHARE: () => [
     L('Part de la surface occupée, pour les brasseurs d’air', 'Part of the floor area in use, for the ceiling fans'),
     L('absente du fichier, valeur du tableau 257', 'missing in the file, value of Table 257')
@@ -1058,6 +1070,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
   RADIATOR_CLASS: () => [
     L('Variation spatiale des radiateurs', 'Variation in space of the radiators'),
     L('classe de l’air soufflé, telle qu’elle est dans le fichier', 'class for blown air, as it is in the file')
+  ],
+  PLANT_OF_SEVERAL_USES: () => [
+    L('Chauffage commun à plusieurs usages', 'Heating shared by several uses'),
+    L('calcul jamais comparé à une étude', 'calculation never compared with a study')
   ],
   CAR_PARK_VENTILATION: () => [
     L('Ventilateurs du parking', 'Fans of the car park'),
@@ -1178,6 +1194,7 @@ function ofEquipment(study: OpenedStudy): Otherwise[] {
     )
   ]
 }
+const bbioAlone = new Set<string>(['AIR_INLETS', 'CEILING_FANS'])
 /** Everything that is calculated otherwise than the file has it, or that it does not say. */
 export function otherwise(study: OpenedStudy): Otherwise[] {
   const { last, equipment, permit } = study,
@@ -1191,8 +1208,8 @@ export function otherwise(study: OpenedStudy): Otherwise[] {
     ...laterPermit(study).map(item => say(item, ['bbio', 'dh', 'cep'])),
     ...differences
       .filter(item => !unknown.includes(item) && !silent.has(item.code))
-      // DH and Cep have the inlets, and are not calculated with shutters worked by hand in the place of automatic ones.
-      .map(item => say(item, item.code === 'AIR_INLETS' || waits(item.code) ? ['bbio'] : ['bbio', 'dh', 'cep'])),
+      // DH and Cep have the inlets and the ceiling fans, and are not calculated with shutters worked by hand in the place of automatic ones.
+      .map(item => say(item, bbioAlone.has(item.code) || waits(item.code) ? ['bbio'] : ['bbio', 'dh', 'cep'])),
     ...(unknown.length
       ? [
           {
@@ -1267,10 +1284,7 @@ const onlyCep = new Set<string>([
   'WOOD_BOILER_DEFAULT_LOSS',
   'HEAT_NETWORK_READING',
   'HEATER_ORDER',
-  'CEILING_FAN_CODES',
   'SOLAR_PANEL_LOSS_SIGN',
-  'CEILING_FAN_SHARE',
-  'CEILING_FAN_CONTROLS',
   'SOLAR_PANEL_READING',
   'OUTDOOR_PLANT',
   'RADIATORS_WITH_COMPUTERS',
@@ -1507,8 +1521,22 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   SHARED_GENERATION: () => [
     L('un équipement commun à plusieurs usages', 'equipment shared by several uses'),
     L(
-      'Une chaudière, une pompe à chaleur, une sous-station ou un ballon sert cette partie du bâtiment et une autre. Nous ne savons pas encore partager ses pertes entre elles : ni l’une ni l’autre n’a donc de DH ici. Le Bbio n’en dépend pas.',
-      'A boiler, a heat pump, a substation or a tank serves this part of the building and another. We cannot divide its losses between them yet, so neither has a DH here. Bbio does not depend on it.'
+      'Ce qui chauffe cette partie du bâtiment en sert aussi une autre. Nous savons le calculer pour des chaudières et des réseaux de chaleur, si le fichier donne tout ce qu’il faut pour chaque partie. Ici, des valeurs manquent ou l’équipement est d’une autre sorte. Le Bbio n’en dépend pas.',
+      'What heats this part of the building also serves another. We can calculate that for boilers and heat networks, if the file gives all that is needed for each part. Here values are missing, or the equipment is of another kind. Bbio does not depend on it.'
+    )
+  ],
+  SHARED_PIPES: () => [
+    L('des canalisations communes à plusieurs usages', 'pipes shared by several uses'),
+    L(
+      'Les mêmes canalisations de chauffage ou d’eau chaude mènent à cette partie du bâtiment et à une autre. Nous ne savons pas encore partager leurs pertes. Le Bbio n’en dépend pas.',
+      'The same pipes for heating or hot water lead to this part of the building and to another. We cannot divide their losses yet. Bbio does not depend on them.'
+    )
+  ],
+  PLANT_WITHOUT_CEP: () => [
+    L('un chauffage commun à plusieurs usages', 'heating shared by several uses'),
+    L(
+      'Ce qui chauffe cette partie du bâtiment en sert aussi une autre. Nous les calculons avec le bâtiment entier, pour lequel il manque quelque chose. Le Bbio n’en dépend pas.',
+      'What heats this part of the building also serves another. We calculate them with the whole building, for which something is missing. Bbio does not depend on it.'
     )
   ],
   SHARED_WITH_OTHER_BUILDING: () => [
@@ -1713,8 +1741,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_PREHEATING: () => [
     L('le préchauffage de l’air soufflé', 'the preheating of the supplied air'),
     L(
-      'Une batterie réchauffe l’air soufflé. Nous ne savons la calculer que sur un réseau de chaleur, sur des chaudières ou sur des machines à circuits d’eau, avec ses températures et son circuit d’eau dans le fichier, et dans une seule des centrales qui servent les mêmes locaux.',
-      'A coil warms the supplied air. We can only calculate it on a heat network, on boilers or on machines with water circuits, with its temperatures and its water circuit in the file, and in only one of the units that serve the same rooms.'
+      'Une batterie réchauffe l’air soufflé. Nous ne savons la calculer que si elle est électrique ou sur un réseau de chaleur, sur des chaudières ou sur des machines à circuits d’eau, avec ses températures et son circuit d’eau dans le fichier. Une batterie à eau ne peut être que dans une centrale qui sert un seul groupe de locaux.',
+      'A coil warms the supplied air. We can only calculate it if it is electric, or on a heat network, on boilers or on machines with water circuits, with its temperatures and its water circuit in the file. A coil on water can only be in a unit that serves one group of rooms.'
     )
   ],
   OFFICE_WATER: () => [
@@ -1811,8 +1839,8 @@ const why: Partial<Record<Code, (note: { readonly spaces?: readonly number[] }) 
   OFFICE_CEILING_FANS: () => [
     L('des brasseurs d’air', 'ceiling fans'),
     L(
-      'Des brasseurs d’air, que nous ne calculons pas encore dans un bâtiment sans logements.',
-      'Ceiling fans, which we do not calculate in a building without homes yet.'
+      'Des brasseurs d’air que nous ne calculons pas : dans des locaux climatisés, pour la nuit, sans valeurs lisibles, dans des pièces d’au moins 3 m de haut en moyenne, ou dans plus de pièces que l’annexe III n’en compte d’occupées.',
+      'Ceiling fans that we do not calculate: in cooled rooms, for the night, without readable values, in rooms of 3 m or more on average, or in more rooms than Annexe III counts as in use.'
     )
   ],
   OFFICE_SUNLIT_SPACE: () => [

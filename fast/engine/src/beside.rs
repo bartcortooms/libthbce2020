@@ -10,7 +10,8 @@
 //! May be left out: the list of equipment beside that of the groups. Each has:
 //! 1. The number of its group, counted from 0 through the whole building. A group can have several.
 //! 2. The part of the heat for the rooms that it is asked for: `Rat_eff_ch / (1 - P_per)` of its emitter, 0 if it only makes hot water. The heat asked for each W to the rooms, the last number of the emitter of the group, is the sum over all its emitters:
-//!    what the parts here leave of it is for the first equipment of the group, or for the generation, the pipes or the machine for air that heats the group.
+//!    what the parts here leave of it is for the first equipment of the group, or for the generation, the pipes, the machine for air or the warm coil of a ventilation unit that heats the group. Of such a coil it is
+//!    `Qsys_ch` of Table 61 (p. 344), what the emitter on the unit asks for: the same part of the need in every hour (Eq. 810, p. 524), also in an hour in which the unit cannot give it. The heat that is then missing waits for the generation of the coil.
 //! 3. The number n of equal ones, a whole number from 1 on. It is that of this kind alone, and may differ from the number of homes of the group and of the other kinds.
 //! 4. The equipment of one of them, as `flat_plant::heaters` reads it, from the flag of the ground heat exchanger to the heaters. Everything is of one: litres a week, what the hot water pipes lose (W/K), the tank, powers, pipes and flows.
 //!    With 0 in 2 give the heaters 0. If it makes no hot water give 0 litres and the heater 4, an electric one without a tank, as in item 4 of a group in `flat_building_cep.rs`.
@@ -152,12 +153,10 @@ pub(crate) fn shares_of_losses(r: &mut Reader, mut of: Vec<Option<&mut f64>>, be
 pub(crate) struct Cooled<'a> {
     /// The emitter for cooling, `equivalent-cooling-emitter-of-a-group`, if something cools the group.
     pub cold: Option<&'a Emitter>,
-    /// The coil of a ventilation unit cools the rooms.
-    pub by_unit: bool,
     /// Only equipment beside the first cools the group.
     pub alone: bool,
     pub clock: CoolingClock,
-    /// The coil of what cools it first.
+    /// The coil in the air of the rooms of what cools it first.
     pub coil: Option<Coil>,
     /// Its other parts on generations.
     pub links: &'a [ColdLink],
@@ -195,8 +194,8 @@ pub(crate) fn cooling(r: &mut Reader, beside: &mut [Beside], groups: &[Cooled]) 
             let machine = pump_use(r, Machine::CoolingAir)?;
             let b = &mut beside[at];
             let of = &groups[b.group];
-            let Some(cold) = of.cold.filter(|_| !of.by_unit && b.cold.is_none()) else {
-                return Err("BESIDE: equipment cools twice, or beside the cold coil of a ventilation unit, whose part of the cooling is not known, or in a group without an emitter for cooling".into());
+            let Some(cold) = of.cold.filter(|_| b.cold.is_none()) else {
+                return Err("BESIDE: equipment cools twice, or in a group without an emitter for cooling".into());
             };
             if !(rooms > 0.0 && asked >= rooms) {
                 return Err("BESIDE: equipment that cools needs a part of the cooling above 0, and cold for it that is not below that part".into());
@@ -240,8 +239,6 @@ pub(crate) struct Host<'a> {
     pub asked: &'a mut f64,
     /// Its first equipment.
     pub own: Option<&'a mut Equipment>,
-    /// The coil of a ventilation unit heats the rooms.
-    pub by_unit: bool,
 }
 
 /// Heaters without an end: those that the numbers of `flat_plant::heaters` have for no heating.
@@ -281,9 +278,6 @@ pub(crate) fn read(rules: &Rules, r: &mut Reader, mut groups: Vec<Host>, cools: 
             return Err("BESIDE: a floor that the ground cools stands in the first equipment of a group".into());
         }
         if part > 0.0 {
-            if host.by_unit {
-                return Err("BESIDE: heaters beside the warm coil of a ventilation unit, whose part of the heating is not known".into());
-            }
             let left = *host.asked - part;
             if !(left > 1e-9) {
                 return Err("BESIDE: the parts of the heating leave nothing for the first equipment of the group".into());

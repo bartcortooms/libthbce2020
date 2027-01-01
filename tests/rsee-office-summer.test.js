@@ -104,6 +104,27 @@ describe('the ducts of a unit outside the heated rooms', () => {
   })
 })
 
+// AMB-659. The office has 100 m², and its people use 0.7 of it (Table 257).
+describe('ceiling fans', () => {
+  const fans = (changes, text = file) => importRseeOffice(change(text, ['<Groupe>', `<Groupe><Brasseur_Air_Collection><Brasseur_Air>${Object.entries({ Index: 1, Name: 'MARKER', Nb: 4, Rat_surf: 0.5, Rat_Us: 0.7, Us: 1, Mode_gestion_brasseur: 1,
+    Delta_theta_op_auto_thermostat: '0.5 3 1.5', Theta_op_dec_auto: 20, Type_Qv_air_max: 1, Qv_air_max: 9000, Type_P_elec_max: 2, P_elec_max: 30, ...changes }).map(([name, value]) => `<${name}>${value}</${name}>`).join('')}</Brasseur_Air></Brasseur_Air_Collection>`]))
+  it('are read for the day, with their rooms and control', () => {
+    const { declaration, mapped, approximated, blockers } = fans(), { area, volume } = declaration.building.zones[0].groups[0]
+    expect(codes(blockers)).toEqual([])
+    expect(declaration.officeEquipment.ceilingFans).toEqual([{ id: 'fan-1', count: 4, roomsAreaM2: 0.5 * area, ceilingHeightM: volume / area, control: 'THERMOSTAT', differences: { stopDropK: 0.5, fullSpeedRiseK: 3, startRiseK: 1.5 },
+      maxFlowM3PerHour: 9000, maxPowerW: 30, flowStatus: 'JUSTIFIED', powerStatus: 'DECLARED' }])
+    expect(codes(mapped)).toContain('CEILING_FANS_READ')
+    expect(codes(approximated)).toEqual(expect.arrayContaining(['CEILING_FAN_CODES', 'CEILING_FAN_CONTROLS', 'OFFICE_FANS_NOT_COMPARED']))
+  })
+  it.each([['for the night', { Us: 0 }], ['in more rooms than are in use', { Rat_surf: 0.71, Nb: 40 }], ['with another part in use', { Rat_Us: 0.6 }], ['with an unknown control', { Mode_gestion_brasseur: 3 }]])('stop the calculation %s', (_, changes) => {
+    expect(codes(fans(changes).blockers)).toEqual(['OFFICE_CEILING_FANS'])
+  })
+  it('stop it in a cooled group (p. 993), and count for nothing when there are none', () => {
+    expect(codes(fans({}, change(file, ['<Is_Climatise>0<', '<Is_Climatise>1<'])).blockers)).toContain('OFFICE_CEILING_FANS')
+    expect(fans({ Nb: 0 }).declaration).toEqual(importRseeOffice(file).declaration)
+  })
+})
+
 it('reads a unit that blows air from the rooms in again, and names a share that its flows contradict (AMB-587)', () => {
   const again = recirculating(file), { declaration, approximated } = importRseeOffice(again), { unit } = declaration.officeEquipment.ventilation
   // The code of its outlets for control by people does not count (p. 337).

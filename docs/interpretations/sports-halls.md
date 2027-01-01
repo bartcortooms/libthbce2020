@@ -71,6 +71,6 @@ We have seen no study file with a sports hall or a canteen. What follows rests o
   - *Misprint.* Page 229 says « Vol-local = 1 » for a large volume, the reverse of Type_volume in Tableau 35 and on p. 242. We follow the last two, which speak of the window.
   - *Doubt:* small.
 - **AMB-506 · Several uses in one building of a study file** (§4.2.3, p. 65, §5.5, p. 161, and Eqs. 2375 to 2378). `importRseeUses` reads each use as if it were alone, and `simulateBbioParts` adds their needs up over all floor areas, as for homes beside offices ([AMB-460](zones.md)). Each use is one zone, and homes can be two zones of flats.
-  - *Refused:* several zones of one use beside other uses, a sunlit space that touches two uses (AMB-461), and any use that is not calculated. The date of the permit has to suit every part, so a school of 2023 with a canteen is refused: the rules for canteens began on 1 May 2026.
+  - *Refused:* several zones of one use beside other uses, a sunlit space that touches two uses (AMB-461), and any use that is not calculated. A file has one date of the permit, which has to suit every part, so a school of 2023 with a canteen is refused: the rules for canteens began on 1 May 2026.
   - *DH and Cep* need the equipment of each use: [AMB-647 to AMB-649](zones.md#several-uses-in-one-building).
   - *Doubt:* small for the sum, the same as for homes and offices.

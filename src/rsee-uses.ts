@@ -5,11 +5,11 @@ import { projectArea } from './rsee-car-park.js'
 import type { RseeEnergyImport, RseeEnergyOptions } from './rsee-energy.js'
 import { importRseeGroups, type RseeZoneOfGroups } from './rsee-groups.js'
 import { roomsOf, saidOf, type UseOfRooms } from './rsee-office.js'
-import { importRseeOfficeGroups, type RseeOfficeGroupsImport, type RseeOfficeImport } from './rsee-office-summer.js'
+import { officeGroupsIn, type RseeOfficeGroupsImport, type RseeOfficeImport } from './rsee-office-summer.js'
 import { bbioPartOf, plain } from './rsee-parts.js'
 import { liftsOf } from './rsee-lifts.js'
 import { Records } from './rsee-records.js'
-import { fileOf, sharedBy, shareSunlitSpace, sideOf, type Side, type Site } from './rsee-sides.js'
+import { commonGenerations, fileOf, sharedBy, sharesPipes, shareSunlitSpace, sideOf, type Side, type Site } from './rsee-sides.js'
 import { groupsOf, importHousing, optionalOf, readStudy, refuse, resultsOf, zonesOf, type RseeFileResults, type RseeImport } from './rsee.js'
 import type { XmlNode } from './rsee-xml.js'
 import { importRseeZones } from './rsee-zones.js'
@@ -18,10 +18,15 @@ import { prepareLifts, type LiftInstallation, type LiftZone, type LiftZoneOfRoom
 import type { BioclimaticDeclaration, StudyDeclaration } from './house.js'
 import type { BbioPartsWithoutLimit } from './parts.js'
 import type { ZoneOfUse } from './uses.js'
+import { boilerIn } from './common-plant.js'
+import { plantsOfUses } from './uses-on-one-plant.js'
 
 const wording = {
   // Why a use has no DH.
-  SHARED_GENERATION: 'A boiler, a heat pump, a substation or a tank serves this use and another. How it divides its losses between them is not calculated yet, so neither has a DH (Annexe III §8.17.3, AMB-462).',
+  SHARED_GENERATION: 'What heats this use also serves another. That is calculated for boilers and heat networks, when the file says all that they need in each of these uses. Here it does not, or the equipment is of another kind, so none of these uses has a DH (Annexe III §8.17.3, AMB-462).',
+  SHARED_PIPES: 'The same pipes lead from the common generation to this use and to another. How they divide their losses is not calculated, so neither has a DH (AMB-462).',
+  PERMIT_DATE: 'Homes share what heats them with this use or are this use, and the file gives no date of the building permit, or one before 2022. The consumption of homes needs it, and the uses on one plant are calculated together. Pass permitDepositDate when the file holds none (AMB-462).',
+  PLANT_WITHOUT_CEP: 'What heats this use also serves another. They are calculated together with the whole building, and that lacks something (see `withoutCep`), so this use has no DH either (AMB-462).',
   SHARED_WITH_OTHER_BUILDING: 'A boiler, a heat pump, a substation or a tank serves this use and another building of the file. That is calculated for homes only, so this use has no DH (AMB-462).',
   UNCLEAR_GENERATION: 'The file does not say what a boiler, a heat pump or a tank of this building serves: no emitter and no tap leads to it. It may serve every use, so none has a DH (AMB-462).',
   SHARED_VENTILATION: 'A ventilation system serves this use and another. That is not calculated yet, so neither has a DH (AMB-462).',
@@ -49,6 +54,8 @@ export interface RseeUse {
   readonly homes?: readonly Pick<RseeZoneOfGroups, 'energy' | 'options'>[]
   /** Only of the other uses: each group with its study, as `importRseeOfficeGroups` gives them. Without groups when `blockers` holds anything. */
   readonly rooms?: Omit<RseeOfficeGroupsImport, 'envelope'>
+  /** Boilers or a heat network serve this use and another. Its DH then comes only from `studies`, which `simulateUses` calculates together (AMB-462). The studies of homes say so with `servesOtherUses`, and have none in `summer`. */
+  readonly onCommonPlant?: true
   /** Why this use has no DH: equipment that serves others too, or may do so. A group can have blockers of its own. */
   readonly blockers: readonly RseeUsesNote[]
 }
@@ -92,10 +99,10 @@ function zonesByUse(ledger: Ledger, zones: readonly XmlNode[], label: string): M
   return found
 }
 
-/** What of the equipment of a use serves others too. Homes look at the other buildings themselves. */
+/** What of the equipment of a use serves others too. Homes look at the other buildings themselves. Whether a common generation is calculated follows once all uses are read. */
 function blockersOf(site: Site, own: Side, use: RseeBuildingUse): RseeUsesNote[] {
   const { withUses, withOtherBuildings, unclear, ventilation } = sharedBy(site, own)
-  return [...(withUses ? [note('SHARED_GENERATION', { count: withUses })] : []), ...(withOtherBuildings && use !== 'homes' ? [note('SHARED_WITH_OTHER_BUILDING', { count: withOtherBuildings })] : []),
+  return [...(withUses > 1 ? [note('SHARED_GENERATION', { count: withUses })] : []), ...(withUses && sharesPipes(site, own) ? [note('SHARED_PIPES')] : []), ...(withOtherBuildings && use !== 'homes' ? [note('SHARED_WITH_OTHER_BUILDING', { count: withOtherBuildings })] : []),
     ...(unclear ? [note('UNCLEAR_GENERATION', { count: unclear })] : []), ...(ventilation ? [note('SHARED_VENTILATION')] : [])]
 }
 
@@ -167,7 +174,7 @@ function readUse(site: Site, own: Side, use: RseeBuildingUse, options: RseeEnerg
     const envelope = plain(importHousing(xml, plainOptions))
     return { use, envelope, homes: blockers.length ? [] : homesIn(xml, envelope, { ...plainOptions, ...(permitDepositDate && { permitDepositDate }) }, areaM2), blockers }
   }
-  const { envelope, groups, options: together } = importRseeOfficeGroups(xml, plainOptions)
+  const { envelope, groups, options: together } = officeGroupsIn(xml, plainOptions, sharedBy(site, own).withUses > 0)
   const read = groups.map(group => ({ ...group, envelope: plain(group.envelope), ...(group.declaration && { declaration: withProjectArea(group.declaration, areaM2) }) }))
   return { use, envelope: plain(envelope), rooms: blockers.length ? { groups: [], options: {} } : { groups: read, options: together }, blockers }
 }
@@ -180,6 +187,54 @@ function studiesOf({ use, homes, rooms }: RseeUse): RseeStudiesOfUse | undefined
   return { id: use, zones: zones as RseeStudiesOfUse['zones'] }
 }
 
+type OfRooms = NonNullable<BioclimaticDeclaration['officeEquipment']>
+const declaredIn = (use: RseeUse): readonly (StudyDeclaration | BioclimaticDeclaration)[] => studiesOf(use)?.zones.flatMap(({ groups }) => groups) ?? []
+/** Homes that say that their boiler or network also serves another use, so that nobody calculates them without it. */
+function marked(declaration: StudyDeclaration): StudyDeclaration {
+  const boiler = boilerIn(declaration)?.boiler, { installation } = declaration
+  return { ...declaration, installation: { ...installation, components: installation.components.map(component => component === boiler ? { ...boiler, installation: { ...boiler.installation, servesOtherUses: true } } as typeof component : component) } }
+}
+/** The same for one group. The study for its DH alone can have equipment that stands for the plant, so there is none. */
+function onPlantOfUses({ declaration, summer, ...read }: RseeEnergyImport): RseeEnergyImport {
+  const { declaration: alone, ...known } = summer
+  void alone
+  return { ...read, ...(declaration && { declaration: marked(declaration) }), summer: known }
+}
+/** The rooms of a use on the common plant with this name. */
+function namedOn(use: RseeUse, sharedAs: string, connection: 'PERMANENT' | 'ISOLATABLE'): RseeUse {
+  if (!use.rooms) return { ...use, homes: use.homes!.map(zone => ({ ...zone, energy: zone.energy.map(onPlantOfUses) })), onCommonPlant: true }
+  const groups = use.rooms.groups.map(group => {
+    const own = group.declaration?.officeEquipment, heating = own?.heating
+    return !heating || (heating.kind !== 'BOILER' && heating.kind !== 'HEAT_NETWORK') ? group : { ...group, declaration: { ...group.declaration!, officeEquipment: { ...own, heating: { ...heating, sharedAs, connection } } as OfRooms } }
+  })
+  return { ...use, rooms: { ...use.rooms, groups }, onCommonPlant: true }
+}
+/** These uses on their common generation, or nothing when it is not calculated for them. */
+function onOnePlant(uses: readonly RseeUse[], name: string, isAlwaysConnected: boolean): RseeUse[] | undefined {
+  const homes = uses.find(use => use.homes), [flat] = homes ? declaredIn(homes) : [], boiler = flat && 'installation' in flat ? boilerIn(flat)?.boiler : undefined
+  if (homes && !boiler) return undefined
+  const named = uses.map(use => namedOn(use, boiler?.installation.generator.generationId ?? name, isAlwaysConnected ? 'PERMANENT' : 'ISOLATABLE')), placed = named.flatMap((use, i) => declaredIn(use).map(study => ({ use: i, path: use.use, study })))
+  if (named.some(use => !declaredIn(use).length)) return undefined
+  try {
+    const plants = plantsOfUses(placed, () => 'the same')
+    return plants.length === 1 && plants[0]!.uses.length === uses.length ? named : undefined
+  } catch { return undefined }
+}
+/** Without the equipment that is calculated with that of others alone. */
+const blockedBy = (use: RseeUse, code: RseeUsesCode): RseeUse => {
+  const { use: name, envelope, blockers } = use
+  return { use: name, envelope, ...(use.homes ? { homes: [] } : { rooms: { groups: [], options: {} } }), blockers: blockers.length ? blockers : [note(code, code === 'SHARED_GENERATION' ? { count: 1 } : {})] }
+}
+/** The homes lack nothing but the date of the permit. */
+const needsDate = ({ homes }: RseeUse) => homes?.some(({ energy }) => energy.some(({ blockers }) => blockers.length > 0)) === true && homes.every(({ energy }) => energy.every(({ blockers }) => blockers.every(({ code }) => code === 'PERMIT_DATE')))
+/** The uses with what heats several of them named alike, or with the reason why it is not calculated. */
+function withCommonPlants(site: Site, uses: readonly RseeUse[]): readonly RseeUse[] {
+  return commonGenerations(site).reduce<readonly RseeUse[]>((all, { index, isAlwaysConnected, sides }) => {
+    const on = all.filter((_, i) => sides.includes(site.sides[i]!)), isFree = on.every(({ blockers }) => !blockers.length), named = isFree && isAlwaysConnected !== undefined ? onOnePlant(on, 'common-generation-' + index, isAlwaysConnected) : undefined
+    return all.map(use => !on.includes(use) ? use : named?.[on.indexOf(use)] ?? blockedBy(use, isFree && on.some(needsDate) ? 'PERMIT_DATE' : 'SHARED_GENERATION'))
+  }, uses)
+}
+
 /** Why the building has no Cep. */
 function withoutCepOf(site: Site, uses: readonly RseeUse[], areasKnown: boolean, hasLifts: boolean): RseeUsesNote[] {
   const { input, building, ledger } = site, missing = uses.filter(use => !studiesOf(use)).map(({ use }) => use), records = new Records(input, building, site.sides[0]!.zones[0]!, groupsOf(ledger, site.sides[0]!.zones[0]!)[0]!)
@@ -190,7 +245,7 @@ function withoutCepOf(site: Site, uses: readonly RseeUse[], areasKnown: boolean,
 /**
  * Import a building with several uses: homes, offices, schools, higher education, municipal and school sports halls and school canteens. Each use is one
  * zone, and homes can be two zones of flats. Give `bbio` to `simulateBbioParts` (AMB-506), and `studies` to `simulateUses` for the DH of each use and the
- * Cep of the building (AMB-649). Without `studies`, a use without `blockers` has its DH alone, with `simulateGroups`.
+ * Cep of the building (AMB-649). A use without `blockers` and not on a common plant also has its DH alone, with `simulateGroups`.
  */
 export function importRseeUses(xml: string, options: RseeEnergyOptions = {}): RseeUsesImport {
   const ledger = new Ledger(), { input, buildings, results, joined } = readStudy(xml, ledger), position = options.building ?? 0, building = buildings[position], label = 'Building ' + (position + 1)
@@ -203,7 +258,8 @@ export function importRseeUses(xml: string, options: RseeEnergyOptions = {}): Rs
     refuse('UNSUPPORTED_ELEMENT', 'A sunlit space (Espace_Tampon_Solarise) touches several uses of the building. Its temperature follows from all of them in every hour (Annexe III Eq. 108), and they are calculated one after the other (AMB-461).')
   }
   const id = options.id ?? 'rsee-building-' + (position + 1), [[, [zone]]] = found as [[RseeBuildingUse, [XmlNode]]], areaM2 = projectArea(new Records(input, building, zone, groupsOf(ledger, zone)[0]!))
-  const areCommon = hasCommonLift(site), read = found.map(([use], i) => readUse(site, site.sides[i]!, use, { ...options, building: position, id: id + '-' + use }, areaM2, areCommon)), lifts = areCommon ? commonLifts(site, read) : undefined, uses = lifts ? read.map(use => useWithLifts(use, lifts)) : read
+  const areCommon = hasCommonLift(site), read = withCommonPlants(site, found.map(([use], i) => readUse(site, site.sides[i]!, use, { ...options, building: position, id: id + '-' + use }, areaM2, areCommon))), lifts = areCommon ? commonLifts(site, read) : undefined, known = lifts ? read.map(use => useWithLifts(use, lifts)) : read,
+    isWhole = !withoutCepOf(site, known, areaM2 !== undefined, !areCommon || lifts !== undefined).length, uses = known.map(use => use.onCommonPlant && !isWhole ? blockedBy(use, 'PLANT_WITHOUT_CEP') : use)
   const parts = uses.map(({ use, envelope }) => bbioPartOf(envelope, use)), withoutCep = withoutCepOf(site, uses, areaM2 !== undefined, !areCommon || lifts !== undefined), dry = uses.filter(({ rooms }) => rooms?.groups.some(isDry)).map(({ use }) => use)
   const fileResults = resultsOf(results, ledger.text(building, 'Index'), position, joined.has(building))
   return {

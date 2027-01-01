@@ -1,15 +1,19 @@
-// The Cep of a building whose solar panels serve several uses: what the panels give to one of them in an hour depends on what
-// all of them use (AMB-652). So all are calculated together. It is calculated in the worker.
-import { simulateUses } from '../../dist/index.js'
+// The year of a building in which one thing serves several uses: solar panels, whose Cep depends on what all of them use in the hour
+// (AMB-652), or boilers or a heat network, on which the DH depends too (AMB-462). So all are calculated together, in the worker.
+import { simulate, simulateUses } from '../../dist/index.js'
 import { amountsOf, energyOf, homesIn } from './building-energy.ts'
 import { curvesOf } from './curves.ts'
 import { hasOfficeDh, prepare } from './compile.ts'
 import { amountsOfOfficeGroups, amountsOfOffices, energyOfOfficeGroups, energyOfOffices } from './office-energy.ts'
 import { isInParts, partsInZones, prepareParts } from './parts.ts'
-import { isOneMachine } from './parts-year.ts'
+import { addHighest, isOneMachine, partYear, yearOfParts } from './parts-year.ts'
+import { besideOf, hasCepBeside, isLeftOpen } from './uses.ts'
+import { inTurn } from './in-turn.ts'
+import type { Sharing } from './in-turn.ts'
 import type {
   BioclimaticDeclaration,
   Climate,
+  ComfortHour,
   GroupsReport,
   HourlyResults,
   Progress,
@@ -19,7 +23,7 @@ import type {
   UseOfBuilding
 } from '../../dist/index.js'
 import type { Amounts } from './building-energy.ts'
-import type { AnnualReport, BuildingCep, Curves, Declared } from './types.ts'
+import type { AnnualReport, BuildingCep, Curves, Declared, Figure, PartYear, Rules } from './types.ts'
 
 /** The solar panels of a building with several uses stand in the declaration of each. */
 export const isUnderPanels = ({ finalEnergy }: Pick<AnnualReport, 'finalEnergy'>) =>
@@ -29,7 +33,8 @@ interface Asked {
   assume: (study: Study) => Study
   /** The hours of the part on screen are wanted for a picture. */
   hours: boolean
-  progress?: ((progress: Progress) => void) | undefined
+  /** How much of all uses together is calculated. */
+  progress?: Sharing | undefined
 }
 interface PanelsYear {
   /** The figures of the part on screen. */
@@ -86,39 +91,124 @@ function ofPart(
     energy: withHours ? energyOf(members) : undefined
   }
 }
+type Together = Awaited<ReturnType<typeof simulateUses>>
+/** What the figures of the building and of the part on screen are, from a year of all uses. */
+function energyIn(house: Declared, { uses: [mine], cep, cepNr, areaM2 }: Together): PanelsYear {
+  const { amounts, energy } = ofPart(house, mine.zones, mine),
+    rows = mine.zones.length === 1 && mine.zones[0].groups.length === 1 ? mine.zones[0].groups[0].hours?.energy : []
+  return {
+    amounts,
+    building:
+      cep?.status === 'computed' && cepNr?.status === 'computed'
+        ? { cep: cep.value, cepNr: cepNr.value, areaM2 }
+        : undefined,
+    curves: energy ? { energy } : {},
+    energy: rows?.length ? rows : undefined
+  }
+}
+
+export interface PlantYear {
+  report: AnnualReport
+  hours: HourlyResults | undefined
+  /** The summer of each part of the use on screen, where it has parts. */
+  summers: (readonly ComfortHour[] | undefined)[]
+  parts?: (PartYear | undefined)[]
+  curves: Pick<Curves, 'energy'>
+}
+/** The Bbio of the part on screen, which depends on nothing else. */
+async function envelopeYear(
+  house: Declared,
+  climate: Climate,
+  assume: Asked['assume'],
+  days?: readonly number[],
+  progress?: (progress: Progress) => void
+) {
+  if (isInParts(house))
+    return yearOfParts(house, climate, { figs: ['bbio'], assume, ...(days && { days }), ...(progress && { progress }) })
+  const { hours, ...report } = await simulate(assume(prepare(house, climate)), {
+    indicators: ['bbio'],
+    ...(days ? { hours: 'all' as const, heatBudget: true, heatBudgetDays: days } : {}),
+    ...(progress && { progressEvery: 'day', onProgress: progress })
+  })
+  return { report: report as AnnualReport, hours }
+}
+/** The year of the part on screen where boilers or a heat network serve several uses of its building. `days`: with its hours and pictures. */
+export async function yearOnCommonPlant(
+  house: Declared,
+  climate: Climate,
+  rules: Rules,
+  {
+    assume,
+    figs,
+    days,
+    progress
+  }: Pick<Asked, 'assume'> & {
+    figs: readonly Figure[]
+    days?: readonly number[]
+    progress?: (progress: Progress) => void
+  }
+): Promise<PlantYear> {
+  const { report, hours: needs } = await envelopeYear(house, climate, assume, days, progress),
+    houses = [house, ...besideOf(house)!.map(({ declaration }) => declaration as Declared)],
+    cepToo = figs.includes('cep') && hasCepBeside(house) && !isLeftOpen(house, rules),
+    none: PlantYear = { report, hours: needs, summers: [], curves: {}, ...(isInParts(house) ? { parts: [] } : {}) },
+    done = { bbio: 0, dh: 0, thc: 0 }
+  if (!cepToo && !figs.includes('dh')) return none
+  try {
+    const year = await simulateUses(
+        houses.map((own, i) => useFrom(own, climate, assume, String(i))),
+        {
+          indicators: cepToo ? ['dh', 'finalEnergy', 'cep', 'cepNr'] : ['dh'],
+          ...(days ? { hours: 'all' as const } : {}),
+          progressEvery: 'day',
+          // Uses on one plant are announced once. Another use has its years after them.
+          onProgress({ mode, completed, total }) {
+            done[mode] = Math.max(done[mode], completed)
+            progress?.({ mode, completed: done[mode], total })
+          }
+        }
+      ),
+      reports = year.uses[0].zones.flatMap(({ groups }) => groups)
+    addHighest(report, reports)
+    const { amounts, building, curves, energy } = cepToo ? energyIn(house, year) : ({ curves: {} } as PanelsYear)
+    Object.assign(report, amounts, building && { cepOfBuilding: building })
+    if (isInParts(house))
+      return { ...none, summers: reports.map(({ hours }) => hours?.comfort), parts: reports.map(partYear), curves }
+    return {
+      ...none,
+      hours: needs && { ...needs, comfort: reports[0].hours?.comfort ?? [], energy: energy ?? [] },
+      curves
+    }
+  } catch (error) {
+    // The library refuses them together. The Bbio stays.
+    console.warn(error)
+    return none
+  }
+}
+
 /** The part on screen comes first, and then what stands beside it. Nothing when the library refuses them together. */
 export async function yearUnderPanels(
   houses: readonly [Declared, ...BioclimaticDeclaration[]],
   climate: Climate,
   { assume, hours, progress }: Asked
 ): Promise<PanelsYear | undefined> {
-  const count = houses.length
-  let done = 0
+  // Each use has a year of its summer and one of its energy, which a zone announces for itself.
+  const told = houses.map((house, i) =>
+    inTurn(isInParts(house) ? 2 * partsInZones(house).length : 2, (share, hour) =>
+      progress?.((i + share) / houses.length, hour)
+    )
+  )
   try {
-    const { uses, cep, cepNr, areaM2 } = await simulateUses(
+    const year = await simulateUses(
       houses.map((house, i) => useFrom(house, climate, assume, String(i))),
       {
         indicators: ['finalEnergy', 'cep', 'cepNr'],
         ...(hours ? { hours: 'all' as const } : {}),
-        // Each use has several years, which are one to the page.
-        onProgress({ completed, total }, use) {
-          done = Math.max(done, (Number(use) + completed / total) / count)
-          progress?.({ mode: 'thc', completed: done * total, total })
-        }
+        progressEvery: 'day',
+        onProgress: (step, use) => told[Number(use)](step)
       }
     )
-    const [mine] = uses,
-      { amounts, energy } = ofPart(houses[0], mine.zones, mine),
-      rows = mine.zones.length === 1 && mine.zones[0].groups.length === 1 ? mine.zones[0].groups[0].hours?.energy : []
-    return {
-      amounts,
-      building:
-        cep?.status === 'computed' && cepNr?.status === 'computed'
-          ? { cep: cep.value, cepNr: cepNr.value, areaM2 }
-          : undefined,
-      curves: energy ? { energy } : {},
-      energy: rows?.length ? rows : undefined
-    }
+    return energyIn(houses[0], year)
   } catch (error) {
     console.warn(error)
     return

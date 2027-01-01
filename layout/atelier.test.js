@@ -868,9 +868,10 @@ describe('The files', () => {
         expect((await bars()).length).toBe(3)
         await page.locator('#tab-dh').click()
         expect(await page.locator('#image .reasons').innerText()).toMatch(
-          { fr: /sert cette partie du bâtiment et une autre/, en: /serves this part of the building and another/ }[
-            language
-          ]
+          {
+            fr: /chauffe cette partie du bâtiment en sert aussi une autre/,
+            en: /heats this part of the building also serves another/
+          }[language]
         )
         await sound(page, 'no dh')
         expect(errors).toEqual([])
@@ -1085,10 +1086,7 @@ describe('A year on its way', () => {
           state = {
             waits,
             headline: text('#headline'),
-            tabs: ['bbio', 'dh', 'cep'].map(key => [
-              document.querySelector('#tab-' + key).classList.contains('ahead'),
-              text('#value-' + key)
-            ])
+            tabs: ['bbio', 'dh', 'cep'].map(key => text('#value-' + key))
           }
         if (JSON.stringify(state) !== JSON.stringify(window.states.at(-1))) window.states.push(state)
       }
@@ -1104,14 +1102,17 @@ describe('A year on its way', () => {
     await calculated(page)
     const states = await page.evaluate(() => window.states),
       waiting = states.filter(({ waits }) => waits),
-      ahead = ({ tabs }) => tabs.map(([early]) => early).join(),
-      [first, last] = [states[0], states.at(-1)]
-    expect([...new Set(waiting.map(ahead))]).toEqual(['false,false,false', 'true,false,false', 'true,true,false'])
+      [first, last] = [states[0], states.at(-1)],
+      exact = ({ tabs }) => tabs.map((value, i) => value === last.tabs[i]).join()
+    expect([...new Set(waiting.map(exact))]).toEqual(['false,false,false', 'true,false,false', 'true,true,false'])
     for (const { headline, tabs } of waiting) {
       expect(headline).toBe(first.headline)
-      tabs.forEach(([early, value], i) => expect(value).toBe((early ? last : first).tabs[i][1]))
+      // Until it is exact a figure is that of the house before, for a moment none, or an estimate.
+      tabs.forEach((value, i) => {
+        if (value !== last.tabs[i] && value !== first.tabs[i]) expect(value).toMatch(/^(≈.*|\s*)$/)
+      })
     }
-    expect(last.tabs[0][1]).not.toBe(first.tabs[0][1])
+    expect(last.tabs[0]).not.toBe(first.tabs[0])
     expect(errors).toEqual([])
     await close()
   })
@@ -3446,19 +3447,16 @@ describe('The plan of the visitor’s house', () => {
       })
       await page.locator('#plan-length-m0').fill('10,4')
       await page.keyboard.press('Tab')
-      await page.waitForFunction(() => getComputedStyle(document.querySelector('.tabValue')).opacity < 0.6)
-      // Pale is old: a word says so, where a grey bar says that nothing can be concluded.
-      expect(await page.locator('.tab .again').evaluateAll(nodes => nodes.map(node => node.checkVisibility()))).toEqual(
-        [true, true, true]
-      )
+      // No figure of the plan before stays: each is an estimate, or is on its way without one.
+      await page.waitForFunction(() => document.body.dataset.pale === 'true')
+      expect(await page.locator('.tabValue .estimate').count()).toBeGreaterThan(0)
       // The plan takes the next length meanwhile.
       await page.locator('#plan-length-m1').fill('8,2')
       await page.keyboard.press('Tab')
       expect(await lengths(page)).toEqual(['10,40', '8,20', '10,40', '8,20'])
       await calculated(page)
-      await page.waitForFunction(() => getComputedStyle(document.querySelector('.tabValue')).opacity === '1')
       expect(await page.evaluate(() => window.seen)).toEqual({ image: 1, tooSoon: false })
-      expect(await page.locator('.tab .again').first().isVisible()).toBe(false)
+      expect(await page.locator('.tabValue .estimate').count()).toBe(0)
       expect(errors).toEqual([])
       await close()
     }
@@ -3900,6 +3898,19 @@ describe('Another house', () => {
       await page.evaluate(() => window.release())
       await calculated(page)
       expect(await page.locator('.absent').count()).toBe(0)
+      // A house without figures of its own has the gauges, and the first one shows that it is starting.
+      if (await page.locator('#sheet').evaluate(sheet => sheet.open)) await page.keyboard.press('Escape')
+      await page.evaluate(() => (window.mode = 'hold'))
+      await fromMenu(page, 'entry')
+      await page.locator('.estimate').first().waitFor()
+      expect(
+        await page.evaluate(() => {
+          const fill = document.querySelector('#tab-bbio .gauge .fill')
+          return [document.getElementById('tabs').className, getComputedStyle(fill).transform]
+        })
+      ).toEqual([expect.stringMatching(/^(starting)?$/), 'matrix(0, 0, 0, 1, 0, 0)'])
+      await page.evaluate(() => window.release())
+      await calculated(page)
       await context.close()
     })
   it(
@@ -3953,7 +3964,7 @@ describe('While a year is calculated', () => {
       await page.locator('.choose .option').first().click()
       return before
     }
-  it('each figure fills its line in turn, and nothing covers or moves the picture', { timeout: 60000 }, async () => {
+  it('each figure fills its gauge in turn, and nothing covers or moves the picture', { timeout: 60000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
     const before = await change(page)
     await page.waitForFunction(() => {
@@ -3973,7 +3984,29 @@ describe('While a year is calculated', () => {
   })
   it('the new year is written across the strip, once', { timeout: 60000 }, async () => {
     const { page, errors, close } = await visit(widths[2], 'fr', 'no-preference')
+    await unknown(page)
     await page.locator('.strip .sweep').waitFor({ state: 'hidden' })
+    // At every frame: what each figure says, how far its gauge is, and how much of it was calculated.
+    await page.evaluate(() => {
+      window.frames = []
+      const look = () => {
+        window.frames.push(
+          ['bbio', 'dh', 'cep'].map(key => {
+            const tab = document.getElementById('tab-' + key),
+              fill = tab.querySelector('.gauge .fill')
+            return {
+              value: tab.querySelector('.tabValue b').textContent,
+              words: tab.querySelector('.standing').textContent,
+              height: Math.round(tab.getBoundingClientRect().height),
+              fill: fill && new DOMMatrix(getComputedStyle(fill).transform).a,
+              done: Number(document.getElementById('tabs').style.getPropertyValue('--' + key))
+            }
+          })
+        )
+        requestAnimationFrame(look)
+      }
+      look()
+    })
     await change(page)
     await page.evaluate(() => {
       window.seen = []
@@ -3987,10 +4020,76 @@ describe('While a year is calculated', () => {
     const seen = await page.evaluate(() => window.seen)
     expect(seen.length).toBeGreaterThan(3)
     expect(seen).toEqual([...seen].sort((a, b) => a - b))
+    const frames = await page.evaluate(() => window.frames)
+    for (const key of [0, 1, 2]) {
+      const mine = frames.map(frame => frame[key]),
+        waiting = mine.filter(({ fill }) => fill !== null),
+        fills = waiting.map(({ fill }) => fill),
+        said = [...new Set(mine.map(({ value }) => value))],
+        exact = said.at(-1),
+        number = text => Number(text.replace(/[^\d,]/g, '').replace(',', '.'))
+      expect(fills).toEqual(fills.toSorted((a, b) => a - b))
+      // It moves between the steps, and is never ahead of them.
+      expect(waiting.some(({ fill, done }) => fill > 0 && fill < done - 0.001)).toBe(true)
+      expect(Math.max(...waiting.map(({ fill, done }) => fill - done))).toBeLessThan(0.001)
+      // The figure before, for a moment none, the estimate, and then the exact figure: each once. Nothing moves for it.
+      expect(said.filter(value => value.trim()).slice(1)).toEqual([expect.stringMatching(/^≈\s[\d\s]+$/), exact])
+      expect(Math.abs(number(said.at(-2)) - number(exact))).toBeLessThanOrEqual(key === 1 ? 10 : 1)
+      expect(new Set(mine.map(({ height }) => height)).size).toBe(1)
+      // Only the exact figure is judged.
+      for (const { words } of waiting) expect(words).toMatch(/^(Début du calcul|Calcul (de |d’)\S+|Après le \S+)$/)
+      expect(mine.at(-1).words).toMatch(/plafond/)
+    }
     expect(errors).toEqual([])
     await close()
   })
 })
+
+/** A house whose next change is in no table, and stays so: the page calculates none of the choices meanwhile. */
+async function unknown(page) {
+  await page.evaluate(() => {
+    const send = Worker.prototype.postMessage
+    Worker.prototype.postMessage = function (order, ...rest) {
+      if (order.type !== 'probe') send.call(this, order, ...rest)
+    }
+  })
+  await page.locator('[data-key="set-glass"]').click()
+  await page.locator('.choose .option').first().click()
+  await calculated(page)
+  await page.locator('.back').click()
+}
+it('a house that the fast calculation refuses has no estimate, and its gauges fill without one', async () => {
+  const { page, errors, close } = await visit([390, 844])
+  await page.evaluate(() => {
+    const send = Worker.prototype.postMessage
+    // An order without a house is answered like a house that was refused.
+    Worker.prototype.postMessage = function (order, ...rest) {
+      return send.call(
+        this,
+        order.type === 'quick' ? { ...order, list: order.list.map(() => undefined) } : order,
+        ...rest
+      )
+    }
+  })
+  await openSettings(page)
+  await unknown(page)
+  await page.locator('[data-key="set-wall"]').click()
+  const height = () => page.locator('#tabs').evaluate(node => node.getBoundingClientRect().height),
+    before = await height()
+  await page.locator('.choose .option').first().click()
+  await page.waitForFunction(() => Number(document.getElementById('tabs').style.getPropertyValue('--dh')) > 0.1)
+  expect(await page.locator('#value-dh').textContent()).toBe('\u00a0')
+  expect(await page.locator('#tab-dh .gauge > i').evaluateAll(nodes => nodes.map(node => node.className))).toEqual([
+    'fill plain'
+  ])
+  expect(await page.locator('#tab-dh .max').innerText()).toMatch(/^calcul d/)
+  expect(await height()).toBe(before)
+  await calculated(page)
+  expect(await page.locator('.estimate').count()).toBe(0)
+  expect(await page.locator('#said').textContent()).not.toContain('≈')
+  expect(errors).toEqual([])
+  await close()
+}, 60000)
 
 describe('On a low screen', () => {
   it('the year does not lie over a picture', { timeout: 60000 }, async () => {

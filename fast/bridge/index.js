@@ -14,6 +14,7 @@ import { cepOfOffices, dhOfOffices, officesOfZone } from './office-groups.js'
 import { isBuilding, numbersOf, preparedBbio, rulesOf, rulesOfBuilding, weatherOf } from './layout.js'
 import { Refused, refusals } from './refusal.js'
 import { READINGS } from './rules.js'
+import { besideUses, beyondEngine } from './uses-together.js'
 export { Refused, refusals }
 export { nameInEngine, supported, supportedCep, supportedDh, unsupported } from './rules.js'
 export { cepOf, hourColumnsCep, hourColumnsCepBuilding, hourColumnsCepGroup, numbersOfCep, preparedCep, rulesOfCep }
@@ -164,6 +165,11 @@ export async function fastBbio(wasm) {
       throw new Refused('STOPPED', error.message)
     }
   }
+  /** `beside`: for a use that shares lifts or panels with others, what `besideUses` gives. */
+  const yearOfUse = (climate, rules, numbers, groups, beside) => {
+    const hours = beside?.sharesAny() === true, answer = calculateCepBuilding(climate, rules, numbers, { hours })
+    return hours ? beside.partOf(answer, groups) : { answer }
+  }
   /** Offices or teaching in several groups. `begun` as above. */
   const dhOfOfficesEach = (zone, begun = false) => {
     const { rules, numbers } = dhOfOffices(zone, timetables)
@@ -173,19 +179,19 @@ export async function fastBbio(wasm) {
   }
   const officesTogether = {
     dh: zone => ({ groups: dhOfOfficesEach(zone).map(dh => ({ dh })) }),
-    cep: zone => {
-      const { climate } = zone.studies[0], { rules, needsDh, wood, withDhs } = cepOfOffices(zone, timetables, climate)
+    cep: (zone, beside) => {
+      const { climate } = zone.studies[0], { rules, needsDh, wood, withDhs } = cepOfOffices(zone, timetables, climate, beside?.prepare)
       accepted(() => lib.startOffices(zone.studies, zone.options, 'cep'))
       // Groups that are cooled get no lump sum, and then the DH is not needed.
-      const dhs = needsDh ? dhOfOfficesEach(zone, true) : zone.studies.map(() => 0), answer = calculateCepBuilding(climate, rules, withDhs(dhs)), [cep, cepNr, areaM2] = answer, { notices } = endOfAnswer(answer, { groups: dhs.length, wood })
-      return { cep, cepNr, areaM2, groups: dhs.map((dh, i) => ({ ...(needsDh ? { dh } : {}), ...notices[i] })) }
+      const dhs = needsDh ? dhOfOfficesEach(zone, true) : zone.studies.map(() => 0), { answer, electricity } = yearOfUse(climate, rules, withDhs(dhs), dhs.length, beside), [cep, cepNr, areaM2] = answer, { notices } = endOfAnswer(answer, { groups: dhs.length, wood })
+      return { cep, cepNr, areaM2, ...(electricity && { electricity }), groups: dhs.map((dh, i) => ({ ...(needsDh ? { dh } : {}), ...notices[i] })) }
     }
   }
   /** Several groups of one zone are all homes, or all of another use. */
-  const groupsOf = (indicator, ofHomes) => (studies, options) => {
+  const groupsOf = (indicator, ofHomes, beside) => (studies, options) => {
     if (!lib.haveOffices(studies)) return ofHomes(studies, options)
     try {
-      return officesTogether[indicator](accepted(() => officesOfZone(studies, options, indicator)))
+      return officesTogether[indicator](accepted(() => officesOfZone(studies, options, indicator)), beside)
     } catch (error) {
       if (error instanceof Refused || MISTAKES.some(kind => error instanceof kind)) throw error
       throw new Refused('STOPPED', error.message)
@@ -195,9 +201,9 @@ export async function fastBbio(wasm) {
     const dhs = dhOfEach(shared)
     return { zones: shared.zones.map(({ places }) => ({ groups: places.map(place => ({ dh: dhs[place] })) })) }
   }
-  const cepTogether = shared => {
-    const dhs = dhOfEach(shared), { climate } = shared.studies[0], { rules, numbers } = cepOfGroups(shared, timetables, dhs, climate)
-    return cepOfZones(shared, dhs, calculateCepBuilding(climate, rules, numbers))
+  const cepTogether = beside => shared => {
+    const dhs = dhOfEach(shared), { climate } = shared.studies[0], { rules, numbers } = cepOfGroups(shared, timetables, dhs, climate, beside?.prepare), { answer, electricity } = yearOfUse(climate, rules, numbers, dhs.length, beside)
+    return { ...cepOfZones(shared, dhs, answer), ...(electricity && { electricity }) }
   }
   const ofBuildings = {
     dh: shared => { const { zones } = dhTogether(shared); return { buildings: [...new Set(shared.buildings)].map(b => ({ zones: zones.filter((_, z) => shared.buildings[z] === b) })) } },
@@ -206,27 +212,31 @@ export async function fastBbio(wasm) {
       return cepOfBuildings(shared, dhs, calculateCepBuilding(climate, rules, numbers))
     }
   }
-  /** Several uses of a building, each by itself with the calculation of its zones. The mean of their Cep by floor area is that of the building (AMB-647). */
-  const ofUses = (indicator, { groups: ofGroups, zones: ofZones }) => given => {
-    const checked = accepted(() => lib.checkedUses(given, indicator === 'cep')), all = checked.reduce((sum, { areaM2 }) => sum + areaM2, 0)
-    // The engine could take the zones of all uses at once, as it has lifts and panels of a whole building. This hands it one use after the other.
-    if (indicator === 'cep' && checked.some(({ panels }) => panels)) throw new Refused('EQUIPMENT', 'solar panels of several uses')
-    const uses = checked.map(({ id, areaM2, zones }) => {
+  /** Several uses of a building, each by itself with the calculation of its zones: `of` takes what it shares with the others. The mean of their Cep by floor area is that of the building (AMB-647). */
+  const ofUses = (indicator, of) => given => {
+    const checked = accepted(() => lib.checkedUses(given, indicator === 'cep')), all = checked.reduce((sum, { areaM2 }) => sum + areaM2, 0), withCep = indicator === 'cep'
+    if (checked.some(({ plant }) => plant)) throw new Refused('EQUIPMENT', 'boilers or a heat network of several uses')
+    const years = checked.map(({ id, areaM2, zones }) => {
       try {
-        const [{ groups, houses, ...options }] = zones
+        const [{ groups, houses, ...options }] = zones, { groups: ofGroups, zones: ofZones } = of(withCep ? besideUses() : undefined)
         if (houses) throw new Refused('EQUIPMENT', 'houses that are described by a mean one')
-        const { cep, cepNr, ...rest } = zones.length === 2 ? ofZones(zones) : ofGroups(groups, options)
-        return { id, areaM2, ...(indicator === 'cep' ? { cep, cepNr } : {}), zones: rest.zones ?? [{ groups: rest.groups }] }
+        const { cep, cepNr, electricity, ...rest } = zones.length === 2 ? ofZones(zones) : ofGroups(groups, options)
+        return { electricity, use: { id, areaM2, ...(withCep ? { cep, cepNr } : {}), zones: rest.zones ?? [{ groups: rest.groups }] } }
       } catch (error) {
         if (error instanceof Refused) throw new Refused(error.code, `use '${id}'` + (error.where === undefined ? '' : ', ' + error.where))
         throw error
       }
-    }), mean = name => uses.reduce((sum, use) => sum + use.areaM2 * use[name], 0) / all
-    return { ...(indicator === 'cep' ? { cep: mean('cep'), cepNr: mean('cepNr'), areaM2: all } : {}), uses }
+    }), uses = years.map(({ use }) => use)
+    if (!withCep) return { uses }
+    beyondEngine(years.map(({ electricity }) => electricity), given[0].zones[0].groups[0].climate).forEach((kWh, u) => {
+      for (const name of ['cep', 'cepNr']) uses[u][name] += lib.ELECTRIC_PRIMARY_FACTOR * kWh / uses[u].areaM2
+    })
+    const mean = name => uses.reduce((sum, use) => sum + use.areaM2 * use[name], 0) / all
+    return { cep: mean('cep'), cepNr: mean('cepNr'), areaM2: all, uses }
   }
   const ofOneZone = calculate => shared => { const { zones: [{ groups }], ...whole } = calculate(shared); return { ...whole, groups } }
   const dh = { groups: groupsOf('dh', together('dh', oneZone, ofOneZone(dhTogether))), zones: together('dh', twoZones, dhTogether) }
-  const cep = { groups: groupsOf('cep', together('cep', oneZone, ofOneZone(cepTogether))), zones: together('cep', twoZones, cepTogether) }
+  const cepBeside = beside => ({ groups: groupsOf('cep', together('cep', oneZone, ofOneZone(cepTogether(beside))), beside), zones: together('cep', twoZones, cepTogether(beside)) }), cep = cepBeside()
   return {
     calculate,
     /** The DH of each group of a zone, of homes or of offices or teaching, and the Cep of them together, as `simulateGroups`. `options.hall` as there. */
@@ -236,8 +246,8 @@ export async function fastBbio(wasm) {
     dhZones: dh.zones,
     cepZones: cep.zones,
     /** The same for a building with several uses, as `simulateUses`. */
-    dhUses: ofUses('dh', dh),
-    cepUses: ofUses('cep', cep),
+    dhUses: ofUses('dh', () => dh),
+    cepUses: ofUses('cep', cepBeside),
     /** The same for each of several buildings that share a plant or electric heaters, as `simulateBuildings`: for each building the studies of its one or two zones. */
     dhBuildings: ofShared(buildings => sharedBuildings(buildings, 'dh'), ofBuildings.dh),
     cepBuildings: ofShared(buildings => sharedBuildings(buildings, 'cep'), ofBuildings.cep),

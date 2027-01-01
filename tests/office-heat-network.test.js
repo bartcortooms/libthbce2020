@@ -31,6 +31,13 @@ describe('one hour of the network', () => {
     expect(hour.recovered.convective).toBeCloseTo((630 + 12.832944) / 2, 4)
     expect(hour.recovered.radiative).toBeCloseTo(hour.recovered.convective, 9)
   })
+  it('has pipes and a pump for each ventilation unit whose air it warms (pp. 568 and 615, AMB-573)', () => {
+    const units = [3000, 0, 3000].map((warmWh, i) => ({ isWarmed: i !== 1, warmWh, coldWh: 0 })), plant = prepare({ otherAirUnits: [circuit(1, 70)] }), hour = plant.advance(need(1, 5000, 6000, { airUnits: units }))
+    expect(hour.freshHeatWh).toBeCloseTo(12050, 6)
+    // 28.40351 Wh once more, as above. One pump for both would use 28.40351 × 2^(2/3) = 45.08777 in their place.
+    expect(hour.pumpsWh).toBeCloseTo(150.57375 + 28.40351, 4)
+    expect(plant.pipes(need(1, 5000, 6000, { airUnits: units })).freshHeatWh).toBeCloseTo(12050, 6)
+  })
   it('asks for the pipes and the coil too, which keeps the season of the heating open (Eq. 2499)', () => {
     // 5000 + 3000 + 1050 Wh. In an hour in which only the coil asks, nothing flows in the shared pipes.
     expect(prepare().advance(need(1, 5000, 3000)).freshHeatWh).toBeCloseTo(9050, 6)
@@ -75,6 +82,17 @@ describe('the coil that warms the supplied air', () => {
   it('brings the air to its temperature', () => {
     // 1.2 kg/m³ × 1000 m³/h × 1006 J/(kg·K) × 13 K.
     expect(run(5)).toMatchObject({ supplied: expect.closeTo(18, 9), preheatingW: expect.closeTo(1.2 * 1000 / 3600 * 1006 * 13, 3) })
+  })
+  it('takes its heat from electricity where the coil has a heating element, for that coil alone (AMB-660)', () => {
+    // At 0 °C the stale air of 20 °C may not leave below 5: with 80 % the fresh air enters at 20 − 15 / 0.8 = 1.25 °C (Eq. 506), and leaves at 1.25 + 0.8 × 18.75 = 16.25. The flow weighs 1.2 kg/m³.
+    const kgPerS = 1.2 * 1000 / 3600, frostW = kgPerS * 1006 * 1.25, preheatingW = kgPerS * 1006 * (18 - 16.25), heatedBy = 'ELECTRICITY', frostProtection = { staleAirAboveC: 5 }
+    const exchanger = { efficiency: 0.8, efficiencyStatus: 'CERTIFIED', electricalPowerW: 0, bypass: 'NONE' }, through = own => prepareOfficeVentilation({ unit: { ...unit, exchanger, frostProtection, ...own }, extractOnly: [], airingByHand: 'NONE' })
+      .advance({ hour: 1, externalAir: createWeatherExternalAirState({ temperature: 0, humidityRatio: 0.004 }), previousAir: createBbioInternalAirState(20, 0.006), previousOperativeC: 20, inUse: true, legalHour: 10, heatingSeason: true, coolingSeason: false }).unit
+    const near = (onWaterW, electricCoilsW) => ({ onWaterW: expect.closeTo(onWaterW, 3), electricCoilsW: expect.closeTo(electricCoilsW, 3) })
+    expect(through({})).toMatchObject(near(frostW + preheatingW, 0))
+    expect(through({ frostProtection: { ...frostProtection, heatedBy } })).toMatchObject(near(preheatingW, frostW))
+    expect(through({ frostProtection: { ...frostProtection, heatedBy }, preheating: { ...unit.preheating, heatedBy } })).toMatchObject(near(0, frostW + preheatingW))
+    expect(() => through({ preheating: { ...unit.preheating, heatedBy: 'GAS' } })).toThrow(/heatedBy/)
   })
   it('gives the air its temperature while the unit stands still, which counts in the next hour (AMB-386)', () => {
     const clock = { ...unit, supply: { ...side, terminals: [{ ...side.terminals[0], flowWhenEmpty: 0 }] }, extract: { ...side, terminals: [{ ...side.terminals[0], flowWhenEmpty: 0 }] } }

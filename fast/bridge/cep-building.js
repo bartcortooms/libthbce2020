@@ -3,10 +3,10 @@
 import * as lib from './library.js'
 import { contextOf, fields, panelsOf, profileOf, programmerOf, rulesHere, standbyOf, startOf } from './cep.js'
 import { airedBy, areaOfAll, checkOffices, groupOf, hasNoWater, lampsOf, requireLeaks, tanksOf, zoneBefore, zoneOfOne } from './dh.js'
-import { fansOf } from './fans.js'
-import { boilersOfOffices, circuitsOf, commonTank, electricHeaters, gather, networkOfOffices, oneMachineOf, tapsBehind, WIRES } from './circuits.js'
+import { fansOf, officeFansOf } from './fans.js'
+import { boilersOfOffices, circuitsOf, circuitsToUnits, commonTank, electricHeaters, gather, networkOfOffices, oneMachineOf, tapsBehind, WIRES } from './circuits.js'
 import { blindsIn, complete, hasNormalWind, inletsOf, isPlainHouse, lightOf, list, namesOf, openedBays, raw, rulesOfLamps, rulesOfRooms, spacesOf, upToLast } from './layout.js'
-import { heatOfCoils } from './common-plant.js'
+import { heaterOfCoils, heatOfCoils } from './common-plant.js'
 import { airMachinesOf, hasAirMachines } from './air-machines.js'
 import { besideOf, coolingOf, emitterOf, hasBeside, hasCoils, hasWoodBoiler, heatersOf, heatingPumpOf, NO_WATER, tankOfOffices } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
@@ -142,15 +142,15 @@ function heatingOfOffices({ heating, heatingEmitter, ventilation, hotWater }, { 
     return { emitter, onWater, heater: [0], cooling: [0] }
   }
   if (heating.kind === 'AIR_TO_WATER_CIRCUITS') {
-    const { emitter, unitFans, byNeed, electric, ...onWater } = circuitsOf(heating, { location, standby, fanOf: fanOfUnits, unit: lib.unitsOf(ventilation).findIndex(lib.hasCoil), at })
+    const { emitter, unitFans, byNeed, electric, ...onWater } = circuitsOf(heating, { location, standby, fanOf: fanOfUnits, toUnits: circuitsToUnits({ heating, ventilation }), at })
     return { emitter, unitFans, byNeed, onWater: { ...onWater, beside: electric.map(([asked, watts]) => [at.place, asked, 1, 0, ...NO_WATER, 3, watts]) }, heater: [0], cooling: [0] }
   }
   if (heating.kind === 'BOILER') {
-    const { emitter, ...onWater } = boilersOfOffices({ heating, heatingEmitter, hotWater }, { area, usage }, { lossOf2012, location, unit: lib.unitsOf(ventilation).findIndex(lib.hasCoil), at })
+    const { emitter, ...onWater } = boilersOfOffices({ heating, heatingEmitter, hotWater }, { area, usage }, { lossOf2012, location, toUnits: circuitsToUnits({ heating, ventilation }), at })
     return { emitter, onWater, heater: [0], cooling: [0] }
   }
   if (heating.kind === 'HEAT_NETWORK') {
-    const { emitter, ...onWater } = networkOfOffices(heating, heatingEmitter, { location, unit: lib.unitsOf(ventilation).findIndex(lib.hasCoil), at })
+    const { emitter, ...onWater } = networkOfOffices(heating, heatingEmitter, { location, toUnits: circuitsToUnits({ heating, ventilation }), at })
     return { emitter, onWater, heater: [0], cooling: [0] }
   }
   if (heating.kind === 'ELECTRIC') {
@@ -196,18 +196,18 @@ function officeOf({ building, equipment }, { climate, standby, lossOf2012, zoneA
   const { rooms } = groupOf(building, { opens: undefined, blinds: blindsIn('cep'), automatic: equipment.automaticWindows, inlets: inletsOf('NONE'), light: lightOf(building, zone, group, lampsOf), start: [19, 18, Math.max(0, humidityKgPerKg)], amongOthers: true })
   return { ...onWater, byNeed, tanks: common ? [{ name: tanks.sharedAs, place: at.place, numbers: water, count: tanks.count }] : [], unitFans: unitFans?.length ? [[at.place, ...list(unitFans)]] : [],
     groups: [{ rooms, emitter, programmer: programmerOf({ heatingProgramming: { kind: heating.restart, exteriorBaseTemperature: { kind: 'SOURCE_DEPARTMENT_ALTITUDE' } } }, location), homes: parts,
-      equipment: [0, ...(own ?? NO_WATER), ...heater, ...cooling], fans: [0], aired: airedBy(ventilation), byUnit, pipes, warmParts, taps, cooledBy }], warmParts }
+      equipment: [0, ...(own ?? NO_WATER), ...heater, ...cooling], fans: zone.isCooled ? [0] : officeFansOf(equipment.ceilingFans), aired: airedBy(ventilation), byUnit, pipes, warmParts, taps, cooledBy }], warmParts }
 }
 /** Every number of the groups of one zone of offices or teaching, that name the same lifts, car parks and panels. `air` as in `zoneBefore`. */
 export function numbersOfOffices(members, climate, timetables, { air = 0 } = {}) {
-  const [first] = members, { building, equipment: { lifts, carParks, photovoltaic, floorAboveGround }, edition } = first, rules = rulesHere(first), { usage } = building.zones[0], area = areaOfAll(members), { units, systems, electricity, wet } = systemsOfOffices(members.map(one => one.equipment.ventilation), { inCep: true })
+  const [first] = members, { building, equipment: { lifts, carParks, photovoltaic, floorAboveGround }, edition } = first, rules = rulesHere(first), { usage } = building.zones[0], area = areaOfAll(members), { units, systems, electricity, wet, electric } = systemsOfOffices(members.map(one => one.equipment.ventilation), { inCep: true })
   const all = { groups: [], generations: [], coolers: [], roomsCooled: [], unitFans: [], byNeed: [], heaters: [], tanks: [], beside: [], besideCools: [], warmParts: [], coldParts: [] }
   requireLeaks(members.map(one => one.building))
   members.forEach((one, place) => {
     const own = officeOf(one, { climate, standby: standbyOf(rules), lossOf2012: rules.has('WOOD_BOILER_LOSS_OF_2012'), zoneArea: area, at: { place, units: units[place], generations: all.generations.length, coolers: all.coolers.length, beside: all.beside.length, warmParts: members.length + all.warmParts.length, coldParts: members.length + all.coldParts.length } })
     for (const [name, found] of Object.entries(own)) all[name].push(...found)
   })
-  const { heaters, tanks, ...others } = all, generations = [...all.generations, ...gather(heaters).map(electricHeaters), ...gather(tanks).map(commonTank)]
+  const { heaters, tanks, ...others } = all, generations = [...all.generations, ...gather(heaters).map(electricHeaters), ...gather(tanks).map(commonTank), ...electric.map(heaterOfCoils)]
   return buildingOf({ building, ...others, generations, systems: withElectricity(systems, electricity), wet, highest: members.map(({ highest }) => Math.min(highest, 1e9)), before: zoneBefore(building, { timetables: timetables(timetablesOfUse(usage, lifts !== undefined)), floorAboveGround, air, groups: members.length }),
     lifts: list(lifts === undefined ? [] : liftsOf(liftsOfOneUse(lifts), [[0, peopleOnLifts(area * lib.mostPeoplePerM2(usage), usage, edition)]], rules.has('LIFT_TRIPS'))), parks: list(parksOf(carParks, area, rules.has('CAR_PARK_DETECTED_ALL_DAY'))), panels: panelsOf(photovoltaic, climate, rules) })
 }

@@ -173,17 +173,20 @@ async function fonts(some, sourceOf = data => `data:font/woff2;base64,${data.toS
   )
 }
 
-/** `inline` stands before the script of the page and `after` behind it: the page works before `after` has come. */
+/**
+ * `head` stands before the style, which is long: who shows a link may read only the beginning of a page. `inline` stands
+ * before the script of the page and `after` behind it: the page works before `after` has come.
+ */
 async function page(
   name,
   templateName,
-  { code, inline = '', after = '', prepare = style => style, file = name + '.html' } = {}
+  { code, inline = '', after = '', prepare = style => style, head = '', file = name + '.html' } = {}
 ) {
   const template = await readFile('examples/' + templateName + '.html', 'utf8')
   const style = await prepare(await readFile('examples/' + name + '.css', 'utf8'))
   const html = template
     .replace('</head>', () => '<!--\n' + notice + '-->\n</head>')
-    .replace(/<link [^>]*href="\.\/\w+\.css"[^>]*>/, () => '<style>' + style + '</style>')
+    .replace(/<link [^>]*href="\.\/\w+\.css"[^>]*>/, () => head + '<style>' + style + '</style>')
     .replace('<script type="module" src="./' + sourceOf(name) + '"></script>', '')
     .replace('</body>', () => inline + asScript(code) + after + '</body>')
   if (/<script [^>]*src=|<link [^>]*\.css/.test(html))
@@ -323,10 +326,15 @@ const known = Object.entries({ 'known-results': results, 'example-study': study,
       `<script id="${id}" type="application/json" data-build="${madeBy}">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`
   )
   .join('')
+/** The icon of the tab. It stands in the page, so the offline file has it too. */
+const icon = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(
+  (await readFile('examples/studio/site/icon.svg', 'utf8')).trim()
+)}">\n`
 /** The page without its parts. Both files below are this one, and only its list says that the parts are elsewhere. */
-const studio = ({ file, list = '', own = '', formulas }) =>
+const studio = ({ file, list = '', own = '', formulas, head = '' }) =>
   page('studio', 'studio', {
     file,
+    head: icon + head,
     code: scripts.page,
     inline: list + known + asScript(scripts.common, 'studio-shared'),
     // The house of the opening needs none of it.
@@ -363,9 +371,42 @@ const formulas = await fonts(faces.filter(ofFormulas), (data, file) => {
   beside.push(writeFile(site + at, data))
   return at
 })
+/** Where the website is published. Who shows a link to it asks for the picture by its whole address. */
+const address = 'https://bartcortooms.github.io/libthbce2020/'
+/** What only the website says of itself: the card of a link to it, and its icon on the screen of a phone. */
+async function forLinks() {
+  const [picture, phone] = await Promise.all(
+    ['link-picture', 'icon-180'].map(async name => {
+      const data = await readFile(`examples/studio/site/${name}.png`),
+        at = named(name, data, 'png')
+      beside.push(writeFile(site + at, data))
+      // A PNG begins with its width and height.
+      return { at, width: data.readUInt32BE(16), height: data.readUInt32BE(20) }
+    })
+  )
+  const card = {
+    'og:url': address,
+    'og:locale': 'fr_FR',
+    'og:image': address + picture.at,
+    'og:image:type': 'image/png',
+    'og:image:width': picture.width,
+    'og:image:height': picture.height,
+    'og:image:alt':
+      'Une maison dessinée. À gauche la chaleur qui y entre, à droite celle qui en sort, en bandes de couleur.'
+  }
+  return (
+    Object.entries(card)
+      .map(([property, content]) => `<meta property="${property}" content="${content}">\n`)
+      .join('') +
+    '<meta name="twitter:card" content="summary_large_image">\n' +
+    `<link rel="apple-touch-icon" href="${phone.at}">\n`
+  )
+}
+const head = await forLinks()
 await Promise.all(beside)
 await studio({
   file: 'site/index.html',
+  head,
   formulas,
   list: '<script id="parts" type="application/json">' + JSON.stringify(list) + '</script>'
 })

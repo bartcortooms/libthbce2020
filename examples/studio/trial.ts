@@ -11,7 +11,17 @@ import { isExample } from './example-house.ts'
 import { causeOf } from './causes.ts'
 import { fold, popover } from './controls.ts'
 import { fall } from './fall.ts'
-import { available, digits, figuresOf, incomparable, names, tightest, tooLowWords } from './figures.ts'
+import {
+  available,
+  digits,
+  figuresOf,
+  figuresOfRun,
+  incomparable,
+  mains,
+  names,
+  tightest,
+  tooLowWords
+} from './figures.ts'
 import { between, chosenEnds, endLine } from './ends.ts'
 import { jumps } from './jumps.ts'
 import { panesTitle } from './pane-words.ts'
@@ -333,8 +343,28 @@ export const changedHere = () => {
  * choice, from where it goes on to the next one.
  */
 export function attend() {
-  const line = answerLine()
-  el('said').textContent = line
-    ? [line.words + L(' : ', ': '), line.from, line.from && '→', line.to].filter(Boolean).join(' ')
-    : ''
+  const line = answerLine(),
+    words = line
+      ? [line.words + L(' : ', ': '), line.from, line.from && '→', line.to].filter(Boolean).join(' ')
+      : arrived()
+  if (el('said').textContent !== words) el('said').textContent = words
+}
+let waited = false,
+  heard: Run | undefined
+/** The figures of a year that was waited for, once it is there. Its estimates are not said. */
+function arrived() {
+  if (state.busy) {
+    waited = true
+    heard = undefined
+  } else if (waited) {
+    waited = false
+    heard = state.run
+  }
+  if (!heard || heard !== state.run) return ''
+  const figures = figuresOfRun(heard),
+    meta = names()
+  return mains
+    .filter(fig => figures.values[fig] !== undefined)
+    .map(fig => meta[fig].short + ' ' + fixed(figures.values[fig]!, digits[fig]))
+    .join(', ')
 }

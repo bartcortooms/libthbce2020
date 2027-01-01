@@ -1,10 +1,10 @@
 // The DH, the degree hours of discomfort in summer: from a prepared study to the list of numbers that `engine/src/flat_dh.rs` reads, in the same order.
 import * as lib from './library.js'
 import { heaterOfCoils, heatOfCoils } from './common-plant.js'
-import { fansOf } from './fans.js'
+import { fansOf, officeFansOf } from './fans.js'
 import { blindsIn, checkBuilding, complete, crossedAsEntered, hasNormalWind, inletsOf, isPlainHouse, leaksOf, lightOf, list, namesOf, openedBays, partOf, peopleOf, raw, roomsOf, rulesOfProfile, rulesOfLamps, rulesOfRooms, spacesOf } from './layout.js'
 import { besideOf, emitterOf, equipmentOf, hasBeside, hasCoils, heatersOf, NO_WATER, tankOfOffices } from './plant.js'
-import { refuse, refuseField } from './refusal.js'
+import { refuse, refuseField, refuseWithUses } from './refusal.js'
 import { supportedDh } from './rules.js'
 import { timetablesOf, timetablesOfUse } from './timetables.js'
 import { systemsOfFlats, systemsOfOffices } from './systems.js'
@@ -18,6 +18,7 @@ export const hourColumnsDh = ['heatingAuthorized', 'correctedComfortC', 'shutter
 /** The prepared building and declarations for the DH of a full study. */
 export function preparedDh(study, ofGroup) {
   const plan = ofGroup ? { ...lib.planOf(study), plan: ofGroup } : lib.planOf(study)
+  refuseWithUses(plan)
   const prepared = plan.kind === 'house' ? plan.plan.dh?.value : officesOf(study)
   refuse(!prepared?.building || !(prepared.declarations || prepared.equipment), 'NOT_PREPARED')
   refuse(!study.climate.available.dh, 'NO_WEATHER')
@@ -106,7 +107,7 @@ function numbersOfFlats({ building, declarations }, timetables) {
 }
 
 /** What offices and teaching declare, but for what each figure reads by itself. */
-const OFFICE_FIELDS = new Set(['ventilation', 'heatingEmitter', 'slowInertia', 'floorAboveGround', 'windExposure', 'automaticWindows', 'comfortProfile', 'energyProfile', 'hotWater', 'heating', 'carParks', 'photovoltaic', 'lifts', 'start'])
+const OFFICE_FIELDS = new Set(['ventilation', 'heatingEmitter', 'slowInertia', 'floorAboveGround', 'windExposure', 'automaticWindows', 'comfortProfile', 'energyProfile', 'hotWater', 'heating', 'carParks', 'photovoltaic', 'lifts', 'ceilingFans', 'start'])
 /** The lamps of the project in a room. A detector or a dimmer only counts by its number. */
 export const lampsOf = ({ lamps }) => [lamps.powerWPerM2, lamps.controlPowerWPerM2, lamps.presenceControl, lamps.daylightControl, lamps.separateDaylightControl ? 2 : 1, lamps.desk?.illuminanceLux ?? 0, lamps.desk?.wattsPerM2PerLux ?? 0]
 /** The tanks, each with its part of the taps. */
@@ -151,7 +152,7 @@ function officeInSummer({ building, equipment }, { at, zoneArea }) {
   const ids = namesOf('dh', profileOf({ equipment })), warm = warmedInSummer(equipment, { area, usage }, { location: building.location, at }), water = waterOfOffices(equipment, warm, hasNoWater(ids, equipment.hotWater), { area, usage, zoneArea, place: at.place })
   const inertia = { ...equipment.slowInertia, area: group.area, daily: { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) } }
   const { rooms, solar } = groupOf(building, { opens: undefined, blinds: blindsIn('dh', ids), automatic: equipment.automaticWindows, inlets: inletsOf('NONE'), light: lightOf(building, zone, group, lampsOf), amongOthers: true })
-  return { numbers: [...rooms, ...solar(), ...slowOf(inertia), ...emitterOf({ emitter: emitterInSummer(equipment) }), 0, ...airedBy(equipment.ventilation), ...water.own], common: water.common, beside: water.beside, machines: warm?.generations ?? [], warmParts: warm?.warmParts ?? [], warmed: warm?.warmed ?? [] }
+  return { numbers: [...rooms, ...solar(), ...slowOf(inertia), ...emitterOf({ emitter: emitterInSummer(equipment) }), ...officeFansOf(equipment.ceilingFans), ...airedBy(equipment.ventilation), ...water.own], common: water.common, beside: water.beside, machines: warm?.generations ?? [], warmParts: warm?.warmParts ?? [], warmed: warm?.warmed ?? [] }
 }
 /** Every number of the groups of one zone of offices or teaching. `air` as in `zoneBefore`. */
 export function officesInSummer(members, timetables, { air = 0 } = {}) {

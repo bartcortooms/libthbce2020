@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
 import { nameInEngine, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../fast/bridge/index.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
-import { boilers, compareCepBuilding, machines, network, parts, supplied } from '../fast/bridge/test/compare-cep-buildings.js'
+import { besides, boilers, compareCepBuilding, electricCoils, fanned, machines, network, parts, supplied, twoUnits, withUnits } from '../fast/bridge/test/compare-cep-buildings.js'
 import { compareDhBuilding } from '../fast/bridge/test/compare-dh-buildings.js'
 import { withPlants } from '../fast/bridge/test/plants.js'
 import { withScreens } from '../fast/bridge/test/random-blinds.js'
 import { instantHouse } from '../fast/bridge/test/random-instant.js'
 import { yearsAt } from '../fast/bridge/test/compare-dh.js'
-import { fast } from '../fast/bridge/test/compare.js'
+import { fast, T } from '../fast/bridge/test/compare.js'
 import { prepareDirectJouleTankHour } from '../dist/method/simulation/dh-direct-joule-tank-hour.js'
 import { climateOfGroups, groupDeclaration } from './groups-fixture.js'
 import { turnWindows } from './turned-windows.js'
@@ -142,13 +142,54 @@ describe('offices whose machines warm and cool water agree with the library', ()
   })
 })
 
-// The coil of an air handling unit heats the rooms, by the flow of its air in 2 and by its temperature in 3 (AMB-658). Neither blows any air in an empty hour until the rooms ask for heat.
+// The coils of an air handling unit heat the rooms, by the flow of its air in 2, where they cool them too, and by its temperature in 3 (AMB-658). Neither blows any air in an empty hour until the rooms ask for heat. 22 shows that the DH calculates such an hour twice: with one calculation it was 0.1 °C·h off.
 it.each([[2, 'published'], [3, 'closest']])('offices that a ventilation unit heats with its air agree with the library, %i, %s', async (seed, profile) => {
   const [[, by]] = await Array.fromAsync(supplied(seed, 1)), found = await compareCepBuilding(by(profile), 1e-6)
   expect(found.library ?? found.reason).toBeUndefined()
   expect(found.result).toBeLessThan(1e-6)
   expect(found.first).toBeUndefined()
-  if (seed === 3) expect((await compareDhBuilding(by(profile))).result).toBeLessThan(1e-7)
+  if (seed === 2) return
+  const [[, other]] = await Array.fromAsync(supplied(22, 1))
+  expect((await compareDhBuilding(other(profile))).result).toBeLessThan(1e-7)
+}, 60_000)
+
+// Beside it stand fan coils that dry the air after the unit, a heated floor and an electric heater in 0, and the electric heater alone in 2. In 4 the fan coils only heat and the unit only cools.
+it.each([[0, 'published'], [2, 'closest'], [4, 'closest']])('offices with a ventilation unit for a part of the heat and the cold agree with the library, %i, %s', async (seed, profile) => {
+  const [[, by]] = await Array.fromAsync(besides(seed, 1)), found = await compareCepBuilding(by(profile), 1e-6)
+  expect(found.library ?? found.reason).toBeUndefined()
+  expect(found.result).toBeLessThan(1e-6)
+  expect(found.first).toBeUndefined()
+  if (seed === 0) expect((await compareDhBuilding(by(profile))).result).toBeLessThan(1e-7)
+}, 60_000)
+
+// Each unit has a pump and pipes of its own (AMB-573). In 11 machines warm and cool the air of the first and only cool that of the second.
+it('offices with coils on water in two ventilation units agree with the library', async () => {
+  const [[, by]] = await Array.fromAsync(twoUnits(11, 1)), study = by('published'), found = await compareCepBuilding(study, 1e-6)
+  expect(found.library ?? found.reason).toBeUndefined()
+  expect(found.result).toBeLessThan(1e-6)
+  expect(found.first).toBeUndefined()
+  expect((await compareDhBuilding(study)).result).toBeLessThan(1e-7)
+}, 60_000)
+
+// Electricity warms the fresh air, beside machines that warm the rooms with water (AMB-660).
+it('offices with an electric coil in their ventilation unit agree with the library', async () => {
+  const [[, by]] = await Array.fromAsync(electricCoils(3, 1)), study = by('published'), found = await compareCepBuilding(study, 1e-6)
+  expect(found.library ?? found.reason).toBeUndefined()
+  expect(found.result).toBeLessThan(1e-6)
+  expect(found.first).toBeUndefined()
+  expect((await compareDhBuilding(study)).result).toBeLessThan(1e-7)
+}, 60_000)
+
+// Ceiling fans with a thermostat in 1, an office, and a fully automatic control in 2, a canteen (§8.32, AMB-659).
+it.each([[1, 'closest'], [2, 'published']])('ceiling fans in a building without homes agree with the library, %i, %s', async (seed, profile) => {
+  const [[, by]] = await Array.fromAsync(fanned(seed, 1)), study = by(profile), found = await compareCepBuilding(study, 1e-6)
+  expect(found.library ?? found.reason).toBeUndefined()
+  expect(found.result).toBeLessThan(1e-6)
+  expect(found.first).toBeUndefined()
+  expect((await compareDhBuilding(study)).result).toBeLessThan(1e-7)
+  const hours = (await simulate(study, { indicators: ['cep'], hours: 'all' })).hours.office.filter(({ ceilingFansWh }) => ceilingFansWh > 0)
+  expect(hours.length).toBeGreaterThan(10)
+  for (const { uses, ceilingFansWh } of hours) expect(uses.ventilation).toBeGreaterThanOrEqual(ceilingFansWh)
 }, 60_000)
 
 // The machine makes the hot water first, then cold, then heat, and rests with another power while it cools.
@@ -235,6 +276,13 @@ describe('a refusal of the Cep', () => {
     expect(() => numbersOfCep(prepared, climate)).toThrow(expect.objectContaining({ name: 'Refused', code }))
   })
 })
+
+it('dries the air of offices at each coil behind a fan, one at 9 °C beside one that follows the need, and not where a unit has no fan', async () => {
+  const declaration = withUnits(1), { heating } = declaration.officeEquipment, fans = { control: 'BY_HAND', highSpeedW: 200, middleSpeedW: 100, lowSpeedW: 20 }, air = { highSpeedM3PerHour: 1500, middleSpeedM3PerHour: 1000, lowSpeedM3PerHour: 600 }
+  const set = (servedAreaRatio, own) => ({ ceilingBand: 'BELOW_4', heating: { ...heating.units[0].heating, servedAreaRatio }, cooling: { ...heating.units[0].cooling, servedAreaRatio }, ...own })
+  heating.units = [set(0.3, { fans: { ...fans, ...air } }), set(0.2, { fans }), set(0.3)]
+  expect((await compareCepBuilding(T.compileBioclimatic(declaration, await yearsAt(declaration)))).result).toBeLessThan(1e-7)
+}, 60000)
 
 it('the entry libthbce2020/fast gives the Cep of the report', async () => {
   const study = example('air-water'), report = await simulate(study, { indicators: ['cep', 'cepNr'] })
