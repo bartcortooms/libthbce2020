@@ -69,6 +69,8 @@ export interface OfficeEnergyRow {
   readonly coveredShare: number
   /** In an hour in which the ventilation unit heats or cools the rooms: the part of the hour for which it does so, the need of the rooms that it meets, and the temperature of its air behind the coil (AMB-658). */
   readonly roomsByUnit?: NonNullable<OfficeEnergyHour['roomsByUnit']>
+  /** Electricity of the ceiling fans, which `uses.ventilation` has too. Absent without fans, and in a cooled group (AMB-659). */
+  readonly ceilingFansWh?: number
 }
 /** The energy of offices in a year, as it is bought. */
 export interface OfficeEnergyDetail extends OfficeEnergyUse {
@@ -142,6 +144,9 @@ export function startOfficeEnergy(equipment: OfficeEquipment, building: Building
   firstHourAlone(year)
 }
 
+/** The fields that have a value. */
+const withValues = <T extends object>(fields: T) => Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined)) as { [K in keyof T]?: NonNullable<T[K]> }
+
 /** The year of the equipment, with the light and the fans of the car parks. */
 export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building: Building, preflight: Admission, weather: ResidentialEvaluationWeather,
   assumptions: readonly ResidentialAssumption[], onHour?: (row: OfficeEnergyRow) => void, together?: BesideGroups<GroupYear<OfficeEnergyYear>, OfficeEnergyYear>, edition?: AnnexEdition): Promise<ResidentialIndicatorOutcome<OfficeEnergyDetail>> {
@@ -163,7 +168,7 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
     let heatingKWh = 0, coolingKWh = 0, networkHeatKWh = 0
     const burnt = { heatingKWh: 0, hotWaterKWh: 0 }, { heating } = equipment
     /** `othersWh` is what the other groups under the same panels use in the hour. */
-    const count = ({ hour, uses: { appliances, networkHeat, fuelForHeating, fuelForHotWater, ...uses }, heatingAskedWh, suppliedAirAskedWh, suppliedAirColdAskedWh, heatingGivenWh, coolingAskedWh, coolingGivenWh, hotWater, roomsByUnit, end }: OfficeEnergyHour, othersWh: number) => {
+    const count = ({ hour, uses: { appliances, networkHeat, fuelForHeating, fuelForHotWater, ...uses }, heatingAskedWh, suppliedAirAskedWh, suppliedAirColdAskedWh, heatingGivenWh, coolingAskedWh, coolingGivenWh, hotWater, roomsByUnit, ceilingFansWh, end }: OfficeEnergyHour, othersWh: number) => {
       const park = parks?.hour(hour - 1) ?? { lightingWh: 0, ventilationWh: 0 }
       const used = { ...uses, lighting: uses.lighting + park.lightingWh, ventilation: uses.ventilation + park.ventilationWh }
       // Eqs. 2519 and 2527 to 2535: the panels cover the same part of every use in the hour, and the rest is bought.
@@ -188,7 +193,7 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
       burnt.hotWaterKWh += fuelForHotWater / 1000
       limits.count(roomsByUnit)
       onHour?.({ hour: hour - 1, outdoorC: row.temperature, airC: end.airC, operativeC: end.operativeC, heatingAskedWh: heatingAskedWh - (roomsByUnit?.heatWh ?? 0) + suppliedAirAskedWh, heatingGivenWh,
-        coolingAskedWh: coolingAskedWh - (roomsByUnit?.coldWh ?? 0) + suppliedAirColdAskedWh, coolingGivenWh, hotWaterGivenWh: hotWater.givenWh, hotWaterWh: hotWater.atTapsWh, uses: used, appliancesWh: appliances, networkHeatWh: networkHeat, ...(heating?.kind === 'BOILER' && { [carrierOf(heating) === 'WOOD' ? 'woodWh' : 'gasWh']: { heating: fuelForHeating, hotWater: fuelForHotWater } }), producedWh, coveredShare: covered, ...(roomsByUnit && { roomsByUnit }) })
+        coolingAskedWh: coolingAskedWh - (roomsByUnit?.coldWh ?? 0) + suppliedAirColdAskedWh, coolingGivenWh, hotWaterGivenWh: hotWater.givenWh, hotWaterWh: hotWater.atTapsWh, uses: used, appliancesWh: appliances, networkHeatWh: networkHeat, ...(heating?.kind === 'BOILER' && { [carrierOf(heating) === 'WOOD' ? 'woodWh' : 'gasWh']: { heating: fuelForHeating, hotWater: fuelForHotWater } }), producedWh, coveredShare: covered, ...withValues({ roomsByUnit, ceilingFansWh }) })
     }
     const common = panels && among?.panels, waiting: OfficeEnergyHour[] = []
     await runYear(officeEnergyYear({ building, weather: year.data, equipment, ...(edition && { edition }), ...(among && { among }) }, hour => {

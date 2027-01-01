@@ -21,6 +21,10 @@ function fanOf(fan, homes) {
     stopDrop, maximumRise, startRise, absoluteTrigger === undefined ? 0 : absoluteTrigger - KELVIN, fan.maxPower, placeIn(PROVEN, fan.powerStatus), fan.maxFlow, placeIn(PROVEN, fan.flowStatus)].map(raw)
 }
 
+/** The same for offices, teaching, canteens and sports halls, whose fans are for the day. */
+export const officeFansOf = (fans = []) => [fans.length, ...fans.flatMap(({ count, roomsAreaM2, control, differences = {}, startsAtC = 0, maxPowerW, powerStatus, maxFlowM3PerHour, flowStatus }) =>
+  [count, roomsAreaM2, 1, placeIn(['MANUAL', 'THERMOSTAT', 'FULLY_AUTOMATIC'], control), differences.stopDropK ?? 0, differences.fullSpeedRiseK ?? 0, differences.startRiseK ?? 0, startsAtC, maxPowerW, placeIn(PROVEN, powerStatus), maxFlowM3PerHour, placeIn(PROVEN, flowStatus)])]
+
 /** What `fans` in the engine reads. `installed`: nothing, one type of fan, or several types that each have their own rooms. `homes`: how many have them, where flats declare the fans of all of them together (AMB-229). */
 export function fansOf(installed, homes = 1) {
   if (installed === undefined || installed === 'NONE') return [0]

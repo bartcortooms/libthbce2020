@@ -4,6 +4,7 @@ import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { scenarioTime } from '../dist/method/core/calendar/conventional-calendar.js'
 import { prepareDhCeilingFan } from '../dist/method/core/thermal-model/dh-ceiling-fan.js'
+import { prepareOfficeCeilingFans } from '../dist/method/simulation/office-ceiling-fans.js'
 import { prepareDhCeilingFanEnsemble } from '../dist/method/core/thermal-model/dh-ceiling-fan-ensemble.js'
 
 const { absolute, cases } = JSON.parse(readFileSync(new URL('../spec/vectors/ceiling-fans.json', import.meta.url), 'utf8'))
@@ -11,7 +12,7 @@ const kelvin = celsius => celsius + 273.15
 const PERIODS = { day: 'DAY', night: 'NIGHT', 'day-and-night': 'DAY_NIGHT' }
 const CONTROLS = { manual: 'MANUAL', thermostat: 'THERMOSTAT', automatic: 'FULLY_AUTOMATIC' }
 const SETTINGS = ['OFF', 'INTERMEDIATE', 'MAX']
-const USAGES = { 1: 'INDIVIDUAL_HOUSE', 2: 'COLLECTIVE_HOUSING' }
+const USAGES = { 1: 'INDIVIDUAL_HOUSE', 2: 'COLLECTIVE_HOUSING', 3: 3 }
 
 /** An hour from the start of the year whose number in the library is `hour`. */
 const endOf = hour => 1 + Array.from({ length: 24 }, (_, i) => i).find(i => scenarioTime(i).hourOfDay === hour % 24)
@@ -100,8 +101,8 @@ function library (g, hour = g.Hleg) {
 const unreachable = g => g.position_previous.some((position, i) => position === 2 && g.Us_p[i] !== 'day' && (g.Us_p[i] === 'night' || g.Hleg <= 7 || g.Hleg >= 23))
 
 describe('the ceiling fans of a group', () => {
-  // Th-D runs fans in the adaptive comfort period, and Th-C in a cooling season (AMB-049). The library has homes only, and takes the rules for the night from the use, so a home that does not count as lodging cannot be given to it.
-  const homes = cases.filter(({ given, readings, expect: wanted }) => !readings && wanted !== 'refused' && USAGES[given.Usage_number] && ['Th-D', 'Th-C'].includes(given.calculation) && given.i_hebergement === 1)
+  // Th-D runs fans in the adaptive comfort period, and Th-C in a cooling season (AMB-049). The library takes the rules for the night from the use, so a home that does not count as lodging cannot be given to it. In offices it has fans for the day only (AMB-659).
+  const homes = cases.filter(({ given, readings, expect: wanted }) => !readings && wanted !== 'refused' && USAGES[given.Usage_number] && ['Th-D', 'Th-C'].includes(given.calculation) && (given.Usage_number === '3' ? given.Us_p.length > 0 && given.Us_p.every(period => period === 'day') : given.i_hebergement === 1))
   const usual = homes.filter(({ given, expect: wanted }) => Object.keys(wanted).length > 0 && !unreachable(given))
 
   it('compares enough cases', () => expect(usual.length).toBeGreaterThan(45))
@@ -130,6 +131,15 @@ describe('the ceiling fans of a group', () => {
     it(`agrees on ${id} with the fans together in several rooms`, () => compare(together(given), wanted))
     if (given.Usage_number === '2') it(`agrees on ${id} with one of three flats`, () => compare(together(given, 3), wanted))
   }
+
+  it('compares the fans of offices', () => expect(declarable.filter(({ given }) => given.Usage_number === '3').length).toBeGreaterThan(2))
+  // Table 257, pp. 995 and 996, copied from the page.
+  it.each([[3, 0.7], [4, 0.85], [5, 0.75], [7, 0.75], [25, 0.75], [26, 0.7], [27, 0.7]])('may hang in as many rooms of use %i as are in use by day: %d of the floor', (usage, share) => {
+    const fans = roomsAreaM2 => () => prepareOfficeCeilingFans([{ id: 'fans', count: 10, roomsAreaM2, ceilingHeightM: 2.7, maxFlowM3PerHour: 9000, maxPowerW: 40, flowStatus: 'CERTIFIED', powerStatus: 'CERTIFIED', control: 'MANUAL' }],
+      { id: 'group', area: 100, volume: 270 }, usage, 165 * 3600)
+    expect(fans(100 * share)).not.toThrow()
+    expect(fans(100 * share + 0.1)).toThrow()
+  })
 
   it('accepts rooms larger than the occupied area if there are few fans, which the specification refuses', () => {
     const { given, expect: wanted } = cases.find(({ id }) => id === 'refused-too-large-rooms-with-few-fans')

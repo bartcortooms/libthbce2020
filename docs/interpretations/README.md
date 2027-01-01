@@ -508,3 +508,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-656 | The area of the ducts of offices in a study file | [Offices](offices.md#dh-of-offices) |
 | AMB-657 | The season of plants on walls and of trees | [Walls, ground and unheated spaces](walls.md#walls-and-what-meets-them) |
 | AMB-658 | Air handling units that heat or cool the rooms by their need, in the Cep | [Offices](offices.md#dh-of-offices) |
+| AMB-659 | Ceiling fans in offices, teaching, canteens and sports halls | [Ceiling fans](fans.md#ceiling-fans) |

@@ -234,6 +234,18 @@ export function withSuppliedAir(seed) {
   declaration.building.zones[0].isCooled = false
   return declaration
 }
+/** Ceiling fans in offices or teaching, a canteen or a hall, of one or two types with each of the three controls (§8.32, AMB-659). They have rooms of 12 to 18 m² a fan, and never more than are in use. */
+export function withCeilingFans(seed) {
+  const declaration = randomOffices(seed, [randomPart, randomPart, randomCanteen, randomHall][seed % 4]), { area } = declaration.building.zones[0].groups[0], { one, chance, between } = dice(seed + 23e6)
+  const differences = { stopDropK: one([0, 1]), fullSpeedRiseK: one([1, 2, 3]), startRiseK: one([0, 0.5]) }, proof = () => one(['CERTIFIED', 'JUSTIFIED', 'DECLARED'])
+  declaration.officeEquipment.ceilingFans = Array.from({ length: chance(0.4) ? 2 : 1 }, (_, k) => {
+    const roomsAreaM2 = between(0.1, 0.34) * area, control = ['MANUAL', 'THERMOSTAT', 'FULLY_AUTOMATIC'][(seed + k) % 3]
+    return { id: `fan-${k}`, count: Math.ceil(roomsAreaM2 / between(12, 18)), roomsAreaM2, ceilingHeightM: 2.7, maxFlowM3PerHour: between(5000, 12000), maxPowerW: between(15, 60), flowStatus: proof(), powerStatus: proof(), control,
+      ...(control === 'MANUAL' ? {} : { differences }), ...(control === 'FULLY_AUTOMATIC' ? { startsAtC: one([25, 26.5]) } : {}) }
+  })
+  return declaration
+}
+export const fanned = (from, number) => rooms(from, number, withCeilingFans)
 export const supplied = (from, number) => rooms(from, number, withSuppliedAir)
 export const parts = (from, number) => rooms(from, number, withParts)
 export const circuits = (from, number) => rooms(from, number, withCircuits)
@@ -252,7 +264,7 @@ export async function* flats(from = 0, number = 5, more = '') {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [kind, ...rest] = process.argv.slice(2), from = { rooms, canteens, halls, units, circuits, parts, machines, network, blinds, handling, supplied, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
+  const [kind, ...rest] = process.argv.slice(2), from = { rooms, canteens, halls, units, circuits, parts, machines, network, blinds, handling, supplied, fanned, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
   for await (const [name, studyBy] of from(...rest)) for (const profile of ['published', 'closest']) {
     let line
     try { line = await compareCepBuilding(studyBy(profile)) } catch (error) { line = { library: String(error.stack ?? error).slice(0, 300) } }

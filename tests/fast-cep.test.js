@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
 import { nameInEngine, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../fast/bridge/index.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
-import { boilers, compareCepBuilding, machines, network, parts, supplied } from '../fast/bridge/test/compare-cep-buildings.js'
+import { boilers, compareCepBuilding, fanned, machines, network, parts, supplied } from '../fast/bridge/test/compare-cep-buildings.js'
 import { compareDhBuilding } from '../fast/bridge/test/compare-dh-buildings.js'
 import { withPlants } from '../fast/bridge/test/plants.js'
 import { withScreens } from '../fast/bridge/test/random-blinds.js'
@@ -149,6 +149,18 @@ it.each([[2, 'published'], [3, 'closest']])('offices that a ventilation unit hea
   expect(found.result).toBeLessThan(1e-6)
   expect(found.first).toBeUndefined()
   if (seed === 3) expect((await compareDhBuilding(by(profile))).result).toBeLessThan(1e-7)
+}, 60_000)
+
+// Ceiling fans with a thermostat in 1, an office, and a fully automatic control in 2, a canteen (§8.32, AMB-659).
+it.each([[1, 'closest'], [2, 'published']])('ceiling fans in a building without homes agree with the library, %i, %s', async (seed, profile) => {
+  const [[, by]] = await Array.fromAsync(fanned(seed, 1)), study = by(profile), found = await compareCepBuilding(study, 1e-6)
+  expect(found.library ?? found.reason).toBeUndefined()
+  expect(found.result).toBeLessThan(1e-6)
+  expect(found.first).toBeUndefined()
+  expect((await compareDhBuilding(study)).result).toBeLessThan(1e-7)
+  const hours = (await simulate(study, { indicators: ['cep'], hours: 'all' })).hours.office.filter(({ ceilingFansWh }) => ceilingFansWh > 0)
+  expect(hours.length).toBeGreaterThan(10)
+  for (const { uses, ceilingFansWh } of hours) expect(uses.ventilation).toBeGreaterThanOrEqual(ceilingFansWh)
 }, 60_000)
 
 // The machine makes the hot water first, then cold, then heat, and rests with another power while it cools.
