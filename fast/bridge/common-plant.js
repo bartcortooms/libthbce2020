@@ -1,6 +1,6 @@
 // A boiler, a heat pump or the substation of a heat network that several homes share, as a generation of the building in the words of the engine. Each home has its own radiators and taps behind the common pipes.
 import { coldPipesOf, commonOf } from './circuits.js'
-import { besideWater, boilerOf, burnsWood, CLOCKS, coldEmitterNumbers, hasCoils, heatingPumpOf, networkOf, PUMPS, sharedHeatPump, ownHeatPump, plantForRooms, substationOf, tankBehind, warmedTank, waterCoolingOf, waterOf, woodBoilerOf } from './plant.js'
+import { besideWater, boilerOf, burnsWood, CLOCKS, coldEmitterNumbers, hasCoils, heatingPumpOf, networkOf, PUMPS, sharedHeatPump, ownHeatPump, plantForRooms, plateOf, substationOf, tankBehind, warmedTank, waterCoolingOf, waterOf, waterPumpOf, woodBoilerOf } from './plant.js'
 import * as lib from './library.js'
 import { refuse } from './refusal.js'
 import { systemsOfFlats } from './systems.js'
@@ -80,9 +80,17 @@ function boilerIn(boiler, rules) {
   const { generator } = boiler, { count, nominalPower } = generator, one = { ...boiler, generator: { ...generator, count: 1 } }
   return [count * nominalPower, ...(count > 1 ? [6, count] : []), ...(burnsWood(boiler) ? [5, ...woodBoilerOf(one, rules)] : [1, ...boilerOf(one, true).slice(0, 9)])]
 }
+/** The tank that a boiler or a substation warms, alone or behind heat pumps for hot water alone (AMB-498), with the exchanger beside it if it holds heating water. */
+function waterOfTank(boiler, secondary, { sources, place }) {
+  const { tank } = boiler, { heatPump, count } = tank, front = plateOf(tank, boiler.homes), stored = tankBehind(boiler, secondary)
+  if (heatPump === undefined) return [...front, 1, ...stored]
+  refuse(count !== 1, 'EQUIPMENT', 'heat pumps before a boiler for more than one tank')
+  const { extractedAir } = heatPump.generator, { before, machine } = waterPumpOf(heatPump, extractedAir && sources.numberOf({ extractedAir, limited: true, sets: 1 }, place))
+  return [...front, ...before, ...stored, ...machine]
+}
 /** A boiler or the substation of a heat network: the space around it, what makes the hot water, and the list of heaters. */
 function boilerParts({ boiler, secondary }, rules) {
-  const { generator, unlikeHomes, tank, ecsOperatingWaterC, unheatedBufferFactor } = boiler, water = tank ? [1, ...tankBehind(boiler, secondary)] : [4, ecsOperatingWaterC]
+  const { generator, unlikeHomes, tank, ecsOperatingWaterC, unheatedBufferFactor } = boiler, water = tank ? waterOfTank(boiler, secondary, rules) : [4, ecsOperatingWaterC]
   // With a tank the engine wants heaters that start one after the other. For one of them it is the same.
   if (generator.kind === 'HEAT_NETWORK_SUBSTATION') {
     const { hotWaterSubstation: other } = generator, heatersOf = (one, first) => [first ? 1 : 0, 1, one.nominalPower * one.count, ...substationOf(one)]

@@ -86,8 +86,8 @@ function secondHeaterOf(backup, volume, size) {
   return [...(apart ? [4, ...second()] : [2]), ...control(), relativeHeight, size * effectiveUa]
 }
 /** `size` equal tanks as one: everything in them grows with their number, so `size` need not be whole, as with seven tanks for eight homes. */
-const tankOf = ({ volume, maximumTemperature, backup = 'NONE' }, loss, { programming, hysteresis }, sensor, departure, size = 1) =>
-  [size * volume, size * loss, PROGRAMMING.indexOf(programming), hysteresisOf(hysteresis), sensor, maximumTemperature - KELVIN, 55, departure, ...secondHeaterOf(backup, volume, size)]
+const tankOf = ({ volume, maximumTemperature, backup = 'NONE' }, loss, { programming, hysteresis }, sensor, departure, size = 1, setpoint = 55) =>
+  [size * volume, size * loss, PROGRAMMING.indexOf(programming), hysteresisOf(hysteresis), sensor, maximumTemperature - KELVIN, setpoint, departure, ...secondHeaterOf(backup, volume, size)]
 
 /** A solar water heater that was tested as a whole. Its collectors turn to the west with a rising angle, as walls do. */
 function solarTank(system, context) {
@@ -181,18 +181,39 @@ function boilerWater(boiler, secondary, emitter, context) {
   const place = generator.location === 'HEATED_VOLUME' ? 'HEATED_VOLUME' : { bufferThermalCoefficient: unheatedBufferFactor }
   return [...waterOf({ emitter, secondary, location: place }, context), 7, ...tankBehind(boiler, secondary)]
 }
+/** The exchanger that makes the hot water beside a tank of heating water, or nothing. */
+const plateBeside = ({ exchangerForHotWater: plate, count, volume }, homes) => {
+  // Boilers warm equal tanks as one large one, and the draws of each exchanger are not those of all.
+  refuse(plate !== undefined && count !== 1, 'EQUIPMENT', 'an exchanger for hot water beside each of several tanks')
+  return plate && lib.preparePlateExchanger(plate, lib.drawersOf(homes, volume))
+}
 /** The tank that a boiler or a substation warms. */
 export function tankBehind({ tank, generator, unheatedBufferFactor, homes }, { distributionTemperature }) {
-  for (const name of ['heatPump', 'exchangerForHotWater']) refuse(tank[name] !== undefined, 'EQUIPMENT', `a tank behind a boiler or a substation with ${name}`)
-  return tankWithExchanger(tank, lib.prepareSharedBoilerTank(tank, generator, unheatedBufferFactor, generator.nominalPower * generator.count, homes).storage, distributionTemperature, tank.count)
+  const { heatPump } = tank, { storage } = lib.prepareSharedBoilerTank(tank, generator, unheatedBufferFactor, generator.nominalPower * generator.count, homes)
+  return tankWithExchanger({ ...tank, ...(heatPump && { backup: heatPump.backup }) }, storage, distributionTemperature, tank.count, plateBeside(tank, homes)?.setpointC)
+}
+const SPEEDS = ['CONSTANT', 'VARIABLE']
+/** The exchanger beside each tank of heating water, or nothing: a mark and its numbers, in front of what makes the hot water (AMB-499). The water of the loop comes back at the bottom. */
+export function plateOf(tank, homes) {
+  const plate = plateBeside(tank, homes)
+  if (plate === undefined) return []
+  const { nominalPowerW, nominalFlowM3PerHour, setpointC, pump, pumpPowerW, loopPumpPowerW } = plate
+  return [10, nominalPowerW / 1000, nominalFlowM3PerHour, setpointC === 60 ? 1 : 0, SPEEDS.indexOf(pump.speed), pump.minimumFlow ?? 0.3, pumpPowerW, 0, loopPumpPowerW]
+}
+/** A heat pump that only makes hot water, on the source with this number, as a heater of a generation: what stands in front of its tank, and its own numbers. All equal machines are one. */
+export function waterPumpOf({ generator }, source) {
+  refuse(generator.ducting !== 'NON_DUCTED' || onRoomMachine({ generator }), 'EQUIPMENT', 'a heat pump for hot water with ducts or on that of the rooms')
+  const { matrix, idlePowerPerMachine, lowestLoad: least } = lib.prepareThermodynamicWaterHeaterGenerator(generator), { identicalMachines: machines } = generator, kilowatt = kilowatts(matrix.absorbedPowerW, machines)
+  return { before: source === undefined ? [3] : [7, source, 5, machines * 1000 * Math.max(...kilowatt)],
+    machine: [...matrix.usefulEcsCop.flat(), ...kilowatt, machines * raw(idlePowerPerMachine), 26, least?.continuousMinimumLoadingRatio ?? 1, least?.continuousCopRatioAtMinimum ?? 1, ...limitsOf(matrix.limits)] }
 }
 
 /** A tank, its exchanger and what the heat pump of the rooms gives it: a table and its limits. */
 export const warmedTank = (tank, storage, { ecs, usefulEcsCop, heating: { identicalMachines: machines } }, departure, size = 1) =>
   [...tankWithExchanger(tank, storage, departure, size), ...usefulEcsCop.flat(), ...kilowatts(ecs.absorbedPowerW, machines), ...limitsOf(ecs.limits)]
 /** `size` equal tanks as one, and the exchanger through which a generator warms it. */
-export function tankWithExchanger(tank, { standingLoss, chargeExchanger }, departure, size = 1) {
-  return [...tankOf(tank, raw(standingLoss.effectiveUa), tank.controller, tank.controller.baseSensorZone, departure, size), 1, chargeExchanger.relativeHeight, size * raw(chargeExchanger.effectiveUa)]
+export function tankWithExchanger(tank, { standingLoss, chargeExchanger }, departure, size = 1, setpoint = 55) {
+  return [...tankOf(tank, raw(standingLoss.effectiveUa), tank.controller, tank.controller.baseSensorZone, departure, size, setpoint), 1, chargeExchanger.relativeHeight, size * raw(chargeExchanger.effectiveUa)]
 }
 /** The kinds of heat network in the order of the engine. */
 const NETWORKS = ['LOW_TEMPERATURE_WATER', 'HIGH_TEMPERATURE_WATER', 'LOW_PRESSURE_STEAM', 'HIGH_PRESSURE_STEAM']
