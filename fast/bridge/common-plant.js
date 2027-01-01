@@ -1,6 +1,6 @@
 // A boiler, a heat pump or the substation of a heat network that several homes share, as a generation of the building in the words of the engine. Each home has its own radiators and taps behind the common pipes.
 import { coldPipesOf, commonOf } from './circuits.js'
-import { besideWater, gasBoiler, burnsWood, CLOCKS, coldEmitterNumbers, hasCoils, heatingPumpOf, networkOf, PUMPS, sharedHeatPump, ownHeatPump, plantForRooms, plateOf, substationOf, tankBehind, warmedTank, waterCoolingOf, waterOf, waterPumpOf, woodBoilerOf } from './plant.js'
+import { besideWater, gasBoiler, burnsWood, CLOCKS, coldEmitterNumbers, hasCoils, heatingPumpOf, networkOf, PUMPS, sharedHeatPump, sharedHeatPumps, ownHeatPump, plantForRooms, plateOf, substationOf, tankBehind, warmedTank, waterCoolingOf, waterOf, waterPumpOf, woodBoilerOf } from './plant.js'
 import { list } from './layout.js'
 import * as lib from './library.js'
 import { refuse } from './refusal.js'
@@ -119,14 +119,16 @@ function roomPumpParts({ rooms, unheatedBufferFactor }, { thc: { heatingBackup }
 /** The heat pumps of a group on the air that its ventilation draws out, each with a tank: one for each home, or those of one sort of homes. */
 function extractedAirParts({ pump, hydraulic }, { thc, group, sources, place, homes, ...rules }) {
   const { heatPump, storage, heatingBackup, boilerBackup, tanks = 1 } = pump, { extractedAir } = heatPump, sets = pump.homes === undefined ? homes : 1
-  refuse(extractedAir.addsOutdoorAir, 'EQUIPMENT', 'a heat pump that mixes extracted and outdoor air')
-  refuse(heatingBackup !== undefined || boilerBackup !== undefined, 'EQUIPMENT', 'a second heater behind a heat pump on extracted air')
+  refuse(boilerBackup !== undefined, 'EQUIPMENT', 'a boiler behind a heat pump on extracted air')
   refuse(storage.position.lossShare !== undefined && place === undefined, 'EQUIPMENT', 'a tank whose loss other homes share, behind a heat pump of several groups')
-  const { heating, ...machine } = sharedHeatPump(pump, { groupId: group.id, generationId: hydraulic.generationId, emitter: thc.emitter, hydraulic }, rules, true)
+  const { machine: { heating, ...machine }, mixture } = sharedHeatPumps(pump, { groupId: group.id, generationId: hydraulic.generationId, emitter: thc.emitter, hydraulic }, rules, true), family = mixture ? 7 : 6
+  // The flow of 350 m³/h in the text is that of one machine (p. 1479).
+  refuse(mixture && sets * heating.identicalMachines !== 1, 'EQUIPMENT', 'heat pumps of several homes that mix extracted and outdoor air')
   // All equal machines and their tanks are one.
   const all = { ...machine, heating: { ...heating, identicalMachines: sets * heating.identicalMachines } }, source = sources.numberOf({ extractedAir, limited: false, sets }, place)
-  return { b: storage.position.bufferThermalCoefficient, water: [6, 6, ...warmedTank(storage, lib.prepareIndirectHpStorage(storage), all, pump.secondary.distributionTemperature, sets * tanks)],
-    heaters: [1, 1, 1, 4, source, 6, ...heatingPumpOf(all)] }
+  const heaters = [[1, 4, source, family, ...heatingPumpOf(all, mixture)], ...backupOf(heatingBackup && { ...heatingBackup, nominalPowerW: sets * heatingBackup.nominalPowerW })]
+  return { b: storage.position.bufferThermalCoefficient, water: [6, family, ...warmedTank(storage, lib.prepareIndirectHpStorage(storage), all, pump.secondary.distributionTemperature, sets * tanks, mixture)],
+    heaters: [1, heaters.length, ...heaters.flat()] }
 }
 /** A heat pump on outdoor air with a tank, and an electric heater or a boiler for what it cannot give. */
 function pumpParts({ pump, hydraulic }, { thc, group, timePerMachine, ...rules }) {

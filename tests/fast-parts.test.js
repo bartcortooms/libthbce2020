@@ -6,8 +6,7 @@ import { compare } from '../fast/bridge/test/compare.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
 import { compareDh, yearsAt } from '../fast/bridge/test/compare-dh.js'
 import { comparePlant } from '../fast/bridge/test/compare-plants.js'
-import { loadFast } from '../fast/index.js'
-import { compile, compileDeclaration, compileShape, declaration, exampleAirUnit, exampleCombi, exampleExtractHeatPump, exampleExtractWater, exampleGroundCooling, exampleGroundSource, exampleLogs, exampleSolarWater, siteOf, teachingClimate, withBbioProfile, withComfortProfile, withEnergyProfile } from '../dist/index.js'
+import { compile, compileDeclaration, compileShape, declaration, exampleAirUnit, exampleCombi, exampleExtractWater, exampleGroundCooling, exampleGroundSource, exampleLogs, exampleSolarWater, siteOf, teachingClimate, withBbioProfile, withComfortProfile, withEnergyProfile } from '../dist/index.js'
 
 const both = ['published', 'closest']
 /** Each hour from the state of the library: points of Bbio, °C·h or kWh/m². */
@@ -39,6 +38,20 @@ describe('boxes of roller shutters', () => {
     expect(boxed.value).toBeGreaterThan(bare.value + 1)
   })
 })
+
+describe('several fins and overhangs on one edge', () => agrees('of walls, a window and a bridge', () => {
+  const full = randomEnergy(14), { envelope } = full.building, [width, height] = [3, 2]
+  const fin = (side, depth, clearance, of = width) => ({ kind: 'vertical-' + side, depth, clearance, width: of }), overhang = (depth, clearance, of = width) => ({ kind: 'horizontal-head', depth, clearance, width: of, height, engineeringAssumption: 'AMB-043' })
+  const masks = of => [fin('left', 1, 0.2, of), fin('left', 2, 1.5, of), fin('right', 0.5, 0, of), overhang(0.5, 0.1, of), overhang(1.5, 0.8, of)]
+  for (const { opaqueSolar } of envelope.walls) if (opaqueSolar?.exposure === 'EXTERIOR') opaqueSolar.nearMasks = masks()
+  // A window with a contour takes no other masks.
+  const window = envelope.windows.find(({ inclination, revealNearMask }) => inclination === 90 && revealNearMask?.kind !== 'equivalent-contour-inclusive')
+  window.baySolar.nearMasks = masks()
+  const [{ radiation }] = envelope.linearThermalBridges
+  envelope.linearThermalBridges[0].radiation = { sfC: 0.02, sfE: radiation.sfE ?? 0.02, mode: 'DETAILED', annexAzimuth: 30, inclination: 90, exposure: { kind: 'EXTERIOR' },
+    masks: { kind: 'NEAR_AND_AZIMUTHAL', profile: 'VERTICAL', azimuthalMasks: [], nearMasks: masks(0.3) } }
+  return compiled(full)
+}))
 
 describe('a described house', () => {
   // With an overhang, fins, a pergola, a garage, an attic and a Venetian blind. Its ceiling fans are not in the fast calculation.
@@ -106,21 +119,20 @@ describe('a heat pump water heater on the air of the ventilation', () => {
 
 describe('a heat pump that blows warm air into some rooms beside electric heaters', () => agrees('the example', () => exampleOf(exampleAirUnit())))
 
+/** An obstacle of this height in so many sectors of 10° around the south. */
+const horizon = (sectors, degrees) => Array.from({ length: 36 }, (_, k) => Math.abs(k - 17.5) * 2 < sectors ? degrees : 0)
+
 describe('a solar water heater', () => {
   agrees('the example', () => exampleOf(exampleSolarWater()))
-  agrees('turned from the south, with other zones and an element that works at night', () => {
+  agrees('turned from the south behind a hill and trees, with other zones and an element that works at night', () => {
     const house = exampleSolarWater(), water = house.installation.domesticHotWater
-    Object.assign(water.collectors, { azimuthDeg: 70, tiltDeg: 55 })
+    Object.assign(water.collectors, { azimuthDeg: 70, tiltDeg: 55, farMasks: { kind: 'DECLARED', verticalPlanes: [],
+      azimuthalMasks: [{ kind: 'permanent', horizon: horizon(10, 25) }, { kind: 'deciduous', horizon: horizon(20, 40), vegetationStart: 2500, vegetationEnd: 7300 }] } })
     Object.assign(water.kit, { backupShare: 0.3, collectorAreaM2: 7, equivalentAreaM2: 5 })
     Object.assign(water.tank, { maximumTemperatureC: 62, exchangerHeightShare: 0.5 })
     water.controller = { programming: 'NIGHT_ONLY', hysteresis: { status: 'DECLARED', kelvin: 4 } }
     return exampleOf(house)
   })
-})
-
-it('refuses a heat pump on extracted air, for DH and for Cep', async () => {
-  const house = exampleExtractHeatPump(), study = compile(house, teachingClimate(siteOf(house))), fast = await loadFast()
-  for (const indicator of ['dh', 'cep']) expect(fast[indicator](study)).toMatchObject({ refused: 'EQUIPMENT' })
 })
 
 describe('a heat pump on the ground', () => {

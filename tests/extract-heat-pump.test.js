@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { compile, exampleExtractHeatPump, exampleFloorCooling, exampleHouse, HouseInputError, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import { compile, declaration, exampleExtractHeatPump, exampleFloorCooling, exampleHouse, HouseInputError, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import { expectSameInFast } from './fast-beside-library.js'
 import { requireExtractAirPump } from '../dist/method/composition/extract-air-pump-declaration.js'
 import { homesOnHeatPumpIssue } from '../dist/method/simulation/homes-on-heat-pump.js'
 
@@ -89,8 +90,10 @@ describe('a heat pump on extracted air for heating and hot water', () => {
   })
 
   it('has a summer comfort of its own, which the machine hardly changes', async () => {
-    const { report: { dh } } = await run(exampleExtractHeatPump(), ['dh']), { report: { dh: other } } = await run(exampleHouse('air-water'), ['dh'])
+    const house = exampleExtractHeatPump(), { report } = await run(house, ['dh', 'cep']), { dh } = report, { report: { dh: other } } = await run(exampleHouse('air-water'), ['dh'])
     expect(Math.abs(dh.value / other.value - 1)).toBeLessThan(0.02)
+    // The fast calculation has the same machine, with both tables and the electric heater behind it.
+    await expectSameInFast(report, declaration(study(house)))
   })
 
   it('also warms a floor', async () => {
