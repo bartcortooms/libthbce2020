@@ -17,6 +17,9 @@
 //!
 //! The first equipment of the group follows the same rules: without hot water of its own it has 0 litres and the heater 4, and its own number n. Of two kinds of tank one stands in the group and the other here, or both here.
 //!
+//! A generation that heats several groups may be the first heater of a group here, also where the equipment here cools it. Such a group has 0 as what heats it (item 3 in `flat_building_cep.rs`) with its pipes, of no length for electric heaters,
+//! and 4 in its item 9 if only the equipment here cools it. The generation gets what the parts here leave of the heat, adds up its groups, and its power is the limit for that sum (`generation-control`, pp. 653 to 681).
+//!
 //! A machine on the stale air of the ventilation takes the flow, the ducts and the fan of one machine: those of its ventilation system, divided by the number of equal machines on it (`R_dim`, Eq. 1453, p. 929). Another kind of machine
 //! on the same system does not count in that number: the reading air-for-several-uses of `heat-pump-extract-air-limit` gives each kind all the air. The air has the temperature of the rooms of this group.
 //!

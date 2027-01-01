@@ -1473,6 +1473,36 @@ fn an_office_with_two_sources_of_heat_and_cold() {
     near(year[42], 0.6 * need, 1e-8);
     near(year[43], 0.6 * need, 1e-8);
 
+    // The generation also heats the work rooms, which have nothing else, and the machine stays with the meeting rooms. What cannot be given in an hour is asked again in the next, of the heaters for both.
+    let common = |s: &mut Site, power: f64| {
+        let pipes = joined(&[&[0.0, 0.0], &pipes]);
+        let meeting = office_part(j, 0, s.moisture, &[0.0, 1.0, 1.0], &[0.95, 0.5, 0.0, 1.8, 0.0, 1.0], &pipes, &cooled);
+        let work = office_part(j, 1, s.moisture, &[0.0, 1.0, 1.0], &[0.7, 0.5, 0.2, 1.8, 0.0, 1.0], &pipes, &[0.0]);
+        let generation = joined(&[&[1.0, 1.0, 0.0, 1.0, 2.0, 0.0, 1.0], &NO_SHARED_PIPES, &[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, power, 0.0, power]]);
+        let v = joined(&[&[VERSION, 1.0, 3.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&[meeting, work]), &listed(&[0, 1].map(office_unit)), &generation, &[0.0; 4], &[1.0, 500.0, 1150.0, 500.0, 1150.0], &[0.0; 6], &listed(&[split(0.4, 1.0)]), &[0.0], &listed(&[cools(0.0, 1.0, 1.0)])]);
+        s.desk.building_cep(s.place, s.rules, &v, &[], true).unwrap()
+    };
+    // With enough power it is as good as heaters for each.
+    for (x, y) in common(&mut s, 25000.0)[3..11].iter().zip(&a[3..11]) {
+        near(*x, *y, 1e-8);
+    }
+    let power = 4000.0;
+    let all = common(&mut s, power);
+    let (year, hours) = all.split_at(all.len() - 8760 * (LOOK_BUILDING + 2 * LOOK_GROUP));
+    let (groups, mut rest, mut given, mut short) = (&hours[8760 * LOOK_BUILDING..], 0.0, 0.0, 0);
+    for h in 0..8760 {
+        let need = |k: usize| groups[(8760 * k + h) * LOOK_GROUP + 2];
+        let asked = 0.6 * need(0) + need(1) + rest;
+        // Both alone are below the limit in many of these hours.
+        short += (asked > power && need(0).max(need(1)) < power) as u32;
+        let gives = f64::min(asked, power);
+        given += gives;
+        rest = asked - gives;
+    }
+    println!("common heaters: {:?}, {short} hours above the limit by the sum", &year[..52]);
+    near(year[43], given / 1000.0, 1e-8);
+    assert!(short > 10 && year[4] > 0.5, "{short}");
+
     // More than the whole, less than it, a machine that is given twice, one beside nothing, and one that does nothing.
     let beside = [split(0.4, 1.0)];
     for part in [0.9, 1.1] {
