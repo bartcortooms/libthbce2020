@@ -16,8 +16,7 @@ import { bbioCalculatedWater, calculateDhMoistureHour, type DhMoistureHourInput,
 import { calculateThCHeatingStep, resolveThCDailyInertia } from '../core/thermal-model/thc-heating-step.js';
 import { createBbioInternalAirState, createWeatherExternalAirState, densityWithoutHumidity, densityWithVapour } from '../core/ventilation/air-state.js';
 import { controlSeasonOf, prepareThCBayOpenings } from '../core/ventilation/dh-bay-opening.js';
-import { evaporationRule } from '../core/ventilation/evaporative-cooling.js';
-import { hasCoil, prepareOfficeVentilation, unitsOf, type OfficeBalancedUnit, type OfficeVentilationResult, warmthOfCoils } from '../core/ventilation/office-ventilation.js';
+import { hasCoil, prepareOfficeVentilation, unitsOf, type OfficeBalancedUnit, type OfficeVentilationResult, unitRules, warmthOfCoils } from '../core/ventilation/office-ventilation.js';
 import { CalculationMode } from '../utils/constants.js';
 import { celsius, celsiusToKelvin, kelvinToCelsius, kilogramsPerKilogram, metersPerSecond, squareMeters, watts, wattsPerKelvin, type Celsius, type Kelvin } from '../utils/units.js';
 import { usesEnergyRule } from './energy-comparison.js';
@@ -141,7 +140,7 @@ export function* officeEnergyYear({ building: actual, weather, equipment, editio
   const integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_C, undefined, undefined, undefined, profile), rooms = prepareOfficeRooms(building, resolveThCDailyInertia(inertia), equipment);
   const windows = openingWindows(building.envelope.windows, groupId);
   const openings = prepareThCBayOpenings(building, windows, { endHour: 0, states: windows === 'NONE' ? [] : windows.bayIds.map(bayId => ({ groupId, bayId, endHour: 0, interval: { lower: 0, upper: 0 } })) }, { ...windowHypotheses(false, takes), ...openingHypotheses(takes) }, equipment.automaticWindows);
-  const ventilation = prepareOfficeVentilation(equipment.ventilation, evaporationRule(takes('EVAPORATION_AS_PRINTED'))), dayMaximum = new DhOperativeDayMaximum({ groupId }), water = prepareOfficeHotWater(hotWater, group, 'TH_C', declared, usage, among, usesEnergyRule(profile, 'TANK_ROOM_20C')), liftsOf = liftsOfGroup(equipment.lifts, group.area, among?.zoneAreaM2, usage, edition, takes('LIFT_TRIPS'));
+  const ventilation = prepareOfficeVentilation(equipment.ventilation, unitRules(takes)), dayMaximum = new DhOperativeDayMaximum({ groupId }), water = prepareOfficeHotWater(hotWater, group, 'TH_C', declared, usage, among, usesEnergyRule(profile, 'TANK_ROOM_20C')), liftsOf = liftsOfGroup(equipment.lifts, group.area, among?.zoneAreaM2, usage, edition, takes('LIFT_TRIPS'));
 
   const from = equipment.start ?? startOfRooms(weather);
   let thermal = { endHour: 0, air: celsiusToKelvin(celsius(from.airC)), resolution: celsiusToKelvin(celsius(from.surfaceC)), mass: celsiusToKelvin(celsius(from.massC)) };

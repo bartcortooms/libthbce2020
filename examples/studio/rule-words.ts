@@ -471,6 +471,24 @@ const evaporation = ({ offices = [] }: Ruled) =>
       'Water that evaporates in the stale air cools far more than in reality: this air would hold more water than air can carry. So the DH is often far lower than in the text. Do not count on this comfort in the building.'
     )
   )
+const extraAir = ({ offices = [] }: Ruled, holds: (unit: ReturnType<typeof unitsOf>[number]) => boolean) =>
+  offices.some(({ ventilation }) => unitsOf(ventilation).some(unit => unit.extraVentilation !== 'NONE' && holds(unit)))
+const exchangerStaysOn = (study: Ruled) =>
+  rule(
+    extraAir(study, ({ exchanger }) => exchanger !== 'NONE' && exchanger.bypass === 'NONE'),
+    L(
+      'L’échangeur de la centrale n’a pas de bypass : il continue pendant la surventilation et réchauffe l’air frais de la nuit. Dans le texte, la surventilation le met hors service.',
+      'The heat exchanger of the unit has no bypass: it goes on during extra ventilation and warms the cool night air. In the text extra ventilation puts it out of use.'
+    )
+  )
+const extraLeaks = (study: Ruled) =>
+  rule(
+    extraAir(study, ({ supply, extract }) => [supply, extract].some(({ terminals }) => terminals.every(one => one.flowWhenEmpty === 0))),
+    L(
+      'Pendant la surventilation, les conduits fuient aussi quand les pièces sont vides. Dans le texte, ils ne fuient pas quand la centrale serait sinon à l’arrêt.',
+      'During extra ventilation the ducts also leak while the rooms are empty. In the text they do not leak when the unit would stand still otherwise.'
+    )
+  )
 const noAssumedWater = ({ offices = [] }: Ruled) =>
   rule(
     offices.some(({ hotWater }) => hotWater?.kind === 'NONE_IN_THE_PROJECT'),
@@ -578,6 +596,8 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     AIR_DENSITY_WITHOUT_HUMIDITY: densityOfAir,
     DOUBLE_FLOW_AIR_MASS: blownAir,
     EVAPORATION_AS_PRINTED: evaporation,
+    EXCHANGER_WITHOUT_BYPASS_STAYS_ON: exchangerStaysOn,
+    DUCTS_LEAK_IN_EXTRA_VENTILATION: extraLeaks,
     NO_ASSUMED_HOT_WATER: noAssumedWater,
     CROSSING_AS_ENTERED: crossedInFile,
     AIR_BETWEEN_STOREYS: betweenStoreys,
@@ -662,6 +682,8 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     AIR_DENSITY_WITHOUT_HUMIDITY: densityOfAir,
     DOUBLE_FLOW_AIR_MASS: blownAir,
     EVAPORATION_AS_PRINTED: evaporation,
+    EXCHANGER_WITHOUT_BYPASS_STAYS_ON: exchangerStaysOn,
+    DUCTS_LEAK_IN_EXTRA_VENTILATION: extraLeaks,
     WINDOWS_FOLLOW_NIGHT: study =>
       rule(
         hasOpenings(study),

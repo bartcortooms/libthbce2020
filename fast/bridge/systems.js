@@ -74,12 +74,12 @@ function unitOf(served, { inCep }) {
     ...(bypass === 'NONE' ? [0] : [1, bypass.heatingSeason.outdoorAboveC, bypass.heatingSeason.indoorAboveC, bypass.restOfYear.outdoorAboveC, bypass.restOfYear.indoorAboveC]),
     ...(recirculates ? [1, again.control === 'OPTIMISED' ? 1 : 0, again.leastFreshAirUpToC, again.allFreshAirAtC] : []), ...(warm === undefined ? [0] : [1, warm.outdoorBelowC, warm.supplyC]), ...(cold === undefined || !inCep ? [0] : [1, cold.outdoorAboveC, cold.supplyC, cold.coilWaterC])]
 }
-/** What the engine still calculates in another way: the rule EVAPORATION_AS_PRINTED, an exchanger without a bypass and the leaks in empty hours while extra ventilation runs (AMB-653 to AMB-655). */
+/** The rules closest to official results that the engine does not have yet: EVAPORATION_AS_PRINTED, EXCHANGER_WITHOUT_BYPASS_STAYS_ON and DUCTS_LEAK_IN_EXTRA_VENTILATION (AMB-653 to AMB-655). */
 function refuseSummerAir({ evaporativeCooling, extraVentilation, exchanger, supply, extract }, rules) {
   refuse(evaporativeCooling !== 'NONE' && rules.has('EVAPORATION_AS_PRINTED'), 'VENTILATION', 'water that evaporates in the stale air, closest to official results')
   if (extraVentilation === 'NONE') return
-  refuse(exchanger !== 'NONE' && exchanger.bypass === 'NONE', 'VENTILATION', 'extra ventilation through an exchanger without a bypass')
-  refuse([supply, extract].some(({ terminals }) => terminals.some(({ extraFlow = 0 }) => extraFlow > 0) && ['flowInUse', 'flowWhenEmpty'].some(name => terminals.every(one => one[name] === 0))),
+  refuse(rules.has('EXCHANGER_WITHOUT_BYPASS_STAYS_ON') && exchanger !== 'NONE' && exchanger.bypass === 'NONE', 'VENTILATION', 'extra ventilation through an exchanger without a bypass')
+  refuse(rules.has('DUCTS_LEAK_IN_EXTRA_VENTILATION') && [supply, extract].some(({ terminals }) => terminals.some(({ extraFlow = 0 }) => extraFlow > 0) && ['flowInUse', 'flowWhenEmpty'].some(name => terminals.every(one => one[name] === 0))),
     'VENTILATION', 'extra ventilation in hours in which the unit stands still otherwise')
 }
 /** In whose stale air water evaporates in summer. The library has no humidifier for winter, and no water in the supply air. */

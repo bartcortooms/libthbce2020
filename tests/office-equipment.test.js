@@ -17,7 +17,7 @@ const unitOf = changes => ({
   supply: { terminals: [terminal(1000, 0)], ducts: tight }, extract: { terminals: [terminal(1000, 0)], ducts: tight }, ductAmbientReductionFactor: 1,
   fans: { supply: fan(0), extract: fan(0) }, exchanger: { efficiency: 0.8, efficiencyStatus: 'CERTIFIED', electricalPowerW: 20, bypass: 'NONE' }, evaporativeCooling: 'NONE', extraVentilation: 'NONE', ...changes
 })
-const ventilation = (unit, rest = {}) => prepareOfficeVentilation({ unit, extractOnly: [], airingByHand: 'NONE', ...rest })
+const ventilation = (unit, rest = {}, rules) => prepareOfficeVentilation({ unit, extractOnly: [], airingByHand: 'NONE', ...rest }, rules)
 
 describe('the balanced unit', () => {
   it('warms or cools the fresh air by its efficiency', () => {
@@ -83,29 +83,30 @@ describe('the balanced unit', () => {
       }
     }
     // The pump gives no water to air that comes out drier (Eq. 486).
-    const humid = prepareOfficeVentilation({ unit: unitOf({ evaporativeCooling: { roomsAboveC: 21 } }), extractOnly: [], airingByHand: 'NONE' }, 'OWN_HYPOTHESIS:EVAPORATION_AS_PRINTED')
+    const humid = ventilation(unitOf({ evaporativeCooling: { roomsAboveC: 21 } }), {}, { evaporation: 'OWN_HYPOTHESIS:EVAPORATION_AS_PRINTED' })
     expect(humid.advance(hour(1, { previousAir: air(23, 1.2, 0.016) })).unit).toMatchObject({ evaporates: true, electricityW: 20 })
   })
-  it('replaces its flow by the extra one, past an exchanger with a bypass, until the rooms are cool', () => {
+  it('replaces its flow by the extra one, past the exchanger, until the rooms are cool', () => {
     const settings = { startHour: 21, endHour: 7, startsAboveC: 24, stopsBelowC: 22, smallestDifferenceK: 2, outdoorAboveC: 10 }
     const extra = { supply: { terminals: [terminal(1000, 0, 2000)], ducts: tight }, extract: { terminals: [terminal(1000, 0, 2000)], ducts: tight }, fans: { supply: fan(100, 0, 300), extract: fan(100, 0, 300) },
       extraVentilation: { when: 'SUMMER_NIGHTS', summer: settings, restOfYear: settings } }
     const machine = ventilation(unitOf(extra)), night = (number, previousOperativeC) => machine.advance(hour(number, { legalHour: 23, inUse: false, previousOperativeC })).unit
     const hours = [night(1, 23), night(2, 24.5), night(3, 23), night(4, 21.9), night(5, 23)]
     expect(hours.map(({ extraVentilation }) => extraVentilation)).toEqual([false, true, true, false, false])
-    // The ducts get 0.05 m² for each m³/h, so 100 m², and lose 3600 × 0.003e-3 × 100 × 250^0.667 m³/h (Eqs. 420 and 761).
-    hours.forEach(({ blown }, i) => expect(blown.group).toBeCloseTo([0, 2042.938784, 2042.938784, 0, 0][i], 5))
-    // Without a bypass the exchanger goes on, and uses its 20 W (AMB-654).
-    expect(hours[1]).toMatchObject({ bypassOpen: false, efficiency: 0.8, electricityW: 620 })
-    const shut = { outdoorAboveC: 40, indoorAboveC: 40 }, bypassed = ventilation(unitOf({ ...extra, exchanger: { ...unitOf().exchanger, bypass: { heatingSeason: shut, restOfYear: shut } } }))
-    expect(bypassed.advance(hour(1, { legalHour: 23, inUse: false })).unit).toMatchObject({ bypassOpen: true, efficiency: 0, electricityW: 600 })
+    hours.forEach(({ blown }, i) => expect(blown.group).toBeCloseTo([0, 2000, 2000, 0, 0][i], 5))
+    expect(hours[1]).toMatchObject({ bypassOpen: true, efficiency: 0, electricityW: 600 })
+    // Closest to official results an exchanger without a bypass goes on, and uses its 20 W (AMB-654).
+    const shut = { outdoorAboveC: 40, indoorAboveC: 40 }, bypassed = { ...unitOf().exchanger, bypass: { heatingSeason: shut, restOfYear: shut } }
+    const [on, past] = [{}, { exchanger: bypassed }].map(own => ventilation(unitOf({ ...extra, ...own }), {}, { staysOnWithoutBypass: true }).advance(hour(1, { legalHour: 23, inUse: false })).unit)
+    expect(on).toMatchObject({ bypassOpen: false, efficiency: 0.8, electricityW: 620 })
+    expect(past).toMatchObject({ bypassOpen: true, efficiency: 0, electricityW: 600 })
     // Eq. 762: the season of the group counts, and not that of the machines that cool.
     const seasons = [[true, false], [false, true]].map(([coolingSeason, ownCoolingSeason]) => ventilation(unitOf(extra)).advance(hour(1, { legalHour: 23, inUse: false, coolingSeason, ownCoolingSeason })).unit.extraVentilation)
     expect(seasons).toEqual([false, true])
-    // Eqs. 420 and 775: 3600 × 0.027e-3 × 50 × 250^0.667 m³/h leak at night too, half of them in the rooms (AMB-655). Not in an hour without air.
+    // Eqs. 420 and 775: 3600 × 0.027e-3 × 50 × 250^0.667 m³/h leak at night too by our rule, half of them in the rooms (AMB-655). Not in an hour without air, and by the text not at night.
     const leaky = terminals => ({ terminals, ducts: { leakageClass: 'A', areaM2: 50, shareInHeatedVolume: 0.5, resistanceM2KPerW: 1 } }), sides = leaky([terminal(1000, 0, 800)]), leak = 193.224528
-    const loose = ventilation(unitOf({ ...extra, supply: sides, extract: sides })), flows = [24.5, 21.9].map((previousOperativeC, i) => loose.advance(hour(i + 1, { legalHour: 23, inUse: false, previousOperativeC })).unit.blown)
-    for (const [found, wanted] of [[flows[0].fan, 800 + leak], [flows[0].group, 800 + leak / 2], [flows[1].fan, 0]]) expect(found).toBeCloseTo(wanted, 4)
+    const looseBy = rules => ventilation(unitOf({ ...extra, supply: sides, extract: sides }), {}, rules), loose = looseBy({ leaksWithExtra: true }), flows = [24.5, 21.9].map((previousOperativeC, i) => loose.advance(hour(i + 1, { legalHour: 23, inUse: false, previousOperativeC })).unit.blown)
+    for (const [found, wanted] of [[flows[0].fan, 800 + leak], [flows[0].group, 800 + leak / 2], [flows[1].fan, 0], [looseBy().advance(hour(1, { legalHour: 23, inUse: false })).unit.blown.fan, 800]]) expect(found).toBeCloseTo(wanted, 4)
   })
 })
 
