@@ -105,6 +105,8 @@ function setpointAt(table: Timetable, setpoints: Setpoints, day: number, hour: n
 }
 
 export function scenarioOf(use: UseTimetables): UseScenario {
+  /** The workbook has 0 in every hour for the lifts of changing rooms, and Eq. 2306 divides by the sum. They run when people are there (AMB-666). */
+  const movement = use.movement.week.some(hours => hours.some(Boolean)) ? use.movement : use.occupancy;
   /** Half of the people come in a week of half strength in industry, so somebody is there (AMB-670). Every other use has 0 and 1 only. */
   const isOccupied = (day: number, hour: number) => product(use.occupancy, day, hour) > 0;
   /** Eq. 38 for one room. */
@@ -118,7 +120,7 @@ export function scenarioOf(use: UseTimetables): UseScenario {
     heatingState: (day, hour) => stateAt(use.heatingState, day, hour),
     coolingState: (day, hour) => stateAt(use.coolingState, day, hour),
     people: (day, hour) => use.rooms.reduce((sum, room) => sum + peopleIn(room, day, hour), 0),
-    movement: (day, hour) => product(use.movement, day, hour),
+    movement: (day, hour) => product(movement, day, hour),
     isVentilated: (day, hour) => product(use.ventilation, day, hour) > 0,
     lighting: (day, hour) => product(use.lighting, day, hour),
     hotWaterLitresPerM2AndWeek: use.hotWaterLitresPerM2AndWeek,

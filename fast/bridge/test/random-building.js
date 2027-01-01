@@ -55,15 +55,19 @@ export function randomBuilding(seed, base) {
   return first
 }
 
+const DINING = ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM']
 const ROOMS = { 3: ['OFFICE', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY'], 4: ['CLASSROOM', 'OFFICE', 'MEETING_ROOM', 'REST_ROOM', 'CIRCULATION', 'SANITARY'],
   5: ['CLASSROOM', 'MEETING_ROOM', 'COMPUTER_ROOM', 'MULTIPURPOSE_ROOM', 'OFFICE', 'LIBRARY', 'STAFF_ROOM', 'CIRCULATION', 'SANITARY'],
   7: ['CLASSROOM', 'LECTURE_HALL', 'COMPUTER_ROOM', 'LIBRARY', 'OFFICE', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY'],
-  25: ['CIRCULATION', 'SANITARY', 'SHOWERS', 'SERVICE_ROOM'], 26: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM'], 27: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM'] }
+  6: ['LIBRARY', 'MEETING_ROOM', 'MULTIPURPOSE_ROOM', 'OFFICE', 'SERVICE_ROOM', 'CIRCULATION', 'SANITARY'], 12: ['PLAYROOM', 'REST_ROOM', 'OFFICE', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY'],
+  13: DINING, 14: DINING, 15: DINING, 16: DINING, 17: ['SALES_AREA', 'CIRCULATION', 'SANITARY', 'SHOWERS', 'SERVICE_ROOM'], 18: ['SHOWERS', 'SANITARY', 'CIRCULATION'], 28: ['CIRCULATION', 'SANITARY', 'SHOWERS', 'SERVICE_ROOM'],
+  25: ['CIRCULATION', 'SANITARY', 'SHOWERS', 'SERVICE_ROOM'], 26: DINING, 27: DINING }
+const HALLS = { 17: 'LARGE_SALES_AREA', 25: 'SPORTS_HALL', 28: 'SPORTS_HALL' }
 export const usesWithRooms = Object.keys(ROOMS).map(Number)
 
-/** The rooms of a group, which take the whole floor or a part of it. In a sports building every window lights the hall or the other rooms. */
+/** The rooms of a group, which take the whole floor or a part of it. In a sports building and a large shop every window lights the hall or the other rooms. */
 function light({ chance, between, one }, usage, group, windows) {
-  const rooms = ROOMS[usage].filter(() => chance(0.7)), hall = usage === 25, kinds = [...(hall ? ['SPORTS_HALL'] : []), ...(rooms.length ? rooms : [ROOMS[usage][0]])]
+  const rooms = ROOMS[usage].filter(() => chance(0.7)), hall = usage in HALLS, kinds = [...(hall ? [HALLS[usage]] : []), ...(rooms.length ? rooms : [ROOMS[usage][0]])]
   const inRoof = windows.filter(({ inclination }) => inclination < 60), evenly = hall && inRoof.length > 0 && chance(0.5)
   for (const window of windows) if (hall) window.lights = chance(0.3) ? 'OTHER_ROOMS' : evenly && inRoof.includes(window) ? 'LARGE_ROOM_EVENLY' : 'LARGE_ROOM'
   const sizes = kinds.map(() => between(0.1, 1)), all = sizes.reduce((sum, size) => sum + size) * one([1, 1.1])
@@ -72,8 +76,8 @@ function light({ chance, between, one }, usage, group, windows) {
 }
 
 /** The first zone of a random building in another use. */
-export function randomRooms(seed, base) {
-  const random = dice(seed + 9e6), usage = usesWithRooms[seed % usesWithRooms.length], building = randomBuilding(seed, base), { building: whole, bbio } = building, [zone] = whole.zones
+export function randomRooms(seed, base, given) {
+  const random = dice(seed + 9e6), usage = given ?? usesWithRooms[seed % usesWithRooms.length], building = randomBuilding(seed, base), { building: whole, bbio } = building, [zone] = whole.zones
   const ids = zone.groups.map(({ id }) => id), own = ({ groupId, groupIds = [groupId] }) => ids.includes(groupIds[0]), moisture = [bbio.initialHumidity ?? [], bbio.sharedZoneBbio ?? []].flat()
     .flatMap(item => item.initialHumidity ?? item).filter(({ groupId }) => ids.includes(groupId))
   whole.zones = [zone]

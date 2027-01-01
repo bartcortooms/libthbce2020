@@ -2,7 +2,7 @@
 
 The library takes about half a second for the Bbio of a house. `libthbce2020/fast` takes 6 to 8 ms for the same house. That is fast enough for a slider that answers at once, or for a hundred variants of a wall. It is a second calculation, written in Rust and compiled to WebAssembly. **It is experimental, and the library stays the reference.**
 
-It has the Bbio of houses, flats and offices, in one or several zones and thermal groups. It has the Bbio of teaching, canteens and sports halls too, and the DH, Cep and Cep,nr of a house, flats, offices, teaching, canteens and sports halls with the most common equipment, also in several thermal groups of one zone. The DH takes about 15 ms and the Cep about 25 ms, with the DH that it needs. Hours and explanations come from `simulate`.
+It has the Bbio of houses, flats and offices, in one or several zones and thermal groups. It has the Bbio of teaching, canteens, sports halls, restaurants, shops, libraries, crèches and changing rooms too, and the DH, Cep and Cep,nr of all of these and of a house with the most common equipment, also in several thermal groups of one zone. The DH takes about 15 ms and the Cep about 25 ms, with the DH that it needs. Hours and explanations come from `simulate`.
 
 ## Use it
 
@@ -76,9 +76,9 @@ It refuses a study before it calculates anything, except for `STOPPED`, with a c
 | --- | --- |
 | `NOT_PREPARED` | The library has not prepared the indicator. `study.preflight.bbio`, `.dh` or `.cep` says why |
 | `NO_WEATHER` | The climate has no typical year (Th-BC), or none for the DH (Th-D), or no cold water for the Cep |
-| `RULE` | The profile has a rule that this calculation does not know |
+| `RULE` | The profile has a rule that this calculation does not know, or that it has for other buildings only |
 | `SEVERAL_ZONES` | DH and Cep: the building has more than one zone or thermal group. The groups of one zone go to `dhGroups` and `cepGroups`, one study for each, and two zones of homes to `dhZones` and `cepZones`. Several buildings go to `dhBuildings` and `cepBuildings` |
-| `NOT_A_HOUSE` | The use is none that this calculation has for the indicator. Restaurants (13 to 16), shops (17), libraries (6), crèches (12), changing rooms (18), hotels and health establishments by day (10, 11 and 21), airports (22), industry (23 and 24) and private sports buildings (28) are not in it yet. `where` has the number of the use |
+| `NOT_A_HOUSE` | The use is none that this calculation has for the indicator. Hotels and health establishments by day (10, 11 and 21), airports (22) and industry (23 and 24) are not in it yet. `where` has the number of the use |
 | `SHARED_AIR` | The groups of a zone share their air in a way that it does not know |
 | `SOLARIZED_BUFFER` | A window behind a veranda or another sunlit unheated space has a box for its shutter, or a bridge there has no radiation in detail |
 | `BUFFER_WINDOW` | A window stands towards an unheated space with its own heat balance |
@@ -149,12 +149,12 @@ The DH and the Cep of flats are those of the mean home, as in the library: one z
 
 ### Offices, teaching, canteens and sports halls
 
-For the DH of offices, teaching, canteens and sports halls it knows, in one group or in several:
+For the DH of offices, teaching, canteens, sports halls and the other uses that it has without homes (6, 12 to 18 and 28) it knows, in one group or in several:
 
 - **Lamps** with their controls by presence and daylight, and lamps on the desks.
 - **Windows** that people open, or a control with the settings of the text or with its own for each season.
 - **Ventilation:** one or several balanced units, with or without an exchanger and a bypass, with a coil against frost, and with stronger ventilation against heat. Water may evaporate in their stale air. In the DH they may also have a coil that warms the fresh air. A unit can blow air of the rooms in again (type 2), and also follow the need of the rooms (types 3 and 4). Systems that only extract. Rooms that are aired by hand.
-- **Hot water:** electric tanks, the tank of a machine that also heats the rooms, or the heaters that the text assumes in a project without any, but for canteens and sports halls.
+- **Hot water:** electric tanks, the tank of a machine that also heats the rooms, or the heaters that the text assumes in a project without any, in the uses for which it does.
 - **Heating** through one kind of electric heater, indoor unit, radiator or heated floor, or through the emitters that air-to-air machines and machines on water describe themselves. With a heat network or a machine that warms water the pipes count, and nothing else of what makes the heat does.
 
 The Cep knows the same ventilation, lamps and hot water, and besides:
@@ -213,6 +213,7 @@ In 50 invented homes with Venetian blinds of every kind the Cep agrees to 1e-9 a
 - *The library does it too.* With one wall that loses one part in 10¹² more, its own air moves by up to 1.8 K and its Cep by 0.0004. With one part in 10⁹, the library differs from itself by about a hundred times what it differs from the fast calculation. That ratio stays the same within 2 % from 22 to 28 April, while both grow more than a hundred thousand times. A rule that one of them lacks would change it.
 - *A small house shows the same:* the electric example with one of its four walls and without thermal bridges. By itself its air drifts 1.7 K apart. When each hour starts from the library, every hour agrees to 1e-10 of its size.
 - *So do sports halls with large windows, in the DH.* In three of 18 invented buildings without homes the two differ by up to 2.3 °C·h, of 1,600 to 2,900. When the U-value of one window changes by one part in 10⁹, the library itself moves by up to 2.7 °C·h. An office in the same test moves by less than 0.000001.
+- *And large shops and private sports buildings.* In 18 invented buildings of the uses 6, 12 to 18 and 28, with both sets of rules, the Bbio agrees to 1e-9. So do the Cep and, in nine of them, the DH, but for shops and private sports buildings: there the DH differs by up to 3.2 °C·h, of 2,600, and the Cep by up to 0.02. Air crosses both, as it does sports halls.
 
 **How sure a Bbio is.** With the rules of `closest` the Bbio of some houses can jump by about 4 points on a rounding difference, in the library as well. In such a house the two calculations can differ by as much, and neither is surer than the other. It was 11 houses in 896, most of them in zone H3 without shutters. [Where official results differ](official-results.md#bbio) says why. Among the houses compared above there was none.
 

@@ -105,7 +105,7 @@ it('tells a restaurant from an office that version 0.16 saved with the same numb
   expect([saved('roomLighting', 'OFFICE', 'SANITARY'), saved('bureauxLighting', 'MEETING_ROOM'), saved('roomLighting', 'RESTAURANT', 'KITCHEN')]).toEqual([3, 3, SIX_DAYS])
 })
 
-it.each([ALL_DAY, PRIVATE])('has a DH and a Cep with installed equipment (use %i), and the fast calculation refuses it by name', async use => {
+it.each([ALL_DAY, PRIVATE])('has a DH and a Cep with installed equipment (use %i), also in the fast calculation', async use => {
   const declared = more => { const own = part(use, more); delete own.officeEquipment.start; for (const window of own.building.envelope.windows) window.aouvMaxFraction = 0; return own }
   const declaration = declared(), climate = teachingClimate(siteOf(declaration)), study = own => compileBioclimatic(own, climate), fast = await loadFast()
   const { bbio, dh, limits, office: { cep } } = await simulate(study(declaration), { indicators: ['bbio', 'dh', 'cep'] })
@@ -117,7 +117,8 @@ it.each([ALL_DAY, PRIVATE])('has a DH and a Cep with installed equipment (use %i
   const groups = [['a', 0.3], ['b', 0.7]].map(([id, factor]) => declared({ id, factor, sharedAs: 'unit' })), together = await simulateGroups(groups.map(study), { indicators: ['dh', 'cep'] })
   for (const { dh: own } of together.groups) expect(own.value).toBeCloseTo(dh.value, 5)
   expect(together.cep.value).toBeCloseTo(cep.value, 5)
-  for (const figure of ['bbio', 'dh', 'cep']) expect(fast[figure](study(declaration)), figure).toMatchObject({ refused: 'NOT_A_HOUSE', reason: expect.stringContaining(`use ${use}`) })
+  // The fast calculation has the same. The windows stay shut, so nothing drifts apart.
+  for (const [figure, value] of Object.entries({ bbio: bbio.value, dh: dh.value, cep: cep.value })) expect(fast[figure](study(declaration))[figure], figure).toBeCloseTo(value, 7)
   // §9.24.2 (p. 1294) has neither among the uses that get heaters by default.
   const without = declared()
   without.officeEquipment.hotWater = { kind: 'NONE_IN_THE_PROJECT' }

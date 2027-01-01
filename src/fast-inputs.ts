@@ -30,10 +30,12 @@ export { resolveAuthoredResidentialBbioVentilationFlows, resolveResidentialBbioV
 export { resolveGroupDailyInertia } from './method/core/building/thermal-inertia.js'
 export { resolveWindowBareLightTransmissions } from './method/core/lighting/bare-bay-light-transmission.js'
 export { OccupancyCalculator } from './method/core/internal-gains/occupancy-calculator.js'
-// For offices, teaching, canteens and sports halls: their timetables as data. The fast calculation refuses every other use without homes.
-import { USE_4, USE_5, USE_7, USE_25, USE_26, USE_27 } from './method/core/internal-gains/teaching-timetables.js'
-export const timetablesOfUses = { 4: USE_4, 5: USE_5, 7: USE_7, 25: USE_25, 26: USE_26, 27: USE_27 }
+// The timetables of the uses that the fast calculation has, as data. Offices have a file of their own. It refuses hotels, health establishments, airports and industry.
+import { USE_4, USE_5, USE_6, USE_7, USE_12, USE_13, USE_14, USE_15, USE_16, USE_17, USE_18, USE_25, USE_26, USE_27, USE_28 } from './method/core/internal-gains/teaching-timetables.js'
+export const timetablesOfUses = { 4: USE_4, 5: USE_5, 6: USE_6, 7: USE_7, 12: USE_12, 13: USE_13, 14: USE_14, 15: USE_15, 16: USE_16, 17: USE_17, 18: USE_18,
+  25: USE_25, 26: USE_26, 27: USE_27, 28: USE_28 }
 export * as offices from './method/core/internal-gains/bureaux-scenario.js'
+export { roomDaylightFactor } from './method/core/lighting/room-lighting.js'
 export { hasRooms, hasSummer, useScenario } from './method/core/internal-gains/use-scenarios.js'
 export { officeProfile } from './method/simulation/official-differences.js'
 export { assumedOfficeTanks, PIPE_M_PER_M2, storageOf as storageOfOffices, waterOfUse } from './method/simulation/office-hot-water.js'
