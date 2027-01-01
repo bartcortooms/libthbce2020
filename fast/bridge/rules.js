@@ -84,7 +84,7 @@ export const supportedCep = {
   MEETING_ROOM_AT_500_LUX: 'bridge',
   NO_HALL_LIGHT: 'engine',
   TANK_REFILLED_COLD: 'engine',
-  HOT_WATER_TIME_PER_MACHINE: 'bridge',
+  HOT_WATER_TIME_PER_MACHINE: 'engine',
   CAR_PARK_DETECTED_ALL_DAY: 'bridge',
   GAS_HEATER_WITHOUT_DEFAULT_LOSS: 'bridge',
   WOOD_BOILER_LOSS_OF_2012: 'engine',

@@ -1,4 +1,5 @@
 // The comparison of the year of the equipment under our own hypotheses. All values are invented.
+import { loadFast } from '../fast/index.js'
 import { describe, expect, it } from 'vitest'
 import {
   closestToOfficialResults, compare, compile, compileDeclaration, declaration, energyProfileOf, exampleCombi, exampleFloorPv, exampleGasWater, exampleHouse, explain, simulate,
@@ -89,10 +90,10 @@ describe('the time that hot water takes from the heating', () => {
     system.heatPump.heating.identicalMachines = machines
     return compileDeclaration(study, climate)
   }
-  const both = study => Promise.all([study, withEnergyProfile(study, perMachine)].map(each => year(each, { hours: 'all' })))
+  const both = (study, more = {}) => Promise.all([study, withEnergyProfile(study, perMachine)].map(each => year(each, { hours: 'all', ...more })))
 
   it('counts once for each machine on one tank', async () => {
-    const [published, compared] = await both(plant(2, 1)), product = prepareSharedAirWaterHeatPump(declaration(plant(2, 1)).installation.components.find(({ system }) => system?.heatPump).system.heatPump)
+    const [published, compared] = await both(plant(2, 1), { indicators: ['finalEnergy', 'cep'] }), product = prepareSharedAirWaterHeatPump(declaration(plant(2, 1)).installation.components.find(({ system }) => system?.heatPump).system.heatPump)
     const { generatorId, generationId, groupId } = product, owner = { generatorId, generationId, groupId }, seen = { shared: 0, none: 0 }
     // The hours of a year under the rule, with the heat that the machines could give in the time that is left.
     const hours = compared.hours.energy
@@ -110,6 +111,9 @@ describe('the time that hot water takes from the heating', () => {
     expect(seen.shared).toBeGreaterThan(200)
     expect(seen.none).toBeGreaterThan(20)
     expect(annualOf(compared)).not.toEqual(annualOf(published))
+    // The fast calculation starts without the heat of a loop from before the first hour (AMB-195). The rule changes this Cep by 5.
+    const fast = await loadFast()
+    for (const [study, { cep }] of [[plant(2, 1), published], [withEnergyProfile(plant(2, 1), perMachine), compared]]) expect(Math.abs(fast.cep(study).cep - cep.value)).toBeLessThan(1e-3)
   }, 60000)
 
   it('changes nothing for one machine, or one on each tank', async () => {

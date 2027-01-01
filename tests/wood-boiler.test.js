@@ -62,16 +62,16 @@ describe('four flats with a tank behind two wood boilers', () => {
     near(hour(), (2000 + atRest + 2000 / 6000 * (lossAt(6) - atRest)) / 1.08, 'as printed')
   })
 
-  it('has the same DH and Cep in the fast calculation, which does not know the default loss of several boilers in the closest one', async () => {
+  it('has the same DH and Cep in the fast calculation, also with the default loss of several boilers in the closest one', async () => {
     const fast = await loadFast(), cep = fast.cep(study), wood = report.hours.energy.reduce((sum, { woodWh }) => sum + woodWh.ecs, 0) / (report.cep.detail.referenceSurface.value * 1000)
     near(fast.dh(study).dh, report.dh.value, 'DH')
     // The engine has heat from the tank inside before the first hour, and the library has not (AMB-316).
     near(cep.cep, report.cep.value, 'Cep', 3e-6)
     near(cep.cepNr, report.cepNr.value, 'Cep,nr', 3e-6)
     near(cep.bought.hotWaterWood, wood, 'wood for hot water', 3e-6)
-    const unknown = flats(({ installation }) => { installation.generator.standbyLoss = { status: 'SOURCE_DEFAULT', source: 'test' } })
-    expect(fast.cep(withEnergyProfile(unknown, 'closest'))).toMatchObject({ refused: 'RULE' })
-  })
+    const byDefault = withEnergyProfile(flats(({ installation }) => { installation.generator.standbyLoss = { status: 'SOURCE_DEFAULT', source: 'test' } }), 'closest')
+    near(fast.cep(byDefault).cep, (await simulate(byDefault, { indicators: ['cep'] })).cep.value, 'closest Cep with the default loss', 3e-4)
+  }, 60000)
 
   it('counts wood once in Cep and not in Cep,nr', () => {
     const { annual } = report.finalEnergy.detail, area = report.cep.detail.referenceSurface.value * 1000, wood = report.hours.energy.reduce((sum, { woodWh }) => sum + woodWh.heating + woodWh.ecs, 0)

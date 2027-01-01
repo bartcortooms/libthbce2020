@@ -285,7 +285,7 @@ export function ownHeatPump(installation, { location, siteAltitude, group, frost
 const FUELS = ['LOGS', 'PELLETS', 'CHIPS'], LOADINGS = ['MANUAL_NATURAL_DRAUGHT', 'MANUAL_FAN', 'AUTOMATIC_NATURAL_DRAUGHT', 'AUTOMATIC_FAN']
 /** A wood boiler up to its flue. Where a value is a default the engine calculates it, but not for equal boilers together: the defaults of one large boiler are others. */
 export function woodBoilerOf({ generator }, { lossOf2012 }) {
-  // The engine gets equal boilers as one, and this loss does not grow with the power.
+  // Equal boilers of one home are one large boiler for the engine, and this loss does not grow with the power.
   refuse(lossOf2012 && generator.count > 1 && generator.standbyLoss.status === 'SOURCE_DEFAULT', 'RULE', 'WOOD_BOILER_LOSS_OF_2012 for several boilers')
   const { fuel = 'PELLETS', loading: declared, wallLossCategory: wall, count } = generator, { machine } = lib.prepareWoodBoiler(generator), hasFan = wall === 2
   const loading = declared ?? (hasFan ? 'AUTOMATIC_FAN' : 'AUTOMATIC_NATURAL_DRAUGHT')

@@ -57,8 +57,11 @@ function commonPipesInSummer(declared, groups) {
     water: loop ? [[groups.length, ...groups, 0, loop.linearLossWPerMK, loop.heatedLength]] : [] }
 }
 
-/** A boiler as a heater of a generation: its power for the rooms, its kind and its numbers up to the flue. */
-const boilerIn = (boiler, rules) => [boiler.generator.count * boiler.generator.nominalPower, ...(burnsWood(boiler) ? [5, ...woodBoilerOf(boiler, rules)] : [1, ...boilerOf(boiler, true).slice(0, 9)])]
+/** A boiler as a heater of a generation: its power for the rooms, its kind and its numbers up to the flue. Equal boilers are one heater: their number, and the numbers of one of them. */
+function boilerIn(boiler, rules) {
+  const { generator } = boiler, { count, nominalPower } = generator, one = { ...boiler, generator: { ...generator, count: 1 } }
+  return [count * nominalPower, ...(count > 1 ? [6, count] : []), ...(burnsWood(boiler) ? [5, ...woodBoilerOf(one, rules)] : [1, ...boilerOf(one, true).slice(0, 9)])]
+}
 /** A boiler or the substation of a heat network: the space around it, what makes the hot water, and the list of heaters. */
 function boilerParts({ boiler, secondary }, rules) {
   const { generator, unlikeHomes, tank, ecsOperatingWaterC, unheatedBufferFactor } = boiler, water = tank ? [1, ...tankBehind(boiler, secondary)] : [4, ecsOperatingWaterC]
@@ -88,9 +91,9 @@ function pumpParts({ pump, hydraulic }, { thc, group, timePerMachine, ...rules }
   refuse(storage.position.lossShare !== undefined, 'EQUIPMENT', 'a tank whose loss other homes share')
   const machine = sharedHeatPump(pump, { groupId: group.id, generationId: hydraulic.generationId, emitter: besideWater(thc.emitter) ? lib.hydronicMember(thc.emitter) : thc.emitter, hydraulic }, rules, true)
   // Each of the equal tanks has machines of its own, and only those count together.
-  refuse(timePerMachine && machine.heating.identicalMachines !== tanks, 'RULE', 'HOT_WATER_TIME_PER_MACHINE beside several homes')
+  const perTank = timePerMachine ? [9, machine.heating.identicalMachines, tanks] : []
   const heaters = [[1, 2, ...heatingPumpOf(machine)], ...(boiler ? [boilerIn(boiler, rules)] : backupOf(backup))]
-  return { b: storage.position.bufferThermalCoefficient, water: [2, ...warmedTank(storage, lib.prepareIndirectHpStorage(storage), machine, pump.secondary.distributionTemperature, tanks)], heaters: [1, heaters.length, ...heaters.flat()] }
+  return { b: storage.position.bufferThermalCoefficient, water: [...perTank, 2, ...warmedTank(storage, lib.prepareIndirectHpStorage(storage), machine, pump.secondary.distributionTemperature, tanks)], heaters: [1, heaters.length, ...heaters.flat()] }
 }
 /** The generation, or two when hot water has a substation of its own. `given`: the group that declares it, and the rules for its machine. The DH has no connection of the homes, because their seasons stay their own there. */
 export function generationsOf(declared, groups, given) {
