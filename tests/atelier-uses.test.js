@@ -284,8 +284,8 @@ describe('a building with homes and offices', () => {
         run = await yearOf(study)
       expect(standingOf(study, 'dh')).toBe('blocked')
       expect(inBoth(() => reasonsFor(study, 'dh').map(({ long }) => long))).toEqual([
-        [expect.stringMatching(/sert cette partie du bâtiment et une autre\..*Le Bbio n’en dépend pas/)],
-        [expect.stringMatching(/serves this part of the building and another\..*Bbio does not depend on it/)]
+        [expect.stringMatching(/chauffe cette partie du bâtiment en sert aussi une autre\..*Le Bbio n’en dépend pas/)],
+        [expect.stringMatching(/heats this part of the building also serves another\..*Bbio does not depend on it/)]
       ])
       expect(computed(run.report.bbio)).toBe(true)
       expect(run.report.ofBuilding.value).toBeGreaterThan(0)
