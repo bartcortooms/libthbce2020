@@ -69,10 +69,10 @@ pub struct Handler {
     empty_before: bool,
     needed: bool,
     extra: bool,
-    /// The first calculation of this hour: W of the fans, heat of the coil against frost, heat and cold of the coils of type 2, and for each group what it blew in.
+    /// The first calculation of this hour: W of the fans, heat of the coil against frost, heat and cold of the coils and heat for the steam of type 2, and for each group what it blew in.
     watts: f64,
     frost: f64,
-    prepared: [f64; 2],
+    prepared: [f64; 3],
     /// When it prepares its air in this hour, and W of the pumps of its humidifiers in the first calculation.
     works: Works,
     pump: f64,
@@ -274,10 +274,9 @@ pub struct Worked {
     pub cools: bool,
     /// W of the fans, and of the pumps of the humidifiers.
     pub fans: f64,
-    /// Heat asked by the warm coil, cold asked by the cold one, both above 0, and heat against frost, Wh.
-    pub heat: f64,
+    /// Heat for each of `AirSystem::takes_heat`, and cold asked by the cold coil, above 0, Wh.
+    pub heat: [f64; 3],
     pub cold: f64,
-    pub frost: f64,
 }
 
 impl Handler {
@@ -294,7 +293,7 @@ impl Handler {
             return e("a fan with a power below 0");
         }
         let n = sides.len();
-        Ok(Handler { follows, sides, fans, b_et, exchanger, mixing, warm, cold, treatment, prepared: [0.0; 2], works: Works::default(), pump: 0.0, last: vec![[0.0; 2]; n], mean_before: f64::NEG_INFINITY, empty_before: true, needed: false, extra: false, watts: 0.0, frost: 0.0, first: vec![FirstAir::default(); n], lines: Vec::with_capacity(n) })
+        Ok(Handler { follows, sides, fans, b_et, exchanger, mixing, warm, cold, treatment, prepared: [0.0; 3], works: Works::default(), pump: 0.0, last: vec![[0.0; 2]; n], mean_before: f64::NEG_INFINITY, empty_before: true, needed: false, extra: false, watts: 0.0, frost: 0.0, first: vec![FirstAir::default(); n], lines: Vec::with_capacity(n) })
     }
 
     /// The first calculation. It adds the air to `moved` and keeps the density of what it blew in.
@@ -351,7 +350,7 @@ impl Handler {
             leaves = self.treatment.hour((y.t, y.omega), self.lines.iter().map(|l| l.supply).sum(), air.t_e, &self.works);
         }
         self.pump = y.pump + leaves.pump;
-        self.prepared = [leaves.heat, leaves.cold];
+        self.prepared = [leaves.heat, leaves.cold, leaves.steam];
         for (((g, s), first), l) in groups.iter_mut().zip(&self.sides).zip(&mut self.first).zip(&self.lines) {
             let r = &rooms[g.group];
             let mut volume = through_of(&s.supply).0;
@@ -370,7 +369,7 @@ impl Handler {
             m.q_repris -= if self.follows == Follows::Flow { q } else { density(r.dry, r.theta_i, r.omega) * through_of(&s.extract).0 / 3600.0 };
             m.blow(q, t, leaves.omega);
         }
-        SystemHour { runs, past: y.past, extra, heat: y.frost, ..Default::default() }
+        SystemHour { runs, past: y.past, extra, heat: [y.frost, 0.0, 0.0], ..Default::default() }
     }
 
     /// The second calculation, with the rooms of its groups. `aut`: heating and cooling season of the unit. `left`: heat and cold that the generations did not give in the hour before.
@@ -385,7 +384,7 @@ impl Handler {
         let heats = may && self.warm.is_some() && aut[0] && (heat > 0.0 || left[0]);
         let cools = may && self.cold.is_some() && aut[1] && (cold < 0.0 || left[1]);
         if !heats && !cools {
-            return Worked { fans: self.watts + self.pump, frost: self.frost, heat: self.prepared[0], cold: self.prepared[1], ..Default::default() };
+            return Worked { fans: self.watts + self.pump, heat: [self.frost, self.prepared[0], self.prepared[2]], cold: self.prepared[1], ..Default::default() };
         }
         // Component active-flows-of-an-air-handling-unit.
         self.lines.clear();
@@ -433,6 +432,6 @@ impl Handler {
             let q = part * o.spec + (1.0 - part) * f.rooms;
             [q - f.rooms, omega * o.spec + (1.0 - part) * f.rooms * f.omega - f.rooms * f.omega]
         }));
-        Worked { heats, cools, fans: part * (self.fans[0][0] + self.fans[0][1] + y.pump) + (1.0 - part) * (self.watts + self.pump), heat: warm.gives, cold: -chill.gives, frost: y.frost }
+        Worked { heats, cools, fans: part * (self.fans[0][0] + self.fans[0][1] + y.pump) + (1.0 - part) * (self.watts + self.pump), heat: [y.frost, warm.gives, 0.0], cold: -chill.gives }
     }
 }

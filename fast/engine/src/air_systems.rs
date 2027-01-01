@@ -340,6 +340,8 @@ pub struct Treated {
     pub t: f64,
     pub omega: f64,
     pub heat: f64,
+    /// Heat for the steam of a humidifier.
+    pub steam: f64,
     pub cold: f64,
     pub pump: f64,
 }
@@ -353,9 +355,7 @@ impl Treatment {
             (y.t, y.heat) = c.hour(y.t, q);
         }
         if let Some(m) = self.moist.filter(|_| works.heats) {
-            let heat;
-            (y.t, y.omega, heat, y.pump) = m.hour((y.t, y.omega), q);
-            y.heat += heat;
+            (y.t, y.omega, y.steam, y.pump) = m.hour((y.t, y.omega), q);
         }
         if let Some(c) = self.cold.filter(|c| works.cools && t_e > c.above) {
             (y.t, y.omega, y.cold) = c.hour((y.t, y.omega), q);
@@ -459,8 +459,8 @@ pub struct SystemHour {
     pub past: bool,
     /// The ventilation runs faster against heat.
     pub extra: bool,
-    /// Heat for the coils in front of the exchanger and behind the fan, Wh. For a unit of `air_units.rs` only that against frost, of the first calculation.
-    pub heat: f64,
+    /// Heat for each of `takes_heat`, Wh. For a unit of `air_units.rs` only that against frost, of the first calculation.
+    pub heat: [f64; 3],
     /// Cold for the coil behind the fan, above 0.
     pub cold: f64,
     /// W of the pumps of its humidifiers. Not for a unit of `air_units.rs`.
@@ -525,10 +525,11 @@ pub fn behind_the_duct(t: f64, around: f64, h: f64, q: f64) -> (f64, f64) {
 }
 
 impl AirSystem {
-    /// Whether a coil or a humidifier of it takes heat from pipes, or could.
-    pub fn takes_heat(&self) -> bool {
+    /// What takes heat from pipes, or could: a coil against frost, one that warms the supplied air, and a humidifier with steam (`id_antigel`, `id_prechaud` and `id_chaudHR`, p. 615).
+    pub fn takes_heat(&self) -> [bool; 3] {
         let t = self.treatment();
-        t.warm.is_some() || t.moist.is_some_and(|m| m.steam) || self.unit.is_some_and(|u| u.exchanger.coil) || self.handler.as_ref().is_some_and(|h| h.warm.is_some() || h.exchanger.coil)
+        let h = self.handler.as_ref();
+        [self.unit.is_some_and(|u| u.exchanger.coil) || h.is_some_and(|h| h.exchanger.coil), t.warm.is_some() || h.is_some_and(|h| h.warm.is_some()), t.moist.is_some_and(|m| m.steam)]
     }
 
     /// What prepares the air of a unit.
@@ -603,7 +604,7 @@ impl AirSystem {
         if !extra {
             y = u.treatment.hour((y.t, y.omega), fresh, air.t_e, &works);
         }
-        let heat = C_PA * fresh * (x.warmed - air.t_e) + y.heat;
+        let heat = [C_PA * fresh * (x.warmed - air.t_e), y.heat, y.steam];
         for g in &mut self.groups {
             let (spec, cond) = g.supply.hour(occupied, extra);
             g.blown = spec;

@@ -2955,6 +2955,86 @@ fn parts_of_a_unit(all: &[[f64; 2]], most: &[[f64; 2]], little: &[[f64; 2]]) {
     assert!(equal > 100 && equal as f64 > 0.5 * needs as f64);
 }
 
+/// The coil against frost of a unit and the one behind its exchanger with a generation each (p. 615 and Eq. 939), all electric. The pipes that lose heat lie outdoors and have no pump, so that the rooms do not feel them.
+/// Without losses both together get what one generation for both gets. With losses on the way to one coil only that generation is asked for more, for either coil. An electric coil has no length and no pump.
+#[test]
+fn two_sources_in_one_unit() {
+    let mut s = site();
+    let j = read(&format!("{BUILDINGS}/{OFFICE}-house.json"));
+    let mut wet = DRY_PIPES;
+    (wet[14], wet[15]) = (10.0, 0.3);
+    let generation = |unit: f64, pipes: &[f64]| joined(&[&[0.0, 1.0, 1.0, 0.0], &[0.0; 7], &[0.0, 1.0, 0.0], &[1.0, unit], pipes, &[0.0, 0.0, 1.0, 90000.0, 0.0, 90000.0]]);
+    let input = |s: &mut Site, generations: &[Vec<f64>]| {
+        let mut w = Work { generations: joined(&[&listed(generations), &[0.0]]), ..office() };
+        let n = w.system.len();
+        (w.system[n - 10], w.system[n - 9]) = (5.0, 1.0);
+        w.system.splice(n - 3..n - 2, [1.0, 15.0, 18.0]);
+        work(s, &j, &w)
+    };
+    let (frost, warm) = (100_000.0, 200_000.0);
+    let mut year = |generations: &[Vec<f64>]| {
+        let v = input(&mut s, generations);
+        let a = s.run(&v);
+        // kWh asked of each generation, and the electricity for heating and for pumps.
+        ((0..generations.len()).map(|k| a[35 + 10 * k]).collect::<Vec<_>>(), a[3], a[8])
+    };
+    let one = year(&[generation(0.0, &DRY_PIPES)]);
+    let dry = year(&[generation(frost, &DRY_PIPES), generation(warm, &DRY_PIPES)]);
+    let warm_water = year(&[generation(frost, &DRY_PIPES), generation(warm, &wet)]);
+    let frost_water = year(&[generation(frost, &wet), generation(warm, &DRY_PIPES)]);
+    println!("two sources in one unit: {one:?} {dry:?} {warm_water:?} {frost_water:?}");
+    assert!(dry.0[0] > 1.0 && dry.0[1] > 1.0);
+    near(dry.0[0] + dry.0[1], one.0[0], 1e-9);
+    near(dry.1, one.1, 1e-9);
+    near(warm_water.0[0], dry.0[0], 1e-9);
+    near(frost_water.0[1], dry.0[1], 1e-9);
+    // The coil against frost works in fewer hours, so its pipes lose less.
+    let lost = [frost_water.0[0] - dry.0[0], warm_water.0[1] - dry.0[1]];
+    assert!(lost[0] > 0.1 && lost[1] > lost[0]);
+    // A pump of 30 W at a constant speed, for one coil and then for the other: each runs for its own coil alone.
+    let mut pumped = wet;
+    (pumped[2], pumped[11]) = (1.0, 30.0);
+    let pumps = [year(&[generation(frost, &pumped), generation(warm, &DRY_PIPES)]).2, year(&[generation(frost, &DRY_PIPES), generation(warm, &pumped)]).2];
+    println!("with a pump: {pumps:?}");
+    assert!(dry.2 == 0.0 && pumps[0] > 0.0 && pumps[1] > pumps[0]);
+
+    for (generations, why) in [
+        (vec![generation(frost, &DRY_PIPES)], "CEP-COIL"),
+        (vec![generation(warm, &DRY_PIPES)], "CEP-"),
+        (vec![generation(0.0, &DRY_PIPES), generation(warm, &DRY_PIPES)], "has them already"),
+        // The unit has no steam.
+        (vec![generation(frost, &DRY_PIPES), generation(600_000.0, &DRY_PIPES)], "CEP-COIL"),
+    ] {
+        let v = input(&mut s, &generations);
+        s.refused(&v, why);
+    }
+}
+
+/// A unit by the need of its rooms has a coil against frost with its own source, and the generation of its other coil is too small. What that could not give is what the coil asks again in the next hour (pp. 387 to 393), and not what the source against frost lacks. So the order of the two in the list changes nothing.
+#[test]
+fn the_source_against_frost_owes_no_heat_to_the_rooms() {
+    let mut s = site();
+    let generation = |units: &[f64], power: f64| joined(&[&[0.0, 1.0, 1.0, 0.0], &[0.0; 7], &[0.0, 1.0, 0.0], &listed(&units.iter().map(|u| joined(&[&[*u], &DRY_PIPES])).collect::<Vec<_>>()), &[0.0, 0.0, 1.0, power, 0.0, power]]);
+    let (of_rooms, of_frost) = (generation(&[0.0, 200_001.0], 15000.0), generation(&[100_001.0], 90000.0));
+    let [a, b] = [[&of_rooms, &of_frost], [&of_frost, &of_rooms]].map(|l| {
+        let mut v = air_unit_office(&mut s, &AirOffice { generations: Some(&joined(&[&[2.0], l[0], l[1]])), ..Default::default() });
+        // The exchanger for the meeting rooms: 5 °C as its limit, with a coil.
+        let at = v.windows(5).position(|w| w == [1.0, 0.7, 2.0, 0.0, 0.0]).unwrap();
+        (v[at + 3], v[at + 4]) = (5.0, 1.0);
+        s.run(&v)
+    });
+    println!("a source against frost: {:?} {:?}", &a[..70], &b[49..70]);
+    for (x, y) in a[..28].iter().zip(&b) {
+        near(*x, *y, 1e-9);
+    }
+    // Asked, and hours without enough heat.
+    for (k, l) in [(49, 59), (59, 49)] {
+        near(a[k], b[l], 1e-9);
+        near(a[k + 4], b[l + 4], 0.0);
+    }
+    assert!(a[53] > 0.0 && a[59] > 1.0 && a[63] == 0.0);
+}
+
 /// The same for the cold, with fan coils on cold water for the rest (Eqs. 606 to 611, pp. 394 and 395). The machine gives 4 kWh for each kWh at any temperature and load, and no water condenses in the meeting rooms.
 /// Then the fan coils dry the air (pp. 546 to 550), after that of the unit has come in. With next to nothing for the unit that takes as much cold as with fan coils alone.
 #[test]
