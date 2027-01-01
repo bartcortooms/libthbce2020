@@ -152,6 +152,21 @@ On 28 December 2026 eight buildings of three projects (`rset-ag`, `rset-ah` and 
 - **What does not open:** Cep of a block of flats with hot-water pipes outside the heated volume (its DH opens since version 0.13.0 with AMB-266, and is 0.5 % high with the closest rules), Cep of two flats that share a machine between their groups, and Cep of two buildings with air heating beside radiant panels.
 - **What it corrected.** One roof has a slope of exactly 10°. The rule for the wind on a roof counted it as sloped, and the file fits a flat one. Since version 0.13.0 the rule begins above 10°.
 
+### The insulation class of a substation
+
+A study file gives the insulation class of a substation as a number, and its format does not say what the number means. Until version 0.25.0 we took it as the class. We now take it as the column of Tableau 247, which prints class 4 first ([AMB-252](interpretations/shared-boilers.md#heat-networks)). All files that we have hold a 1. On 1 January 2027 the Cep of ten buildings was calculated with both, after a prediction that it would fall by 0.1 to 0.5 kWh/m².
+
+| Study | Closest rules, before | After | As published, before | After |
+| --- | ---: | ---: | ---: | ---: |
+| `rset-s` | +0.3 % | +0.2 % | −1.2 % | −1.3 % |
+| `rset-x`, four buildings | +0.2 to +0.4 % | −0.1 to +0.1 % | +2.2 to +5.0 % | +1.9 to +4.7 % |
+| `rset-ak`, two buildings | +0.8, +0.7 % | +0.5, +0.2 % | −4.3, +4.4 % | −4.6, +3.9 % |
+| `rset-f` | 0.0 % | −0.3 % | −2.0 % | −2.2 % |
+| `rset-g`, two offices | −8.5, −8.8 % | −9.1, −9.3 % | −7.2, −7.4 % | −7.7, −8.0 % |
+
+- **What decides is `rset-f`, not its Cep.** Hour by hour, the substation for its hot water loses what class 4 loses. Its Cep was right by chance: other parts that are too high and too low made up for each other.
+- **`rset-g` was too low already,** because of [its exchanger](#frost-in-the-exchanger-of-rset-g), so smaller losses move it further away.
+
 ### Fifteen buildings, Cep calculated first
 
 Version 0.14.0 opens the Cep of many studies that were refused before. For fifteen buildings of ten studies the Cep was calculated and written down on 28 December 2026, before the one in the file was read. Nothing in the rules was fitted to them before that.
@@ -389,7 +404,7 @@ A housing file of `rset-aa` has 12 homes in two zones, with one zone in six grou
 | Lift | about +11 % | its range | Missed |
 
 - **The close total is partly a balance.** The electricity for hot water is about 12 % too high and the lift about 11 %. The coil of the balanced unit is less than half of what the file has, and the heat from the network for hot water is about a quarter too low. These errors go against each other. As published, more light and less heating also partly cancel out.
-- **The hot water, hour by hour.** The table shows the prediction. We then compared this tank hour by hour, and two things were different. The heat for the loop does not start the heat pumps in the same hour. The text allows that, so the library now reads it so in both calculations ([AMB-499](interpretations/shared-boilers.md#heat-networks)). And what the tank owes counts in another way than in the text, which is one rule closest to official results (AMB-645). With both it fits nearly every hour, in one building. The heat pumps start or rest as they should in all but 14 hours of the year. Over two weeks their heat, their electricity and the heat owed are within about 0.5 %. What does not fit: the heat from the substation is 1 % too high in a week of January, and a quarter too high in a week of July, when it is almost nothing. On the last day of the year we draw less hot water. The substation loses about a third more with us. The Cep closest to official results, +1.5 % in the table, is now within 0.5 % of the file, and as published it is about 2 % below it.
+- **The hot water, hour by hour.** The table shows the prediction. We then compared this tank hour by hour, and two things were different. The heat for the loop does not start the heat pumps in the same hour. The text allows that, so the library now reads it so in both calculations ([AMB-499](interpretations/shared-boilers.md#heat-networks)). And what the tank owes counts in another way than in the text, which is one rule closest to official results (AMB-645). With both it fits nearly every hour, in one building. The heat pumps start or rest as they should in all but 14 hours of the year. Over two weeks their heat, their electricity and the heat owed are within about 0.5 %. What does not fit: the heat from the substation is 1 % too high in a week of January, and a quarter too high in a week of July, when it is almost nothing. The Cep closest to official results, +1.5 % in the table, is now within 0.5 % of the file, and as published it is about 2 % below it.
 - **The tank is kept at 60 °C** in the file, as Tableau 288 has it. At 55 °C our calculation stopped, because the tank then owed heat for more than 12 hours on end (p. 1140).
 - **The coil fits only if the exchanger stops for frost**, as Eq. 509 says (p. 379), with the 5 °C of Tableau 62. The hours of the coil by load then agree within 2 hours in each class. The result in the file comes from the version of 2024 of the official program. Studies written by later versions do not show that stop: the Cep of `rset-am`, for example, is close now and would rise by 8 % with it. We follow the later versions, so the library has no stop ([AMB-168](interpretations/ventilation.md#air-that-is-only-blown-in)). The total in the file is therefore higher than it would be with the later behaviour, and ours would be further above it.
 - **The lift** was compared alone in ten buildings without a car park. In six it is the same after rounding, in three it is 3 to 7 % too high, and here it is 11 %. The power at rest is most of it elsewhere. Here many small flats share one lift, so its motion counts for more. In the eight buildings that we could take apart, about a fifth less motion would fit all of them. No reading of Eqs. 2283 to 2302 that we tried explains it, so it is an open question and not a rule.

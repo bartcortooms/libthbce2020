@@ -42,10 +42,10 @@ const has500Lux = ({ usage, groups }) => {
   return old.length > 0
 }
 /**
- * Readings of the library in rooms of other uses than homes, as options of the engine. The last 25 hours of the year stand in no timetable: they are an ordinary week (AMB-315, AMB-480).
+ * Readings of the library in rooms of other uses than homes, as options of the engine. The last 25 hours of the year stand in no timetable: they are an ordinary week (AMB-480). Homes take the first week of January (AMB-315, `READINGS`).
  * A meeting room of offices needs 500 lx before the edition of May 2026, and closest to official results, and then 50 lx (AMB-363). One rule of `closest` changes the daylight of rooms that it reaches in part (AMB-510). `ids`: the rules of the profile.
  */
-export const rulesOfRooms = ({ zones }, ids) => ['zone-schedules.last-day-of-the-year=ordinary-week-for-every-timetable',
+export const rulesOfRooms = ({ zones }, ids) => [...(zones.every(({ usage }) => lib.hasRooms(usage)) ? ['zone-schedules.last-day-of-the-year=ordinary-week-for-every-timetable'] : []),
   ...(ids.includes('ROOM_DAYLIGHT_DIVIDED_TWICE') ? ['artificial-lighting-of-other-uses.daylight-of-a-room-that-it-reaches-in-part=by-the-share-of-each-kind-of-room'] : []),
   ...(ids.includes('MEETING_ROOM_AT_500_LUX') || zones.some(has500Lux) ? ['rooms-and-lamps-of-other-uses.meeting-room-in-an-office-building=like-other-meeting-rooms'] : [])]
 /** The same for DH and Cep alone: in a primary school with a permit from before May 2026 a switch in the rest room counts as in other rooms (AMB-491). */

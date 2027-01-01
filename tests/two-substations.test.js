@@ -77,8 +77,8 @@ describe('in a study file', () => {
     const { declaration: own, summer, mapped, blockers } = read(xml({ inside }))
     expect([codes(summer.blockers), codes(blockers)]).toEqual([[], []])
     expect(codes(mapped)).toEqual(expect.arrayContaining(['HEAT_NETWORK', 'HOT_WATER_SUBSTATION', 'RADIATORS']))
-    expect(component(own, 'boiler').installation.generator).toMatchObject({ nominalPower: 40000, insulationClass: 3, count: 1, location: inside ? 'HEATED_VOLUME' : 'UNHEATED', renewableShare: 0.4,
-      hotWaterSubstation: { network: 'HIGH_TEMPERATURE_WATER', insulationClass: 2, count: 1, nominalPower: 64000 } })
+    expect(component(own, 'boiler').installation.generator).toMatchObject({ nominalPower: 40000, insulationClass: 2, count: 1, location: inside ? 'HEATED_VOLUME' : 'UNHEATED', renewableShare: 0.4,
+      hotWaterSubstation: { network: 'HIGH_TEMPERATURE_WATER', insulationClass: 3, count: 1, nominalPower: 64000 } })
     const both = await simulate(compileDeclaration(own, site(own)), { indicators: ['dh', 'cep'] }), one = importRseeEnergy(xml({ inside })).declaration
     const single = await simulate(compileDeclaration(one, site(one)), { indicators: ['dh', 'cep'] })
     expect([both.dh.status, both.cep.status]).toEqual(['computed', 'computed'])

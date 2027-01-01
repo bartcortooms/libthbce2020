@@ -355,7 +355,7 @@ describe('the energy', () => {
       expect(codes(approximated)).not.toContain('WINTER_AIR_TREATMENT')
       expect(ventilation.unit.preheating).toEqual({ outdoorBelowC: 14, supplyC: 18 })
       expect(heating).toEqual({ kind: 'HEAT_NETWORK', restart: 'CLOCK_WITH_ROOM_CONTROL', radiators: { ...flow, nominalFlowM3PerHour: 2, pumpPowerW: 20 }, airUnit: { ...flow, nominalFlowM3PerHour: 1, pumpPowerW: 30 },
-        substation: { network: 'LOW_TEMPERATURE_WATER', insulationClass: 2, count: 1, nominalPowerW: 60000, renewableShare: 0.7, location: 'HEATED_VOLUME' },
+        substation: { network: 'LOW_TEMPERATURE_WATER', insulationClass: 3, count: 1, nominalPowerW: 60000, renewableShare: 0.7, location: 'HEATED_VOLUME' },
         sharedPipes: { heatedLengthM: 80, heatedLinearUWattsPerMK: 0.3, unheatedLengthM: 0, unheatedLinearUWattsPerMK: 0, bufferThermalCoefficient: 1, pumpControl: 'VARIABLE_CONSTANT_PRESSURE', pumpPowerW: 100 } })
       expect(photovoltaic.fields[0].inverter.efficiency.points.map(point => point.loadRatio)).toEqual([0.05, 0.1, 0.2, 0.25, 0.5, 0.75, 1])
       const { office } = await simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), { indicators: ['cep', 'finalEnergy'] })

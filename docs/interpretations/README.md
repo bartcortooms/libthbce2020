@@ -303,7 +303,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-312 | No second test beside a backup in the same tank | [Hot water tanks and pipes](hot-water.md#domestic-hot-water-and-storage) |
 | AMB-313 | The bath in a study file | [Hot water tanks and pipes](hot-water.md#domestic-hot-water-and-storage) |
 | AMB-314 | Hot water of a gas boiler outside the heating season | [Boilers and stoves of a home](boilers.md#gas-boilers) |
-| AMB-315 | Hot water on the last day of the year | [Hot water tanks and pipes](hot-water.md#domestic-hot-water-and-storage) |
+| AMB-315 | Hot water of homes on the last day of the year | [Hot water tanks and pipes](hot-water.md#domestic-hot-water-and-storage) |
 | AMB-316 | Heat from the tank before the first hour | [Hot water tanks and pipes](hot-water.md#domestic-hot-water-and-storage) |
 | AMB-317 | The heating clock after 31 December | [Heating and cooling seasons](seasons.md#heating-and-cooling-seasons) |
 | AMB-318 | Power at rest of a reversible machine in cooling | [Air-to-air heat pumps and cooling](air-to-air.md#cooling) |

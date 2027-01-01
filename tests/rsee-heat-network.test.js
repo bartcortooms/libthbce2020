@@ -14,9 +14,9 @@ describe('the substation of a building', () => {
     expect(codes(mapped)).not.toContain('SHARED_GAS_BOILER')
     expect(codes(approximated)).toContain('HEAT_NETWORK_READING')
     expect(kind).toBe('HEAT_NETWORK_SUBSTATION')
-    // Code 1 is the second row of Tableau 247, and 2 the class itself.
+    // Code 1 is the second row of Tableau 247, and 2 its second column, class 3 (AMB-252).
     expect(installation).toMatchObject({ homes: 4, tank: { count: 1, volume: 300 }, hydraulic: { intergroup: { kind: 'SHARED_PIPES', homes: 4 } },
-      generator: { kind, service: 'HEATING_AND_ECS', network: 'HIGH_TEMPERATURE_WATER', insulationClass: 2, count: 1, nominalPower: 64000, renewableShare: 0.4, location: 'HEATED_VOLUME' } })
+      generator: { kind, service: 'HEATING_AND_ECS', network: 'HIGH_TEMPERATURE_WATER', insulationClass: 3, count: 1, nominalPower: 64000, renewableShare: 0.4, location: 'HEATED_VOLUME' } })
     expect(hotWater.declaration.primaryNetwork).toMatchObject({ kind: 'LOOP', homes: 4 })
     expect(declaration.actualEquipment).toMatchObject({ heating: 'HEAT_NETWORK', domesticHotWater: 'HEAT_NETWORK_STORAGE' })
   })
@@ -40,7 +40,9 @@ describe('the substation of a building', () => {
   })
 
   it('is refused without a value of its own or of its network', () => {
-    for (const given of [{ substation: { P_Ess: 0 } }, { substation: { Reseau_Chaleur: 4 } }, { substation: { Isolation_Du_Reseau: 0 } }, { share: null }, { share: 1.4 }]) expect(blockersOf(given), JSON.stringify(given)).toEqual(['SHARED_BOILER_VALUES'])
+    const classOf = code => component(imported({ substation: { Isolation_Du_Reseau: code } }).declaration, 'boiler').installation.generator.insulationClass
+    expect([1, 2, 3, 4].map(classOf)).toEqual([4, 3, 2, 1])
+    for (const given of [{ substation: { P_Ess: 0 } }, { substation: { Reseau_Chaleur: 4 } }, { substation: { Isolation_Du_Reseau: 0 } }, { substation: { Isolation_Du_Reseau: 5 } }, { share: null }, { share: 1.4 }]) expect(blockersOf(given), JSON.stringify(given)).toEqual(['SHARED_BOILER_VALUES'])
     // For hot water alone.
     expect(blockersOf({ substation: { Id_Fou_Gen: 3 } })).toContain('HEATING_SYSTEM')
   })
@@ -62,7 +64,7 @@ describe('a substation without a tank (AMB-337)', () => {
     expect(codes(mapped)).toEqual(expect.arrayContaining(['SUBSTATION_WITHOUT_TANK', 'HEAT_NETWORK', 'SHARED_HEATING_PIPES', 'RADIATORS']))
     for (const code of ['HOT_WATER_NETWORK_MISSING', 'CHARGE_EXCHANGER', 'SUBSTATION_RADIATORS_REPRESENTED']) expect(codes(approximated)).not.toContain(code)
     expect(kind).toBe('HEAT_NETWORK_SUBSTATION')
-    expect(installation).toMatchObject({ homes: 4, ecsOperatingWaterC: 60, generator: { nominalPower: 64000, insulationClass: 2, count: 1, location: 'UNHEATED' }, hydraulic: { intergroup: { kind: 'SHARED_PIPES', homes: 4 } } })
+    expect(installation).toMatchObject({ homes: 4, ecsOperatingWaterC: 60, generator: { nominalPower: 64000, insulationClass: 3, count: 1, location: 'UNHEATED' }, hydraulic: { intergroup: { kind: 'SHARED_PIPES', homes: 4 } } })
     expect(installation.tank).toBeUndefined()
     expect(hotWater.declaration.primaryNetwork).toBe('NONE')
     expect(declaration.actualEquipment).toMatchObject({ heating: 'HEAT_NETWORK', domesticHotWater: 'INSTANTANEOUS_HEAT_NETWORK' })
