@@ -5,7 +5,7 @@
 import * as lib from './library.js'
 import { contextOf, fields, panelsOf, preparedCep, programmerOf, rulesHere, rulesOfCep, standbyOf, startOf } from './cep.js'
 import { BUILDING_VERSION, checkDeclarations, groupOf, preparedDh, rulesOfDh, rulesOfDhBuilding, slowOf, zoneBefore } from './dh.js'
-import { CLIMATES, electricityOfFlats, parksOf, rulesOfCepBuilding, sharedUsesOf, VERSION, withElectricity, withoutHotWater } from './cep-building.js'
+import { CLIMATES, electricityOfFlats, endOfAnswer, parksOf, rulesOfCepBuilding, sharedUsesOf, VERSION, withElectricity } from './cep-building.js'
 import { airMachinesOf, commonAirMachines, hasAirMachines } from './air-machines.js'
 import { behindPlant, cooledBy, coolerOf, generationsOf, heatOfCoils, lossSharesOfGenerations, plantIn, plantInSummer, WIRES } from './common-plant.js'
 import { sourcesOf, ventilationOf } from './extracted-air.js'
@@ -201,21 +201,15 @@ export function cepOfGroups(shared, timetables, dhs, climate) {
     numbers: complete([VERSION, ...list(zones), ...list(generations), ...list(coolers.map(({ machine }) => machine)), ...lifts, ...list(parks), ...panels, CLIMATES.indexOf(building.location.climateZone),
       ...dhs.flatMap(dh => [dh, 1250]), ...list(commonAirMachines(air.groups, shared.seasonOf)), ...list(air.fans), ...list(coolers.map(({ rooms }) => rooms)), ...list(sources.list), ...upToLast([], spacesOf(...every.map(({ whole }) => whole)), beside, ownOf ? { numbers: ownOf(generations) } : [], air.coolersBeside, air.coils, shares)]) }
 }
+const hasWoodBoiler = ({ zones: [{ studies: [first], plans: [plan] }] }) => burnsWood(preparedCep(first, plan).thc.sharedGasHeatingInstallation)
+const zonesIn = ({ zones }, dhs, notices) => zones.map(({ places }) => ({ groups: places.map(place => ({ dh: dhs[place], ...notices[place] })) }))
 /** The Cep of all zones together, from the answer of the engine, and what is known of each group in the order in which they were given. */
-export function cepOfZones({ zones }, dhs, answer) {
-  const [cep, cepNr, areaM2] = answer
-  const groupsOf = ({ places }) => places.map(place => ({ dh: dhs[place], ...(answer[34 + 7 * place] ? { coldTank: true } : {}) }))
-  return { cep, cepNr, areaM2, zones: zones.map(zone => ({ groups: groupsOf(zone) })) }
+export function cepOfZones(shared, dhs, answer) {
+  const [cep, cepNr, areaM2] = answer, { notices } = endOfAnswer(answer, { groups: dhs.length, wood: hasWoodBoiler(shared) })
+  return { cep, cepNr, areaM2, zones: zonesIn(shared, dhs, notices) }
 }
-/** The same for each of several buildings. Its numbers stand at the end of the answer, before those for wood in hot water, which are there only with a wood boiler. */
+/** The same for each of several buildings. */
 export function cepOfBuildings(shared, dhs, answer) {
-  const { zones } = cepOfZones(shared, dhs, answer), count = zones.length && Math.max(...shared.buildings) + 1
-  const [{ studies: [first], plans: [plan] }] = shared.zones, wood = burnsWood(preparedCep(first, plan).thc.sharedGasHeatingInstallation) ? 1 + count : 0, start = ({ length }) => length - wood - NUMBERS_OF_A_BUILDING * count
-  // The areas of the buildings add up to that of all.
-  const own = withoutHotWater(answer, dhs.length, found => Math.abs(zones.length && Array.from({ length: count }, (_, b) => found[start(found) + NUMBERS_OF_A_BUILDING * b + 2]).reduce((sum, m2) => sum + m2, -found[2])) < 1e-6 * found[2]), at = start(own)
-  return { buildings: Array.from({ length: count }, (_, b) => {
-    const [cep, cepNr, areaM2] = own.subarray(at + NUMBERS_OF_A_BUILDING * b)
-    return { cep, cepNr, areaM2, zones: zones.filter((_, z) => shared.buildings[z] === b) }
-  }) }
+  const { notices, ofBuildings } = endOfAnswer(answer, { groups: dhs.length, buildings: Math.max(...shared.buildings) + 1, wood: hasWoodBoiler(shared) }), zones = zonesIn(shared, dhs, notices)
+  return { buildings: ofBuildings.map(([cep, cepNr, areaM2], b) => ({ cep, cepNr, areaM2, zones: zones.filter((_, z) => shared.buildings[z] === b) })) }
 }
-const NUMBERS_OF_A_BUILDING = 28

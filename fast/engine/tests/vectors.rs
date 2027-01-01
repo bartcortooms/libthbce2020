@@ -1146,18 +1146,58 @@ fn losses(g: &G, _: &Rules) -> Out {
     Ok(vec![("UA_S_util", v(t.ua)), ("phi_pertes", v(l)), ("phi_pertes_1", v(t.lost[0])), ("phi_pertes_4", v(t.lost[3]))])
 }
 
+/// A zone by its name in the description, which goes from 1 to 4. The reader of the engine refuses any other.
+fn zone(g: &G, k: &str) -> Result<usize, Stop> {
+    let z = g.n(k);
+    if (1.0..=4.0).contains(&z) && z.fract() == 0.0 { Ok(z as usize - 1) } else { Err(Refused("no such zone".into())) }
+}
+/// Heat asked, zone of the draw from 0, and temperature that the water must have, for the hot water or for the heating.
+fn drawn_from(g: &G) -> Result<(f64, usize, f64), Stop> {
+    let hot = g.w("service") == "hot-water";
+    let q = if g.w("passage") != "first" { "Q_report_before" } else if hot { "Q_req_ECS" } else { "Q_req_CH" };
+    Ok((g.n(q), if hot { 3 } else { zone(g, "z_p_ch")? }, g.n(if hot { "theta_depart_aval_ECS" } else { "theta_depart_aval_ch" })))
+}
+/// A pass of the draw before a separate heater. The loop that an earlier pass has left takes nothing more, and the engine keeps that to itself.
+fn draw_before(g: &G, _: &Rules) -> Out {
+    only(g.w("installation") == "one-tank" && g.n("Nb_assembl") == 1.0, "a loop of several homes, or several tanks")?;
+    only(g.w("passage") == "first" || g.w("boucle_before") == "goes-on", "a loop that was left before")?;
+    let (q, z_p, need) = drawn_from(g)?;
+    only(q >= 0.0 && g.n("V_z") > 0.0, "not possible in the engine")?;
+    let mut t = tank(4.0 * g.n("V_z"), Insulation::Certified(0.0), TankRow::Other, 100.0);
+    t.now = four(g, "theta_b", "_before");
+    only(t.now[0] <= t.now[1] && t.now[1] <= t.now[2] && t.now[2] <= t.now[3], "zones that mix between two passes")?;
+    let (top, cold) = (t.now[z_p], g.n("theta_entrant"));
+    only(top < need || top > cold, "a zone that is no warmer than the water that comes back, at the limit")?;
+    let one = if top >= need { q.min(C_W * g.n("V_z") * (top - cold)) } else { q };
+    let left = t.draw_before_a_heater(one, z_p, 0, need, cold);
+    Ok(vec![("Q_w_sto_unit_report", v(q - one + left))])
+}
+fn through_pipes(g: &G, _: &Rules) -> Out {
+    only(g.n("Q_fou_sto_base") >= 0.0 && g.n("V_z") > 0.0, "not possible in the engine")?;
+    let mut t = tank(4.0 * g.n("V_z"), Insulation::Certified(0.0), TankRow::Other, 100.0);
+    t.data.setpoint = g.n("theta_injecte_base");
+    t.now = four(g, "theta_b", "_drawn");
+    t.lost = four(g, "phi_pertes_", "");
+    let [a, b, c, d] = t.through_pipes(g.n("Q_fou_sto_base"));
+    Ok(vec![("Q_inj_1", v(a)), ("Q_inj_2", v(b)), ("Q_inj_3", v(c)), ("Q_inj_4", v(d))])
+}
+fn at_a_tank(g: &G, _: &Rules) -> Out {
+    let (q, d, r) = (g.l("q_eff"), g.l("theta_dep"), g.l("theta_ret"));
+    let [departure, ret] = thbce::buffer::joined((0..q.len()).map(|k| [q[k], d[k], r[k]])).unwrap_or([g.n("theta_depart_aval_ch_1"), g.n("theta_entrant_ch_1")]);
+    Ok(vec![("theta_entrant_ch", v(ret)), ("theta_depart_aval_ch", v(departure))])
+}
+
 fn draw(g: &G, r: &Rules) -> Out {
-    only(g.w("service") == "hot-water" && g.n("Nb_assembl") == 1.0, "a tank for the heating, or several tanks")?;
-    let q = if g.w("passage") == "first" { g.n("Q_req_ECS") } else { g.n("Q_report_before") };
+    only(g.n("Nb_assembl") == 1.0, "several tanks")?;
+    let (q, z_p, need) = drawn_from(g)?;
     only(q >= 0.0 && g.n("V_z") > 0.0, "not possible in the engine")?;
     let mut t = tank(4.0 * g.n("V_z"), Insulation::Certified(0.0), TankRow::Other, 100.0);
     t.now = four(g, "theta_b", "_before");
     only(t.now[0] <= t.now[1] && t.now[1] <= t.now[2] && t.now[2] <= t.now[3], "zones that mix between two passes")?;
     // One pass: with a demand that one zone can give at most the later passes find nothing left.
-    let top = t.now[3];
-    let (need, cold) = (g.n("theta_depart_aval_ECS"), g.n("theta_entrant"));
-    let one = if top > need { q.min(C_W * g.n("V_z") * (top - cold)) } else { q };
-    let left = t.draw(r, one, 3, 0, need, cold);
+    let (top, cold) = (t.now[z_p], g.n("theta_entrant"));
+    let one = if top > need || top == need && r.exactly_warm == ExactlyWarm::AtLeast { q.min(C_W * g.n("V_z") * (top - cold)) } else { q };
+    let left = t.draw(r, one, z_p, 0, need, cold);
     Ok(vec![("Q_w_sto_unit_report", v(q - one + left))])
 }
 
@@ -1246,7 +1286,8 @@ fn to_modules(g: &G, _: &Rules) -> Out {
 }
 
 fn zones(g: &G, r: &Rules) -> Out {
-    only(g.w("service") == "hot-water" && g.n("Q_inj_ap") == 0.0, "a tank for the heating, or a second heater")?;
+    only(g.n("Q_inj_ap") == 0.0, "a second heater")?;
+    let (z_p, z_in) = if g.w("service") == "hot-water" { (3, 0) } else { (zone(g, "z_p_ch")?, zone(g, "z_inj_ch")?) };
     let max = g.n("theta_max");
     if !(g.n("V_z") > 0.0) {
         return Err(Refused("no tank".into()));
@@ -1259,9 +1300,9 @@ fn zones(g: &G, r: &Rules) -> Out {
     }
     let (heat, lost) = (four(g, "Q_inj_", ""), four(g, "phi_pertes_", ""));
     if vp > 0.0 {
-        only(heat == [0.0; 4] && lost == [0.0; 4] && t.now[3] > g.n("theta_entrant"), "heat and a draw in one run")?;
-        let q = C_W * vp * (t.now[3] - g.n("theta_entrant"));
-        t.draw(r, q, 3, 0, g.n("theta_entrant"), g.n("theta_entrant"));
+        only(heat == [0.0; 4] && lost == [0.0; 4] && t.now[z_p] > g.n("theta_entrant") && z_in <= z_p, "heat and a draw in one run")?;
+        let q = C_W * vp * (t.now[z_p] - g.n("theta_entrant"));
+        t.draw(r, q, z_p, z_in, g.n("theta_entrant"), g.n("theta_entrant"));
     } else {
         t.lost = lost;
         t.end(heat);
@@ -1379,6 +1420,9 @@ fn at_exchanger(g: &G, _: &Rules) -> Out {
 }
 
 fn exchanger(g: &G, r: &Rules) -> Out {
+    if g.w("Type_Raccordement_Base") == "pipes" {
+        return Ok(vec![("theta_aval", v(thbce::buffer::half_way(g.n("theta_b_moy_ech"), g.n("theta_injecte_base"), g.n("Q_req_sto"))))]);
+    }
     only(g.w("Type_Raccordement_Base") == "exchanger" && g.w("source_limitee") == "unlimited" && g.n("R_dim") == 1.0, "another connection, source or number of heaters")?;
     let e = Exchanger { zone: 1, height: 0.0, ua: (g.w("origine_UA_hx") == "entered").then(|| g.n("UA_hx_saisi")) };
     e.check()?;
@@ -1903,7 +1947,7 @@ fn vectors() {
         ("equivalent-emitter-of-a-group", emitter), ("hot-water-taps", taps), ("hot-water-needs", water), ("hot-water-pipes-of-a-group", tap_pipes), ("restart-of-heating", again),
         ("temperatures-of-the-heating-pipes", heating_water), ("losses-of-the-heating-pipes", heating_losses), ("pipes-between-groups", shared), ("temperature-of-a-generation", gen_temperature),
         ("heat-pump-performance-table", table), ("cooling-machine-performance-table", cold_table), ("heat-pump-part-load-data", part), ("heat-pump-in-an-hour", hour_of_pump), ("heat-pump-hot-water-before-heating", water_first),
-        ("tank-losses", losses), ("tank-draw", draw), ("tank-draw-through-an-exchanger", draw_through), ("tank-that-keeps-a-loop-warm", keeps_a_loop_warm), ("exchanger-for-hot-water", plate), ("flow-of-hot-water-draws", draws), ("exchanger-for-hot-water-in-an-hour", plate_hour), ("hot-water-substation-of-a-dwelling", modules), ("pipes-to-the-hot-water-substations", to_modules), ("tank-zones", zones), ("tank-thermostat", thermostat), ("tank-thermostat-of-a-backup", element_thermostat), ("two-tanks-in-series", in_series), ("passes-of-a-tank", passes), ("tank-temperature-at-the-exchanger", at_exchanger), ("exchanger-of-a-tank-heater", exchanger),
+        ("tank-losses", losses), ("tank-draw", draw), ("tank-draw-with-a-separate-backup", draw_before), ("tank-warmed-through-pipes", through_pipes), ("heating-water-at-a-tank", at_a_tank), ("tank-draw-through-an-exchanger", draw_through), ("tank-that-keeps-a-loop-warm", keeps_a_loop_warm), ("exchanger-for-hot-water", plate), ("flow-of-hot-water-draws", draws), ("exchanger-for-hot-water-in-an-hour", plate_hour), ("hot-water-substation-of-a-dwelling", modules), ("pipes-to-the-hot-water-substations", to_modules), ("tank-zones", zones), ("tank-thermostat", thermostat), ("tank-thermostat-of-a-backup", element_thermostat), ("two-tanks-in-series", in_series), ("passes-of-a-tank", passes), ("tank-temperature-at-the-exchanger", at_exchanger), ("exchanger-of-a-tank-heater", exchanger),
         ("boiler-performance", boiler_data), ("combustion-boiler", boiler_hour), ("district-network-substation", substation), ("air-around-the-generation", around), ("cooling-lump-sum", lump), ("comfort-gaps", gaps), ("heat-moved-between-rooms", between_rooms), ("fans-of-the-emitters", local_fans), ("cooling-pipes-between-groups", shared_cold), ("cooling-pipes-between-groups", shared_cold_water), ("losses-of-the-shared-cooling-pipes", shared_cold_losses), ("losses-of-the-cooling-pipes", cold_losses), ("demand-on-a-machine-that-cools", cold_machine),
         ("heat-pump-ground-water-exchanger", ground_water_exchanger), ("heat-pump-water-source", water_source), ("heat-pump-source-pumps", source_pumps), ("source-electricity-by-use", source_by_use), ("demand-and-temperature-for-cooling", gen_cold_air), ("winter-treatment-of-an-air-unit", winter_coil), ("precooling-coil-of-an-air-unit", summer_coil), ("fresh-air-of-an-air-handling-unit", unit_fresh_air), ("active-supply-air-of-an-air-handling-unit", active_air), ("active-coils-of-an-air-handling-unit", active_coils), ("temperatures-of-the-cooling-pipes", cooling_water), ("demand-and-temperature-for-cooling", cold_demand), ("ceiling-fans", ceiling_fans), ("ventilation-flows-outside-homes", flows_of_other_uses), ("balanced-ventilation-flows", flows_of_homes), ("ducts-for-extra-ventilation", extra_ducts),
         ("evaporative-cooler-of-an-air-unit", evaporative_cooler), ("cooling-season-of-an-air-unit", unit_season), ("flows-of-an-air-handling-unit", steered_flows), ("fans-of-an-air-handling-unit", steered_fans),

@@ -1,12 +1,13 @@
 // The library is the reference, so the fast calculation (docs/fast.md) has no answer for a study that the library refuses.
 // Every declaration here is compiled without a word: the library finds the fault when it calculates.
 import { beforeAll, describe, expect, it } from 'vitest'
-import { bioclimaticDeclaration, compile, compileBioclimatic, compileDeclaration, declaration, exampleFloorCooling, exampleHouse, simulate, siteOf, teachingClimate } from '../dist/index.js'
+import { bioclimaticDeclaration, compile, compileBioclimatic, compileDeclaration, declaration, exampleCombi, exampleFloorCooling, exampleHouse, simulate, simulateBuildings, siteOf, teachingClimate } from '../dist/index.js'
 import { loadFast } from '../fast/index.js'
 import { climateOf } from '../fast/bridge/test/compare.js'
 import { randomEnergy } from '../fast/bridge/test/compare-cep.js'
 import { yearsAt } from '../fast/bridge/test/compare-dh.js'
 import { randomHouse } from '../fast/bridge/test/random-house.js'
+import { boilerIn, flatsOf, loopFor, named, onWood, pipesFor } from './flats-fixture.js'
 
 const exampleOf = (kind, edit = () => {}) => { const house = exampleHouse(kind); edit(house); return globalThis.structuredClone(declaration(compile(house, teachingClimate(siteOf(house))))) }
 const component = ({ installation: { components } }, name) => components.find(({ kind }) => kind === name)
@@ -66,7 +67,31 @@ it('a house that a small flow asks for water above 100 °C goes on in both (AMB-
   Object.assign(hydraulic, { flowControl: 'CONSTANT_CONTINUOUS', nominalFlowM3PerHour: 0.06 })
   const study = compileDeclaration(input, teachingClimate(siteOf(input)))
   for (const key of ['dh', 'cep']) {
-    expect(fast[key](study)[key]).toBeCloseTo((await simulate(study, { indicators: [key] }))[key].value, 5)
+    const found = fast[key](study)
+    expect(found[key]).toBeCloseTo((await simulate(study, { indicators: [key] }))[key].value, 5)
+    expect(found.extremeWaterHours).toBeGreaterThan(0)
+  }
+}, 60000)
+
+it('two blocks of flats on one wood boiler have their Cep and their wood in place behind such hours', async () => {
+  const climate = teachingClimate(siteOf(exampleHouse('air-water'))), combi = declaration(compile(exampleCombi(), climate))
+  const blocks = homes => [2, 3].map((count, b) => {
+    const study = flatsOf(combi, count), { installation, hotWater } = boilerIn(study)
+    installation.homes = homes ?? count
+    installation.unheatedBufferFactor = 0.7
+    installation.generator.location = 'UNHEATED'
+    if (homes) [installation.hydraulic.intergroup, hotWater.declaration.primaryNetwork] = [pipesFor(homes), loopFor(homes)]
+    Object.assign(installation.hydraulic, { flowControl: 'CONSTANT_CONTINUOUS', nominalFlowM3PerHour: 0.07 })
+    return compileDeclaration(named(onWood(study), b), climate)
+  })
+  const [alone] = blocks(), found = fast.cep(alone), { cep } = await simulate(alone, { indicators: ['cep'] })
+  expect(found.extremeWaterHours).toBeGreaterThan(0)
+  expect(found.cep).toBeCloseTo(cep.value, 4)
+  expect(found.bought.hotWaterWood).toBeCloseTo(cep.detail.regulatoryFinal.byCarrier.wood.importedByPost.ecs, 4)
+  const both = blocks(5).map(study => [study]), { buildings } = await simulateBuildings(both)
+  for (const [b, own] of fast.cepBuildings(both).buildings.entries()) {
+    expect(own.zones[0].groups[0].extremeWaterHours).toBeGreaterThan(0)
+    expect(own.cep).toBeCloseTo(buildings[b].cep.value, 4)
   }
 }, 60000)
 

@@ -4,6 +4,7 @@
 use crate::air::{density, dry_air};
 use crate::balanced::Balanced;
 use crate::boiler::*;
+use crate::buffer::Buffer;
 use crate::calendar::Hour;
 use crate::climate::Climate;
 use crate::computers::Computers;
@@ -135,6 +136,8 @@ pub struct Equipment {
     pub asked: Vec<f64>,
     pub systems: Vec<HeatingSystem>,
     pub cooling: Option<Cooling>,
+    /// A tank of heating water between the heater of the first heating system and its pipes, and where it stands.
+    pub buffer: Option<(Buffer, Place)>,
     /// The ground below the heat pump of the first heating system. Without it that machine stands on the outdoor air.
     pub ground: Option<Ground>,
     pub boiler: Option<Boiler>,
@@ -352,6 +355,10 @@ impl HousePlant<'_> {
     pub fn restarts_with(&mut self, [again, again_fr]: [f64; 2]) {
         (self.again, self.again_fr) = (again, again_fr);
     }
+    /// The top of its buffer tank was below the setpoint for more than a week (p. 1162).
+    pub fn cold_buffer(&self) -> bool {
+        self.e.buffer.as_ref().is_some_and(|b| b.0.cold_week)
+    }
     /// The clock of the cooling, if something cools.
     pub fn cooling_clock(&self) -> Option<crate::emitters::CoolingClock> {
         self.e.cooling.as_ref().map(|c| c.clock)
@@ -411,6 +418,9 @@ impl Plant for HousePlant<'_> {
             if self.rules.recovery_start == RecoveryStart::Tank && e.water_place.is_inside() {
                 half = 0.5 * 0.6 * heater.ua() * (heater.now[0] - e.water_place.air(false, false, self.climate.air[0].t_e));
             }
+        }
+        if let Some((tank, place)) = e.buffer.as_ref().filter(|b| self.rules.recovery_start == RecoveryStart::Tank && b.1.is_inside()) {
+            half += 0.5 * 0.6 * tank.tank.loses(place.air(true, false, self.climate.air[0].t_e));
         }
         half *= self.warms;
         Given { recup_conv: conv + half, recup_rad: rad + half, ..Default::default() }
@@ -475,6 +485,8 @@ impl Plant for HousePlant<'_> {
         let taps_at = e.taps.theta;
         // The cooling season of the heat pump that heats the rooms, if it also cools them.
         let cold_season = a.aut_fr_eff && e.cooling.as_ref().is_some_and(|c| c.reversible);
+        // Its service for the rooms: with a buffer tank all year, and then its power at rest counts there.
+        let serves = season || e.buffer.is_some() && Buffer::in_service(rules, season);
         if let WaterSource::Element { tank, .. } | WaterSource::Pump { tank, .. } | WaterSource::HeatingPump { tank, .. } | WaterSource::BoilerTank { tank, .. } = &mut e.water {
             // The generation for hot water alone has no season (YEAR.md).
             // A heat pump water heater stands in a room at 20 °C by the rule TANK_ROOM_20C.
@@ -523,7 +535,7 @@ impl Plant for HousePlant<'_> {
                 };
                 let t = tank.at_exchanger(exchanger.zone, exchanger.height);
                 let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, table.full_load(from, t).1, tank.data.litres) } else { t };
-                let m = hot_water_first(w_aux, limits, table.full_load(from, aval), from, aval, tank_heat, season || cold_season && rules.water_alone == WaterAlone::NeitherSeason);
+                let m = hot_water_first(w_aux, limits, table.full_load(from, aval), from, aval, tank_heat, serves || cold_season && rules.water_alone == WaterAlone::NeitherSeason);
                 month.ecs[0] += m.q_cons + duct_fan * m.tau;
                 free = (1.0 - m.tau * *counted).max(0.0);
                 load = GroundLoad { water: m.tau, taken: m.taken, ..load };
@@ -572,7 +584,7 @@ impl Plant for HousePlant<'_> {
                 fou = m.q_fou;
                 // On a day with both seasons the power at rest of a machine for both counts as heating (reading rest-of-a-reversible-machine).
                 let idle = if rules.reversible_rest == ReversibleRest::ByDemand { ar == 0.0 } else { fou == 0.0 };
-                if !(c.reversible && season && idle) {
+                if !(c.reversible && serves && idle) {
                     month.fr += m.q_cons;
                 }
                 cools = c.reversible && ar > 0.0;
@@ -587,11 +599,13 @@ impl Plant for HousePlant<'_> {
 
         // The heating, one generation after the other.
         let mut too_far = false;
+        let mut warms_out_of_season = false;
         let makes_water = matches!(e.water, WaterSource::BoilerTank { .. } | WaterSource::BoilerDirect { .. });
         for (k, s) in e.systems.iter().enumerate() {
             let demand = &mut self.demands[k];
             let need_of = |list: &[usize]| list.iter().map(|m| e.asked[*m]).sum::<f64>() * if a.need.q_sys_ch > 0.0 { phi } else { 0.0 };
             let water = !s.nets.is_empty();
+            let mut flow = None;
             let (q, mean, theta_max) = if water {
                 self.nets.clear();
                 let (mut resid, mut top) = (0.0, f64::MIN);
@@ -605,6 +619,7 @@ impl Plant for HousePlant<'_> {
                     top = top.max(pipes.theta_max());
                     self.nets.push(n);
                 }
+                flow = shared_flow(&self.nets, resid);
                 let (q, mean) = shared_pipes(&self.nets, resid);
                 (q, mean, top)
             } else {
@@ -619,15 +634,36 @@ impl Plant for HousePlant<'_> {
                 rest = 0.0;
             }
             let ar = q + rest;
-            let aval = if water { generation_temperature(rules, s.constant, relance, theta_max, q, ar, mean, demand.theta) } else { theta_i };
+            let mut aval = if water { generation_temperature(rules, s.constant, relance, theta_max, q, ar, mean, demand.theta) } else { theta_i };
             demand.theta = aval;
             // With a tank or a backup in the generation the heaters are a cascade, and its last heater does not count in a restart.
-            let cascade = k == 0 && e.water_with_the_rooms();
-            let left_out = cascade && relance && s.backup.is_none() && !s.then_boiler && rules.single_restart == SingleRestart::AsPrinted;
+            let buffered = k == 0 && e.buffer.is_some();
+            let cascade = k == 0 && (e.water_with_the_rooms() || buffered);
+            let left_out = cascade && relance && (season || !buffered) && s.backup.is_none() && !s.then_boiler && rules.single_restart == SingleRestart::AsPrinted;
             let mut req = if season { ar } else { 0.0 };
             let mut fou = 0.0;
+            // With a buffer tank: what the pipes get from it, and then what it asks of the heat pump, at its own temperature (pp. 1160 and 1161).
+            let (asked, of_the_networks) = (req, aval);
+            let (service, mut from_tank) = (if buffered { serves } else { season }, 0.0);
+            if let (true, Some((buffer, place))) = (buffered, &mut e.buffer) {
+                let lost = buffer.tank.begin(place.air(season, cold_season && rules.cooling_air == CoolingAir::Counts, theta_e));
+                self.counts.tank_lost += lost;
+                if place.is_inside() {
+                    recup_gen += lost;
+                }
+                if left_out {
+                    req = 0.0;
+                }
+                let (left, asks) = buffer.draw(rules, req, flow.into_iter(), service && !left_out, h.hleg_deb);
+                from_tank = req - left;
+                aval = buffer.water(rules, asks, |t| if let HeatSource::Pump(m) = &s.source { m.table.full_load(from, t).1 } else { f64::INFINITY });
+                req = asks;
+            }
             match &s.source {
                 HeatSource::Joule(power) => {
+                    if buffered && self.calc == Calc::ThC {
+                        return Err("BUFFER: the energy use needs the heat pump that warms the tank".into());
+                    }
                     fou = req.min(*power);
                     month.ch[0] += fou;
                 }
@@ -643,14 +679,14 @@ impl Plant for HousePlant<'_> {
                     month.ch[0] += fou / power * fan;
                 }
                 HeatSource::Pump(machine) if cools && k == 0 => {
-                    if season && rests {
+                    if service && rests && !(buffered && left_out) {
                         // Asked for cold that it cannot give, it only rests, in what the hot water left of the hour (Eqs. 1325 and 1326, p. 819). It gives nothing, so RestBesideWater does not matter.
                         month.ch[0] += machine.part.w_aux * free;
                     }
                 }
                 HeatSource::Pump(machine) => {
                     if !left_out && free > 0.0 {
-                        let m = in_an_hour(rules, &machine.part, &machine.limits, machine.table.full_load(from, aval), from, aval, req, season, free)?;
+                        let m = in_an_hour(rules, &machine.part, &machine.limits, machine.table.full_load(from, aval), from, aval, req, service, free)?;
                         load = GroundLoad { free, heating: m.tau, taken: load.taken + m.taken, ..load };
                         fou = m.q_fou;
                         month.ch[0] += m.q_cons + machine.duct_fan * m.tau * free;
@@ -672,6 +708,12 @@ impl Plant for HousePlant<'_> {
                         water_left = w_req - w_fou;
                     }
                 }
+            }
+            warms_out_of_season |= buffered && fou > 0.0;
+            if let (true, Some((buffer, _))) = (buffered, &mut e.buffer) {
+                // The heaters behind the tank get what it left of the demand, for the water of the networks.
+                month.ch[0] += buffer.end(fou);
+                (fou, req, aval) = (from_tank, asked, of_the_networks);
             }
             // A boiler behind the heat pump (pp. 678 to 681): its hot water and its heating in one call. In a restart it does not count for the rooms.
             // The hot water may be that of a tank for which it is the second heater, or all of it, of which the heat pump then has no part (p. 1431).
@@ -719,7 +761,7 @@ impl Plant for HousePlant<'_> {
                 _ => 0.0,
             };
             load.rooms_only = !matches!(e.water, WaterSource::HeatingPump { .. }) && rules.ground_pump == GroundPumpHours::InSeason;
-            let (heating, water, floor) = g.end(&load, season, nominal);
+            let (heating, water, floor) = g.end(&load, season || warms_out_of_season, nominal);
             month.ch[0] += heating;
             month.ecs[0] += water;
             if let Some(f) = &g.floor {
