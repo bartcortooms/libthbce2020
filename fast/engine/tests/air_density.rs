@@ -2,7 +2,7 @@
 
 mod common;
 use common::*;
-use thbce::{air::*, air_systems::aired, climate::Air, rules::Rules};
+use thbce::{air::*, air_systems::aired, climate::{Air, Climate}, rules::Rules, schedule::{Schedule, Slot}, year::{BbioPlant, Plant}};
 
 fn near(a: f64, b: f64, tol: f64) {
     assert!((a - b).abs() <= tol, "{a} and not {b}");
@@ -40,6 +40,19 @@ fn the_density() {
     near(t, 8.5, 1e-12);
     near(into, 35.04 / 281.5, 1e-12);
     near(out, -0.06, 1e-12);
+}
+
+/// The ventilation of the Bbio in uses from 3 on, 360 m³/h in an occupied hour: at 19 °C it blows in and draws out 0.12 kg/s with the rule, and by the text the part of that without the moisture.
+#[test]
+fn the_ventilation_of_an_office_in_the_bbio() {
+    let outdoors = Air { t_e: 19.0, we: 0.01, ..Default::default() };
+    let climate = Climate { air: vec![outdoors], sun: vec![], theta_rm: vec![], adaptive: vec![], theta_base_ext: -9.5 };
+    let schedule = Schedule { slots: vec![Slot { i_vent: 1.0, ..Default::default() }], nb_h_occ_ref: 1.0, other_rooms: vec![], mobility: vec![] };
+    for (rules, factor) in [(closest(), 1.0), (Rules::default(), FACTOR)] {
+        let m = BbioPlant::by_hours(&rules, &climate, &schedule, (0.0, 360.0)).air(0, 19.0, 0.01, false);
+        near(m.q_souffle, 0.12 * factor, 1e-12);
+        near(m.q_repris, -0.12 * factor, 1e-12);
+    }
 }
 
 /// Without wind and with the same air on both sides only the ventilation moves the pressure: 0.06 kg/s leave through the leaks, ρ · K · p^(2/3). So p goes with ρ^(-3/2).
