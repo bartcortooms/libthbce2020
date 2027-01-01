@@ -968,6 +968,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
       'codes of the file read in the order of the text, mean height of the rooms'
     )
   ],
+  OFFICE_FANS_NOT_COMPARED: () => [
+    L('Brasseurs d’air', 'Ceiling fans'),
+    L('aucune étude sans logements comparée', 'no study without homes compared')
+  ],
   CEILING_FAN_SHARE: () => [
     L('Part de la surface occupée, pour les brasseurs d’air', 'Part of the floor area in use, for the ceiling fans'),
     L('absente du fichier, valeur du tableau 257', 'missing in the file, value of Table 257')
@@ -1131,7 +1135,6 @@ const silent = new Set([
   'TEACHING_ONE_STUDY',
   'TEACHING_DH_ONE_STUDY',
   'SCHOOL_YEAR_NOT_COMPARED',
-  'OFFICE_FANS_NOT_COMPARED',
   'CANTEEN_YEAR_NOT_COMPARED',
   'SPORTS_HALL_YEAR_NOT_COMPARED'
 ])
@@ -1181,6 +1184,7 @@ function ofEquipment(study: OpenedStudy): Otherwise[] {
     )
   ]
 }
+const bbioAlone = new Set<string>(['AIR_INLETS', 'CEILING_FANS'])
 /** Everything that is calculated otherwise than the file has it, or that it does not say. */
 export function otherwise(study: OpenedStudy): Otherwise[] {
   const { last, equipment, permit } = study,
@@ -1194,8 +1198,8 @@ export function otherwise(study: OpenedStudy): Otherwise[] {
     ...laterPermit(study).map(item => say(item, ['bbio', 'dh', 'cep'])),
     ...differences
       .filter(item => !unknown.includes(item) && !silent.has(item.code))
-      // DH and Cep have the inlets, and are not calculated with shutters worked by hand in the place of automatic ones.
-      .map(item => say(item, item.code === 'AIR_INLETS' || waits(item.code) ? ['bbio'] : ['bbio', 'dh', 'cep'])),
+      // DH and Cep have the inlets and the ceiling fans, and are not calculated with shutters worked by hand in the place of automatic ones.
+      .map(item => say(item, bbioAlone.has(item.code) || waits(item.code) ? ['bbio'] : ['bbio', 'dh', 'cep'])),
     ...(unknown.length
       ? [
           {
@@ -1270,10 +1274,7 @@ const onlyCep = new Set<string>([
   'WOOD_BOILER_DEFAULT_LOSS',
   'HEAT_NETWORK_READING',
   'HEATER_ORDER',
-  'CEILING_FAN_CODES',
   'SOLAR_PANEL_LOSS_SIGN',
-  'CEILING_FAN_SHARE',
-  'CEILING_FAN_CONTROLS',
   'SOLAR_PANEL_READING',
   'OUTDOOR_PLANT',
   'RADIATORS_WITH_COMPUTERS',
