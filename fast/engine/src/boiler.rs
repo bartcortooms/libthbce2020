@@ -106,6 +106,8 @@ pub struct Boiler {
     wood: bool,
     /// A wood boiler whose loss at rest is the default.
     default_wood_loss: bool,
+    /// Its loss at rest in every hour, W, by the rule WOOD_BOILER_LOSS_OF_2012.
+    always_loses: Option<f64>,
 }
 
 impl Boiler {
@@ -184,6 +186,7 @@ pub fn boiler(d: &BoilerData) -> Result<Boiler, String> {
         share_work: if wood { 0.25 } else { 0.3 },
         wood,
         default_wood_loss: wood && d.q_po_30.is_none(),
+        always_loses: None,
         share_rest: match d.flue {
             Flue::NoFan => 0.5,
             Flue::Fan => 0.75,
@@ -260,6 +263,12 @@ impl Boiler {
         boiler(&BoilerData { kind: BoilerKind::Wood, fuel, loading, p_nom, p_int: known(p_int).unwrap_or(0.3 * p_nom), r_nom: proven(r_nom), r_int: proven(r_int), q_po_30: known(q_po_30), w_rest: known(w_rest), w_nom: known(w_nom), w_int: known(w_int), flue })
     }
 
+    /// Rule `WOOD_BOILER_LOSS_OF_2012`: without a declared loss at rest it is 8.5 % · min(P, 400)^-0.4 of the nominal power P in kW, in place of Table 118 (p. 701) and Eq. 1080. That is with water of 70 °C, in every hour.
+    /// Every other boiler stays as it is.
+    pub fn with_the_loss_of_2012(self) -> Self {
+        Boiler { always_loses: self.default_wood_loss.then(|| 1000.0 * 0.085 * self.p_nom.min(400.0).powf(-0.4) * self.p_nom), ..self }
+    }
+
     pub fn burns_wood(&self) -> bool {
         self.wood
     }
@@ -280,6 +289,9 @@ impl Boiler {
 
     #[inline]
     fn rest(&self, theta: f64, amb: f64, at_70: bool) -> f64 {
+        if let Some(lost) = self.always_loses {
+            return lost;
+        }
         if at_70 && self.default_wood_loss {
             return self.q_po_30;
         }

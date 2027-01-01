@@ -505,6 +505,8 @@ export class ModuleIntegrator {
   // declares Uap. Kept as integrator state rather than an untyped property on
   // the authored ThermalGroup input.
   private hgesOverrideByGroup: Map<string, WattsPerKelvin> = new Map();
+  // The window terms of that sum, for the ledger. The IN_WINDOW boxes in it do not change with the protection.
+  private windowConductancesByGroup: Map<string, ReadonlyMap<Window, number>> = new Map();
   // §7.1.3.5: repeated stationary trials of one hour count once.
   private lastAutonomyHour: number | undefined;
   // AMB-043: preserve evidence per run even when warnings are not collected.
@@ -1248,6 +1250,7 @@ export class ModuleIntegrator {
 
     const pendingProtectedRprot = new Map<Window, { readonly groupId: string; readonly rprot: number }>();
     const pendingHgesOverrideByGroup = new Map<string, WattsPerKelvin>();
+    const pendingWindowConductances = new Map<string, ReadonlyMap<Window, number>>();
     // §4.1.3.1 / REQ-037: scenario lookups (GPM i_occ, Iecl) read the
     // LEGAL-time coordinate; the solar/weather chain below stays on the UTC
     // iteration `hour`.
@@ -1308,6 +1311,7 @@ export class ModuleIntegrator {
           (sum, component) => sum + getRawValue(calculateBayTransmission(component)),
           0
         );
+        const windowConductances = new Map<Window, number>();
         let groupHasUap = false; // Override only attached when a window declares uValueWithPM
         for (const window of groupWindows) {
           const buffer = bufferedBays.get(window);
@@ -1783,6 +1787,7 @@ export class ModuleIntegrator {
               })
             );
             groupHgesOverride += transmissionWK;
+            windowConductances.set(window, transmissionWK);
             if (bays) {
               bays.push({
                 bayIndex: this.building.envelope.windows.indexOf(window), bayId: window.id,
@@ -1813,6 +1818,7 @@ export class ModuleIntegrator {
             );
           }
           pendingHgesOverrideByGroup.set(group.id, wattsPerKelvin(groupHgesOverride));
+          pendingWindowConductances.set(group.id, windowConductances);
         } else {
           pendingHgesOverrideByGroup.delete(group.id);
         }
@@ -2051,6 +2057,7 @@ export class ModuleIntegrator {
     }
     this.autoGpmSnapshot = { hour, byBay: pendingAutoByBay, previousByBay: previousAutoByBay };
     this.hgesOverrideByGroup = pendingHgesOverrideByGroup;
+    this.windowConductancesByGroup = pendingWindowConductances;
     this.residentialDaylightSnapshot = { hour, c2ByGroup: pendingResidentialDaylight };
     this.roomLightingSnapshot = { hour, controlledWPerM2ByGroup: pendingRoomLighting };
 
@@ -2220,6 +2227,11 @@ export class ModuleIntegrator {
   /** Current-hour direct Eq. 210/211 bay conductance for one thermal group. */
   getHgesOverrideForGroup(groupId: string): WattsPerKelvin | undefined {
     return this.hgesOverrideByGroup.get(groupId);
+  }
+
+  /** The same conductance window by window. */
+  getWindowConductancesForGroup(groupId: string): ReadonlyMap<Window, number> | undefined {
+    return this.windowConductancesByGroup.get(groupId);
   }
 
   /**

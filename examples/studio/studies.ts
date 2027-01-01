@@ -9,6 +9,8 @@ import { junctionName } from './junction-names.ts'
 import { numberSettings, rangeOf } from './ranges.ts'
 import { checkDate, checkKeys, checkNumber, checkWord, ofVariant, unknown, WrongSetting } from './wrong-setting.ts'
 import { zones, climates } from './weather.ts'
+import { paneKeys, paneText, readPane } from './panes.ts'
+import type { PaneKey } from './plan-house.ts'
 import { decisions, read, write } from './own.ts'
 import { wallSides } from './wall-side.ts'
 import { partHere, state } from './store.ts'
@@ -224,6 +226,7 @@ function readVariant(value: unknown, house: Inputs, fromLink: boolean): WrittenV
   check(!keys.includes('given') || isName(given))
   check(set && typeof set === 'object' && Object.keys(set).every(key => Object.hasOwn(house, key)))
   check(!keys.includes('own') || (own && typeof own === 'object' && isDescribed(house)))
+  if (own?.panes !== undefined) checkPanes(own.panes)
   const name = given === undefined ? {} : { given }
   // The house can have changed since, so that this one does not go with it any more. It is kept, and says so.
   if (fitted({ inputs: house, files: {} }, { id: 0, set, own }).why) {
@@ -231,6 +234,16 @@ function readVariant(value: unknown, house: Inputs, fromLink: boolean): WrittenV
     return { ...name, set, ...(own ? { own } : {}) }
   }
   return { ...name, ...differenceOf(house, readControls(plainly(applied(house, { set, own })), fromLink)) }
+}
+/** The kinds of glazing that a variant has otherwise, each as a plan writes it, or `null` for one that it has not. */
+function checkPanes(panes: unknown) {
+  check(panes && typeof panes === 'object')
+  for (const [key, text] of Object.entries(panes)) {
+    check(paneKeys.includes(key as PaneKey) && (text === null || typeof text === 'string'))
+    if (text === null) continue
+    const pane = readPane(key as PaneKey, text as string)
+    check(pane && paneText(pane) === text)
+  }
 }
 /** Of a variant that makes no house nothing can be calculated. Its values are at least of their kind. */
 const checkLoose = (set: Patch, house: Inputs) =>

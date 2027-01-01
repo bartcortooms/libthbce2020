@@ -711,6 +711,37 @@ fn a_second_heater_in_two_ways() {
     }
 }
 
+/// Two equal groups with a tank each have the year of one generation with two such tanks for both, which share the hot water of both groups.
+#[test]
+fn equal_tanks_for_several_groups() {
+    let mut s = conventional();
+    let rooms = Rooms::of(&s);
+    let radiators = [1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 2000.0, 3.0, 9000.0, 0.0];
+    let group = joined(&[&[0.0], &rooms.inlets, &rooms.part, &rooms.emitter, &[0.0, -9.5], &radiators, &[900.0, 53.0, 5.0, 0.0, 1.0], &[0.0; 2]]);
+    let tank = [200.0, 1.4, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 2000.0];
+    let generation = |groups: &[f64], by: &[f64]| joined(&[&[1.0, 0.0, 0.0, 1.0, groups.len() as f64], groups, &[0.0; 8], by, &tank, &[0.0; 2]]);
+    let building = |generations: &[Vec<f64>]| joined(&[&[VERSION, 1.0, 1.0, 0.0, 1.0, 0.0, 100.0, 0.3, 2.0], &group, &group, &[0.0], &listed(generations), &[0.0; 4], &[1.0, 600.0, 1250.0, 600.0, 1250.0]]);
+    let each = s.run(&building(&[generation(&[0.0], &[0.0]), generation(&[1.0], &[0.0])]));
+    let both = s.run(&building(&[generation(&[0.0, 1.0], &[8.0, 2.0, 0.0])]));
+    println!("two tanks: {each:?}\n{both:?}");
+    for (x, y) in both[..42].iter().zip(&each) {
+        near(*x, *y, 1e-10);
+    }
+    // Hot water asked, given, and the losses of the tanks: the sum of the two.
+    for k in [44, 45, 50] {
+        near(both[k], each[k] + each[k + 10], 1e-10);
+    }
+    assert!(both[5] > 5.0 && both[50] > 100.0);
+    // The number 1 changes nothing, and 0 is refused, as are tanks that share one heater.
+    let [one, same] = [&[0.0][..], &[8.0, 1.0, 0.0]].map(|by| s.run(&building(&[generation(&[0.0, 1.0], by)])));
+    assert_eq!(one, same);
+    s.refused(&building(&[generation(&[0.0, 1.0], &[8.0, 0.0, 0.0])]), "equal tanks are 1 or more");
+    let home = home_with_a_heat_pump();
+    let at = home.generation.windows(4).position(|x| x == [0.0, 2.0, 200.0, 1.4]).unwrap() + 1;
+    let shared = joined(&[&home.generation[..at], &[8.0, 2.0], &home.generation[at..]]);
+    s.refused(&rooms.layout(&joined(&[&[0.0, 0.0], &home.pipes, &home.taps]), &shared, &[0.0]), "share a heater");
+}
+
 /// A wood boiler of a home for the rooms and a tank gives the same as one of a generation, burns wood for both, and with the losses and the efficiencies of a gas boiler of the same proof it still works with water of 70 °C.
 /// Behind a heat pump it is a second heater as a gas boiler is.
 #[test]
@@ -743,6 +774,15 @@ fn a_wood_boiler_in_two_ways() {
     s.rules = was;
     println!("already at 70 degrees {:?}", &less[..28]);
     assert!(less[21] < own[21] - 0.1 && *less.last().unwrap() < water - 0.1);
+
+    // Another default loss, in both ways.
+    s.rules = s.desk.rules("specification,WOOD_BOILER_LOSS_OF_2012").unwrap();
+    let [one, other] = [rooms.own(&mut s, &home.own), rooms.shared(&mut s, &home)];
+    s.rules = was;
+    for (a, b) in one[..28].iter().zip(&other) {
+        near(*a, *b, 1e-9);
+    }
+    assert!((one[21] - own[21]).abs() > 0.1);
 
     let of = second_heaters();
     let behind = home_with(of[1].0, &[joined(&[&[3.0], &wood, &[1.0, 0.0]]), joined(&[&[20000.0, 5.0], &wood])], |_| ());
@@ -1028,6 +1068,46 @@ fn a_home_with_fan_coils() {
     println!("home with fan coils: {a:?}");
     timed("home with fan coils", || drop(s.run(&v)));
     same_uses(&a, read("../../spec/year/expected-homes.json").get("runs").unwrap().get("cooled").unwrap().get("year").unwrap());
+}
+
+/// The cold coils of several emitters whose water follows the need, each with its own fan and its own part of the rooms (Eqs. 814 to 820 and 835, pp. 526 to 549). `fans`: for each its share of the heating and the cooling, and m³/h at high speed.
+/// The cold asked of the generation is that for the rooms and for the water on the coils. Emitters with the same air for each part of the rooms are one large emitter, and with unequal air the sum lies between those with the air of each.
+#[test]
+fn a_home_with_several_fan_coils() {
+    let mut s = site();
+    let home = |s: &Site, fans: &[(f64, f64)]| {
+        // The W follow the share and not the air, so that the air is all that changes. A fan that moves no air uses nothing.
+        let fans: Vec<Vec<f64>> = fans.iter().map(|(share, air)| (share, air, if *air > 0.0 { *share } else { 0.0 })).map(|(share, air, w)| vec![*share, *share, 3.0, 0.0, 90.0 * w, 60.0 * w, 35.0 * w, 0.0, *air, air * 11.0 / 15.0, air / 2.0]).collect();
+        let behind = joined(&[
+            &[2.0, 1.0, 0.0, 1.0, 1.0, 0.0], &NO_SHARED_PIPES, &[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 6900.0, 2.0], &heat_pump(3).0,
+            &[1.0, 0.0, 0.0, 1.0, 1.0, 0.0], &NO_SHARED_PIPES, &[0.0, 0.0], &[200.0, 1.4, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 2000.0, 0.0, 0.0],
+            &[1.0, 0.0, 1.0, 0.0, 0.0], &that_cools(), &[0.0; 3], &[1.0, 469.15, 1250.0], &[0.0, 1.0, 0.0], &listed(&fans),
+            &[1.0, 0.0, 1.0, 0.0], &NO_SHARED_PIPES, &[0.0, 1.0, 0.0],
+        ]);
+        cooled_home(s, &[[0.95, 0.5, 0.0, 1.8, 0.0, 1.0], [0.95, 0.5, 0.0, -1.8, 0.0, 1.0]], [50.0, 42.0, 8.0, 0.55], 2.0, [7.0, 12.0, 5.0, 1.0], &behind)
+    };
+    let mut run = |fans: &[(f64, f64)]| {
+        let v = home(&s, fans);
+        s.run(&v)
+    };
+    let one = run(&[(1.0, 1500.0)]);
+    for (x, y) in run(&[(0.3, 450.0), (0.7, 1050.0)]).iter().zip(&one) {
+        near(*x, *y, 1e-10);
+    }
+    // kWh of cold asked of the generation, behind the two others.
+    const COLD: usize = 35 + 2 * 10;
+    let [little, much, unequal] = [run(&[(1.0, 600.0)]), run(&[(1.0, 2400.0)]), run(&[(0.5, 300.0), (0.5, 1200.0)])];
+    println!("fan coils: {} {} {} kWh of cold", little[COLD], much[COLD], unequal[COLD]);
+    let (low, high) = (little[COLD].min(much[COLD]), little[COLD].max(much[COLD]));
+    assert!(high - low > 1.0 && unequal[COLD] > low + 0.1 * (high - low) && unequal[COLD] < high - 0.1 * (high - low));
+    // Half of the rooms with an emitter that dries nothing: the same as a fan that moves no air there. Then less cold is asked.
+    let [half, still] = [run(&[(0.5, 1200.0)]), run(&[(0.5, 1200.0), (0.5, 0.0)])];
+    near(half[COLD], still[COLD], 1e-10);
+    assert!(half[COLD] < much[COLD] - 1.0);
+    for fans in [&[][..], &[(0.0, 1500.0)], &[(0.6, 1500.0), (0.5, 1500.0)]] {
+        let v = home(&s, fans);
+        s.refused(&v, "stand in emitters with fans");
+    }
 }
 
 /// `reversible-heat-pump-with-a-tank.json`: a heat pump that also warms the tank, and heats and cools the floor.
@@ -1463,6 +1543,36 @@ fn an_office_with_two_sources_of_heat_and_cold() {
     let need: f64 = hours[8760 * LOOK_BUILDING..][..8760 * LOOK_GROUP].chunks(LOOK_GROUP).map(|h| h[2]).sum::<f64>() / 1000.0;
     near(year[42], 0.6 * need, 1e-8);
     near(year[43], 0.6 * need, 1e-8);
+
+    // The generation also heats the work rooms, which have nothing else, and the machine stays with the meeting rooms. What cannot be given in an hour is asked again in the next, of the heaters for both.
+    let common = |s: &mut Site, power: f64| {
+        let pipes = joined(&[&[0.0, 0.0], &pipes]);
+        let meeting = office_part(j, 0, s.moisture, &[0.0, 1.0, 1.0], &[0.95, 0.5, 0.0, 1.8, 0.0, 1.0], &pipes, &cooled);
+        let work = office_part(j, 1, s.moisture, &[0.0, 1.0, 1.0], &[0.7, 0.5, 0.2, 1.8, 0.0, 1.0], &pipes, &[0.0]);
+        let generation = joined(&[&[1.0, 1.0, 0.0, 1.0, 2.0, 0.0, 1.0], &NO_SHARED_PIPES, &[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, power, 0.0, power]]);
+        let v = joined(&[&[VERSION, 1.0, 3.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&[meeting, work]), &listed(&[0, 1].map(office_unit)), &generation, &[0.0; 4], &[1.0, 500.0, 1150.0, 500.0, 1150.0], &[0.0; 6], &listed(&[split(0.4, 1.0)]), &[0.0], &listed(&[cools(0.0, 1.0, 1.0)])]);
+        s.desk.building_cep(s.place, s.rules, &v, &[], true).unwrap()
+    };
+    // With enough power it is as good as heaters for each.
+    for (x, y) in common(&mut s, 25000.0)[3..11].iter().zip(&a[3..11]) {
+        near(*x, *y, 1e-8);
+    }
+    let power = 4000.0;
+    let all = common(&mut s, power);
+    let (year, hours) = all.split_at(all.len() - 8760 * (LOOK_BUILDING + 2 * LOOK_GROUP));
+    let (groups, mut rest, mut given, mut short) = (&hours[8760 * LOOK_BUILDING..], 0.0, 0.0, 0);
+    for h in 0..8760 {
+        let need = |k: usize| groups[(8760 * k + h) * LOOK_GROUP + 2];
+        let asked = 0.6 * need(0) + need(1) + rest;
+        // Both alone are below the limit in many of these hours.
+        short += (asked > power && need(0).max(need(1)) < power) as u32;
+        let gives = f64::min(asked, power);
+        given += gives;
+        rest = asked - gives;
+    }
+    println!("common heaters: {:?}, {short} hours above the limit by the sum", &year[..52]);
+    near(year[43], given / 1000.0, 1e-8);
+    assert!(short > 10 && year[4] > 0.5, "{short}");
 
     // More than the whole, less than it, a machine that is given twice, one beside nothing, and one that does nothing.
     let beside = [split(0.4, 1.0)];
