@@ -61,8 +61,15 @@ const ROOMS = { 3: ['OFFICE', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY'], 4: ['C
   7: ['CLASSROOM', 'LECTURE_HALL', 'COMPUTER_ROOM', 'LIBRARY', 'OFFICE', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY'],
   6: ['LIBRARY', 'MEETING_ROOM', 'MULTIPURPOSE_ROOM', 'OFFICE', 'SERVICE_ROOM', 'CIRCULATION', 'SANITARY'], 12: ['PLAYROOM', 'REST_ROOM', 'OFFICE', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY'],
   13: DINING, 14: DINING, 15: DINING, 16: DINING, 17: ['SALES_AREA', 'CIRCULATION', 'SANITARY', 'SHOWERS', 'SERVICE_ROOM'], 18: ['SHOWERS', 'SANITARY', 'CIRCULATION'], 28: ['CIRCULATION', 'SANITARY', 'SHOWERS', 'SERVICE_ROOM'],
-  25: ['CIRCULATION', 'SANITARY', 'SHOWERS', 'SERVICE_ROOM'], 26: DINING, 27: DINING }
-const HALLS = { 17: 'LARGE_SALES_AREA', 25: 'SPORTS_HALL', 28: 'SPORTS_HALL' }
+  25: ['CIRCULATION', 'SANITARY', 'SHOWERS', 'SERVICE_ROOM'], 26: DINING, 27: DINING,
+  8: ['BEDROOM', 'SANITARY', 'SERVICE_ROOM', 'CIRCULATION'], 9: ['BEDROOM', 'SANITARY', 'SERVICE_ROOM', 'CIRCULATION'], 10: ['OFFICE', 'SANITARY', 'CIRCULATION', 'BREAKFAST_ROOM'],
+  11: ['OFFICE', 'SANITARY', 'CIRCULATION', 'BAR', 'BREAKFAST_ROOM', 'MEETING_ROOM'], 19: ['BEDROOM', 'CIRCULATION', 'SERVICE_ROOM', 'SANITARY', 'COMMON_ROOM', 'OFFICE'],
+  20: ['BEDROOM', 'SHOWERS', 'SANITARY', 'CIRCULATION', 'CARE_ROOM', 'OFFICE', 'WAITING_ROOM', 'PRODUCTION_AREA'],
+  21: ['PRODUCTION_AREA', 'SANITARY', 'CIRCULATION', 'SHOWERS', 'WAITING_ROOM', 'OFFICE', 'MEETING_ROOM'], 22: ['PASSENGER_AREA', 'CIRCULATION', 'SHOP', 'OFFICE', 'SECURITY_CHECK', 'SANITARY'],
+  23: ['OFFICE', 'CIRCULATION', 'SANITARY', 'SHOWERS', 'SERVICE_ROOM'], 24: ['OFFICE', 'CIRCULATION', 'SANITARY', 'SHOWERS', 'SERVICE_ROOM'] }
+/** Air does not cross the bedrooms of hotels and care homes in winter (Tableau 22). */
+const NOT_CROSSED = [8, 9, 19]
+const HALLS = { 17: 'LARGE_SALES_AREA', 23: 'PRODUCTION_HALL', 24: 'PRODUCTION_HALL', 25: 'SPORTS_HALL', 28: 'SPORTS_HALL' }
 export const usesWithRooms = Object.keys(ROOMS).map(Number)
 
 /** The rooms of a group, which take the whole floor or a part of it. In a sports building and a large shop every window lights the hall or the other rooms. */
@@ -84,7 +91,7 @@ export function randomRooms(seed, base, given) {
   for (const [kind, items] of Object.entries(whole.envelope)) if (Array.isArray(items)) whole.envelope[kind] = items.filter(own)
   zone.usage = usage
   delete zone.dwellingInfo
-  Object.assign(zone.infiltrationGeometry, { winterTraversant: true, pressureHeightBand: zone.infiltrationGeometry.pressureHeightBand ?? 'FROM_15_TO_50_M' })
+  Object.assign(zone.infiltrationGeometry, { winterTraversant: !NOT_CROSSED.includes(usage), pressureHeightBand: zone.infiltrationGeometry.pressureHeightBand ?? 'FROM_15_TO_50_M' })
   const factor = random.one([1, 4])
   for (const group of zone.groups) {
     for (const name of ['residentialBbioVentilationSystems', 'surventilationTraversant']) delete group[name]

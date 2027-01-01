@@ -24,7 +24,7 @@
  * AMB-039. Residential Th-B supplies the Eq. 132 predecessor before Eqs. 137,
  * 156 and 167. The dry approximation is separate and cannot initialize humidity.
  */
-import { hasRooms } from '../internal-gains/use-scenarios.js';
+import { hasRooms, isHome } from '../internal-gains/use-scenarios.js';
 import { Building, peopleSleepIn, UsageType } from '../building/types.js';
 import type { ThermalGroup } from '../types.js';
 import {
@@ -450,12 +450,11 @@ function roofCoefficientBySlope({ envelope }: Building, zone: Building['zones'][
 /**
  * §5.6.3.1.4: « Si i_hebergement = 1 (usage d'habitation ou d'hébergement)
  * ou h_zone < 3 (m), alors δ_permea_verticale = 0 […] Sinon
- * δ_permea_verticale = 1 ». i_hebergement = 1 for homes, hotels at night and the two kinds of health establishments with beds (§4.1.3.2
+ * δ_permea_verticale = 1 ». Our hypothesis lets air pass in homes alone (AMB-366). i_hebergement = 1 for homes, hotels at night and the two kinds of health establishments with beds (§4.1.3.2
  * Tableau 4), so they are δ = 0 at every h_zone, including heights ≥ 3 m.
  */
 export function resolveVerticalPermeabilityIndicator(usage: UsageType, zoneHeightM: number, hypothesis?: AirBetweenStoreys): 0 | 1 {
-  const isHebergement = hypothesis === undefined &&
-    peopleSleepIn(usage);
+  const isHebergement = peopleSleepIn(usage) && !(hypothesis !== undefined && isHome(usage));
   return isHebergement || zoneHeightM < DEFECT_HEIGHT_CAP_NO_VERTICAL_TRANSFER_M ? 0 : 1;
 }
 

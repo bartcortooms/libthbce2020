@@ -155,7 +155,7 @@ The Bbio, DH, Cep and Cep,nr are calculated for the four kinds of restaurants (u
   | Shutters: family, Pocc and Pderog | homes, 0.8 and 0.25 | homes, 0.8 and 0.25 | Figure 34, p. 195 |
   | Air crosses the building, in winter and through open windows | no and no | no and no | Tableaux 22 and 43, pp. 144, 265 and 266 |
 
-  - *Lodging.* Tableau 4 (p. 57) gives these uses the indicator of lodging. So air does not pass between storeys (§5.6.3.1.4, p. 146), and ceiling fans follow the rules for the night (AMB-659). The rules closest to official results let air pass in homes (AMB-170), and we let them do so here too. *Doubt:* medium, because no study of a hotel supports it.
+  - *Lodging.* Tableau 4 (p. 57) gives these uses the indicator of lodging. So air does not pass between storeys (§5.6.3.1.4, p. 146), and ceiling fans follow the rules for the night (AMB-659). The rules closest to official results let air pass between the storeys of homes ([AMB-366](openings.md)). Here they follow the text, because that rule rests on studies of homes alone. *Doubt:* medium, because no study of a hotel shows either.
   - *No limit of comfort for the night.* Page 1401 lowers it while people sleep in uses 1, 2 and 19 only. Here it is that of the day.
   - *More fresh air in an empty hotel than in a full one.* Tableau 56-1 prints 2 and then 2.2 m³/h per m² for use 9. We follow it. *Doubt:* medium.
   - *Lamps of the bedrooms.* Page 473 fixes the lighting of bedrooms in uses 8, 9 and 19 for the Bbio and for the Cep, and gives no numbers for the Cep. We take those of the Bbio (p. 481): 2 W/m² for each 100 of the 70 lux, a switch with a clock, and daylight controlled by hand. So their lamps are not declared. *Doubt:* medium, because page 482 takes the lamps of all other rooms from the project.
@@ -181,7 +181,7 @@ The Bbio, DH, Cep and Cep,nr are calculated for the four kinds of restaurants (u
   | Shutters: family, Pocc and Pderog | homes, 0.8 and 0.25 | « hôpitaux nuit », 0.8 and 0.25 | Figure 34, p. 196 |
   | Air crosses the building, in winter and through open windows | no and no | yes and no | Tableaux 22 and 43, pp. 144 and 266 |
 
-  - *Lodging.* Both have the indicator of lodging (p. 57), with what follows from it in AMB-672.
+  - *Lodging.* Both have the indicator of lodging (p. 57), with what follows from it in AMB-672: no air between storeys, closest to official results too.
   - *Comfort at night.* Equation 2544 (p. 1401) names the care home beside homes: from 23 to 7 h the limit of comfort is the cooling setpoint. It does not name the hospital, which adapts in all hours. *Doubt:* small.
   - *Air crosses a hospital at night in winter,* and no other building with beds but homes. Tableau 22 prints 1, and nothing on the page shows a misprint. *Doubt:* medium.
   - *Blinds of a hospital at night.* Its shutters have a table of their own (Figure 37-2, p. 199). Its roller blinds have that of offices in every cell (Figure 40-2, p. 202), and its Venetian blinds that of homes (Figure 43-2, p. 204). At night after a hot day both shutters and roller blinds are closed by 50 % at most (Tableau 34, p. 218). Automatic blinds follow Figures 45 and 47, for all buildings but those of homes, hotels and lodgings.

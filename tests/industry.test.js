@@ -1,7 +1,7 @@
 // Industry and crafts in three shifts and by day (uses 23 and 24 of Annexe III Tableau 4), AMB-670. They go the way of offices, which have tests of
 // their own, so only what differs stands here. Everything is invented.
 import { expect, it } from 'vitest'
-import { bbioCeilingOf, cepCeilingsOf, compileBioclimatic, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import { bbioCeilingOf, cepCeilingsOf, compileBioclimatic, simulate, siteOf, teachingClimate, withBbioProfile } from 'libthbce2020'
 import { useScenario } from '../dist/method/core/internal-gains/use-scenarios.js'
 import { tripsOf } from '../dist/method/core/lifts.js'
 import { roomLightingBaseWPerM2 } from '../dist/method/core/lighting/room-lighting.js'
@@ -89,7 +89,7 @@ it('asks of each window whether it lights the production hall, and only where th
 })
 
 // The two differ in hours and in numbers, which stand above.
-it('has a DH and a Cep with installed equipment, and the fast calculation refuses it by name', async () => {
+it('has a DH and a Cep with installed equipment, also in the fast calculation', async () => {
   const declaration = part(SHIFTS)
   delete declaration.officeEquipment.start
   for (const window of declaration.building.envelope.windows) window.aouvMaxFraction = 0
@@ -98,5 +98,13 @@ it('has a DH and a Cep with installed equipment, and the fast calculation refuse
   expect([bbio.value > 0, limits.dh.value.dhMaxRaw ?? limits.dh.value]).toEqual([true, 3200])
   // By hand, Eq. 2493 and Tableau 335: 0.009 for each °C·h from 350 up to the highest DH, and 2.3 for electricity.
   expect(cep.detail.coolingLumpSum.finalKWhPerM2 * 2.3).toBeCloseTo(0.009 * Math.max(0, Math.min(dh.value, 3200) - 350), 6)
-  for (const figure of ['bbio', 'dh', 'cep']) expect(fast[figure](study), figure).toMatchObject({ refused: 'NOT_A_HOUSE', reason: expect.stringContaining('use 23') })
+  // The fast calculation has the same. The windows stay shut, so nothing drifts apart.
+  for (const [figure, value] of Object.entries({ bbio: bbio.value, dh: dh.value, cep: cep.value })) expect(fast[figure](study)[figure], figure).toBeCloseTo(value, 7)
+  // Closest to official results the daylight of industry without a production hall is divided among its rooms, as in a small shop (AMB-510).
+  const offices = part(SHIFTS), [{ groups: [{ roomLighting: { locals } }] }] = offices.building.zones
+  for (const room of locals) if (room.type === 'PRODUCTION_HALL') room.type = 'OFFICE'
+  locals[0].daylightAccessRatio = 0.5
+  for (const window of offices.building.envelope.windows) { delete window.lights; window.aouvMaxFraction = 0 }
+  const official = withBbioProfile(compileBioclimatic(offices, teachingClimate(siteOf(offices))), 'closest')
+  expect(fast.bbio(official).bbio).toBeCloseTo((await simulate(official, { indicators: ['bbio'] })).bbio.value, 7)
 }, 90000)

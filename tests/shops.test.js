@@ -89,11 +89,11 @@ it('has a Bbio, a DH and a Cep, in one group and in two, also in the fast calcul
   expect(together.cep.value).toBeCloseTo(cep.value, 5)
   // The fast calculation has the same. The windows stay shut, so nothing drifts apart.
   for (const [figure, value] of Object.entries({ bbio: bbio.value, dh: dh.value, cep: cep.value })) expect(fast[figure](study(declaration))[figure], figure).toBeCloseTo(value, 7)
-  // Closest to official results the library shares the daylight of a shop with small sales areas only among its rooms, and the engine does not (AMB-510).
+  // Closest to official results the library shares the daylight of a shop with small sales areas only among its rooms (AMB-510).
   const small = declared(), [{ groups: [{ roomLighting: { locals } }] }] = small.building.zones
   for (const room of locals) if (room.type === 'LARGE_SALES_AREA') room.type = 'SALES_AREA'
   for (const window of small.building.envelope.windows) delete window.lights
   locals[0].daylightAccessRatio = 0.5
   const official = withBbioProfile(study(small), 'closest'), { bbio: own } = await simulate(official, { indicators: ['bbio'] })
-  expect([own.value > 0, fast.bbio(official).refused]).toEqual([true, 'RULE'])
+  expect(fast.bbio(official).bbio).toBeCloseTo(own.value, 7)
 }, 90000)
