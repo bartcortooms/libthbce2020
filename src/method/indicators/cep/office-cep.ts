@@ -13,7 +13,7 @@ const PRIMARY_PER_DEGREE_HOUR = { [UsageType.OFFICE]: 0.009, [UsageType.PRIMARY_
   [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: 0.009, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: 0.009, [UsageType.SPORTS_FACILITY]: 0.009 } as const;
 /** The table that is struck out held until May 2026, with 0.016 for secondary schools too. The other uses in it have the same number in both (AMB-491). */
 const primaryPerDegreeHourOf = (usage: UseWithSummer, edition: AnnexEdition | undefined) => edition === 'BEFORE_MAY_2026' && usage === UsageType.SECONDARY_EDUCATION_DAY ? 0.016 : PRIMARY_PER_DEGREE_HOUR[usage];
-/** ✅ Annexe R.172-4, Chapter III.IV: the highest DH in category 1, which stands for a study that declares none (AMB-399, AMB-489, AMB-641, AMB-643). */
+/** ✅ Annexe R.172-4, Chapter III.IV: the highest DH in category 1, which stands for a study that declares none (AMB-399, AMB-489, AMB-646, AMB-643). */
 export const HIGHEST_DH: Readonly<Record<UseWithSummer, number>> = { [UsageType.OFFICE]: 1150, [UsageType.PRIMARY_EDUCATION]: 900, [UsageType.SECONDARY_EDUCATION_DAY]: 900, [UsageType.HIGHER_EDUCATION]: 900,
   [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: 40, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: 260, [UsageType.SPORTS_FACILITY]: 2000 };
 
@@ -66,7 +66,7 @@ export interface OfficeCep {
 
 function lumpSum({ usage = UsageType.OFFICE, edition, cooled = false, degreeHours, highestDegreeHours, climateZone, altitude }: OfficeCepInput): OfficeCoolingLumpSum {
   const primaryPerDegreeHour = primaryPerDegreeHourOf(usage, edition), found = { degreeHours, from: LOW_DH, to: highestDegreeHours, primaryPerDegreeHour };
-  // The highest DH of most canteens is below the 350 °C·h from which the sum counts, and then Eq. 2493 gives them none (AMB-641).
+  // The highest DH of most canteens is below the 350 °C·h from which the sum counts, and then Eq. 2493 gives them none (AMB-646).
   if (cooled || Math.min(degreeHours, highestDegreeHours) <= LOW_DH) return { ...found, finalKWhPerM2: 0 };
   const factor = climateAltitudeFactor(climateZone, altitude);
   return { ...found, climateAltitudeFactor: factor, finalKWhPerM2: primaryPerDegreeHour * (Math.min(degreeHours, highestDegreeHours) - LOW_DH) * factor / ELECTRIC_PRIMARY_FACTOR };

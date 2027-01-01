@@ -163,7 +163,7 @@ function allowance(run: Run) {
     } = item as typeof item & { climateAltitudeModulation: number },
     points = item.finalKwhPerM2 * (report.cep as Computed<'cep'>).detail.byCarrier.electricity.factor
   const title = L('Ce que le DH ajoute au Cep', 'What DH adds to Cep')
-  // The highest DH of most canteens is below the first threshold: no allowance, however warm it gets (AMB-641).
+  // The highest DH of most canteens is below the first threshold: no allowance, however warm it gets (AMB-646).
   if (most <= from)
     return h(
       'div',

@@ -27,7 +27,7 @@ The Bbio is calculated for municipal and school sports halls (use 25). **No stud
 
 ## DH and Cep of sports halls
 
-- **AMB-643 · DH and Cep of sports halls** (§13.5, §13.3.3, §4.1.3 and chapter 15, §5.9.3.6, §7.1.3, §9.5, §9.6, §9.24 and §10.1; annex to article R. 172-4, II.II, III.II.25 and III.IV). Use 25 has the DH and the Cep of [offices](offices.md#dh-of-offices), as teaching and [canteens](teaching.md) have (AMB-641), with the same `officeEquipment` and the numbers of its own use. **No study of a sports hall has been compared with any of this.**
+- **AMB-643 · DH and Cep of sports halls** (§13.5, §13.3.3, §4.1.3 and chapter 15, §5.9.3.6, §7.1.3, §9.5, §9.6, §9.24 and §10.1; annex to article R. 172-4, II.II, III.II.25 and III.IV). Use 25 has the DH and the Cep of [offices](offices.md#dh-of-offices), as teaching and [canteens](teaching.md) have (AMB-646), with the same `officeEquipment` and the numbers of its own use. **No study of a sports hall has been compared with any of this.**
 
   | | Sports hall (25) | Where |
   | --- | ---: | --- |

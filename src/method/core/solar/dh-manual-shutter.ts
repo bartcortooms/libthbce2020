@@ -36,7 +36,7 @@ function raisedByWind({ pmType, storeIsExterior, ioccGpm, windSpeedMs }: DhManua
   return windSpeedMs >= VVENTLIM_MANU_SE_MS;
 }
 
-/** ✅ Table 34, night after a hot day, both shares and every motorization: at most 70 % for a shutter of a home and 50 % for one of an office or for teaching, 50 % for a roller blind. In a restaurant at most 70 % for both (AMB-641). The column « Autres » prints 70 % alone, also for a roller blind, which is 20 % closed on other nights (AMB-643). */
+/** ✅ Table 34, night after a hot day, both shares and every motorization: at most 70 % for a shutter of a home and 50 % for one of an office or for teaching, 50 % for a roller blind. In a restaurant at most 70 % for both (AMB-646). The column « Autres » prints 70 % alone, also for a roller blind, which is 20 % closed on other nights (AMB-643). */
 const hotNight = ({ pmType, usage }: DhManualShutterInput, ordinary: number): number =>
   isOtherUse(usage) ? 0.7 : isRestaurant(usage) ? Math.min(0.7, ordinary) : pmType === 'volet' ? Math.min(isHome(usage) ? 0.7 : 0.5, ordinary) : 0.5;
 

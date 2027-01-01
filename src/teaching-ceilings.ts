@@ -74,7 +74,7 @@ export interface CepCeilings {
 }
 
 /**
- * ✅ Annexe à l'article R.172-4, II.II, III.II.26 and III.II.27 (AMB-641): the highest Cep and Cep,nr allowed for a school canteen. Only the place
+ * ✅ Annexe à l'article R.172-4, II.II, III.II.26 and III.II.27 (AMB-646): the highest Cep and Cep,nr allowed for a school canteen. Only the place
  * counts. The values are the same in the editions from 1 May and from 1 July 2026.
  */
 export function schoolCanteenCepCeilings(facts: SchoolCanteenBbioFacts): CepCeilings {

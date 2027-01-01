@@ -461,7 +461,7 @@ const ofOffices: Record<string, Record<Language, string[]>> = {
     ]
   }
 }
-/** The highest DH of a canteen of category 1 is below 350 °C·h, so the allowance never comes (AMB-641). */
+/** The highest DH of a canteen of category 1 is below 350 °C·h, so the allowance never comes (AMB-646). */
 const ofCanteens: typeof ofOffices = {
   forfait: {
     fr: [

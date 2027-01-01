@@ -42,7 +42,7 @@ const noSchool = (): Compared => ({
     'We have not compared our calculation with any study of a school yet.'
   )
 })
-/** No file of a canteen has been seen at all (AMB-483, AMB-504, AMB-641 and AMB-642). */
+/** No file of a canteen has been seen at all (AMB-483, AMB-504, AMB-646 and AMB-642). */
 const noCanteen = (): Compared => ({
   few: L(
     'Nous n’avons encore ouvert ni comparé aucune étude de cantine.',

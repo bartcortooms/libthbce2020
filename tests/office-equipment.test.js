@@ -213,7 +213,7 @@ describe('shutters of offices in the adaptive period (Table 34)', () => {
     expect(closing('store_enroulable', 0, 27)).toBe(0.5)
     expect(closing('volet', 0, 27, 1)).toBe(0.7)
   })
-  it('close 70 % at most in a restaurant at night, a blind too, and at least 60 % by day (AMB-641)', () => {
+  it('close 70 % at most in a restaurant at night, a blind too, and at least 60 % by day (AMB-646)', () => {
     // min(70 %, the 80 % of Th-BC) by hand, and the hot day of the specification, without people.
     for (const type of ['volet', 'store_enroulable']) expect([closing(type, 0, 27, 26), closing(type, 1000, 27, 27)]).toEqual([0.7, 0.6])
   })

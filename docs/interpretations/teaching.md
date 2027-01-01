@@ -102,7 +102,7 @@ The Bbio is calculated for primary schools (4), secondary schools (5), buildings
 
 ## DH and Cep of school canteens
 
-- **AMB-641 · DH and Cep of school canteens** (§13.5, §13.3.3, §4.1.3 and chapter 15, §5.9.3.6, §7.1.3, §9.5, §9.6, §9.24 and §10.1; annex to article R. 172-4, II.II, III.II.26 and 27, and III.IV). Uses 26 and 27 have the DH and the Cep of [offices](offices.md#dh-of-offices), as teaching has (AMB-485 and AMB-489), with the same `officeEquipment` and the numbers of their own use. **No study of a canteen has been compared with any of this.**
+- **AMB-646 · DH and Cep of school canteens** (§13.5, §13.3.3, §4.1.3 and chapter 15, §5.9.3.6, §7.1.3, §9.5, §9.6, §9.24 and §10.1; annex to article R. 172-4, II.II, III.II.26 and 27, and III.IV). Uses 26 and 27 have the DH and the Cep of [offices](offices.md#dh-of-offices), as teaching has (AMB-485 and AMB-489), with the same `officeEquipment` and the numbers of their own use. **No study of a canteen has been compared with any of this.**
 
   | | One meal (26) | Three meals (27) | Where |
   | --- | ---: | ---: | --- |
@@ -123,5 +123,5 @@ The Bbio is calculated for primary schools (4), secondary schools (5), buildings
   - *Closest rules* are those of offices and teaching (AMB-531), now also the two of the Bbio that came with version 0.25.0 (AMB-625 and AMB-626). The physics is the same. Nothing supports or contradicts them in a canteen. In four invented canteens they raise the closest Bbio by 0.15 to 0.33 %.
   - *Checked.* The calculation in Rust was written from the specification alone. Its DH in nine invented canteens and its Cep in twelve are those of the library within 1e-9, published and closest.
   - *Doubt: medium.* The numbers are printed, and no result has confirmed them.
-- **AMB-642 · Equipment of a school canteen in a study file** (`importRseeOfficeGroups`). It is read as that of a school (AMB-570): the format has one description of equipment for every use. A file without hot water has a DH and no Cep (AMB-641).
+- **AMB-642 · Equipment of a school canteen in a study file** (`importRseeOfficeGroups`). It is read as that of a school (AMB-570): the format has one description of equipment for every use. A file without hot water has a DH and no Cep (AMB-646).
   - *Doubt: medium.* We have seen no file of a canteen, so neither the codes nor a result has been checked. The note `CANTEEN_YEAR_NOT_COMPARED` says so.

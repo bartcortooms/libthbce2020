@@ -1,6 +1,6 @@
 /**
  * The highest DH allowed for offices, schools, higher education, school canteens and sports halls.
- * ✅ @source Annexe R.172-4, Chapter III.IV.3 to 5, 7 and 25 to 27. The values of offices and schools are the same in every edition since 1 July 2022. Uses 7 and 25 to 27 are in it since 1 May 2026 (AMB-487, AMB-641, AMB-643).
+ * ✅ @source Annexe R.172-4, Chapter III.IV.3 to 5, 7 and 25 to 27. The values of offices and schools are the same in every edition since 1 July 2022. Uses 7 and 25 to 27 are in it since 1 May 2026 (AMB-487, AMB-646, AMB-643).
  */
 import { degreeHours } from '../../../utils/units.js';
 import { UsageType } from '../../building/types.js';

@@ -107,7 +107,7 @@ it('has the highest Bbio of the regulation from 1 May 2026', () => {
   expect(() => at(PRIMARY)).toThrow(/usage 26/)
 })
 
-it('has the highest DH, Cep and Cep,nr of the regulation from 1 May 2026 (AMB-641)', () => {
+it('has the highest DH, Cep and Cep,nr of the regulation from 1 May 2026 (AMB-646)', () => {
   const dh = (usage, category, facts = {}) => calculateOfficeDhMaximum({ usage, category, partId: 'part', permitDepositDate: '2026-05-01', climateZone: 'H1a', airConditioned: false, ...facts })?.dhMaxRaw
   const south = { climateZone: 'H3', airConditioned: true }
   for (const [usage, ...found] of [[ONE, 40, 170, 170], [THREE, 260, 650, 650]]) expect([dh(usage, 1), dh(usage, 1, south), dh(usage, 2), dh(usage, 3)]).toEqual([...found, undefined])

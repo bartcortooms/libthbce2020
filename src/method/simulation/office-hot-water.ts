@@ -32,7 +32,7 @@ export interface OfficeHotWaterPipes {
 /** ✅ Table 279 (p. 1072): cold plugs in an hour with a draw. Offices have 2. */
 const COLD_PLUGS: Partial<Record<UsageType, 2 | 3>> = { [UsageType.PRIMARY_EDUCATION]: 2, [UsageType.SECONDARY_EDUCATION_DAY]: 3, [UsageType.HIGHER_EDUCATION]: 3,
   [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: 2, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: 2, [UsageType.SPORTS_FACILITY]: 2 };
-/** ✅ §9.24.2 (p. 1294): the uses here for which the text assumes heaters when the project has none. It names no canteen and no sports hall (AMB-641 and AMB-643). */
+/** ✅ §9.24.2 (p. 1294): the uses here for which the text assumes heaters when the project has none. It names no canteen and no sports hall (AMB-646 and AMB-643). */
 const withAssumedHeaters: ReadonlySet<UsageType> = new Set([UsageType.OFFICE, UsageType.PRIMARY_EDUCATION, UsageType.SECONDARY_EDUCATION_DAY, UsageType.HIGHER_EDUCATION]);
 /** What the pipes and taps of a use need beside those of offices. */
 export interface WaterOfUse { readonly emitter: { readonly usage?: UseWithSummer }; readonly network: { readonly coldPlugsPerHour?: 2 | 3 } }
