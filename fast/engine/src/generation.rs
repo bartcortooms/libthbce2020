@@ -179,6 +179,8 @@ pub struct Generation {
     pub tanks: f64,
     /// Equal machines for each tank, by the rule HOT_WATER_TIME_PER_MACHINE: their number divided by that of the tanks.
     pub machines_for_a_tank: f64,
+    /// What the losses of its heaters and its tank in the heated volume count for, 1 as a rule: `beside::shares_of_losses`. Only for a generation of one group.
+    pub warms: f64,
     /// Each tank holds heating water, and this exchanger beside it makes the hot water.
     pub plate: Option<Plate>,
     /// One after the other, or all together, each with its part of the nominal power.
@@ -213,6 +215,15 @@ impl Generation {
         l.sort_unstable();
         l.dedup();
         l
+    }
+}
+
+impl Generation {
+    /// The group that it serves, if it is the only one. `host`: the group of each number in its lists, `more`: groups that it reaches in another way, through ventilation units or with cold.
+    pub(crate) fn only_group(&self, host: &[usize], more: impl Iterator<Item = usize>) -> Option<usize> {
+        let mut all = self.heated().into_iter().chain(self.watered()).map(|k| host[k]).chain(more);
+        let first = all.next()?;
+        all.all(|k| k == first).then_some(first)
     }
 }
 

@@ -27,7 +27,7 @@ fn hour() -> Vec<Water> {
     vec![Water { runs: true, q_eff: 0.1, departure: 45.0, ret: 35.0, mod_losses: 1.0, mod_pump: 1.0, q: 920.0, ..Default::default() }, Water { departure: 20.0, ret: 20.0, ..Default::default() }]
 }
 fn generation(nets: Vec<SharedNet>, watts: f64) -> Generation {
-    Generation { place: Place::Outside(1.0), heat: Some(SharedHeat { nets, always_connected: false, constant: None, coils: vec![] }), water: None, tanks: 1.0, machines_for_a_tank: 1.0, plate: None, in_turn: true, heaters: vec![(Heater::Joule(watts), watts)] }
+    Generation { place: Place::Outside(1.0), heat: Some(SharedHeat { nets, always_connected: false, constant: None, coils: vec![] }), water: None, tanks: 1.0, machines_for_a_tank: 1.0, warms: 1.0, plate: None, in_turn: true, heaters: vec![(Heater::Joule(watts), watts)] }
 }
 const OUTSIDE: Outside = Outside { theta_e: 5.0, theta_cw: 10.0, hleg_deb: 22 };
 

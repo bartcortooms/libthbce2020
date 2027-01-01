@@ -116,11 +116,15 @@ rules! {
     /// `by-the-share-of-each-kind-of-room`: the factor of `lighting::share_the_daylight`, which no text has.
     room_daylight: RoomDaylight = "artificial-lighting-of-other-uses.daylight-of-a-room-that-it-reaches-in-part" { Once = "divided-once", ByRoom = "by-the-share-of-each-kind-of-room" }
     office_meetings: OfficeMeetings = "rooms-and-lamps-of-other-uses.meeting-room-in-an-office-building" { AsPrinted = "as-printed", AsOthers = "like-other-meeting-rooms" }
+    /// A switch alone in the rest room of a primary school: 0.60 in Table 78, p. 488, and 0.80 in the table of 2012 and in the edition before that of March 2026.
+    school_rest: SchoolRest = "rooms-and-lamps-of-other-uses.rest-room-of-a-primary-school" { AsPrinted = "as-printed", AsOthers = "like-other-rooms" }
     /// The second option is for the hot water only. The third takes 1 for the factor of the year of every timetable of every use, with the weekday that follows: no holidays.
     last_day: LastDay = "zone-schedules.last-day-of-the-year" { January = "week-1-of-january", Ordinary = "ordinary-week-with-factor-1", OrdinaryForAll = "ordinary-week-for-every-timetable" }
     /// Not a reading of the specification: what warms the rooms in the first hour.
     recovery_start: RecoveryStart = "recovered-losses.before-the-first-hour" { Nothing = "nothing", Tank = "losses-of-the-tank" }
     exchanger_ua: ExchangerUa = "exchanger-of-a-tank-heater.coefficient-that-is-not-known" { FromVolume = "from-the-volume", Fixed = "fixed" }
+    /// The struck-out table on p. 1383, which was in force until the order of 19 March 2026: secondary schools stand with primary ones in it.
+    lump_table: LumpTable = "cooling-lump-sum.two-tables-of-coefficients" { Table335 = "table-335", StruckOut = "struck-out-table" }
     lump_limit: LumpLimit = "cooling-lump-sum.above-the-high-threshold" { AsPrinted = "as-printed", None = "none" }
     /// Not a reading of the specification: at a change of the clock 28 days from 9 h to 9 h are not 672 hours.
     season_windows: SeasonWindows = "season-running-sums.window-after-a-clock-change" { Days = "whole-days", Hours = "last-672-hours" }
