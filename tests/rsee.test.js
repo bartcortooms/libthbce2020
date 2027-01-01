@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { prepareInfiltrationGeometry } from '../dist/method/core/ventilation/infiltration-calculator.js'
 import { compileBioclimatic, importRsee, inspectRsee, rseeResults, RseeImportError, simulate, siteOf, teachingClimate } from 'libthbce2020'
 import { syntheticRsee } from './rsee-fixture.js'
 
@@ -241,6 +242,16 @@ describe('reading an RE2020 study file', () => {
       return result.bbio.detail.annualEnergy
     }
     const open = await heating(flats()), closed = await heating(flats(0, 0))
+    // AMB-285 and AMB-627: 1 for winter beside 0 for summer. The published calculation takes 0, and the rule of the closest one the 1 of the file, for the leaks alone.
+    const contradicted = flats(1, 0), entered = globalThis.structuredClone(contradicted)
+    entered.declaration.bbio.comparisonProfile = 'hypotheses:crossing'
+    expect((await heating(contradicted)).heating).toBe(closed.heating)
+    expect((await heating(entered)).heating).toBeGreaterThan(closed.heating)
+    const geometry = ({ building }, rule) => [...prepareInfiltrationGeometry(building, 'average', undefined, undefined, rule).values()]
+    const as = 'OWN_HYPOTHESIS:CROSSING_AS_ENTERED'
+    expect(geometry(contradicted.declaration, as)).toEqual(geometry(flats().declaration))
+    expect(geometry(contradicted.declaration)).toEqual(geometry(flats(0, 0).declaration))
+    expect(geometry(flats(0, 1).declaration, as)).toEqual(geometry(flats(0, 1).declaration))
     // Air that can cross the homes brings in more cold in winter, and carries more heat off in summer.
     expect(open.heating).toBeGreaterThan(closed.heating)
     expect(open.cooling).toBeLessThan(closed.cooling)

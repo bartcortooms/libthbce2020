@@ -1,7 +1,7 @@
 // The DH, the degree hours of discomfort in summer: from a prepared study to the list of numbers that `engine/src/flat_dh.rs` reads, in the same order.
 import * as lib from './library.js'
 import { fansOf } from './fans.js'
-import { blindsIn, checkBuilding, checkRooms, complete, hasNormalWind, inletsOf, isPlainHouse, leaksOf, lightOf, list, namesOf, openedBays, partOf, peopleOf, raw, roomsOf, rulesOfProfile, withoutHomes, rulesOfRooms, spacesOf } from './layout.js'
+import { blindsIn, checkBuilding, checkRooms, complete, crossedAsEntered, hasNormalWind, inletsOf, isPlainHouse, leaksOf, lightOf, list, namesOf, openedBays, partOf, peopleOf, raw, roomsOf, rulesOfProfile, withoutHomes, rulesOfRooms, spacesOf } from './layout.js'
 import { besideOf, emitterOf, equipmentOf, hasBeside, heatersOf, tankOfOffices } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { supportedDh } from './rules.js'
@@ -20,7 +20,7 @@ export function preparedDh(study, ofGroup) {
   const prepared = plan.kind === 'house' ? plan.plan.dh?.value : officesOf(study)
   refuse(!prepared?.building || !(prepared.declarations || prepared.equipment), 'NOT_PREPARED')
   refuse(!study.climate.available.dh, 'NO_WEATHER')
-  return prepared
+  return { ...prepared, building: crossedAsEntered(prepared.building, 'dh', profileOf(prepared)) }
 }
 
 /** The prepared DH of a study of offices or teaching. */

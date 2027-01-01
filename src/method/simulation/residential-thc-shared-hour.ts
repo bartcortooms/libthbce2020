@@ -414,7 +414,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   } else if (state.solarizedBuffers !== undefined) throw new SolarizedBufferInputError('Shared Th-C checkpoint cannot carry undeclared buffers.');
   const geometry = prepareInfiltrationGeometry(building, input.windExposure,
     usesEnergyRule(input.comparisonProfile, 'AIR_BETWEEN_STOREYS') ? 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS' : undefined,
-    usesEnergyRule(input.comparisonProfile, 'ROOF_BY_SLOPE') ? 'OWN_HYPOTHESIS:ROOF_BY_SLOPE' : undefined).get(group.id);
+    usesEnergyRule(input.comparisonProfile, 'ROOF_BY_SLOPE') ? 'OWN_HYPOTHESIS:ROOF_BY_SLOPE' : undefined,
+    usesEnergyRule(input.comparisonProfile, 'CROSSING_AS_ENTERED') ? 'OWN_HYPOTHESIS:CROSSING_AS_ENTERED' : undefined).get(group.id);
   if (!geometry) throw new Error('Shared Th-C requires actual infiltration geometry.');
   let airInlets: ZoneAirflowInput['airInlets'];
   if (input.airInlets === 'NONE') airInlets = 'none';

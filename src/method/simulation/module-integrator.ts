@@ -128,7 +128,7 @@ import {
 import { resolveSurventilationTraversant } from '../core/ventilation/surventilation-traversance.js';
 import {
   prepareInfiltrationGeometry,
-  type AirBetweenStoreys, type RoofBySlope,
+  type AirBetweenStoreys, type CrossingAsEntered, type RoofBySlope,
   solveGroupInfiltration,
   type GroupInfiltrationGeometry,
   type InfiltrationMechanicalTerms,
@@ -391,6 +391,10 @@ const shareOfOpeners = (pocc: number, heatingSeason: boolean, allYear: boolean) 
 
 function roofHypothesis(bbio: BbioComparisonProfile | undefined, comfort: DhComparisonProfile | undefined): RoofBySlope | undefined {
   return usesBbioRule(bbio, 'ROOF_BY_SLOPE') || usesDhRule(comfort, 'ROOF_BY_SLOPE') ? 'OWN_HYPOTHESIS:ROOF_BY_SLOPE' : undefined;
+}
+
+function crossingHypothesis(bbio: BbioComparisonProfile | undefined, comfort: DhComparisonProfile | undefined): CrossingAsEntered | undefined {
+  return usesBbioRule(bbio, 'CROSSING_AS_ENTERED') || usesDhRule(comfort, 'CROSSING_AS_ENTERED') ? 'OWN_HYPOTHESIS:CROSSING_AS_ENTERED' : undefined;
 }
 
 /** Our hypothesis for automatic shutters whose temperature limits are assumed, in the profile of whichever figure is calculated. */
@@ -657,7 +661,8 @@ export class ModuleIntegrator {
     this.windowFactorsBySeason = takesWindowFactorsBySeason(this.mode, comfortProfile);
     if (lampsWarmNextHour(bbioProfile, comfortProfile, energyProfile)) this.lampsOfHours = new Map();
     this.assumedShutterLimits = takesAssumedShutterLimits(bbioProfile, comfortProfile, energyProfile);
-    this.infiltrationGeometryByGroup = prepareInfiltrationGeometry(building, 'average', airHypothesis(bbioProfile, comfortProfile), roofHypothesis(bbioProfile, comfortProfile));
+    this.infiltrationGeometryByGroup = prepareInfiltrationGeometry(building, 'average', airHypothesis(bbioProfile, comfortProfile), roofHypothesis(bbioProfile, comfortProfile),
+      crossingHypothesis(bbioProfile, comfortProfile));
     const permeabilityOwners = new Set(building.zones.flatMap(zone => zone.groups.map(group => group.id)));
     const unknownPermeabilityOwner = [...building.envelope.walls, ...building.envelope.windows, ...building.envelope.roofs]
       .some(component => !permeabilityOwners.has(component.groupId));

@@ -142,7 +142,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   WINTER_TRAVERSANCE: ({ zones: [{ usage }] }) =>
     `Le fichier déclare la zone non traversante en hiver. La méthode fixe ${wordsOfUsage(usage) ? 'ce bâtiment comme traversant' : 'une maison individuelle comme traversante'} (annexe III, tableau 22) : c’est ce que porte la déclaration.`,
   WINTER_CROSSING_CONTRADICTED: () =>
-    'Le fichier dit que l’air traverse ces logements en hiver (Is_Traversant 1) mais pas en été (Delta_trav_surv 0). La méthode ne permet le premier qu’avec le second, et prend 0 sinon (annexe III, § 5.6.3.1.3, p. 143). L’air ne les traverse donc en aucune saison (AMB-285).',
+    'Le fichier dit que l’air traverse ces logements en hiver (Is_Traversant 1) mais pas en été (Delta_trav_surv 0). La méthode ne permet le premier qu’avec le second, et prend 0 sinon (annexe III, § 5.6.3.1.3, p. 143). L’air ne les traverse donc en aucune saison (AMB-285). Le Bbio et le DH au plus près des résultats officiels gardent le 1 du fichier pour l’hiver (AMB-627).',
   BRIDGE_SPACE_MISSING: () =>
     'Ponts thermiques qui nomment un local non chauffé que le bâtiment n’a pas. Seul un tel local réduit la perte d’un pont thermique (annexe III, § 5.18.2, p. 295) : ils comptent donc comme donnant sur l’extérieur, avec b = 1. Si le local existe, ils perdent moins de chaleur que dans ce calcul (AMB-241).',
   AIRTIGHTNESS_MEAN: ofZones(
