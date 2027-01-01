@@ -235,7 +235,8 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
         baseFluxes: { φi: watts(gains.airW + moved.heatW + enteringAirCorrectionW), φs: gains.surfaceW, φmq: gains.massW, φsl: watts(solar.fs2 + solar.ftvc), φsh: solar.envelopeRadiation } } });
     const waterAtFirst: DhMoistureHourInput = { groupId, endHour, previous: { groupId, endHour: iteration, humidity }, volume: group.volume, previousAirDensity: densityWithVapour(previousAir),
       inlets: moist, internalProductionKgPerS: moistureOf(zone, group, dayOfYear, hourOfDay), dehumidification: 'NONE' };
-    const { coils, water: waterOfAir } = afterRooms(ventilation, air, now, warmth, { heatWh: heating.emitterEnergyRequest, coldWh: 0, meanC: kelvinToCelsius(heating.thermal.meanTemperatures.air) }, waterAtFirst), moisture = calculateDhMoistureHour(waterOfAir);
+    // In Th-D the water of the rooms keeps the air of the first calculation, also where the unit then heats them (AMB-658).
+    const { coils } = afterRooms(ventilation, air, now, warmth, { heatWh: heating.emitterEnergyRequest, coldWh: 0, meanC: kelvinToCelsius(heating.thermal.meanTemperatures.air) }, waterAtFirst), moisture = calculateDhMoistureHour(waterAtFirst);
     const { finalState } = heating.thermal;
     state = { air: finalState.air, resolution: finalState.resolution, mass: finalState.mass };
     humidity = moisture.endpoint.humidity;
