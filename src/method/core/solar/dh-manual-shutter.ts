@@ -1,4 +1,4 @@
-/** REQ-024: bounded Th-D manual volet or roller blind of a home, an office, a school, a canteen or a sports hall as PM1. */
+/** REQ-024: bounded Th-D manual volet or roller blind of a home or of a building without homes as PM1. */
 import { hasSummer, isHome } from '../internal-gains/use-scenarios.js';
 import { HOURS_PER_YEAR } from '../calendar/conventional-calendar.js';
 import { SimulationMode } from '../modes/types.js';
@@ -57,7 +57,7 @@ export function computeDhManualShutterRprot(input: DhManualShutterInput): Manual
   if (!input || input.mode !== SimulationMode.TH_D || !(isHome(input.usage) || hasSummer(input.usage)) ||
       (input.pmType !== 'volet' && input.pmType !== 'store_enroulable') || input.gpmControl !== 'manual' ||
       typeof input.pmMotorized !== 'boolean' || typeof input.hasSecondPM !== 'boolean') {
-    throw new Error('DH manual shutters require Th-D, a home, an office, teaching, a canteen or a sports hall, a manual volet or roller blind as PM1 with explicit motorization and an explicit PM2 or none.');
+    throw new Error('DH manual shutters require Th-D, a home or a use with rooms, a manual volet or roller blind as PM1 with explicit motorization and an explicit PM2 or none.');
   }
   if (!Number.isFinite(input.etpLux) || input.etpLux < 0) throw new Error('DH shutter Etp must be finite nonnegative lux.');
   if (input.ioccGpm !== -1 && input.ioccGpm !== 0 && input.ioccGpm !== 1) {

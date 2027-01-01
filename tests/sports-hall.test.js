@@ -181,7 +181,7 @@ it('has a DH and a Cep with installed equipment, as the calculation in Rust', as
   // §9.24.2 (p. 1294) has no sports hall among the uses that get heaters by default.
   const without = declared()
   without.officeEquipment.hotWater = { kind: 'NONE_IN_THE_PROJECT' }
-  expect(() => study(without)).toThrow(/assumes no hot water for a school canteen or a sports hall/)
+  expect(() => study(without)).toThrow(/assumes no hot water for a restaurant, a school canteen or a sports hall/)
 }, 90000)
 
 const { parts: [, work] } = exampleBbioParts(), climate = teachingClimate(siteOf(work.declaration))

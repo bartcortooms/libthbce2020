@@ -19,7 +19,15 @@ import { setLanguage } from '../examples/studio/i18n.ts'
 import { shownIn, wholeOf } from '../examples/studio/home-words.ts'
 import { adopt } from '../examples/studio/house-list.ts'
 import { defaults } from '../examples/studio/model.ts'
-import { buildingName, averageInPicture, homesTogether, openStudy, resultsOf, studySize, takeBuilding } from '../examples/studio/rsee.ts'
+import {
+  buildingName,
+  averageInPicture,
+  homesTogether,
+  openStudy,
+  resultsOf,
+  studySize,
+  takeBuilding
+} from '../examples/studio/rsee.ts'
 import { figureOf } from '../examples/studio/other-assumption.ts'
 import { keepRules } from '../examples/studio/rules.ts'
 import { state } from '../examples/studio/store.ts'
@@ -29,7 +37,16 @@ import { jsonOf, readHouse, readNext, standingOf, withMixed } from '../examples/
 import { besideOf, useOf, usesOf } from '../examples/studio/uses.ts'
 import { useWords } from '../examples/studio/use-words.ts'
 import { flatsInGroups, flatsInTwoParts, inTwoBuildings, joined, withPanels } from './rsee-homes.js'
-import { besideOffices, besideTwoZones, flats, mixed, officesInGroups, onOneHeater, onOnePlant, withResults } from './rsee-mixed-file.js'
+import {
+  besideOffices,
+  besideTwoZones,
+  flats,
+  mixed,
+  officesInGroups,
+  onOneHeater,
+  onOnePlant,
+  withResults
+} from './rsee-mixed-file.js'
 import { equipped, taught, withUnits } from './rsee-office-groups-file.js'
 import { besideEachOther, roomsFile, usedAs } from './rsee-teaching-file.js'
 
@@ -385,7 +402,7 @@ describe('a school with its canteen and its sports hall', () => {
     await expect(
       openStudy(whole.replaceAll('Espace_Tampon_Non_Solarise', 'Espace_Tampon_Solarise'), () => {})
     ).rejects.toThrow(/touche plusieurs usages/)
-    await expect(openStudy(whole.replace('<Usage>25<', '<Usage>28<'), () => {})).rejects.toThrow(/usage, ou plusieurs/)
+    await expect(openStudy(whole.replace('<Usage>25<', '<Usage>20<'), () => {})).rejects.toThrow(/usage, ou plusieurs/)
   })
 
   it('has the DH of each part and the Cep of the building when each has its own equipment', async () => {

@@ -33,6 +33,7 @@ export function resolveSurventilationTraversant(
       return true;
 
     case UsageType.SPORTS_FACILITY:
+    case UsageType.PRIVATE_SPORTS_FACILITY:
       if (authoredValue !== undefined) {
         throw new Error(
           `Invalid authored surventilationTraversant for ${context}, usage ${usage}: ` +
@@ -54,6 +55,10 @@ export function resolveSurventilationTraversant(
     case UsageType.PRIMARY_EDUCATION:
     case UsageType.SECONDARY_EDUCATION_DAY:
     case UsageType.HIGHER_EDUCATION:
+    case UsageType.RESTAURANT_ALL_DAY:
+    case UsageType.RESTAURANT_ONE_MEAL:
+    case UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS:
+    case UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS:
     case UsageType.SCHOOL_CANTEEN_ONE_MEAL:
     case UsageType.SCHOOL_CANTEEN_THREE_MEALS:
     case UsageType.OFFICE:

@@ -29,7 +29,7 @@ export { resolveAuthoredResidentialBbioVentilationFlows, resolveResidentialBbioV
 export { resolveGroupDailyInertia } from './method/core/building/thermal-inertia.js'
 export { resolveWindowBareLightTransmissions } from './method/core/lighting/bare-bay-light-transmission.js'
 export { OccupancyCalculator } from './method/core/internal-gains/occupancy-calculator.js'
-// For offices, teaching, canteens and sports halls: their timetables as data.
+// For offices, teaching, canteens and sports halls: their timetables as data. The fast calculation refuses every other use without homes.
 import { USE_4, USE_5, USE_7, USE_25, USE_26, USE_27 } from './method/core/internal-gains/teaching-timetables.js'
 export const timetablesOfUses = { 4: USE_4, 5: USE_5, 7: USE_7, 25: USE_25, 26: USE_26, 27: USE_27 }
 export * as offices from './method/core/internal-gains/bureaux-scenario.js'

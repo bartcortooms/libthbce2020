@@ -2,7 +2,7 @@
 
 Section and equation numbers are those of Annexe III unless another source is named. The interpretations have no official standing. [Every AMB number and its page](README.md).
 
-The Bbio is calculated for municipal and school sports halls (use 25). **No study has checked them.** Their [DH and Cep](#dh-and-cep-of-sports-halls) are calculated too. A sports hall is declared, by itself or as another [part](../parts.md#sports-halls) of a school, or read from a [study file](../rsee/import.md#canteens-and-sports-halls). Private sports buildings (28) and changing rooms alone (18) are uses of their own, and not here yet.
+The Bbio is calculated for municipal and school sports halls (use 25). **No study has checked them.** Their [DH and Cep](#dh-and-cep-of-sports-halls) are calculated too. A sports hall is declared, by itself or as another [part](../parts.md#sports-halls) of a school, or read from a [study file](../rsee/import.md#canteens-restaurants-and-sports-halls). Private sports buildings (28) go the same way with [other numbers](other-uses.md). Changing rooms alone (18) are a use of their own, and not here yet.
 
 ## Bbio of sports halls
 

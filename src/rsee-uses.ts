@@ -41,8 +41,9 @@ const wording = {
 export type RseeUsesCode = keyof typeof wording
 export interface RseeUsesNote { readonly code: RseeUsesCode, readonly message: string, readonly count?: number, /** The uses that it is about. */ readonly uses?: readonly RseeBuildingUse[] }
 
-const names = { 3: 'offices', 4: 'primary-school', 5: 'secondary-school', 7: 'higher-education', 25: 'sports-hall', 26: 'canteen', 27: 'canteen-three-meals' } as const satisfies Record<UseOfRooms, string>
-/** What a part of the building is for. Homes are the usages 1 and 2 of Annexe III Tableau 4, and the others 3, 4, 5, 7, 25, 26 and 27 in this order. */
+const names = { 3: 'offices', 4: 'primary-school', 5: 'secondary-school', 7: 'higher-education', 13: 'restaurant-all-day', 14: 'restaurant-one-meal', 15: 'restaurant-seven-days', 16: 'restaurant-six-days',
+  25: 'sports-hall', 26: 'canteen', 27: 'canteen-three-meals', 28: 'private-sports' } as const satisfies Record<UseOfRooms, string>
+/** What a part of the building is for. Homes are the usages 1 and 2 of Annexe III Tableau 4, and the others have the names of `names`. */
 export type RseeBuildingUse = 'homes' | typeof names[UseOfRooms]
 
 /** One use of the building, read as if it stood alone. */
@@ -89,7 +90,7 @@ function zonesByUse(ledger: Ledger, zones: readonly XmlNode[], label: string): M
   zones.forEach((zone, i) => {
     const usage = usages[i], rooms = roomsOf(usage)
     if (!rooms && usage !== 1 && usage !== 2) {
-      return refuse('NOT_A_HOUSE', label + ' has usage ' + usages.map(String).join(', ') + '. Only homes (usages 1 and 2), offices (3), schools (4 and 5), higher education (7), municipal and school sports halls (25) and school canteens (26 and 27) are imported.')
+      return refuse('NOT_A_HOUSE', label + ' has usage ' + usages.map(String).join(', ') + '. Only homes (usages 1 and 2), offices (3), schools (4 and 5), higher education (7), restaurants (13 to 16), sports halls (25 and 28) and school canteens (26 and 27) are imported.')
     }
     const use = rooms ? names[rooms] : 'homes', own = found.get(use)
     if (own && rooms) refuse('SEVERAL_ZONES', label + ' has several zones of the same use: ' + saidOf(rooms) + ' (usage ' + rooms + '). One zone of each use is imported, or two zones of flats.')
@@ -243,7 +244,7 @@ function withoutCepOf(site: Site, uses: readonly RseeUse[], areasKnown: boolean,
 }
 
 /**
- * Import a building with several uses: homes, offices, schools, higher education, municipal and school sports halls and school canteens. Each use is one
+ * Import a building with several uses: homes, offices, schools, higher education, restaurants, sports halls and school canteens. Each use is one
  * zone, and homes can be two zones of flats. Give `bbio` to `simulateBbioParts` (AMB-506), and `studies` to `simulateUses` for the DH of each use and the
  * Cep of the building (AMB-649). A use without `blockers` and not on a common plant also has its DH alone, with `simulateGroups`.
  */

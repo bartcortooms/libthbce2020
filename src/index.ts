@@ -22,7 +22,7 @@ export type { WinterHumidifier } from './method/core/ventilation/winter-humidifi
 export type { OfficeVentilation, OfficeBalancedUnit, OfficeExtraction, OfficeAirSide, OfficeAirInlets, OfficeExtraVentilation, OfficeRecirculation } from './method/core/ventilation/office-ventilation.js'
 export type { OfficeLamps } from './method/core/lighting/office-lamps.js'
 export { houseCeilings, type HouseCeilingFacts, type HouseCeilings, type Ceiling } from './ceilings.js'
-export { higherEducationBbioCeiling, schoolBbioCeiling, schoolCanteenBbioCeiling, schoolCanteenCepCeilings, type CepCeilings, type HigherEducationBbioFacts, type SchoolBbioFacts, sportsHallBbioCeiling, sportsHallCepCeilings, type SchoolCanteenBbioFacts, type SportsHallBbioFacts } from './teaching-ceilings.js'
+export { higherEducationBbioCeiling, schoolBbioCeiling, schoolCanteenBbioCeiling, schoolCanteenCepCeilings, type CepCeilings, bbioCeilingOf, cepCeilingsOf, type UseCeilingFacts, type HigherEducationBbioFacts, type SchoolBbioFacts, sportsHallBbioCeiling, sportsHallCepCeilings, type SchoolCanteenBbioFacts, type SportsHallBbioFacts } from './teaching-ceilings.js'
 export { flatCeilings, type FlatCeilingFacts, type FlatCeilings } from './flat-ceilings.js'
 export type { CollectiveZone, HeatNetwork } from './method/core/regulatory/calculators/residential-collective-maxima-raw.js'
 export { slabOnGround, crawlSpaceFloor, buriedWall, type SlabOnGround, type CrawlSpaceFloor, type CrawlSpaceTransmittance, type GroundTransmittance, type BuriedWall, type WallDeclaration } from './ground.js'

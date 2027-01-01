@@ -1,15 +1,16 @@
-// What a study file says of the windows of a sports hall (use 25): which rooms each of them lights (AMB-505).
+// What a study file says of the windows of a sports hall (uses 25 and 28): which rooms each of them lights (AMB-505).
+import { isSportsUse } from './method/core/building/types.js'
 import { wrongWindowLights, type WindowLights } from './method/core/lighting/window-rooms.js'
 import type { RoomLightingInput } from './method/core/lighting/room-lighting.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { ZoneContext } from './rsee.js'
 import { choiceOf, optionalOf, refuse } from './rsee.js'
 
-const SPORTS = 25
+const isSports = (rooms: ZoneContext['rooms']) => rooms !== undefined && isSportsUse(rooms)
 
 /** Annexe III Tableau 35 and p. 242: a window of another room (Type_volume 1) is of kind 2, and only in a large volume (0) is Type_baie read. */
 export function windowLightsOf(item: XmlNode, where: string, { ledger, rooms }: Pick<ZoneContext, 'ledger' | 'rooms'>): { readonly lights?: WindowLights } {
-  if (rooms !== SPORTS) return {}
+  if (!isSports(rooms)) return {}
   const wrong = (field: string, codes: string) => refuse('INVALID_FILE', where + '/' + field + ' of a sports hall ' + (ledger.text(item, field) ? 'is "' + ledger.text(item, field) + '"' : 'is missing') +
     '. It decides which rooms the window lights: ' + codes + ' (Annexe III Tableau 35, AMB-505).')
   const volume = choiceOf(ledger, item, 'Type_volume', [0, 1]), kind = choiceOf(ledger, item, 'Type_Baie', [0, 1, 2])
@@ -24,10 +25,10 @@ interface HallWindow { readonly id: string, readonly groupId: string, readonly i
 
 /** Refuses windows that cannot light what the file says, and tells what was read of them. */
 export function checkHallWindows({ rooms, envelope, mapped, approximated }: ZoneContext, groups: readonly object[]): void {
-  if (rooms !== SPORTS) return
+  if (!isSports(rooms)) return
   const windows = envelope.windows as unknown as readonly HallWindow[]
   for (const group of groups as readonly { readonly id: string, readonly roomLighting: RoomLightingInput }[]) {
-    const wrong = wrongWindowLights(windows as never, group, SPORTS), own = windows.filter(({ groupId }) => groupId === group.id)
+    const wrong = wrongWindowLights(windows as never, group, rooms!), own = windows.filter(({ groupId }) => groupId === group.id)
     if (wrong) {
       refuse('INVALID_FILE', 'The windows of a sports hall and its rooms contradict each other. ' + wrong.message + ' In the file LARGE_ROOM is Baie/Type_volume 0 with Type_Baie 0, ' +
         'LARGE_ROOM_EVENLY is Type_volume 0 with Type_Baie 1, and OTHER_ROOMS is Type_volume 1 (AMB-505).')
@@ -42,9 +43,9 @@ export function checkHallWindows({ rooms, envelope, mapped, approximated }: Zone
 
 /** AMB-504. In a hall people need three times as much light as in circulation. A file that says the opposite numbers its rooms in another order. */
 export function checkOrderOfRooms(records: readonly XmlNode[], types: readonly string[], { ledger, rooms }: Pick<ZoneContext, 'ledger' | 'rooms'>): void {
-  if (rooms !== SPORTS) return
+  if (!isSports(rooms)) return
   const luxOf = (type: string) => records.flatMap((record, i) => types[i] === type ? optionalOf(ledger, record, 'Eiproj') ?? [] : []).filter(lux => lux > 0)
   if (Math.min(...luxOf('CIRCULATION')) > Math.max(...luxOf('SPORTS_HALL')) && luxOf('SPORTS_HALL').length) {
-    refuse('UNSUPPORTED_ELEMENT', 'The numbers of the rooms cannot be read as here: Eclairage/Locaux_Gymnase_municipal_scolaire 0 is circulation and 1 the sports hall in the order of the conventional scenarios, but in this file the light of the project (Eiproj) is higher for 0 than for 1. The format does not say what its numbers mean (AMB-504).')
+    refuse('UNSUPPORTED_ELEMENT', 'The numbers of the rooms cannot be read as here: the number 0 in the lighting records is circulation and 1 the sports hall in the order of the conventional scenarios, but in this file the light of the project (Eiproj) is higher for 0 than for 1. The format does not say what its numbers mean (AMB-504).')
   }
 }
