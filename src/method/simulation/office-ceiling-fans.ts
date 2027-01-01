@@ -56,7 +56,7 @@ export interface OfficeFanHour {
   readonly inSeason: boolean;
   readonly occupied: boolean;
   readonly coolingSetpoint: Kelvin;
-  /** The comfort limit of the hour. In the use of energy it is the setpoint (Eq. 2546). */
+  /** The comfort limit of the hour. In the use of energy it is the setpoint: Eq. 2546 raises it in Th-D only. */
   readonly comfortLimit: Kelvin;
   readonly operative: Kelvin;
   readonly rooms: { readonly air: Kelvin; readonly resolution: Kelvin };
