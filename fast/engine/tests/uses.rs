@@ -243,6 +243,48 @@ fn a_health_establishment_by_day() {
     other("health-by-day", 0.0);
 }
 
+/// Use 23: a hall of large volume where much is made and nobody needs more than 15 °C.
+#[test]
+fn a_workshop() {
+    other("workshop", 0.0);
+}
+
+/// The last week of December at one half, as the workbook has it. `holidays` is the year of the same timetables with that week closed, and `whole-week` that of `a_workshop`.
+#[test]
+fn a_week_of_one_half() {
+    let mut s = site();
+    let all = read("tests/other-uses.json");
+    let times = all.get("buildings").unwrap().get("workshop").unwrap().get("timetables").unwrap();
+    // The week has 1 in the file. `there` and `comfort` are what it gets in p_occ, and in p_ch and p_fr.
+    let mut with = |there: f64, comfort: f64| {
+        let mut t = times.clone();
+        for (name, x) in [("p_occ", there), ("p_ch", comfort), ("p_fr", comfort)] {
+            set_the_last_week(&mut t, name, x);
+        }
+        s.desk.timetables(&t.text()).unwrap()
+    };
+    let (whole, half, closed) = (with(1.0, 1.0), with(0.5, 0.5), with(0.0, -1.0));
+    let g = office(&s, &[("production-area", 0.8, 0.5), ("office", 0.2, 0.8)]);
+    let mut year = |times: usize, option: &str| {
+        let rules = s.desk.rules(&format!("specification{option}")).unwrap();
+        s.desk.building(s.place, rules, &building(&[zone(24, times, &[g.clone()])]), &[], false)
+    };
+    assert!(year(half, "").unwrap_err().contains("half-a-week"));
+    assert_eq!(year(half, ",zone-schedules.half-a-week=whole-week").unwrap(), year(whole, "").unwrap());
+    assert_eq!(year(half, ",zone-schedules.half-a-week=holidays").unwrap(), year(closed, "").unwrap());
+    assert!(year(whole, "").unwrap()[0] > year(closed, "").unwrap()[0] + 0.1);
+}
+fn set_the_last_week(times: &mut Json, name: &str, x: f64) {
+    fn at<'a>(v: &'a mut Json, k: &str) -> &'a mut Json {
+        let Json::Obj(l) = v else { panic!() };
+        &mut l.iter_mut().find(|e| e.0 == k).unwrap().1
+    }
+    let Json::Arr(months) = at(at(at(times, "tables"), name), "year") else { panic!() };
+    let Json::Arr(weeks) = &mut months[11] else { panic!() };
+    assert_eq!(weeks[3].num(), Some(1.0));
+    weeks[3] = Json::Num(x);
+}
+
 /// Flats above an office: `bbio-of-a-zone-or-building` takes the mean by reference area, and the zones do not touch each other.
 #[test]
 fn flats_above_an_office() {
@@ -275,7 +317,7 @@ fn what_is_refused() {
         assert!(e.contains(why), "{e}");
     };
     refused(3, 0, &g, "timetables of homes");
-    refused(23, offices, &g, "does not calculate use 23");
+    refused(20, offices, &g, "does not calculate use 20");
     refused(3, offices, &bath, "no rooms of the kind sports-hall");
     refused(3, offices, &much, "more than the whole group");
 }

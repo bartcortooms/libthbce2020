@@ -124,6 +124,8 @@ rules! {
     school_rest: SchoolRest = "rooms-and-lamps-of-other-uses.rest-room-of-a-primary-school" { AsPrinted = "as-printed", AsOthers = "like-other-rooms" }
     /// The second option is for the hot water only. The third takes 1 for the factor of the year of every timetable of every use, with the weekday that follows: no holidays.
     last_day: LastDay = "zone-schedules.last-day-of-the-year" { January = "week-1-of-january", Ordinary = "ordinary-week-with-factor-1", OrdinaryForAll = "ordinary-week-for-every-timetable" }
+    /// A week of 0.5 for occupation, heating or cooling, which the workbook has in the last week of December for the uses 23 and 24. Page 25 calls that week occupied at 50 %, and Tables 5 and 6 (p. 58) have no such value, so that the calculation stops unless one of the other options is chosen.
+    half_week: HalfWeek = "zone-schedules.half-a-week" { Undefined = "undefined", WholeWeek = "whole-week", Holidays = "holidays" }
     /// Not a reading of the specification: what warms the rooms in the first hour.
     recovery_start: RecoveryStart = "recovered-losses.before-the-first-hour" { Nothing = "nothing", Tank = "losses-of-the-tank" }
     exchanger_ua: ExchangerUa = "exchanger-of-a-tank-heater.coefficient-that-is-not-known" { FromVolume = "from-the-volume", Fixed = "fixed" }

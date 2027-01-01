@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 
-from times_of_uses import airport, health_by_day, restaurant, shop
+from times_of_uses import airport, health_by_day, restaurant, shop, workshop
 from two_of_a_kind import FLOOR, SPLIT, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters
 
 HERE = Path(__file__).resolve().parent
@@ -233,8 +233,16 @@ def health_rooms(plan, year, house, things):
           ['showers', 0.05, 0, 5, 0.1, '3', '0', '1'], ['circulation', 0.25, 0.3, 3, 0.1, '3', '1', '1'], ['toilets', 0.05, 0, 4, 0.1, '3', '0', '1'])
 
 
+def a_workshop(plan, year, house, things):
+    """Use 23, at 15 °C: a hall of large volume with offices beside it, a week of the year at half strength, the default leaks, and windows that open as little as those of the airport."""
+    house['every_window']['Rouvmax_b'] = 0.1
+    house['house'] |= {'Usage_number': '23', 'Pocc': 0.7, 'h_zone': 6.0, 'V': 2400, 'origine_Q_4Pa': 'default'}
+    rooms(plan, ['production-area', 0.75, 0.9, 10, 0.2, '2', '3', '2'], ['office', 0.08, 0.8, 6, 0.1, '1', '1', '1'], ['service-room', 0.04, 0, 5, 0.1, '1', '0', '1'], ['circulation', 0.08, 0.2, 3, 0.1, '3', '0', '1'],
+          ['toilets-and-changing-rooms', 0.03, 0, 4, 0.1, '3', '0', '1'], ['showers', 0.02, 0, 5, 0.1, '3', '0', '1'])
+
+
 # Buildings with timetables of their own.
-TIMES = {'restaurant': restaurant, 'shop': shop, 'airport': airport, 'health-by-day': health_by_day}
+TIMES = {'restaurant': restaurant, 'shop': shop, 'airport': airport, 'health-by-day': health_by_day, 'workshop': workshop}
 
 
 def times_of(name, plan, data):

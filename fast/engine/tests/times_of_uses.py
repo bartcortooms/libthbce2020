@@ -65,3 +65,20 @@ def health_by_day(office):
     """From 7 to 20 o'clock and 21 °C in the hours with people, 18 °C in the others."""
     return every_day(office, 7, 20, {'theta_iich_plus': 21, 'theta_iich_0': 18, 'Rat_loc': [0.5, 0.5], 'is_hab': [0, 0], 'N_occ_nom': [0.15, 0.1], 'Q_max_occ': [90, 90], 'w_max_occ': [0.055, 0.055], 'Q_max_proc': [8, 5], 'w_max_proc': [0.001, 0]},
                      {'t_occ': 0.7, 't_ch': 0.5, 't_w': 0.5})
+
+
+def workshop(office, half=None):
+    """From 6 to 22 o'clock on six days, at 15 °C and never cooled by more than the fresh air of the night. Closed for two weeks in August. In the last week of December the light, the air, the people and the machines are at one half.
+    With `half` the occupation, heating and cooling of that week are 0.5 too, as the workbook has them. The specification refuses that, and its option `whole-week` takes 1."""
+    t = every_day(office, 6, 22, {'theta_iich_plus': 15, 'theta_iich_0': 7, 'theta_iich_minus': 7, 'theta_iifr_plus': 26, 'theta_iifr_0': 30, 'theta_iifr_minus': 30, 'Rat_loc': [0.8, 0.2], 'is_hab': [0, 0], 'N_occ_nom': [0.03, 0.1],
+                                  'Q_max_occ': [120, 90], 'w_max_occ': [0.15, 0.055], 'Q_max_proc': [14, 6], 'w_max_proc': [0.002, 0]}, {'t_occ': 0.9, 't_ch': 0.7, 't_w': 0.4})
+    tables = t['tables']
+    for name in ('p_occ', 'p_mob', 'p_vent', 'p_light', 'p_ch', 'p_fr', 'p_ECS', 't_occ', 't_ch', 't_w'):
+        comfort = name in ('p_ch', 'p_fr')
+        for one in tables[name].get('rooms', [tables[name]]):
+            one['week'] = [day if d < 6 else [-1 if comfort else 0] * 24 for d, day in enumerate(one['week'])]
+            year = [list(month) for month in one['year']]
+            year[7][1:3] = [-1 if comfort else 0] * 2
+            year[11][3] = half if half is not None and (comfort or name == 'p_occ') else 1 if comfort or name == 'p_occ' else 0.5
+            one['year'] = year
+    return t

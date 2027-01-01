@@ -1,7 +1,7 @@
 //! The use of energy of buildings with several groups: whole years of the specification. Everything goes in as numbers, by the layout of `flat_building_cep.rs`.
 
 mod common;
-use common::{a_network_for_each, air_unit_rooms, air_units, block_boiler, block_generation, boiler_behind, cells, heat_pump, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, joined, lines, list, listed, near, num, own_timetables, one_machine_for_air_and_water, plant_of_several_uses, quiet_plant, part_unit, read, room_kinds, second_heaters, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, CHANGING_ROOMS, HEALTH_ROOMS, FLOOR_AIR, OFFICE_ROOMS, RESTAURANT_ROOMS, SCHOOL_ROOMS, SHOP_ROOMS, SPORTS_ROOMS};
+use common::{a_network_for_each, air_unit_rooms, air_units, block_boiler, block_generation, boiler_behind, cells, heat_pump, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, joined, lines, list, listed, near, num, own_timetables, one_machine_for_air_and_water, plant_of_several_uses, quiet_plant, part_unit, read, room_kinds, second_heaters, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, CHANGING_ROOMS, HEALTH_ROOMS, WORKSHOP_ROOMS, FLOOR_AIR, OFFICE_ROOMS, RESTAURANT_ROOMS, SCHOOL_ROOMS, SHOP_ROOMS, SPORTS_ROOMS};
 use thbce::air_units::{coil, supply_air, Active};
 use thbce::{boiler::*, flat::Desk, flat_building_cep::{LOOK_BUILDING, LOOK_GROUP, VERSION}, heat_pump::*, json::Json, pipes::{tap_correction, weekly_litres, Bath}, schedule};
 
@@ -2170,6 +2170,8 @@ struct Work<'a> {
     q4: f64,
     shutter: [f64; 3],
     noise: f64,
+    /// Share of every window that opens, `Rouvmax_b`.
+    opens: f64,
     fans: Vec<Vec<f64>>,
     aired: Vec<Vec<f64>>,
     /// Water at 40 °C a week, and how often an hour it fills its pipes.
@@ -2185,7 +2187,7 @@ struct Work<'a> {
 }
 fn office() -> Work<'static> {
     let litres = 1.25 * 480.0 * (1.0 - 0.5 * 0.05) * (1.0 - 0.05);
-    Work { usage: 3, timetables: None, rooms: OFFICE_ROOMS, spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, fans: vec![], aired: vec![], litres, plugs: 2.0, system: joined(&[&work_unit([0.0; 2], [0.0; 2], &[0.0]), &[0.0]]), generations: vec![0.0; 2], lifts: vec![0.0], dh: 420.314169643 }
+    Work { usage: 3, timetables: None, rooms: OFFICE_ROOMS, spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, opens: 0.3, fans: vec![], aired: vec![], litres, plugs: 2.0, system: joined(&[&work_unit([0.0; 2], [0.0; 2], &[0.0]), &[0.0]]), generations: vec![0.0; 2], lifts: vec![0.0], dh: 420.314169643 }
 }
 fn work(s: &mut Site, j: &Json, w: &Work) -> Vec<f64> {
     let t = s.desk.timetables(&w.timetables.clone().unwrap_or_else(|| std::fs::read_to_string(format!("{BUILDINGS}/{OFFICE}-timetables.json")).unwrap())).unwrap();
@@ -2193,7 +2195,7 @@ fn work(s: &mut Site, j: &Json, w: &Work) -> Vec<f64> {
     let area = num(house, "A_gr");
     let numbers = Numbers {
         area, reference: num(house, "SU_gr"), volume: num(house, "V"), adults: 0.0, q4: w.q4, flows: [0.0; 2], u: [1.3, 1.2], u_roof: [1.6, 1.5],
-        factors: [0.42, 0.05, 0.0, 0.6, 0.0, 0.04, 0.03, 0.0, 0.05, 0.02], shutter: w.shutter, opens: 0.3, noise: w.noise,
+        factors: [0.42, 0.05, 0.0, 0.6, 0.0, 0.04, 0.03, 0.0, 0.05, 0.02], shutter: w.shutter, opens: w.opens, noise: w.noise,
     };
     joined(&[
         &[VERSION, 1.0, w.usage as f64, t as f64, 1.0, 0.0, 100.0, 0.3, 1.0, 0.0, 0.0, 0.0, 0.0, 20.0, 100.0, 1.0],
@@ -2401,6 +2403,17 @@ fn a_health_establishment_by_day() {
     other_work("health-by-day", |w| {
         w.rooms = HEALTH_ROOMS;
         w.litres *= 25.2;
+    });
+}
+
+/// Use 23: 15 °C, two weeks of holidays at 7 °C, and the declared lamps of a hall of large volume and of the rooms beside it.
+#[test]
+fn a_workshop() {
+    other_work("workshop", |w| {
+        w.rooms = WORKSHOP_ROOMS;
+        w.q4 = 3.0;
+        w.opens = 0.1;
+        w.litres *= 0.24;
     });
 }
 

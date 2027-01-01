@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 
-from times_of_uses import airport, health_by_day, restaurant, shop
+from times_of_uses import airport, health_by_day, restaurant, shop, workshop
 from two_of_a_kind import venetian_blinds
 
 HERE = Path(__file__).resolve().parent
@@ -120,6 +120,16 @@ BUILDINGS['health-by-day'] = {
     'every_window': {'protection': 'shutter', 'drive': 'motor'},
     'rooms': [['waiting-and-consulting-room', 0.35, 0.8], ['production-area', 0.15, 0.3], ['office', 0.1, 0.8], ['meeting-room', 0.05, 0.7], ['showers', 0.05, 0], ['circulation', 0.25, 0.3], ['toilets', 0.05, 0]],
     'times': health_by_day,
+}
+# The production area is a hall of large volume (p. 474) with roof windows that are spread evenly. Its windows open as little as those of the airport.
+BUILDINGS['workshop'] = {
+    'house': {'Usage_number': '23', 'Pocc': 0.7, 'h_zone': 6.0, 'V': 2400, 'origine_Q_4Pa': 'default'},
+    'every_window': {'drive': 'motor', 'Rouvmax_b': 0.1},
+    'windows': {'south': {'type_baie_l': 0}},
+    'more': [{'name': 'roof', 'A_b': 20, 'alpha_b': 0, 'beta_b': 0, 'type_baie_l': 1, 'l_p': 1, 'h_p': 1, 'd_hm': 0, 'd_hp': 0}],
+    'rooms': [['production-area', 0.75, 1], ['office', 0.08, 0.8], ['service-room', 0.04, 0], ['circulation', 0.08, 0.2], ['toilets-and-changing-rooms', 0.03, 0], ['showers', 0.02, 0]],
+    'spread': 'yes',
+    'times': workshop,
 }
 
 

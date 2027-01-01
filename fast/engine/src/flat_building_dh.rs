@@ -1144,7 +1144,10 @@ pub(crate) fn school_days(rules: &Rules, usage: u8, t: &Timetables, hours: &[Hou
     let on = |h: &Hour| match h.m {
         // The last 25 hours, as in `schedule`.
         0 => rules.last_day == LastDay::OrdinaryForAll || t.occ.year[0][0] != 0.0,
-        m => t.occ.year[m as usize - 1][h.s as usize - 1] != 0.0,
+        m => match t.occ.year[m as usize - 1][h.s as usize - 1] {
+            0.5 => rules.half_week == HalfWeek::WholeWeek,
+            x => x != 0.0,
+        },
     };
     teaches(usage).then(|| hours.iter().map(on).collect())
 }
