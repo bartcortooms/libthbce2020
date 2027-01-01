@@ -248,7 +248,8 @@ pub struct HousePlant<'a> {
     cold: Demand,
     again_fr: f64,
     water: Demand,
-    q_w_before: f64,
+    /// The same of its hot water without these losses, in the hour calculated last.
+    pub(crate) q_w_before: f64,
     /// Heat for the hot water of this hour with the losses in its pipes, Wh.
     pub q_2nd: f64,
     boiler: BoilerState,
@@ -376,7 +377,7 @@ impl Plant for HousePlant<'_> {
             self.fans = moved.electricity;
             return moved;
         }
-        self.rho_q = density(dry_air(self.rules, true), theta_i, omega_i) / 3600.0 * self.e.flows.q_spec;
+        self.rho_q = density(dry_air(self.rules), theta_i, omega_i) / 3600.0 * self.e.flows.q_spec;
         self.fans = self.e.flows.fan;
         Moved { q_repris: self.rho_q, electricity: self.fans, ..Default::default() }
     }
@@ -587,7 +588,7 @@ impl Plant for HousePlant<'_> {
                     recup_pipes += n.lost_inside;
                     recup_pumps += 0.5 * n.w_pump;
                     month.pumps += n.w_pump;
-                    resid += pipes.q_resid;
+                    resid += lowest_flow(rules, pipes.q_resid, &n);
                     top = top.max(pipes.theta_max());
                     self.nets.push(n);
                 }
@@ -605,7 +606,7 @@ impl Plant for HousePlant<'_> {
                 rest = 0.0;
             }
             let ar = q + rest;
-            let aval = if water { generation_temperature(s.constant, relance, theta_max, q, ar, mean, demand.theta) } else { theta_i };
+            let aval = if water { generation_temperature(rules, s.constant, relance, theta_max, q, ar, mean, demand.theta) } else { theta_i };
             demand.theta = aval;
             // With a tank or a backup in the generation the heaters are a cascade, and its last heater does not count in a restart.
             let cascade = k == 0 && e.water_with_the_rooms();

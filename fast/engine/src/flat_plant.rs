@@ -50,7 +50,7 @@ pub(crate) fn limits(r: &mut Reader, cools: bool) -> R<UseLimits> {
 pub(crate) fn table(r: &mut Reader, m: Machine) -> R<Table> {
     let n = match m {
         Machine::HotWater | Machine::HotWaterFromProbes => 35,
-        Machine::HotWaterFromStaleAir => 42,
+        Machine::HotWaterFromStaleAir | Machine::HotWaterFromExtractedAir => 42,
         Machine::HotWaterFromSoil | Machine::HotWaterFromGroundWater => 28,
         Machine::HeatingFromSoil | Machine::HeatingFromGroundWater | Machine::CoolingAir | Machine::CoolingToGroundWater => 20,
         _ => 25,

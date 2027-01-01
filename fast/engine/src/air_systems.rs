@@ -9,7 +9,7 @@
 //! `balanced.rs` has the unit of one home with constant flows. All flows here are positive, those out of the rooms too, but for `Moved`.
 //! `air_units.rs` has the units whose coils heat or cool the rooms. Not here: ground ducts, and ventilation without fans.
 
-use crate::air::{density, rho_moist};
+use crate::air::{density, rho_moist, supply_density};
 use crate::air_units::{After, Handler, Worked};
 use crate::balanced::Bypass;
 use crate::climate::Air;
@@ -581,7 +581,7 @@ impl AirSystem {
             g.blown = spec;
             let t;
             (t, g.rho) = behind_the_duct(y.t, around(rooms[g.group].theta_i), g.h_supply, g.rho * cond / 3600.0);
-            let q = density(rooms[g.group].dry, t, y.omega) * spec / 3600.0;
+            let q = supply_density(rules, rooms[g.group].dry, t, y.omega) * spec / 3600.0;
             if q > 0.0 {
                 runs = true;
                 moved[g.group].blow(q, t, y.omega);

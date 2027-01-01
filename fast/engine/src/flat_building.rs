@@ -12,10 +12,12 @@
 //!    - the list of masks for its faces and for what stands behind it, each as in `flat.rs`;
 //!    - the list of its outer walls: `A_ue` in m², alpha and beta in degrees, `U_ue` in W/(m²·K), `S_we_sp`, `S_we_ap`, `T_le_sp`, `T_le_ap`, `Rouv_max`, and its mask, 0 for none or from 1 its place in that list;
 //!    - `A_et` in m², which may be 0, `U_et_pb` in W/(m²·K), `Q_v_et_base` in m³/h and `Httf_et` in m;
-//!    - its blinds: 0 none, 1 inside, 2 outside; `V_ventc_lim` in m/s, 15 by default; `Part_ouv_et_inocc`;
-//!    - the list of the groups behind it, all of one zone whose number 3 is not 0. Each has the number of the group, counted through the building from 0; the W/K of the walls and bridges between it and the space, without any factor;
+//!    - its blinds: 0 none, 1 inside, 2 outside, or 3, 4 and 5 for the same with a list of inlets at the end; `V_ventc_lim` in m/s, 15 by default; `Part_ouv_et_inocc`;
+//!    - the list of the groups behind it, one or several, of one zone or of several. They share the heat that the space takes, each by its own W/K (Eqs. 106 to 108, p. 123), and each gets the sun and the light behind the space on its own walls and windows. Each has the number of the group, counted through the building from 0; the W/K of the walls and bridges between it and the space, without any factor;
 //!      the list of these walls and bridges for the sun, each with its m² that take all sunlight, the same in the adaptive comfort period (only read for the summer comfort), alpha, beta, the flags `around` and `bridge` as for a facet of `flat.rs`,
-//!      and its mask; and the list of its windows towards the space, by their place from 0 among the windows of the group.
+//!      and its mask; and the list of its windows towards the space, by their place from 0 among the windows of the group;
+//!    - only with blinds of 3 to 5: the list of the groups, among these, whose air inlets take the air of the space. It enters at the temperature of the space and with the moisture of outdoors (T_AN, pp. 142 and 307, and the readings
+//!      `inlets-behind-a-buffer-space` and `air-from-a-buffer-space`). The text has one temperature for all inlets of a group, so give the group if most of them are behind the space. The leaks stay those of outdoors.
 //!      These walls and bridges are not in the conductance and the facets of the group. The areas for its leaks do count them. The windows are in its list like the others, with a share that opens of 0 (p. 255).
 //!    A space may stand between groups of several zones, and takes heat from all of them in the same hour. The groups in the list are then those of all these zones, by their number in the building.
 //!
@@ -239,7 +241,7 @@ impl ZonePart {
             }
             let inlets = if inlets { g.inlets } else { none };
             let new = if self.exchange != Exchange::None { AirBalance::of_a_group } else { AirBalance::new };
-            all.push(new(rules, leaks, inlets, self.z, self.h_plancher, g.flat.height)?.with_dry_air(dry_air(rules, self.usage <= 2)));
+            all.push(new(rules, leaks, inlets, self.z, self.h_plancher, g.flat.height)?.with_dry_air(dry_air(rules)));
         }
         Ok(all)
     }

@@ -31,6 +31,7 @@ pub mod generation;
 pub mod ground;
 pub mod heat_network;
 pub mod heat_pump;
+pub mod hot_water_exchangers;
 pub mod house;
 #[macro_use]
 pub mod json;

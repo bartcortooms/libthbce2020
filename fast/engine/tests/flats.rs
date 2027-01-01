@@ -202,7 +202,7 @@ fn a_sunspace_between_two_zones() {
 fn the_heat_of_a_space_between_two_zones() {
     use thbce::{envelope::View, solar::Masks, sunspace::*};
     let face = Face { area: 5.0, u: 2.0, sun: [0.1; 2], light: [0.1; 2], opens: 0.0, view: View::new(0.0, 90.0, &Masks::default()) };
-    let space = Sunspace { faces: vec![face], floor: 0.0, u_floor: 0.5, base: 0.0, httf: 2.0, blinds: Blinds::None, wind_limit: 15.0, night_share: 0.0, sides: vec![] };
+    let space = Sunspace { faces: vec![face], floor: 0.0, u_floor: 0.5, base: 0.0, httf: 2.0, blinds: Blinds::None, wind_limit: 15.0, night_share: 0.0, sides: vec![], inlets: vec![] };
     let rooms = [(10.0, 20.0), (30.0, 16.0)];
     let inside = heated_side(rooms.into_iter());
     assert_eq!(inside, (40.0, 17.0));
