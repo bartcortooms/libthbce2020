@@ -3,7 +3,7 @@ import { UsageType, type Zone } from '../core/building/types.js';
 import type { ThermalGroup } from '../core/types.js';
 import { calculateBbioMoistureHour, type BbioMoisturePrevious,
   type BbioMoistureHourResult, type DhMoistureInlet } from '../core/thermal-model/dh-moisture.js';
-import { createBbioInternalAirState, createInternalAirState, type AirDensityRule } from '../core/ventilation/air-state.js';
+import { createBbioInternalAirState, createInternalAirState, type AirDensityRule, densityWithVapour } from '../core/ventilation/air-state.js';
 import type { GroupAirEndpoint } from '../core/ventilation/zone-airflow.js';
 import { OccupancyCalculator } from '../core/internal-gains/occupancy-calculator.js';
 import { hasRooms, useScenario } from '../core/internal-gains/use-scenarios.js';
@@ -129,7 +129,7 @@ export class OrdinaryBbioMoistureRuntime {
     // Kitchen/WC/bath vapour is directly extracted (§8.3.3.1), not an additional group process source.
     const internalProductionKgPerS = owner.peopleKgPerHPerM2(time.dayOfYear, time.hourOfDay) * owner.group.area / 3600;
     const successor = calculateBbioMoistureHour({ groupId, endHour: pending.iteration + 1, previous,
-      volume: owner.group.volume, previousAirDensity: air.density, inlets,
+      volume: owner.group.volume, previousAirDensity: densityWithVapour(air), inlets,
       internalProductionKgPerS, dehumidification: 'NONE' });
     pending.successors.set(groupId, successor);
   }

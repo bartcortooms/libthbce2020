@@ -12,7 +12,7 @@ import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { saisonGpmFromSeasonType, type AutoGpmThermalState } from '../core/solar/gpm-control.js';
 import { calculateDhSingleFlowExtractionHour } from '../core/ventilation/dh-single-flow.js';
 import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, requirePreviousSupply, type DhInstalledVentilation, type PreviousSupply } from '../core/ventilation/dh-supply-flow.js';
-import { createBbioInternalAirState, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
+import { createBbioInternalAirState, createWeatherExternalAirState, densityWithVapour } from '../core/ventilation/air-state.js';
 import { prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import type { ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
 import { airOfHour, exchangeWithGroups, groupsAroundSpaces } from './shared-zone-dh.js';
@@ -560,7 +560,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
       const connected = prepared.evaluate({ ...asking, beside: together?.beside }, together?.asked.demand.heating);
       const moisture = calculateDhMoistureHour({ groupId: group.id, endHour: hour,
         previous: { groupId: group.id, endHour: state.endHour, humidity: state.humidity }, volume: group.volume,
-        previousAirDensity: previousAir.density,
+        previousAirDensity: densityWithVapour(previousAir),
         inlets: inlets.map(inlet => ({ id: inlet.id, massFlowKgPerS: inlet.massFlowKgPerS, humidityKgPerKg: inlet.air.humidityRatio })),
         // ✅ §4.1 Eq40: 55g/h per awake equivalent adult; no kitchen/WC process injection (§8.3).
         internalProductionKgPerS: occupancyDensity * zone.area * schedule.getSchedule(control.dayOfYear, control.hourOfDay).occupancyRate * .055 / 3600,

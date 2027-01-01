@@ -22,7 +22,9 @@ import { validateExteriorAirInlets, validateGroupedPressureRegulatingExteriorAir
   type ExteriorAirInlets, type ExteriorAirInletsDeclaration,
   type GroupedPressureRegulatingExteriorAirInlets } from '../core/ventilation/exterior-inlet.js';
 import { createBbioInternalAirState, createInternalAirState, createInternalAirStateFromPrevious,
-  createSupplyAirStateFromExternal, createWeatherExternalAirState } from '../core/ventilation/air-state.js';
+  createSupplyAirStateFromExternal, createWeatherExternalAirState,
+  densityWithVapour,
+} from '../core/ventilation/air-state.js';
 import { hasAnalyticalNoExchange, hasNumericalHallResolution, requireZoneMoistAir, solveZoneAirflow, type GroupAirEndpoint, type ZoneAirflowResult } from '../core/ventilation/zone-airflow.js';
 import { prepareFictitiousHallTransferFromPreviousHumidity, type FictitiousHallTransfer, type HallDonorThermalEndpoint, type HallReceiverStream } from '../core/ventilation/fictitious-hall.js';
 import { resolveAuthoredResidentialBbioVentilationFlows, resolveResidentialBbioVentilationFlows } from '../core/ventilation/residential-bbio-ventilation.js';
@@ -808,7 +810,7 @@ export class SharedZoneBbioHour {
         humidityProvenance: BBIO_CALCULATED_WATER_PROVENANCE }
       : { groupId: group.id, endHour: prior.endHour, humidity: kilogramsPerKilogram(getRawValue(prior.air.humidityRatio)) };
     const moisture = calculateBbioMoistureHour({ groupId: group.id, endHour: this.pressure.hour, previous,
-      volume: group.volume, previousAirDensity: prior.air.density, dehumidification: 'NONE',
+      volume: group.volume, previousAirDensity: densityWithVapour(prior.air), dehumidification: 'NONE',
       inlets: streams.map((stream, index) => ({ id: `${stream.type}-${index}`, massFlowKgPerS: stream.massFlow, humidityKgPerKg: stream.humidityRatio })),
       internalProductionKgPerS: this.productionPerArea * group.area });
     // Detached before finish exposes the result. A matching owner/tag alone

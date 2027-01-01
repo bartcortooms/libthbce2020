@@ -39,7 +39,7 @@ import { SeasonAuthorizationThD } from '../core/seasonal/season-authorization-th
 import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, previousSupply, type DhBlowingHourResult, type DhBlowingSystem, type DhInstalledVentilation } from '../core/ventilation/dh-supply-flow.js';
 import { hasNoAirInlets, type DhDoubleFlowHourResult } from '../core/ventilation/dh-double-flow.js';
 import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem, type DhResidentialExtractionSystem, type DhSingleFlowExtractionHourResult } from '../core/ventilation/dh-single-flow.js';
-import { createBbioInternalAirState, createWeatherExternalAirState, type HumidityAwareAirState } from '../core/ventilation/air-state.js';
+import { createBbioInternalAirState, createWeatherExternalAirState, type HumidityAwareAirState, densityWithVapour } from '../core/ventilation/air-state.js';
 import { indoorDensityDryApproximation, prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import type { DhComparisonMassFlows, ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
 import { airOfHour, balanceAlone, groupsAroundSpaces, yearAlone, type AirBalanceRequest, type AirOfHour, type GroupYear } from './shared-zone-dh.js';
@@ -1563,7 +1563,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     });
     const moisture = calculateDhMoistureHour({ groupId: group.id, endHour: hour,
       previous: { groupId: group.id, endHour: hour - 1, humidity: previous.groupHumidity },
-      volume: group.volume, previousAirDensity: previousAir.density,
+      volume: group.volume, previousAirDensity: densityWithVapour(previousAir),
       inlets: inlets.map(inlet => ({ id: inlet.id, massFlowKgPerS: inlet.massFlowKgPerS,
         humidityKgPerKg: inlet.air.humidityRatio })), internalProductionKgPerS: forcing.moistureKgPerS,
       // AMB-064: Th-D runs the §13.5.3.1 uncooled context (A 51560); no dehumidification in DH.
