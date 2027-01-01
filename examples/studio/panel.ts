@@ -640,9 +640,10 @@ const redNote = (seen: ({ key?: unknown } | undefined)[]) =>
       )
     : null
 /** Choices with a Cep that is counted too low: it looks better than it is. */
-function lowNote(list: readonly Choice[], isLow: (item: Choice) => boolean) {
+function lowNote(list: readonly Choice[], isLow: (item: Choice) => boolean, tried: boolean) {
   const low = list.filter(isLow)
-  if (!low.length) return null
+  // Of them all the reason under the one that was tried says it already.
+  if (!low.length || (tried && low.length === list.length)) return null
   return h(
     'small.foot',
     low.length === list.length ? null : low.map(({ words }) => words[0]).join(', ') + L(' : ', ': '),
@@ -934,7 +935,7 @@ export function panel(key: Offered, answer: Child = null, why: Child = null) {
         )
       : null,
     redNote(seen),
-    lowNote(list, item => Boolean(figures(item, 'cep')?.tooLow)),
+    lowNote(list, item => Boolean(figures(item, 'cep')?.tooLow), Boolean(tried)),
     exactly(key, tried ?? inputs),
     key === 'size' ? part(AnySize, { start: inputs, size: (tried ?? inputs).size }) : null,
     key === 'filing' ? part(FilingDate, { filing: inputs.filing }) : null

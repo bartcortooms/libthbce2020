@@ -10,7 +10,7 @@ import type { Column, Conclusion } from './comparison.ts'
 import { cross } from './controls.ts'
 import type { Child } from './dom.ts'
 import { digits, names, tooLowWords } from './figures.ts'
-import { fixed, L, lower } from './i18n.ts'
+import { fixed, L } from './i18n.ts'
 import { h, part, show } from './live.ts'
 import { portrait } from './portrait.ts'
 import { phone } from './screen.ts'
@@ -78,9 +78,16 @@ const words = (conclusion: Conclusion) => [
         })
       )
     : null,
-  conclusion.tooLow.map(column =>
-    h('p.price', { key: 'low' + String(column.place) }, h('b', column.name), L(' : ', ': '), lower(tooLowWords()))
-  ),
+  conclusion.tooLow.length
+    ? h(
+        'p.price',
+        { key: 'low' },
+        tooLowWords().replace(/\.$/, ''),
+        ' (',
+        listed(conclusion.tooLow.map(column => nameOf({ column }))),
+        ').'
+      )
+    : null,
   conclusion.prices.map(({ column, fig, from, to }) =>
     h(
       'p.price',

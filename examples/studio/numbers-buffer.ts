@@ -1,7 +1,7 @@
 // The calculation behind a buffer tank in the heating: what it gets, gives and loses in a year and in an hour, and when it
 // could not keep up. A declaration can have such a tank as well as a described house.
 import { figuresOf } from './figures.ts'
-import { L, n, p, signed } from './i18n.ts'
+import { fixed, L, n, p, signed } from './i18n.ts'
 import { fold, label, row, table, totalRow, unit } from './ledger.ts'
 import type { EnergyHour } from '../../dist/index.js'
 import type { EnergyRun } from './types.ts'
@@ -65,9 +65,16 @@ export function bufferTank(run: EnergyRun) {
     ]
   )
 }
+/** What a heat pump took for its heat in an hour. */
+export const usedWords = (consumedWh: number, cop: number) =>
+  L(
+    `${n(consumedWh, 0)} Wh consommés, rapport (COP) ${fixed(cop)}`,
+    `${n(consumedWh, 0)} Wh used, ratio (COP) ${fixed(cop)}`
+  )
 /** The same tank in one hour. */
 export function bufferInHour(it: EnergyHour | undefined) {
-  const tank = it?.bufferTank
+  const tank = it?.bufferTank,
+    hp = it?.airWater
   if (!tank) return null
   return fold(
     'buffer-hour',
@@ -78,7 +85,12 @@ export function bufferInHour(it: EnergyHour | undefined) {
         undefined,
         undefined,
         [
-          row([L('Donné par la pompe à chaleur', 'Given by the heat pump'), wh(tank.suppliedWh)]),
+          row([
+            label(L('Donné par la pompe à chaleur', 'Given by the heat pump'), {
+              note: hp?.effectiveCop ? usedWords(hp.consumedWh, hp.effectiveCop) : undefined
+            }),
+            wh(tank.suppliedWh)
+          ]),
           row([L('Parti vers les pièces', 'Sent to the rooms'), wh(-tank.deliveredWh)]),
           row([L('Perdu', 'Lost'), wh(-tank.lossWh)]),
           tank.aboveMaximumWh > 0

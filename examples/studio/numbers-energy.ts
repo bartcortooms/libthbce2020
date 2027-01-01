@@ -19,7 +19,7 @@ import { coldOf, garageDetail, limitWords } from './equipment-notes.ts'
 import { limitedWords, tookHouseAir } from './extract-water.ts'
 import { inGarage } from './garage-water.ts'
 import { air } from './numbers-air.ts'
-import { bufferInHour, bufferTank } from './numbers-buffer.ts'
+import { bufferInHour, bufferTank, usedWords } from './numbers-buffer.ts'
 import { cooledFloor, groundSource } from './numbers-ground.ts'
 import { fullRecord, recordOf } from './numbers-record.ts'
 import { isStudy, ofStudy } from './rsee.ts'
@@ -605,6 +605,22 @@ function service(title: string, item: EnergyService, first: Child, supplied: str
     totalRow([L('Reporté sur l’heure suivante', 'Carried over to the next hour'), wh(item.remainingWh)])
   ])
 }
+/** What gave the heat of an hour, and what that took. Behind a buffer tank the machine works for the tank, which has its own account. */
+function suppliedBy(
+  { airWater: hp, bufferTank }: EnergyHour,
+  used: number
+): { from: string; note?: string | undefined } {
+  if (bufferTank) return { from: L('Fourni par le ballon tampon', 'Supplied by the buffer tank') }
+  if (hp)
+    return {
+      from: L('Fourni par la pompe à chaleur', 'Supplied by the heat pump'),
+      note: hp.effectiveCop ? usedWords(hp.consumedWh, hp.effectiveCop) : undefined
+    }
+  return {
+    from: L('Fourni par les appareils', 'Supplied by the equipment'),
+    note: some(used) ? L(`${n(used, 0)} Wh d’énergie consommés`, `${n(used, 0)} Wh of energy used`) : undefined
+  }
+}
 function equipment(record: EnergyHour) {
   const { heating, cooling } = record.services,
     { usefulRoomWh: useful, floorBackLossWh: back = 0 } = record.heatingNeed,
@@ -616,7 +632,8 @@ function equipment(record: EnergyHour) {
       (record.woodWh?.heating ?? 0) +
       (record.networkHeatWh?.heating ?? 0) -
       coilHeatOf(record)
-  const water = hp?.ecsRuntimeFraction ?? 0,
+  const source = suppliedBy(record, used),
+    water = hp?.ecsRuntimeFraction ?? 0,
     heat = hp?.compressorRuntimeFraction ?? 0,
     minutes = (share: number) => n(60 * share, 0) + ' min'
   return h(
@@ -629,17 +646,8 @@ function equipment(record: EnergyHour) {
         some(back) ? row([L('Perdu sous le plancher', 'Lost under the floor'), wh(back, true)]) : null,
         some(way) ? row([L('Perdu en route', 'Lost on the way'), wh(way, true)]) : null
       ],
-      hp
-        ? L('Fourni par la pompe à chaleur', 'Supplied by the heat pump')
-        : L('Fourni par les appareils', 'Supplied by the equipment'),
-      hp?.effectiveCop
-        ? L(
-            `${n(hp.consumedWh, 0)} Wh consommés, rapport (COP) ${fixed(hp.effectiveCop)}`,
-            `${n(hp.consumedWh, 0)} Wh used, ratio (COP) ${fixed(hp.effectiveCop)}`
-          )
-        : !hp && some(used)
-          ? L(`${n(used, 0)} Wh d’énergie consommés`, `${n(used, 0)} Wh of energy used`)
-          : undefined
+      source.from,
+      source.note
     ) ??
       h(
         'div',
