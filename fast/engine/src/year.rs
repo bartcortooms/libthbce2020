@@ -957,33 +957,22 @@ impl<'a> Group<'a> {
         let made = r.usage.moisture(i, r.n_adeq, r.room.a_gr);
         // What dries the air changes neither the temperatures nor the need of this hour (component cooling-need-with-drying, p. 528).
         let (water, latent) = if r.i_clim && n.q_sys_fr < 0.0 && plant.dries() && (rules.drying == Drying::EveryCoil || r.local.iter().any(|f| f.shares[1] > 0.0)) {
-            let by_coil = |part: f64, coil: &Coil, cold: f64, blown: f64| water_balance_with_drying(&e, made, r.volume, flows.rho_int, omega, part, coil.air(cold, now.i_mean, flows.rho_int * blown / 3600.0), true);
-            // Each emitter whose water follows the need has its own fan and its own rooms (Eqs. 814 to 820 and 835, pp. 526, 527 and 549). What they leave of this `part` has no coil.
-            let dried = |part: f64, coil: &Coil, cold: f64| {
+            // `cooler`: its number in the group, whose coils the fans name if they follow the need.
+            let dried = |cooler: usize, part: f64, coil: &Coil, cold: f64| {
                 if !coil.modulated {
-                    return by_coil(part, coil, cold, 0.0);
+                    return water_balance_with_drying(&e, made, r.volume, flows.rho_int, omega, part, coil.air(cold, now.i_mean, 0.0), true);
                 }
-                let (mut left, mut sum, mut latent) = (part, 0.0, 0.0);
-                for (f, speed) in r.local.iter().zip(&self.speeds).filter(|f| f.0.shares[1] > 0.0) {
-                    let share = f.shares[1];
-                    let (end, more) = by_coil(share, coil, cold * (share / part), f.flow(*speed));
-                    left -= share;
-                    sum += share * end;
-                    latent += more;
-                }
-                if left > 1e-9 {
-                    sum += left * water_balance(&e, made, r.volume, flows.rho_int, omega);
-                }
-                (sum / part, latent)
+                let fans = r.local.iter().zip(&self.speeds).filter(|f| f.0.coil_of == Some(cooler)).map(|(f, speed)| (f.shares[1], f.flow(*speed)));
+                water_balance_of_units(&e, made, r.volume, flows.rho_int, omega, part, coil, cold, now.i_mean, fans)
             };
             if r.coolers.is_empty() {
-                dried(1.0, &r.coil, n.q_sys_fr)
+                dried(0, 1.0, &r.coil, n.q_sys_fr)
             } else {
                 // Each cools rooms of its own for the hour, and the next one begins with the mean of all (Eq. 837, p. 550).
                 let mut mean = 0.0;
-                for (c, latent) in r.coolers.iter().zip(&mut self.latents) {
+                for (k, (c, latent)) in r.coolers.iter().zip(&mut self.latents).enumerate() {
                     let (end, cold) = match &c.coil {
-                        Some(coil) if c.rooms > 0.0 => dried(c.rooms, coil, c.cold * n.q_sys_fr),
+                        Some(coil) if c.rooms > 0.0 => dried(k, c.rooms, coil, c.cold * n.q_sys_fr),
                         _ => (water_balance(&e, made, r.volume, flows.rho_int, omega), 0.0),
                     };
                     mean += c.rooms * end;

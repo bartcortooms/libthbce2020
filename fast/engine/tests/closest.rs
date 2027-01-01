@@ -29,9 +29,9 @@ fn two(first: f64, second: f64) -> Tank {
 fn a_tank_behind_a_loop_refilled_cold() {
     let zones = |rules: &Rules, calc: Calc, kind: LoopKind| {
         let pipes = Loop { groups: vec![0], kind, u: 1.0, inside: 10.0, outside: 0.0, b: 1.0, pump: 30.0, stops: false, own_heater: false };
-        let g = Generation { place: Place::Inside, heat: None, water: Some((pipes, WaterBy::Element(tank(200.0), 1e-9))), tanks: 1.0, in_turn: true, heaters: vec![] };
-        let mut run = Running::new(rules, calc, &g, &[], 48.0);
-        let asks = Asking { water: C_W * 2400.0 - 255.0, on: true, ..Default::default() };
+        let g = Generation { place: Place::Inside, heat: None, water: Some((vec![pipes], WaterBy::Element(tank(200.0), 1e-9))), tanks: 1.0, machines_for_a_tank: 1.0, in_turn: true, heaters: vec![] };
+        let mut run = Running::new(rules, calc, &g, &[], &[48.0]);
+        let asks = Asking { water: vec![(C_W * 2400.0 - 255.0, true)], ..Default::default() };
         let y = run.hour(&asks, &Outside { theta_e: 5.0, theta_cw: 10.0, hleg_deb: 12 }, None, &mut []).unwrap();
         near(y.water, C_W * 2400.0 - if kind == LoopKind::Loop { 0.0 } else { 255.0 }, 1e-12);
         run.g.water.as_ref().unwrap().1.tank().unwrap().now
@@ -63,6 +63,28 @@ fn the_loss_of_a_wood_boiler_of_2012() {
         // As published 14 % · P^-0.28 with 30 K, at 70 °C. A declared loss stays.
         near(at_rest(&wood(20.0, -1.0), amb), 140.0 * 20f64.powf(0.72) * ((70.0 - amb) / 30.0).powf(1.25), 1e-9);
         assert_eq!(at_rest(&wood(20.0, 300.0).with_the_loss_of_2012(), amb), at_rest(&wood(20.0, 300.0), amb));
+    }
+}
+
+/// Three equal boilers of 20 kW lose at rest three times what one does, 3 · 512.9 W, and not what one of 60 kW would. So do the other defaults: 74 + 10.5 · 20 W at full load for each (Table 119, p. 701).
+/// Each gets a third of the demand, and with it three times one is the result of all.
+#[test]
+fn equal_wood_boilers() {
+    let of = |kw: f64| Boiler::of_wood(Fuel::Pellets, Loading::ByItselfWithFan, [kw, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0], Flue::Fan).unwrap();
+    let run = |b: &Boiler, asks: [f64; 2]| {
+        let mut s = BoilerState::default();
+        asks.map(|q| b.hour(&BoilerInput { heats: true, makes_water: true, q_req_ecs: 0.2 * q, q_req_ch: q, theta_ecs: 60.0, theta_ch: 50.0, theta_amb: 20.0, aut_ch: true, inside: true, full_load: false, one_line: false, loss_at_70: false }, &mut s).unwrap())
+    };
+    let three = of(20.0).with_the_loss_of_2012().times(3.0);
+    near(run(&three, [15000.0, 0.0])[1].fuel_ch, 3.0 * 512.905, 1e-5);
+    near(run(&of(60.0).with_the_loss_of_2012(), [15000.0, 0.0])[1].fuel_ch, 85.0 * 60f64.powf(0.6), 1e-9);
+    assert_eq!(three.power(), 60_000.0);
+    let full = run(&of(20.0).times(3.0), [1e6, 0.0])[0];
+    near(full.w_ecs + full.w_ch, 3.0 * (74.0 + 10.5 * 20.0), 1e-9);
+    for (x, y) in run(&of(20.0).times(3.0), [15000.0, 0.0]).iter().zip(run(&of(20.0), [5000.0, 0.0])) {
+        for (x, y) in [(x.q_fou_ch, y.q_fou_ch), (x.q_fou_ecs, y.q_fou_ecs), (x.fuel_ch, y.fuel_ch), (x.fuel_ecs, y.fuel_ecs), (x.w_ch, y.w_ch), (x.w_ecs, y.w_ecs), (x.phi_vc, y.phi_vc), (x.phi_vc_ch, y.phi_vc_ch)] {
+            near(x, 3.0 * y, 1e-12);
+        }
     }
 }
 

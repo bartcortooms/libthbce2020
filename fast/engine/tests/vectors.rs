@@ -572,7 +572,7 @@ fn local_fans(g: &G, _: &Rules) -> Out {
             "automatic-always-on" => LocalControl::AlwaysOn(l("i_spv") == 1.0),
             _ => LocalControl::WithStop,
         };
-        let fan = LocalFan { shares: [l("Rat_eff_ch"), l("Rat_eff_fr")], control, watts: [l("P_VCV_SPV"), l("P_VCV_PV"), l("P_VCV_MV"), l("P_VCV_GV")], flows: [l("Q_v_recirc_PV"), l("Q_v_recirc_MV"), l("Q_v_recirc_GV")] };
+        let fan = LocalFan { shares: [l("Rat_eff_ch"), l("Rat_eff_fr")], control, watts: [l("P_VCV_SPV"), l("P_VCV_PV"), l("P_VCV_MV"), l("P_VCV_GV")], flows: [l("Q_v_recirc_PV"), l("Q_v_recirc_MV"), l("Q_v_recirc_GV")], coil_of: None };
         let before = [Speed::Stopped, Speed::SuperLow, Speed::Low, Speed::Middle, Speed::High][NAMES.iter().position(|n| *n == g.words("vitesse_1")[i]).unwrap()];
         let now = fan.speed(&h, l("Q_sys_ch_em"), -l("Q_sys_fr_em"), before);
         watts.push(fan.electricity(now));
@@ -619,7 +619,7 @@ fn coil(g: &G, _: &Rules) -> Out {
         (_, "constant-return") => g.n("theta_ret_dim_fr") - g.n("dtheta_em_dim_fr").abs() / 2.0,
         _ => g.n("theta_dep_dim_fr") + g.n("dtheta_em_dim_fr").abs() / 2.0,
     };
-    let (air, dry) = Coil { theta, modulated: g.w("batterie") == "modulated" }.air(g.n("Q_sys_fr_em"), g.n("theta_i_mean"), g.n("Q_m_recirc"));
+    let (air, dry) = Coil { theta, modulated: g.w("batterie") == "modulated", direct: g.w("id_type") == "fictitious" }.air(g.n("Q_sys_fr_em"), g.n("theta_i_mean"), g.n("Q_m_recirc"));
     Ok(vec![("Q_m_recirc_eff", v(air)), ("omega_sat", v(dry))])
 }
 fn drying(g: &G, _: &Rules) -> Out {
@@ -868,7 +868,7 @@ fn shared_cold_water(g: &G, _: &Rules) -> Out {
     only(nets.iter().all(|(p, _)| (p.departure + p.rise - p.ret).abs() < 1e-9), "design temperatures that do not fit each other")?;
     let rooms = SharedCold { pipes: no_length(), pump: Pump::None, pump_power: 0.0, always_connected: true };
     let w = rooms.hour(&nets, 30.0).water;
-    let coldest = Cooler { rooms: Some(rooms), with: None, coils: vec![], constant: None, by: ColdBy::Network { power: 0.0, renewable: 0.0 } }.coldest(&nets.iter().map(|n| n.0).collect::<Vec<_>>());
+    let coldest = Cooler { rooms: vec![rooms], with: None, coils: vec![], constant: None, by: ColdBy::Network { power: 0.0, renewable: 0.0 } }.coldest(&nets.iter().map(|n| n.0).collect::<Vec<_>>());
     Ok(vec![("Q_sys_ds_req_fr", v(-w.q)), ("theta_min_fr", v(coldest)), ("delta_fonct", v(f(w.runs))), ("theta_dep", v(w.departure)), ("theta_ret", v(w.ret)), ("q_eff", v(w.q_eff)), ("theta_moy", v((w.departure + w.ret) / 2.0))])
 }
 fn shared_cold_losses(g: &G, _: &Rules) -> Out {
@@ -966,13 +966,13 @@ fn gen_cold_air(g: &G, _: &Rules) -> Out {
     Ok(vec![("Q_req_tot_sr_fr", v(a.q)), ("theta_aval_fr", v(a.theta(true)))])
 }
 
-fn gen_temperature(g: &G, _: &Rules) -> Out {
+fn gen_temperature(g: &G, r: &Rules) -> Out {
     if g.w("id_type") == "air" {
         return Ok(vec![("theta_aval_ch", v(air_asked(g, "Q_sys_ch", 1.0, |i| g.l("A_dess_ch")[i], "theta_i_aval_eq").theta(true)))]);
     }
     only(g.w("id_type") == "water" && g.len("theta_moy") == 1, "more than one network")?;
     let c = (g.w("id_gestion_ch") == "constant").then(|| g.n("theta_wm_ch"));
-    let t = generation_temperature(c, g.b("i_relance"), g.n("theta_max_ch"), g.n("Q_sys_ch"), g.n("Q_req_tot_ar_ch"), g.n("theta_moy"), g.n("theta_aval_ch_1"));
+    let t = generation_temperature(r, c, g.b("i_relance"), g.n("theta_max_ch"), g.n("Q_sys_ch"), g.n("Q_req_tot_ar_ch"), g.n("theta_moy"), g.n("theta_aval_ch_1"));
     Ok(vec![("theta_aval_ch", v(t))])
 }
 

@@ -2,7 +2,7 @@
 //! calculated with the program of the specification. Everything goes in as numbers, by the layout of `flat_building_dh.rs`.
 
 mod common;
-use common::{boilers_for_the_hot_water, air_unit_rooms, air_units, block_boiler, block_generation, home_with, home_with_a_boiler, home_with_a_heat_pump, hot_weather, joined, list, listed, near, num, one_machine_for_air_and_water, read, second_heaters, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use common::{a_network_for_each, boilers_for_the_hot_water, air_unit_rooms, air_units, block_boiler, block_generation, home_with, home_with_a_boiler, home_with_a_heat_pump, hot_weather, joined, list, listed, near, num, one_machine_for_air_and_water, read, second_heaters, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
 use thbce::flat_dh::LOOK_DH;
 use thbce::{flat::Desk, flat_building_dh::VERSION, json::Json, pipes::{tap_correction, Bath}, schedule};
 
@@ -704,6 +704,23 @@ fn the_block_with_its_boiler() {
     for (at, name) in inside[2..].chunks(7).zip(names) {
         assert_eq!(at[5], check(&found, &format!("hours with a window open, {name}")));
     }
+}
+
+/// The loop of the block in two, one for each group with its part of the metres by floor: the same as one loop for both, whose losses go by floor. With all metres for the first that group is warmer and the other cooler.
+#[test]
+fn a_loop_for_each_group() {
+    let mut s = site();
+    let t = s.timetables(BLOCK);
+    let groups = [block_group(&s, 0, &[]), block_group(&s, 1, &[])];
+    let common = block(t, &groups, &[block_fan()], &joined(&[&[0.0; 6], &[1.0], &block_generation([0.0, 1.0], &block_boiler())]));
+    let house = read(&format!("{BUILDINGS}/{BLOCK}-house.json"));
+    let [a, b] = [0, 1].map(|i| num(list(&house, "groups")[i].get("house").unwrap(), "A_gr"));
+    let [once, apart, first] = [common.clone(), a_network_for_each(&common, 0.5, a / (a + b)), a_network_for_each(&common, 0.5, 1.0)].map(|v| s.run(&v));
+    println!("a loop for each: {once:?} {apart:?} {first:?}");
+    for k in [2, 9] {
+        near(apart[k], once[k], 1e-3);
+    }
+    assert!(first[2] > once[2] + 1.0 && first[9] < once[9] - 1.0);
 }
 
 /// A tank for two groups from which nobody draws. It loses 10 W/K x (55 - 23) K = 320 W, and each group gets that by its floor. A loop of 1 W/(m K) for one group alone, with water of
