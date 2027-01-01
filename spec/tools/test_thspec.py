@@ -18,6 +18,7 @@ from chain import broken_links
 from check import arranged, arrangement_faults, broken_properties, change, cut_texts, circles, conventional, flat, how_often, in_words, joins, notation, options, serving, settled_gaps, times
 from compare import at_a_limit
 from doubts import Effects, doubt_faults, measured_for, pages, question_faults
+from option_effects import changed
 from mutate import Replayed, comparisons, mutants, notices
 from fast import root
 from thspec import ROOT, Component, Scope, SpecError, SpecFault, divided, evaluate, extreme, find_root, parse_unit, read_yaml, real, same, serves, unit_of
@@ -454,11 +455,21 @@ class Doubts(unittest.TestCase):
         self.assertIn('never come', words('b', {'x.r=b': {'DH': {'base': 'not-reached'}}})[1])
         self.assertEqual(words('b', {'x.r=b': {'DH': {'base': 'no-result'}}})[0], None)
         self.assertIn('No change', words('b', {'x.r=b': {'DH': {'base': 0.0}}})[1])
+        self.assertIn('never come', words('b', {'x.r=b': {'DH': {'base': 'not-used'}}})[1])
+        self.assertIn('No change in DH. Another result of the year changes.', words('b', {'x.r=b': {'DH': {'base': 'other-result'}}})[1])
         self.assertIn('Not measured', words('b', {})[1])
         self.assertIn('Not calculated', words('d', {})[1])
         page = '\n'.join(pages({'x': component}, {}, data).values())
         self.assertIn('### 1. One or two?', page)
         self.assertIn('DH +5.00 on 100', page)
+
+    def test_an_effect_is_that_of_the_result_that_the_option_changes(self):
+        usual = ['Bbio_pts_annuel = 60.0', 'Bbio_pts = 60.0', 'B_Ch = 20.0']
+        points = lambda *found: changed([*found], usual, 'Bbio_pts')
+        self.assertEqual(points('Bbio_pts_annuel = 720.0', 'Bbio_pts = 60.0', 'B_Ch = 20.0'), 660)        # the points of the group alone (Eq. 2386)
+        self.assertEqual(points('Bbio_pts_annuel = 60.0', 'Bbio_pts = 61.0', 'B_Ch = 20.0'), 1)
+        self.assertEqual(points('Bbio_pts_annuel = 60.0', 'Bbio_pts = 60.0', 'B_Ch = 21.0'), 'other-result')
+        self.assertEqual(points(*usual), 0)
 
     def test_the_first_table_has_the_largest_change_of_all_buildings_and_the_reasons_for_no_number(self):
         component = {'title': 'A thing', 'source': {'text': 'Annexe III to', 'section': '8.1'}, 'version': '0.0.1', 'readings': {k: reading() for k in 'rst'}}

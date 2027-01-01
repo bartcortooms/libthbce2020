@@ -116,7 +116,7 @@ doubt:
 
 [`questions.yaml`](questions.yaml) lists questions on which several readings rest, so that they change together. `answers` are the possible answers, `follows` the one that we follow, and `members` says which option of each reading belongs to which answer. A member whose chosen option is another one says why under `otherwise`. An answer that a member leaves out has no option there. A question with one member says in plain words what that reading asks.
 
-[DOUBTS.md](DOUBTS.md) puts doubts, questions and measured effects together. The effects are in `year/effects.json`, with every option in three houses, and in `year/effects-doubts.json`, with only the options of a doubt in seven more buildings. `tools/option_effects.py` measures both.
+[DOUBTS.md](DOUBTS.md) puts doubts, questions and measured effects together. The effects are in `year/effects.json`, with every option in three houses, and in `year/effects-doubts.json`, with only the options of a doubt in seven more buildings. `tools/option_effects.py` measures both. It looks at the Bbio, the Cep and the DH. A 0 there means that the option changes something in the house and no result of the year. `other-result` means that another result changes, `not-used` that nothing in the house takes what changes, and `not-reached` that the option changes nothing in its own component. For the four buildings of `year/buildings` only the result itself is compared, so a 0 there can also be `other-result` or `not-used`.
 
 ## Rules for the text of a component
 
