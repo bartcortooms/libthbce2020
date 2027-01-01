@@ -1123,10 +1123,12 @@ fn units_with_and_without_declared_fans() {
     let tank = [0.0, 700.0, 700.0, 53.0, 6.0, 0.0, 1.0, 1.0, 1.0, 0.0, 300.0, 2.0, 0.0, 0.0, 1.0, 80.0, 55.0, 53.0, 0.0, 3000.0];
     let [warm, cold] = split_unit();
     let machine = rooms.layout(&joined(&[&[1.0, 1.0, 1.0], &tank, &[4.0], &warm, &[1.0], &[0.95, 0.5, 0.0, -1.8, 0.0, 1.0], &[0.0, 1.0], &cold]), &[0.0], &[0.0]);
-    let with = |fans: &[Vec<f64>]| {
-        let names: Vec<f64> = (0..fans.len()).map(|k| k as f64).collect();
-        joined(&[&machine, &[0.0, 1.0, 0.0], &listed(fans), &[0.0; 7], &[1.0, 0.0, 0.0, fans.len() as f64], &names])
+    // The first `n` fans stand before coils that follow the need.
+    let first = |n: usize, fans: &[Vec<f64>]| {
+        let names: Vec<f64> = (0..n).map(|k| k as f64).collect();
+        joined(&[&machine, &[0.0, 1.0, 0.0], &listed(fans), &[0.0; 7], &[1.0, 0.0, 0.0, n as f64], &names])
     };
+    let with = |fans: &[Vec<f64>]| first(fans.len(), fans);
     let mut still = fan(0.5, 0.0);
     still[4..8].fill(0.0);
     let mixed = s.run(&with(&half));
@@ -1136,6 +1138,21 @@ fn units_with_and_without_declared_fans() {
     near(mixed[4], known[4], 1e-10);
     near(mixed[0], known[0], 1e-10);
     assert!(nine_degrees[4] > mixed[4] + 0.01);
+
+    // Beside that half the others keep 9 °C. If all of them have a fan too the option changes nothing, and if half of them have one the cold lies between that and the cold without any.
+    let [all, some] = [0.5, 0.25].map(|share| {
+        let mut other = fan(share, 0.0);
+        other[4..8].fill(0.0);
+        first(1, &[fan(0.5, 600.0), other])
+    });
+    let every_unit = s.run(&all);
+    s.rules = declared;
+    let [all, some] = [all, some].map(|v| s.run(&v));
+    println!("half by need, the others at 9 °C with a fan: {} {}, half of them: {}", all[4], every_unit[4], some[4]);
+    for (x, y) in all.iter().zip(&every_unit) {
+        near(*x, *y, 1e-10);
+    }
+    assert!(mixed[4] + 0.01 < some[4] && some[4] + 0.01 < all[4]);
 }
 
 /// The same factor for the tank of a home and for that of a generation that serves this home alone, by 0 and by the number of the generation.

@@ -7,7 +7,10 @@ use thbce::room::*;
 /// Rooms of 1000 m³ with 1.2 kg/m³ of air of 25 °C and 12 g/kg, where no air comes in and nobody makes moisture. They need 10 · 1006 Wh of cold.
 const COLD: f64 = -10060.0;
 fn hour(part: f64, coil: &Coil, cold: f64, fans: &[(f64, f64)]) -> (f64, f64) {
-    water_balance_of_units(&Entering::default(), 0.0, 1000.0, 1.2, 0.012, part, coil, cold, 25.0, fans.iter().copied())
+    hour_with(part, coil, cold, fans, 1.0)
+}
+fn hour_with(part: f64, coil: &Coil, cold: f64, fans: &[(f64, f64)], dries: f64) -> (f64, f64) {
+    water_balance_of_units(&Entering::default(), 0.0, 1000.0, 1.2, 0.012, part, coil, cold, 25.0, fans.iter().copied(), dries)
 }
 
 /// Two units, for 40 and 60 % of the rooms, with fans of 1500 and 750 m³/h: 0.8 · 1.2 · 1500 / 3600 = 0.4 kg/s and 0.2 kg/s touch the coil (Eqs. 814 and 819).
@@ -41,4 +44,9 @@ fn a_unit_that_keeps_its_temperature_beside_one_that_does_not() {
     let (moist, latent) = hour(1.0, &Coil { direct: false, ..Coil::REFRIGERANT_BY_NEED }, COLD, &fans);
     near(moist, 0.4 * 0.010810540827777246 + 0.6 * 0.012, 1e-10);
     near(latent, -0.5709404026669218 * 2500.0 / 3.6, 1e-10);
+
+    // If only half of the others have a declared fan and only those dry the air: 0.3 of the rooms with 3 / 16 = 0.1875 kg/s, again 1.875 times their 360 kg, and 0.3 that keep 12 g/kg.
+    let (moist, latent) = hour_with(1.0, &Coil::REFRIGERANT_BY_NEED, COLD, &fans, 0.5);
+    near(moist, 0.4 * 0.010810540827777246 + 0.3 * end + 0.3 * 0.012, 1e-10);
+    near(latent, -(0.5709404026669218 + 360.0 * (0.012 - end)) * 2500.0 / 3.6, 1e-10);
 }
