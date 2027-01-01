@@ -13,6 +13,7 @@ use std::ops::Range;
 
 /// What does not change during the year.
 pub(crate) struct Ground<'a> {
+    /// For what the zones share. Each zone has those of its rooms.
     pub rules: &'a Rules,
     pub hours: &'a [Hour],
     pub climate: &'a Climate,
@@ -49,14 +50,14 @@ impl<'a> Walk<'a> {
     /// Hour `i`, after `Group::seasons` of all groups and up to their needs. `ran` gets what each system did, counted through the building.
     #[inline(always)]
     pub fn hour<P: Plant>(&mut self, x: &Ground<'a>, i: usize, gs: &mut [Group<'a>], plants: &mut [P], mut ran: impl FnMut(usize, SystemHour)) -> Result<(), String> {
-        let (rules, air, hleg_deb) = (x.rules, &x.climate.air[i], x.hours[i].hleg_deb);
+        let (air, hleg_deb) = (&x.climate.air[i], x.hours[i].hleg_deb);
         let Walk { systems, moved, guess, before, states, flows, hall, .. } = self;
         for (space, s) in x.spaces.iter().zip(&mut self.between) {
             space.hour(i, x.hours, x.climate, s, gs, 0);
         }
         let mut place = 0;
         for (z, range) in x.ranges.iter().enumerate() {
-            let slot = &x.rooms[range.start].usage.schedule.slots[i];
+            let (rules, slot) = (x.rooms[range.start].rules, &x.rooms[range.start].usage.schedule.slots[i]);
             before.clear();
             for k in range.clone() {
                 gs[k].begin(i);
@@ -123,7 +124,7 @@ impl<'a> Walk<'a> {
                         self.after.push(After { theta_end, theta_i: a.now.i_mean, omega: (omega + g.moisture()) / 2.0, heat: warm * a.need.q_sys_ch, cold: cool * a.need.q_sys_fr });
                         aut = [aut[0] || g.may_heat(), aut[1] || g.may_cool()];
                     }
-                    if let Some(w) = s.coils(x.rules, &x.climate.air[i], occupied, aut, left(place), &self.after, &mut self.more) {
+                    if let Some(w) = s.coils(x.rooms[range.start].rules, &x.climate.air[i], occupied, aut, left(place), &self.after, &mut self.more) {
                         if again {
                             for (g, more) in s.groups.iter().zip(&self.more) {
                                 gs[range.start + g.group].enters_too(*more);

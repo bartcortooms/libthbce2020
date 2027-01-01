@@ -76,6 +76,12 @@
 //!    A generation of 3 that serves one group alone, such as a heat pump with its tank in a home, may stand here too: 0 is that generation for a group without equipment of its own in 4, if it is the only one that serves this group alone. 1000 and more always names a generation, 1000 for the
 //!    first in the list of 3. The factor is on what its heaters and its tank lose in the heated volume, and not on its pipes. A generation that serves several groups, also through ventilation units or with cold, is refused: it shares by floor already. Without effect for one that stands outside.
 //!
+//! 19. May be left out, after 18: flag: the answer has each zone too, 15 there.
+//!
+//! Zones of different uses may stand on the same generations, such as homes above offices on one boiler: every zone has its own timetables, seasons, emitters, ventilation and hot water, and a generation has one state in each hour for all of them.
+//! A zone may follow a set of rules of its own. Its first number is then its use and 100 for the first set that `flat_rules` gave (number 0), 200 for the second and so on: 302 is a zone of flats with the set 2. Without that it follows the set of the call.
+//! That set of the call is also for what zones share: the generations of 3 with their pipes and sources, what only cools, the machines of 8 and the sunspaces. The seasons are those of the groups, each by the rules of its zone.
+//!
 //! A zone: the first seven items of a zone in `flat_building.rs`, from its use to its list of groups, and then the list of its ventilation systems as in `flat_building_dh.rs`. Behind each system comes its electricity:
 //! - with a unit, also one with coils, `P_ech` of its exchanger, W while the air does not go past it. The power of the fans is in the unit already;
 //! - without a unit three powers of the extract fan. In homes at the normal and at the high flow (`Pventbase`, `Pventpointe` of `extract-fan`, pp. 406 to 408, or of `low-pressure-extract-fan`, pp. 397 to 399).
@@ -206,6 +212,8 @@
 //!     part of the panels on the plot. Then 1 is their mean by reference area, and what one building makes and does not use is not passed on to another.
 //! 13. Only if a wood boiler stands somewhere in the input: wood for hot water, for each m² as 3, and with 15 the same for each building. 3 has its wood for heating.
 //!     What equipment of 16 uses for its cold stands with the cooling in 2.
+//! 15. Only with 19, in front of 14: for each zone the 28 numbers of 12, for each m² of its own reference area, and behind them its wood for hot water, always (Eqs. 2430 to 2458, pp. 1373 to 1375). Each zone has what its groups have of the generations (Eqs. 2505 to 2515, pp. 1390 and 1391), a lift by
+//!     Eq. 2309 (p. 1308), a car park by reference area and the light of its own halls. Of the electricity that the building makes itself every zone has the same share of what it uses (Eq. 2536, p. 1394). The mean of the zones by reference area is their building.
 //! 14. If asked, as the last numbers, for every hour `LOOK_BUILDING` numbers in Wh: the eight uses of 2 as used, the six energies of 3, where the wood is that for heating and hot water together, and the two numbers of 5. Then for each group every hour with `LOOK_GROUP` numbers: air and operative temperature, need of heat and of cold in Wh,
 //!     and flags: the heating may run, and the cooling.
 //!
@@ -235,7 +243,7 @@ use crate::emitters::{restart, restart_cooling, CoolingClock, Programmer, NO_COO
 use crate::envelope::{heat_on_facets, Opaque};
 use crate::fans::Fans;
 use crate::flat::*;
-use crate::flat_building::{make_schedules, zone, ZonePart};
+use crate::flat_building::{make_schedules, use_of_a_zone, zone, ZonePart};
 use crate::flat_building_dh::{groups_of_units, members, school_days, served_by_units, shares_of_a_unit, some_members, system, times, ventilators, water_in_units, warm_up, AirPower, SharedPipes, UnitHeat, UnitPipes};
 use crate::flat_plant::*;
 use crate::buffer::Buffer;
@@ -364,6 +372,8 @@ pub struct CepBuilding {
     /// DH and the highest DH of each group.
     pub summer: Vec<[f64; 2]>,
     pub buildings: Buildings,
+    /// Each zone has its own results too.
+    pub by_zone: bool,
 }
 
 fn heaters_error<T>(text: &str) -> R<T> {
@@ -906,14 +916,17 @@ fn car_park(r: &mut Reader) -> R<CarPark> {
     Ok(p)
 }
 
-pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
+/// `sets`: those that a zone can name with its use.
+pub fn read(rules: &Rules, sets: &[&Rules], v: &[f64]) -> R<CepBuilding> {
     let r = &mut Reader { v, at: 0 };
     if r.num()? != VERSION {
         return Err(format!("building: this program reads layout {VERSION} for the use of energy"));
     }
     let mut zones = r.many(1000, |r| {
         let mut all = Vec::new();
-        let zone = zone(rules, r, true, &mut |r, usage, g| {
+        let of_it = use_of_a_zone(rules, sets, r)?;
+        let rules = of_it.2;
+        let zone = zone(of_it, r, true, &mut |r, usage, g| {
             all.push(behind(rules, r, usage, g.flat.area)?);
             Ok(())
         })?;
@@ -996,9 +1009,9 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
         group.local = fans;
     }
     let sunspaces = sunspace::read(r, zones.iter_mut().map(|z| &mut z.zone).collect())?;
-    let hosts = zones.iter_mut().flat_map(|z| z.behind.iter_mut().map(|b| (z.zone.usage, b)));
-    let hosts = hosts.map(|(usage, b)| Host { usage, heat: &b.heat, asked: &mut b.asked, own: b.own.as_mut().map(|o| &mut o.1) });
-    let beside = beside::read(rules, r, hosts.collect(), true)?;
+    let hosts = zones.iter_mut().flat_map(|z| z.behind.iter_mut().map(|b| (z.zone.usage, z.zone.set.map_or(rules, |k| sets[k]), b)));
+    let hosts = hosts.map(|(usage, rules, b)| Host { usage, rules, heat: &b.heat, asked: &mut b.asked, own: b.own.as_mut().map(|o| &mut o.1) });
+    let beside = beside::read(r, hosts.collect(), true)?;
     let mut buildings = Buildings::read(r, zones.len(), generations.len(), parks.len())?;
     buildings.read_energy(r)?;
     let mut beside = beside;
@@ -1035,6 +1048,7 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
         g.only_group(&host, coils.flat_map(|s| units[s].iter().copied()).chain(cools().flat_map(|c| &c.rooms).flat_map(|s| &s.pipes.groups).map(|k| host[*k])))
     }).collect();
     beside::shares_of_losses(r, zones.iter_mut().flat_map(|z| &mut z.behind).map(|b| b.own.is_some().then_some(&mut b.warms)).collect(), &mut beside, &mut generations, &alone)?;
+    let by_zone = r.at < r.v.len() && r.flag()?;
     for b in zones.iter_mut().flat_map(|z| &mut z.behind) {
         if b.cold_pipes.is_some_and(|p| p.1.is_some_and(|c| c.modulated)) && b.local.iter().all(|f| f.coil_of != Some(0)) {
             // All fans that no other cooler has.
@@ -1049,7 +1063,7 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
     if lifts.iter().any(|(_, served)| served.iter().any(|z| buildings.of_zone[z.zone] != buildings.of_zone[served[0].zone])) {
         return Err("BUILDINGS: a lift serves zones of several buildings".into());
     }
-    Ok(CepBuilding { buildings, sunspaces, beside, zones, generations, coolers, machines, sources, lifts, parks, panels, climate_zone, summer })
+    Ok(CepBuilding { by_zone, buildings, sunspaces, beside, zones, generations, coolers, machines, sources, lifts, parks, panels, climate_zone, summer })
 }
 
 /// What stands behind a group during the year. Its answer in `Given` is for the group alone, without a generation that it shares.
@@ -1229,9 +1243,11 @@ pub struct CepOfBuilding {
     pub lifts: Vec<f64>,
     pub parks: Vec<[f64; 2]>,
     pub buildings: Vec<OneBuilding>,
+    /// Each zone, if that was asked.
+    pub zones: Vec<OneBuilding>,
 }
 
-/// One of several buildings: the same as of all together.
+/// One of several buildings, or a zone: the same as of all together.
 #[derive(Clone, Debug, Default)]
 pub struct OneBuilding {
     pub cep: f64,
@@ -1245,6 +1261,18 @@ pub struct OneBuilding {
     pub panels: [f64; 2],
 }
 
+impl OneBuilding {
+    /// An hour. `own`: the part of its electricity that the building makes itself.
+    fn add(&mut self, used: &[f64; 8], fuels: &[f64; 7], network_nr: f64, own: f64) {
+        for (k, wh) in used.iter().enumerate() {
+            self.used[k] += wh;
+            self.bought[k] += wh * (1.0 - own);
+        }
+        self.fuels.iter_mut().zip(fuels).for_each(|(sum, wh)| *sum += wh);
+        self.network_nr += network_nr;
+    }
+}
+
 impl CepBuilding {
     fn has_a_wood_boiler(&self) -> bool {
         let of = |e: &Equipment| e.boiler.as_ref().is_some_and(Boiler::burns_wood);
@@ -1254,6 +1282,7 @@ impl CepBuilding {
 
 /// One zone during the year, beside its rooms.
 struct ZoneYear<'a> {
+    rules: &'a Rules,
     schedule: &'a Schedule,
     usage: u8,
     reference: f64,
@@ -1273,6 +1302,7 @@ fn add_up(of: &[f64; 6], wood: [bool; 2], book: &mut Book, building: usize) {
 
 /// The year of all zones side by side. `zones.rs` has their rooms.
 fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Option<Vec<bool>>], plus: &[f64], lifts: &[LiftYear], look: &mut impl FnMut(usize, usize, &[f64])) -> R<CepOfBuilding> {
+    // Those of the call are for what the zones share, and the rooms of a zone have its own.
     let rules = x.rules;
     let n = x.rooms.len();
     let mut parts: Vec<&Behind> = b.zones.iter().flat_map(|z| &z.behind).collect();
@@ -1325,7 +1355,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
         .enumerate()
         .map(|(k, e)| {
             let rooms = host[k];
-            let schedule = x.rooms[rooms].usage.schedule;
+            let (rules, schedule) = (x.rooms[rooms].rules, x.rooms[rooms].usage.schedule);
             let homes = parts[k].own.as_ref().map_or(1.0, |o| o.0);
             let own = e.as_mut().map(|e| {
                 let mut plant = HousePlant::new(rules, Calc::ThC, x.hours, schedule, x.climate, e);
@@ -1336,10 +1366,13 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
         })
         .collect();
     let area = |k: &usize| x.rooms[host[*k]].room.a_gr;
-    // The building of each group.
-    let of_groups = b.buildings.of_groups(x.ranges);
+    // What is used has a place for each building, or for each zone if their results are asked too. The place of each zone and of each group, and the building of each place.
+    let count = if b.by_zone { zones.len() } else { b.buildings.count };
+    let place_of: Vec<usize> = if b.by_zone { (0..count).collect() } else { b.buildings.of_zone.clone() };
+    let building_of: Vec<usize> = if b.by_zone { b.buildings.of_zone.clone() } else { (0..count).collect() };
+    let of_groups: Vec<usize> = x.ranges.iter().zip(&place_of).flat_map(|(r, place)| r.clone().map(move |_| *place)).collect();
     let at: Vec<usize> = host.iter().map(|k| of_groups[*k]).collect();
-    let (at, one) = (&at, b.buildings.count == 1);
+    let (at, one) = (&at, count == 1);
     let coils_of = |g: &Generation| g.heat.iter().flat_map(|h| &h.coils).flat_map(|c| behind_unit(c.system)).collect::<Vec<usize>>();
     let mut makers: Vec<Running> = b
         .generations
@@ -1363,7 +1396,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
         let mut warmed: Vec<usize> = g.groups(&all).into_iter().map(|k| host[k]).collect();
         warmed.sort_unstable();
         warmed.dedup();
-        warmed.retain(|k| at[*k] == b.buildings.of_generation[m]);
+        warmed.retain(|k| building_of[at[*k]] == b.buildings.of_generation[m]);
         shares(&warmed).into_iter().map(|(k, share)| (k, share * g.warms)).collect()
     }]).collect();
     // Eq. 890 (p. 593): the floor area that the pipes to a group serve, without the part of what stands beside them.
@@ -1419,9 +1452,8 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
     let mut asks = vec![([0.0; 3], 0.0); units.len()];
     let mut nets: Vec<(CoolingPipes, Water)> = Vec::new();
 
-    let count = b.buildings.count;
     let mut book = Book::new(count);
-    // The parts of the buildings in each generation for heating and hot water, in each that cools, and of a service at hand.
+    // The parts of these places in each generation for heating and hot water, in each that cools, and of a service at hand.
     let mut warm_parts = vec![[Shares::new(count), Shares::new(count)]; makers.len()];
     let mut cold_parts = vec![Shares::new(count); coolers.len()];
     let (mut parts_now, mut cold_now) = (Shares::new(count), Shares::new(count));
@@ -1429,10 +1461,15 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
     let mut owners: Vec<Vec<(bool, usize)>> = vec![Vec::new(); sources.len()];
     let park_parts: Vec<Shares> = b.buildings.park_zones.iter().map(|l| {
         let mut s = Shares::new(count);
-        l.iter().for_each(|z| s.add(b.buildings.of_zone[*z], 0.0, zones[*z].reference, 1.0));
+        l.iter().for_each(|z| s.add(place_of[*z], 0.0, zones[*z].reference, 1.0));
         s
     }).collect();
-    out.buildings = vec![OneBuilding::default(); count];
+    out.buildings = vec![OneBuilding::default(); b.buildings.count];
+    if b.by_zone {
+        out.zones = vec![OneBuilding::default(); count];
+    }
+    // Whether each group is in its own heating season, and in its cooling season, by what its equipment follows.
+    let mut held = vec![[false; 2]; n];
 
     for (i, h) in x.hours.iter().enumerate() {
         let air = &x.climate.air[i];
@@ -1441,11 +1478,15 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
         for g in &mut gs {
             g.seasons(i)?;
         }
-        // Components season-of-a-generation and running-season-of-a-group.
+        // Components season-of-a-generation and running-season-of-a-group. The groups of zones with other rules may follow at another hour.
+        let mut follow = false;
+        for (g, held) in gs.iter().zip(&mut held).filter(|x| x.0.equipment_follows(i)) {
+            (follow, *held) = (true, [g.own_heating_season(), g.own_cooling_season()]);
+        }
         for (g, a) in b.generations.iter().zip(&mut asking) {
             if let Some(heat) = &g.heat {
-                if gs[0].equipment_follows(i) {
-                    a.season = heat.groups().any(|k| gs[host[*k]].own_heating_season()) || heat.coils.iter().any(|c| behind_unit(c.system).any(|k| gs[k].own_heating_season()));
+                if follow {
+                    a.season = heat.groups().any(|k| held[host[*k]][0]) || heat.coils.iter().any(|c| behind_unit(c.system).any(|k| held[k][0]));
                     if heat.always_connected {
                         for k in heat.groups() {
                             gs[host[*k]].heats_with(i, a.season);
@@ -1455,8 +1496,8 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
             }
         }
         for m in &mut machines {
-            if gs[0].equipment_follows(i) {
-                m.season = [m.m.groups[0].iter().any(|k| gs[*k].own_heating_season()), m.m.groups[1].iter().any(|k| gs[*k].own_cooling_season())];
+            if follow {
+                m.season = [m.m.groups[0].iter().any(|k| held[*k][0]), m.m.groups[1].iter().any(|k| held[*k][1])];
                 if m.m.always_connected {
                     m.m.groups[0].iter().for_each(|k| gs[*k].heats_with(i, m.season[0]));
                     m.m.groups[1].iter().for_each(|k| gs[*k].cools_with(m.season[1]));
@@ -1464,9 +1505,9 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
             }
         }
         for m in &mut coolers {
-            if let Some(rooms) = m.c.rooms.first().filter(|_| gs[0].equipment_follows(i)) {
+            if let Some(rooms) = m.c.rooms.first().filter(|_| follow) {
                 let groups = || m.c.rooms.iter().flat_map(|s| &s.pipes.groups);
-                m.season = groups().any(|k| gs[host[*k]].own_cooling_season()) || m.c.coils.iter().any(|c| behind_unit(c.system).any(|k| gs[k].own_cooling_season()));
+                m.season = groups().any(|k| held[host[*k]][1]) || m.c.coils.iter().any(|c| behind_unit(c.system).any(|k| held[k][1]));
                 if rooms.always_connected {
                     groups().for_each(|k| gs[host[*k]].cools_with(m.season));
                 }
@@ -1480,7 +1521,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
             extra_now[place] = a.extra;
             let (z, w) = &powers[place];
             let occupied = zones[*z].schedule.slots[i].i_vent > 0.0;
-            book.used[b.buildings.of_zone[*z]][VENTILATION] += if a.extra { w.extra } else { w.fans[occupied as usize] } + if a.past { 0.0 } else { w.exchanger } + a.pump;
+            book.used[place_of[*z]][VENTILATION] += if a.extra { w.extra } else { w.fans[occupied as usize] } + if a.past { 0.0 } else { w.exchanger } + a.pump;
             for (n, yes) in out.systems[place].iter_mut().zip([a.runs, a.past, a.extra]) {
                 *n += yes as u32;
             }
@@ -1734,14 +1775,14 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
                 book.used[at[k]][LIGHT] += t.asked.lamps;
                 book.used[at[k]][VENTILATION] += t.fans;
                 y.hours_of_cooling += (t.asked.aut_fr_eff && x.rooms[k].i_clim) as u32;
-                look(k + 1, i, &[t.asked.now.i_end, t.asked.now.op_end(rules) - t.asked.need.delta_op, (t.asked.need.conv + t.asked.need.rad).max(0.0), -t.asked.need.q_sys_fr, t.asked.aut_ch_eff as u8 as f64, (t.asked.aut_fr_eff && x.rooms[k].i_clim) as u8 as f64]);
+                look(k + 1, i, &[t.asked.now.i_end, t.asked.now.op_end(x.rooms[k].rules) - t.asked.need.delta_op, (t.asked.need.conv + t.asked.need.rad).max(0.0), -t.asked.need.q_sys_fr, t.asked.aut_ch_eff as u8 as f64, (t.asked.aut_fr_eff && x.rooms[k].i_clim) as u8 as f64]);
             })?;
         }
 
         // What the building uses beside its rooms.
-        for ((z, building), sum) in zones.iter().zip(&b.buildings.of_zone).zip(&mut out.halls) {
-            let used = &mut book.used[*building];
-            if z.usage == 2 && rules.hall_light == HallLight::Published {
+        for ((z, place), sum) in zones.iter().zip(&place_of).zip(&mut out.halls) {
+            let used = &mut book.used[*place];
+            if z.usage == 2 && z.rules.hall_light == HallLight::Published {
                 let wh = light_of_common_parts(z.usage, z.schedule.mobility[i], z.reference);
                 used[LIGHT] += wh;
                 *sum += wh;
@@ -1750,7 +1791,13 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
         }
         for ((l, (_, served)), sum) in lifts.iter().zip(&b.lifts).zip(&mut out.lifts) {
             let wh = l.hour(served.iter().map(|s| zones[s.zone].schedule.mobility[i]));
-            book.used[b.buildings.of_zone[served[0].zone]][LIFTS] += wh;
+            if b.by_zone {
+                // Eq. 2309 (p. 1308): by the load of all lifts that serve each zone.
+                let all: f64 = served.iter().map(|s| s.load_of_all).sum();
+                served.iter().for_each(|s| book.used[s.zone][LIFTS] += wh * s.load_of_all / all);
+            } else {
+                book.used[place_of[served[0].zone]][LIFTS] += wh;
+            }
             *sum += wh;
         }
         for ((p, part), sum) in b.parks.iter().zip(&park_parts).zip(&mut out.parks) {
@@ -1762,26 +1809,30 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
         }
 
         // Component own-electricity-of-a-building (pp. 1392 to 1394): the panels serve every use of the hour alike, also the appliances.
-        let uses = |b: usize| book.used[b].iter().sum::<f64>();
+        let uses = |place: usize| book.used[place].iter().sum::<f64>();
         let plot = b.panels.get(i).copied().unwrap_or(0.0);
         let all: f64 = (0..count).map(uses).sum();
         let mut line = [0.0; LOOK_BUILDING];
         for (n, y) in out.buildings.iter_mut().enumerate() {
-            let (all_of_it, own) = (uses(n), b.buildings.panels[n].get(i).copied().unwrap_or(0.0));
+            let its = || (0..count).filter(|place| building_of[*place] == n);
+            let (all_of_it, own) = (its().map(uses).sum(), b.buildings.panels[n].get(i).copied().unwrap_or(0.0));
             // One building has the panels on the plot too, also in an hour in which it uses nothing.
-            let [made, own] = if one { own_electricity(all_of_it, own + plot, 0.0, 0.0) } else { own_electricity(all_of_it, own, plot, all) };
+            let [made, own] = if b.buildings.count == 1 { own_electricity(all_of_it, own + plot, 0.0, 0.0) } else { own_electricity(all_of_it, own, plot, all) };
             let share = if all_of_it > 0.0 { own / all_of_it } else { 0.0 };
-            for (k, wh) in book.used[n].iter().enumerate() {
-                y.used[k] += wh;
-                y.bought[k] += wh * (1.0 - share);
-                line[k] += wh;
-            }
-            for (k, wh) in book.fuels[n].iter().enumerate() {
-                y.fuels[k] += wh;
+            for place in its() {
+                let (used, fuels) = (&book.used[place], &book.fuels[place]);
+                y.add(used, fuels, book.network_nr[place], share);
+                used.iter().enumerate().for_each(|(k, wh)| line[k] += wh);
                 // Wood for hot water stands with that for heating.
-                line[8 + if k == 6 { 2 } else { k }] += wh;
+                fuels.iter().enumerate().for_each(|(k, wh)| line[8 + if k == 6 { 2 } else { k }] += wh);
+                if let Some(z) = out.zones.get_mut(place) {
+                    // Eqs. 2532 to 2536 (p. 1394): every zone has the same share of its electricity from the building, and by the reading sun-of-a-zone its part of what the panels make follows what it uses.
+                    z.add(used, fuels, book.network_nr[place], share);
+                    let part = if all_of_it > 0.0 { uses(place) / all_of_it } else { 0.0 };
+                    z.panels[0] += made * part;
+                    z.panels[1] += own * part;
+                }
             }
-            y.network_nr += book.network_nr[n];
             y.panels[0] += made;
             y.panels[1] += own;
             line[14] += made;
@@ -1817,11 +1868,16 @@ impl Desk {
     /// The Cep of a building. `look` gets 0 for the building or the number of a group from 1, the hour, and its numbers.
     pub fn cep_of_building(&mut self, place: usize, rules: usize, b: &CepBuilding, mut look: impl FnMut(usize, usize, &[f64])) -> R<CepOfBuilding> {
         let r = &self.rules.get(rules).ok_or("flat: no such set of rules")?.1;
-        make_schedules(rules, r, b.zones.iter().map(|z| z.zone.timetables), &self.timetables, &self.others, &self.hours, &mut self.schedules)?;
+        for z in &b.zones {
+            let set = z.zone.rules(rules);
+            make_schedules(set, &self.rules.get(set).ok_or("flat: no such set of rules")?.1, [z.zone.timetables].into_iter(), &self.timetables, &self.others, &self.hours, &mut self.schedules)?;
+        }
+        let rules_of = |z: &ZonePart| &self.rules[z.rules(rules)].1;
         let p = self.places.get_mut(place).and_then(Option::as_mut).ok_or("flat: no such place")?;
         let (mut sun, mut panes, mut balances, mut ranges, mut warm, mut plus, mut zones) = (Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new());
         for (n, z) in b.zones.iter().enumerate() {
-            let (t, usage) = z.zone.usage(rules, &self.timetables, &self.others, &self.schedules)?;
+            let r = rules_of(&z.zone);
+            let (t, usage) = z.zone.usage(z.zone.rules(rules), &self.timetables, &self.others, &self.schedules)?;
             for g in &z.zone.groups {
                 let f = &g.flat;
                 sun.push(Opaque { h: f.h, a_facade: f.facade, a_roof: f.roof, phi_sh: heat_on_facets(r, &mut p.suns, &p.climate, &f.facets, GROUND) });
@@ -1838,14 +1894,15 @@ impl Desk {
             let area: f64 = z.zone.groups.iter().map(|g| g.flat.area).sum();
             let mut appliances = appliances(r, t, &self.hours);
             appliances.iter_mut().for_each(|w| *w *= area);
-            zones.push(ZoneYear { schedule: usage.schedule, usage: z.zone.usage, reference: z.zone.groups.iter().map(|g| g.flat.reference).sum(), appliances });
+            zones.push(ZoneYear { rules: r, schedule: usage.schedule, usage: z.zone.usage, reference: z.zone.groups.iter().map(|g| g.flat.reference).sum(), appliances });
         }
         let spaces: Vec<Lit> = b.sunspaces.iter().map(|s| Lit::new(r, Calc::ThC, p, s)).collect();
         let climate = &p.climate;
         let mut rooms = Vec::with_capacity(sun.len());
         let mut ready = sun.iter().zip(&panes);
         for (z, balances) in b.zones.iter().zip(&balances) {
-            let usage = z.zone.usage(rules, &self.timetables, &self.others, &self.schedules)?.1;
+            let r = rules_of(&z.zone);
+            let usage = z.zone.usage(z.zone.rules(rules), &self.timetables, &self.others, &self.schedules)?.1;
             for ((g, s), balance) in z.zone.groups.iter().zip(&z.behind).zip(balances) {
                 let f = &g.flat;
                 let (opaque, panes) = ready.next().ok_or("building: a group without its sun")?;
@@ -1900,15 +1957,19 @@ impl Desk {
         for (z, k) in zones.iter().zip(&b.buildings.of_zone) {
             out.buildings[*k].reference += z.reference;
         }
-        let groups = b.zones.iter().zip(&b.buildings.of_zone).flat_map(|(z, k)| z.zone.groups.iter().zip(&z.behind).map(move |(g, s)| ((&z.zone, *k), g.flat.reference, s.cold.is_some())));
-        for ((y, [dh, most]), ((zone, building), reference, cooled)) in out.groups.iter_mut().zip(&b.summer).zip(groups) {
-            y.lump_sum = if cooled { 0.0 } else { lump_sum_of_a_use(r, zone.usage, *dh, *most, b.climate_zone, zone.z)? };
+        out.zones.iter_mut().zip(&zones).for_each(|(y, z)| y.reference = z.reference);
+        let groups = b.zones.iter().zip(&b.buildings.of_zone).enumerate().flat_map(|(n, (z, k))| z.zone.groups.iter().zip(&z.behind).map(move |(g, s)| ((&z.zone, *k, n), g.flat.reference, s.cold.is_some())));
+        for ((y, [dh, most]), ((zone, building, n), reference, cooled)) in out.groups.iter_mut().zip(&b.summer).zip(groups) {
+            y.lump_sum = if cooled { 0.0 } else { lump_sum_of_a_use(rules_of(zone), zone.usage, *dh, *most, b.climate_zone, zone.z)? };
             out.lump_sum += y.lump_sum * reference / out.reference;
             let its = &mut out.buildings[building];
             its.lump_sum += y.lump_sum * reference / its.reference;
+            if let Some(its) = out.zones.get_mut(n) {
+                its.lump_sum += y.lump_sum * reference / its.reference;
+            }
         }
         [out.cep, out.cep_nr] = cep(&out.bought, &out.fuels, out.network_nr, out.lump_sum, out.reference);
-        for y in &mut out.buildings {
+        for y in out.buildings.iter_mut().chain(&mut out.zones) {
             [y.cep, y.cep_nr] = cep(&y.bought, &y.fuels, y.network_nr, y.lump_sum, y.reference);
         }
         Ok(out)
@@ -1919,7 +1980,8 @@ impl Desk {
         if !follow.is_empty() {
             return Err("building: it cannot follow another calculation".into());
         }
-        let b = read(&self.rules.get(rules).ok_or("flat: no such set of rules")?.1, v)?;
+        let sets: Vec<&Rules> = self.rules.iter().map(|x| &x.1).collect();
+        let b = read(sets.get(rules).ok_or("flat: no such set of rules")?, &sets, v)?;
         let mut hours = vec![Vec::new(); 1 + b.summer.len()];
         let a = self.cep_of_building(place, rules, &b, |k, _, h| {
             if every_hour {
@@ -1950,14 +2012,18 @@ impl Desk {
             out.push(m.hours_moved as f64);
         }
         out.extend(a.groups.iter().map(|g| g.hours_extreme as f64));
-        for y in a.buildings.iter().filter(|_| b.buildings.given) {
+        let numbers = |y: &OneBuilding| {
             let per = 1000.0 * y.reference;
-            out.extend([y.cep, y.cep_nr, y.reference, y.lump_sum]);
-            out.extend(y.used.iter().chain(&y.bought).chain(&y.fuels[..6]).chain(&y.panels).map(|wh| wh / per));
-        }
+            [y.cep, y.cep_nr, y.reference, y.lump_sum].into_iter().chain(y.used.iter().chain(&y.bought).chain(&y.fuels[..6]).chain(&y.panels).map(|wh| wh / per)).collect::<Vec<f64>>()
+        };
+        out.extend(a.buildings.iter().filter(|_| b.buildings.given).flat_map(numbers));
         if b.has_a_wood_boiler() {
             out.push(a.fuels[6] / per);
             out.extend(a.buildings.iter().filter(|_| b.buildings.given).map(|y| y.fuels[6] / (1000.0 * y.reference)));
+        }
+        for y in &a.zones {
+            out.extend(numbers(y));
+            out.push(y.fuels[6] / (1000.0 * y.reference));
         }
         out.extend(hours.into_iter().flatten());
         Ok(out)
