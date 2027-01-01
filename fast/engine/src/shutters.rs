@@ -144,6 +144,37 @@ pub fn shutter_closing(rules: &Rules, s: &Shutter, h: &ShutterHour, etp: f64, jo
     c
 }
 
+/// Component `glare-protection-of-a-window`, pp. 214 to 216: how far the screen is closed, as a part of what the first protection leaves bare where people move it. `etp` is the light on the window in lx.
+pub fn glare_protection(s: &Shutter, h: &ShutterHour, etp: f64) -> f64 {
+    // `Ecl2_occ1` of Figures 35 to 43-3 (pp. 197 to 204), the same behind a shutter and a roller blind: [moved by a control, by hand, by a motor][winter, between, summer]. Behind a venetian blind it is always that by hand.
+    const HOMES: [[f64; 3]; 3] = [[100000.0, 60000.0, 30000.0], [100000.0, 80000.0, 30000.0], [100000.0, 60000.0, 20000.0]];
+    const WORK: [[f64; 3]; 3] = [[80000.0, 80000.0, 20000.0], [60000.0, 80000.0, 40000.0], [60000.0, 80000.0, 30000.0]];
+    // Eq. 201 (p. 216): switched off after a hot day in the adaptive comfort period, in any season of the group.
+    if !s.second || !h.i_occ || h.calc == Calc::ThD && h.adaptive && h.topj_1_max >= 26.5 {
+        return 0.0;
+    }
+    let by = match s.control {
+        _ if s.protection == Protection::Venetian => 1,
+        Control::Automatic(_) => 0,
+        Control::ByHand => 1,
+        Control::Motor => 2,
+    };
+    let season = if h.saison == 3 { 0 } else if h.saison == 1 { 2 } else { 1 };
+    let closed = match h.family {
+        0 => HOMES[by][season],
+        5 => 200000.0,
+        _ => WORK[by][season],
+    };
+    (etp / closed).min(1.0)
+}
+
+/// Component `window-heat-and-light`, Eqs. 235 to 237 (p. 244): the light through a window with a screen against glare. It gives `lit` with the first protection open and closed, and `screen` behind the screen alone,
+/// which covers `r_prot2` of what the first protection leaves bare where people move it.
+pub fn light_behind_a_screen(lit: [f64; 2], screen: f64, c: &Closing, r_prot2: f64) -> f64 {
+    let q = c.ratio();
+    (1.0 - q) * lit[0] + q * lit[1] + c.part * (1.0 - c.r_part) * r_prot2 * (screen - lit[0])
+}
+
 /// Rule ASSUMED_SHUTTER_LIMITS: whether the room counts as warm, from its temperature two and three hours before. Between 24 and
 /// 25 °C a falling temperature has the warm column. An hour before the start of the year has no temperature.
 pub fn warm_by_direction(two_before: Option<f64>, three_before: Option<f64>) -> bool {

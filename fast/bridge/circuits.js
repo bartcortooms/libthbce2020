@@ -89,7 +89,9 @@ export function warmedInSummer({ heating, heatingEmitter, hotWater, ventilation 
   if (heating?.kind === 'AIR_TO_WATER') return oneMachineOf({ heating: others, heatingEmitter, hotWater }, size, given)
   const ofUnit = heating?.kind === 'HEAT_NETWORK' ? airUnit : airUnit?.warm
   // The library gives the one circuit to the coils of all units.
-  refuse(ofUnit !== undefined && lib.unitsOf(ventilation).filter(unit => unit.preheating ?? unit.frostProtection).length > 1, 'VENTILATION', 'several units with coils on one circuit of warm water')
+  const warming = ofUnit === undefined ? [] : lib.unitsOf(ventilation).filter(unit => unit.preheating ?? unit.frostProtection)
+  refuse(warming.length > 1, 'VENTILATION', 'several units with coils on one circuit of warm water')
+  refuse(warming.some(({ sharedAs }) => sharedAs !== undefined), 'VENTILATION', 'a coil with warm water in a unit for several groups')
   const warmed = ofUnit === undefined ? [] : [at.units[given.unit]]
   if (heating?.kind === 'AIR_TO_WATER_CIRCUITS') return { ...circuitsOf({ ...others, airUnit: { warm: airUnit?.warm } }, { ...given, fanOf: () => [] }), warmed }
   return heating?.kind === 'HEAT_NETWORK' ? { ...networkOfOffices(heating, heatingEmitter, given), warmed } : undefined

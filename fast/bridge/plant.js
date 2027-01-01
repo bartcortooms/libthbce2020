@@ -1,6 +1,6 @@
 // The heaters, the hot water and the extracted air of a prepared study as the numbers that `engine/src/flat_plant.rs` reads, in the same order.
 import * as lib from './library.js'
-import { list, raw } from './layout.js'
+import { farMasksOf, list, raw } from './layout.js'
 import { refuse } from './refusal.js'
 
 const KELVIN = 273.15, WATER = 1.163
@@ -102,10 +102,11 @@ const tankOf = ({ volume, maximumTemperature, backup = 'NONE' }, loss, { program
 /** A solar water heater that was tested as a whole. Its collectors turn to the west with a rising angle, as walls do. */
 function solarTank(system, context) {
   const { tank, controller, generator, kit, collectors } = system
-  refuse(collectors.farMasks.kind !== 'NO_FAR_MASK', 'EQUIPMENT', 'solar collectors behind distant obstacles')
+  const { farMasks: masks } = collectors, far = masks.kind === 'NO_FAR_MASK' ? [] : masks.azimuthalMasks
+  refuse(masks.verticalPlanes?.length > 0, 'EQUIPMENT', 'solar collectors behind a wall at a distance')
   return [...waterOf(system, context), 6, kit.tankVolumeLitres, kit.tankLossWPerK, kit.backupShare, tank.exchangerHeightShare, hysteresisOf(controller.hysteresis),
     raw(generator.nominalPower), tank.maximumTemperature - KELVIN, system.secondary.distributionTemperature, PROGRAMMING.indexOf(controller.programming),
-    ...(kit.collectorAreaM2 === 0 ? [0] : [1, kit.collectorAreaM2, kit.equivalentAreaM2, kit.equivalentLossWPerM2K, kit.pumpPowerW, collectors.azimuthDeg % 360, collectors.tiltDeg])]
+    ...(kit.collectorAreaM2 === 0 ? [0] : [far.length ? 2 : 1, kit.collectorAreaM2, kit.equivalentAreaM2, kit.equivalentLossWPerM2K, kit.pumpPowerW, collectors.azimuthDeg % 360, collectors.tiltDeg, ...(far.length ? farMasksOf(far, 'Solar collectors') : [])])]
 }
 
 function electricTank(system, context) {
@@ -219,9 +220,10 @@ export function waterPumpOf({ generator }, source) {
     machine: [...matrix.usefulEcsCop.flat(), ...kilowatt, machines * raw(idlePowerPerMachine), 26, least?.continuousMinimumLoadingRatio ?? 1, least?.continuousCopRatioAtMinimum ?? 1, ...limitsOf(matrix.limits)] }
 }
 
-/** A tank, its exchanger and what the heat pump of the rooms gives it: a table and its limits. */
-export const warmedTank = (tank, storage, { ecs, usefulEcsCop, heating: { identicalMachines: machines } }, departure, size = 1) =>
-  [...tankWithExchanger(tank, storage, departure, size), ...usefulEcsCop.flat(), ...kilowatts(ecs.absorbedPowerW, machines), ...limitsOf(ecs.limits)]
+/** A tank, its exchanger and what the heat pump of the rooms gives it: a table and its limits. `mixture`: the same machine with outdoor air added to that of the rooms, whose table stands behind the first. */
+export const warmedTank = (tank, storage, { ecs, usefulEcsCop, heating: { identicalMachines: machines } }, departure, size = 1, mixture = undefined) =>
+  [...tankWithExchanger(tank, storage, departure, size), ...usefulEcsCop.flat(), ...kilowatts(ecs.absorbedPowerW, machines),
+    ...(mixture ? [...mixture.usefulEcsCop.flat(), ...kilowatts(mixture.ecs.absorbedPowerW, machines)] : []), ...limitsOf(ecs.limits)]
 /** `size` equal tanks as one, and the exchanger through which a generator warms it. */
 export function tankWithExchanger(tank, { standingLoss, chargeExchanger }, departure, size = 1, setpoint = 55) {
   return [...tankOf(tank, raw(standingLoss.effectiveUa), tank.controller, tank.controller.baseSensorZone, departure, size, setpoint), 1, chargeExchanger.relativeHeight, size * raw(chargeExchanger.effectiveUa)]
@@ -295,10 +297,10 @@ function pumpOnWater({ machine, hydraulic, emitter, bufferTank, backup }, pipes)
 /** Minutes that a machine needs to start, by what it heats or cools. */
 const startOf = ({ emitterTypology }) => [32, 19, 6, 2][emitterTypology - 1]
 /** The heat pump as a heater of the rooms: a table, its use at part load and its limits. */
-export function heatingPumpOf({ heating }) {
+export function heatingPumpOf({ heating }, mixture) {
   const { compressor, limits, identicalMachines: machines } = heating, variable = compressor.kind !== 'ON_OFF'
   const range = limits.selector === 'NONE' ? limits : { selector: limits.selector, minimumOutdoorAirC: limits.minimumOutdoorAirC, maximumDownstreamWaterC: limits.maximumDepartureWaterC }
-  return [...heating.usefulCop.flat(), ...kilowatts(heating.absorbedPowerW, machines), machines * heating.idlePowerPerMachine, startOf(compressor),
+  return [...[heating, ...(mixture ? [mixture.heating] : [])].flatMap(({ usefulCop, absorbedPowerW }) => [...usefulCop.flat(), ...kilowatts(absorbedPowerW, machines)]), machines * heating.idlePowerPerMachine, startOf(compressor),
     variable ? heating.continuousMinimumLoadingRatio : 1, variable ? heating.continuousCopRatioAtMinimum : 1, ...limitsOf(range)]
 }
 const GROUND_PUMPS = ['PERMANENT', 'ON_DEMAND', 'ON_DEMAND_VARIABLE_SPEED']
@@ -320,10 +322,12 @@ function groundOf({ kind, groundSource: source, groundCooling }, hydraulic) {
   return [1, ...pipes, source.coolingOfWater.status === 'SOURCE_DEFAULT' ? 5 : source.coolingOfWater.kelvin, GROUND_PUMPS.indexOf(source.pump.control), source.pump.powerW, ...cooledFloorOf(groundCooling, hydraulic)]
 }
 const ON_WATER = new Set(['SINGLE_HYDRONIC_RADIATOR', 'SINGLE_HYDRONIC_UNDERFLOOR'])
-export function sharedHeatPump(system, context, { frost }, several = false) {
+export const sharedHeatPump = (...given) => sharedHeatPumps(...given).machine
+/** The machine, and the same with its tables for air that is mixed with outdoor air if it does that. */
+export function sharedHeatPumps(system, context, { frost }, several = false) {
   refuse(!ON_WATER.has(context.emitter?.kind), 'EQUIPMENT', context.emitter?.kind)
   refuse(system.kind !== 'SINGLE_GROUP_SHARED_HP_WITH_INDIRECT_ECS_STORAGE' || Object.keys(system).some(key => system[key] !== undefined && !SHARED.has(key) && !(several && OF_SEVERAL.has(key))), 'EQUIPMENT', 'a heat pump for several homes or with another heater')
-  return lib.prepareSharedHeatPump(system.heatPump, context, frost).machine
+  return lib.prepareSharedHeatPump(system.heatPump, context, frost)
 }
 
 /** A heat pump on the pipes of the rooms alone, beside another heater for the water. */

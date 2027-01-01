@@ -561,7 +561,7 @@ impl Plant for HousePlant<'_> {
                 recup_gen += o.phi_vc;
             }
             WaterSource::Solar(heater) => {
-                let o = heater.hour(rules, w_req, air.theta_cw, e.water_place.air(false, false, theta_e), &self.climate.sun[a.i], theta_e, h.hleg_deb);
+                let o = heater.hour(rules, w_req, air.theta_cw, e.water_place.air(false, false, theta_e), &self.climate.sun[a.i], theta_e, a.i + 1, h.hleg_deb);
                 water_left = o.left;
                 self.counts.tank_lost += o.lost;
                 // Eq. 1972: the pump of a tank for hot water alone counts with the hot water.
