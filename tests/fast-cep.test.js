@@ -12,6 +12,7 @@ import { fast } from '../fast/bridge/test/compare.js'
 import { prepareDirectJouleTankHour } from '../dist/method/simulation/dh-direct-joule-tank-hour.js'
 import { climateOfGroups, groupDeclaration } from './groups-fixture.js'
 import { turnWindows } from './turned-windows.js'
+import { component } from './rsee-homes.js'
 import { compile, compileDeclaration, declaration, exampleFloorCooling, exampleFloorPv, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withEnergyProfile } from '../dist/index.js'
 
 const both = ['published', 'closest']
@@ -167,10 +168,12 @@ describe('a rule of the Cep by itself', () => {
   // These change nothing in a house. `npm run fast:compare-cep-buildings` has the first nine, in flats and offices. The others are about the common plant of flats.
   const ofBuildings = ['NO_ASSUMED_HOT_WATER', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'NO_HALL_LIGHT', 'CAR_PARK_DETECTED_ALL_DAY', 'LIFT_TRIPS', 'EVAPORATION_AS_PRINTED', 'EXCHANGER_WITHOUT_BYPASS_STAYS_ON', 'DUCTS_LEAK_IN_EXTRA_VENTILATION',
     'TANK_REFILLED_COLD', 'WOOD_BOILER_LOSS_OF_2012', 'DRAW_BY_THE_SECOND_TANK', 'TANK_EXCHANGER_BY_WHAT_IS_OWED']
+  // An exchanger with a low efficiency hardly ever stops.
+  const changes = { 'wind-sector-limit': turnWindows, frost: full => Object.assign(component(full, 'ventilation').system.exchanger, { efficiencyStatus: 'CERTIFIED', efficiency: 0.9 }) }
   const words = new Set(Object.keys(supportedCep).filter(id => ['engine', 'bridge'].includes(supportedCep[id]) && !ofBuildings.includes(id)).map(id => officialDifferences[id].words.cep))
   for (const word of words) it(word, async () => {
     const ids = Object.keys(officialDifferences).filter(id => officialDifferences[id].words.cep === word)
-    const published = await random(houses[ids[0]] ?? 24, ['blown-air', 'frost'].includes(word) ? undefined : 'extract', kinds[word], word === 'wind-sector-limit' ? turnWindows : undefined), study = withEnergyProfile(published, 'hypotheses:' + word)
+    const published = await random(houses[ids[0]] ?? 24, ['blown-air', 'frost'].includes(word) ? undefined : 'extract', kinds[word], changes[word]), study = withEnergyProfile(published, 'hypotheses:' + word)
     expect(Math.abs(fast.cep(study).cep - fast.cep(published).cep)).toBeGreaterThan(0.001)
     expect(rulesOfCep(preparedCep(study)).filter(id => !id.includes('=')).sort()).toEqual(ids.filter(id => supportedCep[id] === 'engine').flatMap(id => id === 'TANK_ROOM_20C' ? [id, 'ELECTRIC_TANK_ROOM_20C'] : [nameInEngine(id)]).sort())
     await agree(study)
