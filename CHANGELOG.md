@@ -4,13 +4,14 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ## 0.25.0
 
-Two cases change for a declaration that 0.24.0 accepts, the first two below. One kind of study file is read in another way:
+Three cases change for a declaration that 0.24.0 accepts, the first two below and the last. One kind of study file is read in another way:
 
 ### Calculated results
 
 - **A second restart in spring, for homes on one electric generation that is always connected.** When the common heating has stopped and one zone starts it again, another zone may start its own season only after a day without heating, as equation 78 of Annexe III says (p. 88). The Cep asked this once, after the first stop, by mistake, so the second zone could keep the heating on for some days longer. Of the three buildings in our studies with such a generation one changes, by -0.02 kWh/m², and only closest to official results. Bbio and DH do not change. (AMB-054)
 - **The hours in which the heating or the cooling restarts** before people come back, for the Cep of homes, offices and teaching, published and closest to official results. A gas boiler that only helps a heat pump rests then. It no longer counts gas, electricity or losses for the rooms, as p. 670 of Annexe III says: in four invented flats the Cep goes from 99.05 to 99.03 kWh/m². And a group has one mark for a restart, of its heating and its cooling together (Eq. 848, p. 561). They each had their own, by mistake, which only shows where both may run in the same hour: in one invented office the Cep goes from 66.389976 to 66.389961 kWh/m². Of more than 70 buildings in our studies four change, all with such a boiler, by -0.001 to -0.01 kWh/m². Closest to official results, three of them move away from the file by that much and one comes closer. Bbio and DH do not change. (AMB-081)
 - **Several groups or zones on one common plant without pipes in between,** such as houses in a row, in a study file. Their heating waters now mix by their flows where they meet, as equations 906, 907 and 918 of Annexe III say (pp. 598 and 602). The import dropped that meeting point, by mistake, and the plant worked at the temperature of the warmest circuit. In the four buildings of the one study that has this the Cep falls by 0.02 to 0.03 kWh/m² (at most 0.06 %). Bbio and DH do not change. (AMB-623)
+- **Evaporative cooling in a ventilation unit for several groups that blows air of the rooms in again,** in offices and teaching. Water evaporates when the groups are warm enough on average. That mean now takes the air of the hour before, as it takes their temperatures, and no longer the air of this hour (AMB-486). In the invented zones where we looked the Cep changes by at most 0.006 kWh/m². DH and a unit for one group do not change.
 
 ### Declarations and interface
 
