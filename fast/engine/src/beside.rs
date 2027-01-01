@@ -246,7 +246,7 @@ pub(crate) struct Host<'a> {
 
 /// Heaters without an end: those that the numbers of `flat_plant::heaters` have for no heating.
 pub(crate) fn heats_nothing(e: &Equipment) -> bool {
-    matches!(e.systems[..], [ref s] if matches!(s.source, HeatSource::Joule(p) if p.is_infinite()))
+    e.buffer.is_none() && matches!(e.systems[..], [ref s] if matches!(s.source, HeatSource::Joule(p) if p.is_infinite()))
 }
 pub(crate) fn warms_no_water(e: &Equipment) -> bool {
     e.litres == 0.0 && matches!(e.water, WaterSource::Instant(_))
@@ -340,7 +340,7 @@ impl<'a> Running<'a> {
         self.plant.restarts_with(again);
         let given = self.plant.hour(&one)?;
         self.cold = if self.plant.tank()[3] < 55.0 { self.cold + 1 } else { 0 };
-        self.cold_tank |= self.cold > 168;
+        self.cold_tank |= self.cold > 168 || self.plant.cold_buffer();
         Ok(times(given, self.count))
     }
 }

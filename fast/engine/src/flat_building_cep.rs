@@ -106,7 +106,8 @@
 //!
 //! A generation, `generation.rs`. It uses outdoor air, the ground or fuel, and only heats, unless 10 of the building says that its heat pump also cools.
 //! 1. Flag: it stands inside the heated volume, and `b` of the space around it if not, 1 outdoors (`air-around-the-generation`, p. 670).
-//! 2. Flag: it heats rooms. With 1:
+//! 2. Flag: it heats rooms. 2 if it does so through a buffer tank between its first heater, a heat pump, and all its pipes, with those to ventilation units: behind the 2 the numbers of `buffer.rs`, then the same as with 1. The tank stands where the generation does. Its heaters take turns (4): the first one warms this tank and, with 2
+//!    or 6 as what makes the hot water, before that its tank of hot water. The others stand behind the buffer tank and warm its water further. Without such a tank 1, and then:
 //!    - the list of its groups, each with 0 as the first number in item 3. It may be empty if the generation has pipes to ventilation units;
 //!    - the shared pipes, `losses-of-the-shared-heating-pipes` (p. 608): `L_vc`, `U_moyen_vc_ch`, `L_hvc`, `U_moyen_hvc_ch`, `b_therm`, their pump (0 none, 1 constant speed, 2 constant pressure, 3 reduced pressure) and its W. All 0 without such pipes.
 //!      A generation may have several such networks beside each other, each with groups of its own, such as one for each building (pp. 588, 603 and 626). Then the list of groups and the five numbers are those of the first. In the place of its pump stands 4, then the list of the others,
@@ -177,7 +178,7 @@
 //! kWh for each m² of the reference area of the building, if nothing else stands there.
 //! 1. The Cep, the Cep,nr (`cep-of-a-building`, pp. 1371 to 1377), and the reference area in m².
 //! 2. Electricity that the building uses, by use: heating, cooling, hot water, light, ventilation, distribution, lifts, appliances. The same as the grid gives it. The appliances are not in the Cep.
-//! 3. Gas for heating, gas for hot water, wood for heating (that for hot water stands in 12), and energy of a network for heating, for hot water and for cooling.
+//! 3. Gas for heating, gas for hot water, wood for heating (that for hot water stands in 13), and energy of a network for heating, for hot water and for cooling.
 //! 4. The lump sum for cooling. It is in the Cep, and not in 2.
 //! 5. Electricity of the panels, and the part of it that the building uses.
 //! 6. For each group: its lump sum for each of its own m²; hours in which its heating may run, and its cooling; of its own equipment the hours in which heat was missing, in which hot water was missing, and in which a heater did not count because of a
@@ -188,14 +189,14 @@
 //! 8. For each ventilation system the hours in which it runs, in which the air goes past the exchanger, and with stronger ventilation.
 //! 9. kWh in the year, not for each m²: the light of the common parts of each zone, each lift, and the light and the fans of each car park.
 //! 10. For each machine for the air of several groups: kWh of heat asked of it and given, hours in which it was missing, the same for cold, and hours in which the heat of the cooled rooms was enough for the others.
-//! 11. Only with 15, for each building 28 numbers, for each m² of its own reference area: its Cep, its Cep,nr, its reference area in m², its lump sum for cooling, the eight uses of 2 as used and as the grid gives them, the six energies of 3, and the two numbers of 5, with its
-//!     part of the panels on the plot. Then 1 is their mean by reference area, and what one building makes and does not use is not passed on to another.
-//! 12. Only if a wood boiler stands somewhere in the input: wood for hot water, for each m² as 3, and with 15 the same for each building. 3 has its wood for heating.
-//!     What equipment of 16 uses for its cold stands with the cooling in 2.
-//! 13. If asked, for every hour `LOOK_BUILDING` numbers in Wh: the eight uses of 2 as used, the six energies of 3, where the wood is that for heating and hot water together, and the two numbers of 5. Then for each group every hour with `LOOK_GROUP` numbers: air and operative temperature, need of heat and of cold in Wh,
-//!     and flags: the heating may run, and the cooling.
-//! 14. Only if it happens in a group, as the last numbers: for each group the hours in which water in pipes for it was colder than -50 or warmer than 100 °C, such as the water of a floor at a constant flow after a weekend. The method has no limit there: the power of the emitters
+//! 11. For each group the hours in which water in pipes for it was colder than -50 or warmer than 100 °C, and 0 if that never happens, such as the water of a floor at a constant flow after a weekend. The method has no limit there: the power of the emitters
 //!     counts as infinite (p. 576), and Table 95 (p. 571) prints no highest temperature. A boiler has one, 100 °C for the mean of its water (pp. 699 and 704), and there the year still stops.
+//! 12. Only with 15, for each building 28 numbers, for each m² of its own reference area: its Cep, its Cep,nr, its reference area in m², its lump sum for cooling, the eight uses of 2 as used and as the grid gives them, the six energies of 3, and the two numbers of 5, with its
+//!     part of the panels on the plot. Then 1 is their mean by reference area, and what one building makes and does not use is not passed on to another.
+//! 13. Only if a wood boiler stands somewhere in the input: wood for hot water, for each m² as 3, and with 15 the same for each building. 3 has its wood for heating.
+//!     What equipment of 16 uses for its cold stands with the cooling in 2.
+//! 14. If asked, as the last numbers, for every hour `LOOK_BUILDING` numbers in Wh: the eight uses of 2 as used, the six energies of 3, where the wood is that for heating and hot water together, and the two numbers of 5. Then for each group every hour with `LOOK_GROUP` numbers: air and operative temperature, need of heat and of cold in Wh,
+//!     and flags: the heating may run, and the cooling.
 //!
 //! # What is refused
 //!
@@ -225,6 +226,7 @@ use crate::flat::*;
 use crate::flat_building::{make_schedules, zone, ZonePart};
 use crate::flat_building_dh::{groups_of_units, members, school_days, served_by_units, shares_of_a_unit, some_members, system, times, ventilators, warm_coils, water_in_units, warm_up, AirPower, SharedPipes, UnitPipes};
 use crate::flat_plant::*;
+use crate::buffer::Buffer;
 use crate::generation::*;
 use crate::hot_water_exchangers::{MainPipes, Modules, Plate};
 use crate::heat_network::Substation;
@@ -247,7 +249,7 @@ use crate::zones::{Ground, Walk};
 use std::ops::Range;
 
 /// Changes with every change of the layout above.
-pub const VERSION: f64 = 2.0;
+pub const VERSION: f64 = 3.0;
 /// Values of one hour of the answer, for the building and for a group.
 pub const LOOK_BUILDING: usize = 16;
 pub const LOOK_GROUP: usize = 6;
@@ -476,7 +478,9 @@ fn modules(r: &mut Reader) -> R<Modules> {
 pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated: &mut [bool], watered: &mut [bool], units: &mut [(bool, bool)], on: &mut Vec<(usize, usize)>) -> R<Generation> {
     let place = place(r)?;
     let not_below = |l: &[f64]| if l.iter().all(|x| *x >= 0.0) { Ok(()) } else { Err("building: a length, a loss or a power of shared pipes is below 0".to_string()) };
-    let heat = if r.flag()? {
+    let rooms = r.index(2)?;
+    let mut buffer = if rooms == 2 { Some(Buffer::read(r, None)?) } else { None };
+    let heat = if rooms > 0 {
         let mut pipes = |r: &mut Reader| {
             let groups = some_members(r, piped.len(), heated)?;
             if groups.iter().any(|k| !piped[*k]) {
@@ -647,7 +651,14 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
         first_from.get_or_insert(from);
         Ok((h, nominal))
     })?;
-    let mut g = Generation { place, heat, water, tanks, machines_for_a_tank, warms: 1.0, plate, in_turn, heaters };
+    let mut g = Generation { place, heat, water, tanks, machines_for_a_tank, warms: 1.0, plate, buffer: None, in_turn, heaters };
+    if let Some(b) = &mut buffer {
+        if !(g.in_turn && matches!(g.heaters.first(), Some((Heater::Pump(..), _)))) {
+            return Err("BUFFER: the first heater of a generation with a buffer tank is a heat pump on water, and its heaters take turns".into());
+        }
+        b.heater_behind = g.heaters.len() > 1;
+    }
+    g.buffer = buffer;
     if tanks != 1.0 && !(tanks > 1.0 && matches!(&g.water, Some((_, WaterBy::Element(..) | WaterBy::OwnPump(..)))) && g.heaters.is_empty() && g.heat.is_none()) {
         return heaters_error("equal tanks are 1 or more, each with an element or a heat pump of its own. The text does not say how they share a heater of the generation");
     }
@@ -680,7 +691,7 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
     if g.heat.is_none() && g.heaters.len() > 1 {
         return heaters_error("more than one heater for hot water alone");
     }
-    let alone = g.heaters.len() == 1 && !g.water.as_ref().is_some_and(|w| w.1.tank().is_some());
+    let alone = g.heaters.len() == 1 && g.buffer.is_none() && !g.water.as_ref().is_some_and(|w| w.1.tank().is_some());
     if g.in_turn && alone || !g.in_turn && g.heaters.len() > 1 && g.heaters.iter().any(|h| !(h.1 > 0.0)) || g.heaters.iter().any(|h| matches!(h.0, Heater::Joule(w) if !(w > 0.0))) {
         return heaters_error("one heater alone without a tank does not take turns, and heaters that start together need their nominal power");
     }
@@ -1685,7 +1696,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
             let tank = plants[k].tank();
             cold[k] = if tank[3] < 55.0 { cold[k] + 1 } else { 0 };
             let y = &mut out.groups[k];
-            y.cold_tank |= cold[k] > 168;
+            y.cold_tank |= cold[k] > 168 || plants[k].own.as_ref().is_some_and(|o| o.0.cold_buffer());
             y.hours_of_season += g.may_heat() as u32;
             y.hours_extreme += given[k].extreme as u32;
             g.end(i, given[k], plants[k].has_pipes() || linked[k], tank, &mut |t: &Trace| {
@@ -1907,6 +1918,7 @@ impl Desk {
             }
             out.push(m.hours_moved as f64);
         }
+        out.extend(a.groups.iter().map(|g| g.hours_extreme as f64));
         for y in a.buildings.iter().filter(|_| b.buildings.given) {
             let per = 1000.0 * y.reference;
             out.extend([y.cep, y.cep_nr, y.reference, y.lump_sum]);
@@ -1917,9 +1929,6 @@ impl Desk {
             out.extend(a.buildings.iter().filter(|_| b.buildings.given).map(|y| y.fuels[6] / (1000.0 * y.reference)));
         }
         out.extend(hours.into_iter().flatten());
-        if a.groups.iter().any(|g| g.hours_extreme > 0) {
-            out.extend(a.groups.iter().map(|g| g.hours_extreme as f64));
-        }
         Ok(out)
     }
 }
