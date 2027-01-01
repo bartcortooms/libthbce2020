@@ -1062,7 +1062,7 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
         for (k, g) in gs.iter_mut().enumerate() {
             let tank = plants[k].tank();
             cold[k] = if tank[3] < 55.0 { cold[k] + 1 } else { 0 };
-            out.groups[k].cold_tank |= cold[k] > 168;
+            out.groups[k].cold_tank |= cold[k] > 168 || matches!(&plants[k], Running::Own(p, _) if p.cold_buffer());
             out.groups[k].hours_of_season += g.may_heat() as u32;
             out.groups[k].hours_extreme += given[k].extreme as u32;
             g.end(i, given[k], plants[k].has_pipes() || piped[k], tank, &mut |t: &Trace| look(k, t))?;

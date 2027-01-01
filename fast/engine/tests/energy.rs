@@ -737,6 +737,104 @@ fn a_second_heater_in_two_ways() {
     }
 }
 
+/// `buffer` of `year/expected-homes.json`: a heat pump before a buffer tank, and an electric tank for the hot water. As equipment of the home and as two generations.
+#[test]
+fn a_home_with_a_buffer_tank() {
+    let mut s = site();
+    let (emitter, pipes) = ([0.7, 0.5, 0.2, 1.8, 0.0, 1.0], warm_circuit([50.0, 42.0, 8.0, 0.55], 1.0));
+    let machine = heat_pump(2).0;
+    let electric = [200.0, 1.4, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 2000.0];
+    let end = [0.0, 0.0, 0.0, 0.0, 1.0, 480.65, 1250.0];
+    let empty = home_in_parts(&s, &emitter, &[0.0, 0.0, 9e9], &[0.0], &[]);
+    let at = empty.windows(3).position(|x| x == [0.0, 0.0, 9e9]).unwrap();
+    let home = |own: Option<&[f64]>, generations: &[f64]| match own {
+        // The group has its own equipment: its flag, its list, and no pipes to taps elsewhere.
+        Some(own) => {
+            let v = joined(&[&empty, generations, &end]);
+            let taps = v[at + 3..at + 8].to_vec();
+            joined(&[&v[..at], &[1.0, 1.0, 1.0, 0.0, taps[0]], &taps, &[1.0, 0.0, 0.0], &electric, own, &[0.0], &v[at + 8..]])
+        }
+        None => joined(&[&empty[..at + 2], &pipes, &empty[at + 3..], generations, &end]),
+    };
+    let own = |buffer: &[f64], backup: &[f64]| home(Some(&joined(&[&[7.0, 1.0, 1.0], &pipes, &[1.0, 0.0], &machine, backup, &[1.0, 1.0, 0.0], buffer])), &[0.0]);
+    let shared = |buffer: &[f64], turns: f64, backup: &[f64]| home(None, &joined(&[
+        &[2.0, 1.0, 0.0, 2.0], buffer, &[1.0, 0.0], &NO_SHARED_PIPES, &[0.0, 1.0, 0.0, 0.0, 0.0, turns, 1.0 + (backup.len() > 1) as u8 as f64, 6900.0, 2.0], &machine, &backup[1..],
+        &[1.0, 0.0, 0.0, 1.0, 1.0, 0.0], &NO_SHARED_PIPES, &[0.0, 0.0], &electric, &[0.0, 0.0],
+    ]));
+    let (mine, common) = (own(&common::BUFFER, &[0.0]), shared(&common::BUFFER, 1.0, &[0.0]));
+    let [mut a, mut b] = [&mine, &common].map(|v| s.run(v));
+    println!("home with a buffer tank: {a:?}\n{b:?}");
+    timed("home with a buffer tank", || drop(s.run(&mine)));
+    let year = read("../../spec/year/expected-homes.json").get("runs").unwrap().get("buffer").unwrap().get("year").unwrap().clone();
+    // `tank-totals` of that year: hours in which its heat is asked in vain, and kWh that the tank loses.
+    assert_eq!((b[39], b[41]), (1073.0, 904.0));
+    near(b[43], 519.972, 1e-3);
+    for a in [&mut a, &mut b] {
+        // The specification has the lump sum under the cooling.
+        a[4] += a[25];
+        same_uses(a, &year);
+    }
+
+    // With an exchanger at the bottom, with 1 kW of electric heaters behind the tank, and with an element in it: the home and the generations say the same.
+    let mut exchanger = common::BUFFER[..11].to_vec();
+    exchanger.extend([1.0, 1.0, 0.3, 1200.0]);
+    let mut element = exchanger.clone();
+    element.splice(8..9, [1.0, 0.0, 5.0, 3.0, 3.0, 1000.0]);
+    let mut year = |buffer: &[f64], backup: &[f64]| {
+        let heaters = if backup.len() > 1 { vec![0.0, 1000.0, 0.0, backup[1]] } else { vec![0.0] };
+        let [x, y] = [own(buffer, backup), shared(buffer, 1.0, &heaters)].map(|v| s.run(&v));
+        println!("buffer {buffer:?}, backup {backup:?}: {:?}", &x[..11]);
+        for (x, y) in x[..28].iter().zip(&y) {
+            near(*x, *y, 1e-9);
+        }
+        x
+    };
+    let (by_exchanger, with_backup, with_element) = (year(&exchanger, &[0.0]), year(&common::BUFFER, &[1.0, 1000.0]), year(&element, &[0.0]));
+    // The heat pump is less warm with a large exchanger than with pipes, and the backup also heats in the hours of a restart.
+    assert!(by_exchanger[3] != a[3] && with_backup[3] > a[3] && with_element[3] > by_exchanger[3]);
+
+    // What cannot be: a setpoint below the departure at design, a return above the zone of the draw, an element in a tank with pipes, a boiler in it, and a generation whose heaters do not take turns.
+    let but = |k: usize, x: f64| {
+        let mut b = common::BUFFER;
+        b[k] = x;
+        b
+    };
+    let mut pipes_and_element = element.clone();
+    pipes_and_element.truncate(17);
+    *pipes_and_element.last_mut().unwrap() = 0.0;
+    for (buffer, text) in [(but(6, 49.0).to_vec(), "p. 1156"), (but(9, 0.0).to_vec(), "p. 1093"), (pipes_and_element, "p. 1098")] {
+        s.refused(&own(&buffer, &[0.0]), text);
+        s.refused(&shared(&buffer, 1.0, &[0.0]), text);
+    }
+    s.refused(&shared(&common::BUFFER, 0.0, &[0.0]), "take turns");
+}
+
+/// The heat pump that also makes the hot water, with its backup, before a buffer tank: as equipment of the home and as a generation.
+#[test]
+fn a_buffer_tank_beside_one_for_hot_water() {
+    let mut s = conventional();
+    let rooms = Rooms::of(&s);
+    let plain = home_with_a_heat_pump();
+    let with = common::home_with_a_buffer(&plain, &[(1.0, plain.pipes.clone())], Some(&common::BUFFER));
+    let without = rooms.own(&mut s, &plain.own);
+    let (own, shared) = (rooms.own(&mut s, &with.own), rooms.shared(&mut s, &with));
+    println!("without a buffer tank {:?}\nwith {:?}", &without[..11], &own[..11]);
+    for (a, b) in own[..28].iter().zip(&shared) {
+        near(*a, *b, 1e-9);
+    }
+    // Warmer water for the heat pump, the losses of a second tank, and a heat pump in service for the rooms all year, whose 15 W at rest then count with the heating and not with the hot water.
+    assert!(own[3] > without[3] + 0.5 && own[5] < without[5] && without[5] - own[5] < 15.0 * 8.76 / 120.0);
+    // The other reading switches the buffer tank off outside the heating season. Then the hot water is as without it.
+    s.rules = s.desk.rules("specification,tank-thermostat.days-without-hot-water=switched-off").unwrap();
+    let (off, shared) = (rooms.own(&mut s, &with.own), rooms.shared(&mut s, &with));
+    println!("switched off in summer {:?}", &off[..11]);
+    for (a, b) in off[..28].iter().zip(&shared) {
+        near(*a, *b, 1e-9);
+    }
+    assert!(without[3] < off[3] && off[3] < own[3]);
+    near(off[5], without[5], 0.02);
+}
+
 /// Half of a group has a heat pump and the other half a gas boiler, each with its tank or its hot water: as equipment of the homes, and as two generations of the building, of which one heats a part of the group.
 #[test]
 fn a_group_on_two_generations() {

@@ -106,7 +106,8 @@
 //!
 //! A generation, `generation.rs`. It uses outdoor air, the ground or fuel, and only heats, unless 10 of the building says that its heat pump also cools.
 //! 1. Flag: it stands inside the heated volume, and `b` of the space around it if not, 1 outdoors (`air-around-the-generation`, p. 670).
-//! 2. Flag: it heats rooms. With 1:
+//! 2. Flag: it heats rooms. 2 if it does so through a buffer tank between its first heater, a heat pump, and all its pipes, with those to ventilation units: behind the 2 the numbers of `buffer.rs`, then the same as with 1. The tank stands where the generation does. Its heaters take turns (4): the first one warms this tank and, with 2
+//!    or 6 as what makes the hot water, before that its tank of hot water. The others stand behind the buffer tank and warm its water further. Without such a tank 1, and then:
 //!    - the list of its groups, each with 0 as the first number in item 3. It may be empty if the generation has pipes to ventilation units;
 //!    - the shared pipes, `losses-of-the-shared-heating-pipes` (p. 608): `L_vc`, `U_moyen_vc_ch`, `L_hvc`, `U_moyen_hvc_ch`, `b_therm`, their pump (0 none, 1 constant speed, 2 constant pressure, 3 reduced pressure) and its W. All 0 without such pipes.
 //!      A generation may have several such networks beside each other, each with groups of its own, such as one for each building (pp. 588, 603 and 626). Then the list of groups and the five numbers are those of the first. In the place of its pump stands 4, then the list of the others,
@@ -225,6 +226,7 @@ use crate::flat::*;
 use crate::flat_building::{make_schedules, zone, ZonePart};
 use crate::flat_building_dh::{groups_of_units, members, school_days, served_by_units, shares_of_a_unit, some_members, system, times, ventilators, warm_coils, water_in_units, warm_up, AirPower, SharedPipes, UnitPipes};
 use crate::flat_plant::*;
+use crate::buffer::Buffer;
 use crate::generation::*;
 use crate::hot_water_exchangers::{MainPipes, Modules, Plate};
 use crate::heat_network::Substation;
@@ -476,7 +478,9 @@ fn modules(r: &mut Reader) -> R<Modules> {
 pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated: &mut [bool], watered: &mut [bool], units: &mut [(bool, bool)], on: &mut Vec<(usize, usize)>) -> R<Generation> {
     let place = place(r)?;
     let not_below = |l: &[f64]| if l.iter().all(|x| *x >= 0.0) { Ok(()) } else { Err("building: a length, a loss or a power of shared pipes is below 0".to_string()) };
-    let heat = if r.flag()? {
+    let rooms = r.index(2)?;
+    let mut buffer = if rooms == 2 { Some(Buffer::read(r, None)?) } else { None };
+    let heat = if rooms > 0 {
         let mut pipes = |r: &mut Reader| {
             let groups = some_members(r, piped.len(), heated)?;
             if groups.iter().any(|k| !piped[*k]) {
@@ -647,7 +651,14 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
         first_from.get_or_insert(from);
         Ok((h, nominal))
     })?;
-    let mut g = Generation { place, heat, water, tanks, machines_for_a_tank, warms: 1.0, plate, in_turn, heaters };
+    let mut g = Generation { place, heat, water, tanks, machines_for_a_tank, warms: 1.0, plate, buffer: None, in_turn, heaters };
+    if let Some(b) = &mut buffer {
+        if !(g.in_turn && matches!(g.heaters.first(), Some((Heater::Pump(..), _)))) {
+            return Err("BUFFER: the first heater of a generation with a buffer tank is a heat pump on water, and its heaters take turns".into());
+        }
+        b.heater_behind = g.heaters.len() > 1;
+    }
+    g.buffer = buffer;
     if tanks != 1.0 && !(tanks > 1.0 && matches!(&g.water, Some((_, WaterBy::Element(..) | WaterBy::OwnPump(..)))) && g.heaters.is_empty() && g.heat.is_none()) {
         return heaters_error("equal tanks are 1 or more, each with an element or a heat pump of its own. The text does not say how they share a heater of the generation");
     }
@@ -680,7 +691,7 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
     if g.heat.is_none() && g.heaters.len() > 1 {
         return heaters_error("more than one heater for hot water alone");
     }
-    let alone = g.heaters.len() == 1 && !g.water.as_ref().is_some_and(|w| w.1.tank().is_some());
+    let alone = g.heaters.len() == 1 && g.buffer.is_none() && !g.water.as_ref().is_some_and(|w| w.1.tank().is_some());
     if g.in_turn && alone || !g.in_turn && g.heaters.len() > 1 && g.heaters.iter().any(|h| !(h.1 > 0.0)) || g.heaters.iter().any(|h| matches!(h.0, Heater::Joule(w) if !(w > 0.0))) {
         return heaters_error("one heater alone without a tank does not take turns, and heaters that start together need their nominal power");
     }
@@ -1685,7 +1696,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
             let tank = plants[k].tank();
             cold[k] = if tank[3] < 55.0 { cold[k] + 1 } else { 0 };
             let y = &mut out.groups[k];
-            y.cold_tank |= cold[k] > 168;
+            y.cold_tank |= cold[k] > 168 || plants[k].own.as_ref().is_some_and(|o| o.0.cold_buffer());
             y.hours_of_season += g.may_heat() as u32;
             y.hours_extreme += given[k].extreme as u32;
             g.end(i, given[k], plants[k].has_pipes() || linked[k], tank, &mut |t: &Trace| {

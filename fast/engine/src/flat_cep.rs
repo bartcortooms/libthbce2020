@@ -163,7 +163,7 @@ impl Place {
         if too_small && !goes_on {
             return Err("hot water: the tank stays below 55 °C for more than 168 hours".into());
         }
-        answer.cold_tank = too_small;
+        answer.cold_tank = too_small || plant.cold_buffer();
         answer.hours_extreme = plant.counts.hours_extreme;
         Ok(answer)
     }
