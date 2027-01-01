@@ -50,6 +50,8 @@ export interface OfficeHeatingNeed {
   /** Heat for the coils in the ventilation unit, and cold, 0 or more. */
   readonly airUnitWh: number;
   readonly airUnitColdWh: number;
+  /** The same for each ventilation unit with a coil, in their order, when there are several (AMB-573). Omit when one has them all. */
+  readonly airUnits?: readonly CoilsOfUnit[];
   /** People come in after an hour without them. */
   readonly arriving: boolean;
   /** kg/m³ of the air of the rooms at the end of the hour before. */
@@ -84,8 +86,10 @@ export interface OfficeHeatingHour {
   /** Whether the machines still owe heat or cold of this hour to the next one (Tableau 61, isreport). Only for a plant whose ventilation unit can heat or cool the rooms. */
   readonly owed?: { readonly heat: boolean; readonly cold: boolean };
 }
+/** What the coils of one ventilation unit ask for in an hour, Wh of heat and of cold. `isWarmed`: it has a coil for heat at all. */
+export interface CoilsOfUnit { readonly isWarmed: boolean; readonly warmWh: number; readonly coldWh: number }
 /** What goes through the warm pipes in an hour. */
-export type WarmWaterNeed = Pick<OfficeHeatingNeed, 'airUnitWh' | 'restarting' | 'outdoorC' | 'indoorC'> & { readonly askedWh: number;
+export type WarmWaterNeed = Pick<OfficeHeatingNeed, 'airUnitWh' | 'airUnits' | 'restarting' | 'outdoorC' | 'indoorC'> & { readonly askedWh: number;
   /** What the coil of a ventilation unit takes for the rooms beside `airUnitWh`. Omit for the whole part that they ask of it, where its second calculation is not made. */
   readonly coilForRoomsWh?: number };
 /** The electricity of the fans warms the air of the rooms in the next hour (Eq. 813 and Tableau 324). */

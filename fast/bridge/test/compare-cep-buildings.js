@@ -255,6 +255,25 @@ export function withUnitBeside(seed) {
 }
 export const supplied = (from, number) => rooms(from, number, withSuppliedAir)
 export const besides = (from, number) => rooms(from, number, withUnitBeside)
+/** Two ventilation units for the same rooms, each with pipes of its own from a heat network, boilers or machines that may cool too (AMB-573). Behind machines the second has now and then one of the two coils alone. */
+export function withTwoUnits(seed) {
+  const declaration = [withNetwork, withBoilers, withCircuits][seed % 3](seed), { officeEquipment } = declaration, { ventilation, heating } = officeEquipment, { one, between, chance } = dice(seed + 23e6), { unit } = ventilation
+  if (heating.airUnit === undefined) return withTwoUnits(seed + 999)
+  const other = structuredClone(unit), part = between(0.3, 0.9), circuits = structuredClone(heating.airUnit)
+  for (const name of ['supply', 'extract']) {
+    for (const terminal of other[name].terminals) for (const key of Object.keys(terminal)) if (key.endsWith('Flow') || key.startsWith('flow') || key.startsWith('fresh')) if (typeof terminal[key] === 'number') terminal[key] *= part
+    for (const key of Object.keys(other.fans[name])) other.fans[name][key] *= part
+  }
+  if (other.preheating) Object.assign(other.preheating, { outdoorBelowC: one([11, 16]), supplyC: one([16, 20]) })
+  for (const circuit of circuits.warm || circuits.cold ? Object.values(circuits) : [circuits]) Object.assign(circuit, { nominalFlowM3PerHour: between(1, 3), pumpPowerW: between(30, 90) })
+  if (circuits.warm && circuits.cold && chance(0.6)) {
+    if (chance(0.5)) { delete circuits.warm; delete other.preheating; delete other.frostProtection } else { delete circuits.cold; delete other.precooling }
+  }
+  ventilation.otherUnits = [other]
+  heating.otherAirUnits = [circuits]
+  return declaration
+}
+export const twoUnits = (from, number) => rooms(from, number, withTwoUnits)
 /** Ceiling fans in offices or teaching, a canteen or a hall, of one or two types with each of the three controls (§8.32, AMB-659). They have rooms of 12 to 18 m² a fan, and never more than are in use. */
 export function withCeilingFans(seed) {
   const declaration = randomOffices(seed, [randomPart, randomPart, randomCanteen, randomHall][seed % 4]), { area } = declaration.building.zones[0].groups[0], { one, chance, between } = dice(seed + 23e6)
@@ -284,7 +303,7 @@ export async function* flats(from = 0, number = 5, more = '') {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [kind, ...rest] = process.argv.slice(2), from = { rooms, canteens, halls, units, circuits, parts, machines, network, blinds, handling, supplied, besides, fanned, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
+  const [kind, ...rest] = process.argv.slice(2), from = { rooms, canteens, halls, units, circuits, parts, machines, network, blinds, handling, supplied, besides, twoUnits, fanned, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
   for await (const [name, studyBy] of from(...rest)) for (const profile of ['published', 'closest']) {
     let line
     try { line = await compareCepBuilding(studyBy(profile)) } catch (error) { line = { library: String(error.stack ?? error).slice(0, 300) } }

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
 import { nameInEngine, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../fast/bridge/index.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
-import { besides, boilers, compareCepBuilding, fanned, machines, network, parts, supplied } from '../fast/bridge/test/compare-cep-buildings.js'
+import { besides, boilers, compareCepBuilding, fanned, machines, network, parts, supplied, twoUnits } from '../fast/bridge/test/compare-cep-buildings.js'
 import { compareDhBuilding } from '../fast/bridge/test/compare-dh-buildings.js'
 import { withPlants } from '../fast/bridge/test/plants.js'
 import { withScreens } from '../fast/bridge/test/random-blinds.js'
@@ -160,6 +160,15 @@ it.each([[0, 'published'], [2, 'closest'], [4, 'closest']])('offices with a vent
   expect(found.result).toBeLessThan(1e-6)
   expect(found.first).toBeUndefined()
   if (seed === 0) expect((await compareDhBuilding(by(profile))).result).toBeLessThan(1e-7)
+}, 60_000)
+
+// Each unit has a pump and pipes of its own (AMB-573). In 11 machines warm and cool the air of the first and only cool that of the second.
+it('offices with coils on water in two ventilation units agree with the library', async () => {
+  const [[, by]] = await Array.fromAsync(twoUnits(11, 1)), study = by('published'), found = await compareCepBuilding(study, 1e-6)
+  expect(found.library ?? found.reason).toBeUndefined()
+  expect(found.result).toBeLessThan(1e-6)
+  expect(found.first).toBeUndefined()
+  expect((await compareDhBuilding(study)).result).toBeLessThan(1e-7)
 }, 60_000)
 
 // Ceiling fans with a thermostat in 1, an office, and a fully automatic control in 2, a canteen (§8.32, AMB-659).

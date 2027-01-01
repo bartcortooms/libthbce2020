@@ -683,8 +683,10 @@ export const warmthOfCoils = ({ units }: Pick<OfficeVentilationResult, 'units'>)
 
 /** The coils of this unit that heat or cool the rooms, if any (AMB-658). */
 export const roomCoilsOf = ({ recirculation }: OfficeBalancedUnit): OfficeRoomCoils => recirculation?.coils ?? {};
+/** Whether water warms the air in this unit: fresh air, against frost, or for the rooms. */
+export const isWarmed = (unit: OfficeBalancedUnit) => (unit.preheating ?? unit.frostProtection ?? roomCoilsOf(unit).heating) !== undefined;
 /** Whether water warms or cools the air in this unit. */
-export const hasCoil = (unit: OfficeBalancedUnit) => (unit.preheating ?? unit.frostProtection ?? unit.precooling ?? roomCoilsOf(unit).heating ?? roomCoilsOf(unit).cooling) !== undefined;
+export const hasCoil = (unit: OfficeBalancedUnit) => isWarmed(unit) || (unit.precooling ?? roomCoilsOf(unit).cooling) !== undefined;
 
 /** The ventilation of one group through the year: `advance` takes the hours in order. */
 export function prepareOfficeVentilation(declaration: OfficeVentilation, rules: UnitRules = {}) {
@@ -704,6 +706,8 @@ export function prepareOfficeVentilation(declaration: OfficeVentilation, rules: 
   let lastHour = 0;
   return {
     /** What the other groups of each shared unit need to know before the hour. */
+    /** The units with a coil by their place among all balanced units, and whether water warms their air. */
+    withCoils: unitsOf(declaration).flatMap((unit, place) => hasCoil(unit) ? [{ place, isWarmed: isWarmed(unit) }] : []),
     onUnits: (now: OfficeVentilationHour) => units.flatMap(({ name, onUnit }) => name === undefined ? [] : [{ name, group: onUnit(now) }]),
     /** `shared` has all groups of each unit with `sharedAs`, by that name. */
     advance(now: OfficeVentilationHour, shared?: ReadonlyMap<string, GroupsOnUnit>) {

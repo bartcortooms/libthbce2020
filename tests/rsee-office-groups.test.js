@@ -29,7 +29,7 @@ it.each([['offices', text => text, text => text, ['unit-1'], 100], ['higher educ
   for (const value of await dhOf(two)) expect(value).toBeCloseTo(whole, 6)
 }, 90000)
 
-it('has no Cep when water warms the air in more than one unit of the same rooms, and one when it does so in one (AMB-573)', () => {
+it('gives each unit of the same rooms whose air water warms its own circuit, and refuses one circuit for two (AMB-573)', () => {
   const both = twoUnits(networkOffice()), pipes = both.lastIndexOf('<Distribution_CTA_Chaud_Collection>'), end = '</Distribution_CTA_Chaud_Collection><Is_Prechaud>1<'
   const first = both.slice(0, pipes) + both.slice(pipes).replace(/<Distribution_CTA_Chaud_Collection>.*?<\/Distribution_CTA_Chaud_Collection><Is_Prechaud>1</s, '<Is_Prechaud>0<')
   expect(both).toContain(end)
@@ -38,13 +38,18 @@ it('has no Cep when water warms the air in more than one unit of the same rooms,
     expect(ventilation.otherUnits).toHaveLength(1)
     expect(codes(approximated)).toContain('SEVERAL_UNITS')
   }
-  // The pipes of two coils are not read.
-  expect([twice, one].map(({ withoutCep }) => codes(withoutCep))).toEqual([['OFFICE_PREHEATING'], []])
+  expect([twice, one].map(({ withoutCep }) => codes(withoutCep))).toEqual([[], []])
+  const own = twice.declaration.officeEquipment.heating
+  expect(own.otherAirUnits).toEqual([own.airUnit])
+  expect(one.declaration.officeEquipment.heating).not.toHaveProperty('otherAirUnits')
+  // Without the pipes of one of them nothing of the heating is read.
+  const lost = both.slice(0, pipes) + both.slice(pipes).replace(/<Distribution_CTA_Chaud_Collection>.*?<\/Distribution_CTA_Chaud_Collection>/s, '')
+  expect(codes(importRseeOffice(lost).withoutCep)).toContain('OFFICE_HEATING')
   const checked = declaration => compileBioclimatic(declaration, teachingClimate(siteOf(declaration))).preflight, equipment = one.declaration.officeEquipment, { unit, otherUnits } = equipment.ventilation
-  expect(checked(one.declaration)).toMatchObject({ dh: { status: 'ready' }, thc: { status: 'ready' } })
+  for (const { declaration } of [twice, one]) expect(checked(declaration)).toMatchObject({ dh: { status: 'ready' }, thc: { status: 'ready' } })
   // One circuit is the water of one unit, in the DH as in the Cep.
   const coil = { preheating: unit.preheating ?? otherUnits[0].preheating }
-  for (const [ventilation, message] of [[{ unit: { ...unit, ...coil }, otherUnits: [{ ...otherUnits[0], ...coil }] }, /coils of one ventilation unit/], [{ unit: { ...unit, ...coil, sharedAs: 'both' }, otherUnits: [] }, /all of its groups/]]) {
+  for (const [ventilation, message] of [[{ unit: { ...unit, ...coil }, otherUnits: [{ ...otherUnits[0], ...coil }] }, /otherAirUnits for each other/], [{ unit: { ...unit, ...coil, sharedAs: 'both' }, otherUnits: [] }, /all of its groups/]]) {
     const declared = heating => ({ ...one.declaration, officeEquipment: { ...equipment, heating, ventilation: { ...equipment.ventilation, ...ventilation } } }), radiators = Object.fromEntries(Object.entries(equipment.heating).filter(([name]) => name !== 'airUnit'))
     expect(checked(declared(equipment.heating)).dh).toMatchObject({ status: 'unsupported', issues: [{ message: expect.stringMatching(message) }] })
     expect(checked(declared(radiators)).dh).toMatchObject({ status: 'ready' })

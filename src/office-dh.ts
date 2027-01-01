@@ -12,7 +12,7 @@ import { calculateOfficeDhMaximum, type OfficeDhMaximum } from './method/core/re
 import { ClimateZone } from './method/core/regulatory/types.js'
 import { resolveDhGroupInertia } from './method/core/thermal-model/dh-inertia.js'
 import { areAutomaticOpeningSettings } from './method/core/ventilation/automatic-bay-opening.js'
-import { prepareOfficeVentilation, roomCoilsOf, unitsOf } from './method/core/ventilation/office-ventilation.js'
+import { isWarmed, prepareOfficeVentilation, unitsOf } from './method/core/ventilation/office-ventilation.js'
 import { prepareOfficeCeilingFans } from './method/simulation/office-ceiling-fans.js'
 import { prepareOfficeHotWater } from './method/simulation/office-hot-water.js'
 import { requireOffice } from './method/simulation/office-hour.js'
@@ -24,6 +24,7 @@ import { PhotovoltaicDeclarationError, prepareBuildingPhotovoltaic } from './met
 import { CalculationMode } from './method/utils/constants.js'
 import { CarParkDeclarationError, prepareCarParks } from './method/core/car-park.js'
 import type { OfficeReversibleAirMachine } from './method/simulation/office-air-units.js'
+import { circuitsOfUnits, requireCircuitsOfUnits } from './method/simulation/office-unit-by-need.js'
 import { sharedHeatersOf } from './method/simulation/shared-heaters-of-offices.js'
 import type { OfficeAirWaterCircuits, OfficeRoomEmitter } from './method/simulation/office-circuits.js'
 import { prepareOfficeHeating, type OfficeHeating } from './method/simulation/office-heating.js'
@@ -131,19 +132,19 @@ export function prepareOfficeDh(input: BioclimaticDeclaration, building: Buildin
   const plan = { equipment, ...maximumOf(dhFiling, building, zone.isCooled), ...(energyUnsupported && { energyUnsupported }) }
   try {
     requireOffice(building)
-    requireWaterOfOneUnit(equipment)
+    requireWaterOfUnits(equipment)
     return plan
   } catch (error) {
     return { ...plan, unsupported: [{ code: 'DH_EQUIPMENT_UNSUPPORTED', inputPaths: ['building'], message: message(error) }] }
   }
 }
 
-/** Each unit has pipes of its own to its coils, and they carry the heat for all of its groups (§8.11, pp. 568 and 615, AMB-573). A group declares one circuit, so it can be that of one unit, which serves this group alone. The Cep has the same limits. */
-function requireWaterOfOneUnit({ heating, ventilation }: OfficeEquipment) {
-  const isDeclared = heating?.kind === 'AIR_TO_WATER_CIRCUITS' ? heating.airUnit?.warm !== undefined : (heating?.kind === 'HEAT_NETWORK' || heating?.kind === 'BOILER') && heating.airUnit !== undefined
-  const warmed = isDeclared ? unitsOf(ventilation).filter(unit => (unit.preheating ?? unit.frostProtection ?? roomCoilsOf(unit).heating) !== undefined) : []
-  if (warmed.length > 1) throw new Error('The DH is calculated when officeEquipment.heating.airUnit brings warm water to the coils of one ventilation unit. Each unit has pipes of its own to its coils (AMB-573).')
-  if (warmed[0]?.sharedAs !== undefined) throw new Error('The DH is not calculated when officeEquipment.heating.airUnit brings warm water to a shared ventilation unit. Its pipes carry the heat for all of its groups (AMB-573).')
+/** Each unit has pipes of its own to its coils, and they carry the heat for all of its groups (§8.11, pp. 568 and 615, AMB-573). A group declares them only for units that serve it alone. The Cep has the same limits. */
+function requireWaterOfUnits({ heating, ventilation }: OfficeEquipment) {
+  if (heating === undefined || circuitsOfUnits(heating).every(({ warm }) => warm === undefined)) return
+  const units = requireCircuitsOfUnits(ventilation, heating)
+  if (units.length > 1 && circuitsOfUnits(heating).some(({ warm }, i) => (warm !== undefined) !== isWarmed(units[i]!))) throw new Error('Each ventilation unit whose air water warms needs its own circuit of warm water, and each circuit its coil: see officeEquipment.heating.airUnit and otherAirUnits (AMB-573).')
+  if (units.some(unit => unit.sharedAs !== undefined && isWarmed(unit))) throw new Error('The DH is not calculated when officeEquipment.heating.airUnit brings warm water to a shared ventilation unit. Its pipes carry the heat for all of its groups (AMB-573).')
 }
 
 const circuit = ['flowControl', 'temperatureControl', 'pumpControl', 'designDropK', 'nominalFlowM3PerHour', 'residualFlowM3PerHour', 'pumpPowerW']
@@ -175,18 +176,25 @@ function requireEmitterKeys(emitter: OfficeRoomEmitter, path: string) {
   } else invalid(path + '.kind', "An emitter is a 'FAN_COIL', a 'HEATED_FLOOR', 'ELECTRIC' or 'SUPPLIED_AIR'.")
 }
 
+/** The declared circuits of the ventilation units with the path of each. */
+function circuitsToUnits<T>({ airUnit, otherAirUnits = [] }: { readonly airUnit?: T, readonly otherAirUnits?: readonly T[] }, path: string): readonly (readonly [string, T])[] {
+  if (!Array.isArray(otherAirUnits)) return invalid(path + '.otherAirUnits', 'List the circuits of the other ventilation units with a coil.')
+  return [...(airUnit === undefined ? [] : [[path + '.airUnit', airUnit] as const]), ...otherAirUnits.map((own: T, i: number) => [`${path}.otherAirUnits[${i}]`, own] as const)]
+}
+
 function requireCircuitKeys(heating: OfficeAirWaterCircuits, path: string) {
-  requireKeys(heating, ['kind', 'restart', 'machine', 'cooling', 'bufferFactor', 'emitters', 'commonPipes', 'airUnit'], path)
+  requireKeys(heating, ['kind', 'restart', 'machine', 'cooling', 'bufferFactor', 'emitters', 'commonPipes', 'airUnit', 'otherAirUnits'], path)
   requireKeys(heating.machine, ['identicalMachines', 'idleRatio', 'compressor', 'limits', 'performance'], path + '.machine')
   if (heating.cooling !== undefined) requireKeys(heating.cooling, ['machine', 'restart'], path + '.cooling')
   if (!Array.isArray(heating.emitters)) invalid(path + '.emitters', 'List the emitters of the rooms.')
   heating.emitters.forEach((emitter, i) => requireEmitterKeys(emitter, `${path}.emitters[${i}]`))
   if (heating.commonPipes !== undefined) requireKeys(heating.commonPipes, ['warm', 'cold'], path + '.commonPipes')
   for (const side of ['warm', 'cold'] as const) heating.commonPipes?.[side]?.forEach((pipes, i) => requireKeys(pipes, ['id', ...lengths, 'pumpControl', 'pumpPowerW'], `${path}.commonPipes.${side}[${i}]`))
-  if (heating.airUnit === undefined) return
-  requireKeys(heating.airUnit, ['warm', 'cold'], path + '.airUnit')
-  if (heating.airUnit.warm !== undefined) requireKeys(heating.airUnit.warm, [...circuit, 'pipes'], path + '.airUnit.warm')
-  if (heating.airUnit.cold !== undefined) requireKeys(heating.airUnit.cold, coldCircuit, path + '.airUnit.cold')
+  for (const [at, own] of circuitsToUnits(heating, path)) {
+    requireKeys(own, ['warm', 'cold'], at)
+    if (own.warm !== undefined) requireKeys(own.warm, [...circuit, 'pipes'], at + '.warm')
+    if (own.cold !== undefined) requireKeys(own.cold, coldCircuit, at + '.cold')
+  }
 }
 
 function requireAirUnitKeys(heating: OfficeReversibleAirMachine, path: string) {
@@ -218,14 +226,14 @@ function requireHeating(heating: OfficeHeating, emitter: OfficeEquipment['heatin
     if (heating.fans !== undefined) requireKeys(heating.fans, ['control', 'highSpeedW', 'middleSpeedW', 'lowSpeedW', 'veryLowSpeedW'], path + '.fans')
     checked('heating', () => prepareOfficeHeating(heating, emitter, group, site))
   } else if (heating.kind === 'HEAT_NETWORK') {
-    requireKeys(heating, ['kind', 'restart', 'substation', 'radiators', 'sharedPipes', 'airUnit', 'bufferFactor'], path)
+    requireKeys(heating, ['kind', 'restart', 'substation', 'radiators', 'sharedPipes', 'airUnit', 'otherAirUnits', 'bufferFactor'], path)
     requireKeys(heating.radiators, [...circuit, 'pipes'], path + '.radiators')
-    if (heating.airUnit !== undefined) requireKeys(heating.airUnit, circuit, path + '.airUnit')
+    for (const [at, own] of circuitsToUnits(heating, path)) requireKeys(own, circuit, at)
     checked('heating', () => prepareOfficeHeating(heating, emitter, group, site))
   } else if (heating.kind === 'BOILER') {
-    requireKeys(heating, ['kind', 'restart', 'boiler', 'constantWaterC', 'radiators', 'sharedPipes', 'airUnit', 'bufferFactor'], path)
+    requireKeys(heating, ['kind', 'restart', 'boiler', 'constantWaterC', 'radiators', 'sharedPipes', 'airUnit', 'otherAirUnits', 'bufferFactor'], path)
     requireKeys(heating.radiators, [...circuit, 'pipes'], path + '.radiators')
-    if (heating.airUnit !== undefined) requireKeys(heating.airUnit, circuit, path + '.airUnit')
+    for (const [at, own] of circuitsToUnits(heating, path)) requireKeys(own, circuit, at)
     checked('heating', () => prepareOfficeHeating(heating, emitter, group, site))
   } else if (heating.kind === 'AIR_TO_WATER') {
     requireKeys(heating, ['kind', 'restart', 'machine', 'location', 'bufferFactor', 'floor', 'cooling'], path)

@@ -31,6 +31,13 @@ describe('one hour of the network', () => {
     expect(hour.recovered.convective).toBeCloseTo((630 + 12.832944) / 2, 4)
     expect(hour.recovered.radiative).toBeCloseTo(hour.recovered.convective, 9)
   })
+  it('has pipes and a pump for each ventilation unit whose air it warms (pp. 568 and 615, AMB-573)', () => {
+    const units = [3000, 0, 3000].map((warmWh, i) => ({ isWarmed: i !== 1, warmWh, coldWh: 0 })), plant = prepare({ otherAirUnits: [circuit(1, 70)] }), hour = plant.advance(need(1, 5000, 6000, { airUnits: units }))
+    expect(hour.freshHeatWh).toBeCloseTo(12050, 6)
+    // 28.40351 Wh once more, as above. One pump for both would use 28.40351 × 2^(2/3) = 45.08777 in their place.
+    expect(hour.pumpsWh).toBeCloseTo(150.57375 + 28.40351, 4)
+    expect(plant.pipes(need(1, 5000, 6000, { airUnits: units })).freshHeatWh).toBeCloseTo(12050, 6)
+  })
   it('asks for the pipes and the coil too, which keeps the season of the heating open (Eq. 2499)', () => {
     // 5000 + 3000 + 1050 Wh. In an hour in which only the coil asks, nothing flows in the shared pipes.
     expect(prepare().advance(need(1, 5000, 3000)).freshHeatWh).toBeCloseTo(9050, 6)

@@ -1,8 +1,9 @@
 // What the Cep of offices in a study file needs beside their DH, as far as the library can calculate it: electric heaters, machines that warm the air of the rooms,
 // one machine for heating, cooling and hot water, machines behind several circuits, boilers or a heat network, with lifts, solar panels, car parks and bicycle parks.
-import { hasCoil, roomCoilsOf, unitsOf, type OfficeBalancedUnit } from './method/core/ventilation/office-ventilation.js'
+import { hasCoil, isWarmed, roomCoilsOf, unitsOf, type OfficeBalancedUnit } from './method/core/ventilation/office-ventilation.js'
 import type { OfficeEquipment, OfficeHeatingEmitter } from './method/simulation/office-dh.js'
 import type { OfficeAirMachineHeating, OfficeHeating } from './method/simulation/office-heating.js'
+import { circuitsOfUnits, unitsOnWater } from './method/simulation/office-unit-by-need.js'
 import { heaterIn } from './rsee-air-heating.js'
 import { officeAirUnitsOf } from './rsee-office-air-units.js'
 import { modeOf, modes } from './rsee-air-units.js'
@@ -107,21 +108,18 @@ const heatingOf = (records: Records, note: NoteOfPlant) => heatersOf(records, no
 export type OfficeEnergyGap = 'OFFICE_HEATING' | 'OFFICE_PREHEATING' | 'OFFICE_WATER' | 'OFFICE_COOLING' | 'OFFICE_AIR_TREATMENT' | 'OFFICE_UNIT_COILS' | 'OFFICE_LIFTS' | 'OFFICE_SOLAR_VALUES' | 'OFFICE_CAR_PARK_VALUES' | 'OFFICE_OTHER_PLANT'
 export type OfficeEnergyEquipment = Pick<OfficeEquipment, 'heating' | 'heatingEmitter' | 'hotWater' | 'carParks' | 'photovoltaic' | 'lifts'>
 
-/** The circuits that lead to the coils of the ventilation unit. */
-function waterOfCoils(heating: OfficeHeating | undefined) {
-  const several = heating?.kind === 'AIR_TO_WATER_CIRCUITS' ? heating.airUnit : undefined
-  return { several, warmWater: several?.warm !== undefined || ((heating?.kind === 'HEAT_NETWORK' || heating?.kind === 'BOILER') && heating.airUnit !== undefined) }
-}
-/** Whether the coils of the ventilation units have both their temperatures and their water. Of several units one can have coils (AMB-573). */
+/** Whether the coils of the ventilation units have both their temperatures and their water, each unit from circuits of its own (AMB-573). */
 function coilsOf(records: Records, units: readonly OfficeBalancedUnit[], heating: OfficeHeating | undefined) {
   const systems = records.list(records.zone, 'Ventilation_Mecanique_Collection', 'Ventilation_Mecanique'), without = (field: string) => systems.every(system => records.off(system, field))
-  const withCoils = systems.filter(system => !records.off(system, 'Is_Prechaud', 'Is_Antigel', 'Is_Prefroid')), unit = units.length > 1 && withCoils.length > 1 ? undefined : units.find(hasCoil)
-  const { several, warmWater } = waterOfCoils(heating), rooms = unit ? roomCoilsOf(unit) : {}, warmed = (unit?.preheating ?? rooms.heating) !== undefined, protects = unit?.frostProtection !== undefined
+  const count = (field: string) => systems.filter(system => !records.off(system, field)).length, number = (has: (unit: OfficeBalancedUnit) => boolean) => units.filter(has).length
+  const circuits = heating ? circuitsOfUnits(heating) : [], onWater = heating ? unitsOnWater({ unit: units[0] ?? 'NONE', otherUnits: units.slice(1) }, heating) : []
+  const reaches = (side: 'warm' | 'cold', has: (unit: OfficeBalancedUnit) => boolean) => circuits.length === Math.max(1, onWater.length) && circuits.every((own, i) => (own[side] !== undefined) === (onWater[i] !== undefined && has(onWater[i]!))) && onWater.filter(has).length === number(has)
+  const warms = (unit: OfficeBalancedUnit) => (unit.preheating ?? roomCoilsOf(unit).heating) !== undefined, cools = (unit: OfficeBalancedUnit) => (unit.precooling ?? roomCoilsOf(unit).cooling) !== undefined, protects = ({ frostProtection }: OfficeBalancedUnit) => frostProtection !== undefined
   return {
     // A coil that warms the supplied air needs its heat from the plant, and pipes to a coil need the coil.
-    preheating: (!heating || (warmed || protects) === warmWater) && (warmed || without('Is_Prechaud')),
-    frost: without('Is_Antigel') || (protects && (!heating || several?.warm !== undefined)),
-    cooling: without('Is_Prefroid') || ((unit?.precooling ?? rooms.cooling) !== undefined && several?.cold !== undefined),
+    preheating: (!heating || reaches('warm', isWarmed)) && (without('Is_Prechaud') || number(warms) === count('Is_Prechaud')),
+    frost: without('Is_Antigel') || (number(protects) === count('Is_Antigel') && (!heating || (heating.kind === 'AIR_TO_WATER_CIRCUITS' && reaches('warm', isWarmed)))),
+    cooling: without('Is_Prefroid') || (number(cools) === count('Is_Prefroid') && reaches('cold', cools)),
     humidity: without('Is_ChaudHR')
   }
 }
@@ -132,7 +130,7 @@ function followsRooms(records: Records, units: readonly OfficeBalancedUnit[], he
   const isBare = systems.every(system => records.off(system, 'Is_Prechaud', 'Is_Prefroid') && !records.any(system, 'Distribution_CTA_Chaud_Collection') && !records.child(system, 'Distribution_CTA_Froid'))
   if (!byNeed.length || (isBare && !roomsOfUnits(records).length)) return true
   const [unit] = byNeed, coils = roomCoilsOf(unit!), blown = heating?.kind === 'AIR_TO_WATER_CIRCUITS' ? heating.emitters.flatMap(emitter => emitter.kind === 'SUPPLIED_AIR' ? [emitter] : []) : []
-  return byNeed.length === 1 && unit!.sharedAs === undefined && blown.length > 0 && (['heating', 'cooling'] as const).every(side => blown.some(emitter => emitter[side] !== undefined) === (coils[side] !== undefined))
+  return byNeed.length === 1 && units.filter(hasCoil).length === 1 && unit!.sharedAs === undefined && blown.length > 0 && (['heating', 'cooling'] as const).every(side => blown.some(emitter => emitter[side] !== undefined) === (coils[side] !== undefined))
 }
 
 /** One machine for the rooms and the taps, of the only group of its zone. */
