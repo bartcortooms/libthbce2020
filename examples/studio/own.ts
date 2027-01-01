@@ -263,8 +263,19 @@ export const write = (own: Own) =>
     ...(own.decided?.length ? { decided: decisions.filter(key => own.decided!.includes(key)) } : {}),
     ...(Object.keys(own.partly ?? {}).length ? { partly: own.partly } : {})
   })
-/** The description without what is decided and whose it is: that changes no figure. */
-export const facts = (text: string) => write({ ...read(text), decided: [], partly: {}, example: undefined })
+const factsOf = new Map<string, string>()
+/**
+ * The description without what is decided and whose it is: that changes no figure. The name of every house on the page asks
+ * for it, many times at each drawing, and to read a drawn plan is to check it as a whole. So the last ones stay.
+ */
+export function facts(text: string) {
+  const known = factsOf.get(text)
+  if (known !== undefined) return known
+  const made = write({ ...read(text), decided: [], partly: {}, example: undefined })
+  if (factsOf.size >= 300) factsOf.delete(factsOf.keys().next().value!)
+  factsOf.set(text, made)
+  return made
+}
 /** The same description with a setting that the visitor knows, or no longer claims to know. */
 export function decide(text: string, key: Decision, yes = true) {
   const own = read(text),
