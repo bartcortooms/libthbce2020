@@ -112,9 +112,10 @@ describe('the year of a house with a floor downstairs and radiators upstairs', (
     expect(Math.max(...residuals)).toBeLessThan(1e-6)
   })
 
-  it('is refused by name in the fast calculation', async () => {
+  it('has the same result in the fast calculation', async () => {
     const fast = await loadFast()
-    for (const indicator of ['dh', 'cep']) expect(fast[indicator](mixed).reason).toContain('a heated floor and radiators on two circuits')
+    expect(fast.dh(mixed).dh).toBeCloseTo(report.dh.value, 5)
+    expect(fast.cep(mixed).cep).toBeCloseTo(report.cep.value, 2)
     expect(fast.bbio(mixed).bbio).toBeCloseTo(report.bbio.value, 6)
   })
 

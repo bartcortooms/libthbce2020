@@ -12,6 +12,7 @@ import { withStove } from './random-stove.js'
 import { withFans } from './random-fans.js'
 import { withSeveral } from './random-several.js'
 import { withPumps } from './random-pumps.js'
+import { withBuffer, withCircuits } from './random-tanks.js'
 import { summerOf, yearOf } from './weather.js'
 
 /** What the library has of an hour, in the columns of the fast calculation, and what counts as the size of a quantity. */
@@ -90,6 +91,7 @@ examples.instant = T.declaration(T.compile(instant, T.teachingClimate(T.siteOf(i
 const rooms = T.bioclimaticDeclaration(T.compile(T.exampleHouse('electric'), T.teachingClimate(T.siteOf(T.exampleHouse('electric')))))
 /** The full declaration of an example with the rooms of a random house in it, and equipment at random. `air`: `extract`, `humidity` or `balanced`, or any.
  *  `more` with the word `pumps`: also a heat pump for the rooms alone, an electric element in the tank of a heat pump, or hot water from the gas boiler.
+ *  With the word `buffer`: a buffer tank for the heating. With `circuits` beside `pumps`: radiators on a circuit of their own beside a heated floor.
  *  With the word `instant`: an electric heater without a tank. With `backup`: an electric heater behind a weak heat pump. With `several`: equal heat pumps in place of one. With `fans`: ceiling fans. With `blinds`: Venetian blinds, and `blinds at dusk` when every control goes by the light. With `stove`: a pellet stove beside electric heaters. With `heater`: a gas water heater. With `high`: at its own altitude, up to 1,500 m, and not at most at 390 m. */
 export const randomFull = (seed, air, more = '') => {
   const { house } = randomHouse(seed, rooms), { location } = house.building
@@ -101,6 +103,8 @@ export const randomFull = (seed, air, more = '') => {
   if (more.includes('heater')) return withGasWater(seed, full, examples)
   if (more.includes('stove')) withStove(seed, full, examples)
   const pumped = more.includes('pumps') ? withPumps(seed, full, examples) : full
+  if (more.includes('buffer')) withBuffer(seed, pumped)
+  if (more.includes('circuits')) withCircuits(seed, pumped)
   if (more.includes('fans')) withFans(seed, full)
   const helped = more.includes('backup') ? withBackup(seed, pumped) : pumped
   return more.includes('several') ? withSeveral(seed, helped) : helped

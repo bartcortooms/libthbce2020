@@ -131,9 +131,13 @@ describe('a year with a buffer tank', () => {
     for (const { bufferTank: tank } of report.hours.energy) expect(Math.abs(tank.residualWh)).toBeLessThan(1e-6)
   }, 60000)
 
-  it('is refused by the fast calculation, with its name', async () => {
-    const fast = await loadFast(), house = withTank(exampleGroundCooling(), 40), study = compile(house, climateOf(house))
-    for (const answer of [fast.cep(study), fast.dh(study)]) expect(JSON.stringify(answer)).toMatch(/a buffer tank for heating/)
+  it('has the same result in the fast calculation', async () => {
+    const fast = await loadFast(), house = withTank(exampleGroundCooling(), 40), study = compile(house, climateOf(house)), cep = fast.cep(study)
+    expect(fast.dh(study).dh).toBeCloseTo(floor.dh.value, 5)
+    expect(cep.cep).toBeCloseTo(floor.cep.value, 2)
+    // It counts the power at rest outside the heating season under the heating, and the library under the hot water (docs/fast.md).
+    const { heating, ecs } = floor.cep.detail.regulatoryFinal.byCarrier.electricity.importedByPost
+    expect(cep.bought.heating + cep.bought.hotWater).toBeCloseTo(heating + ecs, 2)
   })
 })
 
