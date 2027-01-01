@@ -792,10 +792,10 @@ describe('The files', () => {
             if (tells) await page.locator('#sheet [data-key="go-on"]').click()
             await calculated(page)
           },
-          // The figure of the building can come after that of the part on screen.
+          // The figure of the building can come after that of the part on screen, and an estimate (≈) before the exact one.
           bars = async () => {
             await page.waitForFunction(() =>
-              [...document.querySelectorAll('.twoBar > b')].every(value => value.textContent !== '…')
+              [...document.querySelectorAll('.twoBar > b')].every(value => !/^[…≈]/.test(value.textContent))
             )
             return page.locator('.twoBar > b').allInnerTexts()
           },
