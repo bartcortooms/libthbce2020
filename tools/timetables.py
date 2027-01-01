@@ -1,4 +1,4 @@
-"""Writes the timetables of teaching, restaurants, school canteens, sports halls, shops, libraries, crèches, changing rooms, hotels, health establishments and airports from the workbook of the ministry with the conventional scenarios. Needs Python 3 and openpyxl.
+"""Writes the timetables of teaching, restaurants, school canteens, sports halls, shops, libraries, crèches, changing rooms, hotels, health establishments, airports and industry from the workbook of the ministry with the conventional scenarios. Needs Python 3 and openpyxl.
 
 Get the workbook yourself: docs/sources.md has its address. Then, in this folder's parent:
 
@@ -10,7 +10,7 @@ import sys
 
 import openpyxl
 
-SHEETS = {4: "ENS_PRI", 5: "ENS_SEC", 7: "ENS_SUP", 26: "RES_SCO_1RJ_5J7", 27: "RES_SCO_3RJ_5J7", 25: "GYM_MUN", 13: "RES_CON", 14: "RES_1RJ-5J7", 15: "RES_2RJ-7J7", 16: "RES_2RJ-6J7", 28: "GYM_PRI", 17: "COM", 6: "MED", 12: "CRE", 18: "VES", 10: "HOT012_J", 11: "HOT345_J", 21: "SAN_J", 22: "AER"}
+SHEETS = {4: "ENS_PRI", 5: "ENS_SEC", 7: "ENS_SUP", 26: "RES_SCO_1RJ_5J7", 27: "RES_SCO_3RJ_5J7", 25: "GYM_MUN", 13: "RES_CON", 14: "RES_1RJ-5J7", 15: "RES_2RJ-7J7", 16: "RES_2RJ-6J7", 28: "GYM_PRI", 17: "COM", 6: "MED", 12: "CRE", 18: "VES", 10: "HOT012_J", 11: "HOT345_J", 21: "SAN_J", 22: "AER", 23: "IND_3x8", 24: "IND_8_18h"}
 FIRST_ROOM, ROWS_OF_ROOM = 141, 76
 
 days, years = {}, {}
@@ -24,7 +24,7 @@ def number(value):
     if value is None:
         return "null"
     if value == "0;5":
-        value = 0.5  # Text in cell J394 of GYM_MUN. The other rooms have the number 0.5 there (AMB-500).
+        value = 0.5  # Text in cells J394 of GYM_MUN and GYM_PRI and J242 of VES. The other rooms have the number 0.5 there (AMB-500).
     return repr(int(value)) if value == int(value) else repr(float(value))
 
 
@@ -105,10 +105,10 @@ for use, sheet in SHEETS.items():
     print(";\n")
 sys.stdout = out
 print("""/**
- * The conventional timetables of teaching (uses 4, 5 and 7), of restaurants (13 to 16), of shops (17), of libraries (6), of crèches (12), of changing rooms (18), of the day parts of hotels (10 and 11) and of health establishments (21), of airports (22), of school canteens (26 and 27) and of sports halls (25 and 28) of Annexe III Tableau 4 (p. 57). Written by
+ * The conventional timetables of teaching (uses 4, 5 and 7), of restaurants (13 to 16), of shops (17), of libraries (6), of crèches (12), of changing rooms (18), of the day parts of hotels (10 and 11) and of health establishments (21), of airports (22), of industry (23 and 24), of school canteens (26 and 27) and of sports halls (25 and 28) of Annexe III Tableau 4 (p. 57). Written by
  * tools/timetables.py. Do not edit.
  * @source ✅ Official scenarios workbook of 29 April 2026 (docs/sources.md), one sheet for each use,
- * with the decimals that it stores. No study has checked uses 4, 5, 6, 10 to 18, 21, 22 and 25 to 28 (AMB-471, AMB-483, AMB-500, AMB-662, AMB-664, AMB-666, AMB-668).
+ * with the decimals that it stores. No study has checked uses 4, 5, 6, 10 to 18 and 21 to 28 (AMB-471, AMB-483, AMB-500, AMB-662, AMB-664, AMB-666, AMB-668, AMB-670).
  */
 import { celsius } from '../../utils/units.js';
 import type { UseTimetables } from './use-timetables.js';

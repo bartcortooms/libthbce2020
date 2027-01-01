@@ -1,5 +1,5 @@
-// What a study file says of the windows beside a room of large volume, the hall of a sports building (uses 25 and 28) or a large sales area of a
-// shop (17): which rooms each of them lights (AMB-505 and AMB-665).
+// What a study file says of the windows beside a room of large volume, the hall of a sports building (uses 25 and 28), a large sales area of a
+// shop (17) or the production hall of industry (23 and 24): which rooms each of them lights (AMB-505, AMB-665 and AMB-671).
 import { isSportsUse } from './method/core/building/types.js'
 import { wrongWindowLights, type WindowLights } from './method/core/lighting/window-rooms.js'
 import { canHaveLargeRooms, hasLargeRoom, isLargeRoom, type RoomLightingInput } from './method/core/lighting/room-lighting.js'
@@ -15,7 +15,7 @@ export function windowLightsOf(item: XmlNode, where: string, { ledger, rooms }: 
   const wrong = (field: string, codes: string) => refuse('INVALID_FILE', where + '/' + field + ' ' + (ledger.text(item, field) ? 'is "' + ledger.text(item, field) + '"' : 'is missing') +
     '. It decides which rooms the window lights: ' + codes + ' (Annexe III Tableau 35, AMB-505).')
   const volume = choiceOf(ledger, item, 'Type_volume', [0, 1]), kind = choiceOf(ledger, item, 'Type_Baie', [0, 1, 2])
-  // A small shop has nothing to tell apart, and `checkHallWindows` refuses one with a large sales area.
+  // A group without a large room has nothing to tell apart, and `checkHallWindows` refuses one that has it.
   if (volume === undefined && !isSports(rooms) && !ledger.text(item, 'Type_volume')) return {}
   if (volume === 1) return { lights: 'OTHER_ROOMS' }
   if (volume !== 0) return wrong('Type_volume', '0 for the large room and 1 for the other rooms')
@@ -34,7 +34,7 @@ export function checkHallWindows({ rooms, envelope, mapped, approximated }: Zone
     const own = windows.filter(({ groupId }) => groupId === group.id)
     if (!isSports(rooms) && !hasLargeRoom(group.roomLighting.locals)) {
       const marked = own.filter(({ lights }) => lights !== undefined && lights !== 'OTHER_ROOMS').length
-      if (marked) approximated.add('NO_LARGE_ROOM', 'Windows of a shop that the file gives to a room of large volume (Baie/Type_volume 0), in a group without a sales area of more than 300 m². They light its other rooms here, because only such an area is a large volume (Annexe III p. 482, AMB-665).', marked)
+      if (marked) approximated.add('NO_LARGE_ROOM', 'Windows that the file gives to a room of large volume (Baie/Type_volume 0), in a group without a sales area of more than 300 m² or a production hall. They light its other rooms here, because only these are a large volume in a shop or in industry (Annexe III p. 482, AMB-665 and AMB-671).', marked)
       for (const window of own) delete window.lights
       continue
     }
@@ -46,7 +46,7 @@ export function checkHallWindows({ rooms, envelope, mapped, approximated }: Zone
     const lit = own.filter(({ lights }) => lights !== 'OTHER_ROOMS').length
     if (own.length) mapped.add('HALL_WINDOWS', 'Which rooms each window lights, from Baie/Type_volume and Type_Baie: the large room, evenly or not, or the other rooms. They share no daylight (Annexe III Tableau 35 and Eqs. 783 and 784, AMB-501 and AMB-505).', own.length)
     if (!lit && group.roomLighting.locals.some(({ type }) => isLargeRoom(type))) {
-      approximated.add('HALL_WITHOUT_DAYLIGHT', 'A sports hall or a large sales area that no window lights, as the file says (Baie/Type_volume is 0 for none of them). Its lamps then burn in every hour with people. If it does have windows, the file marks them wrongly and Bbio is too high (AMB-505).')
+      approximated.add('HALL_WITHOUT_DAYLIGHT', 'A sports hall, a large sales area or a production hall that no window lights, as the file says (Baie/Type_volume is 0 for none of them). Its lamps then burn in every hour with people. If it does have windows, the file marks them wrongly and Bbio is too high (AMB-505).')
     }
   }
 }

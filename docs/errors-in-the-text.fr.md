@@ -2,7 +2,7 @@
 
 Français · **[English](errors-in-the-text.md)**
 
-Cette page contient une erreur dans les [données météo](#une-erreur-dans-la-météo-de-la-zone-h1c) et 35 dans le texte. Ces 35 sont des endroits où la méthode publiée, l’annexe III de l’arrêté du 4 août 2021, ne peut pas être juste telle qu’elle est imprimée. **Nous les lisons comme des erreurs. À notre connaissance, aucune réponse officielle n’existe sur ces points.** Les raisons viennent du seul texte : une autre équation, une unité, un tableau, la phrase voisine ou la méthode de 2012. Les passages que l’on peut raisonnablement lire de deux façons sont des [doutes](../spec/DOUBTS.md) (en anglais) et ne figurent pas ici.
+Cette page contient une erreur dans les [données météo](#une-erreur-dans-la-météo-de-la-zone-h1c), une dans les [scénarios](#un-nombre-saisi-comme-du-texte-dans-les-scénarios) et 35 dans le texte. Ces 35 sont des endroits où la méthode publiée, l’annexe III de l’arrêté du 4 août 2021, ne peut pas être juste telle qu’elle est imprimée. **Nous les lisons comme des erreurs. À notre connaissance, aucune réponse officielle n’existe sur ces points.** Les raisons viennent du seul texte : une autre équation, une unité, un tableau, la phrase voisine ou la méthode de 2012. Les passages que l’on peut raisonnablement lire de deux façons sont des [doutes](../spec/DOUBTS.md) (en anglais) et ne figurent pas ici.
 
 Pour vérifier, ouvrez le [PDF du ministère](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf) ([édition utilisée](sources.md#the-order-of-4-august-2021-and-its-annexes)). Les numéros de page sont ceux imprimés en bas de page.
 
@@ -17,6 +17,15 @@ Celle-ci est dans les données, pas dans le texte. **Son effet sur de vraies ét
 - **Ce que fait l’Atelier.** Il a sa propre météo ouverte, au niveau de la mer. Avec les règles les plus proches des résultats officiels, il abaisse les températures d’été de H1c des mêmes 1,095 °C, et il le dit. Selon le texte, il ne le fait pas ([météo de la page](studio/files.md#weather-and-records)).
 
 Mesures du 30 décembre 2026, avec les règles [les plus proches des résultats officiels](official-results.fr.md). Nous déduisons la cause des chiffres et ne connaissons aucune réponse officielle.
+
+## Un nombre saisi comme du texte dans les scénarios
+
+Celle-ci est aussi dans les données. Le [classeur des scénarios](sources.md) du ministère contient le texte « 0;5 » au lieu du nombre 0,5 dans trois cellules : J242 de la feuille VES (vestiaires seuls, usage 18), et J394 de GYM_MUN et de GYM_PRI (établissements sportifs municipaux ou scolaires, et privés, usages 25 et 28). Chacune donne la part des occupants présents dans les vestiaires pendant la troisième semaine d’août. Les autres locaux de ces feuilles ont le nombre 0,5 cette semaine-là.
+
+- **Ce que nous calculons.** 0,5, dans les trois.
+- **Son effet.** Un programme qui lit ce texte comme 0 ou comme 1 laisse ce local vide ou plein pendant une semaine. Dans un bâtiment inventé pour chaque usage, le DH change d’au plus 0,7 % et le Bbio d’au plus 0,2 %. Les vestiaires seuls changent le plus.
+
+Mesuré le 1er janvier 2027.
 
 ## Les erreurs et leur effet
 

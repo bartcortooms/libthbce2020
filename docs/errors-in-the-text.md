@@ -2,7 +2,7 @@
 
 **[Français](errors-in-the-text.fr.md)** · English
 
-This page has one error in the [weather data](#an-error-in-the-weather-of-zone-h1c) and 35 in the text. The 35 are places where the printed method, Annexe III of the arrêté du 4 août 2021, cannot be right as it stands. **We read them as errors. We know of no official answer on any of them.** The reasons come from the text alone: another equation, a unit, a table, the sentence beside it, or the method of 2012. Places that can reasonably be read in two ways are [doubts](../spec/DOUBTS.md), and are not here.
+This page has one error in the [weather data](#an-error-in-the-weather-of-zone-h1c), one in the [scenarios](#a-number-typed-as-text-in-the-scenarios) and 35 in the text. The 35 are places where the printed method, Annexe III of the arrêté du 4 août 2021, cannot be right as it stands. **We read them as errors. We know of no official answer on any of them.** The reasons come from the text alone: another equation, a unit, a table, the sentence beside it, or the method of 2012. Places that can reasonably be read in two ways are [doubts](../spec/DOUBTS.md), and are not here.
 
 To check one, open the [ministry's PDF](https://rt-re-batiment.developpement-durable.gouv.fr/IMG/pdf/annexeiii_arrete_4_aout_2021_complet_compresse.pdf) ([edition used](sources.md#the-order-of-4-august-2021-and-its-annexes)). Its page numbers are those printed at the foot of the page.
 
@@ -17,6 +17,15 @@ This one is in the data and not in the text. **It has a larger effect on real st
 - **What the Atelier does.** It has its own open weather, at sea level. With the rules closest to official results it lowers the summer temperatures of H1c by the same 1.095 °C, and says so. By the text it does not ([weather of the page](studio/files.md#weather-and-records)).
 
 Measured on 30 December 2026 with the rules [closest to official results](official-results.md). We deduce the cause from the numbers, and know of no official answer.
+
+## A number typed as text in the scenarios
+
+This one is also in the data. The ministry's [workbook of scenarios](sources.md) has the text « 0;5 » in place of the number 0.5 in three cells: J242 of the sheet VES (changing rooms alone, use 18), and J394 of GYM_MUN and GYM_PRI (municipal or school sports buildings and private ones, uses 25 and 28). Each is the share of the people who come to the changing rooms in the third week of August. The other rooms of these sheets have the number 0.5 in that week.
+
+- **What we calculate.** 0.5, in all three.
+- **Its effect.** A program that takes the text for 0 or for 1 has that room empty or full for a week. In one invented building for each use, this moves the DH by at most 0.7 % and the Bbio by at most 0.2 %. Changing rooms alone change most.
+
+Measured on 1 January 2027.
 
 ## Errors and their effect
 

@@ -61,6 +61,8 @@ export enum UsageType {
   CHANGING_ROOMS = 18, // Vestiaires seuls
   HEALTH_DAY = 21, // Etablissements de santé (partie jour)
   AIRPORT = 22, // Aérogares
+  INDUSTRY_THREE_SHIFTS = 23, // Industries ou artisanats 3x8h
+  INDUSTRY_DAY = 24, // Industries ou artisanats 8h à 18h
   PRIVATE_SPORTS_FACILITY = 28, // Etablissements sportifs privés
   // Additional types exist in full regulation
 }

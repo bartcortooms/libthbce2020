@@ -1,7 +1,7 @@
 /**
- * The highest Cep and Cep,nr of restaurants, shops, libraries, crèches, changing rooms, the day parts of hotels and health establishments, airports, sports halls and school canteens, for permits from 1 May 2026. That of homes is in the calculators of their maxima.
- * @source ✅ Annexe à l'article R.172-4, II.II and III.II.6, 10 to 18, 21, 22 and 25 to 28: the table of the means, and Mcgéo, Mcsurf_tot and Mccat of each use. Mccombles, Mcsurf_moy and, from July 2026, McHSP are 0.
- * The edition from 1 May 2026 and the one from 1 July 2026 have the same values (AMB-646, AMB-643, AMB-662, AMB-664, AMB-666 and AMB-668).
+ * The highest Cep and Cep,nr of restaurants, shops, libraries, crèches, changing rooms, the day parts of hotels and health establishments, airports, industry, sports halls and school canteens, for permits from 1 May 2026. That of homes is in the calculators of their maxima.
+ * @source ✅ Annexe à l'article R.172-4, II.II and III.II.6, 10 to 18 and 21 to 28: the table of the means, and Mcgéo, Mcsurf_tot and Mccat of each use. Mccombles, Mcsurf_moy and, from July 2026, McHSP are 0.
+ * The edition from 1 May 2026 and the one from 1 July 2026 have the same values (AMB-646, AMB-643, AMB-662, AMB-664, AMB-666, AMB-668 and AMB-670).
  */
 import { UsageType } from '../building/types.js';
 import { getAltitudeBand } from './climate-zones.js';
@@ -19,6 +19,8 @@ interface Means {
   readonly noise?: number | readonly number[];
   /** Mcsurf_tot. The text divides it by Cep,nr_maxmoyen for both. */
   readonly area?: AreaTerm;
+  /** The same for a building on a classed heat network with a permit before 2028. Only industry by day has it (p. 56, AMB-670). */
+  readonly areaOnClassedNetwork?: AreaTerm;
 }
 const ceilings: Partial<Record<UsageType, Means>> = {
   [UsageType.RESTAURANT_ALL_DAY]: {
@@ -112,6 +114,24 @@ const ceilings: Partial<Record<UsageType, Means>> = {
       '>800m': [0.05, 0.1, -0.05, 0, 0.05, 0.15, 0.15, 0],
     },
   },
+  [UsageType.INDUSTRY_THREE_SHIFTS]: {
+    cep: 365, cepNr: 290,
+    geography: {
+      '<400m': [0.05, 0.05, 0.1, -0.05, 0, 0.05, 0.15, 0.15],
+      '400-800m': [0.05, 0.05, 0.1, 0, 0.05, 0.05, 0.1, 0.1],
+      '>800m': [0.1, 0.15, 0.15, 0.05, 0.1, 0.05, 0.1, 0.05],
+    },
+    area: { amount: 15, perM2: 0.003, upToM2: 5000 },
+  },
+  [UsageType.INDUSTRY_DAY]: {
+    cep: 116, cepNr: 94,
+    geography: {
+      '<400m': [0.05, 0.1, 0.1, -0.05, 0, 0, 0.2, 0.15],
+      '400-800m': [0.15, 0.15, 0.2, 0.05, 0.1, 0.05, 0.15, 0.1],
+      '>800m': [0.25, 0.3, 0.3, 0.2, 0.2, 0.1, 0.2, 0.1],
+    },
+    area: { amount: 265, perM2: 0.053, upToM2: 5000 }, areaOnClassedNetwork: { amount: 365, perM2: 0.073, upToM2: 5000 },
+  },
   [UsageType.SHOP]: {
     cep: 182, cepNr: 163,
     geography: {
@@ -157,13 +177,16 @@ const ceilings: Partial<Record<UsageType, Means>> = {
 
 export interface EnergyCeilingOfUse { readonly base: number; readonly maximum: number; readonly geography: number; readonly noise: number; readonly area: number }
 
-/** Undefined for a use that is not in this file. */
-export function cepCeilingsOfUse(usage: UsageType, { climateZone, altitude, category, areaM2 }: PlaceOfCeiling): Readonly<Record<'cep' | 'cepNr', EnergyCeilingOfUse>> | undefined {
+/** Whether a heat network changes the maxima of a use, and until which permit. */
+export const networkCounts = (usage: UsageType, permitDepositDate: string): boolean => ceilings[usage]?.areaOnClassedNetwork !== undefined && permitDepositDate < '2028-01-01';
+
+/** Undefined for a use that is not in this file. `onClassedNetwork` is for a permit before 2028. */
+export function cepCeilingsOfUse(usage: UsageType, { climateZone, altitude, category, areaM2, onClassedNetwork = false }: PlaceOfCeiling & { readonly onClassedNetwork?: boolean }): Readonly<Record<'cep' | 'cepNr', EnergyCeilingOfUse>> | undefined {
   const found = ceilings[usage];
   if (found === undefined) return undefined;
   requireCategory(usage, found.noise !== undefined, category);
   const place = placeInZones(climateZone), geography = found.geography[getAltitudeBand(altitude)][place]!;
-  const noise = category !== 3 ? 0 : typeof found.noise === 'object' ? found.noise[place]! : found.noise ?? 0, area = areaTermOf(found.area, found.cepNr, areaM2, usage);
+  const noise = category !== 3 ? 0 : typeof found.noise === 'object' ? found.noise[place]! : found.noise ?? 0, area = areaTermOf(onClassedNetwork ? found.areaOnClassedNetwork ?? found.area : found.area, found.cepNr, areaM2, usage);
   const factor = add(add(add(decimal(1), decimal(geography)), decimal(noise)), area);
   const of = (base: number) => ({ base, geography, noise, area: project(area), maximum: project(multiply(decimal(base), factor)) });
   return { cep: of(found.cep), cepNr: of(found.cepNr) };

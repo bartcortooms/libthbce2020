@@ -51,7 +51,7 @@ const FAMILIES = {
   [UsageType.OFFICE]: offices, [UsageType.LIBRARY]: offices, [UsageType.HOTEL_DAY]: offices, [UsageType.LARGE_HOTEL_DAY]: offices, [UsageType.HEALTH_DAY]: offices,
   [UsageType.PRIMARY_EDUCATION]: teaching, [UsageType.SECONDARY_EDUCATION_DAY]: teaching, [UsageType.HIGHER_EDUCATION]: teaching, [UsageType.DAY_NURSERY]: teaching,
   [UsageType.RESTAURANT_ALL_DAY]: restaurants, [UsageType.RESTAURANT_ONE_MEAL]: restaurants, [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: restaurants, [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: restaurants, [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: restaurants, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: restaurants,
-  [UsageType.SPORTS_FACILITY]: others, [UsageType.PRIVATE_SPORTS_FACILITY]: others, [UsageType.SHOP]: others, [UsageType.CHANGING_ROOMS]: others, [UsageType.AIRPORT]: others,
+  [UsageType.SPORTS_FACILITY]: others, [UsageType.PRIVATE_SPORTS_FACILITY]: others, [UsageType.SHOP]: others, [UsageType.CHANGING_ROOMS]: others, [UsageType.AIRPORT]: others, [UsageType.INDUSTRY_THREE_SHIFTS]: others, [UsageType.INDUSTRY_DAY]: others,
 } satisfies Partial<Record<UsageType, BlindFamily>>;
 /** The uses whose family is transcribed. */
 export type UsageWithBlinds = keyof typeof FAMILIES;

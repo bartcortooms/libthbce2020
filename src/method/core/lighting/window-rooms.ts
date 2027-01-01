@@ -14,7 +14,7 @@ export type WindowLights = typeof WINDOW_LIGHTS[number];
 
 interface LightingWindow { readonly id: string; readonly groupId: string; readonly inclination: Degrees; readonly lights?: WindowLights }
 
-const CHOICES = 'Choose LARGE_ROOM if the window lights the large room (a sports hall, or a sales area of more than 300 m²), OTHER_ROOMS if it lights any other room, such as a changing room, '
+const CHOICES = 'Choose LARGE_ROOM if the window lights the large room (a sports hall, a sales area of more than 300 m², or the production hall of industry), OTHER_ROOMS if it lights any other room, such as a changing room, '
   + 'or LARGE_ROOM_EVENLY if it is one of the roof windows that are spread evenly over it.';
 /** ✅ Annexe III pp. 232 and 233, the note: below 60° a surface counts as horizontal. Page 230 says 0°, but p. 492 counts the glass of saw-tooth roofs too (AMB-502). */
 const inRoof = ({ inclination }: LightingWindow): boolean => getRawValue(inclination) < 60;
@@ -25,7 +25,7 @@ function problemOf(window: LightingWindow, inGroup: readonly LightingWindow[], r
   if (lights === undefined) return `say in \`lights\` which rooms this window lights. ${CHOICES}`;
   if (!WINDOW_LIGHTS.includes(lights)) return `\`lights\` has the unknown value ${String(lights)}. ${CHOICES}`;
   if (lights === 'OTHER_ROOMS') return halls.length < rooms.length ? undefined : 'its group has only a large room, so there are no other rooms to light. Choose LARGE_ROOM, or add the other rooms to roomLighting.';
-  if (halls.length === 0) return 'its group has no room of the type SPORTS_HALL or LARGE_SALES_AREA. Choose OTHER_ROOMS, or add the large room to roomLighting.';
+  if (halls.length === 0) return 'its group has no room of the type SPORTS_HALL, LARGE_SALES_AREA or PRODUCTION_HALL. Choose OTHER_ROOMS, or add the large room to roomLighting.';
   if (lights === 'LARGE_ROOM') return undefined;
   if (!inRoof(window)) return 'only a roof window, with an inclination below 60°, can light a large room evenly (Annexe III pp. 230 and 232). Choose LARGE_ROOM.';
   if (inGroup.some(other => other.lights === 'LARGE_ROOM' && inRoof(other))) {
@@ -37,15 +37,15 @@ function problemOf(window: LightingWindow, inGroup: readonly LightingWindow[], r
 
 /**
  * The first window of the group whose `lights` is missing or cannot be right, with its place in the envelope. Only a use with rooms of large volume has
- * this field, and a shop without one may leave it out. A hall without windows is allowed: it has no daylight (note to Eq. 784).
+ * this field, and a shop or industry without one may leave it out. A hall without windows is allowed: it has no daylight (note to Eq. 784).
  */
 export function wrongWindowLights(windows: readonly LightingWindow[], group: { readonly id: string; readonly roomLighting?: RoomLightingInput }, usage: UsageType): { readonly index: number; readonly message: string } | undefined {
   const inGroup = windows.filter(({ groupId }) => groupId === group.id), large = canHaveLargeRooms(usage);
-  // A small shop has nothing to tell apart.
+  // A small shop, or the offices of industry, have nothing to tell apart.
   if (large && !isSportsUse(usage) && inGroup.every(({ lights }) => lights === undefined) && !hasLargeRoom(group.roomLighting?.locals ?? [])) return undefined;
   for (const window of inGroup) {
     const problem = large ? problemOf(window, inGroup, group.roomLighting?.locals ?? [])
-      : window.lights === undefined ? undefined : `leave out \`lights\`. Only the windows of a sports hall (uses 25 and 28) and of a shop (17) say which rooms they light, not those of use ${String(usage)}.`;
+      : window.lights === undefined ? undefined : `leave out \`lights\`. Only the windows of a sports hall (uses 25 and 28), of a shop (17) and of industry (23 and 24) say which rooms they light, not those of use ${String(usage)}.`;
     if (problem !== undefined) return { index: windows.indexOf(window), message: `Window '${window.id}': ${problem}` };
   }
   return undefined;
