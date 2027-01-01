@@ -1,7 +1,7 @@
 //! The use of energy of buildings with several groups: whole years of the specification. Everything goes in as numbers, by the layout of `flat_building_cep.rs`.
 
 mod common;
-use common::{a_network_for_each, air_unit_rooms, air_units, block_boiler, block_generation, boiler_behind, cells, heat_pump, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, joined, lines, list, listed, near, num, one_machine_for_air_and_water, part_unit, read, room_kinds, second_heaters, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use common::{a_network_for_each, air_unit_rooms, air_units, block_boiler, block_generation, boiler_behind, cells, heat_pump, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, joined, lines, list, listed, near, num, one_machine_for_air_and_water, plant_of_several_uses, quiet_plant, part_unit, read, room_kinds, second_heaters, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
 use thbce::{boiler::*, flat::Desk, flat_building_cep::{LOOK_BUILDING, LOOK_GROUP, VERSION}, heat_pump::*, json::Json, pipes::{tap_correction, weekly_litres, Bath}, schedule};
 
 const BUILDINGS: &str = "../../spec/year/buildings";
@@ -2835,4 +2835,73 @@ fn collectors_behind_a_hill() {
     assert_eq!(open, flat);
     assert_eq!(closed, seasonal);
     assert!(closed[5] > open[5] + 1.0);
+}
+
+/// The block of flats and the office on one boiler outside with one tank, each a zone with timetables of its own, and no pipes that they share.
+/// - Each asks what it asks with such a boiler for itself, so the two sums are those of the two alone, and the order of the zones does not matter. The rules for the boilers of homes leave it alone.
+/// - If the groups cannot be shut off alone, each has the season of the boiler (Eqs. 839 to 841, pp. 554 and 555).
+/// - 320 W of a tank inside go to the groups by floor area (Eqs. 988 and 989, p. 666): the block and the office ask for as much heat as with a loop that loses their part.
+/// - A car park for both is one for each use (p. 1323), and each uses what it uses alone.
+#[test]
+fn homes_and_an_office_on_one_plant() {
+    let mut s = site();
+    let tail = 1 + block_generation([0.0, 1.0], &block_boiler()).len() + 1 + 2 + 5;
+    let homes = block(&mut s, &[0.0, 0.0]);
+    let homes = homes[2..homes.len() - tail].to_vec();
+    let w = office();
+    let v = work(&mut s, &read(&format!("{BUILDINGS}/{OFFICE}-house.json")), &w);
+    let own = joined(&[&[1.0; 3], &small_tank_and_radiators(480.0, w.litres, w.plugs), &[0.0]]);
+    let at = v.windows(own.len()).position(|x| x == own).unwrap();
+    let pipes = [2.0, 2.0, 0.0, 55.0, 45.0, 10.0, 20.0, 15.0, -9.5, 1.5, 0.08, 0.0, 100.0, 0.25, 0.0, 0.0, 1.0];
+    let desks = joined(&[&v[2..at], &[0.0, 0.0], &pipes, &[w.litres, 53.0, 3.0, 0.0, 1.0], &v[at + own.len()..v.len() - 8]]);
+    let mut run = |zones: &[&[f64]], plant: &[f64], parks: &[f64]| {
+        let groups: usize = zones.iter().map(|z| if z.len() == homes.len() { 2 } else { 1 }).sum();
+        let v = joined(&[&[VERSION, zones.len() as f64], &zones.concat(), plant, &[0.0, 0.0], parks, &[0.0, 1.0], &[500.0, 1250.0].repeat(groups)]);
+        // The season of each group, the numbers of the generation, and all.
+        let a = s.run(&v);
+        let seasons: Vec<f64> = (0..groups).map(|k| a[29 + 7 * k]).collect();
+        (seasons, a[28 + 7 * groups..][..10].to_vec(), a)
+    };
+    let (flats, work) = (&homes[..], &desks[..]);
+    let one = run(&[flats], &plant_of_several_uses(&[0.0, 1.0], false), &[0.0]);
+    let other = run(&[work], &plant_of_several_uses(&[0.0], false), &[0.0]);
+    let both = run(&[flats, work], &plant_of_several_uses(&[0.0, 1.0, 2.0], false), &[0.0]);
+    let turned = run(&[work, flats], &plant_of_several_uses(&[0.0, 1.0, 2.0], false), &[0.0]);
+    println!("homes and an office on one plant: {:?} and {:?} make {:?}", one.1, other.1, both.1);
+    assert_eq!(both.0, [&one.0[..], &other.0].concat());
+    for k in [0, 2] {
+        near(both.1[k], one.1[k] + other.1[k], 1e-9);
+        assert!(one.1[k] > 1000.0 && other.1[k] > 100.0);
+    }
+    for (a, b) in both.1.iter().zip(&turned.1).chain(both.2[..28].iter().zip(&turned.2[..28])) {
+        near(*a, *b, 1e-9);
+    }
+    let connected = run(&[flats, work], &plant_of_several_uses(&[0.0, 1.0, 2.0], true), &[0.0]);
+    println!("seasons {:?} {:?}, connected {:?} {}", one.0, other.0, connected.0, connected.1[7]);
+    assert!(connected.0.iter().all(|h| *h == connected.1[7]) && both.0.iter().all(|h| *h <= connected.1[7]) && both.0[0] != both.0[2]);
+
+    let (quiet_flats, quiet_work) = (common::without_draws(flats), common::without_draws(work));
+    let inside = run(&[&quiet_flats, &quiet_work], &quiet_plant(&[0.0, 1.0, 2.0], true, 0.0), &[0.0]);
+    let metres = 320.0 * 480.0 / 960.0 / 30.5;
+    let mut parts = |metres: f64| run(&[&quiet_flats], &quiet_plant(&[0.0, 1.0], false, metres), &[0.0]).1[0] + run(&[&quiet_work], &quiet_plant(&[0.0], false, metres), &[0.0]).1[0];
+    let (by_hand, none) = (parts(metres), parts(0.0));
+    println!("heat asked with a tank inside {}, with loops that lose as much {by_hand}, with neither {none}", inside.1[0]);
+    near(inside.1[0], by_hand, 1e-3);
+    assert!(by_hand < none - 300.0);
+
+    let parks = [[0.0, 1.0, 20.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0], [2.0, 1.0, 10.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0]];
+    let mut park = |which: &[&[f64]]| {
+        let a = run(&[flats, work], &plant_of_several_uses(&[0.0, 1.0, 2.0], false), &joined(&[&[which.len() as f64], &which.concat()])).2;
+        let n = a.len() - 3;
+        (a[n - 2 * which.len()..n].to_vec(), a[0])
+    };
+    let (desks_park, homes_park, two) = (park(&[&parks[0]]), park(&[&parks[1]]), park(&[&parks[0], &parks[1]]));
+    println!("a car park of two uses: {two:?}");
+    assert_eq!(two.0, [desks_park.0, homes_park.0].concat());
+    near(two.1 - both.2[0], desks_park.1 + homes_park.1 - 2.0 * both.2[0], 1e-9);
+    near(two.1 - both.2[0], 2.3 * two.0.iter().sum::<f64>() / both.2[2], 1e-9);
+
+    s.rules = s.desk.rules("specification,BOILER_HEAT_BY_SERVICE=closest,BOILER_EFFICIENCY_IN_USE=closest").unwrap();
+    let v = joined(&[&[VERSION, 2.0], flats, work, &plant_of_several_uses(&[0.0, 1.0, 2.0], false), &[0.0; 4], &[1.0], &[500.0, 1250.0].repeat(3)]);
+    assert_eq!(s.run(&v), both.2);
 }
