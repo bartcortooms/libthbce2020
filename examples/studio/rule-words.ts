@@ -459,6 +459,42 @@ const noAssumedWater = ({ offices = [] }: Ruled) =>
     )
   )
 
+type Parts = typeof hasPart
+/** What warms the rooms in the DH: in the heated volume, and no boiler behind a heat pump, which follows the text there. */
+const warmsInDh: Parts = (study, fits) =>
+  anywhere(
+    componentsOf(study).filter(part => !anywhere(part, ({ boilerBackup }) => boilerBackup !== undefined)),
+    part => part.location === 'HEATED_VOLUME' && fits(part)
+  )
+const waterAtFullLoad = (has: Parts) => (study: Ruled) =>
+  rule(
+    has(study, ({ kind, service }) => boilers.includes(kind) && service === 'HEATING_AND_ECS'),
+    L(
+      'Hors saison de chauffage, la chaudière fait l’eau chaude à pleine puissance, puis s’arrête. Dans le texte, elle tourne à puissance réduite et perd moins de chaleur.',
+      'Outside the heating season the boiler makes hot water at full power and then rests. In the text it runs at part load and loses less heat.'
+    )
+  )
+const heatOfBoiler = (has: Parts) => (study: Ruled) =>
+  rule(
+    has(
+      study,
+      ({ kind, service, location }) =>
+        kind === 'NATURAL_GAS_CONDENSING_BOILER' && service === 'HEATING_AND_ECS' && location === 'HEATED_VOLUME'
+    ),
+    L(
+      'Quand la chaudière fait l’eau chaude, une plus grande part de ses pertes réchauffe les pièces. Dans le texte, cette part est la même que pour le chauffage : 30 %.',
+      'When the boiler makes hot water, a larger part of its losses warms the rooms. In the text that part is the same as for the heating: 30 %.'
+    )
+  )
+const efficiencyOfBoiler = (has: Parts) => (study: Ruled) =>
+  rule(
+    has(study, ({ kind }) => kind === 'NATURAL_GAS_CONDENSING_BOILER'),
+    L(
+      'Le rendement de la chaudière suit un peu autrement la température de l’eau et la puissance. L’eau peut être aussi peu chaude que le fabricant l’indique. Dans le texte, elle a au moins 30 °C.',
+      'The efficiency of the boiler follows the temperature of the water and the load a little differently. The water may be as cool as the maker states. In the text it has at least 30 °C.'
+    )
+  )
+
 type Id = keyof typeof officialDifferences
 /** The sentence of a rule, for a building in which it can change something, or the rule whose sentence says it too. */
 type Said = ((study: Ruled) => readonly string[]) | { readonly saidWith: Id }
@@ -587,6 +623,9 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     WIND_SECTOR_LIMIT: sectorLimit,
     ROOF_WINDOWS_IN_WIND_SECTORS: roofWindowsInWind,
     LAMPS_WARM_NEXT_HOUR: lampsNextHour,
+    HOT_WATER_AT_FULL_LOAD: waterAtFullLoad(warmsInDh),
+    BOILER_HEAT_BY_SERVICE: heatOfBoiler(warmsInDh),
+    BOILER_EFFICIENCY_IN_USE: efficiencyOfBoiler(warmsInDh),
     SEASON_AT_8_UTC: seasonHour
   },
   cep: {
@@ -634,34 +673,9 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
         'The heating follows the start and the end of the season within the hour. In the text it waits for the next day.'
       )
     ],
-    HOT_WATER_AT_FULL_LOAD: study =>
-      rule(
-        hasPart(study, ({ kind, service }) => boilers.includes(kind) && service === 'HEATING_AND_ECS'),
-        L(
-          'Hors saison de chauffage, la chaudière fait l’eau chaude à pleine puissance, puis s’arrête. Dans le texte, elle tourne à puissance réduite et perd moins de chaleur.',
-          'Outside the heating season the boiler makes hot water at full power and then rests. In the text it runs at part load and loses less heat.'
-        )
-      ),
-    BOILER_HEAT_BY_SERVICE: study =>
-      rule(
-        hasPart(
-          study,
-          ({ kind, service, location }) =>
-            kind === 'NATURAL_GAS_CONDENSING_BOILER' && service === 'HEATING_AND_ECS' && location === 'HEATED_VOLUME'
-        ),
-        L(
-          'Quand la chaudière fait l’eau chaude, une plus grande part de ses pertes réchauffe les pièces. Dans le texte, cette part est la même que pour le chauffage : 30 %.',
-          'When the boiler makes hot water, a larger part of its losses warms the rooms. In the text that part is the same as for the heating: 30 %.'
-        )
-      ),
-    BOILER_EFFICIENCY_IN_USE: study =>
-      rule(
-        hasPart(study, ({ kind }) => kind === 'NATURAL_GAS_CONDENSING_BOILER'),
-        L(
-          'Le rendement de la chaudière suit un peu autrement la température de l’eau et la puissance. L’eau peut être aussi peu chaude que le fabricant l’indique. Dans le texte, elle a au moins 30 °C.',
-          'The efficiency of the boiler follows the temperature of the water and the load a little differently. The water may be as cool as the maker states. In the text it has at least 30 °C.'
-        )
-      ),
+    HOT_WATER_AT_FULL_LOAD: waterAtFullLoad(hasPart),
+    BOILER_HEAT_BY_SERVICE: heatOfBoiler(hasPart),
+    BOILER_EFFICIENCY_IN_USE: efficiencyOfBoiler(hasPart),
     BOILER_ELECTRICITY_ON_ONE_LINE: study =>
       rule(
         hasPart(study, ({ kind }) => boilers.includes(kind)),
