@@ -835,6 +835,49 @@ fn a_buffer_tank_beside_one_for_hot_water() {
     near(off[5], without[5], 0.02);
 }
 
+/// A heated floor and radiators in one home, each on a circuit of its own (pp. 519 to 524, 597, 598 and 656), on one heat pump that also warms a tank for hot water, without and with a buffer tank before both.
+/// As equipment of the home, and as parts of the group on a generation. Two halves of one circuit are that circuit.
+#[test]
+fn a_floor_and_radiators_on_one_heat_pump() {
+    let mut s = conventional();
+    let rooms = Rooms::of(&s);
+    let plain = home_with_a_heat_pump();
+    let one = [(1.0, plain.pipes.clone())];
+    let halves = [0.5, 0.5].map(|part| {
+        let mut p = plain.pipes.clone();
+        p[9..13].iter_mut().for_each(|x| *x *= part);
+        (part, p)
+    });
+    let both = common::floor_and_radiators(0.4);
+    let mut of = |circuits: &[(f64, Vec<f64>)], buffer: Option<&[f64]>| {
+        let home = common::home_with_a_buffer(&plain, circuits, buffer);
+        let a = rooms.own(&mut s, &home.own);
+        let b = rooms.building(&mut s, &common::group_of_circuits(&home, circuits, rooms.emitter[5]), &home.generation, &[0.0]);
+        for (x, y) in a[..28].iter().zip(&b) {
+            near(*x, *y, 1e-9);
+        }
+        a
+    };
+    let heating = [None, Some(&common::BUFFER[..])].map(|buffer| {
+        let [one, halves, both] = [&one[..], &halves, &both].map(|c| of(c, buffer));
+        println!("a floor and radiators, buffer tank {}: {:?}", buffer.is_some(), &both[..11]);
+        for (x, y) in one[..28].iter().zip(&halves) {
+            near(*x, *y, 1e-9);
+        }
+        [one[3], both[3]]
+    });
+    // The same as the home with a network of its own, kind 1, if nothing stands between.
+    near(heating[0][0], rooms.own(&mut s, &plain.own)[3], 1e-12);
+    // The cooler water of the floor mixes with that of the radiators, which helps the heat pump. Behind the tank its temperature is that of the tank, with both.
+    assert!(heating[0][1] < heating[0][0] - 0.05 && heating[1][1] > heating[0][1] + 1.0);
+
+    let home = common::home_with_a_buffer(&plain, &both, None);
+    let at = home.own.windows(17).position(|x| x == both[0].1).unwrap();
+    let mut wrong = home.own.clone();
+    wrong[at - 1] = 0.5;
+    s.refused(&rooms.layout(&joined(&[&[1.0, 1.0, 1.0], &wrong, &[0.0]]), &[0.0], &[0.0]), "1 together");
+}
+
 /// Half of a group has a heat pump and the other half a gas boiler, each with its tank or its hot water: as equipment of the homes, and as two generations of the building, of which one heats a part of the group.
 #[test]
 fn a_group_on_two_generations() {
