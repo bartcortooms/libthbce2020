@@ -22,6 +22,7 @@ import { prepareManualLogComplementaryHeating, requireManualLogHeatingCheckpoint
  * echo is copied under its own key and paired in Cep, and only a gas- or wood-consuming component selects a mixed Cep shape.
  */
 import { NO_FANS_WITH_GROUND_COOLING } from '../core/generation/ground-cooling.js';
+import { NOT_COOLED_BESIDE_RADIATORS } from '../authoring/floor-and-radiators.js';
 import type { ResidentialEquipment } from '../authoring/residential-evaluation-types.js';
 import { ConsumerInputError, requireSiteBaseTemperatureOperand, requireTable96Applicability } from './consumer-input.js';
 import { requireAirEmitterDeclaration, requireAirUnitWithHeatersDeclaration, requireAirToAirHeatPumpDeclaration, requireReversibleAirToAirDeclaration,
@@ -871,6 +872,10 @@ const SHARED_HP_DISTRIBUTION = { SINGLE_HYDRONIC_UNDERFLOOR: 'DECLARED_TYPE1_UND
   SINGLE_HYDRONIC_RADIATOR: 'DECLARED_TYPE1_RADIATOR_HYDRAULIC' } as const;
 type SharedHpComponent = SharedAirWaterHeatPumpComponent | ReversibleSharedAirWaterHeatPumpComponent;
 
+/** The laws of the one circuit, or of the two of a heated floor and radiators (AMB-635). */
+const lawsOf = (hydraulic: SharedHpComponent['hydraulic'], path: string) => [{ control: hydraulic.temperatureControl, at: `${path}.temperatureControl` },
+  ...('network' in hydraulic || hydraulic.radiators === undefined ? [] : [{ control: hydraulic.radiators.temperatureControl, at: `${path}.radiators.temperatureControl` }])];
+
 /**
  * The site-dependent checks of one mode (Annexe III §3.1.3 base temperature, §8.7 Table95, §8.23.3.6.2
  * Table216 source typology), read with that mode's own declared site altitude.
@@ -879,12 +884,11 @@ function requireSharedHpSiteDeclarations(component: SharedHpComponent, path: str
   const altitude = mode.house.siteAltitude;
   requireComposition(typeof altitude === 'number', 'MISSING_DECLARATION', [`${mode.housePath}.siteAltitude`],
     'The site checks of the shared heat pump read the house\'s declared site altitude.');
-  const control = component.hydraulic.temperatureControl;
-  requireTable96Applicability(control, control?.kind === 'OUTDOOR_MODULATED', `${path}.hydraulic.temperatureControl`);
-  if (control?.kind === 'OUTDOOR_MODULATED') {
-    requireHeatingOutdoorSettings(control, `${path}.hydraulic.temperatureControl`);
-    requireSiteBaseTemperatureOperand(control.baseOutdoorC, mode.group.location, altitude,
-      `${path}.hydraulic.temperatureControl.baseOutdoorC`, `${mode.housePath}.siteAltitude`);
+  for (const { control, at } of lawsOf(component.hydraulic, `${path}.hydraulic`)) {
+    requireTable96Applicability(control, control?.kind === 'OUTDOOR_MODULATED', at);
+    if (control?.kind !== 'OUTDOOR_MODULATED') continue;
+    requireHeatingOutdoorSettings(control, at);
+    requireSiteBaseTemperatureOperand(control.baseOutdoorC, mode.group.location, altitude, `${at}.baseOutdoorC`, `${mode.housePath}.siteAltitude`);
   }
   // Admit site operands at their own paths before typology resolves the dependent hydraulic circuit.
   requireHeatingTypology(emittersOf(component.system.heatPump.heating), component.emitter, component.hydraulic, mode.group.location, altitude,
@@ -949,6 +953,7 @@ function requireSharedHpMachine(component: SharedHpComponent, group: GroupContex
   requireIntegratedTankDeclaration(storage, `${path}.system.storage`);
   requireSharedHeatingBackupDeclaration(component.system, `${path}.system`);
   requireComposition(!reversible || component.system.bufferTank === undefined, 'UNSUPPORTED_COMPOSITION', [`${path}.system.bufferTank`], 'A buffer tank for heating is not calculated with a machine that also cools the floor.');
+  requireComposition(!reversible || lawsOf(component.hydraulic, path).length === 1, 'UNSUPPORTED_COMPOSITION', [`${path}.hydraulic.radiators`], NOT_COOLED_BESIDE_RADIATORS);
   requireBufferTank(component, path);
   const behind = boilerBehindHeatPumpIssue(component.system);
   requireComposition(behind === undefined, 'INVALID_DECLARATION', [`${path}.system.${behind?.at}`], behind?.message ?? '');
@@ -1048,17 +1053,19 @@ const sharedAirWaterHeatPump = defineComponent<SharedAirWaterHeatPumpComponent>(
     }
     const altitude = requireSharedHpSiteDeclarations(component, path, mode);
     // REQ-096: one site has one base temperature, so an outdoor-reset law's θext_base is the programming's (§3.1.3, A 19438, 19785).
-    if (component.hydraulic.temperatureControl?.kind !== 'OUTDOOR_MODULATED') return;
+    const laws = lawsOf(component.hydraulic, `${path}.hydraulic`);
+    if (!laws.some(({ control }) => control?.kind === 'OUTDOOR_MODULATED')) return;
     const programming = mode.house.heatingProgramming, programmingPath = `${mode.housePath}.heatingProgramming`;
     requireComposition(programming !== null && typeof programming === 'object', 'MISSING_DECLARATION', [programmingPath],
       'The outdoor-reset law is checked against the declared heating programming\'s base temperature.');
     requireTable96Applicability(programming, false, programmingPath);
     requireSiteBaseTemperatureOperand(programming.exteriorBaseTemperature, mode.group.location, altitude,
       `${programmingPath}.exteriorBaseTemperature`, `${mode.housePath}.siteAltitude`);
-    const law = resolveSiteHeatingCircuit(component.hydraulic, mode.group.location, altitude).circuit.temperatureControl;
+    const resolved = lawsOf(resolveSiteHeatingCircuit(component.hydraulic, mode.group.location, altitude).circuit, `${path}.hydraulic`);
     const base = resolveThCHeatingProgramming(programming, mode.group.location, altitude).programming.exteriorBaseTemperature;
-    requireComposition(law.kind !== 'OUTDOOR_MODULATED' || law.baseOutdoorC === base, 'INVALID_DECLARATION',
-      [`${path}.hydraulic.temperatureControl.baseOutdoorC`, `${programmingPath}.exteriorBaseTemperature`],
+    const other = resolved.find(({ control }) => control.kind === 'OUTDOOR_MODULATED' && control.baseOutdoorC !== base);
+    requireComposition(other === undefined, 'INVALID_DECLARATION',
+      [`${other?.at}.baseOutdoorC`, `${programmingPath}.exteriorBaseTemperature`],
       'The outdoor-reset law\'s θ_ext_base is the site exterior base temperature (department table and altitude, §3.1.3); it must equal the one declared for the heating programming.');
   },
   // One machine named by both services: each service places the same declarations.

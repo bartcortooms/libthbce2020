@@ -13,6 +13,7 @@ import { hydronicRadiatorCircuitStrayKeys, RADIATOR_GROUP_NETWORK_KEYS, resolveH
   HeatingOutdoorLawInputError, type HeatingTemperatureControlDeclaration, type SharedHpGroupHydraulicCircuitDeclaration } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import type { Meters } from '../utils/units.js';
 import type { ResidentialSharedHpStorageSystem } from '../simulation/residential-shared-hp-storage-hour.js';
+import { radiatorsBesideFloorIssue } from '../authoring/floor-and-radiators.js';
 import { ConsumerInputError, requireInput } from './consumer-input.js';
 import type { ResidentialUnsupportedReason } from '../authoring/residential-evaluation-types.js';
 
@@ -120,7 +121,10 @@ export function requireSharedHydronicGroupDeclaration(emitterValue: unknown, hyd
     'Radiators need their declared type-1 group circuit with its WHOLE_RADIATOR_NETWORK.');
   requireInput(radiator === radiatorNetwork, 'EQUIPMENT_SCENARIO_MISMATCH', [`${paths.emitter}.kind`, `${paths.hydraulic}`],
     'Radiators run on a WHOLE_RADIATOR_NETWORK circuit and a floor on its feeder circuit; the emitter and its group network must match.');
-  if (!radiator) return;
+  if (!radiator) {
+    const issue = radiatorsBesideFloorIssue(emitter, hydraulic);
+    return requireInput(issue === undefined, 'INVALID_DECLARATION', [issue === undefined ? '' : `${paths[issue.of]}.${issue.at}`], issue?.message ?? '');
+  }
   const stray = [...dhSingleHydronicRadiatorEmitterStrayKeys(emitter).map(key => `${paths.emitter}.${key}`),
     ...hydronicRadiatorCircuitStrayKeys(hydraulic).map(key => `${paths.hydraulic}.${key}`)];
   const [firstStray, ...moreStray] = stray.map((path): ResidentialUnsupportedReason => ({ code: 'INVALID_DECLARATION',

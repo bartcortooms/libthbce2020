@@ -67,7 +67,45 @@ A floor between heated rooms loses nothing behind it, so the heat pump has less 
 
 DH and Bbio do not change. With a heat pump on the ground the Cep falls by 0.8, 2.1 and 5.5 %.
 
-One circuit feeds all floors, with one pump and water of one temperature. It may split towards a manifold on each storey: the flow of each branch is not asked, and the heat is shared by area ([AMB-630](interpretations/emitters.md)). A floor over a garage loses heat to it, and needs a [house with a shape](any-shape/rooms.md#heated-rooms-over-the-garage). Heated floors below with radiators upstairs cannot be declared.
+One circuit feeds all floors, with one pump and water of one temperature. It may split towards a manifold on each storey: the flow of each branch is not asked, and the heat is shared by area ([AMB-630](interpretations/emitters.md)). A floor over a garage loses heat to it, and needs a [house with a shape](any-shape/rooms.md#heated-rooms-over-the-garage).
+
+## A heated floor downstairs and radiators upstairs
+
+Radiators need warmer water than a floor, so they have a circuit of their own. Declare the radiators beside the floor, with the part of the area that they heat, and their circuit beside that of the floor. `storeyPlacement` is then left out.
+
+```js
+import { compile, exampleAttic, exampleFloorCooling, simulate, siteOf, teachingClimate } from 'libthbce2020'
+
+const { installation, initial, scenario } = exampleFloorCooling()
+const house = { ...exampleAttic(), installation, initial, scenario }
+delete house.envelope.slab.physicalElection // the slab now holds pipes
+delete installation.cooling
+scenario.actualEquipment.cooling = 'NONE'
+installation.floorEmitter.radiators = {
+  servedAreaRatio: 0.5, spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: { status: 'SOURCE_DEFAULT', shutoff: 'TOTAL_SHUTOFF' }
+}
+installation.hydraulic.radiators = {
+  flowControl: 'CONSTANT_INTERMITTENT', temperatureControl: { kind: 'CONSTANT_DEPARTURE', designDepartureC: 45 },
+  nominalEmitterDropK: 7, nominalFlowM3PerHour: 0.4, pumpControl: 'CONSTANT_SPEED', groupPumpPowerW: 20,
+  network: { kind: 'WHOLE_RADIATOR_NETWORK', heatedLengthM: 30, heatedLinearUWattsPerMK: 0.2, unheatedLengthM: 0, unheatedLinearUWattsPerMK: 0, declarationReference: 'invented' }
+}
+// The warmer of the two at its design point: 45 °C less half the drop of 7 K.
+installation.generationControl.distributionMaximumC = 41.5
+
+const report = await simulate(compile(house, teachingClimate(siteOf(house))), { indicators: ['cep'] })
+console.log(report.cep.value) // 113.1
+```
+
+The heat pump makes water for the radiators, and a valve mixes cooler water for the floor. So the floor no longer lets the heat pump work at a low temperature:
+
+| Upstairs | Electricity for heating | Cep |
+| --- | ---: | ---: |
+| Heated floor too | 1,600 kWh | 106.7 |
+| Nothing, the slab gives all the heat | 1,644 kWh | 108.1 |
+| Radiators at 45 °C | 1,810 kWh | 113.1 |
+| Radiators at 55 °C | 2,079 kWh | 121.2 |
+
+DH and Bbio do not change. `hours.energy[n].airWater.circuits` has the heat, water, losses and pump of each of the two. It works with every heat pump that can feed a heated floor, and with a [buffer tank](buffer-tank.md). Cooling such a floor is refused. The reading is [AMB-635](interpretations/emitters.md).
 
 ## Scope and method
 

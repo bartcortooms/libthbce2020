@@ -1,5 +1,5 @@
 /** REQ-069 / AMB-061: real Th-D floor demand and pure ungated generator-entry history. */
-import { calculateDhSingleEmitterHeatingStep, hydronicMember, shareGroupHeating, type DhWaterGroupEmitterInput,
+import { calculateDhSingleEmitterHeatingStep, hydronicMember, partOfRadiators, shareGroupHeating, type DhWaterGroupEmitterInput,
   type DhSingleEmitterHeatingStepInput } from '../core/thermal-model/dh-heating-emission.js';
 import { resolveDhGroupInertia } from '../core/thermal-model/dh-inertia.js';
 import { calculateSharedHpGroupHydraulicHour, deriveUnderfloorIntergroupMaximum, requireSharedHpHydronicPairing,
@@ -93,7 +93,7 @@ export function calculateSharedHpThDUnderfloorDemandHour(input: SharedHpThDUnder
   const physical = known?.emission ?? emission(input.effectiveHeatingAuthorized, input.groundCooling);
   const historyTrial = known?.historyTrial ?? emission(true);
   const network = (room: typeof physical) => calculateSharedHpGroupHydraulicHour(hydraulic, {
-    groupId: thermal.groupId, emitterWaterRequest: shareGroupHeating(input.emitter, room.emitterEnergyRequest).hydronic,
+    groupId: thermal.groupId, ...partOfRadiators(input.emitter), emitterWaterRequest: shareGroupHeating(input.emitter, room.emitterEnergyRequest).hydronic,
     meanIndoorAirC: kelvinToCelsius(room.thermal.meanTemperatures.air),
     outdoorAirC: input.outdoorAirC,
     unheatedBufferFactor: input.unheatedBufferFactor, relaunch: false, beside: input.beside,

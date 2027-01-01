@@ -85,7 +85,7 @@ const read: Partial<Record<Code, string>> = {
   HEATING_PUMP:
     'Pompes à chaleur sur air extérieur qui chauffent de l’eau pour les pièces seulement : nombre, performance, limites, compresseur et auxiliaires (annexe III, § 8.23, AMB-348 et AMB-350).',
   HEATED_FLOOR:
-    'Planchers chauffants : variation temporelle, loi d’eau, débit, circulateur et tuyaux (annexe III, § 8.1, 8.7 et 8.8, AMB-350).',
+    'Planchers chauffants : variation temporelle, loi d’eau, débit, circulateur et tuyaux, aussi à côté de radiateurs avec leur propre circuit (annexe III, § 8.1, 8.7 et 8.8, AMB-350 et AMB-635).',
   COOLED_FLOOR:
     'Planchers que la pompe à chaleur rafraîchit aussi : performance, limites, compresseur et auxiliaires dans ce mode, variation temporelle, débit, circulateurs et tuyaux de l’eau froide. Des températures de départ et de retour, seule celle que la régulation maintient est utilisée (annexe III, § 8.2, 8.7 à 8.10 et 8.23, AMB-352).',
   ELECTRIC_EMITTER:

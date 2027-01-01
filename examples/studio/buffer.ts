@@ -2,6 +2,7 @@
 // and what the calculation gets. No product is behind the figures: a visitor who has one gives its volume and temperature.
 import { describedBy } from './own.ts'
 import { isDescribed } from './house-kind.ts'
+import { radiatorWater, upstairsOf } from './heated-floors.ts'
 import type { Answers } from './own.ts'
 import type { House } from '../../dist/index.js'
 import type { Heat, Inputs } from './types.ts'
@@ -17,6 +18,11 @@ const departureC: Partial<Record<Heat, number>> = {
   'ground-floor': 35,
   'ground-cooled': 35
 }
+/** With radiators upstairs the tank feeds these too, and they need the warmer water. */
+const waterOf = (inputs: Inputs) =>
+  departureC[inputs.heat] === 35 && describedBy(inputs).floors.length > 1 && upstairsOf(inputs) === 'radiators'
+    ? radiatorWater.departureC
+    : departureC[inputs.heat]!
 /** The library calculates such a tank only behind a heat pump that makes the hot water too. */
 export const asksBuffer = (inputs: Inputs) =>
   isDescribed(inputs) && inputs.water === 'same' && inputs.heat in departureC
@@ -34,7 +40,7 @@ interface Buffer {
 export function bufferOf(inputs: Inputs): Buffer | undefined {
   if (!hasBuffer(inputs)) return undefined
   const { bufferLitres: litres, bufferC, buffer } = describedBy(inputs).answers,
-    waterC = departureC[inputs.heat]!,
+    waterC = waterOf(inputs),
     leastC = Math.ceil(waterC)
   // Nobody gave a temperature: about 5 °C above the water of the rooms, in whole tens.
   return {

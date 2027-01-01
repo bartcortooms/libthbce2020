@@ -176,6 +176,17 @@ export const officialDifferences = {
     evidence: 'It explains nearly all of the difference in the heating of the Bbio. In a building with two zones of 10.9 m, half of the hours that we compared are within 0.9 and 1.8 % in the Bbio and within 0.5 % in DH. By the text that is 9 and 29 %, and 8 and 6 %. Above 15 m the text gives two heights for the leak of the roof (p. 152). The real one fits, in the three buildings that tall. Somebody else calculated the air flows from hourly results for six groups in three blocks of flats with zones of 14 to 34 m ([issue 452](https://github.com/bartcortooms/libthbce2020/issues/452)). With the rule the air of the year is within 0.5 % in the Bbio and 0.2 % in Cep and DH, and by the text 10 to 65 % and 4 to 26 % too low. All three heights fit. That does not test houses, nor that it starts at 3 m. In our studies heating in Cep comes closer in most and moves away in a few, so the cause there is probably another. DH takes the rule for those hourly flows, and our studies with zones of 10 m or more support it. The counts are not the reason: they hardly change. Lower zones come no closer in DH, and nobody has compared their hours (AMB-366).',
     effect: 'None: it has one storey. The house that the Atelier opens with has two, and its DH goes from 215 to 217 °C·h. In 47 real buildings our heating was 1 to 19 % too low'
   },
+  CROSSING_AS_ENTERED: {
+    subject: 'Flats that a study file says air crosses in winter and not in summer',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'Wind blows through these flats as the file says for winter. For the windows that are opened in summer, air does not cross them.',
+    published: 'Air crosses flats in winter only when it can also cross them in summer. Where the file contradicts that, it does not cross them in either season.',
+    source: 'Annexe III §5.6.3.1.3 (p. 143)',
+    appliesTo: 'Flats in a study file with Zone/Is_Traversant 1 beside Groupe/Delta_trav_surv 0',
+    words: { bbio: 'crossing', dh: 'crossing', cep: 'crossing' }, closest: ['bbio', 'dh'], confidence: 'HIGH',
+    evidence: 'Two files have this contradiction and hours to compare, one for the Bbio and one for DH. With shut windows and the value of the file the exchange with the air outdoors fits: in the Bbio to 0.01 % on average, and in DH to within 1 % in all but 2 of 6,043 hours. By the text it is up to 57 % too small in strong wind. We have no such hours of the Cep, so it keeps the text ([AMB-627](interpretations/zones.md#two-zones-of-flats)).',
+    effect: 'None: it is a house'
+  },
   ROOF_BY_SLOPE: {
     subject: 'Wind on a sloped roof',
     status: 'OWN_HYPOTHESIS',

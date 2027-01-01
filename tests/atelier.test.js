@@ -47,6 +47,7 @@ import {
   describedBy,
   fits,
   mostGlass,
+  newOwn,
   objection,
   read,
   settle,
@@ -2210,7 +2211,7 @@ describe('What a study asks and what stops its figures', () => {
     const { building } = JSON.parse(opened(officeFile).json),
       named = rulesFor('dh', { building, installations: [] })
     expect(named.some(line => /facteur solaire/.test(line))).toBe(true)
-    expect(named.filter(line => /logement|retour des occupants|brasseurs/i.test(line))).toEqual([])
+    expect(named.filter(line => /logement|brasseurs/i.test(line))).toEqual([])
   })
   it('has nothing to ask or to report of the example study', () => {
     const study = opened(exampleFile())
@@ -2774,7 +2775,7 @@ describe('A described house', () => {
     ).toBe(1)
     expect(assumed(describedInputs({ recharge: 'any' }))).toBe(assumed(house) - 1)
   })
-  it('asks whether a heated floor is upstairs too only where it can be', () => {
+  it('asks what heats upstairs only beside a heated floor', () => {
     const count = (own, heat) => assumed({ ...describedInputs(own), heat })
     for (const heat of ['floor', 'ground-floor', 'ground-cooled']) {
       // Two cooled floors can bring one more question, the limit of the water from the probe. Here it is answered.
@@ -2787,6 +2788,29 @@ describe('A described house', () => {
     const said = heatedFloors => equipmentWords('heat', { ...describedInputs({ storeys: 'two', heatedFloors }), heat: 'floor' })[1]
     expect(said('slab')).toContain('seule la dalle du rez-de-chaussée chauffe')
     expect(said('both')).toContain('aux deux niveaux')
+    expect(said('radiators')).toContain('des radiateurs à l’étage')
+  })
+  it('assumes radiators upstairs in a new description, and leaves an older one as it was', () => {
+    const of = (own, heat) => ({ ...describedInputs({ storeys: 'two', ...own }), heat }), made = (own, heat) => declare(of(own, heat)).installation
+    for (const heat of ['floor', 'floor-default', 'ground-floor']) {
+      const { floorEmitter, hydraulic, generationControl } = made(newOwn, heat), [ground, upper] = describedBy(of({}, heat)).floors
+      expect(floorEmitter.storeyPlacement).toBeUndefined()
+      expect(floorEmitter.radiators.servedAreaRatio).toBeCloseTo(upper / (ground + upper), 3)
+      // 37.5 °C back and 5 K more out, so 40 °C in the middle.
+      expect(hydraulic.radiators).toMatchObject({ temperatureControl: { kind: 'CONSTANT_RETURN', designReturnC: 37.5 }, nominalEmitterDropK: 5 })
+      expect(generationControl.distributionMaximumC).toBe(40)
+      expect(made({}, heat)).toEqual(made({ heatedFloors: 'slab' }, heat))
+      expect(made(newOwn, heat)).toEqual(made({ heatedFloors: 'radiators' }, heat))
+      // It stays an assumption until somebody says it.
+      expect(assumed(of(newOwn, heat)) - assumed(of({ heatedFloors: 'radiators' }, heat))).toBe(1)
+      // A tank feeds both, so it is kept above the warmer water.
+      expect(declare(of({ ...newOwn, buffer: 'inside' }, heat)).installation.bufferTank.setpointC).toBe(50)
+      expect(declare(of({ buffer: 'inside' }, heat)).installation.bufferTank.setpointC).toBe(40)
+    }
+    // A floor that the ground cools cannot have them. One storey has no upstairs.
+    expect(made(newOwn, 'ground-cooled')).toEqual(made({ heatedFloors: 'slab' }, 'ground-cooled'))
+    expect(made({ ...newOwn, storeys: 'one' }, 'floor')).toEqual(made({ storeys: 'one' }, 'floor'))
+    expect(read(write(newOwn))).toEqual({ since: 1 })
   })
   it('asks for a buffer tank on the heating only where it is calculated', () => {
     const of = (own, heat, water = 'same') => ({ ...describedInputs(own), heat, water }),

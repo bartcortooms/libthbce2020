@@ -426,6 +426,8 @@ export function distributeGroupDefectCoefficients(
 export type AirBetweenStoreys = 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS';
 /** Our own hypothesis, for a comparison only: Table 23 is read at the slope of the roof, which the note under it rules out. */
 export type RoofBySlope = 'OWN_HYPOTHESIS:ROOF_BY_SLOPE';
+/** Our own hypothesis (AMB-627): air crosses flats in winter where the study file says so, also where it does not in summer. */
+export type CrossingAsEntered = 'OWN_HYPOTHESIS:CROSSING_AS_ENTERED';
 /** Table 23, « Normal », roof columns 60°–80° and 30°–60° from the vertical. They are the same in both height rows. */
 const ROOF_60_TO_80_DEG = -0.5, ROOF_30_TO_60_DEG = -0.2;
 
@@ -577,6 +579,10 @@ function requireGroupHeight(group: ThermalGroup): number {
   return height;
 }
 
+/** What the zone declares, or what its study file says where the rule asks for it. */
+const crossingIn = (geometry: Building['zones'][number]['infiltrationGeometry'], rule: CrossingAsEntered | undefined): boolean | undefined =>
+  rule !== undefined && geometry?.crossedInFile === true ? true : geometry?.winterTraversant;
+
 /**
  * Build the hour-independent aeraulic description of every group.
  *
@@ -592,7 +598,8 @@ export function prepareInfiltrationGeometry(
   building: Building,
   declaration: InfiltrationScreeningDeclaration,
   hypothesis?: AirBetweenStoreys,
-  roofRule?: RoofBySlope
+  roofRule?: RoofBySlope,
+  crossingRule?: CrossingAsEntered
 ): Map<string, GroupInfiltrationGeometry> {
   const screening = resolveRegulatoryInfiltrationScreening(declaration);
   const exposure = screening.exposure;
@@ -631,7 +638,7 @@ export function prepareInfiltrationGeometry(
           throw new Error(`Zone '${zone.id}' explicit infiltration geometry requires boolean winterTraversant.`);
         }
       }
-      const winterTraversant = resolveWinterInfiltrationTraversance(zone.usage, explicitGeometry?.winterTraversant);
+      const winterTraversant = resolveWinterInfiltrationTraversance(zone.usage, crossingIn(explicitGeometry, crossingRule));
       const zoneHeightM = explicitGeometry === undefined
         ? requireGroupHeight(group)
         : getRawValue(explicitGeometry.hZone);

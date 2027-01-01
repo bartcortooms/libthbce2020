@@ -8,6 +8,7 @@ import { outsideOf } from './wall-side.ts'
 import { waterFor } from './own-water.ts'
 import { fit } from './fitted.ts'
 import { bufferFor } from './buffer.ts'
+import { upstairsOf } from './heated-floors.ts'
 import { inTheCold } from './air-living.ts'
 import { drill } from './ground-values.ts'
 import { certify } from './exchanger.ts'
@@ -270,7 +271,12 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
       ? { ...filed, constraint: { ...filed.constraint, category: 2 } }
       : filed
   const { overGarage, step } = described.surfaces,
-    rooms = { ...answers, floors, overGarage: overGarage && step ? overGarage.floorM2 / step.upperFootprintM2 : 0 }
+    rooms = {
+      ...answers,
+      floors,
+      heatedFloors: upstairsOf(inputs),
+      overGarage: overGarage && step ? overGarage.floorM2 / step.upperFootprintM2 : 0
+    }
   fit(rest, rooms, answers.storeys === 'slopes')
   waterFor(rest.installation, inputs)
   bufferFor(rest.installation, inputs)
