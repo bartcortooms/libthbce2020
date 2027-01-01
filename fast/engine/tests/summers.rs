@@ -781,8 +781,14 @@ fn a_house_with_a_planted_roof() {
     let [both, hot, other] = [[0.0, 0.0], [0.8, 0.0], [0.0, 0.8]].map(|[c, e]| s.run(&common::planted_roof(&v, [c, e, 2161.0, 6553.0]))[0]);
     println!("planted roof: {} {both} {hot} {other}", bare[0]);
     assert!(both < hot && hot < bare[0] && both < other && other <= bare[0]);
-    let closest = s.desk.rules("specification,OPAQUE_WINTER_FACTOR=closest").unwrap();
-    assert!(s.desk.building_dh(s.place, closest, &common::planted_roof(&v, [0.8, 0.8, 2161.0, 6553.0]), &[], false).unwrap_err().contains("PLANTED_WALL"));
+    // Walls that take no sunlight in the adaptive comfort period. The rule gives them their other factor then, and the roof with plants keeps its own.
+    let mut white = common::planted_roof(&v, [0.8, 0.0, 2161.0, 6553.0]);
+    let walls = [17.0, 21.0, 23.0, 21.0].map(|a| a * 0.012);
+    let at = white.windows(4).position(|x| x.iter().zip(&walls).all(|(a, b)| (a - b).abs() < 1e-9)).unwrap();
+    white[at..at + 4].fill(0.0);
+    assert!(s.run(&white)[0] < hot);
+    s.rules = s.desk.rules("specification,OPAQUE_WINTER_FACTOR=closest").unwrap();
+    assert_eq!(s.run(&white)[0], hot);
 }
 
 /// The summer of `year/house-buffer.json`: a buffer tank inside, kept warm all year, makes the rooms warmer. Once with its heat pump, as equipment of the home and as a generation, and once with a heater that is not described.

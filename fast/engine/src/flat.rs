@@ -105,7 +105,7 @@ impl Reader<'_> {
 /// What shades a surface, `shading-by-masks` (pp. 42 to 51) and `shading-by-horizon` (pp. 49 and 50):
 /// - width and height of the surface, depth of the left fin seen from outdoors and its distance from the edge, the same of the right fin, depth of the overhang and its height above the upper edge, depth of the reveal, m;
 /// - 1 with a horizon and 0 without, and 2 more if there are more fins or overhangs than one on an edge. With a horizon its height in the 36 sectors around the surface, degrees;
-/// - the list of trees with their own dates: two times in hours since the start of the year and 36 sectors;
+/// - the list of trees with their own dates: the two hours of the year between which they have leaves, `T_simul_deb_veg` and `T_simul_fin_veg`, and 36 sectors. The first hour of the year is 1, and neither of the two counts (p. 50, reading number-of-the-hour);
 /// - only with 2 or 3 above, the list of more masks. Each has six numbers, in the order of the fins and the overhang above, 0 for what is not there. Their factors multiply with the others (Eqs. 23 and 24, p. 51).
 pub(crate) fn masks(r: &mut Reader) -> R<Masks> {
     let [l_p, h_p, d_vg, d_pg, d_vd, d_pd, d_hm, d_hp, reveal] = r.list()?;

@@ -1816,7 +1816,7 @@ impl Desk {
             appliances.iter_mut().for_each(|w| *w *= area);
             zones.push(ZoneYear { schedule: usage.schedule, usage: z.zone.usage, reference: z.zone.groups.iter().map(|g| g.flat.reference).sum(), appliances });
         }
-        let spaces: Vec<Lit> = b.sunspaces.iter().map(|s| Lit::new(r, Calc::ThC, p, s)).collect::<R<_>>()?;
+        let spaces: Vec<Lit> = b.sunspaces.iter().map(|s| Lit::new(r, Calc::ThC, p, s)).collect();
         let climate = &p.climate;
         let mut rooms = Vec::with_capacity(sun.len());
         let mut ready = sun.iter().zip(&panes);

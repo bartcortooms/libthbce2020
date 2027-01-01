@@ -1108,14 +1108,14 @@ impl Desk {
         for z in &b.zones {
             for (g, s) in z.zone.groups.iter().zip(&z.summer) {
                 let f = &g.flat;
-                sun.push(Opaque { h: f.h, a_facade: f.facade, a_roof: f.roof, phi_sh: summer_heat(r, p, &f.facets, &s.facets)? });
+                sun.push(Opaque { h: f.h, a_facade: f.facade, a_roof: f.roof, phi_sh: summer_heat(r, p, &f.facets, &s.facets) });
                 panes.push(p.panes_of(r, Calc::ThD, f, g.lamps.as_ref()));
             }
             balances.push(z.zone.balances(r, true)?);
             let from = ranges.last().map_or(0, |x: &Range<usize>| x.end);
             ranges.push(from..from + z.zone.groups.len());
         }
-        let spaces: Vec<Lit> = b.sunspaces.iter().map(|s| Lit::new(r, Calc::ThD, p, s)).collect::<R<_>>()?;
+        let spaces: Vec<Lit> = b.sunspaces.iter().map(|s| Lit::new(r, Calc::ThD, p, s)).collect();
         let climate = &p.climate;
         let mut rooms = Vec::with_capacity(sun.len());
         let mut ready = sun.iter().zip(&panes);

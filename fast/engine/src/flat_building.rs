@@ -308,7 +308,7 @@ impl Desk {
         let p = self.places.get_mut(place).and_then(Option::as_mut).ok_or("flat: no such place")?;
         let mut answers = Vec::with_capacity(zones.len());
         let mut every = Vec::new();
-        let spaces: Vec<Lit> = sunspaces.iter().map(|s| Lit::new(r, Calc::ThB, p, s)).collect::<R<_>>()?;
+        let spaces: Vec<Lit> = sunspaces.iter().map(|s| Lit::new(r, Calc::ThB, p, s)).collect();
         let mut first = 0;
         for zones in together(zones, sunspaces) {
             let (mut rooms, mut plants, mut ready) = (Vec::new(), Vec::new(), Vec::new());

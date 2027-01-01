@@ -302,10 +302,10 @@ pub(crate) struct Lit<'a> {
 }
 
 impl<'a> Lit<'a> {
-    pub fn new(rules: &Rules, calc: Calc, p: &mut Place, space: &'a Sunspace) -> R<Self> {
+    pub fn new(rules: &Rules, calc: Calc, p: &mut Place, space: &'a Sunspace) -> Self {
         let suns = space.faces.iter().map(|f| p.suns.get(rules, &p.climate, f.view.clone(), GROUND)).collect();
-        let behind = space.sides.iter().map(|s| if calc == Calc::ThD { summer_heat(rules, p, &s.facets, &s.summer) } else { Ok(heat_on_facets(rules, &mut p.suns, &p.climate, &s.facets, GROUND)) }).collect::<R<_>>()?;
-        Ok(Lit { space, suns, behind })
+        let behind = space.sides.iter().map(|s| if calc == Calc::ThD { summer_heat(rules, p, &s.facets, &s.summer) } else { heat_on_facets(rules, &mut p.suns, &p.climate, &s.facets, GROUND) }).collect();
+        Lit { space, suns, behind }
     }
 
     /// Whether it stands before these groups.
