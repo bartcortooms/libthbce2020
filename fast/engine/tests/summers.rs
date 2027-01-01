@@ -183,9 +183,12 @@ fn work(s: &Site, j: &Json, w: &Work) -> Vec<f64> {
     v
 }
 fn office(s: &Site, timetables: usize) -> Vec<f64> {
+    office_with(s, timetables, work_unit([0.0; 2], [0.0; 2], &[0.0]))
+}
+fn office_with(s: &Site, timetables: usize, system: Vec<f64>) -> Vec<f64> {
     let j = read(&format!("{BUILDINGS}/{OFFICE}-house.json"));
     let litres = 1.25 * 480.0 * (1.0 - 0.5 * 0.05) * (1.0 - 0.05);
-    work(s, &j, &Work { usage: 3, timetables, rooms: OFFICE_ROOMS, spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, fans: vec![], aired: vec![], litres, plugs: 2.0, system: work_unit([0.0; 2], [0.0; 2], &[0.0]) })
+    work(s, &j, &Work { usage: 3, timetables, rooms: OFFICE_ROOMS, spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, fans: vec![], aired: vec![], litres, plugs: 2.0, system })
 }
 
 /// `office-with-electric-radiators.json`, calculation Th-D: a balanced unit with an exchanger and a bypass, and the lamps of the project.
@@ -216,6 +219,27 @@ fn rules_for_an_office() {
     });
     println!("DH of an office: {text} without moisture {dry} supply {supply}");
     assert!(start == text && dry != text && supply != text && supply != dry);
+    // Water in the stale air of its unit from 23 °C in the rooms.
+    let wet = joined(&[&v, &[1.0, 0.0, 0.0, 0.0, 2.0, 23.0, 0.0, 0.0]]);
+    let [water, printed] = ["", ",EVAPORATION_AS_PRINTED"].map(|more| {
+        s.rules = s.desk.rules(&format!("specification{more}")).unwrap();
+        s.run(&wet)[0]
+    });
+    println!("DH of an office with water in its stale air: {water}, as printed {printed}");
+    assert!(water < text && printed < water);
+    // The unit runs faster in summer nights. Without a bypass its exchanger warms the night air with one rule, and with the other one more air comes in through the leaks.
+    let faster = work_unit([2000.0, 2200.0], [700.0, 800.0], &[1.0, 22.0, 6.0, 24.0, 21.0, 2.0, 10.0, 22.0, 6.0, 24.0, 21.0, 2.0, 10.0]);
+    let n = faster.len();
+    let without = joined(&[&faster[..n - 7], &[0.0], &faster[n - 2..]]);
+    let [with_bypass, without] = [faster, without].map(|unit| {
+        let v = office_with(&s, t, unit);
+        ["", ",EXCHANGER_WITHOUT_BYPASS_STAYS_ON", ",DUCTS_LEAK_IN_EXTRA_VENTILATION"].map(|more| {
+            s.rules = s.desk.rules(&format!("specification{more}")).unwrap();
+            s.run(&v)[0]
+        })
+    });
+    println!("DH of an office with air at night: {with_bypass:?}, without a bypass {without:?}");
+    assert!(with_bypass[1] == with_bypass[0] && without[1] > without[0] && without[2] != without[0]);
 }
 
 /// The unit of `an_office_with_mixed_air`. `cold`: the flag of its cold coil, and what follows it.
@@ -768,6 +792,27 @@ fn a_gas_boiler_in_summer_with_the_rules_closest_to_official_results() {
             assert!(dh[1..].iter().all(|x| *x != dh[0]) && dh[2] > dh[0] && dh[4] > dh[2]);
         }
     }
+}
+
+/// Plants on the roof of a house in the summer comfort. Both factors with leaves count: that of the adaptive comfort period on its days, and the other one on the days before and after them.
+#[test]
+fn a_house_with_a_planted_roof() {
+    let mut s = site();
+    let v = house_with(&s, &known_house(), &[0.95, 0.5, 0.0, 0.4, 0.0, 1.0], &home_with_a_boiler().own, &[]);
+    let bare = s.run(&v);
+    // The same factors with and without leaves.
+    assert_eq!(s.run(&common::planted_roof(&v, [0.8, 0.8, 2161.0, 6553.0])), bare);
+    let [both, hot, other] = [[0.0, 0.0], [0.8, 0.0], [0.0, 0.8]].map(|[c, e]| s.run(&common::planted_roof(&v, [c, e, 2161.0, 6553.0]))[0]);
+    println!("planted roof: {} {both} {hot} {other}", bare[0]);
+    assert!(both < hot && hot < bare[0] && both < other && other <= bare[0]);
+    // Walls that take no sunlight in the adaptive comfort period. The rule gives them their other factor then, and the roof with plants keeps its own.
+    let mut white = common::planted_roof(&v, [0.8, 0.0, 2161.0, 6553.0]);
+    let walls = [17.0, 21.0, 23.0, 21.0].map(|a| a * 0.012);
+    let at = white.windows(4).position(|x| x.iter().zip(&walls).all(|(a, b)| (a - b).abs() < 1e-9)).unwrap();
+    white[at..at + 4].fill(0.0);
+    assert!(s.run(&white)[0] < hot);
+    s.rules = s.desk.rules("specification,OPAQUE_WINTER_FACTOR=closest").unwrap();
+    assert_eq!(s.run(&white)[0], hot);
 }
 
 /// The summer of `year/house-buffer.json`: a buffer tank inside, kept warm all year, makes the rooms warmer. Once with its heat pump, as equipment of the home and as a generation, and once with a heater that is not described.

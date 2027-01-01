@@ -197,7 +197,7 @@ fn through(rules: &Rules, h: (&AirExchanger, f64, Option<FreshControl>), lines: 
     let thrown_out = drawn - again;
     let (t, _, _) = stale_air_of_a_unit(lines.iter().map(|l| (l.stale, l.extract, l.theta_i, (1.0 - b_et) * l.theta_i + b_et * air.t_e, l.h_extract)), 0.0);
     let stale = behind_the_fan(t, fan_extract, drawn);
-    let (cooled, _, pump) = if wet { evaporated((stale, mean(&|l| l.omega)), drawn) } else { (stale, 0.0, 0.0) };
+    let (cooled, _, pump) = if wet { stale_air_evaporated(rules, (stale, mean(&|l| l.omega)), drawn) } else { (stale, 0.0, 0.0) };
     let x = exchanger.hour(rules, (cooled, mean(&|l| l.theta_end), thrown_out), (air.t_e, fresh), aut_ch, extra, wet);
     let (mut t, mut omega) = (x.fresh, air.we);
     if again > 0.0 {
