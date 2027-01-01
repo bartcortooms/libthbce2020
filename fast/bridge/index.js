@@ -73,7 +73,7 @@ export async function fastBbio(wasm) {
     }
     return known.get(key)
   }
-  const rulesFor = ids => numbered(sets, [...ids, ...READINGS].join(), rules)
+  const rulesFor = ids => numbered(sets, [...READINGS, ...ids].join(), rules)
   const timetables = tables => numbered(calendars, JSON.stringify(tables), takeTimetables)
   /** The result for numbers that `numbersOf` gave. `follow` is for a test: air, surface and mass at the end of every hour of another calculation. */
   const calculate = (climate, ids, house, { hours = false, follow } = {}) => {
