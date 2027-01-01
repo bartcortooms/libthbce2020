@@ -3,7 +3,7 @@ mod common;
 use thbce::climate::Sun;
 use thbce::json::Json;
 use thbce::rules::Rules;
-use thbce::solar::plane;
+use thbce::solar::{plane, Masks};
 use thbce::solar_water::*;
 use thbce::tank::*;
 
@@ -39,7 +39,7 @@ fn the_values_of_a_kit() {
 fn the_loop_of_a_kit() {
     let c = cases("solar-loop").into_iter().find(|c| c.get("id").and_then(|x| x.str()) == Some("collectors-that-lose-nothing")).unwrap();
     let g = |name| n(&c, "given", name);
-    let k = Collectors { area: g("A"), eta_0: g("eta_0_saisi"), a_1: g("a_1_saisi"), pump: g("P_np"), plane: plane(0.0, 45.0) };
+    let k = Collectors { area: g("A"), eta_0: g("eta_0_saisi"), a_1: g("a_1_saisi"), pump: g("P_np"), plane: plane(0.0, 45.0), masks: Default::default() };
     let (heat, pump) = k.hour(g("I_sr"), g("theta_e"), g("theta_b_moy_ech"), g("theta_max"));
     assert!(close(heat, n(&c, "expect", "Q_sol")) && pump == n(&c, "expect", "P_p"), "{heat}");
 
@@ -66,7 +66,7 @@ fn half_a_tank_is_a_tank_with_an_element() {
     let mut tank = Tank::new(&of).unwrap().with_element(Element { hours: TankHours::Permanent, hysteresis: 2.0, sensor: 3, zone: 3, power: 1800.0 }).unwrap();
     for h in 0..500u32 {
         let q = [0.0, 2500.0, 0.0, 700.0, 9000.0][(h % 5) as usize];
-        let o = solar.hour(&rules, q, 12.0, 23.0, &Sun::default(), 5.0, (h % 24) as u8);
+        let o = solar.hour(&rules, q, 12.0, 23.0, &Sun::default(), 5.0, h as usize + 1, (h % 24) as u8);
         let lost = tank.begin(23.0);
         let left = tank.draw(&rules, q, 3, 0, 53.0, 12.0);
         tank.asked(&rules, (h % 24) as u8);
@@ -83,9 +83,35 @@ fn a_full_tank_stops_the_pump() {
     for f_aux in [0.3, 0.4, 0.5, 0.6] {
         for exchanger in [0.0, 0.2, 0.3, 0.55, 0.6] {
             let mut heater = SolarWater::new(data(f_aux, exchanger), Some(Collectors::of_a_kit(4.0, 2.4, 4.5, 30.0, plane(0.0, 45.0)))).unwrap();
-            assert!(heater.hour(&Rules::default(), 0.0, 12.0, 23.0, &sun, 25.0, 12).pump == 30.0);
+            assert!(heater.hour(&Rules::default(), 0.0, 12.0, 23.0, &sun, 25.0, 4000, 12).pump == 30.0);
             heater.now = [62.0; 4];
-            assert!(heater.hour(&Rules::default(), 0.0, 12.0, 23.0, &sun, 25.0, 12).pump == 0.0);
+            assert!(heater.hour(&Rules::default(), 0.0, 12.0, 23.0, &sun, 25.0, 4000, 12).pump == 0.0);
         }
+    }
+}
+
+/// Collectors that face the south at 45°, with the sun in the south at a height of 30°: cos(15°) of 800 W/m² direct, and of 100 W/m² from the sky (1 + cos 45°) / 2. The ground gives 0.2 (800 · sin 30° + 100) (1 - cos 45°) / 2.
+/// A hill of 29° leaves all of it, and one of 31° leaves the sky and the ground. A tree of 31° does that only between its dates.
+#[test]
+fn a_hill_before_the_collectors() {
+    let (sin_g, cos_g) = 30f64.to_radians().sin_cos();
+    let sun = Sun { i_dn: 800.0, i_di: 100.0, gamma: 30f64.to_radians(), sin_g, cos_g, sin_p: 0.0, cos_p: 1.0, ..Sun::default() };
+    let given = |masks: Masks, h: usize| {
+        let kit = Collectors { masks, ..Collectors::of_a_kit(4.0, 2.4, 4.5, 30.0, plane(0.0, 45.0)) };
+        let mut heater = SolarWater::new(data(0.5, 0.5), Some(kit)).unwrap();
+        // So cold that the pump runs without direct sun too.
+        heater.now = [10.0; 4];
+        heater.hour(&Rules::default(), 0.0, 10.0, 23.0, &sun, 25.0, h, 12).from_sun
+    };
+    let half = |cos: f64| 0.5 * (1.0 + cos);
+    let cos45 = 45f64.to_radians().cos();
+    let (sky, direct) = (100.0 * half(cos45) + 0.2 * 500.0 * half(-cos45), 800.0 * 15f64.to_radians().cos());
+    let kit = Collectors::of_a_kit(4.0, 2.4, 4.5, 30.0, plane(0.0, 45.0));
+    let of = |w: f64| kit.hour(w, 25.0, 10.0, 62.0).0;
+    let hill = |height: f64| Masks { horizon: Some(vec![height; 36]), ..Masks::default() };
+    let tree = Masks { leaves: vec![(3000.0, 5000.0, vec![31.0; 36])], ..Masks::default() };
+    assert!(of(sky) > 0.0);
+    for (masks, h, w) in [(Masks::default(), 4000, sky + direct), (hill(29.0), 4000, sky + direct), (hill(31.0), 4000, sky), (tree.clone(), 4000, sky), (tree, 6000, sky + direct)] {
+        assert!(close(given(masks, h), of(w)), "{h}");
     }
 }

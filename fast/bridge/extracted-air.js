@@ -4,7 +4,7 @@ import { refuse } from './refusal.js'
 import { systemsOfFlats } from './systems.js'
 
 /** The kind of a source, and the lowest temperature that the text gives to a machine without a limit (p. 1708), °C. */
-const STALE_AIR = 5, NO_LIMIT = -99
+const STALE_AIR = 5, MIXED_AIR = 6, NO_LIMIT = -99
 const near = (one, other) => Math.abs(one - other) <= 1e-6 * Math.max(1, Math.abs(other))
 /** Units are equal parts of a whole where these are. */
 const PATH = ['roomsM3PerHour', 'fanM3PerHour', 'outsideDuctAreaM2', 'fanW']
@@ -74,6 +74,6 @@ export function sourcesOf(groups) {
       // The engine has the air of the system once. Without a limit its amount has no effect.
       refuse(lowest !== NO_LIMIT && !near(sets * (air.timesMeanHome ?? 1), homes), 'EQUIPMENT', 'heat pumps with a limit on the extracted air that each have all of it')
       const fanW = homes * lib.extractionPathOf(unit.extraction, unit).fanW
-      return list.push([STALE_AIR, 1, unit.place, air.outsideDuctResistanceM2KPerW, air.ductAmbientReductionFactor, fanW, fanW, fanW, 1, lowest]) - 1
+      return list.push([air.addsOutdoorAir ? MIXED_AIR : STALE_AIR, 1, unit.place, air.outsideDuctResistanceM2KPerW, air.ductAmbientReductionFactor, fanW, fanW, fanW, 1, lowest]) - 1
     } }
 }

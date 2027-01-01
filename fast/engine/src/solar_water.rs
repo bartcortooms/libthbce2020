@@ -5,7 +5,7 @@
 use crate::climate::Sun;
 use crate::pipes::C_W;
 use crate::rules::*;
-use crate::solar::{Plane, sun_on_a_surface};
+use crate::solar::{sun_on_a_surface, Masks, Plane};
 use crate::tank::TankHours;
 
 /// The collectors and the pump of a tested kit.
@@ -17,13 +17,15 @@ pub struct Collectors {
     pub a_1: f64,
     pub pump: f64,
     pub plane: Plane,
+    /// Only distant obstacles. Fins and overhangs shade no collector (pp. 34, 42 and 44).
+    pub masks: Masks,
 }
 
 impl Collectors {
     /// Component `solar-water-heater-data`: from the equivalent area AC* and its loss UC*. The pipes of a kit lose nothing apart.
     pub fn of_a_kit(area: f64, a_star: f64, u_star: f64, pump: f64, plane: Plane) -> Collectors {
         let eta_0 = a_star / (0.8 * area);
-        Collectors { area, eta_0, a_1: u_star * eta_0, pump, plane }
+        Collectors { area, eta_0, a_1: u_star * eta_0, pump, plane, masks: Masks::default() }
     }
 
     /// Component `solar-loop` for a kit: heat for the tank and electricity of the pump, Wh. `sun` in W/m², `theta_b` the water along the exchanger.
@@ -177,8 +179,8 @@ impl SolarWater {
         sum / self.data.exchanger
     }
 
-    /// One hour: the taps, the sun and the losses, then the element. `q` asked for the taps in Wh.
-    pub fn hour(&mut self, rules: &Rules, q: f64, cold: f64, theta_amb: f64, sun: &Sun, theta_e: f64, hleg_deb: u8) -> SolarWaterHour {
+    /// One hour: the taps, the sun and the losses, then the element. `q` asked for the taps in Wh, `h` the hour of the year from 1, for trees that lose their leaves.
+    pub fn hour(&mut self, rules: &Rules, q: f64, cold: f64, theta_amb: f64, sun: &Sun, theta_e: f64, h: usize, hleg_deb: u8) -> SolarWaterHour {
         let d = self.data;
         let before = self.now;
         let lost: [f64; 4] = std::array::from_fn(|z| d.ua * self.share[z] * (before[z] - theta_amb));
@@ -186,7 +188,9 @@ impl SolarWater {
         let (from_sun, pump) = self.collectors.as_ref().map_or((0.0, 0.0), |c| {
             // Table 326 and p. 41: ground that reflects a fifth.
             let r = sun_on_a_surface(rules, sun, &c.plane, 0.2, 0.2);
-            c.hour(r.d + r.f + r.r, theta_e, self.along_the_exchanger(&before), d.theta_max)
+            // An obstacle on the horizon hides the sun and nothing of the sky or the ground (`F_E_Az_dif` is 1, p. 49, and Eq. 25).
+            let direct = if r.d > 0.0 { r.d * c.masks.direct(rules, sun, &c.plane, h) } else { 0.0 };
+            c.hour(direct + r.f + r.r, theta_e, self.along_the_exchanger(&before), d.theta_max)
         });
         for z in 0..4 {
             self.now[z] += (if z == 0 { from_sun } else { 0.0 } - lost[z]) / self.c[z];
