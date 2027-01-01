@@ -868,9 +868,10 @@ describe('The files', () => {
         expect((await bars()).length).toBe(3)
         await page.locator('#tab-dh').click()
         expect(await page.locator('#image .reasons').innerText()).toMatch(
-          { fr: /sert cette partie du bâtiment et une autre/, en: /serves this part of the building and another/ }[
-            language
-          ]
+          {
+            fr: /chauffe cette partie du bâtiment en sert aussi une autre/,
+            en: /heats this part of the building also serves another/
+          }[language]
         )
         await sound(page, 'no dh')
         expect(errors).toEqual([])
