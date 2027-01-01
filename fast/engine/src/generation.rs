@@ -652,7 +652,7 @@ impl<'a> Running<'a> {
                         out.electricity[0] += if service && cold.rests && !(left_out && from_tank.is_some()) { m.part.w_aux * free } else { 0.0 };
                     } else if !left_out && free > 0.0 {
                         let am = from(*source, sources);
-                        let m = in_an_hour(rules, &m.part, &m.limits, m.table.full_load(am, at), am, at, asks, service, free)?;
+                        let m = in_an_hour(rules, &m.part, &m.limits, full(*source, sources, &m.table, at), am, at, asks, service, free)?;
                         gives = m.q_fou;
                         out.electricity[0] += m.q_cons;
                         // Out of season it may still warm the buffer tank.
