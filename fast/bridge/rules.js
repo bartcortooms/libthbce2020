@@ -62,13 +62,10 @@ export const supportedDh = {
   MEETING_ROOM_AT_500_LUX: 'bridge',
   BLIND_AS_IN_BBIO: 'engine',
   BLIND_KEEPS_U_VALUE: 'bridge',
-  HOT_WATER_AT_FULL_LOAD: 'refused with a boiler',
-  BOILER_HEAT_BY_SERVICE: 'refused with a boiler',
-  BOILER_EFFICIENCY_IN_USE: 'refused with a boiler'
+  HOT_WATER_AT_FULL_LOAD: 'engine',
+  BOILER_HEAT_BY_SERVICE: 'engine',
+  BOILER_EFFICIENCY_IN_USE: 'engine'
 }
-/** Rules that change nothing without a boiler. With one of these kinds the study is refused, until the engine has the rule. */
-const gas = ['NATURAL_GAS_CONDENSING_BOILER']
-export const boilerRules = { dh: { HOT_WATER_AT_FULL_LOAD: [...gas, 'WOOD_BOILER'], BOILER_HEAT_BY_SERVICE: gas, BOILER_EFFICIENCY_IN_USE: gas }, cep: { BOILER_HEAT_BY_SERVICE: gas, BOILER_EFFICIENCY_IN_USE: gas } }
 /** Known, for the Cep. `bridge`: it changes a product or a part of the building, before the engine begins. */
 export const supportedCep = {
   WINDOWS_ON_RETURN: 'engine',
@@ -110,8 +107,8 @@ export const supportedCep = {
   GAS_HEATER_WITHOUT_DEFAULT_LOSS: 'bridge',
   WOOD_BOILER_LOSS_OF_2012: 'engine',
   DRAW_BY_THE_SECOND_TANK: 'engine',
-  BOILER_HEAT_BY_SERVICE: 'refused with a boiler',
-  BOILER_EFFICIENCY_IN_USE: 'refused with a boiler'
+  BOILER_HEAT_BY_SERVICE: 'engine',
+  BOILER_EFFICIENCY_IN_USE: 'engine'
 }
 const dh = 'only in DH'
 const cep = 'only in Cep', year = 'only in DH and Cep'

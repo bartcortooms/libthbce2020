@@ -2,7 +2,7 @@
 import * as lib from './library.js'
 import { heaterOfCoils, heatOfCoils } from './common-plant.js'
 import { fansOf } from './fans.js'
-import { blindsIn, checkBuilding, complete, crossedAsEntered, hasNormalWind, inletsOf, isPlainHouse, leaksOf, lightOf, list, namesOf, openedBays, partOf, peopleOf, raw, refuseBoilers, roomsOf, rulesOfProfile, rulesOfLamps, rulesOfRooms, spacesOf } from './layout.js'
+import { blindsIn, checkBuilding, complete, crossedAsEntered, hasNormalWind, inletsOf, isPlainHouse, leaksOf, lightOf, list, namesOf, openedBays, partOf, peopleOf, raw, roomsOf, rulesOfProfile, rulesOfLamps, rulesOfRooms, spacesOf } from './layout.js'
 import { besideOf, emitterOf, equipmentOf, hasBeside, hasCoils, heatersOf, NO_WATER, tankOfOffices } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { supportedDh } from './rules.js'
@@ -20,7 +20,6 @@ export function preparedDh(study, ofGroup) {
   const plan = ofGroup ? { ...lib.planOf(study), plan: ofGroup } : lib.planOf(study)
   const prepared = plan.kind === 'house' ? plan.plan.dh?.value : officesOf(study)
   refuse(!prepared?.building || !(prepared.declarations || prepared.equipment), 'NOT_PREPARED')
-  refuseBoilers('dh', profileOf(prepared), prepared.declarations ?? prepared.equipment)
   refuse(!study.climate.available.dh, 'NO_WEATHER')
   return { ...prepared, building: crossedAsEntered(prepared.building, 'dh', profileOf(prepared)) }
 }

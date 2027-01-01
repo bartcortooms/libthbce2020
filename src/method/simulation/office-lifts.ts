@@ -34,8 +34,8 @@ export function prepareLiftsOfOffices(lifts: readonly OfficeLift[], areaM2: numb
 }
 
 /** The part of one group in the lifts of its zone, by floor area (AMB-493). */
-export function liftsOfGroup(lifts: readonly OfficeLift[] | undefined, areaM2: number, zoneAreaM2 = areaM2, usage?: UseWithSummer, edition?: AnnexEdition, rule?: LiftTrips): (iteration: number) => number {
+export function liftsOfGroup(lifts: readonly OfficeLift[] | undefined, areaM2: number, zoneAreaM2 = areaM2, usage?: UseWithSummer, edition?: AnnexEdition, closest = false): (iteration: number) => number {
   if (lifts === undefined) return () => 0;
-  const hour = prepareLiftsOfOffices(lifts, zoneAreaM2, usage, edition, rule), share = areaM2 / zoneAreaM2;
+  const hour = prepareLiftsOfOffices(lifts, zoneAreaM2, usage, edition, closest ? 'OWN_HYPOTHESIS:LIFT_TRIPS' : undefined), share = areaM2 / zoneAreaM2;
   return iteration => share * hour(iteration);
 }
