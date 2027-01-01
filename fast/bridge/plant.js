@@ -173,10 +173,11 @@ function gasWater({ generator, operatingWaterC, generationAmbient: { unheatedBuf
 
 /** Hot water from the boiler of the rooms: warmed while it is drawn, or in a tank. */
 function boilerWater(boiler, secondary, emitter, context) {
-  const { generator, tank, homes = 1, unlikeHomes, ecsOperatingWaterC, unheatedBufferFactor } = boiler
-  refuse(!['NATURAL_GAS_CONDENSING_BOILER', 'WOOD_BOILER'].includes(generator.kind) || homes !== 1 || unlikeHomes !== undefined, 'EQUIPMENT', 'a boiler of another kind, or for several homes')
+  const { generator, tank, homes = 1, servesOutlets, ecsOperatingWaterC, unheatedBufferFactor } = boiler
+  refuse(!['NATURAL_GAS_CONDENSING_BOILER', 'WOOD_BOILER'].includes(generator.kind) || homes !== 1, 'EQUIPMENT', 'a boiler of another kind, or for several homes')
+  refuse(servesOutlets !== undefined && (tank !== undefined || burnsWood(boiler)), 'EQUIPMENT', 'homes with other equipment beside a wood boiler or a boiler with a tank')
   refuse(secondary.outsidePipe !== 'NONE', 'EQUIPMENT', 'a pipe outside behind a boiler')
-  if (tank === undefined) return [...waterOf({ emitter, secondary, location: 'HEATED_VOLUME' }, context), 3, ecsOperatingWaterC]
+  if (tank === undefined) return [...waterOf({ emitter, secondary, servesOutlets, location: 'HEATED_VOLUME' }, context), 3, ecsOperatingWaterC]
   // The tank stands where the boiler does.
   const place = generator.location === 'HEATED_VOLUME' ? 'HEATED_VOLUME' : { bufferThermalCoefficient: unheatedBufferFactor }
   return [...waterOf({ emitter, secondary, location: place }, context), 7, ...tankBehind(boiler, secondary)]
@@ -318,10 +319,10 @@ export function woodBoilerOf({ generator }, { lossOf2012 }) {
     ...['standbyLoss', 'standbyAuxiliary', 'nominalAuxiliary', 'intermediateAuxiliary'].map(name => value(name, machine[name], count)), wall - 1].map(raw)
 }
 /** A gas boiler for the rooms, and also for the hot water if it `makesWater`. */
-export function boilerOf({ generator, unheatedBufferFactor }, makesWater) {
+export function boilerOf({ generator, unheatedBufferFactor, boilersPerHome = 1 }, makesWater) {
   const of = makesWater ? lib.prepareSharedNaturalGasCondensingBoiler(generator) : lib.prepareNaturalGasCondensingBoiler(generator)
   // Equal boilers divide the work, so they are one boiler with the powers and the losses of all.
-  const { count = 1 } = generator, all = values => values.map(value => count * value)
+  const all = values => values.map(value => (generator.count ?? 1) * boilersPerHome * value)
   return [...all([generator.nominalPower / 1000, generator.intermediatePower / 1000]), of.nominalEfficiencyPercentPCS, of.intermediateEfficiencyPercentPCS,
     ...all([of.standbyLoss, of.standbyAuxiliary, of.nominalAuxiliary, of.intermediateAuxiliary]), generator.wallLossCategory - 1, ...placeOfBoiler({ generator, unheatedBufferFactor })].map(raw)
 }
@@ -415,6 +416,17 @@ function unitAndHeaters(emitter, unit) {
 /** Everything that `equipment` in the engine reads: the air and then `heatersOf`. */
 export const equipmentOf = (declarations, given) => [...airOf(declarations.system, given.blownDensity), ...heatersOf(declarations, given)]
 
+/** The boilers that some homes of a group have. All their values are those of the mean home of the group, so it has a part of a boiler (AMB-372). */
+const ofSomeHomes = (installation, { boilersPerHome, servesOutlets }) => ({ ...installation, unlikeHomes: undefined, boilersPerHome, servesOutlets })
+/** What the other homes have, each as equipment beside that of the group: boilers of another size, electric heaters and electric tanks. */
+function besideBoiler({ sharedGasHeatingInstallation: { unlikeHomes } = {}, ecsEmitter: emitter }, context, { place, homes }) {
+  if (unlikeHomes === undefined) return []
+  const { boilers = [], heaters, tanks = [] } = unlikeHomes
+  return [...boilers.map(({ servedAreaRatio, pipes, ...boiler }) => [place, servedAreaRatio, homes, ...heatersOf({ sharedGasHeatingInstallation: ofSomeHomes(boiler, boiler), domesticHotWater: { ...pipes, kind: 'SINGLE_DWELLING_INSTANTANEOUS_SHARED_GAS', groupId: context.group.id }, ecsEmitter: emitter }, context)]),
+    ...(heaters ? [[place, heaters.servedAreaRatio, homes, 0, ...NO_WATER, 3, raw(heaters.generator.nominalPower)]] : []),
+    ...tanks.map(({ tanksPerHome, ...tank }) => [place, 0, homes, 0, ...heatPumpTank({ ...tank, emitter, tanks: tanksPerHome }, context), 0])]
+}
+
 /** A boiler on the pipes of the rooms: the number of its kind, the pipes and the boiler. */
 function boilerForRooms(boiler, makesWater, context) {
   const pipes = pipesOf(boiler.hydraulic, boiler.generationControl, boiler.unheatedBufferFactor, context)
@@ -426,9 +438,9 @@ function boilerForRooms(boiler, makesWater, context) {
  * and `defaultLoss` for GAS_HEATER_WITHOUT_DEFAULT_LOSS.
  */
 export function heatersOf(declarations, given) {
-  const context = { ...given, system: declarations.system }, { emitter, directJouleTank, thermodynamicWaterHeater, sharedHp, gasHeatingInstallation: gas, heatingInstallation: own, sharedGasHeatingInstallation: both,
+  const context = { ...given, system: declarations.system }, { emitter, directJouleTank, thermodynamicWaterHeater, sharedHp, gasHeatingInstallation: gas, heatingInstallation: own, sharedGasHeatingInstallation: shared,
     pelletHeatingInstallation: pellets, manualLogHeatingInstallation: logs, standaloneGasHotWaterInstallation: gasHeater, heatingBackup, domesticHotWater, hydraulic, generationControl, unheatedBufferFactor } = declarations
-  const stove = pellets ?? logs, instant = domesticHotWater?.kind === 'SINGLE_DWELLING_INSTANTANEOUS_JOULE'
+  const both = shared?.unlikeHomes ? ofSomeHomes(shared, shared.unlikeHomes) : shared, stove = pellets ?? logs, instant = domesticHotWater?.kind === 'SINGLE_DWELLING_INSTANTANEOUS_JOULE'
   refuse([directJouleTank, thermodynamicWaterHeater, sharedHp, both, instant, gasHeater].filter(Boolean).length !== 1, 'EQUIPMENT', 'hot water')
   refuse(!sharedHp && !gas && hydraulic !== undefined, 'EQUIPMENT', 'heating pipes without their heater')
   refuse(heatingBackup !== undefined && !own, 'EQUIPMENT', 'a second heater without its heat pump')
@@ -453,18 +465,19 @@ export const waterHeaterOf = (declarations, given) => heatersOf({ ...declaration
 /** Electric heaters in some rooms beside radiators or a floor with warm water in the others (AMB-089, AMB-277, AMB-349). */
 export const besideWater = emitter => emitter?.kind === 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER' || emitter?.kind === 'HYDRONIC_UNDERFLOOR_AND_ELECTRIC_EMITTER'
 /** All emitters of a home. The Cep keeps the electric heaters beside a heat pump that only heats with that machine. */
-const emitterIn = ({ emitter, heatingInstallation: own, sharedSystem, sharedHp = sharedSystem }) => sharedHp?.unlikeHomes ? lib.emittersOfPumps(sharedHp, emitter) : own?.electricEmitter === undefined || besideWater(emitter) ? emitter : lib.emittersOfInstallation(own, own.generator.groupId)
+const emitterIn = ({ emitter, heatingInstallation: own, sharedSystem, sharedHp = sharedSystem, sharedGasHeatingInstallation: boilers }) => sharedHp?.unlikeHomes ? lib.emittersOfPumps(sharedHp, emitter)
+  : boilers?.unlikeHomes ? lib.emittersOfHomes(boilers, boilers.generator.groupId) : own?.electricEmitter === undefined || besideWater(emitter) ? emitter : lib.emittersOfInstallation(own, own.generator.groupId)
 /** Whether the unit for the air of homes has an electric coil, against frost or behind the exchanger. Then it is calculated as a building of its own. */
 export const hasCoils = system => system?.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' && (system.exchanger.frostProtection !== 'NONE' || system.extras.preheating !== 'NONE')
 /** Whether a home has equipment that only the list of a building has a place for. */
-export const hasBeside = declarations => declarations?.thermodynamicWaterHeater?.others?.length > 0 || (declarations !== undefined && besideWater(emitterIn(declarations)))
+export const hasBeside = declarations => declarations?.thermodynamicWaterHeater?.others?.length > 0 || declarations?.sharedGasHeatingInstallation?.unlikeHomes !== undefined || (declarations !== undefined && besideWater(emitterIn(declarations)))
 export const NO_WATER = [0, 0, 55, 0, 0, 0, 1, 0, 4, 1e9]
 /** What stands beside the equipment of `heatersOf` in the only group, as `engine/src/beside.rs` reads it: other sorts of water heater, and electric heaters beside warm water. Each has its own generation. */
 export function besideOf(declarations, given, { place, homes } = { place: 0, homes: 1 }) {
   const { thermodynamicWaterHeater } = declarations, emitter = emitterIn(declarations), context = { ...given, system: declarations.system }
   // In the DH a group on the pipes of a plant has no equipment of its own, so all its water heaters are here.
   const main = plantForRooms(declarations) && !given.forTheCep ? [[place, 0, homes, ...waterHeaterOf(declarations, given)]] : []
-  const water = [...main, ...(thermodynamicWaterHeater ? sortsOf(thermodynamicWaterHeater).slice(1).map(sort => [place, 0, homes, 0, ...heatPumpTank(sort, context), 0]) : [])]
+  const water = [...main, ...besideBoiler(declarations, context, { place, homes }), ...(thermodynamicWaterHeater ? sortsOf(thermodynamicWaterHeater).slice(1).map(sort => [place, 0, homes, 0, ...heatPumpTank(sort, context), 0]) : [])]
   return besideWater(emitter) ? [...water, [place, lib.resolveRadiatorsWithElectricEmission(emitter).shares.electric, homes, 0, ...NO_WATER, 3, raw(emitter.electric.generator.nominalPower)]] : water
 }
 

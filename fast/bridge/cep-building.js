@@ -65,11 +65,8 @@ export function parksOf(installed, referenceM2, detectedAllDay) {
     const { position, use, places, levels, lighting: { installedPowerW, presenceDetection, whenClosed } } = park, inside = position === 'INTERIOR'
     const given = presenceDetection === 'NONE' ? [[], []] : [presenceDetection.weekdays, presenceDetection.weekend]
     const ranges = detectedAllDay && given.flat().some(([from, to]) => from < to) ? [[[0, 24]], [[0, 24]]] : given
-    // In the engine no range reaches midnight. A car park for homes never closes, so with detection all day it has a fifth of its light. The others are closed by then.
-    const allDay = use === 'DWELLINGS' && ranges.every(days => days.some(([from, to]) => from === 0 && to === 24))
-    refuse(use === 'DWELLINGS' && !allDay && ranges.flat().some(([, to]) => to === 24), 'EQUIPMENT', 'a car park with light that reacts to people until midnight')
     const watts = installedPowerW === 'DEFAULT' ? places * (inside ? 75 : 8) : installedPowerW
-    return [PARKS.indexOf(use), inside ? 1 : 0, places, levels, share * watts * (allDay ? 0.2 : 1), whenClosed === 'ON' ? 1 : 0, ...(allDay ? [0, 0] : ranges.flatMap(days => list(days.map(([from, to]) => [Math.min(from, 23), Math.min(to, 23)])))), ...fansOfPark(park, share)]
+    return [PARKS.indexOf(use), inside ? 1 : 0, places, levels, share * watts, whenClosed === 'ON' ? 1 : 0, ...ranges.flatMap(days => list(days.filter(([from, to]) => from < to))), ...fansOfPark(park, share)]
   })
 }
 
