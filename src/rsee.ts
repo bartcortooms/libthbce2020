@@ -20,7 +20,7 @@ import { Ledger, Notes, verdict, type RseeCoverage, type RseeNote, type RseeUnre
 import { ceilingsOf, worksOf, type RseeCeilings } from './rsee-ceilings.js'
 import { crossedInWinter, withZonesJoined } from './rsee-joined-zones.js'
 import { importZoneWithRooms, roomsOf, saidOf, type UseOfRooms } from './rsee-office.js'
-import { checkHallWindows, windowLightsOf } from './rsee-sports-hall.js'
+import { checkHallWindows, windowLightsOf } from './rsee-large-rooms.js'
 import { Sunspace } from './rsee-sunspace.js'
 import { child as outputChild, childrenOf as outputChildren, parseXml, sliceElement, textOf as outputText, type XmlNode } from './rsee-xml.js'
 
@@ -44,7 +44,7 @@ export class RseeImportError extends Error {
 export interface RseeBuilding {
   /** Zero-based position in the file, the value to pass as `building`. */
   readonly position: number
-  /** Annexe III Tableau 4 usage code of each zone: 1 is a single-family house, 2 collective housing, 3 offices, 4 and 5 schools, 7 higher education, 13 to 16 restaurants, 25 and 28 sports halls, and 26 and 27 school canteens. */
+  /** Annexe III Tableau 4 usage code of each zone: 1 is a single-family house, 2 collective housing, 3 offices, 4 and 5 schools, 7 higher education, 13 to 16 restaurants, 17 shops, 25 and 28 sports halls, and 26 and 27 school canteens. */
   readonly usages: readonly number[]
   readonly zones: number
   readonly groups: number
@@ -106,7 +106,7 @@ export interface RseeFileResults {
 export interface RseeImportReport {
   readonly engineVersion: string
   readonly building: { readonly position: number, readonly of: number, /** Homes calculated together. */ readonly dwellings: number
-    /** Annexe III Tableau 4: 1 is a single-family house, 2 collective housing, 3 offices, 4 and 5 schools, 7 higher education, 13 to 16 restaurants, 25 and 28 sports halls, and 26 and 27 school canteens. */ readonly usage: 1 | 2 | UseOfRooms }
+    /** Annexe III Tableau 4: 1 is a single-family house, 2 collective housing, 3 offices, 4 and 5 schools, 7 higher education, 13 to 16 restaurants, 17 shops, 25 and 28 sports halls, and 26 and 27 school canteens. */ readonly usage: 1 | 2 | UseOfRooms }
   /** Read from the file and carried by the declaration as written. */
   readonly mapped: readonly RseeNote[]
   /** Carried with a stated simplification. */
@@ -327,7 +327,7 @@ function refusalOf(label: string, usages: readonly number[], groups: readonly nu
   if (!rooms && known && usages.some(usage => roomsOf(usage))) return { code: 'NOT_A_HOUSE', message: label + ' has several uses (usage ' + usages.join(', ') +
     '). importRseeUses reads each as a part, for the Bbio of the building. The other importers read one use.' }
   if (!rooms && usages.some(usage => usage !== 1 && usage !== 2)) return { code: 'NOT_A_HOUSE', message: label + ' has usage ' + usages.join(', ') +
-    '. Only these are imported: single-family houses (usage 1), flats (usage 2), offices (usage 3), primary schools (4), secondary schools (5), higher education (7), restaurants (13 to 16), sports halls (25 and 28) and school canteens (26 and 27).' }
+    '. Only these are imported: single-family houses (usage 1), flats (usage 2), offices (usage 3), primary schools (4), secondary schools (5), higher education (7), restaurants (13 to 16), shops (17), sports halls (25 and 28) and school canteens (26 and 27).' }
   if (zones !== 1 && !(zones === 2 && usages.every(usage => usage === 2))) return { code: 'SEVERAL_ZONES', message: label + ' has ' + zones + ' zones. One zone is imported, or two zones of flats.' }
   if (groups.includes(0)) return { code: 'INVALID_FILE', message: label + ' has a zone without a thermal group.' }
   if (rooms) return undefined
@@ -537,7 +537,7 @@ const sinceMay2026 = (choice: string) => ({ date: '2026-05-01', said: '1 May 202
 /** The first permits under the regulation. Offices are read without looking at theirs. */
 const firstPermits: { readonly [usage in Exclude<UseOfRooms, 3>]: { readonly date: string, readonly said: string, readonly source: string } } = {
   4: schools, 5: schools, 7: sinceMay2026('AMB-474'), 25: sinceMay2026('AMB-503'), 26: sinceMay2026('AMB-484'), 27: sinceMay2026('AMB-484'),
-  13: sinceMay2026('AMB-662'), 14: sinceMay2026('AMB-662'), 15: sinceMay2026('AMB-662'), 16: sinceMay2026('AMB-662'), 28: sinceMay2026('AMB-662')
+  13: sinceMay2026('AMB-662'), 14: sinceMay2026('AMB-662'), 15: sinceMay2026('AMB-662'), 16: sinceMay2026('AMB-662'), 17: sinceMay2026('AMB-664'), 28: sinceMay2026('AMB-662')
 }
 
 /** Where the building stands. The file gives a department and an altitude class, nothing else. */
@@ -737,7 +737,7 @@ function importZones(nodes: readonly XmlNode[], context: ZoneContext) {
 }
 
 /** Annexe III Tableau 30 (pp. 153 and 154), m³/(h·m²). */
-const defaultQ4PaSurf: Readonly<Record<1 | 2 | UseOfRooms, number>> = { 1: 0.6, 2: 1, 3: 1.7, 4: 1.7, 5: 1.7, 7: 1.7, 13: 1.7, 14: 1.7, 15: 1.7, 16: 1.7, 25: 1.7, 26: 1.7, 27: 1.7, 28: 1.7 }
+const defaultQ4PaSurf: Readonly<Record<1 | 2 | UseOfRooms, number>> = { 1: 0.6, 2: 1, 3: 1.7, 4: 1.7, 5: 1.7, 7: 1.7, 13: 1.7, 14: 1.7, 15: 1.7, 16: 1.7, 17: 3, 25: 1.7, 26: 1.7, 27: 1.7, 28: 1.7 }
 
 /** The airtightness that the file has for a group. The zone has one: see `airtightnessOfZone`. */
 export function airtightnessOf(group: XmlNode, { ledger, mapped, flats, rooms }: ZoneContext, label: string): number {

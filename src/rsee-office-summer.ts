@@ -68,6 +68,7 @@ const wording = {
   OFFICE_FANS_NOT_COMPARED: 'Ceiling fans in a building without homes. They follow the text, and no study with such fans has been compared (AMB-659).',
   CANTEEN_YEAR_NOT_COMPARED: 'No DH or Cep of a school canteen has been compared with this calculation yet (AMB-642).',
   RESTAURANT_YEAR_NOT_COMPARED: 'No DH or Cep of a restaurant has been compared with this calculation yet (AMB-662).',
+  USE_YEAR_NOT_COMPARED: 'No DH or Cep of this use has been compared with this calculation yet (AMB-664).',
   SPORTS_HALL_YEAR_NOT_COMPARED: 'No DH or Cep of a sports hall has been compared with this calculation yet (AMB-644).',
   NO_NOISE_CATEGORY: 'The file does not give the category of external constraint (Categorie_CE), so the highest DH allowed is not known. The date of the permit is still used (AMB-571).',
   NO_CEP_OF_GROUPS: 'Another group of the zone has equipment whose energy is not calculated. The groups share their air and perhaps their equipment, so none of them has a Cep.',
@@ -541,7 +542,7 @@ function filingOf({ records, approximated }: Reading, simulation: XmlNode): Offi
 
 /** On how few studies the DH and the Cep of a use rest. Nothing for offices. */
 const fewComparedOf = (usage: UsageType) => usage === 7 ? 'TEACHING_DH_ONE_STUDY' : usage === 4 || usage === 5 ? 'SCHOOL_YEAR_NOT_COMPARED' : usage === 26 || usage === 27 ? 'CANTEEN_YEAR_NOT_COMPARED'
-  : usage >= 13 && usage <= 16 ? 'RESTAURANT_YEAR_NOT_COMPARED' : isSportsUse(usage) ? 'SPORTS_HALL_YEAR_NOT_COMPARED' : undefined
+  : usage >= 13 && usage <= 16 ? 'RESTAURANT_YEAR_NOT_COMPARED' : isSportsUse(usage) ? 'SPORTS_HALL_YEAR_NOT_COMPARED' : usage === 3 ? undefined : 'USE_YEAR_NOT_COMPARED'
 const areaOf = ({ declaration }: RseeImport) => declaration.building.zones[0]!.groups.reduce((sum, { area }) => sum + area, 0)
 
 /**
@@ -634,7 +635,7 @@ function envelopeOfGroup(whole: RseeImport, place: number, isCooled: boolean): R
 }
 
 /**
- * Import a building of offices, a school, a restaurant, a school canteen, a sports hall or a building for higher education in one or several groups, for the DH of each and for the Cep. Give the declarations of all groups together to
+ * Import a building of offices, a school, a restaurant, a shop, a school canteen, a sports hall or a building for higher education in one or several groups, for the DH of each and for the Cep. Give the declarations of all groups together to
  * `simulateGroups` with `options`: they share the air of their zone, and perhaps a ventilation unit, heaters or a tank. The envelope is the one of `importRsee`, and the same options apply.
  */
 export const importRseeOfficeGroups = (xml: string, options: RseeImportOptions = {}): RseeOfficeGroupsImport => officeGroupsIn(xml, options)

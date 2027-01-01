@@ -67,9 +67,10 @@ export interface UseScenario {
   readonly heatingState: (day: number, hour: number) => 1 | 0 | -1;
   /** The same for the cooling. In primary schools the cooling goes on for an hour longer on Fridays. */
   readonly coolingState: (day: number, hour: number) => 1 | 0 | -1;
+  /** Ivent, Eq. 45. An hour with people for a part of it, such as 0.5 in a shop, is an hour with people (AMB-664). */
   readonly isVentilated: (day: number, hour: number) => boolean;
   /** Iecl, Eq. 54. */
-  readonly lighting: (day: number, hour: number) => 0 | 1;
+  readonly lighting: (day: number, hour: number) => number;
   /** Eqs. 38 to 43. */
   readonly gains: (day: number, hour: number) => UseGainsPerM2;
   /** People per m² of useful area (Eq. 38). */
@@ -117,8 +118,8 @@ export function scenarioOf(use: UseTimetables): UseScenario {
     coolingState: (day, hour) => stateAt(use.coolingState, day, hour),
     people: (day, hour) => use.rooms.reduce((sum, room) => sum + peopleIn(room, day, hour), 0),
     movement: (day, hour) => product(use.movement, day, hour),
-    isVentilated: (day, hour) => product(use.ventilation, day, hour) === 1,
-    lighting: (day, hour) => product(use.lighting, day, hour) === 1 ? 1 : 0,
+    isVentilated: (day, hour) => product(use.ventilation, day, hour) > 0,
+    lighting: (day, hour) => product(use.lighting, day, hour),
     hotWaterLitresPerM2AndWeek: use.hotWaterLitresPerM2AndWeek,
     hotWaterFactors: (day, hour) => { const [annual, weekly] = factorsAt(use.hotWater, day, hour); return { annual, weekly }; },
     gains: (day, hour) => {

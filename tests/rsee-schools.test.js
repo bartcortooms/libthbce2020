@@ -14,11 +14,12 @@ async function yearOf(groups, indicators = ['dh', 'finalEnergy', 'cep']) {
 /** The rooms that stand for the offices, meeting rooms, circulation and toilets of the invented file. */
 const rooms = { 4: ['CLASSROOM', 'REST_ROOM', 'CIRCULATION', 'SANITARY'], 5: ['CLASSROOM', 'LIBRARY', 'STAFF_ROOM', 'MULTIPURPOSE_ROOM'],
   25: ['SPORTS_HALL', 'SHOWERS', 'CIRCULATION', 'SANITARY'], 26: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM', 'SERVICE_ROOM'], 27: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM', 'SERVICE_ROOM'],
-  16: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM', 'SERVICE_ROOM'], 28: ['SPORTS_HALL', 'SHOWERS', 'CIRCULATION', 'SANITARY'] }
+  16: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM', 'SERVICE_ROOM'], 28: ['SPORTS_HALL', 'SHOWERS', 'CIRCULATION', 'SANITARY'],
+  17: ['LARGE_SALES_AREA', 'SALES_AREA', 'CIRCULATION', 'SANITARY'] }
 
-const used = { 16: ['Restaurant', '2026-07-06', 'RESTAURANT_YEAR_NOT_COMPARED'], 28: ['Sports hall', '2026-07-06', 'SPORTS_HALL_YEAR_NOT_COMPARED'],
+const used = { 17: ['Shop', '2026-07-06', 'USE_YEAR_NOT_COMPARED'], 16: ['Restaurant', '2026-07-06', 'RESTAURANT_YEAR_NOT_COMPARED'], 28: ['Sports hall', '2026-07-06', 'SPORTS_HALL_YEAR_NOT_COMPARED'],
   25: ['Sports hall', '2026-07-06', 'SPORTS_HALL_YEAR_NOT_COMPARED'], 4: ['School', '2023-03-06', 'SCHOOL_YEAR_NOT_COMPARED'], 5: ['School', '2023-03-06', 'SCHOOL_YEAR_NOT_COMPARED'], 26: ['Canteen', '2026-07-06', 'CANTEEN_YEAR_NOT_COMPARED'], 27: ['Canteen', '2026-07-06', 'CANTEEN_YEAR_NOT_COMPARED'] }
-it.each([4, 5, 16, 25, 26, 27, 28])('reads the equipment of use %i as that of the same offices', usage => {
+it.each([4, 5, 16, 17, 25, 26, 27, 28])('reads the equipment of use %i as that of the same offices', usage => {
   const [name, date, note] = used[usage], [{ declaration, approximated, blockers, withoutCep }] = read(school(usage, date)), office = copy(importRseeOffice(equipped(1)).declaration)
   expect([blockers, withoutCep]).toEqual([[], []])
   expect(codes(approximated)).toContain(note)
@@ -34,7 +35,7 @@ it.each([4, 5, 16, 25, 26, 27, 28])('reads the equipment of use %i as that of th
     delete room.lamps.desk
   }
   // The file says it of each window (AMB-505).
-  if (usage === 25 || usage === 28) office.building.envelope.windows.forEach((window, i) => { window.lights = i === 0 ? 'LARGE_ROOM' : 'OTHER_ROOMS' })
+  if ([17, 25, 28].includes(usage)) office.building.envelope.windows.forEach((window, i) => { window.lights = i === 0 ? 'LARGE_ROOM' : 'OTHER_ROOMS' })
   expect(declaration.building).toEqual(office.building)
 })
 

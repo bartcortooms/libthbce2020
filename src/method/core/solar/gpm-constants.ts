@@ -52,6 +52,7 @@ export const POCC_LOGEMENT_COLLECTIF = 0.7;
  *  13 à 16  restaurants              Pocc 0,9  Pderog 0,1
  *  25  établissement sportif municipal ou scolaire  Pocc 0,9  Pderog 0
  *  28  établissement sportif privé  Pocc 0,9  Pderog 0
+ *  17  commerces                     Pocc 0,7  Pderog 0,1
  *  26  restaurant scolaire, 1 repas     Pocc 0,9  Pderog 0,1
  *  27  restaurant scolaire, 3 repas     Pocc 0,9  Pderog 0,1
  * Any other usage fails fast: the table has 34 rows and none may be
@@ -77,6 +78,8 @@ export function figure34UsageParameters(usage: UsageType): { pocc: number; pdero
     case UsageType.SPORTS_FACILITY:
     case UsageType.PRIVATE_SPORTS_FACILITY:
       return { pocc: 0.9, pderog: 0 };
+    case UsageType.SHOP:
+      return { pocc: 0.7, pderog: 0.1 };
     case UsageType.OFFICE:
       return { pocc: 0.5, pderog: 0.25 };
     default:

@@ -252,7 +252,7 @@ export function residentialOutletPeakFlow(rooms: ResidentialDwellingWetRoomInven
 // ---------------------------------------------------------------------------
 
 /** Tertiary usages with in-method conventional Bbio flows (§6.2.3.1.3). */
-export type TertiaryVentilationUsage = 'office' | 'primary_education' | 'secondary_education' | 'higher_education' | 'restaurant' | 'school_canteen' | 'sports_facility';
+export type TertiaryVentilationUsage = 'office' | 'primary_education' | 'secondary_education' | 'higher_education' | 'restaurant' | 'school_canteen' | 'sports_facility' | 'shop';
 
 export interface TertiaryConventionalFlows {
   /** Occupied (Ivent = vrai) flow q_max (m³/h) — Eqs 399 and 402. */
@@ -277,6 +277,7 @@ const TERTIARY_FLOW_COEFFS: Record<
   higher_education: { occupiedRate: 7.4, unoccupiedRate: 0.6 }, // Table 56-1
   restaurant: { occupiedRate: 10, unoccupiedRate: 0.5 }, // Table 56-1, uses 13 to 16
   school_canteen: { occupiedRate: 8, unoccupiedRate: 0.3 }, // Table 56-1, uses 26 and 27
+  shop: { occupiedRate: 3.7, unoccupiedRate: 0 }, // Table 56-1, use 17: likewise 60 m³/h without people
   sports_facility: { occupiedRate: 3, unoccupiedRate: 0 }, // Table 56-1, uses 25 and 28: 60 m³/h without people, whatever the area
 };
 

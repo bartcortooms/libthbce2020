@@ -1,5 +1,5 @@
 /**
- * Explicit lighting locals of offices, teaching, canteens and sports halls, Annexe III §7.1.
+ * Explicit lighting locals of offices, teaching, canteens, shops and sports halls, Annexe III §7.1.
  *
  * The project integration ratios in §7.1.2 / §7.1.3.3 are distinct from
  * ch.15's conventional occupant/equipment scenario shares (REQ-039).
@@ -15,10 +15,11 @@ import type { OfficeLamps } from './office-lamps.js';
 export type OfficeRoomType = 'OFFICE' | 'MEETING_ROOM' | 'CIRCULATION' | 'SANITARY';
 /** The rooms of the uses in the library. Which of them a use has follows from Tableau 78. */
 export type RoomLightingLocalType = OfficeRoomType | 'CLASSROOM' | 'LECTURE_HALL' | 'COMPUTER_ROOM' | 'LIBRARY' | 'REST_ROOM' | 'STAFF_ROOM' | 'MULTIPURPOSE_ROOM'
-  | 'RESTAURANT' | 'KITCHEN' | 'SERVICE_ROOM' | 'SPORTS_HALL' | 'SHOWERS';
+  | 'RESTAURANT' | 'KITCHEN' | 'SERVICE_ROOM' | 'SPORTS_HALL' | 'SHOWERS' | 'SALES_AREA' | 'LARGE_SALES_AREA';
 
-/** ✅ §7.1.3.3 (p. 482): of the rooms here, only the hall of a sports building counts as a large volume. */
-export const isLargeRoom = (type: RoomLightingLocalType): boolean => type === 'SPORTS_HALL';
+/** ✅ §7.1.3.3 (p. 482): of the rooms here, only the hall of a sports building and a sales area of more than 300 m² count as a large volume (AMB-664). */
+export const isLargeRoom = (type: RoomLightingLocalType): boolean => type === 'SPORTS_HALL' || type === 'LARGE_SALES_AREA';
+export const hasLargeRoom = (locals: readonly Pick<RoomLightingLocal, 'type'>[]): boolean => locals.some(({ type }) => isLargeRoom(type));
 
 export interface RoomLightingLocal {
   readonly id: string;
@@ -116,9 +117,20 @@ const SPORTS_FACILITY_LIGHTING_PARAMETERS: RoomRows = {
   SERVICE_ROOM: { eiRefLux: 200, c1: 0.05 },
 };
 
+/** @source ✅ Annexe III of 2026, Tableau 78 (pp. 489 and 490), rows of use 17. SALES_AREA is « Aire de vente (inférieure à 300 m²) » (AMB-664). */
+const SHOP_LIGHTING_PARAMETERS: RoomRows = {
+  SANITARY: { eiRefLux: 200, c1: 0.65 },
+  SHOWERS: { eiRefLux: 200, c1: 0.65 },
+  LARGE_SALES_AREA: { eiRefLux: 300, c1: 1.00 },
+  SALES_AREA: { eiRefLux: 300, c1: 1.00 },
+  CIRCULATION: { eiRefLux: 300, c1: 1.00 },
+  SERVICE_ROOM: { eiRefLux: 200, c1: 0.05 },
+};
+
 const parametersByUse: Partial<Record<UsageType, RoomRows>> = {
   [UsageType.SPORTS_FACILITY]: SPORTS_FACILITY_LIGHTING_PARAMETERS,
   [UsageType.PRIVATE_SPORTS_FACILITY]: SPORTS_FACILITY_LIGHTING_PARAMETERS,
+  [UsageType.SHOP]: SHOP_LIGHTING_PARAMETERS,
   [UsageType.RESTAURANT_ALL_DAY]: RESTAURANT_LIGHTING_PARAMETERS,
   [UsageType.RESTAURANT_ONE_MEAL]: RESTAURANT_LIGHTING_PARAMETERS,
   [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: RESTAURANT_LIGHTING_PARAMETERS,
@@ -131,7 +143,7 @@ const parametersByUse: Partial<Record<UsageType, RoomRows>> = {
 };
 
 /** Whether a building of this use can have a room of large volume. */
-export const hasLargeRooms = (usage: UsageType): boolean => isSportsUse(usage);
+export const canHaveLargeRooms = (usage: UsageType): boolean => isSportsUse(usage) || usage === UsageType.SHOP;
 
 /** The light that the rooms of offices need (Eiref), by the edition that holds for the permit. */
 export const officeRoomsOf = (edition: RoomLightEdition | undefined): Readonly<Record<OfficeRoomType, RoomParameters>> =>
@@ -228,7 +240,7 @@ export function roomLightingBaseWPerM2(input: RoomLightingInput, usage: UsageTyp
 export type RoomDaylight = 'OWN_HYPOTHESIS:ROOM_DAYLIGHT_DIVIDED_TWICE';
 export function roomDaylightFactor(input: RoomLightingInput, usage: UsageType, hypothesis: RoomDaylight | undefined): (local: RoomLightingLocal) => number {
   // No study shows what it does where a hall and other rooms each have their own daylight.
-  if (hypothesis === undefined || hasLargeRooms(usage)) return () => 1;
+  if (hypothesis === undefined || isSportsUse(usage) || hasLargeRoom(input.locals)) return () => 1;
   const reached = daylitAreaRatio(input, false);
   return ({ daylightAccessRatio }) => reached > 0 ? daylightAccessRatio / reached : 1;
 }

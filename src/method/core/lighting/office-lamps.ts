@@ -36,7 +36,9 @@ const IN_RESTAURANTS: FactorsOfRooms = { RESTAURANT: [1, 1, 1, 1, 1], KITCHEN: [
 
 const IN_SPORTS: FactorsOfRooms = { SPORTS_HALL: [1, 0.9, 0.85, 0.8, 0.7], CIRCULATION: [1, 0.8, 0.75, 0.7, 0.6], SANITARY: [1, 0.7, 0.65, 0.6, 0.5], SHOWERS: [1, 0.7, 0.65, 0.6, 0.5], SERVICE_ROOM: [1, 0.06, 0.05, 0.04, 0.02] };
 
-/** ✅ Table 78 (pp. 488 to 491), rows of uses 3, 4, 5, 7, 13 to 16 and 25 to 28, column C1 by Gest_ecl. */
+const IN_SHOPS: FactorsOfRooms = { SANITARY: [1, 0.7, 0.65, 0.6, 0.5], SHOWERS: [1, 0.7, 0.65, 0.6, 0.5], LARGE_SALES_AREA: [1, 1, 1, 1, 1], SALES_AREA: [1, 1, 1, 1, 1], CIRCULATION: [1, 1, 1, 1, 1], SERVICE_ROOM: [1, 0.06, 0.05, 0.04, 0.02] };
+
+/** ✅ Table 78 (pp. 488 to 491), rows of uses 3, 4, 5, 7, 13 to 17 and 25 to 28, column C1 by Gest_ecl. */
 const PRESENCE_FACTORS: Partial<Record<UsageType, FactorsOfRooms>> = {
   [UsageType.OFFICE]: { OFFICE: [1, 0.9, 0.85, 0.8, 0.7], MEETING_ROOM: [1, 0.7, 0.65, 0.6, 0.5], CIRCULATION: [1, 0.8, 0.75, 0.7, 0.6], SANITARY: [1, 0.7, 0.65, 0.6, 0.5] },
   // The edition of 2026 prints 0.60 for a switch in a rest room, less than for a switch with a clock. We follow the print from the day on which it holds (AMB-485, AMB-491).
@@ -44,6 +46,7 @@ const PRESENCE_FACTORS: Partial<Record<UsageType, FactorsOfRooms>> = {
   [UsageType.SECONDARY_EDUCATION_DAY]: { ...inTeaching, COMPUTER_ROOM: AS_IN_CLASSROOMS, MULTIPURPOSE_ROOM: AS_IN_MEETINGS, LIBRARY: AS_IN_MEETINGS, STAFF_ROOM: AS_IN_MEETINGS },
   [UsageType.HIGHER_EDUCATION]: { ...inTeaching, COMPUTER_ROOM: AS_IN_CLASSROOMS, LECTURE_HALL: AS_IN_MEETINGS, LIBRARY: AS_IN_MEETINGS },
   [UsageType.SPORTS_FACILITY]: IN_SPORTS, [UsageType.PRIVATE_SPORTS_FACILITY]: IN_SPORTS,
+  [UsageType.SHOP]: IN_SHOPS,
   [UsageType.RESTAURANT_ALL_DAY]: IN_RESTAURANTS, [UsageType.RESTAURANT_ONE_MEAL]: IN_RESTAURANTS, [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: IN_RESTAURANTS, [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: IN_RESTAURANTS, [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: IN_RESTAURANTS, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: IN_RESTAURANTS,
 };
 
@@ -51,6 +54,9 @@ const PRESENCE_FACTORS: Partial<Record<UsageType, FactorsOfRooms>> = {
 const DESK_LAMP_LIMIT = 10;
 /** ✅ §7.1.3.2.3 (p. 482): Eff_ecl_mob, W/m² of a desk lamp for each lux. */
 const DESK_LAMP_WATTS_PER_LUX = 0.01;
+
+/** ✅ §7.1.3.2.2 (p. 481): the least that counts in the sales areas of shops, whatever the project has. W/m². */
+const LEAST_IN_SALES_AREAS = 4.5;
 
 const isCode = (value: unknown): boolean => Number.isInteger(value) && Number(value) >= 0 && Number(value) <= 4;
 const isAmount = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0;
@@ -85,12 +91,15 @@ export function installedLampPower(lamps: OfficeLamps): number {
   return power + (desk.illuminanceLux - given) * DESK_LAMP_WATTS_PER_LUX;
 }
 
+/** Pecl_tot of a room: that of the project with the lamps on the desks, and at least 4.5 W/m² in the sales areas of a shop (AMB-664). */
+export const lampPowerIn = ({ type }: RoomLightingLocal, lamps: OfficeLamps): number => type === 'SALES_AREA' || type === 'LARGE_SALES_AREA' ? Math.max(LEAST_IN_SALES_AREAS, lamps.powerWPerM2) : installedLampPower(lamps);
+
 /** ✅ §7.1.3.2: a control without a detector or a light sensor uses no power of its own. */
 const controlPower = (lamps: OfficeLamps): number => lamps.presenceControl <= 2 && lamps.daylightControl <= 1 ? 0 : lamps.controlPowerWPerM2;
 
 /**
  * W per m² of the group in this hour, with the control included. Eq. 787 takes the larger of lamps and control.
- * A sports hall has the daylight of rooms of large volume, Einat(0) + Einat(1), and every other room Einat(2) (Eqs. 783 and 784, p. 483).
+ * A room of large volume has the daylight Einat(0) + Einat(1), and every other room Einat(2) (Eqs. 783 and 784, p. 483).
  * The printed division by 1000 is left out: the result is in Wh for one hour, so in W (AMB-385).
  */
 export function installedLampsWPerM2(input: RoomLightingInput, usage: UsageType, daylightIn: { readonly large: number; readonly others: number }, lightingIndicator: number, context: string, hypothesis?: RoomDaylight): number {
@@ -100,7 +109,8 @@ export function installedLampsWPerM2(input: RoomLightingInput, usage: UsageType,
     const lamps = requireLamps(local, usage, context), grad: GradEcl = lamps.daylightControl;
     const daylight = ctrlEclEinat(local.daylightAccessRatio, computeC2AePae({ einat: (isLargeRoom(local.type) ? daylightIn.large : daylightIn.others) * factorOf(local), ratioEclNat: local.daylightAccessRatio,
       frGradEcl: lamps.separateDaylightControl ? 2 : 1, c2: light => c2Generic(light, grad, rooms[local.type]!.eiRefLux) }));
-    const present = lightingIndicator === 0 ? 0 : lampFactorsOf(usage, local.type, input.edition)![lamps.presenceControl];
-    return sum + Math.max(installedLampPower(lamps) * present * daylight, controlPower(lamps)) * local.areaRatio;
+    // A half hour with light uses half of it (AMB-664).
+    const present = lightingIndicator * lampFactorsOf(usage, local.type, input.edition)![lamps.presenceControl];
+    return sum + Math.max(lampPowerIn(local, lamps) * present * daylight, controlPower(lamps)) * local.areaRatio;
   }, 0);
 }

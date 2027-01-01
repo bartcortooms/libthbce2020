@@ -18,6 +18,7 @@ const codes: Record<number, Use> = {
   14: 'restaurant-one-meal',
   15: 'restaurant-seven-days',
   16: 'restaurant-six-days',
+  17: 'shop',
   25: 'sports-hall',
   26: 'canteen',
   27: 'canteen-three-meals',
@@ -38,6 +39,7 @@ const uses: readonly Use[] = [
   'restaurant-one-meal',
   'restaurant-seven-days',
   'restaurant-six-days',
+  'shop',
   'sports-hall',
   'private-sports'
 ]
@@ -242,6 +244,16 @@ const names: Record<Use, () => UseNames> = {
     ofArea: L('de gymnase', 'of sports hall'),
     among: L('un gymnase', 'a sports hall'),
     masculine: L('ce gymnase', 'this sports hall')
+  }),
+  shop: () => ({
+    title: L('Commerce', 'Shop'),
+    the: L('le commerce', 'the shop'),
+    of: L('du commerce', 'of the shop'),
+    own: L('du commerce', 'of the shop'),
+    inStudy: L('Le commerce de l’étude', 'The shop of the study'),
+    ofArea: L('de commerce', 'of shop'),
+    among: L('un commerce', 'a shop'),
+    masculine: L('ce commerce', 'this shop')
   }),
   'private-sports': () => ({
     title: L('Établissement sportif privé', 'Private sports building'),
