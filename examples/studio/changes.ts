@@ -354,11 +354,13 @@ function ownWords(before: Inputs, after: Inputs) {
           ? L('fenêtres', 'windows')
           : key === 'front'
             ? L('orientation', 'orientation')
-            : key === 'heatedFloors'
-              ? L('plancher chauffant', 'heated floor')
-              : /(Beside|Away|Shift)$/.test(key)
-                ? L('ce qui est à côté', 'what stands beside it')
-                : (productChange(key, before, after) ?? L('réponses', 'answers'))
+            : key === 'noise'
+              ? L('bruit à côté ', 'noise nearby ') + [a, b].map(({ noise = 'BR1' }) => noise).join(' → ')
+              : key === 'heatedFloors'
+                ? L('plancher chauffant', 'heated floor')
+                : /(Beside|Away|Shift)$/.test(key)
+                  ? L('ce qui est à côté', 'what stands beside it')
+                  : (productChange(key, before, after) ?? L('réponses', 'answers'))
     )
   return [...new Set(words)].join(words.some(item => item.includes('→')) ? L(' ; ', '; ') : ', ')
 }

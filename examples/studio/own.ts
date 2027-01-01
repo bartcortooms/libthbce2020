@@ -35,6 +35,7 @@ import { airLimits } from './air-living.ts'
 import { groundTrouble, groundValues } from './ground-values.ts'
 import { exchangerValues } from './exchanger.ts'
 import { machineValues } from './machine-values.ts'
+import { noises } from './noise.ts'
 import { mostLiving, roomsBy, usualLiving } from './rooms.ts'
 import type {
   HouseShape,
@@ -47,6 +48,7 @@ import type {
 import type { GroundAnswers } from './ground-values.ts'
 import type { ExchangerAnswers } from './exchanger.ts'
 import type { MachineAnswers } from './machine-values.ts'
+import type { Noise } from './noise.ts'
 import type { Floor, Level, Opening, Plan as DrawnPlan, XY } from './plan-house.ts'
 import type { LowerFacts } from './plan-upper.ts'
 import type { Inputs, Zone } from './types.ts'
@@ -84,6 +86,8 @@ export interface Answers extends GroundAnswers, MachineAnswers, ExchangerAnswers
   place: string
   /** The three classes of altitude of the method (Annexe III §3.1.3.4). */
   altitude: 'low' | 'middle' | 'high'
+  /** The class of the noise around the house (Annexe III §5.11). */
+  noise: Noise
   width: number
   depth: number
   storeys: Storeys
@@ -219,6 +223,7 @@ const besides: readonly Beside[] = ['open', 'joined', 'house', 'trees']
 export const words: { readonly [Key in WordAnswer]: readonly Answers[Key][] } = {
   place: [...departments.keys()],
   altitude: ['low', 'middle', 'high'],
+  noise: noises,
   storeys: ['one', 'two', 'slopes'],
   corner: ['none', 'front-right', 'back-right', 'back-left', 'front-left'],
   roof: ['attic', 'flat'],
@@ -519,6 +524,7 @@ const sizes: Record<Storeys, readonly [number, number]> = { one: [12, 9], two: [
 const always = {
   place: '37',
   altitude: 'low',
+  noise: 'BR1',
   roof: 'attic',
   ends: 'gables',
   ceiling: 2.5,
@@ -565,7 +571,7 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
     // Between two neighbours the windows of a whole house stand in front and at the back.
     share = (name: SideName) => glazed[name] / total(free.map(side => glazed[side])),
     given = (name: SideName) => own[`${name}Glass`] ?? half((area * 18 * share(name)) / 76)
-  const { place, altitude, roof, ends, ceiling, recharge, heatedFloors } = { ...always, ...own },
+  const { place, altitude, noise, roof, ends, ceiling, recharge, heatedFloors } = { ...always, ...own },
     answers: Answers = {
       ...plan,
       ...groundValues(own),
@@ -573,6 +579,7 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
       ...exchangerValues(own),
       place,
       altitude,
+      noise,
       roof,
       ends,
       ceiling,

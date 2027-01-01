@@ -10,6 +10,7 @@ import { inTheCold } from './air-living.ts'
 import { drill } from './ground-values.ts'
 import { certify } from './exchanger.ts'
 import { fromSheet } from './machine-values.ts'
+import { constrained } from './noise.ts'
 import { inGarage, toGarage } from './garage-water.ts'
 import { onExtract, printedMachine } from './extract-water.ts'
 import type { House, ShapedHouse, ShapeOpening, ShapeRoofWindow } from '../../dist/index.js'
@@ -244,7 +245,11 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
     rest = without(structuredClone(house), 'geometry', 'envelope', 'limits', 'openingStackHeight'),
     { wall, slab, roof } = envelope as Extract<House['envelope'], { roof: { uValue: number } }>,
     // The shape gives the height and the low floor itself.
-    maxima = without(limits!.maxima!, 'finishedAtticFloorAreaBelow1p8', 'ceilingHeight')
+    filed = without(limits!.maxima!, 'finishedAtticFloorAreaBelow1p8', 'ceilingHeight'),
+    place = { zone: inputs.zone, low: siteOf(inputs).altitude === undefined },
+    maxima = constrained(answers.noise, inputs.cooling, place)
+      ? { ...filed, constraint: { ...filed.constraint, category: 2 } }
+      : filed
   const { overGarage, step } = described.surfaces,
     rooms = { ...answers, floors, overGarage: overGarage && step ? overGarage.floorM2 / step.upperFootprintM2 : 0 }
   fit(rest, rooms, answers.storeys === 'slopes')
@@ -258,6 +263,7 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
     ...rest,
     site: { ...rest.site, ...siteOf(inputs) },
     limits: { maxima },
+    noiseZone: answers.noise,
     shape,
     envelope: {
       wall: withDoorBoxesAndEdges(wall, inputs),

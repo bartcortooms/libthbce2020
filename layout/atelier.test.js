@@ -2637,6 +2637,8 @@ describe('The visitor’s own house', () => {
       await page.locator('[data-key="more-sides"]').click()
       await page.locator('#own-leftBeside').selectOption('joined')
       await page.locator('#own-backBeside').selectOption('trees')
+      await page.locator('#own-noise').selectOption('BR2')
+      expect(await page.locator('#image').innerText()).toMatch(/BR2 et BR3 donnent|BR2 and BR3 give/)
       await calculated(page)
       expect(await value(page)).not.toBe(first)
       // The part that was opened stays open, and the first answer still counts as given.

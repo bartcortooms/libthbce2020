@@ -75,6 +75,7 @@ import { asksRecharge, hasTank, hoursOpen, rechargeable, rechargeHours } from '.
 import { airLimits } from './air-living.ts'
 import { groundQuestions, groundTrouble } from './ground-values.ts'
 import { openProducts, productQuestions } from './own-machine.ts'
+import { noiseQuestion } from './noise-form.ts'
 import { coldOf, garageWords, unitWords } from './equipment-notes.ts'
 import { inGarage } from './garage-water.ts'
 import { extractWords, onExtract } from './extract-water.ts'
@@ -199,8 +200,8 @@ const settle = (key: Decision, patch: Partial<Inputs>, known: boolean) =>
 type NumberAnswer = Exclude<keyof typeof limits, never>
 /** Says that an answer is assumed. One that was given needs no word: an emptied number is assumed again. */
 export const assumedMark = () => h('span.assumed', L('supposé', 'assumed'))
-const mark = (own: Own, ...keys: Answer[]) => (keys.some(key => own[key] !== undefined) ? null : assumedMark())
-const question = (label: Child, id: string, field: Child, tag: Child, note?: Child) =>
+export const mark = (own: Own, ...keys: Answer[]) => (keys.some(key => own[key] !== undefined) ? null : assumedMark())
+export const question = (label: Child, id: string, field: Child, tag: Child, note?: Child) =>
   h('div.ask', h('label', { for: id }, label), tag, h('span.field', field), note ? h('small', note) : null)
 export function number(key: NumberAnswer, answers: Answers, name?: string) {
   const [min, max, step] = limits[key]
@@ -1118,6 +1119,7 @@ export function renderForm(root: HTMLElement) {
       ),
       fold('more-sides', L('Fenêtres et voisins', 'Windows and neighbours'), () => [
         sideQuestions(described),
+        noiseQuestion(described, inputs),
         h('small', productWords(inputs))
       ]),
       fold('more-daily', L('Volets, couleurs et eau chaude', 'Shutters, colours and hot water'), () => [
