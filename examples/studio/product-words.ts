@@ -49,8 +49,8 @@ export function exchangerShort(inputs: Inputs) {
       ? L(`échangeur certifié, ${n(announced, 1)} % supposés`, `certified exchanger, ${n(announced, 1)}% assumed`)
       : L(`échangeur certifié à ${n(announced, 1)} %`, `exchanger certified at ${n(announced, 1)}%`)
   return L(
-    `échangeur annoncé à ${n(announced, 0)} %, compté à ${n(counted, 0)} % sans certificat`,
-    `exchanger announced at ${n(announced, 0)}%, counted at ${n(counted, 0)}% without a certificate`
+    `échangeur annoncé à ${n(announced, 0)} %, compté à ${n(counted, 0)} %`,
+    `exchanger announced at ${n(announced, 0)}%, counted at ${n(counted, 0)}%`
   )
 }
 /** What the method counts where the exchanger of this house has no certificate, or nothing where it has one. */
@@ -59,8 +59,8 @@ export function exchangerWords(inputs: Inputs) {
   return announced === counted
     ? null
     : L(
-        `L’échangeur annonce ${n(announced, 0)} %. Sans certificat, la méthode ne compte que ${n(counted, 0)} % (annexe III, éq. 398).`,
-        `The exchanger is announced at ${n(announced, 0)}%. Without a certificate the method counts only ${n(counted, 0)}% (Annexe III, Eq. 398).`
+        `Sans certificat, la méthode ne compte que ${n(counted, 0)} %, même si le fabricant annonce ${n(announced, 0)} % (annexe III, éq. 398).`,
+        `Without a certificate the method counts only ${n(counted, 0)}%, even if the maker announces ${n(announced, 0)}% (Annexe III, Eq. 398).`
       )
 }
 /** Another value of a product, or nothing where the answer is something else or no longer asked. */

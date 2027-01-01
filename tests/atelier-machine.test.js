@@ -111,7 +111,7 @@ describe('The certificate of an exchanger', () => {
     expect(efficiencyStatus).toBe('DECLARED')
     expect(sharesOf(exchangerValues({}))).toEqual({ announced: 100 * efficiency, counted: 50 })
     for (const inputs of [recovery(), { ...example, vent: 'recovery' }]) {
-      expect(spaced(equipmentWords('vent', inputs)[1])).toContain('échangeur annoncé à 75 %, compté à 50 % sans certificat')
+      expect(spaced(equipmentWords('vent', inputs)[1])).toContain('échangeur annoncé à 75 %, compté à 50 %')
       expect(spaced(noteUnder('vent', inputs, () => {}))).toContain('Sans certificat, la méthode ne compte que 50 %')
     }
   })
