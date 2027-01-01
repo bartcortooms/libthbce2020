@@ -4,6 +4,7 @@ mod common;
 use common::near;
 use thbce::boiler::*;
 use thbce::generation::*;
+use thbce::hot_water_exchangers::*;
 use thbce::openings::*;
 use thbce::pipes::C_W;
 use thbce::plant::Place;
@@ -200,4 +201,56 @@ fn the_rules_of_gas_boilers() {
     text(Calc::ThD, false, false, &[]);
     text(Calc::ThD, true, true, &[]);
     assert!(boiler.with_lowest_water(-1.0).is_err());
+}
+
+/// Three hours of a tank of heating water of 1000 L at 60 °C with a perfect exchanger beside it, by the rule TANK_EXCHANGER_BY_WHAT_IS_OWED, without losses. Cold water of 10 °C, hot water of 53 °C, and a loop that comes back at 48 °C. Each: the zones, the heat asked for taps and loop, and what is owed.
+/// By hand, hour C: 18000 Wh are 359.9 L, 11 draws of 0.6989 m³/h in all. Of the 6 m³/h of the tank that cools by 0.11649 of the difference to 10 °C: a zone of 60 °C gives 0.998 · 1.163 · 250 · 5.8245 = 1690.1 Wh. Eight zones leave 4266.9 Wh, and then all is at 49.03 °C, too cool for the loop.
+#[test]
+fn a_tank_owes_heat_to_the_taps_and_to_a_loop() {
+    let heat_pump = Exchanger { zone: 1, height: 0.0, ua: Some(6000.0) };
+    let mut plate = Plate::new(300.0, 10.0, true, Some(0.6), 40.0, false, 15.0).unwrap();
+    (plate.ua, plate.qv_ecs_nom) = (1e9, 10.0);
+    let hour = |zones: f64, asked: [f64; 2], mut owed: [f64; 2], counts: bool| {
+        let mut t = Tank::new(&TankData { litres: 1000.0, insulation: Insulation::Certified(0.0), row: TankRow::Other, hours: TankHours::Permanent, hysteresis: 2.0, sensor: 1, theta_max: 90.0, setpoint: 60.0, departure: 53.0 }).unwrap();
+        // At the setpoint the heaters only start after an hour with a loss (Eq. 1814), here next to nothing.
+        (t.before, t.theta_reg_1, t.lost_reg_1) = ([zones; 4], zones, 1e-6);
+        t.begin(20.0);
+        let w = plate.hour_by_what_is_owed(&mut t, asked, &mut owed, 10.0, 53.0, 48.0, counts);
+        let asks = t.asked(&Rules::default(), 12);
+        (t, owed, w, asks)
+    };
+    // A: the loop alone.
+    let (mut t, owed, w, asks) = hour(60.0, [0.0, 3000.0], [0.0; 2], false);
+    near(t.now[0], 49.661, 1e-5);
+    assert_eq!((&t.now[1..], owed, w, asks), (&[60.0; 3][..], [0.0; 2], 15.0, 0.0));
+    // In the hour after it the sensor is below 58 °C, without a draw.
+    t.end([0.0; 4]);
+    t.begin(20.0);
+    near(t.asked(&Rules::default(), 13), 3000.0 / 0.998, 1e-6);
+    // B: the loop owes.
+    let (t, owed, w, asks) = hour(59.0, [0.0, 3000.0], [0.0, 1500.0], false);
+    let d = draws_for(1500.0, 10.0, 53.0);
+    near(d.qv, 0.2512, 5e-5);
+    near(d.time, 0.1333, 5e-5);
+    near(owed[1], 1308.1, 4e-5);
+    near(t.now[0], 48.0, 1e-9);
+    assert_eq!((&t.now[1..], owed[0], w, asks), (&[59.0; 3][..], 0.0, 15.0, 0.0));
+    // If the water of the loop counts, the heat pumps start in this hour.
+    near(hour(59.0, [0.0, 3000.0], [0.0, 1500.0], true).3, 1.163 * 250.0 * (12.0 + 3.0), 1e-9);
+    // C: the morning.
+    let (t, owed, w, asks) = hour(60.0, [15000.0, 3000.0], [2000.0, 1000.0], false);
+    let d = draws_for(18000.0, 10.0, 53.0);
+    near(d.qv, 0.6989, 5e-5);
+    near(d.time, 0.3710, 5e-5);
+    near(owed[0], 4266.9, 1.2e-5);
+    near(t.drawn, 2000.0, 1e-9);
+    t.now.iter().for_each(|x| near(*x, 49.030, 1e-5));
+    near(asks, 12759.0, 4e-5);
+    near(w, 0.6f64.powf(2.0 / 3.0) * 40.0 * d.time + 15.0 * (1.0 - d.time), 1e-9);
+    assert_eq!(owed[1], 4000.0);
+    for (most, rise) in [(9000.0, 1.5), (11000.0, 11.0 / 6.0)] {
+        near(heat_pump.water(&Rules::default(), 50.0, asks, most, 1000.0) - 50.0, rise, 1e-9);
+    }
+    let d = draws_for(0.0, 10.0, 53.0);
+    assert_eq!((d.qv, d.time), (0.0, 0.0));
 }

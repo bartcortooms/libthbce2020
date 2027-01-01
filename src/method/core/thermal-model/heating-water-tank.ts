@@ -26,6 +26,8 @@ const SETPOINT_C = { ONE_HOME: 55, SEVERAL_HOMES: 60 } as const;
 const LITRES_OF_SEVERAL_HOMES = 500;
 /** The test of the exchanger (Eq. 1876, p. 1134). */
 const TEST_COLD_C = 15, TEST_DROP_K = 5;
+/** AMB-645: what the tank owes counts as draws, and the loop takes what the top zone can give. */
+export type TankExchangerByWhatIsOwed = 'OWN_HYPOTHESIS:TANK_EXCHANGER_BY_WHAT_IS_OWED';
 /** One draw is 6 L/min of water at 40 °C for 8 minutes (p. 1130), or 0.13 h (p. 1131). */
 const TAP_C = 40, LITRES_PER_DRAW = 48, FLOW_OF_DRAW_M3H = 0.36, HOURS_OF_DRAW = 0.13;
 /** A whole number of draws may not become one more by the rounding of a division. */
@@ -89,6 +91,13 @@ export function flowOfDraws(tapLitres: number, coldC: number, departureC: number
   return { last, flowM3PerHour: draws * FLOW_OF_DRAW_M3H * hotPart * together, hours: draws === 1 ? 2 * HOURS_OF_DRAW : Math.min(1, draws * together * HOURS_OF_DRAW) };
 }
 
+/** AMB-645: the same for the hot water and the heat owed from before, here as `litres` of hot water. To the nearest number of draws, each of 8 minutes. */
+export function flowOfOwedDraws(litres: number, coldC: number, departureC: number) {
+  const last: LastDraw = { litres, coldC, departureC };
+  if (litres <= 0) return { last, flowM3PerHour: 0, hours: 0 };
+  const hotPart = (TAP_C - coldC) / (departureC - coldC), draws = Math.max(1, Math.round(litres / (LITRES_PER_DRAW * hotPart))), together = draws === 1 ? 1 : 0.8 / Math.sqrt(draws - 1);
+  return { last, flowM3PerHour: draws * FLOW_OF_DRAW_M3H * hotPart * together, hours: Math.min(1, draws * together * LITRES_PER_DRAW / 1000 / FLOW_OF_DRAW_M3H) };
+}
 /** Eqs. 1886 to 1892 and 1907 to 1908: how warm the tank must be, and what the pump uses. */
 export function plateExchangerHour({ pump, nominalFlowM3PerHour, waterFlowM3PerHour, transferWPerK, pumpPowerW }: Pick<PreparedPlateExchanger, 'pump' | 'nominalFlowM3PerHour' | 'waterFlowM3PerHour' | 'transferWPerK' | 'pumpPowerW'>,
   { last: { coldC, departureC }, flowM3PerHour: waterFlow, hours }: ReturnType<typeof flowOfDraws>, askedWh: number) {
@@ -112,4 +121,26 @@ export function passForLoop({ loopWh, returnC, topC, zoneLitres, drawHours, loop
   if (loopWh <= 0) return { litres: 0, missingWh: 0, pumpWh: 0 };
   const perLitre = WATER_WH_PER_M3_K / 1000 * (topC - returnC), enough = perLitre * zoneLitres >= loopWh;
   return { litres: enough ? Math.min(loopWh / perLitre, zoneLitres) : 0, missingWh: enough ? 0 : loopWh, pumpWh: loopPumpPowerW * (1 - drawHours) };
+}
+/** AMB-645: as much of the heat for the loop as one zone gives, while the top of the tank is as warm as the water that leaves for the taps. */
+export function partForLoop({ loopWh, returnC, topC, zoneLitres, departureC }: { readonly loopWh: number; readonly returnC: number; readonly topC: number; readonly zoneLitres: number; readonly departureC: number }) {
+  if (loopWh <= 0 || topC < departureC) return { litres: 0, missingWh: Math.max(0, loopWh) };
+  const perLitre = WATER_WH_PER_M3_K / 1000 * (topC - returnC), litres = Math.min(loopWh / perLitre, zoneLitres);
+  return { litres, missingWh: litres < zoneLitres ? 0 : Math.max(0, loopWh - litres * perLitre) };
+}
+
+/** The hot water that one hour asks of the tank. `requestWh` is all heat with what is owed, `newLoopWh` the heat for the loop of this hour. */
+interface AskedOfHeatingWater { readonly requestWh: number; readonly newLoopWh: number; readonly tapLitres: number; readonly coldC: number; readonly departureC: number; readonly before: { readonly lastDraw: LastDraw; readonly owedToLoopWh?: number } | undefined }
+/** The draws of the hour and the heat for the loop, by the text or by AMB-645. */
+export function askedOfHeatingWater(rule: TankExchangerByWhatIsOwed | undefined, { requestWh, newLoopWh, tapLitres, coldC, departureC, before }: AskedOfHeatingWater) {
+  if (rule === undefined) return { flow: flowOfDraws(tapLitres, coldC, departureC, before?.lastDraw ?? NO_DRAW_YET), loopWh: newLoopWh };
+  const litres = Math.max(0, requestWh - newLoopWh) / (1.163 * (departureC - coldC));
+  return { flow: flowOfOwedDraws(litres, coldC, departureC), loopWh: newLoopWh + (before?.owedToLoopWh ?? 0) };
+}
+/** The last pass, for the loop, with the pump of the whole hour. By AMB-645 the pump works for the loop alone in an hour in which no water left for the taps. */
+export function loopAfterDraws(rule: TankExchangerByWhatIsOwed | undefined, { drawn, drawHours, drawPumpWh, ...asked }:
+  Parameters<typeof passForLoop>[0] & { readonly departureC: number; readonly drawn: boolean; readonly drawPumpWh: number }) {
+  if (rule === undefined) { const loop = passForLoop({ ...asked, drawHours }); return { ...loop, pumpWh: drawPumpWh + loop.pumpWh }; }
+  const loop = partForLoop(asked), { pumpWh } = passForLoop({ ...asked, drawHours: drawn ? drawHours : 0 });
+  return { ...loop, pumpWh: (drawn ? drawPumpWh : 0) + pumpWh, owedToLoopWh: loop.missingWh };
 }

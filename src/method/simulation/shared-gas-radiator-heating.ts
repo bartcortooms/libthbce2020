@@ -67,7 +67,7 @@ export function prepareSharedGasRadiatorHeating(raw: SharedGasRadiatorHeatingIns
   requireRadiatorsOf({ ...hydraulicInstallation, generator }, groupId);
   const boiler = prepareSharedHeatGenerator(generator, rules), { nominalPower, count } = isSubstation(generator) ? forHotWater(generator) : generator;
   return Object.freeze({ installation, boiler, hypothesis,
-    tank: tank === undefined ? undefined : prepareSharedBoilerTank(tank, generator, hydraulicInstallation.unheatedBufferFactor, watts(nominalPower * count), homes) });
+    tank: tank === undefined ? undefined : prepareSharedBoilerTank(tank, generator, hydraulicInstallation.unheatedBufferFactor, watts(nominalPower * count), homes, rules?.tankExchanger) });
 }
 const isOperatingWater = (waterC: unknown, source: unknown) => typeof waterC === 'number' && waterC >= -50 && waterC <= 100 && typeof source === 'string' && source.trim() !== '';
 export function sharedGasGenerationAmbient(installation: SharedGasRadiatorHeatingInstallation,
