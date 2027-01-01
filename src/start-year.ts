@@ -22,22 +22,31 @@ export function startYear(study: Study, indicator: 'bbio' | 'dh' | 'cep'): void 
   new SimulationDiagnostics().run(() => start(study, indicator))
 }
 
+/** The places of the groups behind each plant and behind the same panels, counted through all zones, and the building of each of them when there are several. */
+export interface SharedPlaces { readonly plants: readonly (readonly number[])[], readonly panels: readonly (readonly number[])[], readonly buildings?: readonly number[] }
+function sharedPlacesIn(zones: readonly ZoneOfGroups[]): SharedPlaces {
+  const all = zones.flatMap(zone => zone.studies).map((_, i) => i)
+  if (all.length === 1) return { plants: [], panels: [] }
+  const { plants, panels } = sharedInZones(zones)
+  return { plants, panels: panels ? [all] : [] }
+}
 /**
  * @internal The same for every group of one zone of homes, or of the two zones of a building, with what they know of the others: the people and the flats of
- * their zone, and the common plant and panels. Returns the plan of each, for each zone, which counts them too.
+ * their zone, and the common plant and panels. Returns the plan of each, for each zone, which counts them too. `given`: what the zones of several buildings share.
  */
-export function startZones(zones: readonly ZoneOfGroups[], indicator: 'dh' | 'cep'): EvaluationPlan[][] {
-  const homes = zones.flatMap(zone => zone.homes), area = total(zones.flatMap(zone => zone.areas)), shared = homes.length > 1 ? sharedInZones(zones) : undefined
+export function startZones(zones: readonly ZoneOfGroups[], indicator: 'dh' | 'cep', given?: SharedPlaces): EvaluationPlan[][] {
+  const homes = zones.flatMap(zone => zone.homes), areas = zones.flatMap(zone => zone.areas), shared = given ?? sharedPlacesIn(zones), sum = (of: readonly number[], places: readonly number[]) => total(places.map(k => of[k]!))
+  const inBuilding = (place: number) => shared.buildings && { inBuilding: total(homes.filter((_, k) => shared.buildings![k] === shared.buildings![place])) }
   let next = 0
   return zones.map(zone => {
     const people = peopleOfZone(zone)
     return zone.studies.map((study, i) => {
-      const state = planOf(study), place = next++, onPlant = shared?.plants.find(own => own.includes(place))
+      const state = planOf(study), place = next++, [onPlant, onPanels] = [shared.plants, shared.panels].map(sets => sets.find(own => own.includes(place)))
       if (state.kind !== 'house') throw new Error('Each group needs its installed equipment.')
-      const plan = (people && indicator === 'cep') || shared?.panels || onPlant
-        ? prepareEvaluation(state.request, { ...(shared?.panels && { onPanels: total(homes) }), ...(onPlant && { onPlant: total(onPlant.map(k => homes[k]!)) }) }, people?.flats) : state.plan
+      const plan = (people && indicator === 'cep') || onPanels || onPlant
+        ? prepareEvaluation(state.request, { ...(onPanels && { onPanels: sum(homes, onPanels) }), ...(onPlant && { onPlant: sum(homes, onPlant), ...inBuilding(place) }) }, people?.flats) : state.plan
       new SimulationDiagnostics().run(() => { startResidentialYear(indicator, state.request, weatherFor(study.climate), plan, { ...people,
-        ...(shared?.panels && { panels: { homes: zone.homes[i]!, homesTogether: total(homes), areaShare: zone.areas[i]! / area, other: [], own: [] } }) }) })
+        ...(onPanels && { panels: { homes: zone.homes[i]!, homesTogether: sum(homes, onPanels), areaShare: zone.areas[i]! / sum(areas, onPanels), other: [], own: [] } }) }) })
       return plan
     })
   })

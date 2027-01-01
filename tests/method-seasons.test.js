@@ -243,10 +243,10 @@ describe('two zones on one generation that is always connected (eqs. 78 and 839 
   /** The days on which each zone is in a heating season of its own that its equipment follows, up to day 100. No zone ever needs heat. `cold`: how much each is too cold from 9h on day 70. */
   function ownDays(cold, hypothesis) {
     const own = [[], []]
-    const zones = own.map((mine, i) => new ResidentialThCSeason(100, [], 0, 'UNCOOLED', Array(8760).fill(0), { own: mine, others: d => own[1 - i][d] === true }, hypothesis, timetable))
+    const zones = own.map((mine, i) => new ResidentialThCSeason(100, [], 0, 'UNCOOLED', Array(8760).fill(0), { own: mine, others: hour => own[1 - i][hour] === true }, hypothesis, timetable))
     for (let iteration = 0; iteration < 100 * 24; iteration++) for (const [i, zone] of zones.entries())
       zone.append({ iteration, occupied: true, thetaOpZeroPowerC: iteration >= 69 * 24 + 8 ? 19 - cold[i] : 21, qSysChWh: 0 })
-    return own.map(mine => mine.flatMap((on, d) => on && d >= 57 ? [d + 1] : []))
+    return own.map(mine => mine.filter((_, hour) => hour % 24 === 0).flatMap((on, d) => on && d >= 57 ? [d + 1] : []))
   }
   const days = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i)
 
@@ -257,6 +257,17 @@ describe('two zones on one generation that is always connected (eqs. 78 and 839 
     expect(ownDays([2, 0.3], hypothesis)).toEqual([days(72, 78), days(83, 89)])
     // Without the other zone the second starts on day 73.
     expect(ownDays([-2, 0.3], hypothesis)).toEqual([[], days(74, 80)])
+  })
+
+  it.each([[undefined, 71 * 24], ['OWN_HYPOTHESIS:EQUIPMENT_FOLLOWS_AT_ONCE', 70 * 24 + 8]])('heats the other zone from the hour in which the heaters of the first follow its season (%s)', (hypothesis, from) => {
+    // The first zone restarts at 9h on day 71, as above. The second never asks for heat itself.
+    const own = [[], []], heated = [], cold = [2, -2]
+    const zones = own.map((mine, i) => new ResidentialThCSeason(100, [], 0, 'UNCOOLED', Array(8760).fill(0), { own: mine, others: hour => own[1 - i][hour] === true }, hypothesis, timetable))
+    for (let iteration = 0; iteration < 75 * 24; iteration++) {
+      if (iteration > 60 * 24) heated.push(zones.map(zone => zone.effectiveForNextHour().authorized))
+      for (const [i, zone] of zones.entries()) zone.append({ iteration, occupied: true, thetaOpZeroPowerC: iteration >= 69 * 24 + 8 ? 19 - cold[i] : 21, qSysChWh: 0 })
+    }
+    expect([0, 1].map(i => 60 * 24 + 1 + heated.findIndex(both => both[i]))).toEqual([from, from])
   })
 
   it('asks on the morning after another zone has restarted whether its heaters ran already', () => {
