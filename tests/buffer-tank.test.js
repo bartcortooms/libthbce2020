@@ -32,10 +32,10 @@ describe('warm water that enters a tank through its pipes', () => {
 describe('one hour of a buffer tank, by hand', () => {
   const water = { departureC: 35, returnC: 30 }
   // The hour before, the sensor lost 1 W: Eq. 1814 asks for a loss before a tank at its set temperature may be heated.
-  const hourOf = (tank, requestWh, from = 40, supply = asked => asked) => {
+  const hourOf = (tank, requestWh, from = 40, inSeason = true) => {
     const prepared = prepareHeatingBufferTank(tank, 35), previous = { ...prepared.initialState(293.15), temperatures: kelvins([from, from, from, from]), olderSensorTemperature: from + zero, previousSensorLoss: 1 }
-    const plan = prepared.plan({ endHour: 1, previous, ambient: 293.15, requestWh, water })
-    return prepared.finish(plan, supply(plan.chargeRequestWh), false)
+    const plan = prepared.plan({ endHour: 1, previous, ambient: 293.15, requestWh, inSeason, water })
+    return prepared.finish(plan, plan.chargeRequestWh, false)
   }
   const tight = { standingLossStatus: 'CERTIFIED', standingLossCoefficient: 0 }
 
@@ -55,6 +55,11 @@ describe('one hour of a buffer tank, by hand', () => {
     const { hour } = hourOf(inTheCircuit(40, { ...tight, volume: 100 }), 1500)
     expect(hour.deliveredWh).toBeCloseTo(1163, 6)
     expect(hour.owedWh).toBeCloseTo(337, 6)
+  })
+
+  it('gives nothing outside the heating season, and keeps what it owes', () => {
+    const { hour } = hourOf(inTheCircuit(40, tight), 1000, 40, false)
+    expect(hour).toMatchObject({ drawnLitres: 0, deliveredWh: 0, owedWh: 1000 })
   })
 
   it('gives nothing at the departure temperature of the circuit, and loses heat to the air around it', () => {
