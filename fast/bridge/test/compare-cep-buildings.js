@@ -3,6 +3,7 @@
 //   node fast/bridge/test/compare-cep-buildings.js rooms [first] [number]               the offices of the specification with other equipment and uses
 //   node fast/bridge/test/compare-cep-buildings.js units [first] [number]               the same with machines that heat and cool the air, and fans in their indoor units
 //   node fast/bridge/test/compare-cep-buildings.js circuits [first] [number]            with machines whose water warms and cools fan coils, or warms a floor
+//   node fast/bridge/test/compare-cep-buildings.js parts [first] [number]               the same with several sets of fan coils, a floor and an electric heater
 //   node fast/bridge/test/compare-cep-buildings.js machines [first] [number]            with one machine that warms a floor and a tank, and may cool the floor
 //   node fast/bridge/test/compare-cep-buildings.js network [first] [number]             on a heat network that warms radiators, and the fresh air of a ventilation unit
 //   node fast/bridge/test/compare-cep-buildings.js handling [first] [number]            with an air handling unit that blows air of the rooms in again
@@ -179,6 +180,22 @@ export function withOneMachine(seed) {
 }
 export const machines = (from, number) => rooms(from, number, withOneMachine)
 export const network = (from, number) => rooms(from, number, withNetwork)
+/** The same with two sets of fan coils on circuits of their own, and beside them a heated floor and an electric heater. Those with a floor stay as they are. */
+export function withParts(seed) {
+  const declaration = withCircuits(seed), { heating } = declaration.officeEquipment, [coils] = heating.emitters, { between, chance } = dice(seed + 17e6)
+  if (coils.kind !== 'FAN_COIL') return declaration
+  const share = between(0.2, 0.8), temporalControl = coils.heating.temporalControl
+  const part = (ratio, flow) => { const own = structuredClone(coils); for (const use of ['heating', 'cooling']) if (own[use]) own[use].servedAreaRatio = ratio; for (const speed of ['high', 'middle', 'low']) own.fans[speed + 'SpeedM3PerHour'] *= flow; return own }
+  const [first, second] = [part(0.7 * share, 1), part(0.7 * (1 - share), 0.6)]
+  second.heating.circuit.temperatureControl.designDepartureC = 45
+  if (second.cooling) second.cooling.circuit.temperatureControl.departureC = 9
+  // On no common pipes, so that the machines have two networks.
+  if (chance(0.5)) delete second.heating.commonPipes
+  heating.emitters = [first, second, { kind: 'HEATED_FLOOR', servedAreaRatio: 0.25, ceilingBand: 'BELOW_4', temporalControl, backLossFraction: 0.1, circuit: { ...structuredClone(coils.heating.circuit), temperatureControl: { kind: 'CONSTANT_DEPARTURE', designDepartureC: 35 }, designDropK: 5 } },
+    { kind: 'ELECTRIC', servedAreaRatio: 0.05, nominalPowerW: 900, convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: 'TOTAL_SHUTOFF' }]
+  return declaration
+}
+export const parts = (from, number) => rooms(from, number, withParts)
 export const circuits = (from, number) => rooms(from, number, withCircuits)
 export const units = (from, number) => rooms(from, number, withUnits)
 export const blinds = (from, number) => rooms(from, number, blinded(randomOffices))
@@ -193,7 +210,7 @@ export async function* flats(from = 0, number = 5, more = '') {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [kind, ...rest] = process.argv.slice(2), from = { rooms, units, circuits, machines, network, blinds, handling, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
+  const [kind, ...rest] = process.argv.slice(2), from = { rooms, units, circuits, parts, machines, network, blinds, handling, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
   for await (const [name, studyBy] of from(...rest)) for (const profile of ['published', 'closest']) {
     let line
     try { line = await compareCepBuilding(studyBy(profile)) } catch (error) { line = { library: String(error.stack ?? error).slice(0, 300) } }

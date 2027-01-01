@@ -11,31 +11,54 @@ export function coldPipesOf({ flowControl, temperatureControl: control, nominalD
   return [FLOWS.indexOf(flowControl), departs ? 0 : 1, PUMPS.indexOf(pumpControl), departure, departure - nominalDifferenceK, -nominalDifferenceK, nominalFlowM3PerHour, residualFlowM3PerHour, pumpPowerW,
     pipes.heatedLengthM, pipes.heatedLinearUWattsPerMK, pipes.unheatedLengthM, pipes.unheatedLinearUWattsPerMK, bufferFactor]
 }
-const named = (id, all = []) => id === undefined ? undefined : all.find(one => one.id === id)
 /** The pipes between the circuit and what heats or cools its water, or none. */
 export const commonOf = (pipes, bufferFactor) => pipes === undefined ? [0, 0, 0, 0, 1, 0, 0]
   : [pipes.heatedLengthM, pipes.heatedLinearUWattsPerMK, pipes.unheatedLengthM, pipes.unheatedLinearUWattsPerMK, bufferFactor, PUMPS.indexOf(pipes.pumpControl), pipes.pumpPowerW]
 
 const IDS = { generatorId: 'machine', generationId: 'heating', groupId: 'g' }
-/** What a group on such machines adds to the building. `unit`: as in `networkOfOffices`. `fanOf`: the fans of an emitter as numbers. `at`: the place of the group, and the places of its ventilation units, and how many generations and cooling machines stand before its own. */
+const warms = ({ kind, heating }) => kind !== 'FAN_COIL' || heating !== undefined, cools = ({ cooling }) => cooling !== undefined
+/** The circuits by the common pipes that they hang on, as in the library: those without any are alone. */
+const networksOf = (circuits, all = []) => [...all.map(pipes => ({ pipes, circuits: circuits.filter(({ link }) => link === pipes.id) })), ...circuits.filter(({ link }) => link === undefined).map(one => ({ pipes: undefined, circuits: [one] }))]
+  .filter(network => network.circuits.length > 0)
+/** The engine counts the first circuit of a group as the group itself, and the others behind all groups of the building. */
+const numbered = (circuits, place, next) => circuits.map((one, k) => ({ ...one, number: k === 0 ? place : next + k - 1 }))
+const groupsOf = ({ circuits }) => list(circuits.map(({ number }) => [number]))
+/** The common pipes of a generation that heats. With several networks the others stand between the pipes of the first and its pump. */
+function commonOfAll([first, ...others], bufferFactor) {
+  const ofNetwork = network => [...groupsOf(network), ...commonOf(network.pipes, bufferFactor)]
+  if (others.length === 0) return ofNetwork(first)
+  const own = ofNetwork(first)
+  return [...own.slice(0, -2), 4, ...list(others.map(ofNetwork)), ...own.slice(-2)]
+}
+
+/** The cold side: what the group has for it, the machine, and each network. Every set of fan coils that cools dries the air of its own rooms. */
+function coldOf({ emitters, commonPipes = {}, bufferFactor = 1, airUnit, cooling }, pump, { standby, unit, at }) {
+  const coolers = emitters.filter(cools), area = coolers.reduce((sum, { cooling: { servedAreaRatio } }) => sum + servedAreaRatio, 0), fanned = emitters.filter(({ kind }) => kind === 'FAN_COIL')
+  const circuits = numbered(coolers.map(emitter => ({ emitter, share: emitter.cooling.servedAreaRatio / area, link: emitter.cooling.commonPipes, pipes: coldPipesOf(emitter.cooling.circuit, bufferFactor) })), at.place, at.coldParts), [first, ...others] = circuits
+  const toCold = airUnit?.cold === undefined ? [] : [[at.units[unit], ...coldPipesOf(airUnit.cold, bufferFactor)]], emitter = coldEmitterNumbers(lib.coldEmitterOf(coolers))
+  return { cooledBy: [others.length ? 5 : 3, ...emitter, CLOCKS.indexOf(cooling.restart), ...(others.length ? list(others.map(({ share, pipes }) => [share, share * emitter.at(-1), 2, ...pipes])) : []), 2, ...first.pipes],
+    coldParts: others, byNeed: others.length ? circuits.map(({ emitter: own }, k) => [at.place, k, ...list([fanned.indexOf(own)])]) : [],
+    coolers: [[...list(toCold), 1, 0, 0, ...waterCoolingOf(lib.prepareReversibleWaterMachine(pump, cooling.machine, standby))]],
+    roomsCooled: networksOf(circuits, commonPipes.cold).map(network => [at.coolers, ...groupsOf(network), ...commonOf(network.pipes, bufferFactor), 0, 1, at.generations]) }
+}
+
+/** What a group on such machines adds to the building. `unit`: as in `networkOfOffices`. `fanOf`: the fans of an emitter as numbers. `at`: the place of the group, and the places of its ventilation units, and how many generations, cooling machines and parts of groups stand before its own. */
 export function circuitsOf(heating, { location, standby, fanOf, unit, at }) {
-  const { emitters, commonPipes = {}, bufferFactor = 1, airUnit, machine, cooling } = heating, [emitter] = emitters
-  refuse(emitters.length !== 1, 'EQUIPMENT', 'emitters of several sorts, or on several circuits, in offices')
-  const warm = emitter.kind === 'FAN_COIL' ? emitter.heating : emitter, cold = emitter.cooling
-  refuse(warm === undefined, 'EQUIPMENT', 'fan coils that only cool')
+  const { emitters, commonPipes = {}, bufferFactor = 1, airUnit, machine, cooling } = heating, emission = lib.emittersOfCircuits(heating), { ofRequest } = lib.resolveEmittersOfParts(emission), emitter = emitterOf({ emitter: emission }), asked = emitter.at(-1)
   const circuitOf = ({ pipes = lib.NO_PIPES, ...water }, name) => networkOf(lib.waterCircuitOf(water, 'g', name, pipes, undefined, location), bufferFactor)
+  const heaters = emitters.filter(warms).map((one, k) => ({ ...(one.kind === 'FAN_COIL' ? one.heating : one), kind: one.kind, asked: asked * ofRequest[k], name: 'emitter-' + (k + 1) }))
+  const circuits = numbered(heaters.filter(({ kind }) => kind !== 'ELECTRIC').map(({ circuit, commonPipes: link, asked: part, name }) => ({ asked: part, link, pipes: circuitOf(circuit, name) })), at.place, at.warmParts), [first, ...others] = circuits
   // One circuit for the coil that warms the fresh air and the one against frost, and one for the coil that cools the air.
-  const toWarm = airUnit?.warm === undefined ? [] : [[at.units[unit], ...circuitOf(airUnit.warm, 'air-unit')]], toCold = airUnit?.cold === undefined ? [] : [[at.units[unit], ...coldPipesOf(airUnit.cold, bufferFactor)]]
-  const pump = lib.prepareAirWaterHeatPump({ kind: 'AIR_OUTDOOR_WATER_HEATING', ...IDS, service: 'HEATING', ...machine }), oneGroup = list([[at.place]])
+  const toWarm = airUnit?.warm === undefined ? [] : [[at.units[unit], ...circuitOf(airUnit.warm, 'air-unit')]]
+  const pump = lib.prepareAirWaterHeatPump({ kind: 'AIR_OUTDOOR_WATER_HEATING', ...IDS, service: 'HEATING', ...machine })
   // It stands in the space of its pipes, and the temperature of its water follows them. All its machines are one heater here, so its part of the nominal power is 1 of 1 W.
-  const generation = [0, bufferFactor, 1, ...oneGroup, ...commonOf(named(warm.commonPipes, commonPipes.warm), bufferFactor), 0, 1, 0, ...list(toWarm), 0, 0, 1, 1, 2, ...heatingPumpOf({ heating: pump })]
-  const base = { emitter: emitterOf({ emitter: lib.emittersOfCircuits(heating) }), pipes: circuitOf(warm.circuit, 'emitter-1'), generations: [generation],
-    unitFans: emitter.kind === 'FAN_COIL' ? [fanOf(emitter.fans, cold !== undefined)] : [] }
+  const generation = [0, bufferFactor, 1, ...commonOfAll(networksOf(circuits, commonPipes.warm), bufferFactor), 0, 1, 0, ...list(toWarm), 0, 0, 1, 1, 2, ...heatingPumpOf({ heating: pump })]
+  const coldArea = emitters.filter(cools).reduce((sum, one) => sum + one.cooling.servedAreaRatio, 0)
+  const base = { emitter, pipes: first.pipes, warmParts: others.map(({ asked: part, pipes }) => [part, ...pipes, 0]), generations: [generation], electric: heaters.filter(({ kind }) => kind === 'ELECTRIC').map(({ asked: part, nominalPowerW }) => [part, nominalPowerW]),
+    unitFans: emitters.filter(({ kind }) => kind === 'FAN_COIL').map(one => fanOf(one.fans, cools(one) ? one.cooling.servedAreaRatio / coldArea : 0, warms(one))) }
   if (cooling === undefined) return base
-  refuse(cold === undefined, 'EQUIPMENT', 'machines that cool without fan coils that do')
-  const both = lib.prepareReversibleWaterMachine(pump, cooling.machine, standby)
-  return { ...base, cooledBy: [3, ...coldEmitterNumbers(lib.coldEmitterOf([emitter])), CLOCKS.indexOf(cooling.restart), 2, ...coldPipesOf(cold.circuit, bufferFactor)],
-    coolers: [[...list(toCold), 1, 0, 0, ...waterCoolingOf(both)]], roomsCooled: [[at.coolers, ...oneGroup, ...commonOf(named(cold.commonPipes, commonPipes.cold), bufferFactor), 0, 1, at.generations]] }
+  refuse(coldArea === 0, 'EQUIPMENT', 'machines that cool without fan coils that do')
+  return { ...base, ...coldOf(heating, pump, { standby, unit, at }) }
 }
 
 /** The same for one machine that warms and may cool a floor, and warms a tank. `size`: the use and the m² of the group, for its hot water. */

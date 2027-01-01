@@ -4,7 +4,7 @@
 //   npm run fast:compare-office-groups -- [first seed] [number] [shared]
 import { equipment, groupId } from '../../../tests/office-of-the-specification.js'
 import { fast, T } from './compare.js'
-import { randomOffices, withCircuits, withNetwork, withUnits } from './compare-cep-buildings.js'
+import { randomOffices, withNetwork, withParts, withUnits } from './compare-cep-buildings.js'
 import { withRecirculation } from './compare-dh-buildings.js'
 import { yearsAt } from './compare-dh.js'
 import { dice } from './random-house.js'
@@ -13,7 +13,7 @@ const panels = { kind: 'BUILDING_PHOTOVOLTAIC', attribution: 'BUILDING_SUPPORTED
   fields: [{ fieldId: 'roof', moduleKind: 'PHOTOVOLTAIC_MODULES', technology: 'MONOCRYSTALLINE_SILICON', moduleCount: 40, peakPower: { status: 'CERTIFIED', valueW: 400 }, temperatureCoefficient: { status: 'CERTIFIED', perKelvin: 0.004 },
     noct: { status: 'CERTIFIED', valueC: 45 }, moduleSunlitAreaM2: 1.9, rearConfinement: 'FREE_BACK', tiltDeg: 10, azimuthDeg: 0, farMasks: { kind: 'NO_FAR_MASK', source: 'invented' },
     inverter: { inverterId: 'one', acNominalPower: { kind: 'SOURCE_DEFAULT' }, efficiency: { kind: 'NO_INFORMATION' } } }] }
-const kinds = [randomOffices, withUnits, withCircuits, withNetwork, seed => randomOffices(seed, withRecirculation)]
+const kinds = [randomOffices, withUnits, withParts, withNetwork, seed => randomOffices(seed, withRecirculation)]
 /** One study for each group. The use follows from the seed: twice offices, and then the three kinds of teaching. */
 export function officeGroups(seed) {
   const { chance, between, whole } = dice(seed + 12e6), count = whole(2, 4)
