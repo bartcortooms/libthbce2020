@@ -2,14 +2,15 @@
 import { equipment, groupId, office } from './office-of-the-specification.js'
 
 const copy = value => globalThis.structuredClone(value)
+const dining = ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM', 'SERVICE_ROOM'], sports = ['SPORTS_HALL', 'SHOWERS', 'CIRCULATION', 'SERVICE_ROOM']
 const kinds = { 3: undefined, 4: ['CLASSROOM', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY'], 5: ['CLASSROOM', 'LIBRARY', 'CIRCULATION', 'SANITARY'], 7: ['CLASSROOM', 'LECTURE_HALL', 'CIRCULATION', 'SANITARY'],
-  25: ['SPORTS_HALL', 'SHOWERS', 'CIRCULATION', 'SERVICE_ROOM'], 26: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM', 'SERVICE_ROOM'], 27: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM', 'SERVICE_ROOM'] }
+  13: dining, 14: dining, 15: dining, 16: dining, 25: sports, 26: dining, 27: dining, 28: sports }
 const surfaces = ['walls', 'roofs', 'floors', 'windows', 'linearThermalBridges']
 /** The offices of the specification in this use, `factor` times as large with heaters and a tank `factor` times as large. The fans of a shared unit stay those of the whole. */
 export function part(usage, { id = groupId, factor = 1, sharedAs, change = {} } = {}) {
   const { building, bbio, ...rest } = copy(office), [{ groups: [own], ...zone }] = building.zones, { hotWater, ...others } = copy(equipment)
   if (kinds[usage]) own.roomLighting.locals.forEach((room, i) => { room.type = kinds[usage][i]; delete room.lamps.desk })
-  if (usage === 25) for (const window of building.envelope.windows) window.lights = 'LARGE_ROOM'
+  if (kinds[usage] === sports) for (const window of building.envelope.windows) window.lights = 'LARGE_ROOM'
   const { unit } = others.ventilation, side = ({ terminals, ducts }) => ({ ducts, terminals: terminals.map(one => ({ ...one, flowInUse: factor * one.flowInUse })) })
   others.ventilation.unit = { ...unit, supply: side(unit.supply), extract: side(unit.extract), ...(sharedAs ? { sharedAs } : {}), ...change.unit }
   others.heating.nominalPowerW *= factor

@@ -353,6 +353,7 @@ const read: Partial<Record<Code, string>> = {
   OFFICE_FANS_NOT_COMPARED:
     'Des brasseurs d’air dans un bâtiment sans logements. Ils suivent le texte, et aucune étude avec de tels brasseurs n’a encore été comparée (AMB-659).',
   CANTEEN_YEAR_NOT_COMPARED: 'Aucun DH ni Cep d’une cantine scolaire n’a encore été comparé avec ce calcul (AMB-642).',
+  RESTAURANT_YEAR_NOT_COMPARED: 'Aucun DH ni Cep d’un restaurant n’a encore été comparé avec ce calcul (AMB-662).',
   SPORTS_HALL_YEAR_NOT_COMPARED: 'Aucun DH ni Cep d’un gymnase n’a encore été comparé avec ce calcul (AMB-644).',
   NO_NOISE_CATEGORY:
     'Le fichier ne donne pas la catégorie de contraintes extérieures (Categorie_CE) : le DH maximal n’est donc pas connu. La date du permis sert quand même (AMB-571).',
@@ -1151,11 +1152,13 @@ const silent = new Set([
   // What was compared stands beside the figures.
   'OFFICE_GROUPS_NOT_COMPARED',
   'SCHOOL_NOT_COMPARED',
+  'RESTAURANT_NOT_COMPARED',
   'CANTEEN_NOT_COMPARED',
   'SPORTS_HALL_NOT_COMPARED',
   'TEACHING_ONE_STUDY',
   'TEACHING_DH_ONE_STUDY',
   'SCHOOL_YEAR_NOT_COMPARED',
+  'RESTAURANT_YEAR_NOT_COMPARED',
   'CANTEEN_YEAR_NOT_COMPARED',
   'SPORTS_HALL_YEAR_NOT_COMPARED'
 ])

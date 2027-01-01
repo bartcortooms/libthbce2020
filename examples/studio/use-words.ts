@@ -1,11 +1,11 @@
-// The uses of a building without homes that the page shows, from a study: offices, schools, canteens, sports halls and higher education. All that
+// The uses of a building without homes that the page shows, from a study: offices, schools, restaurants, canteens, sports halls and higher education. All that
 // is said of one use and not of the others stands in this record: a new use needs its words here and nothing else. What
 // holds for each of them says « le bâtiment » and stands where it is said.
 import { L } from './i18n.ts'
 import type { Figure } from './types.ts'
 
 /** Annexe III, Tableau 4. */
-export type UseWithoutHomes = 3 | 4 | 5 | 7 | 25 | 26 | 27
+export type UseWithoutHomes = 3 | 4 | 5 | 7 | 13 | 14 | 15 | 16 | 25 | 26 | 27 | 28
 /** On how little the figures rest: `few` stands beside them, `far` has the amounts, for who asks why there are two. */
 interface Compared {
   few: string
@@ -48,7 +48,14 @@ const noCanteen = (): Compared => ({
     'We have not opened or compared any study of a canteen yet.'
   )
 })
-/** Nor of a sports hall (AMB-500, AMB-504, AMB-643 and AMB-644). */
+/** Nor of a restaurant (AMB-662 and AMB-663). */
+const noRestaurant = (): Compared => ({
+  few: L(
+    'Nous n’avons encore ouvert ni comparé aucune étude de restaurant.',
+    'We have not opened or compared any study of a restaurant yet.'
+  )
+})
+/** Nor of a sports hall (AMB-500, AMB-504, AMB-643, AMB-644 and AMB-662). */
 const noHall = (): Compared => ({
   few: L(
     'Nous n’avons encore ouvert ni comparé aucune étude de gymnase.',
@@ -72,6 +79,32 @@ const canteen = (): Omit<UseWords, 'title' | 'kind'> => ({
     'Ovens, hobs, fridges and dishwashers are counted neither here nor in Cep. The method does not count their heat either.'
   ),
   compared: { bbio: noCanteen(), dh: noCanteen(), cep: noCanteen() }
+})
+/** What the four kinds of restaurants have in common. Their rooms and appliances are those of a canteen. */
+const restaurant = (): Omit<UseWords, 'title' | 'kind'> => ({
+  ...canteen(),
+  ofArea: L('de restaurant', 'of restaurant'),
+  ofOne: L('d’un restaurant', 'of a restaurant'),
+  the: L('le restaurant', 'the restaurant'),
+  of: L('du restaurant', 'of the restaurant'),
+  inside: L('dans le restaurant', 'in the restaurant'),
+  this: L('ce restaurant', 'this restaurant'),
+  assumedEmpty: L('restaurant supposé vide', 'restaurant assumed empty'),
+  empty: L('restaurant vide', 'empty restaurant'),
+  occupied: L('restaurant occupé', 'restaurant in use'),
+  compared: { bbio: noRestaurant(), dh: noRestaurant(), cep: noRestaurant() }
+})
+/** What both kinds of sports halls have in common: their rooms. */
+const hall = (): Pick<UseWords, 'rooms' | 'appliances' | 'compared'> => ({
+  rooms: L(
+    'circulations, salle de sport, locaux de service, sanitaires et vestiaires, douches',
+    'circulation, sports hall, service rooms, toilets and changing rooms, showers'
+  ),
+  appliances: L(
+    'Le tableau de score, la sonorisation et les autres appareils ne sont comptés ni ici ni dans le Cep. La méthode ne compte pas non plus leur chaleur.',
+    'The scoreboard, the sound system and other appliances are counted neither here nor in Cep. The method does not count their heat either.'
+  ),
+  compared: { bbio: noHall(), dh: noHall(), cep: noHall() }
 })
 const words: Record<UseWithoutHomes, () => UseWords> = {
   3: () => ({
@@ -230,15 +263,47 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
     assumedEmpty: L('gymnase supposé vide', 'sports hall assumed empty'),
     empty: L('gymnase vide', 'empty sports hall'),
     occupied: L('gymnase occupé', 'sports hall in use'),
-    rooms: L(
-      'circulations, salle de sport, locaux de service, sanitaires et vestiaires, douches',
-      'circulation, sports hall, service rooms, toilets and changing rooms, showers'
+    ...hall()
+  }),
+  13: () => ({
+    title: L('Un restaurant ouvert en continu.', 'A restaurant that is open all day.'),
+    kind: L('restaurant en continu, 18 heures par jour', 'restaurant, open 18 hours a day'),
+    ...restaurant()
+  }),
+  14: () => ({
+    title: L(
+      'Un restaurant d’un repas par jour, cinq jours sur sept.',
+      'A restaurant with one meal a day, five days a week.'
     ),
-    appliances: L(
-      'Le tableau de score, la sonorisation et les autres appareils ne sont comptés ni ici ni dans le Cep. La méthode ne compte pas non plus leur chaleur.',
-      'The scoreboard, the sound system and other appliances are counted neither here nor in Cep. The method does not count their heat either.'
+    kind: L('restaurant, 1 repas par jour, 5 jours sur 7', 'restaurant, 1 meal a day, 5 days a week'),
+    ...restaurant()
+  }),
+  15: () => ({
+    title: L('Un restaurant de deux repas par jour, tous les jours.', 'A restaurant with two meals a day, every day.'),
+    kind: L('restaurant, 2 repas par jour, 7 jours sur 7', 'restaurant, 2 meals a day, 7 days a week'),
+    ...restaurant()
+  }),
+  16: () => ({
+    title: L(
+      'Un restaurant de deux repas par jour, six jours sur sept.',
+      'A restaurant with two meals a day, six days a week.'
     ),
-    compared: { bbio: noHall(), dh: noHall(), cep: noHall() }
+    kind: L('restaurant, 2 repas par jour, 6 jours sur 7', 'restaurant, 2 meals a day, 6 days a week'),
+    ...restaurant()
+  }),
+  28: () => ({
+    title: L('Un établissement sportif privé.', 'A private sports building.'),
+    kind: L('établissement sportif privé', 'private sports building'),
+    ofArea: L('d’établissement sportif privé', 'of private sports building'),
+    ofOne: L('d’un établissement sportif privé', 'of a private sports building'),
+    the: L('l’établissement', 'the building'),
+    of: L('de l’établissement', 'of the building'),
+    inside: L('dans l’établissement', 'in the building'),
+    this: L('cet établissement', 'this building'),
+    assumedEmpty: L('établissement supposé vide', 'building assumed empty'),
+    empty: L('établissement vide', 'empty building'),
+    occupied: L('établissement occupé', 'building in use'),
+    ...hall()
   })
 }
 interface Zoned {

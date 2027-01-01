@@ -1,4 +1,4 @@
-"""Writes the timetables of teaching, school canteens and sports halls from the workbook of the ministry with the conventional scenarios. Needs Python 3 and openpyxl.
+"""Writes the timetables of teaching, restaurants, school canteens and sports halls from the workbook of the ministry with the conventional scenarios. Needs Python 3 and openpyxl.
 
 Get the workbook yourself: docs/sources.md has its address. Then, in this folder's parent:
 
@@ -10,7 +10,7 @@ import sys
 
 import openpyxl
 
-SHEETS = {4: "ENS_PRI", 5: "ENS_SEC", 7: "ENS_SUP", 26: "RES_SCO_1RJ_5J7", 27: "RES_SCO_3RJ_5J7", 25: "GYM_MUN"}
+SHEETS = {4: "ENS_PRI", 5: "ENS_SEC", 7: "ENS_SUP", 26: "RES_SCO_1RJ_5J7", 27: "RES_SCO_3RJ_5J7", 25: "GYM_MUN", 13: "RES_CON", 14: "RES_1RJ-5J7", 15: "RES_2RJ-7J7", 16: "RES_2RJ-6J7", 28: "GYM_PRI"}
 FIRST_ROOM, ROWS_OF_ROOM = 141, 76
 
 days, years = {}, {}
@@ -100,10 +100,10 @@ for use, sheet in SHEETS.items():
     print(";\n")
 sys.stdout = out
 print("""/**
- * The conventional timetables of teaching (uses 4, 5 and 7), of school canteens (26 and 27) and of sports halls (25) of Annexe III Tableau 4 (p. 57). Written by
+ * The conventional timetables of teaching (uses 4, 5 and 7), of restaurants (13 to 16), of school canteens (26 and 27) and of sports halls (25 and 28) of Annexe III Tableau 4 (p. 57). Written by
  * tools/timetables.py. Do not edit.
- * @source ✅ Official scenarios workbook of 29 April 2026 (docs/sources.md), sheets ENS_PRI, ENS_SEC, ENS_SUP, RES_SCO_1RJ_5J7, RES_SCO_3RJ_5J7
- * and GYM_MUN, with the decimals that it stores. No study has checked uses 4, 5 and 25 to 27 (AMB-471, AMB-483, AMB-500).
+ * @source ✅ Official scenarios workbook of 29 April 2026 (docs/sources.md), one sheet for each use,
+ * with the decimals that it stores. No study has checked uses 4, 5, 13 to 16 and 25 to 28 (AMB-471, AMB-483, AMB-500, AMB-662).
  */
 import { celsius } from '../../utils/units.js';
 import type { UseTimetables } from './use-timetables.js';

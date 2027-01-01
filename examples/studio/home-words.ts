@@ -22,8 +22,8 @@ export const flatsOf = (house: unknown): number | undefined => {
     ? zones.reduce((sum, { dwellingInfo }) => sum + (dwellingInfo?.numberOfDwellings ?? 1), 0)
     : undefined
 }
-/** Whether a declaration is of a school canteen. */
-export const isCanteen = (house: unknown) => [26, 27].includes(zonesOf(house)?.[0]?.usage ?? 0)
+/** Whether a declaration is of a use whose highest DH in category 1 is below 350 °C·h: a school canteen or a restaurant with one meal a day. */
+export const isBelowAllowance = (house: unknown) => [14, 26, 27].includes(zonesOf(house)?.[0]?.usage ?? 0)
 /** Whether a declaration is of offices: for their equipment, and for the rules of their DH and Cep. For words, see `withoutHomes`. */
 export const isOffice = (house: unknown) => zonesOf(house)?.[0]?.usage === 3
 /** Whether this is a house, or a row of them, and so neither flats nor a building without homes. */

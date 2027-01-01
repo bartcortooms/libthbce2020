@@ -65,6 +65,36 @@ const USAGE_DEFINITIONS: Readonly<Record<number, RegulatoryUsageDefinition>> = {
     surfaceBasis: 'SU',
     residential: false,
   },
+  [UsageType.RESTAURANT_ALL_DAY]: {
+    usage: UsageType.RESTAURANT_ALL_DAY,
+    label: 'restaurant en continu, 18 heures par jour',
+    surfaceBasis: 'SU',
+    residential: false,
+  },
+  [UsageType.RESTAURANT_ONE_MEAL]: {
+    usage: UsageType.RESTAURANT_ONE_MEAL,
+    label: 'restaurant, 1 repas par jour, 5 jours sur 7',
+    surfaceBasis: 'SU',
+    residential: false,
+  },
+  [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: {
+    usage: UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS,
+    label: 'restaurant, 2 repas par jour, 7 jours sur 7',
+    surfaceBasis: 'SU',
+    residential: false,
+  },
+  [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: {
+    usage: UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS,
+    label: 'restaurant, 2 repas par jour, 6 jours sur 7',
+    surfaceBasis: 'SU',
+    residential: false,
+  },
+  [UsageType.PRIVATE_SPORTS_FACILITY]: {
+    usage: UsageType.PRIVATE_SPORTS_FACILITY,
+    label: 'établissement sportif privé',
+    surfaceBasis: 'SU',
+    residential: false,
+  },
   [UsageType.SPORTS_FACILITY]: {
     usage: UsageType.SPORTS_FACILITY,
     label: 'établissement sportif municipal ou scolaire',

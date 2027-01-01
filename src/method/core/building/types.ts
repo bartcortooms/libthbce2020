@@ -46,11 +46,19 @@ export enum UsageType {
   PRIMARY_EDUCATION = 4, // Enseignement primaire
   SECONDARY_EDUCATION_DAY = 5, // Enseignement secondaire (partie jour)
   HIGHER_EDUCATION = 7, // Bâtiments universitaires d'enseignement et de recherche, enseignements atypiques
+  RESTAURANT_ALL_DAY = 13, // Restaurants en continu, 18 heures par jour, 7 jours sur 7
+  RESTAURANT_ONE_MEAL = 14, // Restaurants, 1 repas par jour, 5 jours sur 7
+  RESTAURANT_TWO_MEALS_SEVEN_DAYS = 15, // Restaurants, 2 repas par jour, 7 jours sur 7
+  RESTAURANT_TWO_MEALS_SIX_DAYS = 16, // Restaurants, 2 repas par jour, 6 jours sur 7
   SPORTS_FACILITY = 25, // Etablissements sportifs municipaux ou scolaires
   SCHOOL_CANTEEN_ONE_MEAL = 26, // Restaurants scolaires, 1 repas par jour, 5 jours sur 7
   SCHOOL_CANTEEN_THREE_MEALS = 27, // Restaurants scolaires, 3 repas par jour, 5 jours sur 7
+  PRIVATE_SPORTS_FACILITY = 28, // Etablissements sportifs privés
   // Additional types exist in full regulation
 }
+
+/** The two uses with a sports hall, municipal or school (25) and private (28). Chapter 15 and Tableau 78 give them the same rooms. */
+export const isSportsUse = (usage: UsageType): boolean => usage === UsageType.SPORTS_FACILITY || usage === UsageType.PRIVATE_SPORTS_FACILITY;
 
 /** Regulatory basis carried by SREF (Annexe III §1.3.2). */
 export type RegulatoryReferenceSurfaceBasis = 'SHAB' | 'SU';
@@ -650,7 +658,7 @@ export interface Window extends EnvelopeComponent {
   inclination: Degrees;
 
   /**
-   * Which rooms the window lights. Only for a sports hall (use 25), and needed there for every window (AMB-501).
+   * Which rooms the window lights. Only for a sports hall (uses 25 and 28), and needed there for every window (AMB-501).
    * `LARGE_ROOM`: the hall. `LARGE_ROOM_EVENLY`: the hall too, for roof windows spread evenly over it. `OTHER_ROOMS`: any other room.
    * Spread evenly means that the centres are less than the height of the hall apart, and less than half that height from its edge (AMB-502).
    * @source ✅ Annexe III pp. 229 and 230: Type_baie 0, 1 and 2.

@@ -132,17 +132,17 @@ A building of offices alone (usage 3) is imported when it is written as one zone
 
 A building for higher education, research or unusual kinds of teaching alone (usage 7) is imported in the same way for its Bbio, and [with its equipment](#offices-in-several-groups-schools-and-higher-education) for its DH and Cep. The permit has to be from 1 May 2026, when the regulation began to apply to this use. The note `TEACHING_ONE_STUDY` says that only [one study](../validation.md#a-building-for-higher-education-bbio-predicted-first) has been compared. The rooms are read as [AMB-473](../interpretations/teaching.md) says. `importRseeOffice` and the importers of homes refuse it. Primary schools (usage 4) and secondary schools (usage 5) are read likewise, also with their equipment, with a permit from 1 July 2022. Their note `SCHOOL_NOT_COMPARED` says that no result of a school has been compared, and that no file has confirmed the numbers of its rooms.
 
-### Canteens and sports halls
+### Canteens, restaurants and sports halls
 
-School canteens with one meal a day (usage 26) or three (27), and municipal and school sports halls (25), are read for their Bbio in the same way as schools. Both are also read [with their equipment](#offices-in-several-groups-schools-and-higher-education) for their DH and Cep, with the note `CANTEEN_YEAR_NOT_COMPARED` ([AMB-642](../interpretations/teaching.md)) or `SPORTS_HALL_YEAR_NOT_COMPARED` ([AMB-644](../interpretations/sports-halls.md)). The permit has to be from 1 May 2026. **We have seen no real file with these uses.** The import follows the published format and is tested with invented files. The notes `CANTEEN_NOT_COMPARED` and `SPORTS_HALL_NOT_COMPARED` say so.
+School canteens with one meal a day (usage 26) or three (27), restaurants (13 to 16), municipal and school sports halls (25) and private sports buildings (28) are read for their Bbio in the same way as schools. All are also read [with their equipment](#offices-in-several-groups-schools-and-higher-education) for their DH and Cep, with the note `CANTEEN_YEAR_NOT_COMPARED` ([AMB-642](../interpretations/teaching.md)), `RESTAURANT_YEAR_NOT_COMPARED` ([AMB-662](../interpretations/other-uses.md)) or `SPORTS_HALL_YEAR_NOT_COMPARED` ([AMB-644](../interpretations/sports-halls.md)). The permit has to be from 1 May 2026. **We have seen no real file with these uses.** The import follows the published format and is tested with invented files. The notes `CANTEEN_NOT_COMPARED`, `RESTAURANT_NOT_COMPARED` and `SPORTS_HALL_NOT_COMPARED` say so.
 
-- The rooms are read as [AMB-504](../interpretations/sports-halls.md) says. A number that the format does not have is refused, with the name of its field.
+- The rooms are read as [AMB-504](../interpretations/sports-halls.md) and [AMB-663](../interpretations/other-uses.md) say. A number that the format does not have is refused, with the name of its field.
 - Each window of a sports hall lights the hall or the other rooms. `Baie/Type_volume` and `Baie/Type_Baie` say which ([AMB-505](../interpretations/sports-halls.md)). A file without a usable value is refused. When no window lights the hall, the note `HALL_WITHOUT_DAYLIGHT` says so.
-- Private sports buildings (28), changing rooms alone (18) and other restaurants are refused.
+- Changing rooms alone (18) are refused.
 
 ### Offices in several groups, schools, and higher education
 
-`importRseeOfficeGroups` reads a building of offices (usage 3), a school (usages 4 and 5), a building for higher education (usage 7), a school canteen (usages 26 and 27) or a sports hall (usage 25) with what the DH and the Cep of each group need. It takes one group or several:
+`importRseeOfficeGroups` reads a building of offices (usage 3), a school (usages 4 and 5), a building for higher education (usage 7), a restaurant (usages 13 to 16), a school canteen (usages 26 and 27) or a sports hall (usages 25 and 28) with what the DH and the Cep of each group need. It takes one group or several:
 
 ```js
 const { envelope, groups, options } = importRseeOfficeGroups(xml)
@@ -174,7 +174,7 @@ if (offices.groups.length && offices.groups.every(group => group.declaration)) a
 
 ### Several uses in one building
 
-`importRseeUses` reads a building with several uses, such as a school with its canteen and its sports hall: the Bbio of the building and of each part ([AMB-506](../interpretations/sports-halls.md)), the DH of each use and the Cep of the building ([AMB-647 to AMB-649](../interpretations/zones.md#several-uses-in-one-building)). The uses can be homes, offices, schools, higher education, canteens and sports halls, with one zone each, or two zones of flats:
+`importRseeUses` reads a building with several uses, such as a school with its canteen and its sports hall: the Bbio of the building and of each part ([AMB-506](../interpretations/sports-halls.md)), the DH of each use and the Cep of the building ([AMB-647 to AMB-649](../interpretations/zones.md#several-uses-in-one-building)). The uses can be homes, offices, schools, higher education, restaurants, canteens and sports halls, with one zone each, or two zones of flats:
 
 ```js
 const { bbio, uses, studies, withoutCep, fileResults } = importRseeUses(xml, { building: 0 })

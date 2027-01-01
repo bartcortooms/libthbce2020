@@ -104,7 +104,7 @@ it('has the highest Bbio of the regulation from 1 May 2026', () => {
   expect([ONE, THREE].map(use => at(use, { climateZone: 'H2c', altitude: 900 }))).toEqual([expect.closeTo(102.6, 10), expect.closeTo(150.8, 10)])
   expect(at(ONE, { climateZone: 'H2a' })).toBeCloseTo(72.2, 10)
   expect(() => at(ONE, { permitDepositDate: '2026-04-30' })).toThrow(/1 May 2026/)
-  expect(() => at(PRIMARY)).toThrow(/usage 26/)
+  expect(() => at(PRIMARY)).toThrow(/26, 27/)
 })
 
 it('has the highest DH, Cep and Cep,nr of the regulation from 1 May 2026 (AMB-646)', () => {
@@ -160,7 +160,7 @@ it.each([ONE, THREE])('has a DH and a Cep with installed equipment (use %i), as 
   // §9.24.2 (p. 1294) has no canteen among the uses that get heaters by default.
   const without = declared()
   without.officeEquipment.hotWater = { kind: 'NONE_IN_THE_PROJECT' }
-  expect(() => study(without)).toThrow(/assumes no hot water for a school canteen/)
+  expect(() => study(without)).toThrow(/assumes no hot water for a restaurant, a school canteen/)
 }, 90000)
 
 it('is a part of a school building', async () => {

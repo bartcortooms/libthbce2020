@@ -1,4 +1,4 @@
-// The zone of a building of offices, teaching, a sports hall or a canteen in a study file. Its Bbio follows from its useful area, from the rooms of the lighting records and from the
+// The zone of a building without homes in a study file, such as offices, teaching or a restaurant. Its Bbio follows from its useful area, from the rooms of the lighting records and from the
 // conventional air flows, so nothing here speaks of homes. The surfaces and windows are read as for every other building.
 import { lightShareSlack, type RoomLightingInput, type RoomLightingLocalType } from './method/core/lighting/room-lighting.js'
 import { getTertiaryConventionalFlows, type TertiaryVentilationUsage } from './method/core/ventilation/conventional-ventilation-flows.js'
@@ -8,8 +8,8 @@ import { MEETING_ROOMS_AT_50_LUX } from './room-light.js'
 import { airtightnessOf, choiceOf, inertiaOf, numberOf, openingHeightOf, optionalOf, refuse, sharedAirOf, windBandOf } from './rsee.js'
 import { checkOrderOfRooms } from './rsee-sports-hall.js'
 
-/** The uses of Annexe III Tableau 4 that have rooms and that are calculated: offices, primary schools, secondary schools, higher education, school sports halls and school canteens. */
-export type UseOfRooms = 3 | 4 | 5 | 7 | 25 | 26 | 27
+/** The uses of Annexe III Tableau 4 that have rooms and that are calculated: offices, primary schools, secondary schools, higher education, restaurants, sports halls and school canteens. */
+export type UseOfRooms = 3 | 4 | 5 | 7 | 13 | 14 | 15 | 16 | 25 | 26 | 27 | 28
 export const roomsOf = (usage: number | undefined): UseOfRooms | undefined => usage !== undefined && usage in uses ? usage as UseOfRooms : undefined
 
 interface Use {
@@ -23,6 +23,11 @@ interface Use {
 }
 const schoolsNotCompared = 'No result of a school has been compared with this calculation yet. The numbers of its rooms are read in the order of the conventional scenarios, which no file has confirmed (AMB-471 and AMB-473).'
 const canteensNotCompared = 'No study of a school canteen has been opened or compared with this calculation yet. No file has confirmed how its rooms are numbered (AMB-483 and AMB-504).'
+const restaurantsNotCompared = 'No study of a restaurant has been opened or compared with this calculation yet. No file has confirmed how its rooms are numbered (AMB-662 and AMB-663).'
+const hallsNotCompared = 'No study of a sports hall has been opened or compared with this calculation yet. The numbers of its rooms are read in the order of the conventional scenarios, which no file has confirmed (AMB-500 and AMB-504).'
+/** The rooms of a restaurant and of a canteen. */
+const DINING: Use['rooms'] = ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM']
+const SPORTS: Pick<Use, 'rooms' | 'flows'> = { rooms: ['CIRCULATION', 'SPORTS_HALL', 'SERVICE_ROOM', 'SANITARY', 'SHOWERS'], flows: 'sports_facility' }
 const uses: Record<UseOfRooms, Use> = {
   3: { said: 'offices', name: 'Offices', field: 'Locaux_Bureau', rooms: ['OFFICE', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY'], flows: 'office' },
   4: { said: 'primary schools', name: 'School', field: 'Locaux_Enseignement_Primaire',
@@ -33,17 +38,23 @@ const uses: Record<UseOfRooms, Use> = {
   7: { said: 'higher education', name: 'Teaching', field: 'Locaux_Universite',
     rooms: ['OFFICE', 'CIRCULATION', 'CLASSROOM', 'LIBRARY', 'LECTURE_HALL', 'COMPUTER_ROOM', 'MEETING_ROOM', 'SANITARY'], flows: 'higher_education' },
   // AMB-504: the names of these fields are those of the uses, and their numbers are again as many as chapter 15 has rooms.
-  25: { said: 'municipal and school sports halls', name: 'Sports hall', field: 'Locaux_Gymnase_municipal_scolaire',
-    rooms: ['CIRCULATION', 'SPORTS_HALL', 'SERVICE_ROOM', 'SANITARY', 'SHOWERS'], flows: 'sports_facility' },
-  26: { said: 'school canteens with one meal a day', name: 'Canteen', field: 'Locaux_Restaurant_1_Repas_5_7', rooms: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM'], flows: 'school_canteen' },
-  27: { said: 'school canteens with three meals a day', name: 'Canteen', field: 'Locaux_Restaurant_3_Repas_jour_5_7', rooms: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM'], flows: 'school_canteen' }
+  25: { said: 'municipal and school sports halls', name: 'Sports hall', field: 'Locaux_Gymnase_municipal_scolaire', ...SPORTS },
+  28: { said: 'private sports buildings', name: 'Sports hall', field: 'Locaux_Gymnase_salle_de_sport_prive', ...SPORTS },
+  // AMB-663: the format has a field for each kind of restaurant.
+  13: { said: 'restaurants that are open all day', name: 'Restaurant', field: 'Locaux_Restauration_Continue', rooms: DINING, flows: 'restaurant' },
+  14: { said: 'restaurants with one meal a day, five days a week', name: 'Restaurant', field: 'Locaux_Restaurant_1_Repas_5_7', rooms: DINING, flows: 'restaurant' },
+  15: { said: 'restaurants with two meals a day, seven days a week', name: 'Restaurant', field: 'Locaux_Restaurant_2_Repas_jour_7_7', rooms: DINING, flows: 'restaurant' },
+  16: { said: 'restaurants with two meals a day, six days a week', name: 'Restaurant', field: 'Locaux_Restaurant_2_Repas_jour_6_7', rooms: DINING, flows: 'restaurant' },
+  26: { said: 'school canteens with one meal a day', name: 'Canteen', field: 'Locaux_Restaurant_1_Repas_5_7', rooms: DINING, flows: 'school_canteen' },
+  27: { said: 'school canteens with three meals a day', name: 'Canteen', field: 'Locaux_Restaurant_3_Repas_jour_5_7', rooms: DINING, flows: 'school_canteen' }
 }
 /** On how little the figures of a use rest. */
-const notCompared: { readonly [usage in UseOfRooms]?: readonly [code: 'SCHOOL_NOT_COMPARED' | 'TEACHING_ONE_STUDY' | 'SPORTS_HALL_NOT_COMPARED' | 'CANTEEN_NOT_COMPARED', message: string] } = {
+const notCompared: { readonly [usage in UseOfRooms]?: readonly [code: 'SCHOOL_NOT_COMPARED' | 'TEACHING_ONE_STUDY' | 'SPORTS_HALL_NOT_COMPARED' | 'CANTEEN_NOT_COMPARED' | 'RESTAURANT_NOT_COMPARED', message: string] } = {
   4: ['SCHOOL_NOT_COMPARED', schoolsNotCompared], 5: ['SCHOOL_NOT_COMPARED', schoolsNotCompared],
   7: ['TEACHING_ONE_STUDY', 'The Bbio of only one building for higher education has been compared with this calculation (AMB-471).'],
-  25: ['SPORTS_HALL_NOT_COMPARED', 'No study of a sports hall has been opened or compared with this calculation yet. The numbers of its rooms are read in the order of the conventional scenarios, which no file has confirmed (AMB-500 and AMB-504).'],
-  26: ['CANTEEN_NOT_COMPARED', canteensNotCompared], 27: ['CANTEEN_NOT_COMPARED', canteensNotCompared]
+  25: ['SPORTS_HALL_NOT_COMPARED', hallsNotCompared], 28: ['SPORTS_HALL_NOT_COMPARED', hallsNotCompared],
+  26: ['CANTEEN_NOT_COMPARED', canteensNotCompared], 27: ['CANTEEN_NOT_COMPARED', canteensNotCompared],
+  ...Object.fromEntries([13, 14, 15, 16].map(usage => [usage, ['RESTAURANT_NOT_COMPARED', restaurantsNotCompared] as const]))
 }
 /** In the notes: whose rooms or areas they are. */
 export const saidOf = (usage: UseOfRooms): string => uses[usage].said

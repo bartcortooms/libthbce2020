@@ -1,5 +1,5 @@
 /**
- * Ceiling fans in offices, teaching, school canteens and sports halls: in the summer comfort the whole adaptive comfort period, and in the use of energy the cooling
+ * Ceiling fans in a building without homes: in the summer comfort the whole adaptive comfort period, and in the use of energy the cooling
  * season that the group would have with cooling.
  *
  * @source ✅ Annexe III to the arrêté du 4 août 2021, §8.32, Eqs. 1646 to 1666 and Tableaux 257 and 258, pp. 989 to 1002. Readings: AMB-659, and those of homes, AMB-049, 050, 056, 106, 400 and 444.
@@ -12,7 +12,7 @@ import { prepareDhCeilingFanEnsemble, type DhCeilingFanEnsemble } from '../core/
 import { RCNetwork3Node } from '../core/thermal-model/rc-network.js';
 import { celsius, celsiusToKelvin, kelvinToCelsius, type Kelvin, type ThermalCapacityPerArea } from '../utils/units.js';
 
-/** One type of fan, fixed to the ceiling. Nobody stays the night in these uses, so the fans are for the day (Tableau 257). */
+/** One type of fan, fixed to the ceiling. These fans are for the day, from 7 to 23 h (AMB-659). In a restaurant that is open all day Tableau 257 allows them by night too, which is not calculated (AMB-662). */
 export interface OfficeCeilingFan {
   readonly id: string;
   readonly count: number;

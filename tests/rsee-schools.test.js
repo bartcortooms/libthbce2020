@@ -13,10 +13,12 @@ async function yearOf(groups, indicators = ['dh', 'finalEnergy', 'cep']) {
 }
 /** The rooms that stand for the offices, meeting rooms, circulation and toilets of the invented file. */
 const rooms = { 4: ['CLASSROOM', 'REST_ROOM', 'CIRCULATION', 'SANITARY'], 5: ['CLASSROOM', 'LIBRARY', 'STAFF_ROOM', 'MULTIPURPOSE_ROOM'],
-  25: ['SPORTS_HALL', 'SHOWERS', 'CIRCULATION', 'SANITARY'], 26: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM', 'SERVICE_ROOM'], 27: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM', 'SERVICE_ROOM'] }
+  25: ['SPORTS_HALL', 'SHOWERS', 'CIRCULATION', 'SANITARY'], 26: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM', 'SERVICE_ROOM'], 27: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM', 'SERVICE_ROOM'],
+  16: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM', 'SERVICE_ROOM'], 28: ['SPORTS_HALL', 'SHOWERS', 'CIRCULATION', 'SANITARY'] }
 
-const used = { 25: ['Sports hall', '2026-07-06', 'SPORTS_HALL_YEAR_NOT_COMPARED'], 4: ['School', '2023-03-06', 'SCHOOL_YEAR_NOT_COMPARED'], 5: ['School', '2023-03-06', 'SCHOOL_YEAR_NOT_COMPARED'], 26: ['Canteen', '2026-07-06', 'CANTEEN_YEAR_NOT_COMPARED'], 27: ['Canteen', '2026-07-06', 'CANTEEN_YEAR_NOT_COMPARED'] }
-it.each([4, 5, 25, 26, 27])('reads the equipment of use %i as that of the same offices', usage => {
+const used = { 16: ['Restaurant', '2026-07-06', 'RESTAURANT_YEAR_NOT_COMPARED'], 28: ['Sports hall', '2026-07-06', 'SPORTS_HALL_YEAR_NOT_COMPARED'],
+  25: ['Sports hall', '2026-07-06', 'SPORTS_HALL_YEAR_NOT_COMPARED'], 4: ['School', '2023-03-06', 'SCHOOL_YEAR_NOT_COMPARED'], 5: ['School', '2023-03-06', 'SCHOOL_YEAR_NOT_COMPARED'], 26: ['Canteen', '2026-07-06', 'CANTEEN_YEAR_NOT_COMPARED'], 27: ['Canteen', '2026-07-06', 'CANTEEN_YEAR_NOT_COMPARED'] }
+it.each([4, 5, 16, 25, 26, 27, 28])('reads the equipment of use %i as that of the same offices', usage => {
   const [name, date, note] = used[usage], [{ declaration, approximated, blockers, withoutCep }] = read(school(usage, date)), office = copy(importRseeOffice(equipped(1)).declaration)
   expect([blockers, withoutCep]).toEqual([[], []])
   expect(codes(approximated)).toContain(note)
@@ -32,7 +34,7 @@ it.each([4, 5, 25, 26, 27])('reads the equipment of use %i as that of the same o
     delete room.lamps.desk
   }
   // The file says it of each window (AMB-505).
-  if (usage === 25) office.building.envelope.windows.forEach((window, i) => { window.lights = i === 0 ? 'LARGE_ROOM' : 'OTHER_ROOMS' })
+  if (usage === 25 || usage === 28) office.building.envelope.windows.forEach((window, i) => { window.lights = i === 0 ? 'LARGE_ROOM' : 'OTHER_ROOMS' })
   expect(declaration.building).toEqual(office.building)
 })
 
@@ -54,12 +56,12 @@ it('gives two alike groups the DH and the Cep of the whole, and each permit the 
   expect(whole.cep.value - later.cep.value).toBeCloseTo((0.016 - 0.009) * (900 - 350), 9)
 }, 90000)
 
-it('has no Cep for a canteen or a sports hall without hot water, for which the text assumes none (§9.24.2)', () => {
+it('has no Cep for a canteen, a restaurant or a sports hall without hot water, for which the text assumes none (§9.24.2)', () => {
   const dry = (usage, date) => read(school(usage, date).replace(/<Emetteur_ECS_Collection>.*?<\/Emetteur_ECS_Collection>/s, ''))[0]
   expect(dry(5).withoutCep).toEqual([])
   const { declaration, approximated, withoutCep } = dry(26, '2026-07-06')
   expect(codes(withoutCep)).toEqual(['OFFICE_WATER'])
-  expect(codes(dry(25, '2026-07-06').withoutCep)).toEqual(['OFFICE_WATER'])
+  for (const usage of [13, 25]) expect(codes(dry(usage, '2026-07-06').withoutCep)).toEqual(['OFFICE_WATER'])
   expect(codes(approximated)).toContain('HOT_WATER_NOT_COUNTED')
   expect(declaration.officeEquipment.hotWater).toBeUndefined()
 })
@@ -68,5 +70,5 @@ it('names what a school file lacks', () => {
   const [{ declaration, blockers }] = read(roomsFile(4))
   expect(declaration).toBeUndefined()
   expect(blockers.length).toBeGreaterThan(0)
-  expect(() => importRseeOffice(school(4))).toThrow(/importRseeOfficeGroups schools, school canteens, sports halls/)
+  expect(() => importRseeOffice(school(4))).toThrow(/importRseeOfficeGroups every other use without homes/)
 })

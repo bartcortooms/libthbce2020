@@ -1,6 +1,6 @@
 /**
- * The highest DH allowed for offices, schools, higher education, school canteens and sports halls.
- * ✅ @source Annexe R.172-4, Chapter III.IV.3 to 5, 7 and 25 to 27. The values of offices and schools are the same in every edition since 1 July 2022. Uses 7 and 25 to 27 are in it since 1 May 2026 (AMB-487, AMB-646, AMB-643).
+ * The highest DH allowed for offices, schools, higher education, restaurants, school canteens and sports halls.
+ * ✅ @source Annexe R.172-4, Chapter III.IV.3 to 5, 7, 13 to 16 and 25 to 28. The values of offices and schools are the same in every edition since 1 July 2022. The others are in it since 1 May 2026 (AMB-487, AMB-646, AMB-643, AMB-662).
  */
 import { degreeHours } from '../../../utils/units.js';
 import { UsageType } from '../../building/types.js';
@@ -17,12 +17,12 @@ export interface OfficeDhMaximumInput {
   readonly permitDepositDate: string;
   readonly climateZone: ClimateZone;
   readonly airConditioned: boolean;
-  /** Category of external constraint of Chapter V. A building of category 3 has no maximum: the annexe says so for offices, use 7 and canteens, and gives none for schools and sports halls. Without a category the maximum is not known. */
+  /** Category of external constraint of Chapter V. A building of category 3 has no maximum: the annexe says so for offices, use 7, restaurants and canteens, and gives none for schools and sports halls. Without a category the maximum is not known. */
   readonly category?: 1 | 2 | 3;
 }
 export type OfficeDhMaximum = ResidentialDhMaximumRaw;
 
-/** ✅ Arrêté of 4 August 2021, art. 51 II: offices and schools start on 1 July 2022, half a year after homes. Décret 2026-16 adds uses 7 and 25 to 27. Then the values for category 1, for category 1 with cooling in H2d and H3, and for category 2. */
+/** ✅ Arrêté of 4 August 2021, art. 51 II: offices and schools start on 1 July 2022, half a year after homes. Décret 2026-16 adds the others. Then the values for category 1, for category 1 with cooling in H2d and H3, and for category 2. */
 const SCHOOL = { name: 'SCHOOL', words: 'schools', firstDay: '2022-07-01', values: [900, 1800, 2200] } as const;
 const ROWS = {
   [UsageType.OFFICE]: { name: 'OFFICE', words: 'offices', firstDay: '2022-07-01', values: [1150, 2400, 2600] },
@@ -32,6 +32,11 @@ const ROWS = {
   [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: { name: 'SCHOOL_CANTEEN_ONE_MEAL', words: 'school canteens', firstDay: '2026-05-01', values: [40, 170, 170] },
   [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: { name: 'SCHOOL_CANTEEN_THREE_MEALS', words: 'school canteens', firstDay: '2026-05-01', values: [260, 650, 650] },
   [UsageType.SPORTS_FACILITY]: { name: 'SPORTS_HALL', words: 'sports halls', firstDay: '2026-05-01', values: [2000, 4600, 5000] },
+  [UsageType.RESTAURANT_ALL_DAY]: { name: 'RESTAURANT_ALL_DAY', words: 'restaurants', firstDay: '2026-05-01', values: [2500, 5000, 5000] },
+  [UsageType.RESTAURANT_ONE_MEAL]: { name: 'RESTAURANT_ONE_MEAL', words: 'restaurants', firstDay: '2026-05-01', values: [250, 650, 650] },
+  [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: { name: 'RESTAURANT_TWO_MEALS_SEVEN_DAYS', words: 'restaurants', firstDay: '2026-05-01', values: [1600, 3500, 3500] },
+  [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: { name: 'RESTAURANT_TWO_MEALS_SIX_DAYS', words: 'restaurants', firstDay: '2026-05-01', values: [1250, 2500, 2500] },
+  [UsageType.PRIVATE_SPORTS_FACILITY]: { name: 'PRIVATE_SPORTS_HALL', words: 'private sports buildings', firstDay: '2026-05-01', values: [2000, 4600, 5000] },
 } as const satisfies Record<UseWithSummer, unknown>;
 
 /** Undefined where the table has no maximum, or where the category is not known. */

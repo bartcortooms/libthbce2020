@@ -1,5 +1,5 @@
 /**
- * ✅ Annexe III §5.9.3.3, Figure 34 (pp. 195 and 196, AMB-475 for teaching, AMB-483 for school canteens, AMB-500 for sports halls): the uses are sorted into families, and each family has its own tables for shutters and
+ * ✅ Annexe III §5.9.3.3, Figure 34 (pp. 195 and 196, AMB-475 for teaching, AMB-483 for school canteens, AMB-500 for sports halls, AMB-662 for restaurants and private sports buildings): the uses are sorted into families, and each family has its own tables for shutters and
  * blinds. The library has those of homes, offices, teaching, restaurants and « autres usages ». Any other use is refused, not given the tables of a neighbour.
  */
 import { UsageType } from '../building/types.js';
@@ -10,9 +10,10 @@ import { STORE_ENROULABLE_DEROGATION_BUREAU, STORE_ENROULABLE_DEROGATION_HAB, ST
 import { AUTO_RES_VENITIEN, AUTO_RES_VOLET_STORE, AUTO_TERTIAIRE_VENITIEN, AUTO_TERTIAIRE_VOLET_STORE, type AutoMatrix } from './gpm-tables-auto.js';
 
 type Teaching = UsageType.PRIMARY_EDUCATION | UsageType.SECONDARY_EDUCATION_DAY | UsageType.HIGHER_EDUCATION;
+type Restaurant = UsageType.RESTAURANT_ALL_DAY | UsageType.RESTAURANT_ONE_MEAL | UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS | UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS;
 type Canteen = UsageType.SCHOOL_CANTEEN_ONE_MEAL | UsageType.SCHOOL_CANTEEN_THREE_MEALS;
 /** The uses whose family is transcribed. */
-export type UsageWithBlinds = UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING | UsageType.OFFICE | Teaching | Canteen | UsageType.SPORTS_FACILITY;
+export type UsageWithBlinds = UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING | UsageType.OFFICE | Teaching | Restaurant | Canteen | UsageType.SPORTS_FACILITY | UsageType.PRIVATE_SPORTS_FACILITY;
 
 type Night = number | NightBySeason;
 interface ProtectionTables { readonly manual: ManualVoletMatrices<Night>; readonly derogation: DerogationMatrices<Night> }
@@ -64,10 +65,15 @@ export function blindFamilyOf(usage: UsageType): BlindFamily {
     case UsageType.SECONDARY_EDUCATION_DAY:
     case UsageType.HIGHER_EDUCATION:
       return teaching;
+    case UsageType.RESTAURANT_ALL_DAY:
+    case UsageType.RESTAURANT_ONE_MEAL:
+    case UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS:
+    case UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS:
     case UsageType.SCHOOL_CANTEEN_ONE_MEAL:
     case UsageType.SCHOOL_CANTEEN_THREE_MEALS:
       return restaurants;
     case UsageType.SPORTS_FACILITY:
+    case UsageType.PRIVATE_SPORTS_FACILITY:
       return others;
     default:
       throw new Error(`Shutters and blinds: usage ${String(usage)} needs the tables of its family (Annexe III Figures 34 to 47) first (REQ-024).`);
