@@ -209,12 +209,6 @@ describe('a refusal of the Cep', () => {
     change(prepared.thc)
     expect(() => numbersOfCep(prepared, climate)).toThrow(expect.objectContaining({ name: 'Refused', code }))
   })
-  it('EQUIPMENT, a boiler beside homes with other equipment', async () => {
-    const study = await random(17, undefined, 'pumps'), { building, thc } = preparedCep(study), { sharedGasHeatingInstallation: boiler } = thc
-    const beside = unlikeHomes => numbersOfCep({ building, thc: { ...thc, sharedGasHeatingInstallation: { ...boiler, unlikeHomes } } }, study.climate)
-    expect(beside(undefined).length).toBeGreaterThan(100)
-    expect(() => beside({ boilersPerHome: 0.5 })).toThrow(expect.objectContaining({ name: 'Refused', code: 'EQUIPMENT' }))
-  })
 })
 
 it('the entry libthbce2020/fast gives the Cep of the report', async () => {
