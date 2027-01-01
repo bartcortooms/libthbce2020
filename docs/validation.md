@@ -255,6 +255,22 @@ The rules `boiler-heat` and `boiler-efficiency` ([AMB-638 and AMB-639](interpret
 - **Where we were wrong.** We expected the efficiency to lower the Cep of `rset-k` and `rset-r`. It raises it by 0.1 %. We also expected a larger rise of the DH of `rset-r`: it is 2.3 %, and we had written 3 to 10 %.
 - **`rset-j`** has a small DH, 74.9 °C·h, that falls with more heat from the boilers. A tiny change [moves it between two values](#homes-with-different-equipment-in-one-group-predicted-first), so it says little.
 
+### The trips of lifts
+
+The rule `lift-trips` ([AMB-640](interpretations/flats.md)) came with version 0.25.0. A mean trip of a lift then gets shorter when it serves more floors, and people in flats make 1,582.4 trips a year whatever the date of the permit. It fits every hour that we compared, in one building. What we expected of the studies was written down before they ran with it, and `rset-ak` and `rset-x` were kept for the end.
+
+| 24 results of flats with a lift, closest, against their files | Before | With the rule |
+| --- | ---: | ---: |
+| Electricity of lifts and car parks, mean difference | +0.11 kWh/m² | +0.05 kWh/m² |
+| The same after the rounding of the file | 9 of 24 | 17 of 24 |
+| Cep, mean difference | +0.21 % | +0.02 % |
+| Cep, mean size of the difference | 0.53 % | 0.44 % |
+
+- **Every one of these Cep falls**, by 0.01 to 0.52 %. 18 come closer to their file. Six move away, because their Cep was already too low, or nearly right.
+- **What stays.** In `rset-x` this electricity is about 0.5 kWh/m² too high in a building where the rule changes nothing too, so it is probably not the trips. In `rset-ae` it was 0.4 kWh/m² too low and is now 0.5 too low. `rset-ad`, `rset-z` and `rset-l` stay 0.08 to 0.15 kWh/m² too high.
+- **Where we were wrong.** The lifts of `rset-l` and `rset-j` fell by less than we expected, and the Cep of `rset-ae` by more.
+- **Offices and teaching** have two studies with a lift. Both lifts serve two floors above the lowest stop, where the rule changes nothing. So nothing confirms it there.
+
 ### Standby of air conditioning
 
 The rule `cooling-standby` ([AMB-318](interpretations/air-to-air.md)) came with version 0.15.0. A reversible machine then takes in cooling the power at rest of its cooling mode. These are the studies with such machines that the library can calculate, with the closest rules, against their files:
@@ -392,7 +408,7 @@ A housing file of `rset-aa` has 12 homes in two zones, with one zone in six grou
 - **The hot water is not settled.** The file does not say how slowly the pump of the exchanger can run, so it is the 0.3 of the text. A smaller value moves both figures of the hot water towards the file, but at 0.1 both go past it. The exchanger of the heat pumps in the tank could also be the cause. Nothing was changed for it.
 - **The tank is kept at 60 °C** in the file, as Tableau 288 has it. At 55 °C our calculation stops, because the tank then owes heat for more than 12 hours on end (p. 1140). At 60 °C it comes to exactly 12.
 - **The coil fits only if the exchanger stops for frost**, as Eq. 509 says (p. 379), with the 5 °C of Tableau 62. The hours of the coil by load then agree within 2 hours in each class. The result in the file comes from the version of 2024 of the official program. Studies written by later versions do not show that stop: the Cep of `rset-am`, for example, is close now and would rise by 8 % with it. We follow the later versions, so the library has no stop ([AMB-168](interpretations/ventilation.md#air-that-is-only-blown-in)). The total in the file is therefore higher than it would be with the later behaviour, and ours would be further above it.
-- **The lift** was compared alone in ten buildings without a car park. In six it is the same after rounding, in three it is 3 to 7 % too high, and here it is 11 %. The power at rest is most of it elsewhere. Here many small flats share one lift, so its motion counts for more. In the eight buildings that we could take apart, about a fifth less motion would fit all of them. No reading of Eqs. 2283 to 2302 that we tried explains it, so it is an open question and not a rule.
+- **The lift** was compared alone in ten buildings without a car park. In six it is the same after rounding, in three it is 3 to 7 % too high, and here it is 11 %. The power at rest is most of it elsewhere. Here many small flats share one lift, so its motion counts for more. In the eight buildings that we could take apart, about a fifth less motion would fit all of them. Since version 0.25.0 a [rule for the trips](#the-trips-of-lifts) does most of that closest to official results, and the lift here is then 3 % too high.
 
 ### Offices, Bbio predicted first
 

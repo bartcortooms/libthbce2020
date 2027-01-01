@@ -63,6 +63,20 @@ describe('the electricity of a lift (Annexe III §10.1)', () => {
     expect(yearBy('BEFORE_MAY_2026', 'OWN_HYPOTHESIS:LIFT_TRIPS')).toBe(yearBy())
   })
 
+  // Three invented lifts, worked out beside the library from Eqs. 2283 to 2303: Etm and Eti by the text and with the other mean trip.
+  const worked = [
+    [{ kind: 'GEARED', loadKg: 630, travelM: 15, floors: 5, balance: 0.5, standby: { powerW: 100, first: { dropW: 40, afterS: 120 }, second: { dropW: 30, afterS: 600 } } }, 60000, [420517.5294, 478686.8707], [317234.3167, 481212.3810]],
+    [{ kind: 'GEARLESS', speedMPerS: 1.6, travelM: 27, floors: 9, balance: 0.5 }, 90000, [786890.2148, 2858154.6094], [490571.8066, 2878641.9141]],
+    [{ loadKg: 450, speedMPerS: 0.6, travelM: 8.4, floors: 3, standby: { powerW: 60 } }, 12000, [211503.3747, 523346.6667], [176836.1456, 523688.8889]]
+  ]
+  it.each(worked)('gives the year of a whole lift, %o', (values, trips, text, closest) => {
+    for (const [rule, [moving, still]] of [[undefined, text], ['OWN_HYPOTHESIS:LIFT_TRIPS', closest]]) {
+      const year = liftYear(lift(values), trips, undefined, rule)
+      expect(year.movingWh).toBeCloseTo(moving, 3)
+      expect(year.stillWh).toBeCloseTo(still, 3)
+    }
+  })
+
   it('spreads the year over the hours without losing any (Eqs. 2305 to 2310)', () => {
     // 54 m² have 0.035 · 54 = 1.89 people at most, so 1.75 + 0.3 · 0.14 adults, and 1,582.4 trips each.
     const year = liftYear(lift(), 1582.4 * 10 * 1.792), installation = { zones: [zone({ averageDwellingArea: 54 })], lifts: [lift()] }

@@ -294,8 +294,8 @@ export const officialDifferences = {
     source: 'Annexe III §10.1, equation 2286 and table 310, pp. 1300 and 1305',
     appliesTo: 'Lifts. With two floors above the lowest stop the trip stays the same',
     words: { cep: 'lift-trips' }, closest: ['cep'], offices: ['cep'], confidence: 'HIGH',
-    evidence: 'EVIDENCE',
-    effect: 'None: it has no lift. EFFECT'
+    evidence: 'It fits every hour that we compared, in one building of flats. Of 24 results of flats with a lift, 17 then have the electricity of the file after rounding, against 9 before. Above nine floors the text makes a mean trip longer than the height of the lift. The two studies of offices and teaching with a lift have two floors, where nothing changes.',
+    effect: 'None: it has no lift. In flats with a lift the Cep is up to 0.5 % lower with it'
   },
   CAR_PARK_DETECTED_ALL_DAY: {
     subject: 'Presence detection in a car park, Cep',

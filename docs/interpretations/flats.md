@@ -55,6 +55,7 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *Balance* (Table 314). It can be left at its default, although p. 1304 lists it among the values that have none. The table can serve for nothing else. For a hydraulic lift −1.2 is compulsory.
   - *Not calculated.* A lift between two levels only, because Table 309 starts at two floors above the lowest stop. A lift in a house, because Table 310 has no trips for it. Light and ventilation of the shaft are not counted (p. 1295).
   - *Shares.* Eq. 2309 shares a lift over its zones by the load of the lifts that serve them. Each flat then has an equal part of its zone.
+  - *Closest to official results* a mean trip has another height (AMB-640).
 - **AMB-204 · Lifts of a study file** (Table 309, pp. 1296 and 1297).
   - `TechMac` has the order of the table: 0 with a gear, 1 without one, 2 hydraulic, 3 other. A missing kind is refused.
   - `ScVeille` 0 says that the standby is not known. All five numbers of the standby then take their default, also when the file holds some: programs fill the fields in. The text has no rule for a 0 beside known numbers. With 1 the rules of p. 1304 hold: a missing power makes all five the default, and a step counts with both its numbers.

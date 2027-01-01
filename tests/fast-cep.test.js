@@ -220,11 +220,15 @@ it('the entry libthbce2020/fast gives the Cep of the report', async () => {
 })
 
 // A house gives the engine the heat that its tank lost before the first hour. For flats and offices the engine works it out, so a difference in it stands in the first hour.
-// The offices above have such a tank too. The lift follows the movement of people, also when the light of the halls is left out.
-it('two flats with an electric tank and a lift agree with the library from the first hour, closest to official results', async () => {
+// The offices above have such a tank too. The lifts are those of lifts.test.js. They follow the movement of people, also when the light of the halls is left out.
+it('two flats with an electric tank and three lifts agree with the library from the first hour, closest to official results', async () => {
   const flats = groupDeclaration('flats', 2, house => { Object.assign(house.ventilation.extract, { baseFlowM3PerHour: 180, peakFlowM3PerHour: 180 }) }), [{ id, dwellingInfo }] = flats.building.zones
   Object.assign(flats.installation.house.thc.installedUses, { occupantMobility: 'LIFTS', lifts: { zones: [{ id, numberOfDwellings: 2, averageDwellingArea: dwellingInfo.averageDwellingArea }],
-    lifts: [{ id: 'lift', kind: 'HYDRAULIC', zones: [id], loadKg: 1000, speedMPerS: 1, travelM: 12, floors: 4, balance: 'DEFAULT', standby: 'DEFAULT' }] } })
+    lifts: [
+      { kind: 'GEARED', loadKg: 630, speedMPerS: 1, travelM: 15, floors: 5, balance: 0.5, standby: { powerW: 100, first: { dropW: 40, afterS: 120 }, second: { dropW: 30, afterS: 600 } } },
+      { kind: 'GEARLESS', loadKg: 1000, speedMPerS: 1.6, travelM: 27, floors: 9, balance: 0.5, standby: 'DEFAULT' },
+      { kind: 'HYDRAULIC', loadKg: 450, speedMPerS: 0.6, travelM: 8.4, floors: 3, balance: 'DEFAULT', standby: { powerW: 60 } }
+    ].map((lift, i) => ({ id: 'lift-' + i, zones: [id], ...lift })) } })
   const found = await compareCepBuilding(withEnergyProfile(compileDeclaration(flats, climateOfGroups), 'closest'), 1e-6)
   expect(found.library ?? found.reason).toBeUndefined()
   expect(found.result).toBeLessThan(1e-6)
