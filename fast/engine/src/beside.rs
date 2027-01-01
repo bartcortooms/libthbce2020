@@ -78,7 +78,8 @@ pub struct Link {
 /// `theta_2nd_e`, what the pipes lose inside and outside, W/K, and `b_therm`, as for a group whose hot water comes from a generation. Flows, lengths and powers are those of its part.
 ///
 /// In the lists of groups of the generations such a part has a number of its own, behind those of all groups: with 6 groups (0 to 5) the first part in the building is 6, the next one 7, in the order in which they are read.
-/// What the group does not get from these parts it gets from what follows the list: its kind and its numbers as without the 4. The whole floor of the group counts where a generation shares something by floor (Eq. 988, p. 666, reading which-floor-area), once for each network.
+/// What the group does not get from these parts it gets from what follows the list: its kind and its numbers as without the 4. The whole floor of the group counts where a generation shares its own losses by floor (Eq. 988, p. 666, reading which-floor-area).
+/// Common heating pipes share by the floor that they serve, the part of this list times that floor (`shares_of_pipes`), and the loops of the hot water by the whole floor, once for each loop.
 ///
 /// Several parts of one group, and the rest of it, may stand on the same generation, in one of its networks or in different ones. Each keeps its own circuit: the returns mix in the common pipes, and the warmest decides about the water.
 /// Equipment of 14 of the building, such as an electric heater, takes its part of the heat from the rest too. Example, one group (0) with four sets of fan coils and a floor: kind 4 with a list of four parts, for the fan coils 2 to 4 and the floor, and then 0 with the pipes
@@ -121,6 +122,14 @@ pub(crate) fn shares_of_floor(l: &[usize], host: &[usize], area: impl Fn(usize) 
     let of = |k: usize| area(k) / l.iter().filter(|x| host[**x] == host[k]).count() as f64;
     let all: f64 = l.iter().map(|k| of(*k)).sum();
     l.iter().map(|k| (*k, of(*k) / all)).collect()
+}
+
+/// The parts of heating or cooling pipes that several groups share, by the floor that they serve in each: `Rat_surf_dess` of Eqs. 890 to 892 (p. 593), which those equations also give to `Rat_surf`, by which Eq. 2360 (p. 1338) shares
+/// what the pipes and their pump give to the rooms. The words on p. 1338 name the whole floor of the groups. `served`: the floor of the group times `Rat_eff` of the emitters on these pipes (Eq. 797, p. 520).
+/// Without any, by the floor.
+pub(crate) fn shares_of_pipes(l: &[usize], host: &[usize], area: impl Fn(usize) -> f64, served: impl Fn(usize) -> f64) -> Vec<(usize, f64)> {
+    let all: f64 = l.iter().map(|k| served(*k)).sum();
+    if all > 0.0 { l.iter().map(|k| (*k, served(*k) / all)).collect() } else { shares_of_floor(l, host, area) }
 }
 
 /// What the losses of a tank and its heaters in the heated volume count for in their group, item 18 of `flat_building_cep.rs` and 12 of `flat_building_dh.rs`. `of`: the place for it in the first equipment of each group, if it has any.
@@ -343,6 +352,16 @@ impl<'a> Running<'a> {
 
 #[cfg(test)]
 mod tests {
+    /// Eqs. 890 and 891 (p. 593). A group of 100 m² with half of its heat from common pipes, in two circuits of 0.2 and 0.3, and one of 50 m² with all of it: 20, 30 and 50 m² of 100.
+    #[test]
+    fn pipes_count_the_floor_that_they_serve() {
+        let (host, area) = ([0, 1, 0], |k: usize| [100.0, 50.0, 100.0][k]);
+        let shares = super::shares_of_pipes(&[0, 1, 2], &host, area, |k| [20.0, 50.0, 30.0][k]);
+        for ((k, share), (group, by_hand)) in shares.iter().zip([(0, 0.2), (1, 0.5), (2, 0.3)]) {
+            assert!(*k == group && (share - by_hand).abs() < 1e-15);
+        }
+    }
+
     /// A group of 100 m² with two parts in a network, and one of 50 m²: the first counts once, for two thirds.
     #[test]
     fn a_group_with_two_parts_counts_once() {

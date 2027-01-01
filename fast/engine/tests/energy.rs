@@ -1907,6 +1907,32 @@ fn a_network_of_cold_for_each_home() {
     s.refused(&other, "do not say the same");
 }
 
+/// Two equal homes on one heat pump, the first with half of its heat from an electric heater. Common pipes serve half of its floor and the whole of the other (Eqs. 890 and 891, p. 593), so what they lose indoors
+/// goes for one third to the first and for two thirds to the second (Eq. 2360, p. 1338), and the second needs twice as much less heat as the first.
+#[test]
+fn common_pipes_warm_the_floor_that_they_serve() {
+    let mut s = site();
+    let one = cooled_home(&s, &[[0.95, 0.5, 0.0, 1.8, 0.0, 1.0], [0.95, 0.5, 0.0, -1.8, 0.0, 1.0]], [50.0, 42.0, 8.0, 0.55], 0.0, [7.0, 12.0, 5.0, 1.0], &[]);
+    let none = [0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 2000.0];
+    let mut needs = |metres: f64| {
+        let behind = joined(&[
+            &[2.0, 0.0, 1.0, 1.0, 2.0, 0.0, 1.0, metres, 0.25, 0.0, 0.0, 1.0, 1.0, 0.0], &[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 6900.0, 2.0], &heat_pump(3).0,
+            &[0.0, 1.0, 0.0, 1.0, 2.0, 0.0, 1.0], &NO_SHARED_PIPES, &[0.0, 0.0], &[400.0, 2.8, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 4000.0, 0.0, 0.0],
+            &[1.0, 0.0, 1.0, 0.0, 0.0], &that_cools(), &[0.0; 3], &[1.0, 469.15, 1250.0, 469.15, 1250.0], &[0.0; 2],
+            &[1.0, 0.0, 2.0, 0.0, 1.0], &NO_SHARED_PIPES, &[1.0, 0.0, 0.0], &[0.0; 3], &[1.0, 0.0, 0.5, 1.0], &none, &[3.0, 9000.0],
+        ]);
+        let v = joined(&[&[VERSION, 2.0], &one[2..], &one[2..], &behind]);
+        let all = s.desk.building_cep(s.place, s.rules, &v, &[], true).unwrap();
+        let hours = &all[all.len() - 8760 * (LOOK_BUILDING + 2 * LOOK_GROUP) + 8760 * LOOK_BUILDING..];
+        [0, 1].map(|g| hours[g * 8760 * LOOK_GROUP..][..8760 * LOOK_GROUP].chunks(LOOK_GROUP).map(|h| h[2]).sum::<f64>() / 1000.0)
+    };
+    let (without, with) = (needs(0.0), needs(40.0));
+    let less = [0, 1].map(|g| without[g] - with[g]);
+    println!("common pipes: {without:?} kWh, less with their losses {less:?}");
+    assert!(less[1] > 20.0);
+    near(less[1] / less[0], 2.0, 0.02);
+}
+
 /// The cold coils of several emitters whose water follows the need, each with its own fan and its own part of the rooms (Eqs. 814 to 820 and 835, pp. 526 to 549). `fans`: for each its share of the heating and the cooling, and m³/h at high speed.
 /// The cold asked of the generation is that for the rooms and for the water on the coils. Emitters with the same air for each part of the rooms are one large emitter, and with unequal air the sum lies between those with the air of each.
 #[test]
