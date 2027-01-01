@@ -3,6 +3,7 @@
 import { L } from './i18n.ts'
 import { assumedShutterLimits } from '../../dist/method/core/solar/assumed-shutter-limits.js'
 import { orientationToRepositoryAzimuth } from '../../dist/method/core/solar/orientation-conventions.js'
+import { hasLargeRoom } from '../../dist/method/core/lighting/room-lighting.js'
 import { isSportsUse, Orientation, UsageType } from '../../dist/method/core/building/types.js'
 import { resolveDhGroupInertia } from '../../dist/method/core/thermal-model/dh-inertia.js'
 import { hasSummer } from '../../dist/method/core/internal-gains/use-scenarios.js'
@@ -400,11 +401,16 @@ const meetingRooms = ({ building: { zones } }: Ruled) =>
       'A meeting room needs 500 lux, as before May 2026. The text prints 50 since then, probably by mistake.'
     )
   )
-/** Rooms that daylight does not reach altogether, beside others that it does. A sports hall keeps the text. */
+/** Rooms that daylight does not reach altogether, beside others that it does. A sports hall keeps the text, and so does a group with a large sales area. */
 const hasRoomsInTheDark = ({ building: { zones } }: Ruled) =>
   groupsOf(zones).some(({ usage, group: { roomLighting } }) => {
     const shares = roomLighting?.locals.map(({ daylightAccessRatio }) => daylightAccessRatio) ?? []
-    return !isSportsUse(usage) && shares.some(share => share < 1) && shares.some(share => share > 0)
+    return (
+      !isSportsUse(usage) &&
+      !hasLargeRoom(roomLighting?.locals ?? []) &&
+      shares.some(share => share < 1) &&
+      shares.some(share => share > 0)
+    )
   })
 const lightOfRooms = (study: Ruled) =>
   rule(

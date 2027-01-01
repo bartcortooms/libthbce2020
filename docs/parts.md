@@ -62,6 +62,10 @@ Roof windows are spread evenly if their centres are less than the height of the 
 
 A restaurant has usage 13 when it is open all day (18 hours), 14 with one meal a day on five days a week, 15 with two meals on seven days and 16 with two meals on six days. Its rooms are `RESTAURANT`, `KITCHEN` and `SERVICE_ROOM`. It has a Bbio, and a DH, a Cep and a Cep,nr with its equipment, and it has to declare its hot water. A private sports building has usage 28 and is declared as a [sports hall](#sports-halls). Each has its own timetable, airflow and maxima ([AMB-662](interpretations/other-uses.md)). No study has checked any of them.
 
+### Shops
+
+A shop has usage 17. Its rooms are `LARGE_SALES_AREA` (more than 300 m²), `SALES_AREA`, `CIRCULATION` (with the reception), `SERVICE_ROOM`, `SANITARY` and `SHOWERS`. Beside a large sales area every window says in `lights` which rooms it lights, as in a sports hall. A shop has a Bbio, and a DH, a Cep and a Cep,nr with its equipment. Its maxima depend on the area of all shops in the building and on the category ([AMB-664](interpretations/other-uses.md)). No study has checked any of it.
+
 ### Summer comfort
 
 An office with `officeEquipment` also has a DH, and so has a school or a building for higher education, with its own [numbers and maximum](interpretations/teaching.md#dh-of-teaching), and [a school canteen](interpretations/teaching.md#dh-and-cep-of-school-canteens), which has to declare its hot water. Ask for it with `indicators: ['dh']`. The declaration needs beside the Bbio:
@@ -78,7 +82,7 @@ The same invented office of the specification has a DH too. With the readings of
 
 ### Offices in several groups
 
-`simulateGroups` gives the DH and the Cep of several groups for offices (use 3), schools (uses 4 and 5), higher education (use 7), restaurants (uses 13 to 16), school canteens (uses 26 and 27) and sports halls (uses 25 and 28).
+`simulateGroups` gives the DH and the Cep of several groups for offices (use 3), schools (uses 4 and 5), higher education (use 7), restaurants (uses 13 to 16), shops (use 17), school canteens (uses 26 and 27) and sports halls (uses 25 and 28).
 
 Offices with a sunny and a shaded side, or with different ventilation, can be several groups of one zone. They share its air.
 
@@ -125,10 +129,10 @@ const report = await simulateUses([
 console.log(report.cep.value, report.areaM2, report.uses.map(({ id, zones, cep }) => [id, zones[0].groups[0].dh.value, cep.value]))
 ```
 
-- `groups` has a study for each group of a zone, as `simulateGroups` takes them, with `hall` and `houses` where they apply. Flats can have two zones. Homes, offices, teaching, restaurants, canteens and sports halls can stand beside each other, each use once.
+- `groups` has a study for each group of a zone, as `simulateGroups` takes them, with `hall` and `houses` where they apply. Flats can have two zones. Homes, offices, teaching, restaurants, shops, canteens and sports halls can stand beside each other, each use once.
 - DH has no value for the building. Each group is held against the maximum of its own use, in `limits.dh` of its report.
 - `cep` of a use is what it adds for each m² of its own. Only the building has a Cep to compare with a maximum.
-- `maxima: { cep, cepNr }` of every use gives `report.maxima`, their mean by floor area. `houseCeilings`, `flatCeilings`, `schoolCanteenCepCeilings`, `sportsHallCepCeilings` and `cepCeilingsOf`, for restaurants and private sports too, calculate them. For offices, schools and higher education the library has no highest Cep yet.
+- `maxima: { cep, cepNr }` of every use gives `report.maxima`, their mean by floor area. `houseCeilings`, `flatCeilings`, `schoolCanteenCepCeilings`, `sportsHallCepCeilings` and `cepCeilingsOf`, for restaurants, private sports and shops too, calculate them. For offices, schools and higher education the library has no highest Cep yet.
 - Without `indicators`, DH and both Cep are calculated.
 - **Lifts and solar panels** may serve several uses. Every use then declares them in the same words, with all zones that the lifts serve: `{ id, numberOfDwellings, averageDwellingArea }` for flats and `{ id, usage, areaM2 }` for another use ([AMB-652](interpretations/zones.md#several-uses-in-one-building)).
 - **Boilers or a heat network** may serve several uses too. Homes name them by the `generationId` of their generator, with `servesOtherUses: true` in the same `installation`. Each other use describes the same machine in `officeEquipment.heating`, with that name in `sharedAs`, and with `connection`: `'PERMANENT'` or `'ISOLATABLE'`, as in the homes. The uses then have a DH and a Cep only together: every other function refuses such a study, except for its Bbio ([AMB-462](interpretations/zones.md#homes-and-offices-in-one-building)).
@@ -143,7 +147,7 @@ Leave `regulatoryInput` out of every part to calculate the Bbio without a maximu
 ## Declare the boundary
 
 - List every source zone once in `zoneIds`. Give each part a complete `BioclimaticDeclaration` with its own building, zone, group identifiers, envelope and [starts](bbio.md). Scope each reference surface to its part ID. Supply one Th-BC climate matching every building location.
-- Use at most one part of housing, and one of each other use: offices (use 3), a primary school (4), a secondary school (5), higher education (7), a restaurant of each kind (13 to 16), a sports hall (25), a private sports building (28) and a school canteen with one meal a day (26) or three (27). A part has one zone, or [two zones of flats](interpretations/zones.md#two-zones-of-flats). Keep all groups of a residential zone together. A shared Hall requires explicit `sharedZoneBbio`, for homes and for offices. Splitting a source zone, sharing a buffer across parts and automatically reclassifying a minority use (AMB-029) are unsupported.
+- Use at most one part of housing, and one of each other use: offices (use 3), a primary school (4), a secondary school (5), higher education (7), a restaurant of each kind (13 to 16), a shop (17), a sports hall (25), a private sports building (28) and a school canteen with one meal a day (26) or three (27). A part has one zone, or [two zones of flats](interpretations/zones.md#two-zones-of-flats). Keep all groups of a residential zone together. A shared Hall requires explicit `sharedZoneBbio`, for homes and for offices. Splitting a source zone, sharing a buffer across parts and automatically reclassifying a minority use (AMB-029) are unsupported.
 - An office may declare a start for the humidity too, and has 6 g/kg without one. Housing requires its own humidity starts, explicit applicability, permit and applicable modulation inputs. A part without homes requires, for each group, local lighting areas and daylight access.
 - Confirm that each use is in scope on the actual filing date. A part that changed use by a later permit has the date of that one, and every part follows its own ([AMB-460](interpretations/zones.md#homes-and-offices-in-one-building)).
 - What `regulatoryInput` of a part needs for its maximum:
@@ -155,7 +159,8 @@ Leave `regulatoryInput` out of every part to calculate the Bbio without a maximu
   | Higher education (7) | `permitDepositDate` and `constraintCategory` | from 1 May 2026 ([AMB-474](interpretations/teaching.md)) |
   | School canteens (26 and 27) | `permitDepositDate` | from 1 May 2026 ([AMB-484](interpretations/teaching.md)) |
   | Restaurants (13 to 16) and private sports buildings (28) | `permitDepositDate` | from 1 May 2026 ([AMB-662](interpretations/other-uses.md)) |
+  | Shops (17) | `permitDepositDate` and `constraintCategory` | from 1 May 2026 ([AMB-664](interpretations/other-uses.md)) |
   | Sports halls (25) | `permitDepositDate` | from 1 May 2026 ([AMB-503](interpretations/sports-halls.md)) |
 
 - The date also decides the light of the meeting rooms of offices: 500 lux before 1 May 2026, and 50 lux from that day, which is probably a misprint ([AMB-363](interpretations/offices.md)). The rules closest to official results keep 500 lux. The report then says so among the `assumptions` of the part. A declaration without a date can name the edition itself, with `edition` in `roomLighting`.
-- No study has checked [schools and their canteens](interpretations/teaching.md) (AMB-471, AMB-483) [sports halls](interpretations/sports-halls.md) (AMB-500) or [restaurants](interpretations/other-uses.md) (AMB-662), nor several uses in one building. A home beside an office has not been compared with an official result. Offices alone have, [with two misses](validation.md#offices-bbio-predicted-first). This study covers Th-B only.
+- No study has checked [schools and their canteens](interpretations/teaching.md) (AMB-471, AMB-483) [sports halls](interpretations/sports-halls.md) (AMB-500) or [restaurants and shops](interpretations/other-uses.md) (AMB-662 and AMB-664), nor several uses in one building. A home beside an office has not been compared with an official result. Offices alone have, [with two misses](validation.md#offices-bbio-predicted-first). This study covers Th-B only.

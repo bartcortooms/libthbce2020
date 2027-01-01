@@ -354,6 +354,7 @@ const read: Partial<Record<Code, string>> = {
     'Des brasseurs d’air dans un bâtiment sans logements. Ils suivent le texte, et aucune étude avec de tels brasseurs n’a encore été comparée (AMB-659).',
   CANTEEN_YEAR_NOT_COMPARED: 'Aucun DH ni Cep d’une cantine scolaire n’a encore été comparé avec ce calcul (AMB-642).',
   RESTAURANT_YEAR_NOT_COMPARED: 'Aucun DH ni Cep d’un restaurant n’a encore été comparé avec ce calcul (AMB-662).',
+  USE_YEAR_NOT_COMPARED: 'Aucun DH ni Cep de cet usage n’a encore été comparé avec ce calcul (AMB-664).',
   SPORTS_HALL_YEAR_NOT_COMPARED: 'Aucun DH ni Cep d’un gymnase n’a encore été comparé avec ce calcul (AMB-644).',
   NO_NOISE_CATEGORY:
     'Le fichier ne donne pas la catégorie de contraintes extérieures (Categorie_CE) : le DH maximal n’est donc pas connu. La date du permis sert quand même (AMB-571).',
@@ -496,8 +497,15 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Ventilation conventionnelle', 'Conventional ventilation'),
     L('débits de la méthode, pas ceux du fichier', 'flows of the method, not of the file')
   ],
+  NO_LARGE_ROOM: () => [
+    L('Fenêtres rangées dans un « grand volume »', 'Windows given to a room of « large volume »'),
+    L(
+      'comptées pour les autres locaux : aucune aire de vente de plus de 300 m²',
+      'counted for the other rooms: no sales area above 300 m²'
+    )
+  ],
   HALL_WITHOUT_DAYLIGHT: () => [
-    L('Lumière du jour dans le gymnase', 'Daylight in the sports hall'),
+    L('Lumière du jour dans le plus grand local', 'Daylight in the largest room'),
     L('aucune, d’après les fenêtres du fichier', 'none, by the windows of the file')
   ],
   LIGHT_SHARES: () => [
@@ -1153,12 +1161,14 @@ const silent = new Set([
   'OFFICE_GROUPS_NOT_COMPARED',
   'SCHOOL_NOT_COMPARED',
   'RESTAURANT_NOT_COMPARED',
+  'USE_NOT_COMPARED',
   'CANTEEN_NOT_COMPARED',
   'SPORTS_HALL_NOT_COMPARED',
   'TEACHING_ONE_STUDY',
   'TEACHING_DH_ONE_STUDY',
   'SCHOOL_YEAR_NOT_COMPARED',
   'RESTAURANT_YEAR_NOT_COMPARED',
+  'USE_YEAR_NOT_COMPARED',
   'CANTEEN_YEAR_NOT_COMPARED',
   'SPORTS_HALL_YEAR_NOT_COMPARED'
 ])

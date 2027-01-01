@@ -1,11 +1,11 @@
-// The uses of a building without homes that the page shows, from a study: offices, schools, restaurants, canteens, sports halls and higher education. All that
+// The uses of a building without homes that the page shows, from a study: offices, schools, restaurants, shops, canteens, sports halls and higher education. All that
 // is said of one use and not of the others stands in this record: a new use needs its words here and nothing else. What
 // holds for each of them says « le bâtiment » and stands where it is said.
 import { L } from './i18n.ts'
 import type { Figure } from './types.ts'
 
 /** Annexe III, Tableau 4. */
-export type UseWithoutHomes = 3 | 4 | 5 | 7 | 13 | 14 | 15 | 16 | 25 | 26 | 27 | 28
+export type UseWithoutHomes = 3 | 4 | 5 | 7 | 13 | 14 | 15 | 16 | 17 | 25 | 26 | 27 | 28
 /** On how little the figures rest: `few` stands beside them, `far` has the amounts, for who asks why there are two. */
 interface Compared {
   few: string
@@ -62,6 +62,16 @@ const noHall = (): Compared => ({
     'We have not opened or compared any study of a sports hall yet.'
   )
 })
+/** Nor of a use that stands in the text alone (AMB-664). */
+const noStudyOf = (fr: string, en: string): UseWords['compared'] => {
+  const found = {
+    few: L(
+      `Nous n’avons encore ouvert ni comparé aucune étude de ${fr}.`,
+      `We have not opened or compared any study of ${en} yet.`
+    )
+  }
+  return { bbio: found, dh: found, cep: found }
+}
 /** What both kinds of canteens have in common. */
 const canteen = (): Omit<UseWords, 'title' | 'kind'> => ({
   ofArea: L('de cantine scolaire', 'of school canteen'),
@@ -290,6 +300,28 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
     ),
     kind: L('restaurant, 2 repas par jour, 6 jours sur 7', 'restaurant, 2 meals a day, 6 days a week'),
     ...restaurant()
+  }),
+  17: () => ({
+    title: L('Un commerce.', 'A shop.'),
+    kind: L('commerce', 'shop'),
+    ofArea: L('de commerce', 'of shop'),
+    ofOne: L('d’un commerce', 'of a shop'),
+    the: L('le commerce', 'the shop'),
+    of: L('du commerce', 'of the shop'),
+    inside: L('dans le commerce', 'in the shop'),
+    this: L('ce commerce', 'this shop'),
+    assumedEmpty: L('commerce supposé vide', 'shop assumed empty'),
+    empty: L('commerce vide', 'empty shop'),
+    occupied: L('commerce occupé', 'shop in use'),
+    rooms: L(
+      'aires de vente de plus et de moins de 300 m², circulations et accueil, locaux de service, sanitaires, douches',
+      'sales areas above and below 300 m², circulation and reception, service rooms, toilets, showers'
+    ),
+    appliances: L(
+      'Caisses, vitrines, meubles froids et autres appareils ne sont comptés ni ici ni dans le Cep. La méthode suppose seulement leur chaleur : 8 W/m² dans les aires de vente et l’accueil aux heures d’ouverture.',
+      'Tills, display cases, chilled cabinets and other appliances are counted neither here nor in Cep. The method only assumes their heat: 8 W/m² in the sales areas and the reception in opening hours.'
+    ),
+    compared: noStudyOf('commerce', 'a shop')
   }),
   28: () => ({
     title: L('Un établissement sportif privé.', 'A private sports building.'),

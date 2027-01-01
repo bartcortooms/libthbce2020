@@ -1,17 +1,17 @@
 /**
  * The highest Bbio of the uses that came with décret 2026-16, for permits from 1 May 2026. That of homes, offices and schools is in `BbioMaxCalculator`.
- * @source ✅ Annexe à l'article R.172-4, II.I and III.I: the table of the means, and Mbgéo and Mbbruit of each use. Their other coefficients are 0.
+ * @source ✅ Annexe à l'article R.172-4, II.I and III.I: the table of the means, and Mbgéo, Mbsurf_tot and Mbbruit of each use. Their other coefficients are 0.
  */
 import { UsageType } from '../building/types.js';
 import { getAltitudeBand } from './climate-zones.js';
-import { add, BBIO_DH_PRECISION_POLICY, decimal, multiply, project, report, type ExactRegulatoryValue } from './bbio-dh-precision.js';
+import { add, BBIO_DH_PRECISION_POLICY, decimal, divide, multiply, project, report, subtract, type ExactRegulatoryValue } from './bbio-dh-precision.js';
 import type { AltitudeBand, BbioThresholdResult, ClimateZone } from './types.js';
 
 /** The day of the first permit with a maximum of Bbio, for each use that is not a home. ✅ Décrets 2022-305 and 2026-16. */
 export const FIRST_PERMITS: Partial<Record<UsageType, string>> = {
   [UsageType.OFFICE]: '2022-07-01', [UsageType.PRIMARY_EDUCATION]: '2022-07-01', [UsageType.SECONDARY_EDUCATION_DAY]: '2022-07-01', [UsageType.HIGHER_EDUCATION]: '2026-05-01',
   [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: '2026-05-01', [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: '2026-05-01', [UsageType.SPORTS_FACILITY]: '2026-05-01',
-  [UsageType.RESTAURANT_ALL_DAY]: '2026-05-01', [UsageType.RESTAURANT_ONE_MEAL]: '2026-05-01', [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: '2026-05-01', [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: '2026-05-01', [UsageType.PRIVATE_SPORTS_FACILITY]: '2026-05-01',
+  [UsageType.RESTAURANT_ALL_DAY]: '2026-05-01', [UsageType.RESTAURANT_ONE_MEAL]: '2026-05-01', [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: '2026-05-01', [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: '2026-05-01', [UsageType.PRIVATE_SPORTS_FACILITY]: '2026-05-01', [UsageType.SHOP]: '2026-05-01',
 };
 
 const ZONES = ['H1a', 'H1b', 'H1c', 'H2a', 'H2b', 'H2c', 'H2d', 'H3'];
@@ -21,6 +21,14 @@ export function placeInZones(climateZone: string): number {
   if (place < 0) throw new Error(`Unknown climate zone: ${climateZone}`);
   return place;
 }
+/** Mbsurf_tot or Mcsurf_tot up to an area of `upToM2`: (amount − perM2 × Sref) / `of`, and nothing above it. */
+export interface AreaTerm { readonly amount: number; readonly perM2: number; readonly upToM2: number }
+/** @internal Without the term for a use that has none. Sref is the area of all parts with this use. */
+export function areaTermOf(term: AreaTerm | undefined, of: number, areaM2: number | undefined, usage: UsageType): ExactRegulatoryValue {
+  if (term === undefined) return decimal(0);
+  if (areaM2 === undefined || !(areaM2 > 0) || !Number.isFinite(areaM2)) throw new Error(`The maxima of usage ${usage} depend on its useful area in m²; received ${String(areaM2)}.`);
+  return areaM2 > term.upToM2 ? decimal(0) : divide(subtract(decimal(term.amount), multiply(decimal(term.perM2), decimal(areaM2))), decimal(of));
+}
 interface Ceiling {
   /** Bbio_maxmoyen, in points. */
   readonly mean: number;
@@ -28,7 +36,19 @@ interface Ceiling {
   readonly geography: Record<AltitudeBand, readonly number[]>;
   /** Mbbruit for category 3 of external constraints. It is 0 for each noise class, and without this list for every building. */
   readonly noise?: readonly number[];
+  readonly area?: AreaTerm;
 }
+/** III.I.17 (AMB-664). A shop of up to 500 m² may need more, and so may one in category 3. */
+const SHOP: Ceiling = {
+  mean: 170,
+  geography: {
+    '<400m': [0.05, 0.1, 0.15, -0.05, 0, 0.05, 0.3, 0.25],
+    '400-800m': [0.1, 0.2, 0.2, 0, 0.1, 0, 0.25, 0.2],
+    '>800m': [0.2, 0.3, 0.25, 0.15, 0.2, 0.1, 0.25, 0.2],
+  },
+  noise: [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2],
+  area: { amount: 47.5, perM2: 0.095, upToM2: 500 },
+};
 /** III.I.25 and 28, one table for both (AMB-503 and AMB-662). */
 const SPORTS: Ceiling = {
   mean: 94,
@@ -39,7 +59,7 @@ const SPORTS: Ceiling = {
   },
 };
 const ceilings: Partial<Record<UsageType, Ceiling>> = {
-  [UsageType.SPORTS_FACILITY]: SPORTS, [UsageType.PRIVATE_SPORTS_FACILITY]: SPORTS,
+  [UsageType.SPORTS_FACILITY]: SPORTS, [UsageType.PRIVATE_SPORTS_FACILITY]: SPORTS, [UsageType.SHOP]: SHOP,
   // III.I.7 (AMB-474).
   [UsageType.HIGHER_EDUCATION]: {
     mean: 122,
@@ -105,25 +125,35 @@ const ceilings: Partial<Record<UsageType, Ceiling>> = {
   },
 };
 
-export interface PlaceOfCeiling { readonly climateZone: string; readonly altitude: number; readonly category?: number }
-export interface CeilingOfUse { readonly base: number; readonly exact: ExactRegulatoryValue; readonly geography: number; readonly noise: number }
+export interface PlaceOfCeiling { readonly climateZone: string; readonly altitude: number; readonly category?: number; /** The useful area of all parts with this use. Only some uses need it. */ readonly areaM2?: number }
+export interface CeilingOfUse { readonly base: number; readonly exact: ExactRegulatoryValue; readonly geography: number; readonly noise: number; readonly area: number }
+
+/** Which facts beside the place change the maxima of a use in this file. */
+export const categoryCounts = (usage: UsageType): boolean => ceilings[usage]?.noise !== undefined;
+export const areaCounts = (usage: UsageType): boolean => ceilings[usage]?.area !== undefined;
+
+/** @internal The category of external constraints, where it changes a maximum. */
+export function requireCategory(usage: UsageType, counts: boolean, category: number | undefined): void {
+  if (counts && category !== 1 && category !== 2 && category !== 3) throw new Error(`constraintCategory must be 1, 2 or 3 for usage ${usage}; received ${String(category)}.`);
+}
 
 /** Undefined for a use that is not in this file. */
-export function bbioCeilingOfUse(usage: UsageType, { climateZone, altitude, category }: PlaceOfCeiling): CeilingOfUse | undefined {
+export function bbioCeilingOfUse(usage: UsageType, { climateZone, altitude, category, areaM2 }: PlaceOfCeiling): CeilingOfUse | undefined {
   const found = ceilings[usage];
   if (found === undefined) return undefined;
   const place = placeInZones(climateZone);
-  if (found.noise && category !== 1 && category !== 2 && category !== 3) throw new Error(`constraintCategory must be 1, 2 or 3 for usage ${usage}; received ${String(category)}.`);
+  requireCategory(usage, found.noise !== undefined, category);
   const geography = found.geography[getAltitudeBand(altitude)][place]!, noise = category === 3 ? found.noise?.[place] ?? 0 : 0;
-  return { base: found.mean, geography, noise, exact: multiply(decimal(found.mean), add(add(decimal(1), decimal(geography)), decimal(noise))) };
+  const area = areaTermOf(found.area, found.mean, areaM2, usage);
+  return { base: found.mean, geography, noise, area: project(area), exact: multiply(decimal(found.mean), add(add(add(decimal(1), decimal(geography)), decimal(noise)), area)) };
 }
 
 /** The same in the form of the other ceilings of the parts of a building. */
 export function bbioThresholdOfUse(usage: UsageType, place: PlaceOfCeiling & { readonly climateZone: ClimateZone }, area: { readonly surfaceRef: number; readonly sameUsageReferenceSurface: number }): BbioThresholdResult | undefined {
-  const found = bbioCeilingOfUse(usage, place);
+  const found = bbioCeilingOfUse(usage, { ...place, areaM2: area.sameUsageReferenceSurface });
   if (found === undefined) return undefined;
-  const { base, exact, geography, noise } = found;
+  const { base, exact, geography, noise, area: ofArea } = found;
   return { bbioMax: report(exact), exactThreshold: exact, precisionPolicy: BBIO_DH_PRECISION_POLICY, value: project(exact),
-    coefficients: { geographic: geography, combles: 0, surfaceMoy: 0, surfaceTot: 0, noise },
-    details: { baseValue: base, formula: `${base} × (1 + ${geography} + ${noise})`, climateZone: place.climateZone, altitude: place.altitude, ...area, sumCoefficients: geography + noise } };
+    coefficients: { geographic: geography, combles: 0, surfaceMoy: 0, surfaceTot: ofArea, noise },
+    details: { baseValue: base, formula: `${base} × (1 + ${geography} + ${ofArea === 0 ? '' : `${ofArea} + `}${noise})`, climateZone: place.climateZone, altitude: place.altitude, ...area, sumCoefficients: geography + ofArea + noise } };
 }

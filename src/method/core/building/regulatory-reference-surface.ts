@@ -95,6 +95,12 @@ const USAGE_DEFINITIONS: Readonly<Record<number, RegulatoryUsageDefinition>> = {
     surfaceBasis: 'SU',
     residential: false,
   },
+  [UsageType.SHOP]: {
+    usage: UsageType.SHOP,
+    label: 'commerces',
+    surfaceBasis: 'SU',
+    residential: false,
+  },
   [UsageType.SPORTS_FACILITY]: {
     usage: UsageType.SPORTS_FACILITY,
     label: 'établissement sportif municipal ou scolaire',

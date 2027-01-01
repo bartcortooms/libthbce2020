@@ -1,12 +1,12 @@
 /**
- * The highest Cep and Cep,nr of restaurants, sports halls and school canteens, for permits from 1 May 2026. That of homes is in the calculators of their maxima.
- * @source ✅ Annexe à l'article R.172-4, II.II and III.II.13 to 16 and 25 to 28: the table of the means, and Mcgéo of each use. Mccombles, Mcsurf_moy, Mcsurf_tot, Mccat and, from July 2026, McHSP are 0.
- * The edition from 1 May 2026 and the one from 1 July 2026 have the same values (AMB-646, AMB-643 and AMB-662).
+ * The highest Cep and Cep,nr of restaurants, shops, sports halls and school canteens, for permits from 1 May 2026. That of homes is in the calculators of their maxima.
+ * @source ✅ Annexe à l'article R.172-4, II.II and III.II.13 to 17 and 25 to 28: the table of the means, and Mcgéo, Mcsurf_tot and Mccat of each use. Mccombles, Mcsurf_moy and, from July 2026, McHSP are 0.
+ * The edition from 1 May 2026 and the one from 1 July 2026 have the same values (AMB-646, AMB-643, AMB-662 and AMB-664).
  */
 import { UsageType } from '../building/types.js';
 import { getAltitudeBand } from './climate-zones.js';
 import { add, decimal, multiply, project } from './bbio-dh-precision.js';
-import { placeInZones } from './bbio-ceilings-of-uses.js';
+import { areaTermOf, placeInZones, requireCategory, type AreaTerm, type PlaceOfCeiling } from './bbio-ceilings-of-uses.js';
 import type { AltitudeBand } from './types.js';
 
 interface Means {
@@ -15,6 +15,10 @@ interface Means {
   readonly cepNr: number;
   /** Mcgéo, one list of the eight climate zones for each band of altitude. It counts for both. */
   readonly geography: Record<AltitudeBand, readonly number[]>;
+  /** Mccat in category 3. */
+  readonly noise?: number;
+  /** Mcsurf_tot. The text divides it by Cep,nr_maxmoyen for both. */
+  readonly area?: AreaTerm;
 }
 const ceilings: Partial<Record<UsageType, Means>> = {
   [UsageType.RESTAURANT_ALL_DAY]: {
@@ -48,6 +52,15 @@ const ceilings: Partial<Record<UsageType, Means>> = {
       '400-800m': [0.15, 0.2, 0.15, 0.1, 0.1, 0.05, 0.1, 0],
       '>800m': [0.3, 0.3, 0.25, 0.2, 0.25, 0.15, 0.15, 0.05],
     },
+  },
+  [UsageType.SHOP]: {
+    cep: 182, cepNr: 163,
+    geography: {
+      '<400m': [0, 0.05, 0.1, -0.05, 0, 0.05, 0.2, 0.2],
+      '400-800m': [0, 0.1, 0.1, -0.05, 0.05, 0.05, 0.15, 0.15],
+      '>800m': [0.05, 0.1, 0.1, 0, 0.05, 0.05, 0.1, 0.1],
+    },
+    noise: 0.05, area: { amount: 113, perM2: 0.226, upToM2: 500 },
   },
   [UsageType.PRIVATE_SPORTS_FACILITY]: {
     cep: 148, cepNr: 112,
@@ -83,13 +96,15 @@ const ceilings: Partial<Record<UsageType, Means>> = {
   },
 };
 
-export interface EnergyCeilingOfUse { readonly base: number; readonly maximum: number; readonly geography: number }
+export interface EnergyCeilingOfUse { readonly base: number; readonly maximum: number; readonly geography: number; readonly noise: number; readonly area: number }
 
 /** Undefined for a use that is not in this file. */
-export function cepCeilingsOfUse(usage: UsageType, { climateZone, altitude }: { readonly climateZone: string; readonly altitude: number }): Readonly<Record<'cep' | 'cepNr', EnergyCeilingOfUse>> | undefined {
+export function cepCeilingsOfUse(usage: UsageType, { climateZone, altitude, category, areaM2 }: PlaceOfCeiling): Readonly<Record<'cep' | 'cepNr', EnergyCeilingOfUse>> | undefined {
   const found = ceilings[usage];
   if (found === undefined) return undefined;
-  const geography = found.geography[getAltitudeBand(altitude)][placeInZones(climateZone)]!;
-  const of = (base: number) => ({ base, geography, maximum: project(multiply(decimal(base), add(decimal(1), decimal(geography)))) });
+  requireCategory(usage, found.noise !== undefined, category);
+  const geography = found.geography[getAltitudeBand(altitude)][placeInZones(climateZone)]!, noise = category === 3 ? found.noise ?? 0 : 0, area = areaTermOf(found.area, found.cepNr, areaM2, usage);
+  const factor = add(add(add(decimal(1), decimal(geography)), decimal(noise)), area);
+  const of = (base: number) => ({ base, geography, noise, area: project(area), maximum: project(multiply(decimal(base), factor)) });
   return { cep: of(found.cep), cepNr: of(found.cepNr) };
 }

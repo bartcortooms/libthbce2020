@@ -468,16 +468,16 @@ it('says in its own words why a file cannot be read', async () => {
     hall.replace('<Type_Baie>0<', '<Type_Baie>2<'),
     hall.replace('<Type_Baie>0<', '<Type_Baie>1<')
   ])
-    expect(await refusal(wrong)).toMatch(/si une fenêtre du gymnase éclaire la salle de sport ou les autres locaux/)
+    expect(await refusal(wrong)).toMatch(/si une fenêtre éclaire la salle de sport, .* ou les autres locaux/)
   expect(await refusal(hall.replace(/scolaire>1<(.*?<Eiproj>)500</s, 'scolaire>1<$1100<'))).toMatch(/un autre ordre/)
-  expect(await refusal(roomsFile(26, 1, '2026-02-01'))).toMatch(/cantines scolaires.*1er mai 2026/)
+  expect(await refusal(roomsFile(26, 1, '2026-02-01'))).toMatch(/autres usages.*1er mai 2026/)
 })
 it('says that no window lights a sports hall when the file has none for it', () => {
   const study = opened(
     roomsFile(25).replace('<Type_volume>0</Type_volume><Type_Baie>0<', '<Type_volume>1</Type_volume><Type_Baie>2<')
   )
   const how = () => otherwise(study).find(({ code }) => code === 'HALL_WITHOUT_DAYLIGHT')
-  expect(inBoth(() => how().what)).toEqual(['Lumière du jour dans le gymnase', 'Daylight in the sports hall'])
+  expect(inBoth(() => how().what)).toEqual(['Lumière du jour dans le plus grand local', 'Daylight in the largest room'])
   expect(inBoth(() => how().how)).toEqual([
     'aucune, d’après les fenêtres du fichier',
     'none, by the windows of the file'
