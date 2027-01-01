@@ -39,7 +39,7 @@ fn group(s: &Site, house: &Json, own: &Json, g: &Json, q4: f64, rooms: Rooms) ->
 fn group_with(s: &Site, house: &Json, own: &Json, g: &Json, q4: f64, rooms: Rooms, spread: bool, shutter: [f64; 3], noise: f64) -> Vec<f64> {
     let numbers = Numbers {
         area: num(own, "A_gr"), reference: num(own, "SU_gr"), volume: num(own, "V"), adults: 0.0, q4, flows: [0.0; 2], u: [1.3, 1.2], u_roof: [1.6, 1.5],
-        factors: [0.42, 0.05, 0.0, 0.6, 0.0, 0.04, 0.03, 0.0, 0.05, 0.02], shutter, opens: 0.3, noise,
+        factors: [0.42, 0.05, 0.0, 0.6, 0.0, 0.04, 0.03, 0.0, 0.05, 0.02], shutter, opens: g.get("every_window").and_then(|w| w.get("Rouvmax_b")).and_then(Json::num).unwrap_or(0.3), noise,
     };
     let mut v = vec![0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0];
     v.extend(common::part(house, g, s.moisture, &numbers));
@@ -150,8 +150,8 @@ fn other_by(name: &str, noise: f64, rule: &str) {
     let shutter = [if is(every, "protection", "shutter") { 1.0 } else { 2.0 }, 1.0, is(every, "drive", "motor") as u8 as f64];
     let g = group_with(&s, house, house, j, q4, &rooms, is(j, "spread", "yes"), shutter, noise);
     let v = building(&[zone(usage, times, &[g])]);
-    // The sums over the last 672 hours are added up apart. No day on which a season changes lies near a change of the clock here, so that the year is the same.
-    for more in ["", ",season-running-sums.window-after-a-clock-change=last-672-hours"] {
+    // The sums over the last 672 hours are added up apart. No day on which a season changes lies near a change of the clock here, except for the airport, so that the year is the same.
+    for more in ["", ",season-running-sums.window-after-a-clock-change=last-672-hours"].into_iter().take(if name == "airport" { 1 } else { 2 }) {
         let rules = s.desk.rules(&format!("specification{rule}{more}")).unwrap();
         let a = s.desk.building(s.place, rules, &v, &[], false).unwrap();
         println!("{name}{more}: {:?}", &a[..5]);
@@ -224,6 +224,25 @@ fn changing_rooms() {
     other("changing-rooms", 0.0);
 }
 
+/// Use 22: many people from early to late on every day, and no holidays. The windows open for a tenth of their area. With 0.3 open windows make a difference in the
+/// temperature larger from hour to hour, in spring and summer: a change of 1e-13 in the leaks is then one of 1e-5 in the cooling, and one of 1e-4 in the DH.
+#[test]
+fn an_airport() {
+    other("airport", 0.0);
+}
+
+/// Use 11, and 10 with fewer kinds of rooms: what surrounds the bedrooms of a hotel, without the nights.
+#[test]
+fn a_hotel_by_day() {
+    other("hotel-by-day", 1.0);
+}
+
+/// Use 21: 21 °C by day, and rooms in which many lamps are needed.
+#[test]
+fn a_health_establishment_by_day() {
+    other("health-by-day", 0.0);
+}
+
 /// Flats above an office: `bbio-of-a-zone-or-building` takes the mean by reference area, and the zones do not touch each other.
 #[test]
 fn flats_above_an_office() {
@@ -256,7 +275,7 @@ fn what_is_refused() {
         assert!(e.contains(why), "{e}");
     };
     refused(3, 0, &g, "timetables of homes");
-    refused(22, offices, &g, "does not calculate use 22");
+    refused(23, offices, &g, "does not calculate use 23");
     refused(3, offices, &bath, "no rooms of the kind sports-hall");
     refused(3, offices, &much, "more than the whole group");
 }

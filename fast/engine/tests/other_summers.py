@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 
-from times_of_uses import restaurant, shop
+from times_of_uses import airport, health_by_day, restaurant, shop
 from two_of_a_kind import FLOOR, SPLIT, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters
 
 HERE = Path(__file__).resolve().parent
@@ -218,8 +218,23 @@ def changing_rooms(plan, year, house, things):
     rooms(plan, ['toilets', 0.5, 0.3, 5, 0.1, '3', '0', '1'], ['showers', 0.3, 0.1, 6, 0.1, '3', '1', '1'], ['circulation', 0.2, 0.5, 3, 0.1, '4', '4', '2'])
 
 
+def an_airport(plan, year, house, things):
+    """In use from early to late on every day (use 22), with the default leaks and windows that open for a tenth of their area."""
+    house['every_window']['Rouvmax_b'] = 0.1
+    house['house'] |= {'Usage_number': '22', 'Pocc': 0.9, 'h_zone': 4.0, 'V': 1800, 'origine_Q_4Pa': 'default'}
+    rooms(plan, ['passenger-area', 0.6, 0.6, 8, 0.2, '2', '3', '1'], ['shop', 0.1, 0.1, 12, 0.1, '1', '0', '1'], ['security-check', 0.08, 0, 9, 0.1, '1', '0', '1'], ['office', 0.07, 0.9, 6, 0.1, '1', '1', '1'],
+          ['circulation', 0.1, 0.3, 3, 0.1, '3', '1', '1'], ['toilets-and-changing-rooms', 0.05, 0, 4, 0.1, '3', '0', '1'])
+
+
+def health_rooms(plan, year, house, things):
+    """A health establishment by day (use 21), at 21 °C and with much hot water."""
+    house['house'] |= {'Usage_number': '21', 'Pocc': 0.5}
+    rooms(plan, ['waiting-and-consulting-room', 0.35, 0.8, 9, 0.2, '3', '3', '1'], ['production-area', 0.15, 0.3, 10, 0.1, '1', '1', '1'], ['office', 0.1, 0.8, 6, 0.1, '1', '1', '1'], ['meeting-room', 0.05, 0.7, 6, 0.1, '4', '2', '1'],
+          ['showers', 0.05, 0, 5, 0.1, '3', '0', '1'], ['circulation', 0.25, 0.3, 3, 0.1, '3', '1', '1'], ['toilets', 0.05, 0, 4, 0.1, '3', '0', '1'])
+
+
 # Buildings with timetables of their own.
-TIMES = {'restaurant': restaurant, 'shop': shop}
+TIMES = {'restaurant': restaurant, 'shop': shop, 'airport': airport, 'health-by-day': health_by_day}
 
 
 def times_of(name, plan, data):
@@ -381,7 +396,7 @@ def main():
     data = there / 'year' / 'buildings'
     file = HERE / 'other-summers.json'
     out = json.loads(file.read_text()) if len(sys.argv) > 2 and file.exists() else {'about': 'Written by other_summers.py. All values are invented.', 'buildings': {}}
-    for name, base, build in [('school', OFFICE, school), ('canteen', OFFICE, canteen), ('sports-hall', OFFICE, sports_hall), ('flats', BLOCK, flats), ('block-with-its-boiler-inside', BLOCK, with_its_boiler_inside), ('nursery', OFFICE, nursery), ('restaurant', OFFICE, restaurant_with_fans), ('shop', OFFICE, a_shop), ('changing-rooms', OFFICE, changing_rooms), ('office-with-mixed-air', OFFICE, with_mixed_air),
+    for name, base, build in [('school', OFFICE, school), ('canteen', OFFICE, canteen), ('sports-hall', OFFICE, sports_hall), ('flats', BLOCK, flats), ('block-with-its-boiler-inside', BLOCK, with_its_boiler_inside), ('nursery', OFFICE, nursery), ('restaurant', OFFICE, restaurant_with_fans), ('shop', OFFICE, a_shop), ('changing-rooms', OFFICE, changing_rooms), ('airport', OFFICE, an_airport), ('office-with-mixed-air', OFFICE, with_mixed_air),
                               ('office-with-windows-that-open-by-themselves', OFFICE, with_windows_that_open_by_themselves), ('office-with-venetian-blinds', OFFICE, venetian_blinds),
                               ('office-with-a-hall-and-a-sunspace', 'office-heated-and-cooled-by-its-air-units', with_a_hall_and_a_sunspace),
                               ('office-with-an-extraction-beside-its-unit', 'office-heated-and-cooled-by-its-air-units', with_an_extraction_beside_its_unit),

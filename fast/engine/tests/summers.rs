@@ -2,7 +2,7 @@
 //! calculated with the program of the specification. Everything goes in as numbers, by the layout of `flat_building_dh.rs`.
 
 mod common;
-use common::{a_network_for_each, boilers_for_the_hot_water, air_unit_rooms, air_units, block_boiler, block_generation, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, hot_weather, joined, list, listed, near, num, own_timetables, one_machine_for_air_and_water, plant_of_several_uses, quiet_plant, read, second_heaters, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, CHANGING_ROOMS, FLOOR_AIR, OFFICE_ROOMS, RESTAURANT_ROOMS, SCHOOL_ROOMS, SHOP_ROOMS, SPORTS_ROOMS};
+use common::{a_network_for_each, boilers_for_the_hot_water, air_unit_rooms, air_units, block_boiler, block_generation, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, hot_weather, joined, list, listed, near, num, own_timetables, one_machine_for_air_and_water, plant_of_several_uses, quiet_plant, read, second_heaters, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, AIRPORT_ROOMS, CHANGING_ROOMS, FLOOR_AIR, OFFICE_ROOMS, RESTAURANT_ROOMS, SCHOOL_ROOMS, SHOP_ROOMS, SPORTS_ROOMS};
 use thbce::flat_dh::LOOK_DH;
 use thbce::{flat::Desk, flat_building_dh::VERSION, json::Json, pipes::{tap_correction, Bath}, schedule};
 
@@ -155,6 +155,8 @@ struct Work<'a> {
     q4: f64,
     shutter: [f64; 3],
     noise: f64,
+    /// Share of every window that opens, `Rouvmax_b`.
+    opens: f64,
     fans: Vec<Vec<f64>>,
     aired: Vec<Vec<f64>>,
     litres: f64,
@@ -165,7 +167,7 @@ fn work(s: &Site, j: &Json, w: &Work) -> Vec<f64> {
     let house = j.get("house").unwrap();
     let area = num(house, "A_gr");
     let windows = [0.42, 0.05, 0.0, 0.6, 0.0, 0.04, 0.03, 0.0, 0.05, 0.02];
-    let numbers = Numbers { area, reference: num(house, "SU_gr"), volume: num(house, "V"), adults: 0.0, q4: w.q4, flows: [0.0; 2], u: [1.3, 1.2], u_roof: [1.6, 1.5], factors: windows, shutter: w.shutter, opens: 0.3, noise: w.noise };
+    let numbers = Numbers { area, reference: num(house, "SU_gr"), volume: num(house, "V"), adults: 0.0, q4: w.q4, flows: [0.0; 2], u: [1.3, 1.2], u_roof: [1.6, 1.5], factors: windows, shutter: w.shutter, opens: w.opens, noise: w.noise };
     let mut v = vec![VERSION, 1.0, w.usage as f64, w.timetables as f64, 1.0, 0.0, 100.0, 0.3, 1.0];
     v.extend([0.0, 0.0, 0.0, 0.0, 20.0, 100.0, 1.0]);
     v.extend(common::part(house, j, s.moisture, &numbers));
@@ -188,7 +190,7 @@ fn office(s: &Site, timetables: usize) -> Vec<f64> {
 fn office_with(s: &Site, timetables: usize, system: Vec<f64>) -> Vec<f64> {
     let j = read(&format!("{BUILDINGS}/{OFFICE}-house.json"));
     let litres = 1.25 * 480.0 * (1.0 - 0.5 * 0.05) * (1.0 - 0.05);
-    work(s, &j, &Work { usage: 3, timetables, rooms: OFFICE_ROOMS, spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, fans: vec![], aired: vec![], litres, plugs: 2.0, system })
+    work(s, &j, &Work { usage: 3, timetables, rooms: OFFICE_ROOMS, spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, opens: 0.3, fans: vec![], aired: vec![], litres, plugs: 2.0, system })
 }
 
 /// `office-with-electric-radiators.json`, calculation Th-D: a balanced unit with an exchanger and a bypass, and the lamps of the project.
@@ -265,7 +267,7 @@ fn an_office_with_mixed_air() {
     let y = j.get("buildings").unwrap().get("office-with-mixed-air").unwrap();
     let house = read(&format!("{BUILDINGS}/{OFFICE}-house.json"));
     let litres = 1.25 * 480.0 * (1.0 - 0.5 * 0.05) * (1.0 - 0.05);
-    let v = work(&s, &house, &Work { usage: 3, timetables: t, rooms: OFFICE_ROOMS, spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, fans: vec![], aired: vec![], litres, plugs: 2.0, system: mixing_unit(&[0.0]) });
+    let v = work(&s, &house, &Work { usage: 3, timetables: t, rooms: OFFICE_ROOMS, spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, opens: 0.3, fans: vec![], aired: vec![], litres, plugs: 2.0, system: mixing_unit(&[0.0]) });
     let a = s.run(&v);
     println!("office with mixed air: {a:?}");
     compare(&a, y.get("year").unwrap(), &["group"]);
@@ -505,7 +507,7 @@ fn other_work(name: &str, changes: impl FnOnce(&mut Work)) -> (Vec<f64>, Json) {
         }
     }
     let usage = found.get("house").unwrap().get("Usage_number").unwrap().str().unwrap().parse().unwrap();
-    let mut w = Work { usage, timetables, rooms: &[], spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, fans: vec![], aired: vec![], litres: 480.0 * 0.92625, plugs: 2.0, system: work_unit([0.0; 2], [0.0; 2], &[0.0]) };
+    let mut w = Work { usage, timetables, rooms: &[], spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, opens: 0.3, fans: vec![], aired: vec![], litres: 480.0 * 0.92625, plugs: 2.0, system: work_unit([0.0; 2], [0.0; 2], &[0.0]) };
     changes(&mut w);
     let v = work(&s, &Json::Obj(j), &w);
     let a = s.run(&v);
@@ -595,6 +597,17 @@ fn changing_rooms() {
     other_work("changing-rooms", |w| {
         w.rooms = CHANGING_ROOMS;
         w.litres *= 79.0;
+    });
+}
+
+/// Use 22: 0.24 L/m² a week, and people on every day.
+#[test]
+fn an_airport() {
+    other_work("airport", |w| {
+        w.rooms = AIRPORT_ROOMS;
+        w.q4 = 3.0;
+        w.opens = 0.1;
+        w.litres *= 0.24;
     });
 }
 

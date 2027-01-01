@@ -7219,6 +7219,99 @@
     "electricity of the fans, kWh": 3220.77,
     "hours in which heating may run": 4800
    }
+  },
+  "health-by-day": {
+   "house": {
+    "house": {
+     "Usage_number": "21",
+     "departement": "45",
+     "Alt": 100,
+     "z": 100,
+     "A_gr": 480,
+     "A_z": 480,
+     "SU_gr": 480,
+     "SHAB_gr": 0,
+     "V": 1344,
+     "Nb_lgt": 1,
+     "inertia": "medium",
+     "h_zone": 6.0,
+     "h_plancher": 0.3,
+     "origine_Q_4Pa": "measured",
+     "Q_4Pa_mesure": [
+      1.0
+     ],
+     "travaux_restants": 0,
+     "logements_traversants_ete": 0,
+     "portes_detalonnees": 0,
+     "expo_BR": "BR1",
+     "Pocc": 0.5,
+     "dz_ouv": 1.2,
+     "flats_crossed": "no",
+     "tall": "no",
+     "alb": 0.2,
+     "alb_ecl": 0.2,
+     "q_spec_rep_conv_pointe": 0,
+     "q_spec_rep_conv_base": 0,
+     "q_spec_souffle_conv_pointe": 0,
+     "q_spec_souffle_conv_base": 0
+    }
+   },
+   "year": {
+    "cooling-lump-sum@building": {
+     "Cef_fr_elec_refroidissement": [
+      0.586956521739
+     ],
+     "Cef_fr_elec_refroidissement_bat": 0.586956521739
+    },
+    "cep-of-a-building@building": {
+     "SREF": 480,
+     "O_Cef_imp": [
+      13.3180651931,
+      0.0,
+      14.1499242731,
+      25.3715062003,
+      7.26578125,
+      0.0,
+      0.0,
+      15.42125
+     ],
+     "O_Cef_imp_ch_annuel": 13.3180651931,
+     "O_Cef_imp_fr_annuel": 0.586956521739,
+     "O_Cef_imp_ecs_annuel": 14.1499242731,
+     "O_Cef_imp_ecl_annuel": 25.3715062003,
+     "O_Cef_imp_auxvent_annuel": 7.26578125,
+     "O_Cef_imp_auxdist_annuel": 0.0,
+     "O_Cef_imp_deplacement_annuel": 0.0,
+     "O_Cef_imp_mobilier_annuel": 15.42125,
+     "O_Cef_gaz_annuel": 0.0,
+     "O_Cef_fioul_annuel": 0.0,
+     "O_Cef_charbon_annuel": 0.0,
+     "O_Cef_bois_annuel": 0.0,
+     "O_Cef_elec_annuel": 60.6922334383,
+     "O_Cef_reseau_annuel": 0.0,
+     "O_Cef_annuel": 60.6922334383,
+     "O_Cep_annuel": 139.592136908,
+     "O_Cepnr_annuel": 139.592136908
+    }
+   },
+   "checks": {
+    "heating season": 3359,
+    "hours of a restart": 140,
+    "heating asked of the radiators, kWh": 6392.67129269,
+    "heating given by the radiators, kWh": 6392.67129269,
+    "hot water at the taps, kWh": 19363.5414315,
+    "hot water asked of the tank, kWh": 19998.9806663,
+    "hot water given by the tank, kWh": 6640.12820565,
+    "hours with hot water missing": 8754,
+    "losses of the tank, kWh": 151.748220441,
+    "heat of the element, kWh": 6791.96365109,
+    "electricity of the light, kWh": 12178.3229762,
+    "electricity of the appliances, kWh": 7402.2,
+    "heat of the appliances, kWh": 7402.2,
+    "hours of the unit": 4745,
+    "electricity of the fans, kWh": 3487.575,
+    "hours in which heating may run": 3360
+   }
   }
  }
 }

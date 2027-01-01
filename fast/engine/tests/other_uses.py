@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 
-from times_of_uses import restaurant, shop
+from times_of_uses import airport, health_by_day, restaurant, shop
 from two_of_a_kind import venetian_blinds
 
 HERE = Path(__file__).resolve().parent
@@ -101,6 +101,25 @@ BUILDINGS['changing-rooms'] = {
     'house': {'Usage_number': '18', 'Pocc': 0.9, 'h_zone': 2.8, 'origine_Q_4Pa': 'default'},
     'every_window': {'protection': 'shutter', 'drive': 'motor'},
     'rooms': [['toilets', 0.5, 0.3], ['showers', 0.3, 0.1], ['circulation', 0.2, 0.5]],
+}
+# Its windows open for a tenth of their area. With the 0.3 of the other buildings the year hangs on the rounding of a computer: see the test.
+BUILDINGS['airport'] = {
+    'house': {'Usage_number': '22', 'Pocc': 0.9, 'h_zone': 4.0, 'V': 1800, 'origine_Q_4Pa': 'default'},
+    'every_window': {'drive': 'motor', 'Rouvmax_b': 0.1},
+    'rooms': [['passenger-area', 0.6, 0.6], ['shop', 0.1, 0.1], ['security-check', 0.08, 0], ['office', 0.07, 0.9], ['circulation', 0.1, 0.3], ['toilets-and-changing-rooms', 0.05, 0]],
+    'times': airport,
+}
+# The rooms of a hotel without beds. Those with one or two stars (10) have no bar and no meeting rooms in Table 78, and less hot water.
+BUILDINGS['hotel-by-day'] = {
+    'house': {'Usage_number': '11', 'Pocc': 0.8, 'h_zone': 3.0, 'expo_BR': 'BR2', 'origine_Q_4Pa': 'default'},
+    'every_window': {'protection': 'shutter'},
+    'rooms': [['bar', 0.15, 0.5], ['breakfast-room', 0.3, 0.9], ['meeting-room', 0.15, 0.7], ['office', 0.1, 0.8], ['circulation', 0.25, 0.3], ['toilets', 0.05, 0]],
+}
+BUILDINGS['health-by-day'] = {
+    'house': {'Usage_number': '21', 'Pocc': 0.5, 'h_zone': 3.0, 'origine_Q_4Pa': 'default'},
+    'every_window': {'protection': 'shutter', 'drive': 'motor'},
+    'rooms': [['waiting-and-consulting-room', 0.35, 0.8], ['production-area', 0.15, 0.3], ['office', 0.1, 0.8], ['meeting-room', 0.05, 0.7], ['showers', 0.05, 0], ['circulation', 0.25, 0.3], ['toilets', 0.05, 0]],
+    'times': health_by_day,
 }
 
 

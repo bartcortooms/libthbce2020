@@ -38,3 +38,30 @@ def shop(office):
     tables['p_ECS']['week'] = [[round(x / 12 / 6, 6) if d < 6 else 0 for x in people] for d in DAYS]
     tables['p_ECS']['year'] = tables['p_occ']['year']
     return t
+
+
+def every_day(office, first, last, values, shares):
+    """A place where people are from `first` to `last` o'clock on every day of the year, with heat, cold, air and light in the same hours and a reduced setpoint in the others."""
+    t = copy.deepcopy(office)
+    t['values'] |= values
+    here = [int(first <= h < last) for h in range(24)]
+    tables = t['tables']
+    always = [[1] * len(month) for month in tables['p_occ']['year']]
+    for name in ('p_occ', 'p_mob', 'p_vent', 'p_light', 'p_ch', 'p_fr'):
+        tables[name] |= {'week': [here for _ in DAYS], 'year': always}
+    for name, part in shares.items():
+        tables[name]['rooms'] = [{'week': [[part * x for x in here] for _ in DAYS], 'year': always} for _ in values['Rat_loc']]
+    tables['p_ECS'] |= {'week': [[round(x / (last - first) / 7, 6) for x in here] for _ in DAYS], 'year': always}
+    return t
+
+
+def airport(office):
+    """From 5 to 23 o'clock, with many people and few appliances."""
+    return every_day(office, 5, 23, {'Rat_loc': [0.8, 0.2], 'is_hab': [0, 0], 'N_occ_nom': [0.25, 0.05], 'Q_max_occ': [90, 90], 'w_max_occ': [0.055, 0.055], 'Q_max_proc': [3, 12], 'w_max_proc': [0, 0]},
+                     {'t_occ': 0.6, 't_ch': 0.7, 't_w': 0})
+
+
+def health_by_day(office):
+    """From 7 to 20 o'clock and 21 °C in the hours with people, 18 °C in the others."""
+    return every_day(office, 7, 20, {'theta_iich_plus': 21, 'theta_iich_0': 18, 'Rat_loc': [0.5, 0.5], 'is_hab': [0, 0], 'N_occ_nom': [0.15, 0.1], 'Q_max_occ': [90, 90], 'w_max_occ': [0.055, 0.055], 'Q_max_proc': [8, 5], 'w_max_proc': [0.001, 0]},
+                     {'t_occ': 0.7, 't_ch': 0.5, 't_w': 0.5})
