@@ -423,7 +423,7 @@ impl<'a> Running<'a> {
         let mut out = GenerationHour::default();
         let season = a.season && self.g.heat.is_some();
         let inside = self.g.place.is_inside();
-        // The service of its first heater for the rooms: with a buffer tank all year, and then its power at rest counts there.
+        // The service of its first heater for the rooms: with a buffer tank all year.
         let serves = season || self.g.buffer.is_some() && Buffer::in_service(rules, season);
         if let Some(b) = self.g.buffer.as_ref().filter(|b| b.tank.last().data.setpoint < self.warmest) {
             return Err(format!("BUFFER: a tank that is kept at {} °C is cooler than the {} °C that its pipes need at design (p. 1156)", b.tank.last().data.setpoint, self.warmest));
@@ -544,6 +544,8 @@ impl<'a> Running<'a> {
 
         // The heaters for hot water. The boiler and the heat network come with the heating below.
         let mut free = 1.0;
+        // Its first heat pump counts its power at rest with the hot water in this hour.
+        let mut rests_with_water = false;
         let mut first_water = (0.0, 0.0);
         if let Some((_, by)) = &mut self.g.water {
             match by {
@@ -572,7 +574,9 @@ impl<'a> Running<'a> {
                     let am = from(*source, sources);
                     let t = tank.at_exchanger(exchanger.zone, exchanger.height);
                     let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, full(*source, sources, table, t).1, tank.data.litres) } else { t };
-                    let m = hot_water_first(first.part.w_aux, limits, full(*source, sources, table, aval), am, aval, tank_heat, serves || cold_season && rules.water_alone == WaterAlone::NeitherSeason);
+                    // Its power at rest counts once: outside the seasons of the rooms with the hot water (p. 819), also while it keeps a buffer tank warm.
+                    rests_with_water = !(season || cold_season && rules.water_alone == WaterAlone::NeitherSeason);
+                    let m = hot_water_first(first.part.w_aux, limits, full(*source, sources, table, aval), am, aval, tank_heat, !rests_with_water);
                     free = if rules.water_time == WaterTime::Closest && self.calc == Calc::ThC { (1.0 - m.tau * self.g.machines_for_a_tank).max(0.0) } else { 1.0 - m.tau };
                     first_load = Load { does: [true, true, first_load.does[2]], water: m.tau, left: free, into: -m.taken, ..first_load };
                     out.electricity[1] += m.q_cons + tank.end([m.q_fou, 0.0, 0.0, 0.0]);
@@ -648,12 +652,12 @@ impl<'a> Running<'a> {
                     load.nominal = *nominal;
                     if cooled {
                         // It cannot give the cold, and only rests, in what the hot water left of the hour (Eqs. 1325 and 1326, p. 819).
-                        out.electricity[0] += if service && cold.rests && !(left_out && from_tank.is_some()) { m.part.w_aux * free } else { 0.0 };
+                        out.electricity[0] += if service && cold.rests && !(rests_with_water && k == 0) && !(left_out && from_tank.is_some()) { m.part.w_aux * free } else { 0.0 };
                     } else if !left_out && free > 0.0 {
                         let am = from(*source, sources);
                         let m = in_an_hour(rules, &m.part, &m.limits, full(*source, sources, &m.table, at), am, at, asks, service, free)?;
                         gives = m.q_fou;
-                        out.electricity[0] += m.q_cons;
+                        out.electricity[0] += if rests_with_water && k == 0 { m.run } else { m.q_cons };
                         // Out of season it may still warm the buffer tank.
                         load = Load { heating: m.tau, into: load.into - m.taken, season: [load.season[0] || m.tau > 0.0 && from_tank.is_some(), load.season[1]], ..load };
                     }

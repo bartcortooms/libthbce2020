@@ -855,8 +855,9 @@ fn a_buffer_tank_beside_one_for_hot_water() {
     for (a, b) in own[..28].iter().zip(&shared) {
         near(*a, *b, 1e-9);
     }
-    // Warmer water for the heat pump, the losses of a second tank, and a heat pump in service for the rooms all year, whose 15 W at rest then count with the heating and not with the hot water.
-    assert!(own[3] > without[3] + 0.5 && own[5] < without[5] && without[5] - own[5] < 15.0 * 8.76 / 120.0);
+    // Warmer water for the heat pump and the losses of a second tank. The heat pump is in service for the rooms all year, but its 15 W at rest count with the hot water outside the heating season (p. 819), as without the buffer tank.
+    assert!(own[3] > without[3] + 0.5);
+    near(own[5], without[5], 0.02);
     // The other reading switches the buffer tank off outside the heating season. Then the hot water is as without it.
     s.rules = s.desk.rules("specification,tank-thermostat.days-without-hot-water=switched-off").unwrap();
     let (off, shared) = (rooms.own(&mut s, &with.own), rooms.shared(&mut s, &with));
