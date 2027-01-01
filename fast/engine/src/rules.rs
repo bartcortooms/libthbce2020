@@ -216,6 +216,10 @@ rules! {
     draw_steps: DrawSteps = "DRAW_BY_THE_SECOND_TANK" { Published = "published", Closest = "closest" }
     /// `closest`: `Plate::hour_by_what_is_owed`, for a tank with an exchanger beside it. For the water of the heat pump of such a tank before a second heater, the heat of its table in the hour before counts, without its limits of use.
     tank_exchanger: TankExchanger = "TANK_EXCHANGER_BY_WHAT_IS_OWED" { Published = "published", Closest = "closest" }
+    /// `closest`: `air_systems::stale_air_evaporated`, for water that cools the stale air of a unit in front of its exchanger.
+    evaporation: Evaporation = "EVAPORATION_AS_PRINTED" { Published = "published", Closest = "closest" }
+    /// `closest`: an exchanger without a coil against frost (`Is_antigel` 0) never stops in frost, in any season and for any use. Otherwise Eqs. 506 and 509 (p. 379) stay, as `exchanger_frost` has them. A unit with such a coil stays as it is, also in summer.
+    exchanger_runs: ExchangerRuns = "EXCHANGER_RUNS_IN_FROST" { Published = "published", Closest = "closest" }
 }
 
 /// The readings of the library libthbce2020 0.14.0 as published, where they are not those of the specification.

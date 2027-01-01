@@ -216,6 +216,14 @@ fn rules_for_an_office() {
     });
     println!("DH of an office: {text} without moisture {dry} supply {supply}");
     assert!(start == text && dry != text && supply != text && supply != dry);
+    // Water in the stale air of its unit from 23 °C in the rooms.
+    let wet = joined(&[&v, &[1.0, 0.0, 0.0, 0.0, 2.0, 23.0, 0.0, 0.0]]);
+    let [water, printed] = ["", ",EVAPORATION_AS_PRINTED"].map(|more| {
+        s.rules = s.desk.rules(&format!("specification{more}")).unwrap();
+        s.run(&wet)[0]
+    });
+    println!("DH of an office with water in its stale air: {water}, as printed {printed}");
+    assert!(water < text && printed < water);
 }
 
 /// The unit of `an_office_with_mixed_air`. `cold`: the flag of its cold coil, and what follows it.

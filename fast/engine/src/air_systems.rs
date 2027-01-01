@@ -193,7 +193,7 @@ impl AirExchanger {
             let least = theta_s + (self.coldest - theta_s) * ratio / e;
             if self.coil && aut_ch {
                 warmed = theta_an.max(least);
-            } else if theta_an < least {
+            } else if theta_an < least && (self.coil || rules.exchanger_runs == ExchangerRuns::Published) {
                 let stops = match rules.exchanger_frost {
                     ExchangerFrost::Stops => true,
                     ExchangerFrost::Never => false,
@@ -284,6 +284,16 @@ fn pump_of_a_humidifier(q: f64) -> f64 {
 pub fn evaporated((t, omega): (f64, f64), q: f64) -> (f64, f64, f64) {
     let to = omega.max((omega + 0.8 * most_water(t, omega)).min(0.8 * saturated(t)));
     (t - L_V / C_PA * (to - omega), to, pump_of_a_humidifier(q * (to - omega)))
+}
+
+/// The same in the stale air in front of the exchanger, Eqs. 476 to 486 (pp. 375 and 376).
+/// Rule `EVAPORATION_AS_PRINTED`: Eq. 478 adds the grams of Eq. 476 to kg. The sum is then above the limit of Eq. 479 in practice, so the air always comes out with that limit, 0.8 of saturated air of `t` °C. Air that was more humid comes out drier and warmer, and takes no water from the pump.
+pub fn stale_air_evaporated(rules: &Rules, (t, omega): (f64, f64), q: f64) -> (f64, f64, f64) {
+    if rules.evaporation == Evaporation::Published {
+        return evaporated((t, omega), q);
+    }
+    let to = 0.8 * saturated(t);
+    (t - L_V / C_PA * (to - omega), to, pump_of_a_humidifier(q * (to - omega).max(0.0)))
 }
 
 impl Moistener {
@@ -568,7 +578,7 @@ impl AirSystem {
                 sum += m * r.omega;
                 plain += r.omega;
             }
-            (stale.0, _, pump) = evaporated((stale.0, if q > 0.0 { sum / q } else { plain / self.groups.len() as f64 }), stale.2);
+            (stale.0, _, pump) = stale_air_evaporated(rules, (stale.0, if q > 0.0 { sum / q } else { plain / self.groups.len() as f64 }), stale.2);
         }
         let x = u.exchanger.hour(rules, stale, (air.t_e, fresh), aut_ch, extra, works.stale);
         let mut y = Treated { t: behind_the_fan(x.fresh, fan_supply, fresh), omega: air.we, ..Default::default() };

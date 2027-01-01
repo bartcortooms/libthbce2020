@@ -1,0 +1,64 @@
+//! The exchanger of a balanced unit in frost and behind air that water cools, with values worked out by hand: Eqs. 476 to 514 (pp. 375 to 380), and the rules `EVAPORATION_AS_PRINTED` and `EXCHANGER_RUNS_IN_FROST`. `energy.rs` and `summers.rs` have a year.
+
+mod common;
+use common::near;
+use thbce::air_systems::*;
+use thbce::balanced::Balanced;
+use thbce::climate::Air;
+use thbce::rules::Rules;
+use thbce::year::Moved;
+
+fn with(rule: &str) -> Rules {
+    let mut r = Rules::default();
+    r.set(rule, "closest").unwrap();
+    r
+}
+
+/// 1386.4491 m³/h go out and come in, through two fans of 100 W whose heat counts for 80 and an exchanger of 0.8. Water evaporates in the stale air.
+/// - Rooms of 26 °C and 10 g/kg, 30 °C outdoors. By the text the stale air takes 0.8 of what it can, and by the rule all up to 0.8 of saturated air.
+/// - Rooms of 25 °C and 16.5 g/kg, 28 °C outdoors. The air has more than that limit, 16.36 g/kg: by the text nothing changes, and by the rule it gets drier and warmer. The pump gets nothing.
+#[test]
+fn water_in_the_stale_air_before_the_exchanger() {
+    let side = Side { flows: [1386.4491; 2], ..Side::default() };
+    let served = Served { group: 0, extract: side, supply: side, h_extract: 0.0, h_supply: 0.0, rho: 1.2, most: 1386.4491, blown: 0.0, heats: false, cools: false };
+    let exchanger = AirExchanger { efficiency: 0.8, coldest: 0.0, coil: false, bypass: None };
+    let treatment = Treatment { water: Some(WaterCooler { direct: false, base: 23.0, widths: [0.0; 2] }), ..Treatment::default() };
+    let unit = Unit { fans: [[100.0; 2]; 2], fans_extra: [0.0; 2], b_et: 0.0, exchanger, treatment };
+    for (rule, theta_i, omega, outdoors, supplied, pump) in [
+        (false, 26.0, 0.010, 30.0, 22.0160, 1.952), (true, 26.0, 0.010, 30.0, 12.4418, 5.619),
+        (false, 25.0, 0.0165, 28.0, 25.9121, 0.0), (true, 25.0, 0.0165, 28.0, 26.1986, 0.0),
+    ] {
+        let rules = if rule { with("EVAPORATION_AS_PRINTED") } else { Rules::default() };
+        let rooms = [Before { theta_i, omega, operative: theta_i, cooling_season: true, cooled: false, cools: false, restarts: false, dry: false }];
+        let air = Air { t_e: outdoors, we: 0.01, theta_cw: 15.0, t_sky: 10.0, wind: 0.0 };
+        let mut moved = [Moved::default()];
+        let y = AirSystem { groups: vec![served], extra: None, unit: Some(unit), handler: None }.hour(&rules, &air, 12, true, false, &rooms, &mut moved);
+        println!("evaporation, rule {rule}: {} {}", moved[0].t_souffle, y.pump);
+        assert!((moved[0].t_souffle - supplied).abs() < 1e-4 && (y.pump - pump).abs() < 1e-3);
+    }
+}
+
+/// Stale air of 20 °C may leave the exchanger of 0.8 at 5 °C or more, so the fresh air needs 20 - 15 / 0.8 = 1.25 °C (Eq. 506). Of -5 °C it passes the exchanger without heat (Eq. 509), in every season, and with the rule it comes in at -5 + 0.8 · 25 = 15 °C.
+/// A coil warms it to 1.25 °C in the heating season, and it comes in at 16.25 °C. In another season the coil rests and the exchanger stops, also with the rule.
+#[test]
+fn frost_in_an_exchanger() {
+    let (text, rule) = (Rules::default(), with("EXCHANGER_RUNS_IN_FROST"));
+    let air = |rules: &Rules, coil: bool, fresh: f64, heating: bool| AirExchanger { efficiency: 0.8, coldest: 5.0, coil, bypass: None }.hour(rules, (20.0, 20.0, 0.1), (fresh, 0.1), heating, false, false).fresh;
+    for heating in [true, false] {
+        near(air(&text, false, -5.0, heating), -5.0, 1e-12);
+        near(air(&rule, false, -5.0, heating), 15.0, 1e-12);
+        near(air(&text, false, 1.3, heating), 16.26, 1e-12);
+        for rules in [&text, &rule] {
+            near(air(rules, true, -5.0, heating), if heating { 16.25 } else { -5.0 }, 1e-12);
+        }
+    }
+    // The unit of one home, without fans and ducts.
+    let home = |rules: &Rules, heating: bool| {
+        let mut unit = Balanced { supply: [100.0; 2], extract: [-100.0; 2], h_supply: 0.0, h_extract: 0.0, fan_supply: 0.0, fan_extract: 0.0, efficiency: 0.8, power: 0.0, coldest: 5.0, bypass: None, b_et: 0.0, rho: 1.2 };
+        unit.hour(rules, -5.0, 0.002, 20.0, 0.007, heating).moved.t_souffle
+    };
+    for heating in [true, false] {
+        near(home(&text, heating), -5.0, 1e-12);
+        near(home(&rule, heating), 15.0, 1e-12);
+    }
+}
