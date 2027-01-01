@@ -2,14 +2,15 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { compile, compileDeclaration, declaration, exampleHouse, importRseeBuildings, importRseeZones, simulate, simulateBuildings, siteOf, teachingClimate } from 'libthbce2020'
 import { loadFast } from '../fast/index.js'
+import { flatsOf } from './flats-fixture.js'
 import { codes, inTwoBuildings, replaced, tied } from './rsee-homes.js'
 
 const climate = teachingClimate(siteOf(exampleHouse('electric')))
 const house = declaration(compile(exampleHouse('electric'), climate))
 const heaters = house.installation.components.find(({ kind }) => kind === 'DIRECT_JOULE_HEATING').generator.generationId
 /** The example house with other names, its walls and roof `loss` times as leaky to heat, on the same electric generation. */
-function houseOf(name, loss, connection) {
-  const study = JSON.parse(JSON.stringify(house).replaceAll(`"${house.building.id}"`, `"building-${name}"`).replaceAll(`"${house.building.zones[0].id}"`, `"zone-of-${name}"`))
+function houseOf(name, loss, connection, from = house) {
+  const study = JSON.parse(JSON.stringify(from).replaceAll(`"${house.building.id}"`, `"building-${name}"`).replaceAll(`"${house.building.zones[0].id}"`, `"zone-of-${name}"`))
   // Only the heaters stand on the common generation. Each house has a water heater of its own.
   const own = (value, { generationId } = value) => Object.assign(value, generationId === undefined || generationId === heaters ? {} : { generationId: `${generationId}-${name}` })
   const visit = value => { if (value !== null && typeof value === 'object') { own(value); Object.values(value).forEach(visit) } }
@@ -44,6 +45,9 @@ describe('two houses on one electric generation that is always connected', () =>
   it('have the same Cep in the fast calculation', async () => {
     const { buildings } = (await loadFast()).cepBuildings(houses.map(study => [study]))
     both.buildings.forEach(({ cep }, b) => expect(buildings[b].cep).toBeCloseTo(cep.value, 2))
+    // The heaters of 120 flats together do not ask more of the engine than its pipes can carry.
+    const blocks = ['a', 'b'].map(name => [houseOf(name, 1, 'PERMANENT', flatsOf(globalThis.structuredClone(house), 60))])
+    expect((await loadFast()).cepBuildings(blocks).buildings.every(({ cep }) => cep > 0)).toBe(true)
   })
 
   it('use no less than each alone, and each what its own rooms ask (Eqs. 1065 to 1070)', () => {
