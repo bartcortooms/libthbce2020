@@ -63,8 +63,8 @@ const OFFICE_UNIT = new Set(['sharedAs', 'supply', 'extract', 'ductAmbientReduct
 const kindOf = ({ follows }) => follows === undefined ? 2 : follows === 'TEMPERATURE' ? 3 : 4
 /** The coils of a unit that heats or cools the rooms by their need, each with the temperature at the outlets, which counts only where the flow follows the need. */
 const coilsForRooms = ({ heating: warm, cooling: cold } = {}, inCep) => [...(warm === undefined ? [0] : [1, warm.supplyC ?? 0]), ...(cold === undefined || !inCep ? [0] : [1, cold.supplyC ?? 0, cold.coilWaterC])]
-/** What takes heat in a unit, each with what the engine adds to the number of the unit for pipes that serve it alone: the coil against frost, and that for the supplied air or the rooms. */
-const servicesOf = ({ frostProtection, preheating, recirculation }) => [[frostProtection, 100_000], [preheating ?? recirculation?.coils?.heating, 200_000]].filter(([takes]) => takes !== undefined)
+/** What takes heat in a unit, each with what the engine adds to the number of the unit for pipes that serve it alone: the coil against frost, that for the supplied air or the rooms, and the steam of a humidifier (AMB-661). */
+const servicesOf = ({ frostProtection, preheating, humidifier, recirculation }) => [[frostProtection, 100_000], [preheating ?? recirculation?.coils?.heating, 200_000], [humidifier?.by === 'STEAM' ? humidifier : undefined, 400_000]].filter(([takes]) => takes !== undefined)
 /** The unit at `place` as the pipes of one source name it, electricity or the water of the heating (pp. 610 and 615, AMB-660). Its number alone where that source serves all, and nothing where it serves none. */
 function servedBy(electric, unit, place) {
   const all = servicesOf(unit), own = all.filter(([{ heatedBy }]) => (heatedBy === 'ELECTRICITY') === electric)
@@ -74,7 +74,6 @@ function servedBy(electric, unit, place) {
 function unitOf(served, { inCep }) {
   const [[, unit]] = served
   for (const name of Object.keys(unit)) refuse(!OFFICE_UNIT.has(name), 'UNKNOWN_FIELD', 'ventilation: ' + name)
-  refuse(unit.humidifier !== undefined, 'VENTILATION', 'a humidifier that works in winter')
   const { fans, exchanger, extraVentilation, frostProtection: frost } = unit, bypass = exchanger.bypass ?? 'NONE', pair = name => [fans.extract[name] ?? 0, fans.supply[name] ?? 0]
   refuse(unit.sharedAs !== undefined && served.length === 1, 'VENTILATION', 'a unit for several groups, in a study of one')
   const { recirculation: again, preheating: warm, precooling: cold } = unit, recirculates = again !== undefined, atFresh = ['extract', 'supply'].map(side => fans[side].freshInUseW ?? fans[side].inUseW)
@@ -84,8 +83,12 @@ function unitOf(served, { inCep }) {
     ...(bypass === 'NONE' ? [0] : [1, bypass.heatingSeason.outdoorAboveC, bypass.heatingSeason.indoorAboveC, bypass.restOfYear.outdoorAboveC, bypass.restOfYear.indoorAboveC]),
     ...(recirculates ? [1, again.control === 'OPTIMISED' ? 1 : 0, again.leastFreshAirUpToC, again.allFreshAirAtC] : []), ...(again?.follows === undefined ? [...(warm === undefined ? [0] : [1, warm.outdoorBelowC, warm.supplyC]), ...(cold === undefined || !inCep ? [0] : [1, cold.outdoorAboveC, cold.supplyC, cold.coilWaterC])] : coilsForRooms(again.coils, inCep))]
 }
-/** In whose stale air water evaporates in summer. The library has no humidifier in the supply air for summer, and one for winter is refused (AMB-661). */
-const waterIn = ({ evaporativeCooling: water }, place) => water === 'NONE' ? [] : [[place, 0, 0, 2, water.roomsAboveC, water.flow?.startsAfterK ?? 0, water.flow?.overK ?? 0]]
+/** The water in the air of a unit: a humidifier for winter with its kind and humidity, and water that evaporates in the stale air in summer. The library has no humidifier in the supply air for summer. */
+function waterIn({ humidifier, evaporativeCooling: water }, place) {
+  if (humidifier === undefined && water === 'NONE') return []
+  const winter = humidifier === undefined ? [0, 0] : [humidifier.by === 'STEAM' ? 1 : 2, humidifier.humidity]
+  return [[place, ...winter, ...(water === 'NONE' ? [0, 0, 0, 0] : [2, water.roomsAboveC, water.flow?.startsAfterK ?? 0, water.flow?.overK ?? 0])]]
+}
 /** W of an exchanger while the air does not go past it, or the three powers of a fan that only draws air out. Those of a unit are in the unit. */
 const electricityOf = ({ served, side }) => served ? [served[0][1].exchanger === 'NONE' ? 0 : served[0][1].exchanger.electricalPowerW] : [side.fan.whenEmptyW, side.fan.inUseW, side.fan.extraW ?? 0]
 /**

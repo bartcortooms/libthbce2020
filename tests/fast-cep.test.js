@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
 import { nameInEngine, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../fast/bridge/index.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
-import { besides, boilers, compareCepBuilding, electricCoils, fanned, machines, network, parts, supplied, twoSources, twoUnits, withElectricCoils, withUnits } from '../fast/bridge/test/compare-cep-buildings.js'
+import { besides, boilers, compareCepBuilding, electricCoils, fanned, humidified, machines, network, parts, supplied, twoSources, twoUnits, withUnits } from '../fast/bridge/test/compare-cep-buildings.js'
 import { compareDhBuilding } from '../fast/bridge/test/compare-dh-buildings.js'
 import { withPlants } from '../fast/bridge/test/plants.js'
 import { withScreens } from '../fast/bridge/test/random-blinds.js'
@@ -189,11 +189,13 @@ it.each([[0, 'closest'], [1, 'published']])('offices with one coil on water and 
   expect((await compareDhBuilding(study)).result).toBeLessThan(1e-7)
 }, 60_000)
 
-it('refuses a humidifier that works in winter, with its reason (AMB-661)', async () => {
-  const declaration = withElectricCoils(3)
-  declaration.officeEquipment.ventilation.unit.humidifier = { by: 'EVAPORATION', humidity: 0.006 }
-  const fast = await loadFast(), study = T.compileBioclimatic(declaration, await yearsAt(declaration))
-  for (const key of ['dh', 'cep']) expect(fast[key](study)).toMatchObject({ refused: 'VENTILATION', reason: expect.stringContaining('humidifier') })
+// Steam on electricity in 0, on the water of a coil in 1, and water that evaporates in 2 (AMB-661).
+it.each([[0, 'published'], [1, 'closest'], [2, 'published']])('offices with a humidifier for winter agree with the library, %i, %s', async (seed, profile) => {
+  const [[, by]] = await Array.fromAsync(humidified(seed, 1)), study = by(profile), found = await compareCepBuilding(study, 1e-6)
+  expect(found.library ?? found.reason).toBeUndefined()
+  expect(found.result).toBeLessThan(1e-6)
+  expect(found.first).toBeUndefined()
+  expect((await compareDhBuilding(study)).result).toBeLessThan(1e-7)
 }, 60_000)
 
 // Ceiling fans with a thermostat in 1, an office, and a fully automatic control in 2, a canteen (§8.32, AMB-659).
