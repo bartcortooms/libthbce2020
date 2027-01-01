@@ -84,8 +84,9 @@ export function workOfUnit({ does, follows, needWh, owed, nominalC, rooms, air }
     // Eqs. 587, 588, 593 and 594. The powers are compared instead of divided, so air that does not help works for the whole hour too.
     if (!owed && (does === 'COOLING' ? needWh > mostW : needWh < mostW)) { timeShare = needWh / mostW; outletsC = chosenC; }
   }
-  const behindCoilC = sum(room => room.throughFanKgPerS * (outletsC - room.aroundC * (1 - keeps(room))) / keeps(room)) / throughFan; // Eq. 595
-  return { timeShare, outletsC, behindCoilC };
+  const wantedC = sum(room => room.throughFanKgPerS * (outletsC - room.aroundC * (1 - keeps(room))) / keeps(room)) / throughFan; // Eq. 595
+  // Where the air is cold enough without the coil (Eq. 590), Eq. 595 gives the air in front of it again. Rounding must not leave a trace of cold there, for which a pump would run.
+  return { timeShare, outletsC, behindCoilC: Math.abs(wantedC - air.temperatureC) < 1e-9 ? air.temperatureC : wantedC };
 }
 
 /** ✅ Eqs. 596 to 612, pp. 393 and 394: the heat or the cold of the coil in the hour, Wh of 0 or more, and the water of the air behind it. Nothing without a need of this hour. */

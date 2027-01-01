@@ -85,7 +85,9 @@ export interface OfficeHeatingHour {
   readonly owed?: { readonly heat: boolean; readonly cold: boolean };
 }
 /** What goes through the warm pipes in an hour. */
-export type WarmWaterNeed = Pick<OfficeHeatingNeed, 'airUnitWh' | 'restarting' | 'outdoorC' | 'indoorC'> & { readonly askedWh: number };
+export type WarmWaterNeed = Pick<OfficeHeatingNeed, 'airUnitWh' | 'restarting' | 'outdoorC' | 'indoorC'> & { readonly askedWh: number;
+  /** What the coil of a ventilation unit takes for the rooms beside `airUnitWh`. Omit for the whole part that they ask of it, where its second calculation is not made. */
+  readonly coilForRoomsWh?: number };
 /** The electricity of the fans warms the air of the rooms in the next hour (Eq. 813 and Tableau 324). */
 export interface PreparedOfficeHeating {
   readonly emitter: DhSingleHeatingEmitterInput | EmittersOfPartsInput;
