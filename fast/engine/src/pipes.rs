@@ -204,6 +204,11 @@ impl HeatingPipes {
         (self.departure - self.drop / 2.0).max(self.ret + self.drop / 2.0)
     }
 
+    /// The departure at design, `theta_dep_dim_ch`.
+    pub fn warmest(&self) -> f64 {
+        if self.regulation == Regulation::ConstantReturn { self.ret + self.drop } else { self.departure }
+    }
+
     /// Components `temperatures-of-the-heating-pipes` and `losses-of-the-heating-pipes`.
     #[inline]
     pub fn hour(&self, q: f64, theta_i: f64, theta_e: f64, theta_base_ext: f64) -> Water {
@@ -314,16 +319,21 @@ pub fn lowest_flow(rules: &Rules, q_resid: f64, now: &Water) -> f64 {
 #[inline]
 pub fn shared_pipes(nets: &[Water], q_resid: f64) -> (f64, f64) {
     let q: f64 = nets.iter().map(|n| n.q).sum();
+    (q, shared_flow(nets, q_resid).map_or(20.0, |[_, departure, ret]| (ret + departure) / 2.0))
+}
+
+/// The same water where the networks join: its flow, m³/h, its departure and its return, °C. Nothing while all stand still.
+#[inline]
+pub fn shared_flow(nets: &[Water], q_resid: f64) -> Option<[f64; 3]> {
     if !nets.iter().any(|n| n.runs) {
-        return (q, 20.0);
+        return None;
     }
     // As printed, the highest departure counts also those that stand still (reading networks-at-rest).
     let departure = nets.iter().map(|n| n.departure).fold(f64::MIN, f64::max);
     let flow: f64 = nets.iter().map(|n| n.q_eff).sum();
     let total = flow.max(q_resid);
     let back: f64 = nets.iter().map(|n| n.q_eff * n.ret).sum();
-    let ret = (back + (q_resid - flow).max(0.0) * departure) / total;
-    (q, (ret + departure) / 2.0)
+    Some([total, departure, (back + (q_resid - flow).max(0.0) * departure) / total])
 }
 
 /// Component `temperature-of-a-generation`: the mean water temperature that the heater sees.

@@ -5,7 +5,7 @@ import { boilerRules, nameInEngine, supported } from './rules.js'
 import { behindGlass, checkSunspaces, envelopeWithout, sunspacesOf } from './sunspaces.js'
 import { timetablesOf, timetablesOfUse } from './timetables.js'
 
-const VERSION = 17
+const VERSION = 18
 /** The same for a building of flats, of another use, of several groups or of several zones, which `engine/src/flat_building.rs` reads. */
 const BUILDING_VERSION = 1
 const HOUSE = 1, FLATS = 2, OFFICES = 3, COOLING = 26

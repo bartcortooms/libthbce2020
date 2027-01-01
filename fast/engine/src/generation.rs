@@ -6,6 +6,7 @@
 //! The sheet of each heater is in `heat_pump.rs` and `boiler.rs`.
 
 use crate::boiler::*;
+use crate::buffer::Buffer;
 use crate::flat_building_dh::{SharedPipes, UnitPipes};
 use crate::heat_network::Substation;
 use crate::heat_pump::*;
@@ -183,6 +184,8 @@ pub struct Generation {
     pub warms: f64,
     /// Each tank holds heating water, and this exchanger beside it makes the hot water.
     pub plate: Option<Plate>,
+    /// A tank of heating water between its first heater, a heat pump, and its networks to the rooms.
+    pub buffer: Option<Buffer>,
     /// One after the other, or all together, each with its part of the nominal power.
     pub in_turn: bool,
     /// With their nominal power, W.
@@ -341,6 +344,10 @@ pub struct Running<'a> {
     pub loops: Vec<(f64, LoopHour)>,
     /// Highest temperature of its heating water at design, and the warmest hot water of all its groups.
     theta_max: f64,
+    /// Warmest departure at design, for a buffer tank.
+    warmest: f64,
+    /// Flow, departure and return of its networks in this hour, for a buffer tank.
+    flows: Vec<[f64; 3]>,
     theta_taps: f64,
     heat: Demand,
     water: Demand,
@@ -380,6 +387,8 @@ impl<'a> Running<'a> {
             year: GenerationYear::default(),
             // Eq. 949: for a ventilation unit the departure counts, and not the mean.
             theta_max: nets.iter().map(HeatingPipes::theta_max).chain(g.heat.iter().flat_map(|h| &h.coils).map(|c| c.pipes.theta_max() + c.pipes.drop / 2.0)).fold(f64::MIN, f64::max),
+            warmest: nets.iter().map(HeatingPipes::warmest).chain(g.heat.iter().flat_map(|h| &h.coils).map(|c| c.pipes.warmest())).fold(f64::MIN, f64::max),
+            flows: Vec::new(),
             theta_taps: g.water.iter().flat_map(|w| &w.0).map(|l| &l.modules).chain(std::iter::repeat(&None)).zip(taps).map(|(m, t)| m.as_ref().map_or(*t, |m| m.departure)).fold(f64::MIN, f64::max),
             heat: Demand::default(),
             water: Demand::default(),
@@ -402,10 +411,11 @@ impl<'a> Running<'a> {
 
     /// Heat of a tank in the hour before the first, Wh inside, by the rule `recovered-losses.before-the-first-hour`.
     pub fn before(&self, theta_e: f64) -> f64 {
-        match self.g.water.as_ref().and_then(|w| w.1.tank()) {
-            Some(tank) if self.rules.recovery_start == RecoveryStart::Tank && self.g.place.is_inside() => self.g.tanks * tank.loses(self.g.place.air(self.g.heat.is_some(), false, theta_e)),
-            _ => 0.0,
+        if self.rules.recovery_start != RecoveryStart::Tank || !self.g.place.is_inside() {
+            return 0.0;
         }
+        let around = self.g.place.air(self.g.heat.is_some(), false, theta_e);
+        self.g.water.as_ref().and_then(|w| w.1.tank()).map_or(0.0, |t| self.g.tanks * t.loses(around)) + self.g.buffer.as_ref().map_or(0.0, |b| b.tank.loses(around))
     }
 
     /// `cooler`: what cools with the first heat pump of this generation, with what it is asked in `Cooling::asks`.
@@ -414,6 +424,12 @@ impl<'a> Running<'a> {
         let mut out = GenerationHour::default();
         let season = a.season && self.g.heat.is_some();
         let inside = self.g.place.is_inside();
+        // The service of its first heater for the rooms: with a buffer tank all year, and then its power at rest counts there.
+        let serves = season || self.g.buffer.is_some() && Buffer::in_service(rules, season);
+        if let Some(b) = self.g.buffer.as_ref().filter(|b| b.tank.last().data.setpoint < self.warmest) {
+            return Err(format!("BUFFER: a tank that is kept at {} °C is cooler than the {} °C that its pipes need at design (p. 1156)", b.tank.last().data.setpoint, self.warmest));
+        }
+        self.flows.clear();
         // The cooling season of a generation that also cools.
         let cold_season = cooler.as_ref().is_some_and(|c| c.asks.season);
         let summer = cold_season && rules.cooling_air == CoolingAir::Counts;
@@ -431,6 +447,9 @@ impl<'a> Running<'a> {
                 left = others;
                 let resid: f64 = now.q_resid.iter().zip(waters).map(|(q, w)| lowest_flow(rules, *q, w)).sum();
                 let (mut heat, theta) = shared_pipes(waters, resid);
+                if self.g.buffer.is_some() {
+                    self.flows.extend(shared_flow(waters, resid));
+                }
                 (now.inside, now.pump) = (0.0, 0.0);
                 // Eq. 907: nothing flows in the shared pipes while all networks stand still.
                 if waters.iter().any(|w| w.runs) {
@@ -452,6 +471,9 @@ impl<'a> Running<'a> {
         for w in &a.coils {
             q += w.q;
             mean = mean.max((w.departure + w.ret) / 2.0);
+            if self.g.buffer.is_some() && w.runs {
+                self.flows.push([w.q_eff, w.departure, w.ret]);
+            }
         }
 
         // The shared pipes for hot water, and what they ask of the generation.
@@ -551,7 +573,7 @@ impl<'a> Running<'a> {
                     let am = from(*source, sources);
                     let t = tank.at_exchanger(exchanger.zone, exchanger.height);
                     let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, full(*source, sources, table, t).1, tank.data.litres) } else { t };
-                    let m = hot_water_first(first.part.w_aux, limits, full(*source, sources, table, aval), am, aval, tank_heat, season || cold_season && rules.water_alone == WaterAlone::NeitherSeason);
+                    let m = hot_water_first(first.part.w_aux, limits, full(*source, sources, table, aval), am, aval, tank_heat, serves || cold_season && rules.water_alone == WaterAlone::NeitherSeason);
                     free = if rules.water_time == WaterTime::Closest && self.calc == Calc::ThC { (1.0 - m.tau * self.g.machines_for_a_tank).max(0.0) } else { 1.0 - m.tau };
                     first_load = Load { does: [true, true, first_load.does[2]], water: m.tau, left: free, into: -m.taken, ..first_load };
                     out.electricity[1] += m.q_cons + tank.end([m.q_fou, 0.0, 0.0, 0.0]);
@@ -567,7 +589,7 @@ impl<'a> Running<'a> {
         // The cooling of the first heat pump, before its heating (pp. 674 to 681). Asked for cold it gives no heat in this hour, also if it cannot give that cold.
         let mut cold = ColdHour::default();
         if let Some(c) = &mut cooler {
-            cold = c.hour(free, season, o.theta_e, sources)?;
+            cold = c.hour(free, serves, o.theta_e, sources)?;
             first_load = Load { cooling: cold.tau, asked_for_cold: cold.asked, into: first_load.into + cold.into, ..first_load };
         }
 
@@ -598,6 +620,19 @@ impl<'a> Running<'a> {
             }
             let free = if k == 0 { free } else { 1.0 };
             let mut gives = 0.0;
+            // The first heater warms the buffer tank, at the temperature of that tank, and the pipes get their heat from it (pp. 1160 and 1161).
+            let (mut at, mut from_tank, mut service) = (self.theta, None, season);
+            if let (0, Some(buffer)) = (k, &mut self.g.buffer) {
+                let lost = buffer.tank.begin(self.g.place.air(season, summer, o.theta_e));
+                self.year.tank_lost += lost;
+                if inside {
+                    out.inside += lost;
+                }
+                let (left, wants) = buffer.draw(rules, asks, self.flows.iter().copied(), serves && !left_out, o.hleg_deb);
+                from_tank = Some(asks - left);
+                at = buffer.water(rules, wants, |t| if let Heater::Pump(m, source) = heater { full(*source, sources, &m.table, t).1 } else { f64::INFINITY });
+                (asks, service) = (wants, serves);
+            }
             // This heater may also be the second one of the tank (step 4, p. 1161). The first one has ended its part above.
             let backup = if k == backup_at { self.g.water.as_ref().and_then(|w| w.1.tank()).and_then(Tank::backup_asks) } else { None };
             if let (Some(x), Some(power)) = (backup, match heater { Heater::Boiler(b) => Some(b.power()), Heater::Network(n) => Some(n.power()), _ => None }) {
@@ -614,13 +649,14 @@ impl<'a> Running<'a> {
                     load.nominal = *nominal;
                     if cooled {
                         // It cannot give the cold, and only rests, in what the hot water left of the hour (Eqs. 1325 and 1326, p. 819).
-                        out.electricity[0] += if season && cold.rests { m.part.w_aux * free } else { 0.0 };
+                        out.electricity[0] += if service && cold.rests && !(left_out && from_tank.is_some()) { m.part.w_aux * free } else { 0.0 };
                     } else if !left_out && free > 0.0 {
                         let am = from(*source, sources);
-                        let m = in_an_hour(rules, &m.part, &m.limits, m.table.full_load(am, self.theta), am, self.theta, asks, season, free)?;
+                        let m = in_an_hour(rules, &m.part, &m.limits, m.table.full_load(am, at), am, at, asks, service, free)?;
                         gives = m.q_fou;
                         out.electricity[0] += m.q_cons;
-                        load = Load { heating: m.tau, into: load.into - m.taken, ..load };
+                        // Out of season it may still warm the buffer tank.
+                        load = Load { heating: m.tau, into: load.into - m.taken, season: [load.season[0] || m.tau > 0.0 && from_tank.is_some(), load.season[1]], ..load };
                     }
                     if let Some(s) = source {
                         sources[*s].loads.push(load);
@@ -691,6 +727,11 @@ impl<'a> Running<'a> {
                         _ => {}
                     }
                 }
+            }
+            if let (Some(q), Some(buffer)) = (from_tank, &mut self.g.buffer) {
+                out.electricity[0] += buffer.end(gives);
+                self.year.cold_tank |= buffer.cold_week;
+                gives = q;
             }
             given += gives;
             open = (open - gives).max(0.0);
