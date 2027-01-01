@@ -1,6 +1,7 @@
 // The summer comfort (DH) of offices in several groups that share the air of their zone (AMB-481). All offices here are invented.
 import { beforeAll, describe, expect, it } from 'vitest'
 import { compileBioclimatic, simulate, simulateGroups, siteOf, teachingClimate } from '../dist/index.js'
+import { loadFast } from '../fast/index.js'
 import { equipment, groupId, office } from './office-of-the-specification.js'
 
 const surfaces = ['walls', 'roofs', 'floors', 'windows', 'linearThermalBridges']
@@ -46,11 +47,14 @@ describe('offices that do not differ', () => {
 })
 
 describe('offices that draw air out beside offices without ventilation', () => {
-  let groups, turned
+  let groups, turned, fast
   beforeAll(async () => {
     const draws = group('draws', 0.5, drawing(400)), gives = group('gives', 0.5, still)
+    // From the start that the text gives, for the calculation in Rust.
+    for (const { officeEquipment } of [draws, gives]) delete officeEquipment.start
     groups = (await together([draws, gives], { hours: 'all' })).groups
     turned = (await together([gives, draws], { hours: 'all', hall: { groupId: 'gives' } })).groups
+    fast = (await loadFast()).dhGroups([gives, draws].map(study), { hall: { groupId: 'gives' } }).groups
   }, 90000)
 
   it('take in the air that the others lose, as warm as it is in the same hour (p. 134)', () => {
@@ -73,6 +77,8 @@ describe('offices that draw air out beside offices without ventilation', () => {
   it('have the same DH in whichever order they are given, and when one of them is the Hall', () => {
     expect(turned[1].dh.value).toBeCloseTo(groups[0].dh.value, 9)
     expect(turned[0].dh.value).toBeCloseTo(groups[1].dh.value, 9)
+    // The calculation in Rust, written from the specification alone, gives the same (docs/fast.md).
+    turned.forEach(({ dh }, i) => expect(fast[i].dh).toBeCloseTo(dh.value, 5))
   })
 
   it('have the DH of all rooms on one fan, because the leaks bring as much air into each half', async () => {

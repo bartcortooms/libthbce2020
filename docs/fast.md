@@ -2,7 +2,7 @@
 
 The library takes about half a second for the Bbio of a house. `libthbce2020/fast` takes 6 to 8 ms for the same house. That is fast enough for a slider that answers at once, or for a hundred variants of a wall. It is a second calculation, written in Rust and compiled to WebAssembly. **It is experimental, and the library stays the reference.**
 
-It has the Bbio of houses, flats and offices, in one or several zones and thermal groups. It has the Bbio of teaching, canteens and sports halls too, and the DH, Cep and Cep,nr of a house, flats, offices and teaching in one thermal group with the most common equipment. The DH takes about 15 ms and the Cep about 25 ms, with the DH that it needs. Hours and explanations come from `simulate`.
+It has the Bbio of houses, flats and offices, in one or several zones and thermal groups. It has the Bbio of teaching, canteens and sports halls too, and the DH, Cep and Cep,nr of a house, flats, offices and teaching with the most common equipment, also in several thermal groups of one zone. The DH takes about 15 ms and the Cep about 25 ms, with the DH that it needs. Hours and explanations come from `simulate`.
 
 ## Use it
 
@@ -77,7 +77,7 @@ It refuses a study before it calculates anything, except for `ALTITUDE` and `STO
 | `NOT_PREPARED` | The library has not prepared the indicator. `study.preflight.bbio`, `.dh` or `.cep` says why |
 | `NO_WEATHER` | The climate has no typical year (Th-BC), or none for the DH (Th-D), or no cold water for the Cep |
 | `RULE` | The profile has a rule that this calculation does not know, or the library reads the text in a way that this calculation does not have about [some rooms](#offices-teaching-canteens-and-sports-halls) |
-| `SEVERAL_ZONES` | DH and Cep: the building has more than one zone or thermal group. The groups of one zone of homes go to `dhGroups` and `cepGroups`, one study for each, and two zones of homes to `dhZones` and `cepZones` |
+| `SEVERAL_ZONES` | DH and Cep: the building has more than one zone or thermal group. The groups of one zone go to `dhGroups` and `cepGroups`, one study for each, and two zones of homes to `dhZones` and `cepZones` |
 | `NOT_A_HOUSE` | The use is none that the library has for this indicator |
 | `SHARED_AIR` | The groups of a zone share their air in a way that it does not know |
 | `SOLARIZED_BUFFER` | A veranda or another sunlit unheated space touches two zones, or a window behind it has a box for its shutter |
@@ -116,14 +116,14 @@ A veranda counts in all three, with its blinds and with walls that open. So do V
 For the DH and the Cep it knows this equipment:
 
 - **Heating:** electric heaters, an air-to-air heat pump, an air-to-water heat pump on radiators or a heated floor, with its tank or beside another heater for the water, a heat pump on the ground (water in probes or refrigerant in pipes) with its tank, and a gas boiler on radiators. Several equal heat pumps count as one with their power together. Behind an air-to-water heat pump there may be an electric heater for the rooms. A stove for pellets or for logs may heat the day rooms and part of the bedrooms, with electric heaters for the rest. So may air-to-air heat pumps. Electric heaters may warm some rooms, such as bathrooms, beside the radiators or the heated floor of a heat pump (AMB-089, AMB-277, AMB-349).
-- **Cooling:** one air conditioner on outdoor air, or several equal ones, that serve all rooms through units without ducts. They can be the air-to-air heat pumps that also heat, or machines of their own beside any other heating. The DH is calculated without it, as the method asks. Indoor units with fans of their own are refused (`EQUIPMENT`), so their Cep is not compared with the library. Or a heated floor that the water from the ground cools through an exchanger, which counts for the DH too.
+- **Cooling:** one air conditioner on outdoor air, or several equal ones, that serve all rooms through units without ducts. They can be the air-to-air heat pumps that also heat, or machines of their own beside any other heating. The DH is calculated without it, as the method asks. Indoor units with fans of their own are refused (`EQUIPMENT`), so their Cep is not compared with the library. Or a heated floor that the water from the ground cools through an exchanger, which counts for the DH too. Or a heated floor that its heat pump on outdoor air also cools, in one home or for all homes of a building, with pipes in common or not (AMB-351). The rule `STANDBY_OF_COOLING_MODE` for that machine is refused (`RULE`) if it has another power at rest while it cools.
 - **Ceiling fans:** one type, or several types in rooms for the day and for the night, each with any of the three controls. In a house with cooling they count for the DH only, as the method asks.
 - **Hot water:** the tank of that air-to-water heat pump, an electric tank, an electric heater without a tank, a heat pump water heater on outdoor air or on the air that the ventilation throws out, with a compressor that goes on and off or has a variable speed, a gas water heater without a tank, a solar water heater that was tested as a whole, with an electric element, or the gas boiler of the rooms without a tank. The tank of a heat pump may have an electric element that warms its upper half. Homes of one group may have water heaters of several kinds, on outdoor air or on that of the ventilation, or with an element alone, and more or fewer tanks than homes (AMB-193, AMB-213). The air-to-air heat pump that heats the rooms may also heat the tank of its home, and cool or not (AMB-291, AMB-300). In the DH an element alone among heat pumps is refused with the rule `TANK_ROOM_20C` (`RULE`).
 - **Ventilation:** extraction with fixed flows or with the flows of an assessment (humidity-controlled), through inlets with a fixed or a self-regulating flow, and balanced ventilation with a heat exchanger, without electric coils.
 - **Solar panels** on the house, for the Cep.
 - **A car park that several houses share,** for the Cep: its light and its fans.
 
-Radiators that heat with computers (for the Cep), air conditioners of different kinds in one house, units with ducts, floors cooled in another way than by the ground (also by the heat pump that heats them), homes with different heating in one group, a boiler or a buffer tank behind a heat pump, a boiler with a tank, solar collectors behind distant obstacles, and a heat pump on extracted air that heats the rooms are refused.
+Radiators that heat with computers (for the Cep), air conditioners of different kinds in one house, units with ducts, floors cooled in another way than by the ground or by the heat pump that heats them, homes with different heating in one group, a boiler or a buffer tank behind a heat pump, a boiler with a tank, solar collectors behind distant obstacles, and a heat pump on extracted air that heats the rooms are refused.
 
 A tank that stays below 55 °C for more than a week gives a result with `coldTank`, as the library gives a message (AMB-290).
 
@@ -134,7 +134,6 @@ A tank that stays below 55 °C for more than a week gives a result with `coldTan
 **Two zones of homes:** `fast.dhZones(zones)` and `fast.cepZones(zones)` take for each zone its study, as `simulateZones` does, or `{ groups, hall }`, as `simulateZonesOfGroups`. The zones can have equipment of their own, or share a boiler, a heat pump, a heat network, electric heaters, lifts and solar panels. The engine gives the Cep of the building only, and not that of each zone.
 
 - **Electric heaters for several groups or zones that are always connected** are one generation in the engine. It heats all of them for as long as one is in its season, as the library does (Annexe III, Eqs. 839 and 840). It has the power of all together, where the library gives each group its part of it (AMB-233). That differs only in an hour in which one part is not enough.
-- **A heating season that several groups share** can differ by some days in spring. When the common heating stops and one group starts it again, the engine lets another group start only after a day without heating, as Eq. 78 (p. 88) says. The library lets it start on a day on which the first still heats. In one building of a study both zones are then heated for three days longer in the library, which moves the Cep by 0.01 to 0.03, by the rules of the profile.
 - **A sunlit unheated space that touches both zones** is refused (`SOLARIZED_BUFFER`).
 
 The DH and the Cep of flats are those of the mean home, as in the library: one zone with one group, with the equipment of one home. The Cep has the lifts of one zone, the car parks and the light of halls and stairs. Solar panels that serve several homes, also beside their lift, are calculated with all those homes in the engine.
@@ -143,7 +142,7 @@ The DH and the Cep of flats are those of the mean home, as in the library: one z
 
 ### Offices, teaching, canteens and sports halls
 
-For the DH of offices and teaching it knows, in one group:
+For the DH of offices and teaching it knows, in one group or in several:
 
 - **Lamps** with their controls by presence and daylight, and lamps on the desks.
 - **Windows** that people open, or a control with the settings of the text or with its own for each season.
@@ -151,7 +150,7 @@ For the DH of offices and teaching it knows, in one group:
 - **Hot water:** electric tanks, or the heaters that the text assumes in a project without any.
 - **Heating** through one kind of electric heater, indoor unit, radiator or heated floor, or through the emitters that air-to-air machines and machines on water describe themselves. What makes the heat does not count.
 
-Units, tanks or heaters for several groups, and the tank of a machine that also heats the rooms are refused.
+The tank of a machine that also heats the rooms is refused.
 
 The Cep knows the same ventilation, lamps and hot water, and besides:
 
@@ -161,6 +160,8 @@ The Cep knows the same ventilation, lamps and hot water, and besides:
 - **Lifts and car parks** of the project, and solar panels.
 
 Emitters of several kinds behind machines that heat water, a coil in a ventilation unit without a heat network that warms it, coils that cool the air, machines that only cool, and the tank of a machine that also heats the rooms are refused.
+
+**Several groups of one zone** of offices or teaching: `fast.dhGroups(studies)` and `fast.cepGroups(studies)` take them as `simulateGroups` does, with one of them as the hall or without, and all four uses that have a DH (3, 4, 5 and 7) go the same way. Each group has the ventilation, the heaters or machines and the tanks of its own, and some may be cooled and others not. A group in the middle of the building, without a wall outside, is taken too, if air leaks into another. Lifts, car parks and solar panels are those of the zone. A ventilation unit for several groups is refused (`VENTILATION`), and so are common tanks and heaters, and the tanks that the text assumes for a zone without hot water (`EQUIPMENT`). In 47 invented zones of two to four groups, with both sets of rules, each DH is within 1e-9 °C·h. The Cep of the 44 that it does not refuse is within 1e-11 kWh/m². One is 5e-6 apart, in one hour of January in which the heating restarts while a hot group is cooled: the fast calculation then cools at the design temperature of the water, and the library follows the pipes.
 
 Two things of the library are missing here for a permit before May 2026, and a study that needs one is refused with `RULE`: **the rest room of a primary school**, in the DH and the Cep, and the lump sum for cooling of a secondary school of that time that has no cooling (AMB-491).
 
@@ -206,6 +207,7 @@ npm run fast:compare-buildings -- rooms 0 7 # the Bbio of the other uses
 npm run fast:compare-dh -- 0 60 # the DH, with equipment at random; about four minutes
 npm run fast:compare-dh-buildings -- rooms 0 16 # the DH of offices and teaching; `flats 0 20` for flats
 npm run fast:compare-cep -- 0 45 # the Cep, the same; about five minutes
+npm run fast:compare-office-groups -- 0 20 # the DH and Cep of offices and teaching in several groups
 npm run fast:compare-plants # the DH and Cep of homes on one boiler, heat pump or heat network, in and outside the heated volume
 npm run fast:compare-cep-buildings -- rooms 0 20 # the Cep of offices and teaching; `flats 0 20` for flats
 npm run fast:speed              # sixty variants of three houses
