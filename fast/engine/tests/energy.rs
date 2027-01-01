@@ -2730,8 +2730,8 @@ fn an_office_with_water_in_its_air() {
     office_with_air_units(false, true);
 }
 
-fn office_with_air_units(second: bool, water: bool) {
-    let mut s = site();
+/// The input of that office, for `office_with_air_units`. `heater`: what stands in the place of the boiler, with its nominal power in front. `rest`: W at rest of the cooling machine in place of its own. `more`: the lists behind the setpoints of summer.
+fn air_unit_office(s: &mut Site, second: bool, water: bool, heater: Option<&[f64]>, rest: Option<f64>, more: &[f64]) -> Vec<f64> {
     let t = s.desk.timetables(&std::fs::read_to_string(format!("{BUILDINGS}/{OFFICE}-timetables.json")).unwrap()).unwrap();
     let j = read(&format!("{BUILDINGS}/{AIR_UNITS}-house.json"));
     let house = j.get("house").unwrap();
@@ -2773,7 +2773,7 @@ fn office_with_air_units(second: bool, water: bool) {
         warm.push(2.0);
         warm.extend(&meeting[1..]);
     }
-    let boiler_room = joined(&[&[1.0, 0.0, 1.0, 1.0, 0.0], &[0.0; 7], &[0.0, 1.0, 0.0], &warm, &[0.0, 0.0, 1.0, 45000.0, 1.0, 45.0, 13.5, b.r_nom, b.r_int, b.q_po_30, b.w_rest, b.w_nom, b.w_int, 1.0]]);
+    let boiler_room = joined(&[&[1.0, 0.0, 1.0, 1.0, 0.0], &[0.0; 7], &[0.0, 1.0, 0.0], &warm, &[0.0, 0.0, 1.0], heater.unwrap_or(&[45000.0, 1.0, 45.0, 13.5, b.r_nom, b.r_int, b.q_po_30, b.w_rest, b.w_nom, b.w_int, 1.0])]);
     let measured = [(9.5, 25.0, 3.9, 5.2), (9.5, 35.0, 3.1, 5.8), (20.5, 25.0, 5.2, 5.4), (20.5, 35.0, 4.2, 6.0)];
     let table = performance_table(Machine::CoolingWater, &Known::Measured(measured.iter().map(|(aval, amont, cop, pabs)| Cell { amont: *amont, aval: *aval, cop: *cop, pabs: *pabs, proof: Proof::Certified }).collect())).unwrap();
     let part = part_load(table.pabs_pivot, RestShare::Known(0.01, Proof::Certified), Compressor::Continuous { load: 0.3, ratio: 1.1, proof: Proof::Certified }, Some(4)).unwrap();
@@ -2783,8 +2783,56 @@ fn office_with_air_units(second: bool, water: bool) {
     if second {
         coils.push(cold(2.0, 0.8, 35.0, 10.0, 8.0));
     }
-    let cooler = joined(&[&listed(&coils), &[1.0, 0.0, 0.0], &cells(&table, &[4.0, 9.5, 15.0, 20.5, 26.0], &[5.0, 15.0, 25.0, 35.0, 45.0]), &[part.w_aux, part.d_fou0, part.lr, part.ccp, 1.0, 46.0, 5.0]]);
-    let v = joined(&[&[VERSION, 1.0, 3.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups), &units, &boiler_room, &[1.0], &cooler, &[0.0; 3], &[1.0], &[[0.0, dh]; 3].concat(), if water { &[0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 2.0, 23.0, 1.0, 1.5] } else { &[] }]);
+    let cooler = joined(&[&listed(&coils), &[1.0, 0.0, 0.0], &cells(&table, &[4.0, 9.5, 15.0, 20.5, 26.0], &[5.0, 15.0, 25.0, 35.0, 45.0]), &[rest.unwrap_or(part.w_aux), part.d_fou0, part.lr, part.ccp, 1.0, 46.0, 5.0]]);
+    joined(&[&[VERSION, 1.0, 3.0, t as f64, 1.0, 0.0, 100.0, 0.3], &listed(&groups), &units, &boiler_room, &[1.0], &cooler, &[0.0; 3], &[1.0], &[[0.0, dh]; 3].concat(), if water { &[0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 2.0, 23.0, 1.0, 1.5] } else { &[] }, more])
+}
+
+/// The office with a heat pump of 100 W at rest in the place of its boiler. As two machines each rests in its own season. As one the cold goes before the heat, and it rests once (pp. 674 to 681, 808 and 819):
+/// in an hour with both seasons, and heat or cold or neither, it uses 100 W less than the two. In no hour does it give both, and it owes the heat to the next.
+#[test]
+fn one_machine_for_both_coils_of_air_units() {
+    let mut s = site();
+    let warm = joined(&[&[40000.0, 2.0], &lines(&[23.5, 32.5, 42.5, 51.0, 60.0], &[-15.0, -7.0, 2.0, 7.0, 20.0], (7.0, 42.5), [3.5, 0.02, -0.01], [12.0, 0.0, 0.0]), &[100.0], &heat_pump(4).0[51..54], &[0.0; 3]]);
+    let place = |pump: f64, flags: [f64; 2]| joined(&[&[0.0, 0.0, 1.0, 0.0, 0.0], &[0.0; 5], &[0.0, pump], &flags, &[0.0]]);
+    let beside = place(0.0, [0.0, 1.0]);
+    let [mut two, mut one] = [&[][..], &beside].map(|more| air_unit_office(&mut s, true, false, Some(&warm), Some(100.0), more));
+    let mut hours = |v: &[f64]| {
+        let a = s.desk.building_cep(s.place, s.rules, v, &[], true).unwrap();
+        let (year, hours) = a.split_at(a.len() - 8760 * (16 + 3 * 6));
+        println!("one or two machines for the coils: {year:?}");
+        // W for heating and for cooling, and whether a group may be heated, and cooled.
+        (0..8760).map(|i| [hours[16 * i], hours[16 * i + 1]].into_iter().chain([4, 5].map(|k| (0..3).map(|g| hours[8760 * (16 + 6 * g) + 6 * i + k]).fold(0.0, f64::max))).collect()).collect::<Vec<Vec<f64>>>()
+    };
+    let mut both_seasons = 0;
+    for (x, y) in hours(&two).iter().zip(hours(&one)) {
+        let both = x[2..] == [1.0, 1.0];
+        both_seasons += both as u32;
+        near(x[0] + x[1] - y[0] - y[1], if both { 100.0 } else { 0.0 }, 1e-9);
+    }
+    assert_eq!(both_seasons, 576);
+
+    // The unit for the meeting rooms cools its air from 6 °C outdoors on, so that on some days one coil asks for cold and another for heat.
+    for v in [&mut two, &mut one] {
+        let at = v.windows(6).position(|w| w == [1.0, 12.0, 20.0, 1.0, 20.0, 16.0]).unwrap();
+        v[at..at + 6].copy_from_slice(&[1.0, 4.0, 20.0, 1.0, 6.0, 12.0]);
+    }
+    assert!(hours(&two).iter().filter(|x| x[0] > 100.0 && x[1] > 100.0).count() > 20);
+    let year = hours(&one);
+    assert!(year.iter().all(|y| y[1] <= 100.0 || y[0] == 0.0));
+    // An hour with cold, and then one with the heat that it owed.
+    assert!(year.windows(2).any(|w| w[0][1] > 100.0 && w[0][2] == 1.0 && w[1][0] > 100.0 && w[1][1] == 0.0));
+
+    // Pipes without groups, a machine that is not that of the heating, groups that cannot be shut off, and the same twice.
+    let ends = |v: &[f64], more: &[f64]| joined(&[&v[..v.len() - beside.len()], more]);
+    let twice = joined(&[&[0.0, 0.0, 2.0], &beside[3..], &beside[3..]]);
+    for more in [place(5.0, [0.0, 1.0]), place(0.0, [0.0; 2]), place(0.0, [1.0, 1.0]), twice] {
+        s.refused(&ends(&one, &more), "a place without groups");
+    }
+}
+
+fn office_with_air_units(second: bool, water: bool) {
+    let mut s = site();
+    let v = air_unit_office(&mut s, second, water, None, None, &[]);
     let a = s.run(&v);
     println!("office with air units: {a:?}");
     timed("office with air units", || drop(s.run(&v)));

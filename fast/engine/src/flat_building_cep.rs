@@ -46,6 +46,9 @@
 //!    - flag: its machine is the first heater of a generation of 3, a heat pump on the same source. The number of that generation follows, or 0 without the flag. The machine makes hot water first, then cold, and heats only in an hour in which
 //!      no cold is asked of it (pp. 674 to 681). It needs the same W at rest in both places, that of the heating (p. 808). Only with the rule OWN_REST_WHILE_COOLING its place among the generations that only cool may have that of its table for cooling:
 //!      `Taux` of the cooling, 0.01 by default, times the W that it absorbs there at the pivot.
+//!
+//!    A machine that heats and whose cold goes only to the coils of ventilation units stands here too, once: its number, an empty list of groups, 0 for the pipes, the pump, its W and the first flag, and then the second flag with the number of the generation that heats. Its coils are
+//!    those in its own list, behind 3. Then it is one machine, with one power at rest, by the same pages. Its seasons are those of the groups of these units. What the generation heats makes no difference: rooms through pipes, warm coils, or both.
 //! 11. May be left out: the list of what stands under the heat pumps of 3 that do not use outdoor air, as `Source::read` in `source.rs` reads each. Machines on one source share its heat and its pumps. One kind is the air that the ventilation draws out of groups, of one zone or of several.
 //! 12. May be left out: the list of ventilation units with water in their air, 6 of `flat_building_dh.rs`. A humidifier with steam needs pipes like a warm coil, an electric one with lengths and a pump of 0.
 //! 13. May be left out, after 12: the list of sunspaces, 3 of a building in `flat_building.rs`.
@@ -749,7 +752,7 @@ fn coils_by_need(b: &mut Behind, cooler: usize, fans: &[usize]) -> R<()> {
 /// What cools rooms through pipes, and the pipes between its groups. `piped`: the pipes with cold water in each group, and then in each other part of one.
 fn cools_rooms(rules: &Rules, r: &mut Reader, piped: &[Option<CoolingPipes>], cooled: &mut [bool], coolers: &mut [Cooler], generations: &[Generation]) -> R<()> {
     let k = r.index(coolers.len().max(1) - 1)?;
-    let list = members(r, piped.len(), cooled)?;
+    let list = some_members(r, piped.len(), cooled)?;
     let [inside, u_inside, outside, u_outside, b] = r.list()?;
     let pump = [Pump::None, Pump::ConstantSpeed, Pump::ConstantPressure, Pump::ReducedPressure][r.index(3)?];
     let pump_power = r.num()?;
@@ -761,17 +764,24 @@ fn cools_rooms(rules: &Rules, r: &mut Reader, piped: &[Option<CoolingPipes>], co
     let Some(c) = coolers.get_mut(k) else {
         return heaters_error("no such generation cools rooms");
     };
+    if list.is_empty() {
+        // One machine whose cold goes only to ventilation units.
+        if c.coils.is_empty() || !reversible || !c.rooms.is_empty() || c.with.is_some() || inside + outside + pump_power > 0.0 || pump != Pump::None || always_connected {
+            return heaters_error("a place without groups among the generations that cool rooms is for one that only cools ventilation units, with the machine of a generation that heats, without shared pipes and given once");
+        }
+    } else if c.rooms.is_empty() && c.with.is_some() {
+        return heaters_error("a generation that cools rooms and ventilation units stands once without groups and once with them");
+    }
     let another = match c.rooms.first() {
         Some(first) if first.always_connected != always_connected || c.with != reversible.then_some(with) => return heaters_error("the networks of a generation that cools do not say the same of it"),
         first => first.is_some(),
     };
-    if another && list.is_empty() {
-        return heaters_error("a network of pipes without groups");
-    }
     if list.iter().any(|k| piped[*k].is_none()) {
         return heaters_error("a generation cools a group through pipes that it does not have");
     }
-    c.rooms.push(SharedCold { pipes: SharedPipes { groups: list, inside, u_inside, outside, u_outside, b }, pump, pump_power, always_connected });
+    if !list.is_empty() {
+        c.rooms.push(SharedCold { pipes: SharedPipes { groups: list, inside, u_inside, outside, u_outside, b }, pump, pump_power, always_connected });
+    }
     if reversible && !another {
         let first = generations.get(with).and_then(|g| g.heaters.first());
         let same = matches!((&c.by, first), (ColdBy::Machine(m, a, _), Some((Heater::Pump(p, b), _))) if a == b && (m.part.w_aux == p.part.w_aux || rules.rest_while_cooling == RestWhileCooling::Closest));
