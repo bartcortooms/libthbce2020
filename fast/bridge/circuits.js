@@ -2,7 +2,7 @@
 // each is a generation of the building in the words of the engine.
 import * as lib from './library.js'
 import { list } from './layout.js'
-import { CLOCKS, coldEmitterNumbers, emitterOf, FLOWS, heatingPumpOf, networkOf, PUMPS, substationOf, waterCoolingOf } from './plant.js'
+import { CLOCKS, coldEmitterNumbers, emitterOf, FLOWS, heatingPumpOf, networkOf, PUMPS, substationOf, tankOfMachine, waterCoolingOf } from './plant.js'
 import { refuse } from './refusal.js'
 
 /** The cold water of the circuit. Differences of temperature are below 0 in the library. */
@@ -34,10 +34,26 @@ export function circuitsOf(heating, { location, standby, fanOf, unit, at }) {
   if (cooling === undefined) return base
   refuse(cold === undefined, 'EQUIPMENT', 'machines that cool without fan coils that do')
   const both = lib.prepareReversibleWaterMachine(pump, cooling.machine, standby)
-  // The engine has one power at rest for a machine that heats and cools.
-  refuse(both.control.idlePowerPerMachine !== pump.idlePowerPerMachine, 'RULE', 'STANDBY_OF_COOLING_MODE for a machine on water')
   return { ...base, cooledBy: [3, ...coldEmitterNumbers(lib.coldEmitterOf([emitter])), CLOCKS.indexOf(cooling.restart), 2, ...coldPipesOf(cold.circuit, bufferFactor)],
     coolers: [[...list(toCold), 1, 0, 0, ...waterCoolingOf(both)]], roomsCooled: [[at.coolers, ...oneGroup, ...commonOf(named(cold.commonPipes, commonPipes.cold), bufferFactor), 0, 1, at.generations]] }
+}
+
+/** The same for one machine that warms and may cool a floor, and warms a tank. `size`: the use and the m² of the group, for its hot water. */
+export function oneMachineOf({ heating, heatingEmitter, hotWater }, size, { location, standby, at }) {
+  const { floor: { pipes = lib.NO_PIPES, ...water }, bufferFactor = 1, cooling } = heating, { taps, water: tank, pump } = tankOfMachine(hotWater, heating, size), oneGroup = list([[at.place]]), emission = lib.emitterOfOffices(heatingEmitter)
+  const base = { emitter: emitterOf({ emitter: emission }), pipes: networkOf(lib.waterCircuitOf(water, 'g', 'floor', pipes, undefined, location), bufferFactor), taps: tapsBehind(taps, 1), generations: [machineOf(heating, at.place, tank, pump)] }
+  if (cooling === undefined) return base
+  const emitter = { kind: 'COOLED_FLOOR', ceilingBand: heatingEmitter.ceilingBand, temporalControl: cooling.temporalControl, backLossFraction: heatingEmitter.backLossFraction }
+  return { ...base, cooledBy: [3, ...coldEmitterNumbers(emitter), CLOCKS.indexOf(cooling.restart), 0, ...coldPipesOf(cooling.circuit, bufferFactor)],
+    coolers: [[0, 1, 0, 0, ...waterCoolingOf(lib.prepareReversibleWaterMachine(pump.heating, cooling.machine, standby))]], roomsCooled: [[at.coolers, ...oneGroup, ...commonOf(), 0, 1, at.generations]] }
+}
+/** That machine as a generation for the rooms and the taps of the group. The engine wants the heater that warms a tank to be the first of a row (1), also where it is alone. */
+const machineOf = ({ location, bufferFactor = 1 }, place, tank, pump) =>
+  [...(location === 'HEATED_VOLUME' ? [1, 0] : [0, bufferFactor]), 1, 1, place, ...commonOf(), 0, 1, 0, 0, 1, 1, place, ...NO_LOOP, ...tank, 1, 1, 1, 2, ...heatingPumpOf(pump)]
+/** That machine in the DH, for its tank. The DH of offices has no heat from the pipes of the heating, so the rooms get theirs through `WIRES`. */
+export function machineInSummer({ heating, hotWater }, size, place) {
+  const { taps, water, pump } = tankOfMachine(hotWater, heating, size)
+  return { own: [0, ...tapsBehind(taps, 1), 1, ...WIRES], common: [], machines: [machineOf(heating, place, water, pump)] }
 }
 
 /** The same for one group whose radiators are on a heat network. `unit`: the place among its own of the ventilation unit whose air the network warms too, or nothing. */

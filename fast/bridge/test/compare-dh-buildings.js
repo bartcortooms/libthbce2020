@@ -18,7 +18,7 @@ import { dice } from './random-house.js'
 /** `value` and `result` in degree hours; `result` is the difference. `first` is the first hour in which the two part. */
 export async function compareDhBuilding(study, tolerance = 1e-7) {
   let own
-  try { own = fast.dh(study, { hours: true, anyway: true }) } catch (error) { return { refused: error.code ?? 'ERROR', reason: String(error.message ?? error) } }
+  try { own = fast.dh(study, { hours: true }) } catch (error) { return { refused: error.code ?? 'ERROR', reason: String(error.message ?? error) } }
   const report = await T.simulate(study, { indicators: ['dh'], hours: 'all' })
   if (report.dh?.value === undefined) return { library: JSON.stringify(report.dh).slice(0, 300) }
   // A block of flats on one boiler has no hours: the engine then has all homes, and the report their mean.
