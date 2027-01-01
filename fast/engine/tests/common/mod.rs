@@ -285,6 +285,21 @@ pub const SHOP_ROOMS: Kinds = &[
     ("service-room", 0.06, 0.0, [4.0, 0.1, 1.0, 1.0, 1.0, 0.0, 0.0]), ("toilets", 0.04, 0.0, [4.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]),
 ];
 pub const CHANGING_ROOMS: Kinds = &[("toilets", 0.5, 0.3, [5.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]), ("showers", 0.3, 0.1, [6.0, 0.1, 3.0, 1.0, 1.0, 0.0, 0.0]), ("circulation", 0.2, 0.5, [3.0, 0.1, 4.0, 4.0, 2.0, 0.0, 0.0])];
+#[allow(dead_code)]
+pub const AIRPORT_ROOMS: Kinds = &[("passenger-area", 0.6, 0.6, [8.0, 0.2, 2.0, 3.0, 1.0, 0.0, 0.0]), ("shop", 0.1, 0.1, [12.0, 0.1, 1.0, 0.0, 1.0, 0.0, 0.0]), ("security-check", 0.08, 0.0, [9.0, 0.1, 1.0, 0.0, 1.0, 0.0, 0.0]), ("office", 0.07, 0.9, [6.0, 0.1, 1.0, 1.0, 1.0, 0.0, 0.0]), ("circulation", 0.1, 0.3, [3.0, 0.1, 3.0, 1.0, 1.0, 0.0, 0.0]), ("toilets-and-changing-rooms", 0.05, 0.0, [4.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]),];
+#[allow(dead_code)]
+pub const HEALTH_ROOMS: Kinds = &[("waiting-and-consulting-room", 0.35, 0.8, [9.0, 0.2, 3.0, 3.0, 1.0, 0.0, 0.0]), ("production-area", 0.15, 0.3, [10.0, 0.1, 1.0, 1.0, 1.0, 0.0, 0.0]), ("office", 0.1, 0.8, [6.0, 0.1, 1.0, 1.0, 1.0, 0.0, 0.0]), ("meeting-room", 0.05, 0.7, [6.0, 0.1, 4.0, 2.0, 1.0, 0.0, 0.0]), ("showers", 0.05, 0.0, [5.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]), ("circulation", 0.25, 0.3, [3.0, 0.1, 3.0, 1.0, 1.0, 0.0, 0.0]), ("toilets", 0.05, 0.0, [4.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]),];
+#[allow(dead_code)]
+pub const WORKSHOP_ROOMS: Kinds = &[
+    ("production-area", 0.75, 0.9, [10.0, 0.2, 2.0, 3.0, 2.0, 0.0, 0.0]), ("office", 0.08, 0.8, [6.0, 0.1, 1.0, 1.0, 1.0, 0.0, 0.0]), ("service-room", 0.04, 0.0, [5.0, 0.1, 1.0, 0.0, 1.0, 0.0, 0.0]),
+    ("circulation", 0.08, 0.2, [3.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]), ("toilets-and-changing-rooms", 0.03, 0.0, [4.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]), ("showers", 0.02, 0.0, [5.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]),
+];
+#[allow(dead_code)]
+pub const CARE_ROOMS: Kinds = &[("bedroom", 0.5, 0.8, [9.0, 0.2, 4.0, 4.0, 1.0, 0.0, 0.0]), ("common-room", 0.15, 0.9, [8.0, 0.1, 3.0, 2.0, 1.0, 0.0, 0.0]), ("circulation", 0.2, 0.2, [3.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]), ("office", 0.05, 0.8, [6.0, 0.1, 1.0, 1.0, 1.0, 0.0, 0.0]), ("toilets", 0.05, 0.0, [4.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]), ("service-room", 0.05, 0.0, [5.0, 0.1, 1.0, 0.0, 1.0, 0.0, 0.0]),];
+#[allow(dead_code)]
+pub const HOSPITAL_ROOMS: Kinds = &[("bedroom", 0.45, 0.8, [9.0, 0.2, 4.0, 4.0, 1.0, 0.0, 0.0]), ("care-room", 0.15, 0.3, [12.0, 0.1, 1.0, 1.0, 1.0, 0.0, 0.0]), ("waiting-and-consulting-room", 0.05, 0.5, [8.0, 0.1, 2.0, 2.0, 1.0, 0.0, 0.0]), ("circulation", 0.25, 0.2, [3.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]), ("toilets", 0.05, 0.0, [4.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]), ("showers", 0.05, 0.0, [5.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]),];
+#[allow(dead_code)]
+pub const HOTEL_ROOMS: Kinds = &[("bedroom", 0.7, 0.7, [9.0, 0.2, 4.0, 4.0, 1.0, 0.0, 0.0]), ("circulation", 0.2, 0.1, [3.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]), ("toilets", 0.06, 0.0, [4.0, 0.1, 3.0, 0.0, 1.0, 0.0, 0.0]), ("service-room", 0.04, 0.0, [5.0, 0.1, 1.0, 0.0, 1.0, 0.0, 0.0]),];
 
 /// `office-heated-and-cooled-by-its-air-units`: the rooms on the east and on the west side, which share a unit of type 4, and the meeting rooms with one of type 3.
 pub const AIR_UNITS: &str = "office-heated-and-cooled-by-its-air-units";

@@ -136,9 +136,13 @@ fn remaining(control: u8, e: f64, needed: f64) -> f64 {
 
 /// Rule `room_daylight`: the daylight of each kind of rooms is multiplied by the share of its floor that daylight reaches, over that share of the whole group. The text only divides
 /// the light by the floor that daylight reaches (pp. 483 and 484). The factor has no sentence in it: it comes from comparisons with other calculations.
-/// Uses with halls of large volume keep the text, because their halls and their other rooms have a daylight each.
+/// Uses with halls of large volume keep the text, because their halls and their other rooms have a daylight each. A shop is such a use only where the group has a sales area above 300 m² (p. 482).
 pub fn share_the_daylight(rules: &Rules, usage: u8, rooms: &mut [Lit]) {
-    let has_halls = matches!(usage, 23 | 24) || TABLE_78.get(usage as usize - 3).is_some_and(|t| t.iter().any(|x| matches!(x.0, 20 | 29)));
+    let has_halls = match usage {
+        17 => rooms.iter().any(|x| x.hall),
+        23 | 24 => true,
+        _ => TABLE_78.get(usage as usize - 3).is_some_and(|t| t.iter().any(|x| matches!(x.0, 20 | 29))),
+    };
     if rules.room_daylight == RoomDaylight::ByRoom && !has_halls {
         let all: f64 = rooms.iter().map(|x| x.share * x.daylight).sum();
         for x in rooms.iter_mut().filter(|_| all > 0.0) {
@@ -185,5 +189,28 @@ impl Lamps {
             (x.power * (allowed * x.c1) * (x.daylight * near + (1.0 - x.daylight) * far)).max(x.idle) * (a_gr * x.share)
         };
         self.rooms.iter().map(of).sum()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A shop of 0.6 sales area with 0.7 of it in daylight, 0.2 circulation with 0.3, and toilets without. Daylight reaches 0.42 + 0.06 = 0.48 of it.
+    #[test]
+    fn a_shop_divides_its_daylight_only_without_a_large_sales_area() {
+        let mut rules = Rules::default();
+        let gains = |rules: &Rules, sales: usize| {
+            let mut rooms = [(sales, 0.6, 0.7), (2, 0.2, 0.3), (3, 0.2, 0.0)].map(|(room, share, daylight)| conventional_lamps(rules, 17, room, share, daylight).unwrap());
+            share_the_daylight(rules, 17, &mut rooms);
+            rooms.map(|x| x.gain)
+        };
+        let [small, large] = ["sales-area-up-to-300-m2", "sales-area-above-300-m2"].map(|name| crate::table_78::ROOMS.iter().position(|x| *x == name).unwrap());
+        assert_eq!(gains(&rules, small), [1.0; 3]);
+        rules.room_daylight = RoomDaylight::ByRoom;
+        assert_eq!(gains(&rules, large), [1.0; 3]);
+        for (gain, by_hand) in gains(&rules, small).iter().zip([1.458333333333, 0.625, 0.0]) {
+            assert!((gain - by_hand).abs() < 1e-11);
+        }
     }
 }

@@ -1,7 +1,7 @@
 //! The use of energy of buildings with several groups: whole years of the specification. Everything goes in as numbers, by the layout of `flat_building_cep.rs`.
 
 mod common;
-use common::{a_network_for_each, air_unit_rooms, air_units, block_boiler, block_generation, boiler_behind, cells, heat_pump, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, joined, lines, list, listed, near, num, own_timetables, one_machine_for_air_and_water, plant_of_several_uses, quiet_plant, part_unit, read, room_kinds, second_heaters, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, CHANGING_ROOMS, FLOOR_AIR, OFFICE_ROOMS, RESTAURANT_ROOMS, SCHOOL_ROOMS, SHOP_ROOMS, SPORTS_ROOMS};
+use common::{a_network_for_each, air_unit_rooms, air_units, block_boiler, block_generation, boiler_behind, cells, heat_pump, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, joined, lines, list, listed, near, num, own_timetables, one_machine_for_air_and_water, plant_of_several_uses, quiet_plant, part_unit, read, room_kinds, second_heaters, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, CHANGING_ROOMS, HEALTH_ROOMS, HOTEL_ROOMS, WORKSHOP_ROOMS, FLOOR_AIR, OFFICE_ROOMS, RESTAURANT_ROOMS, SCHOOL_ROOMS, SHOP_ROOMS, SPORTS_ROOMS};
 use thbce::air_units::{coil, supply_air, Active};
 use thbce::{boiler::*, flat::Desk, flat_building_cep::{LOOK_BUILDING, LOOK_GROUP, VERSION}, heat_pump::*, json::Json, pipes::{tap_correction, weekly_litres, Bath}, schedule};
 
@@ -1907,6 +1907,32 @@ fn a_network_of_cold_for_each_home() {
     s.refused(&other, "do not say the same");
 }
 
+/// Two equal homes on one heat pump, the first with half of its heat from an electric heater. Common pipes serve half of its floor and the whole of the other (Eqs. 890 and 891, p. 593), so what they lose indoors
+/// goes for one third to the first and for two thirds to the second (Eq. 2360, p. 1338), and the second needs twice as much less heat as the first.
+#[test]
+fn common_pipes_warm_the_floor_that_they_serve() {
+    let mut s = site();
+    let one = cooled_home(&s, &[[0.95, 0.5, 0.0, 1.8, 0.0, 1.0], [0.95, 0.5, 0.0, -1.8, 0.0, 1.0]], [50.0, 42.0, 8.0, 0.55], 0.0, [7.0, 12.0, 5.0, 1.0], &[]);
+    let none = [0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 2000.0];
+    let mut needs = |metres: f64| {
+        let behind = joined(&[
+            &[2.0, 0.0, 1.0, 1.0, 2.0, 0.0, 1.0, metres, 0.25, 0.0, 0.0, 1.0, 1.0, 0.0], &[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 6900.0, 2.0], &heat_pump(3).0,
+            &[0.0, 1.0, 0.0, 1.0, 2.0, 0.0, 1.0], &NO_SHARED_PIPES, &[0.0, 0.0], &[400.0, 2.8, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 4000.0, 0.0, 0.0],
+            &[1.0, 0.0, 1.0, 0.0, 0.0], &that_cools(), &[0.0; 3], &[1.0, 469.15, 1250.0, 469.15, 1250.0], &[0.0; 2],
+            &[1.0, 0.0, 2.0, 0.0, 1.0], &NO_SHARED_PIPES, &[1.0, 0.0, 0.0], &[0.0; 3], &[1.0, 0.0, 0.5, 1.0], &none, &[3.0, 9000.0],
+        ]);
+        let v = joined(&[&[VERSION, 2.0], &one[2..], &one[2..], &behind]);
+        let all = s.desk.building_cep(s.place, s.rules, &v, &[], true).unwrap();
+        let hours = &all[all.len() - 8760 * (LOOK_BUILDING + 2 * LOOK_GROUP) + 8760 * LOOK_BUILDING..];
+        [0, 1].map(|g| hours[g * 8760 * LOOK_GROUP..][..8760 * LOOK_GROUP].chunks(LOOK_GROUP).map(|h| h[2]).sum::<f64>() / 1000.0)
+    };
+    let (without, with) = (needs(0.0), needs(40.0));
+    let less = [0, 1].map(|g| without[g] - with[g]);
+    println!("common pipes: {without:?} kWh, less with their losses {less:?}");
+    assert!(less[1] > 20.0);
+    near(less[1] / less[0], 2.0, 0.02);
+}
+
 /// The cold coils of several emitters whose water follows the need, each with its own fan and its own part of the rooms (Eqs. 814 to 820 and 835, pp. 526 to 549). `fans`: for each its share of the heating and the cooling, and m³/h at high speed.
 /// The cold asked of the generation is that for the rooms and for the water on the coils. Emitters with the same air for each part of the rooms are one large emitter, and with unequal air the sum lies between those with the air of each.
 #[test]
@@ -2170,6 +2196,8 @@ struct Work<'a> {
     q4: f64,
     shutter: [f64; 3],
     noise: f64,
+    /// Share of every window that opens, `Rouvmax_b`.
+    opens: f64,
     fans: Vec<Vec<f64>>,
     aired: Vec<Vec<f64>>,
     /// Water at 40 °C a week, and how often an hour it fills its pipes.
@@ -2185,7 +2213,7 @@ struct Work<'a> {
 }
 fn office() -> Work<'static> {
     let litres = 1.25 * 480.0 * (1.0 - 0.5 * 0.05) * (1.0 - 0.05);
-    Work { usage: 3, timetables: None, rooms: OFFICE_ROOMS, spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, fans: vec![], aired: vec![], litres, plugs: 2.0, system: joined(&[&work_unit([0.0; 2], [0.0; 2], &[0.0]), &[0.0]]), generations: vec![0.0; 2], lifts: vec![0.0], dh: 420.314169643 }
+    Work { usage: 3, timetables: None, rooms: OFFICE_ROOMS, spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, opens: 0.3, fans: vec![], aired: vec![], litres, plugs: 2.0, system: joined(&[&work_unit([0.0; 2], [0.0; 2], &[0.0]), &[0.0]]), generations: vec![0.0; 2], lifts: vec![0.0], dh: 420.314169643 }
 }
 fn work(s: &mut Site, j: &Json, w: &Work) -> Vec<f64> {
     let t = s.desk.timetables(&w.timetables.clone().unwrap_or_else(|| std::fs::read_to_string(format!("{BUILDINGS}/{OFFICE}-timetables.json")).unwrap())).unwrap();
@@ -2193,7 +2221,7 @@ fn work(s: &mut Site, j: &Json, w: &Work) -> Vec<f64> {
     let area = num(house, "A_gr");
     let numbers = Numbers {
         area, reference: num(house, "SU_gr"), volume: num(house, "V"), adults: 0.0, q4: w.q4, flows: [0.0; 2], u: [1.3, 1.2], u_roof: [1.6, 1.5],
-        factors: [0.42, 0.05, 0.0, 0.6, 0.0, 0.04, 0.03, 0.0, 0.05, 0.02], shutter: w.shutter, opens: 0.3, noise: w.noise,
+        factors: [0.42, 0.05, 0.0, 0.6, 0.0, 0.04, 0.03, 0.0, 0.05, 0.02], shutter: w.shutter, opens: w.opens, noise: w.noise,
     };
     joined(&[
         &[VERSION, 1.0, w.usage as f64, t as f64, 1.0, 0.0, 100.0, 0.3, 1.0, 0.0, 0.0, 0.0, 0.0, 20.0, 100.0, 1.0],
@@ -2392,6 +2420,37 @@ fn changing_rooms() {
     other_work("changing-rooms", |w| {
         w.rooms = CHANGING_ROOMS;
         w.litres *= 79.0;
+    });
+}
+
+/// Use 21: 21 °C by day, and 25.2 L/m² of hot water a week.
+#[test]
+fn a_health_establishment_by_day() {
+    other_work("health-by-day", |w| {
+        w.rooms = HEALTH_ROOMS;
+        w.litres *= 25.2;
+    });
+}
+
+/// Use 23: 15 °C, two weeks of holidays at 7 °C, and the declared lamps of a hall of large volume and of the rooms beside it.
+#[test]
+fn a_workshop() {
+    other_work("workshop", |w| {
+        w.rooms = WORKSHOP_ROOMS;
+        w.q4 = 3.0;
+        w.opens = 0.1;
+        w.litres *= 0.24;
+    });
+}
+
+/// Use 9: bedrooms with the lamps of the Bbio instead of those of the project (p. 473), 19 L/m² of hot water a week, and pipes that fill four times an hour.
+#[test]
+fn a_hotel_by_night() {
+    other_work("hotel", |w| {
+        w.rooms = HOTEL_ROOMS;
+        w.noise = 1.0;
+        w.litres *= 18.98;
+        w.plugs = 4.0;
     });
 }
 

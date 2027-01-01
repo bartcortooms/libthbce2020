@@ -39,7 +39,7 @@ fn group(s: &Site, house: &Json, own: &Json, g: &Json, q4: f64, rooms: Rooms) ->
 fn group_with(s: &Site, house: &Json, own: &Json, g: &Json, q4: f64, rooms: Rooms, spread: bool, shutter: [f64; 3], noise: f64) -> Vec<f64> {
     let numbers = Numbers {
         area: num(own, "A_gr"), reference: num(own, "SU_gr"), volume: num(own, "V"), adults: 0.0, q4, flows: [0.0; 2], u: [1.3, 1.2], u_roof: [1.6, 1.5],
-        factors: [0.42, 0.05, 0.0, 0.6, 0.0, 0.04, 0.03, 0.0, 0.05, 0.02], shutter, opens: 0.3, noise,
+        factors: [0.42, 0.05, 0.0, 0.6, 0.0, 0.04, 0.03, 0.0, 0.05, 0.02], shutter, opens: g.get("every_window").and_then(|w| w.get("Rouvmax_b")).and_then(Json::num).unwrap_or(0.3), noise,
     };
     let mut v = vec![0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0];
     v.extend(common::part(house, g, s.moisture, &numbers));
@@ -150,8 +150,8 @@ fn other_by(name: &str, noise: f64, rule: &str) {
     let shutter = [if is(every, "protection", "shutter") { 1.0 } else { 2.0 }, 1.0, is(every, "drive", "motor") as u8 as f64];
     let g = group_with(&s, house, house, j, q4, &rooms, is(j, "spread", "yes"), shutter, noise);
     let v = building(&[zone(usage, times, &[g])]);
-    // The sums over the last 672 hours are added up apart. No day on which a season changes lies near a change of the clock here, so that the year is the same.
-    for more in ["", ",season-running-sums.window-after-a-clock-change=last-672-hours"] {
+    // The sums over the last 672 hours are added up apart. No day on which a season changes lies near a change of the clock here, except for the airport, so that the year is the same.
+    for more in ["", ",season-running-sums.window-after-a-clock-change=last-672-hours"].into_iter().take(if name == "airport" { 1 } else { 2 }) {
         let rules = s.desk.rules(&format!("specification{rule}{more}")).unwrap();
         let a = s.desk.building(s.place, rules, &v, &[], false).unwrap();
         println!("{name}{more}: {:?}", &a[..5]);
@@ -210,6 +210,8 @@ fn a_private_sports_hall() {
 #[test]
 fn a_shop() {
     other("shop", 0.0);
+    // With a large sales area the rule for single rooms changes nothing.
+    other_by("shop", 0.0, DAYLIGHT_BY_ROOM);
 }
 
 /// Use 6: the blinds of the offices, with other people to move them.
@@ -222,6 +224,85 @@ fn a_library() {
 #[test]
 fn changing_rooms() {
     other("changing-rooms", 0.0);
+}
+
+/// Use 22: many people from early to late on every day, and no holidays. The windows open for a tenth of their area. With 0.3 open windows make a difference in the
+/// temperature larger from hour to hour, in spring and summer: a change of 1e-13 in the leaks is then one of 1e-5 in the cooling, and one of 1e-4 in the DH.
+#[test]
+fn an_airport() {
+    other("airport", 0.0);
+}
+
+/// Use 11, and 10 with fewer kinds of rooms: what surrounds the bedrooms of a hotel, without the nights.
+#[test]
+fn a_hotel_by_day() {
+    other("hotel-by-day", 1.0);
+}
+
+/// Use 21: 21 °C by day, and rooms in which many lamps are needed.
+#[test]
+fn a_health_establishment_by_day() {
+    other("health-by-day", 0.0);
+}
+
+/// Use 23: a hall of large volume where much is made and nobody needs more than 15 °C.
+#[test]
+fn a_workshop() {
+    other("workshop", 0.0);
+}
+
+/// Use 9, and 8 with less air and hot water: people at night only, whose shutters and windows are those of homes, and no air between the storeys. Half of a window is in reach at night where there is noise.
+#[test]
+fn a_hotel_by_night() {
+    other("hotel", 1.0);
+}
+
+/// Use 19: people at every hour, 21 °C, and 0.35 of the light at night.
+#[test]
+fn a_care_home() {
+    other("care-home", 0.0);
+}
+
+/// Use 20: the shutters of its nights have a family of their own (Figure 34, p. 195), and air crosses the zone (Table 22, p. 144), which it does not in the uses 8, 9 and 19.
+#[test]
+fn a_hospital_by_night() {
+    other("hospital", 1.0);
+}
+
+/// The last week of December at one half, as the workbook has it. `holidays` is the year of the same timetables with that week closed, and `whole-week` that of `a_workshop`.
+#[test]
+fn a_week_of_one_half() {
+    let mut s = site();
+    let all = read("tests/other-uses.json");
+    let times = all.get("buildings").unwrap().get("workshop").unwrap().get("timetables").unwrap();
+    // The week has 1 in the file. `there` and `comfort` are what it gets in p_occ, and in p_ch and p_fr.
+    let mut with = |there: f64, comfort: f64| {
+        let mut t = times.clone();
+        for (name, x) in [("p_occ", there), ("p_ch", comfort), ("p_fr", comfort)] {
+            set_the_last_week(&mut t, name, x);
+        }
+        s.desk.timetables(&t.text()).unwrap()
+    };
+    let (whole, half, closed) = (with(1.0, 1.0), with(0.5, 0.5), with(0.0, -1.0));
+    let g = office(&s, &[("production-area", 0.8, 0.5), ("office", 0.2, 0.8)]);
+    let mut year = |times: usize, option: &str| {
+        let rules = s.desk.rules(&format!("specification{option}")).unwrap();
+        s.desk.building(s.place, rules, &building(&[zone(24, times, &[g.clone()])]), &[], false)
+    };
+    assert!(year(half, "").unwrap_err().contains("half-a-week"));
+    assert_eq!(year(half, ",zone-schedules.half-a-week=whole-week").unwrap(), year(whole, "").unwrap());
+    assert_eq!(year(half, ",zone-schedules.half-a-week=holidays").unwrap(), year(closed, "").unwrap());
+    assert!(year(whole, "").unwrap()[0] > year(closed, "").unwrap()[0] + 0.1);
+}
+fn set_the_last_week(times: &mut Json, name: &str, x: f64) {
+    fn at<'a>(v: &'a mut Json, k: &str) -> &'a mut Json {
+        let Json::Obj(l) = v else { panic!() };
+        &mut l.iter_mut().find(|e| e.0 == k).unwrap().1
+    }
+    let Json::Arr(months) = at(at(at(times, "tables"), name), "year") else { panic!() };
+    let Json::Arr(weeks) = &mut months[11] else { panic!() };
+    assert_eq!(weeks[3].num(), Some(1.0));
+    weeks[3] = Json::Num(x);
 }
 
 /// Flats above an office: `bbio-of-a-zone-or-building` takes the mean by reference area, and the zones do not touch each other.
@@ -256,7 +337,8 @@ fn what_is_refused() {
         assert!(e.contains(why), "{e}");
     };
     refused(3, 0, &g, "timetables of homes");
-    refused(22, offices, &g, "does not calculate use 22");
+    refused(0, offices, &g, "does not calculate use 0");
+    refused(8, offices, &g, "no rooms of the kind");
     refused(3, offices, &bath, "no rooms of the kind sports-hall");
     refused(3, offices, &much, "more than the whole group");
 }

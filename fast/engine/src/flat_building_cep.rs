@@ -1383,9 +1383,13 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
             Running::new(rules, Calc::ThC, g, &nets, &taps)
         })
         .collect();
-    // The groups that each serves with either service, one network after the other, with their part of the floor of that network, and then all of them (Eqs. 988 and 989).
+    // Eq. 890 (p. 593): the floor area that the pipes to a group serve, without the part of what stands beside them. For heating the parts are those of the heat that is asked for,
+    // `Rat_eff_ch / (1 - P_per)`, which are those of `Rat_eff_ch` if the emitters of a group lose the same part behind them.
+    let warmed_area = |k: usize| area(&k) * parts[k].asked / parts[k].heat.asked;
+    let cooled_area = |k: usize| area(&k) * parts[k].first_cools()[0];
+    // The groups that each serves with either service, one network after the other, with their part of that network: for heating by the floor that it serves, for hot water by the whole floor. Then all of them by their floor (Eqs. 988 and 989).
     let shares = |l: &[usize]| beside::shares_of_floor(l, host, |k| area(&k));
-    let served: Vec<[Vec<(usize, f64)>; 3]> = b.generations.iter().enumerate().map(|(m, g)| [g.heat.iter().flat_map(|h| &h.nets).flat_map(|n| shares(&n.pipes.groups)).collect(), g.water.iter().flat_map(|w| &w.0).flat_map(|l| shares(&l.groups)).collect(), {
+    let served: Vec<[Vec<(usize, f64)>; 3]> = b.generations.iter().enumerate().map(|(m, g)| [g.heat.iter().flat_map(|h| &h.nets).flat_map(|n| beside::shares_of_pipes(&n.pipes.groups, host, |k| area(&k), warmed_area)).collect(), g.water.iter().flat_map(|w| &w.0).flat_map(|l| shares(&l.groups)).collect(), {
         // With those that its heat pump cools.
         let mut all = coils_of(g);
         for c in b.coolers.iter().filter(|c| c.with == Some(m)) {
@@ -1399,9 +1403,6 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
         warmed.retain(|k| building_of[at[*k]] == b.buildings.of_generation[m]);
         shares(&warmed).into_iter().map(|(k, share)| (k, share * g.warms)).collect()
     }]).collect();
-    // Eq. 890 (p. 593): the floor area that the pipes to a group serve, without the part of what stands beside them.
-    let warmed_area = |k: usize| area(&k) * parts[k].asked / parts[k].heat.asked;
-    let cooled_area = |k: usize| area(&k) * parts[k].first_cools()[0];
     let mut beside = b.beside.clone();
     let mut others: Vec<beside::Running> = beside.iter_mut().map(|b| beside::Running::new(x, Calc::ThC, b)).collect();
     let mut first: Vec<Given> = plants.iter_mut().map(|p| p.before()).collect();
@@ -1425,7 +1426,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
 
     let pipes_of = |c: &Cooler| c.rooms.iter().flat_map(|s| &s.pipes.groups).filter_map(|k| parts[*k].cold_pipes.map(|p| p.0)).collect::<Vec<CoolingPipes>>();
     let mut coolers: Vec<Cooling> = b.coolers.iter().map(|c| Cooling::new(rules, c, &pipes_of(c))).collect();
-    let cooled_rooms: Vec<Vec<Vec<(usize, f64)>>> = b.coolers.iter().map(|c| c.rooms.iter().map(|s| shares(&s.pipes.groups)).collect()).collect();
+    let cooled_rooms: Vec<Vec<Vec<(usize, f64)>>> = b.coolers.iter().map(|c| c.rooms.iter().map(|s| beside::shares_of_pipes(&s.pipes.groups, host, |k| area(&k), cooled_area)).collect()).collect();
     // The cooler that is the first heat pump of each generation, and the generations and coolers on each source.
     let also_cools: Vec<Option<usize>> = (0..makers.len()).map(|m| b.coolers.iter().position(|c| c.with == Some(m))).collect();
     let mut sources = b.sources.clone();
