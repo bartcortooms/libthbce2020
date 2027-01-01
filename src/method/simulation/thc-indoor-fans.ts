@@ -56,3 +56,10 @@ export function coilsOfHour(fans: IndoorUnitFans, needs: IndoorFanNeeds, meanAir
     return { share, coil: modulatedCoil(wattHours(needs.cold * share), meanAirC, previousAirDensity * airM3PerHour / 3600) };
   });
 }
+
+/** AMB-271, Eqs. 828 and 837: the cold for drying of each generation, that of its own coils. Undefined where the coils name none: coils at 9 °C dry by their part of the need. */
+export function dryingOfGenerations({ modulatedCoils = [] }: IndoorUnitFans, ofRooms: readonly number[]): ReadonlyMap<string, number> | undefined {
+  const sums = new Map<string, number>();
+  for (const [i, { generationId }] of modulatedCoils.entries()) if (generationId !== undefined) sums.set(generationId, (sums.get(generationId) ?? 0) + ofRooms[i]!);
+  return sums.size > 0 ? sums : undefined;
+}

@@ -1,5 +1,5 @@
 /** REQ-066: §8.17 generation-owned operating water scalar and Eq983 admission. */
-import { type Celsius, type WattHours, celsius } from '../../utils/units.js';
+import { type Celsius, type WattHours } from '../../utils/units.js';
 
 export type HydraulicHeatingGenerationControl =
   | { readonly kind: 'CONSTANT'; readonly constantWaterC: Celsius;
@@ -53,6 +53,6 @@ export function selectHydraulicHeatingTemperature(input: HydraulicHeatingTempera
     } else { selected = input.networkMeanC; source = 'NETWORK_MEAN'; }
   } else throw new Error('Hydraulic generation management must be explicit constant or network-following.');
   return { generationId: input.generationId, endHour: input.endHour,
-    operatingWaterC: celsius(selected), source,
-    next: { generationId: input.generationId, endHour: input.endHour, operatingWaterC: celsius(selected) } };
+    operatingWaterC: selected, source,
+    next: { generationId: input.generationId, endHour: input.endHour, operatingWaterC: selected } };
 }

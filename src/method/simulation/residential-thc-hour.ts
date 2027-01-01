@@ -47,7 +47,7 @@ import type { DhBayOpeningState } from '../core/ventilation/dh-bay-opening-contr
 import { VENTILATION_CONSTANTS } from '../core/ventilation/types.js';
 import { bbioCalculatedWater, type BbioCalculatedWater, calculateDhMoistureHour, type DhMoistureHourInput } from '../core/thermal-model/dh-moisture.js';
 import { calculateDryingOfRooms } from '../core/thermal-model/air-drying.js';
-import { coilsOfHour, indoorFanElectricity } from './thc-indoor-fans.js';
+import { coilsOfHour, dryingOfGenerations, indoorFanElectricity } from './thc-indoor-fans.js';
 import { askedOfAirGenerations, calculateAirGenerationsHour, prepareAirGenerations, startOfAirGenerations, type AirGenerationCarry } from '../core/generation/air-to-air-generations.js';
 import { calculateAirToAirGroupHour, prepareAirToAirGroup } from '../core/generation/air-to-air-group.js';
 import { loopLossOf, prepareInstantaneousPipes } from '../core/thermal-model/hot-water-loop.js';
@@ -1763,8 +1763,9 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
       // REQ-089: the cooling generation and its successors (`closeCooledGroupHour`); θaval,fr is the group's θi,moy (Eq1013).
       const meanAirC = kelvinToCelsius(heating.meanTemperatures.air);
       if (reversible !== undefined && (cooledOpening === undefined || groupCooling === undefined)) throw new Error('Th-C reversible hour requires its cooled group.');
+      const dryingOfAir = indoorFans === undefined || dried === undefined ? undefined : dryingOfGenerations(indoorFans, dried.ofRooms);
       const askedOfAir = airGenerations === undefined || fanNeeds === undefined ? [] : askedOfAirGenerations(airGenerations, state.airGenerations!, { homes: airMachines?.homes ?? 1, areaM2: group.area * (airMachines?.homes ?? 1),
-        airC: meanAirC, fresh: { heating: asked.heating, cooling: fanNeeds.cold + (dried?.dryingEnergy ?? 0) }, authorized: { heating: fanNeeds.heatingAuthorized, cooling: fanNeeds.coolingAuthorized } });
+        airC: meanAirC, fresh: { heating: asked.heating, cooling: fanNeeds.cold + (dryingOfAir === undefined ? dried?.dryingEnergy ?? 0 : 0) }, ...(dryingOfAir === undefined ? {} : { drying: dryingOfAir }), authorized: { heating: fanNeeds.heatingAuthorized, cooling: fanNeeds.coolingAuthorized } });
       // AMB-271: all groups of the zone ask in the same hour, also one whose units share no generation.
       const othersOfAir = airMachines === undefined ? [] : yield* askAirGenerations(askedOfAir, heating.finalState.air);
       const airHour = airGenerations === undefined ? undefined : calculateAirGenerationsHour(airGenerations, askedOfAir, othersOfAir, { endHour: hour, outdoorAirC: climate.temperature, seasonOf: thcEffectiveSeasonType });

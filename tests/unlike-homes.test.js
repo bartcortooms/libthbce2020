@@ -1,6 +1,7 @@
 // AMB-372: homes of one group with different equipment: gas boilers of several sorts, and electric heaters with an electric tank.
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, importRseeEnergy, siteOf, simulate, teachingClimate } from 'libthbce2020'
+import { expectSameInFast } from './fast-beside-library.js'
 import { codes, component, electricTank, heatedByGas, replaced, run, study, unlikeFlats } from './rsee-homes.js'
 import { clone } from './water-heater-groups.js'
 
@@ -75,7 +76,7 @@ describe('a study file with different equipment in the homes of one group', () =
   }, 120000)
 
   it('adds up all homes, each with its part', async () => {
-    const report = await run(imported(unlikeFlats({ pipes: 0 })).declaration), { annual } = report.finalEnergy.detail
+    const { declaration } = imported(unlikeFlats({ pipes: 0 })), report = await run(declaration), { annual } = report.finalEnergy.detail
     expect([report.dh.status, report.cep.status]).toEqual(['computed', 'computed'])
     const sorts = annual.sortsOfHomes, total = pick => sorts.reduce((sum, item) => sum + pick(item), 0)
     expect(sorts).toHaveLength(4)
@@ -92,6 +93,7 @@ describe('a study file with different equipment in the homes of one group', () =
     // Without pipes the tank does not depend on the rooms, so it uses what each of four equal ones uses (Eqs. 1952 and 1960).
     const all = await run(imported(replaced(electricTank(study(4, { usage: 2 })), /<l_vc_2nd_e>8</g, '<l_vc_2nd_e>0<')).declaration)
     expect(tank.electricity / all.finalEnergy.detail.annual.electricity.consumed.ecs).toBeCloseTo(0.25, 9)
+    await expectSameInFast(report, declaration)
   }, 120000)
 
   it('warms the rooms with the tanks of some homes', async () => {

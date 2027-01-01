@@ -491,3 +491,9 @@ export function weatherOf(climate, scenario = 'Th-BC') {
   return year
 }
 export const hasColdWater = climate => Number.isFinite(climate.hour('Th-BC', 0).coldWaterC)
+
+/** Lists that may be left out, up to the last one with something in it. One with `numbers` is more than a list, and nothing of it is 0. */
+export function upToLast(...lists) {
+  const filled = lists.findLastIndex(of => of.numbers || of.length > 0)
+  return lists.slice(0, filled + 1).flatMap(of => of.numbers ?? list(of))
+}

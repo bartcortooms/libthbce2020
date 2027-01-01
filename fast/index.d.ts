@@ -26,7 +26,6 @@ export type FastRefusalCode =
   | 'VENTILATION'
   | 'EQUIPMENT'
   | 'COOLING'
-  | 'ALTITUDE'
   | 'FANS'
   | 'OPENING'
   | 'UNKNOWN_FIELD'
