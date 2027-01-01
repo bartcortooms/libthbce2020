@@ -161,6 +161,8 @@ export interface Figures {
   makeUp?: MakeUp | undefined
   /** The DH of each part of a building in parts. `values.dh` is then the highest. */
   dhOf?: readonly (number | undefined)[] | undefined
+  /** The Bbio and the Cep of the part on screen of a building with several uses, where the fast calculation gave them. `values` has those of the building. */
+  ofPart?: Partial<Record<AnyFigure, number>> | undefined
   /** These are of the fast calculation, and not of the library. */
   fast?: true
   /** The method counts this Cep too low: see `tooLowWords`. */

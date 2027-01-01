@@ -16,10 +16,10 @@ export const hourColumnsCep = ['heatingAuthorized', 'season', 'openAreaM2', 'air
   'coolingAuthorized', 'coolingW', 'coolingWh']
 
 /** The prepared building and declarations for the Cep of a full study. */
-/** `ofGroup`: the plan of a group that knows the others of its zone. */
-export function preparedCep(study, ofGroup) {
+/** `ofGroup`: the plan of a group that knows the others of its zone. `withUses`: its plant serves other uses, which are calculated beside it. */
+export function preparedCep(study, ofGroup, withUses = false) {
   const plan = ofGroup ? { ...lib.planOf(study), plan: ofGroup } : lib.planOf(study)
-  refuseWithUses(plan)
+  if (!withUses) refuseWithUses(plan)
   const prepared = plan.kind === 'house' ? ofPermit(plan) : officesOf(plan)
   refuse(!(prepared?.thc || prepared?.equipment) || !prepared.building, 'NOT_PREPARED')
   refuse(!study.climate.available.thc || !hasColdWater(study.climate), 'NO_WEATHER')

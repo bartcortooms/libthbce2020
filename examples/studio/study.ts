@@ -149,8 +149,11 @@ function onItsWay(key: Judged): Pick<Bar, 'value' | 'waits'> {
   if (!isMade(fig)) return { value: undefined }
   const value = knownFor(state.inputs, state.files, fig)?.values[key],
     about = estimateOf(fig)?.values[key]
-  return { value, waits: about === undefined ? 'long' : { estimate: roughly(key, about), to: about } }
+  return { value, waits: waitsFor(key, about) }
 }
+/** How far our figure is, and about what it will be. */
+const waitsFor = (key: Judged, about: number | undefined): NonNullable<Bar['waits']> =>
+  about === undefined ? 'long' : { estimate: roughly(key, about), to: about }
 /** On a phone the explanation is in the sheet of the house. Beside the picture it is already there. */
 function toWhy() {
   if (phone()) go({ sheet: 'house', panel: '' })
@@ -173,7 +176,7 @@ function barsOfParts(study: OpenedStudy, alone: boolean): Bar[] {
       own: Bar = {
         name: L('Notre calcul', 'Our calculation'),
         value: computed(measure) ? measure.value : run ? undefined : told?.[part],
-        ...(late && isMade('dh') ? { waits: 'long' } : {}),
+        ...(late && isMade('dh') ? { waits: waitsFor('dh', estimateOf('dh')?.dhOf?.[part]) } : {}),
         none: late ? '…' : '–',
         digits: digits.dh
       },
@@ -231,11 +234,11 @@ function barsOfUse(
 ): Bar[] {
   const { values, limits } = printed(file),
     list = ofUses(fig, file, run),
-    own = ({ key, unit }: OfUse, from: OfUse['part']): Bar => ({
+    about = estimateOf(fig),
+    own = ({ key, unit }: OfUse, from: OfUse['part'], estimate: number | undefined): Bar => ({
       name: L('Notre calcul', 'Our calculation') + unit,
       value: from?.value,
-      // The fast calculation has no Bbio or Cep of such a building.
-      ...(!run && isMade(fig) ? { waits: 'long' } : {}),
+      ...(!run && isMade(fig) ? { waits: waitsFor(key, estimate) } : {}),
       none: run ? '–' : late,
       parts: from?.parts,
       digits: digits[key]
@@ -252,9 +255,9 @@ function barsOfUse(
               digits: digits[item.key]
             }
           ]),
-      own(item, item.building)
+      own(item, item.building, about?.values[item.key])
     ]),
-    [chosen, ...others] = list.map(item => own(item, item.part))
+    [chosen, ...others] = list.map(item => own(item, item.part, about?.ofPart?.[item.key]))
   return [
     { ...first, over: h('b', L('Le bâtiment entier', 'The whole building')) },
     ...rest,

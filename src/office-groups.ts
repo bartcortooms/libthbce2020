@@ -130,9 +130,9 @@ export function checkedOffices(studies: readonly Study[], { hall, houses }: Pick
 }
 
 const alongside = <R extends { readonly endAir: Kelvin }>(ids: readonly string[], years: readonly GroupYear<R>[]) => years.map((year, i) => ({ groupId: ids[i]!, homes: 1, year, endAir: ({ endAir }: R) => endAir, within: <T>(body: () => T) => body() }))
-/** @internal Begins the years of all groups of a zone for one figure and stops after the first hour, as `startYear` does for one study. The Cep needs the DH too, for the lump sum for cooling. */
-export function startOffices(studies: readonly Study[], options: Pick<GroupsOptions, 'hall' | 'houses'>, indicator: 'dh' | 'cep'): void {
-  const declared = checkedOffices(studies, options, indicator === 'cep'), among = sharedBy(declared, false), ids = declared.map(study => groupOf(study).id)
+/** @internal Begins the years of all groups of a zone for one figure and stops after the first hour, as `startYear` does for one study. The Cep needs the DH too, for the lump sum for cooling. `beyond`: as in `simulateOfficeGroups`. */
+export function startOffices(studies: readonly Study[], options: Pick<GroupsOptions, 'hall' | 'houses'>, indicator: 'dh' | 'cep', beyond?: SharedByUses): void {
+  const declared = checkedOffices(studies, options, indicator === 'cep'), among = sharedBy(declared, false, beyond), ids = declared.map(study => groupOf(study).id)
   const members = studies.map((study, i) => {
     const state = planOf(study)
     if (state.kind !== 'bioclimatic' || state.office === undefined) throw new Error('A study without equipment has no DH and no Cep.')
