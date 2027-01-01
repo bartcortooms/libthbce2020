@@ -1,13 +1,13 @@
 //! Hot water and heating of a house as numbers, for `flat_dh.rs`. `../bridge/plant.js` writes them, in the same order.
 
 use crate::computers::Computers;
-use crate::solar::plane;
+use crate::solar::{plane, Masks};
 use crate::solar_water::{Collectors, SolarTankData, SolarWater};
 use crate::fans::{FanControl, FanUse, Fans, Proven};
 use crate::balanced::Balanced;
 use crate::emitters::{CoolingClock, Programmer};
 use crate::gas_water::GasHeater;
-use crate::flat::{Reader, R};
+use crate::flat::{trees, Reader, R};
 use crate::air::Inlets;
 use crate::boiler::{Boiler, Flue, Fuel, Loading};
 use crate::buffer::Buffer;
@@ -249,13 +249,17 @@ fn water_of_a_tank(r: &mut Reader, kind: usize, ground: Option<&Ground>) -> R<Wa
     })
 }
 
-/// A solar water heater for one home that was tested as a whole.
+/// A solar water heater for one home that was tested as a whole. Behind the numbers of the tank stands 0 without collectors, 1 with them or 2 with obstacles before them too. Then m², AC* in m² and UC* in W/(m²·K), W of the pump, and their direction and slope in degrees.
+/// With 2 follow the distant obstacles, `shading-by-horizon` (pp. 49 and 50), which page 34 applies to collectors of any slope: the height of the horizon in degrees in 36 sectors around the collectors, in the order of `flat::masks`, and the list of trees as there.
+/// Fins and overhangs shade no collector (p. 34). Solar panels come in as Wh of each hour, with the shade already in them.
 fn solar_water(r: &mut Reader) -> R<SolarWater> {
     let [litres, ua, f_aux, exchanger, hysteresis, power, theta_max, departure] = r.list()?;
     let data = SolarTankData { litres, ua, f_aux, exchanger, hours: hours(r)?, hysteresis, power, theta_max, departure };
-    let collectors = if r.flag()? {
+    let kind = r.index(2)?;
+    let collectors = if kind > 0 {
         let [area, a_star, u_star, pump, alpha, beta] = r.list()?;
-        Some(Collectors::of_a_kit(area, a_star, u_star, pump, plane(alpha, beta)))
+        let masks = if kind == 2 { Masks { horizon: Some(r.list::<36>()?.to_vec()), leaves: trees(r)?, ..Masks::default() } } else { Masks::default() };
+        Some(Collectors { masks, ..Collectors::of_a_kit(area, a_star, u_star, pump, plane(alpha, beta)) })
     } else {
         None
     };

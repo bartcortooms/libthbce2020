@@ -2673,3 +2673,18 @@ fn timed(name: &str, mut f: impl FnMut()) {
     t.sort_by(f64::total_cmp);
     println!("{name}: {:.2} ms", t[4]);
 }
+
+/// A solar water heater whose collectors have no obstacle before them, a flat horizon, a hill all around, and one that stands there only for a part of the year, as the trees do.
+/// Behind a hill of 90° only the sky and the ground are left.
+#[test]
+fn collectors_behind_a_hill() {
+    let mut s = conventional();
+    let rooms = Rooms::of(&s);
+    let hill = |height: f64| joined(&[&[height; 36], &[0.0]]);
+    let trees = joined(&[&[0.0; 36], &[1.0, -1.0, 9000.0], &[90.0; 36]]);
+    let [open, flat, closed, seasonal] = [(1.0, vec![]), (2.0, hill(0.0)), (2.0, hill(90.0)), (2.0, trees)].map(|(kind, more)| rooms.own(&mut s, &common::home_with_collectors(kind, &more)));
+    println!("hot water with collectors: {} open, {} behind a hill", open[5], closed[5]);
+    assert_eq!(open, flat);
+    assert_eq!(closed, seasonal);
+    assert!(closed[5] > open[5] + 1.0);
+}
