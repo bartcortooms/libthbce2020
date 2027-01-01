@@ -1,4 +1,4 @@
-//! Rules that are not in the text, with values worked out by hand: `TANK_REFILLED_COLD`, `WOOD_BOILER_LOSS_OF_2012`, `DRAW_BY_THE_SECOND_TANK` and `WINDOWS_IN_HEATING_SEASON`. `energy.rs` has years.
+//! Rules that are not in the text, with values worked out by hand: `TANK_REFILLED_COLD`, `WOOD_BOILER_LOSS_OF_2012`, those of gas boilers, `DRAW_BY_THE_SECOND_TANK` and `WINDOWS_IN_HEATING_SEASON`. `energy.rs` has years.
 
 mod common;
 use common::near;
@@ -31,7 +31,7 @@ fn a_tank_behind_a_loop_refilled_cold() {
     let zones = |rules: &Rules, calc: Calc, kind: LoopKind| {
         let pipes = Loop { groups: vec![0], kind, u: 1.0, inside: 10.0, outside: 0.0, b: 1.0, pump: 30.0, stops: false, own_heater: false, modules: None };
         let g = Generation { place: Place::Inside, heat: None, water: Some((vec![pipes], WaterBy::Element(tank(200.0), 1e-9))), tanks: 1.0, machines_for_a_tank: 1.0, warms: 1.0, plate: None, buffer: None, in_turn: true, heaters: vec![] };
-        let mut run = Running::new(rules, calc, &g, &[], &[48.0]);
+        let mut run = Running::new(rules, calc, true, &g, &[], &[48.0]);
         let asks = Asking { water: vec![(C_W * 2400.0 - 255.0, true)], ..Default::default() };
         let y = run.hour(&asks, &Outside { theta_e: 5.0, theta_cw: 10.0, hleg_deb: 12 }, None, &mut []).unwrap();
         near(y.water, C_W * 2400.0 - if kind == LoopKind::Loop { 0.0 } else { 255.0 }, 1e-12);
@@ -53,7 +53,7 @@ fn a_tank_behind_a_loop_refilled_cold() {
 fn the_loss_of_a_wood_boiler_of_2012() {
     let wood = |kw: f64, loss: f64| Boiler::of_wood(Fuel::Pellets, Loading::ByItselfWithFan, [kw, -1.0, -1.0, -1.0, loss, -1.0, -1.0, -1.0], Flue::Fan).unwrap();
     let at_rest = |b: &Boiler, amb: f64| {
-        let ask = |q| BoilerInput { heats: true, makes_water: false, q_req_ecs: 0.0, q_req_ch: q, theta_ecs: 0.0, theta_ch: 50.0, theta_amb: amb, aut_ch: true, inside: true, full_load: false, one_line: false, loss_at_70: false };
+        let ask = |q| BoilerInput { heats: true, makes_water: false, q_req_ecs: 0.0, q_req_ch: q, theta_ecs: 0.0, theta_ch: 50.0, theta_amb: amb, aut_ch: true, inside: true, one_line: false, loss_at_70: false };
         let mut s = BoilerState::default();
         b.hour(&ask(5000.0), &mut s).unwrap();
         b.hour(&ask(0.0), &mut s).unwrap().fuel_ch
@@ -74,7 +74,7 @@ fn equal_wood_boilers() {
     let of = |kw: f64| Boiler::of_wood(Fuel::Pellets, Loading::ByItselfWithFan, [kw, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0], Flue::Fan).unwrap();
     let run = |b: &Boiler, asks: [f64; 2]| {
         let mut s = BoilerState::default();
-        asks.map(|q| b.hour(&BoilerInput { heats: true, makes_water: true, q_req_ecs: 0.2 * q, q_req_ch: q, theta_ecs: 60.0, theta_ch: 50.0, theta_amb: 20.0, aut_ch: true, inside: true, full_load: false, one_line: false, loss_at_70: false }, &mut s).unwrap())
+        asks.map(|q| b.hour(&BoilerInput { heats: true, makes_water: true, q_req_ecs: 0.2 * q, q_req_ch: q, theta_ecs: 60.0, theta_ch: 50.0, theta_amb: 20.0, aut_ch: true, inside: true, one_line: false, loss_at_70: false }, &mut s).unwrap())
     };
     let three = of(20.0).with_the_loss_of_2012().times(3.0);
     near(run(&three, [15000.0, 0.0])[1].fuel_ch, 3.0 * 512.905, 1e-5);
@@ -151,4 +151,53 @@ fn the_rest_room_of_a_primary_school() {
         assert_eq!(of(&old, usage, room, presence), of(&new, usage, room, presence));
     }
     assert_eq!(conventional_lamps(&old, 4, 5, 1.0, 0.5), conventional_lamps(&new, 4, 5, 1.0, 0.5));
+}
+
+/// Four hours of a boiler of 20 kW with both rules for gas boilers, each alone and together. HOT_WATER_AT_FULL_LOAD and BOILER_ELECTRICITY_ON_ONE_LINE are on. Each row: fuel for hot water and for heating,
+/// electricity, and heat to the air around it, Wh. The losses are what the fuel has over the heat. By hand, hour C with the efficiency: 40 °C is 93.405405 % at full and 95.738739 % at part load, full load 21228.5 W, and 12000 W are at 95.738739 - 6000 / 21228.5 · 2.333333 = 95.079244 %, so 621.05 W are lost.
+#[test]
+fn the_rules_of_gas_boilers() {
+    let boiler = Boiler::of([20.0, 6.0, 88.0, 97.0, 40.0, 4.0, 50.0, 50.0], Flue::Fan).unwrap().with_lowest_water(24.0).unwrap();
+    let hours = [(false, [1000.0, 50.0], [0.0, 20.0]), (true, [1000.0, 50.0], [3000.0, 45.0]), (true, [0.0, 20.0], [12000.0, 40.0]), (true, [0.0, 20.0], [1500.0, 26.0])];
+    let run = |b: &Boiler, (season, water, rooms): (bool, [f64; 2], [f64; 2])| {
+        let i = BoilerInput { heats: true, makes_water: true, q_req_ecs: water[0], q_req_ch: rooms[0], theta_ecs: water[1], theta_ch: rooms[1], theta_amb: 20.0, aut_ch: season, inside: true, one_line: true, loss_at_70: false };
+        b.hour(&i, &mut BoilerState::default()).unwrap()
+    };
+    let (heat, in_use) = ("BOILER_HEAT_BY_SERVICE=closest", "BOILER_EFFICIENCY_IN_USE=closest");
+    let full = "HOT_WATER_AT_FULL_LOAD=closest";
+    let with = |names: &[&str]| {
+        let mut r = Rules::default();
+        names.iter().map(|n| n.split_once('=').unwrap()).for_each(|(k, v)| r.set(k, v).unwrap());
+        r
+    };
+    let expected = [
+        [[1017.327066, 0.0, 6.2, 43.713043], [1017.327066, 0.0, 6.2, 99.982609], [1022.460663, 0.0, 6.20952, 45.402479], [1022.460663, 0.0, 6.20952, 104.191917]],
+        [[979.24011, 2869.589407, 12.729032, 94.389261], [979.24011, 2869.589407, 12.729032, 133.519696], [983.477577, 2863.090586, 12.773525, 93.680723], [983.477577, 2863.090586, 12.773525, 134.927773]],
+        [[0.0, 11443.377088, 29.838298, 240.482868], [0.0, 11443.377088, 29.838298, 240.482868], [0.0, 11370.315856, 30.002778, 216.317958], [0.0, 11370.315856, 30.002778, 216.317958]],
+        [[0.0, 1391.440697, 7.1625, 20.512252], [0.0, 1391.440697, 7.1625, 20.512252], [0.0, 1378.96426, 7.164876, 16.359975], [0.0, 1378.96426, 7.164876, 16.359975]],
+    ];
+    for (k, names) in [vec![full], vec![full, heat], vec![full, in_use], vec![full, heat, in_use]].iter().enumerate() {
+        let rules = with(names);
+        for (hour, rows) in hours.into_iter().zip(&expected) {
+            for calc in [Calc::ThC, Calc::ThD] {
+                let o = run(&boiler.with_rules(&rules, calc, true, false), hour);
+                for (x, y) in [o.fuel_ecs, o.fuel_ch, o.w_ecs + o.w_ch, o.phi_vc].iter().zip(rows[k]) {
+                    assert!((x - y).abs() < 6e-7, "{names:?}: {x} and not {y}");
+                }
+            }
+        }
+    }
+    // Where they do not hold: another use, and in the summer comfort behind a heat pump, where hot water does not run at full load either. In the energy use it does, for every use.
+    let all = with(&[full, heat, in_use]);
+    let text = |calc, homes, behind, names: &[&str]| {
+        let [a, b] = [&all, &with(names)].map(|r| boiler.with_rules(r, calc, homes, behind));
+        for h in hours {
+            assert_eq!(format!("{:?}", run(&a, h)), format!("{:?}", run(&b, h)));
+        }
+    };
+    text(Calc::ThC, false, false, &[full]);
+    text(Calc::ThC, true, true, &[full, heat, in_use]);
+    text(Calc::ThD, false, false, &[]);
+    text(Calc::ThD, true, true, &[]);
+    assert!(boiler.with_lowest_water(-1.0).is_err());
 }
