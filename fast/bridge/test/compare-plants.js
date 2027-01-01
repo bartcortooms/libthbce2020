@@ -1,6 +1,6 @@
 // The fast DH and Cep of homes that share a boiler, a heat pump or a substation, beside the library. All values are invented.
 //
-//   node fast/bridge/test/compare-plants.js [word]     `word` takes only the plants with it in their name, such as `inside`, `network` or `tank`
+//   node fast/bridge/test/compare-plants.js [word] [closest]     `word` takes only the plants with it in their name, such as `inside`, `network` or `tank`. `closest`: with the rules closest to official results
 import { pathToFileURL } from 'node:url'
 import { boilerIn, flatsOf, onHeatNetwork, pumpIn } from '../../../tests/flats-fixture.js'
 import { T, fast } from './compare.js'
@@ -31,7 +31,7 @@ export function homesOnPlant(climate, { kind, inside, tank, equal = 1, apart, ba
     installation.hydraulic.intergroup = PIPES
     hotWater.declaration.primaryNetwork = LOOP
   }
-  Object.assign(generator, { location: inside ? 'HEATED_VOLUME' : 'UNHEATED', count: equal })
+  Object.assign(generator, { location: inside ? 'HEATED_VOLUME' : 'UNHEATED', count: equal, lowestWaterC: 24 })
   if (tank) {
     delete installation.ecsOperatingWaterC
     delete installation.ecsOperatingWaterSource
@@ -47,8 +47,8 @@ export const PLANTS = [false, true].flatMap(inside => [{ kind: 'pump' }, { kind:
 export const nameOf = ({ kind, inside, tank, equal = 1, apart, bare }) => [equal > 1 ? equal + ' × ' + kind : kind, tank && 'tank', apart && 'apart', bare && 'without common pipes', inside ? 'inside' : 'outside'].filter(Boolean).join(' ')
 
 /** The largest difference in the DH of a group, in degree hours, and that in the Cep. */
-export async function comparePlant(plant, climate = T.teachingClimate(T.siteOf(T.exampleCombi()))) {
-  const studies = COUNTS.map((count, i) => homesOnPlant(climate, plant, count, 'group-' + i))
+export async function comparePlant(plant, { closest = false, climate = T.teachingClimate(T.siteOf(T.exampleCombi())) } = {}) {
+  const studies = COUNTS.map((count, i) => homesOnPlant(climate, plant, count, 'group-' + i)).map(study => closest ? T.closestToOfficialResults(study) : study)
   let dh, cep
   try { [dh, cep] = [fast.dhGroups(studies), fast.cepGroups(studies)] } catch (error) { return { refused: error.code ?? 'ERROR', reason: error.message } }
   const report = await T.simulateGroups(studies, { indicators: ['dh', 'finalEnergy', 'cep'] })
@@ -56,5 +56,5 @@ export async function comparePlant(plant, climate = T.teachingClimate(T.siteOf(T
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  for (const plant of PLANTS.filter(plant => nameOf(plant).includes(process.argv[2] ?? ''))) console.log(nameOf(plant), JSON.stringify(await comparePlant(plant)))
+  for (const plant of PLANTS.filter(plant => nameOf(plant).includes(process.argv[2] ?? ''))) console.log(nameOf(plant), JSON.stringify(await comparePlant(plant, { closest: process.argv[3] === 'closest' })))
 }

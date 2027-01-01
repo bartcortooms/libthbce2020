@@ -192,11 +192,17 @@ rules! {
     electric_tank_room: ElectricTankRoom = "ELECTRIC_TANK_ROOM_20C" { Published = "published", Closest = "closest" }
     /// `closest`: the light of halls and stairs in flats, use 2 (`light-of-common-parts`, pp. 502 and 503), is no part of the use of the building. Lifts and car parks keep theirs.
     hall_light: HallLight = "NO_HALL_LIGHT" { Published = "published", Closest = "closest" }
+    /// `closest`, in `boiler.rs`: outside the heating season hot water runs at full load too. In the energy use for every boiler. In the summer comfort only in homes, and not for a boiler behind a heat pump.
     summer_boiler: SummerBoiler = "HOT_WATER_AT_FULL_LOAD" { Published = "published", Closest = "closest" }
     /// §8.23.3 (pp. 808 and 819): a machine on water that heats and cools has one power at rest for all its uses, that of its table for heating. `closest`: in the hours that count for its cooling it has that of its table for cooling.
     /// On a day with both seasons an hour without cold counts for the heating, by `heat-pump-in-an-hour.rest-of-a-reversible-machine`, with the power of the heating.
     rest_while_cooling: RestWhileCooling = "OWN_REST_WHILE_COOLING" { Published = "published", Closest = "closest" }
     boiler_electricity: BoilerElectricity = "BOILER_ELECTRICITY_ON_ONE_LINE" { Published = "published", Closest = "closest" }
+    /// The next two are for a condensing boiler for natural gas in homes, and in the summer comfort not for one behind a heat pump: `Boiler::with_rules`.
+    /// Eq. 1118 (p. 708): what the walls of a boiler in the heated volume give. `closest`: the losses for hot water by the share at rest (Table 121), and those for heating by that at work (Table 122) only in an hour that heats.
+    boiler_heat: BoilerHeat = "BOILER_HEAT_BY_SERVICE" { Published = "published", Closest = "closest" }
+    /// `closest`: its efficiencies and its loss at rest on the lower heating value, the power at part load as entered, a straight line of the efficiency above it, and the lowest temperature of its water as entered: `Boiler::working`.
+    boiler_in_use: BoilerInUse = "BOILER_EFFICIENCY_IN_USE" { Published = "published", Closest = "closest" }
     /// `closest`: what enters a tank behind a loop with a pump is as cold as the cold water, and not mixed with the water that comes back (Eq. 1951, p. 1159). The heat that the loop loses stays asked of the tank.
     tank_refill: TankRefill = "TANK_REFILLED_COLD" { Published = "published", Closest = "closest" }
     /// `closest`: `Boiler::with_the_loss_of_2012`, for a wood boiler without a declared loss at rest.

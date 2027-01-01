@@ -832,18 +832,19 @@ struct Maker<'a> {
 }
 
 impl<'a> Maker<'a> {
-    /// `coils`: the groups behind the ventilation units whose coils it warms. `here`: whether a group is in the building where it stands.
+    /// `coils`: the groups behind the ventilation units whose coils it warms. `here`: whether a group is in the building where it stands. `is_home`: whether it is one of homes.
     /// `parts`: for each group and then for each part of one the pipes in it, and the temperature of its hot water.
-    fn new(rules: &'a Rules, g: &Generation, parts: &[(Option<HeatingPipes>, f64)], host: &[usize], coils: Vec<usize>, area: impl Fn(usize) -> f64, here: impl Fn(usize) -> bool) -> Self {
+    fn new(rules: &'a Rules, g: &Generation, parts: &[(Option<HeatingPipes>, f64)], host: &[usize], coils: Vec<usize>, area: impl Fn(usize) -> f64, here: impl Fn(usize) -> bool, is_home: impl Fn(usize) -> bool) -> Self {
         let nets: Vec<HeatingPipes> = g.heated().iter().filter_map(|k| parts[*k].0).collect();
         let loops = || g.water.iter().flat_map(|w| &w.0);
         let taps: Vec<f64> = loops().map(|l| l.groups.iter().map(|k| parts[*k].1).fold(f64::MIN, f64::max)).collect();
         // Eqs. 988 and 989.
         let shares = |l: &[usize]| beside::shares_of_floor(l, host, &area);
+        let homes = g.groups(&coils).iter().all(|k| is_home(host[*k]));
         let mut all: Vec<usize> = g.groups(&coils).into_iter().map(|k| host[k]).filter(|k| here(*k)).collect();
         all.sort_unstable();
         all.dedup();
-        Maker { run: generation::Running::new(rules, Calc::ThD, g, &nets, &taps), asking: Asking::default(), heated: g.heat.iter().flat_map(|h| &h.nets).flat_map(|n| shares(&n.pipes.groups)).collect(), watered: loops().flat_map(|l| shares(&l.groups)).collect(), all: shares(&all).into_iter().map(|(k, share)| (k, share * g.warms)).collect(), coils }
+        Maker { run: generation::Running::new(rules, Calc::ThD, homes, g, &nets, &taps), asking: Asking::default(), heated: g.heat.iter().flat_map(|h| &h.nets).flat_map(|n| shares(&n.pipes.groups)).collect(), watered: loops().flat_map(|l| shares(&l.groups)).collect(), all: shares(&all).into_iter().map(|(k, share)| (k, share * g.warms)).collect(), coils }
     }
     /// It is on while one of the groups that it heats has a heating season (YEAR.md, the year of summer comfort).
     fn may_heat(&self, gs: &[Group], host: &[usize]) -> bool {
@@ -880,7 +881,7 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
         .zip(x.rooms)
         .map(|((e, s), r)| match (&s.heaters, e) {
             (Heaters::Own { homes, .. }, Some(e)) => {
-                let mut plant = HousePlant::new(rules, Calc::ThD, x.hours, r.usage.schedule, x.climate, e);
+                let mut plant = HousePlant::new(rules, Calc::ThD, r.usage.homes, x.hours, r.usage.schedule, x.climate, e);
                 plant.warms = s.warms;
                 Running::Own(plant, *homes)
             }
@@ -916,7 +917,7 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
         .map(|(g, stands)| {
             let coils: Vec<usize> = g.heat.iter().flat_map(|h| &h.coils).flat_map(|c| places[c.system].1.groups.iter().map(move |s| (c.system, s.group))).map(|(c, group)| places[c].0 + group).collect();
             coils.iter().for_each(|k| piped[*k] = true);
-            Maker::new(rules, g, waters_of, host, coils, area_of, |k| at[k] == *stands)
+            Maker::new(rules, g, waters_of, host, coils, area_of, |k| at[k] == *stands, |k| x.rooms[k].usage.homes)
         })
         .collect();
     let mut sources = building.sources.clone();

@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { compare } from '../fast/bridge/test/compare.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
 import { compareDh, yearsAt } from '../fast/bridge/test/compare-dh.js'
-import { compile, compileDeclaration, compileShape, declaration, exampleAirUnit, exampleExtractWater, exampleGroundCooling, exampleGroundSource, exampleLogs, exampleSolarWater, siteOf, teachingClimate, withBbioProfile, withComfortProfile, withEnergyProfile } from '../dist/index.js'
+import { comparePlant } from '../fast/bridge/test/compare-plants.js'
+import { compile, compileDeclaration, compileShape, declaration, exampleAirUnit, exampleCombi, exampleExtractWater, exampleGroundCooling, exampleGroundSource, exampleLogs, exampleSolarWater, siteOf, teachingClimate, withBbioProfile, withComfortProfile, withEnergyProfile } from '../dist/index.js'
 
 const both = ['published', 'closest']
 /** Each hour from the state of the library: points of Bbio, °C·h or kWh/m². */
@@ -88,6 +89,21 @@ describe('a gas water heater that stands alone', () => {
 
 /** An example house of the library in the climate of the tests. */
 const exampleOf = house => compiled(declaration(compile(house, teachingClimate(siteOf(house)))))
+
+describe('a gas boiler for the rooms and the hot water', () => {
+  // Water as cool as its maker states, which only a rule closest to official results uses.
+  agrees('one in a house', () => {
+    const house = exampleCombi()
+    house.installation.sharedGasHeatingInstallation.generator.lowestWaterC = 24
+    return exampleOf(house)
+  })
+  it('two equal ones for the homes of two groups, closest', async () => {
+    const { dh, cep, refused } = await comparePlant({ kind: 'boiler', equal: 2, inside: true }, { closest: true })
+    expect(refused).toBeUndefined()
+    expect(dh).toBeLessThan(1e-6)
+    expect(cep).toBeLessThan(1e-8)
+  })
+})
 
 describe('a stove for logs beside electric heaters', () => agrees('the example', () => exampleOf(exampleLogs())))
 

@@ -2,7 +2,7 @@ import { captureOwnData, captureOwnedField } from '../core/own-data.js';
 import { validateCeilingFanInstallation, type DhCeilingFanSystem, type DhFanRoom } from '../core/thermal-model/dh-ceiling-fan.js';
 import { captureDhCeilingFanEnsemble, isDhCeilingFanEnsemble, type DhCeilingFanEnsemble } from '../core/thermal-model/dh-ceiling-fan-ensemble.js';
 import { prepareNaturalGasCondensingBoiler, calculateNaturalGasCondensingBoilerHour, type NaturalGasCondensingBoilerHourRequest, type PreparedNaturalGasCondensingBoiler, type NaturalGasCondensingBoilerDeclaration,
-  type NaturalGasCondensingBoilerState, type BoilerElectricityOnOneLine } from '../core/generation/natural-gas-condensing-boiler.js';
+  type NaturalGasCondensingBoilerState, type BoilerElectricityOnOneLine, type BoilerRules } from '../core/generation/natural-gas-condensing-boiler.js';
 import { calculateSharedHpGroupHydraulicHour, deriveUnderfloorIntergroupMaximum, requireSharedHpHydronicPairing,
   type HydronicRadiatorHydraulicCircuit } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import type { DhSingleHydronicRadiatorEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
@@ -62,10 +62,10 @@ export function requireRadiatorsOf(installation: Omit<GasRadiatorHeatingInstalla
 }
 
 /** §8.7 Eq900 / §8.17 Eq983: the mean water temperature at the design point, not a guessed boiler rating. */
-export function prepareGasRadiatorHeating(input: GasRadiatorHeatingInstallation, groupId: string, oneLine?: BoilerElectricityOnOneLine) {
+export function prepareGasRadiatorHeating(input: GasRadiatorHeatingInstallation, groupId: string, oneLine?: BoilerElectricityOnOneLine, rules?: BoilerRules) {
   const installation = captureGasRadiatorHeatingInstallation(input), { generator } = installation;
   requireRadiatorsOf(installation, groupId);
-  return Object.freeze({ installation, boiler: prepareNaturalGasCondensingBoiler(generator, oneLine) });
+  return Object.freeze({ installation, boiler: prepareNaturalGasCondensingBoiler(generator, oneLine, rules) });
 }
 
 /** §8.17.3.5.8: heated heating ambient20°C; unheated location uses actual btherm. */

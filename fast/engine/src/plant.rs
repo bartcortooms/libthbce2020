@@ -298,7 +298,6 @@ fn run_boiler(rules: &Rules, b: &Boiler, e: &Equipment, state: &mut BoilerState,
         theta_amb: e.boiler_place.air(season, false, theta_e),
         aut_ch: season,
         inside: e.boiler_place.is_inside(),
-        full_load: rules.summer_boiler == SummerBoiler::Closest,
         one_line: rules.boiler_electricity == BoilerElectricity::Closest,
         loss_at_70: rules.wood_loss == WoodLoss::At70Degrees,
     };
@@ -316,7 +315,9 @@ fn run_boiler(rules: &Rules, b: &Boiler, e: &Equipment, state: &mut BoilerState,
 }
 
 impl<'a> HousePlant<'a> {
-    pub fn new(rules: &'a Rules, calc: Calc, hours: &'a [Hour], schedule: &'a Schedule, climate: &'a Climate, e: &'a mut Equipment) -> Self {
+    /// `homes`: it serves homes, the uses 1 and 2. Some rules for boilers hold only there.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(rules: &'a Rules, calc: Calc, homes: bool, hours: &'a [Hour], schedule: &'a Schedule, climate: &'a Climate, e: &'a mut Equipment) -> Self {
         let (n, water) = (e.systems.len(), e.first.map_or(50.0, |f| f.1[2]));
         if calc == Calc::ThC {
             if rules.draw_steps == DrawSteps::Closest {
@@ -324,10 +325,9 @@ impl<'a> HousePlant<'a> {
                     tank.in_steps_of_the_second();
                 }
             }
-            if rules.wood_boiler_loss == WoodBoilerLoss::Closest {
-                e.boiler = e.boiler.map(Boiler::with_the_loss_of_2012);
-            }
         }
+        let behind_a_pump = e.systems.iter().any(|s| s.then_boiler) || matches!(&e.water, WaterSource::HeatingPump { tank, .. } | WaterSource::Pump { tank, .. } if tank.backup_asks().is_some());
+        e.boiler = e.boiler.map(|b| b.with_rules(rules, calc, homes, behind_a_pump));
         HousePlant {
             rules, calc, hours, schedule, climate, e,
             months: Default::default(),
