@@ -885,6 +885,30 @@ fn a_buffer_tank_beside_one_for_hot_water() {
     near(off[5], without[5], 0.02);
 }
 
+/// An element of 500 W in the tank of a heat pump, for a half of it and for other parts (p. 1091): as equipment of the home and as a generation.
+#[test]
+fn an_element_for_a_part_of_the_tank_of_a_heat_pump() {
+    let mut s = conventional();
+    let rooms = Rooms::of(&s);
+    let mut year = |second: &[f64]| {
+        let home = common::home_with_a_second_heater(second);
+        let (own, shared) = (rooms.own(&mut s, &home.own), rooms.shared(&mut s, &home));
+        for (a, b) in own[..28].iter().zip(&shared) {
+            near(*a, *b, 1e-9);
+        }
+        own
+    };
+    let half = year(&[1.0, 0.0, 2.0, 3.0, 3.0, 500.0]);
+    let [same, small, large] = [0.5, 0.3, 0.7].map(|part| year(&[5.0, part, 0.0, 2.0, 3.0, 3.0, 500.0]));
+    println!("hot water with an element for 30, 50 and 70 % of the tank: {} {} {}", small[5], half[5], large[5]);
+    assert_eq!(same, half);
+    // By day the element warms the part above it again after a draw. The larger that part, the more.
+    assert!(small[5] < half[5] && half[5] < large[5]);
+    let home = common::home_with_a_second_heater(&[5.0, 1.0, 0.0, 2.0, 3.0, 3.0, 500.0]);
+    let v = rooms.layout(&joined(&[&[1.0, 1.0, 1.0], &home.own, &[0.0]]), &[0.0], &[0.0]);
+    s.refused(&v, "more than nothing of it and less than all");
+}
+
 /// A heat pump that heats, cools and makes hot water, before a buffer tank that it keeps warm all year: as equipment of the home and as a generation.
 /// Its power at rest counts once, by the season (p. 819): in the cooling season alone with the cooling, and without any season with the hot water. Hours without a demand for cold and without hot water show it alone.
 #[test]
@@ -1666,6 +1690,11 @@ fn hot_water_behind_an_exchanger() {
     println!("with a second heater that gives nothing: {before_it:.6} and {alone:.6}, by the text {by_the_text:.6} and {:.6}", looped[5]);
     near(by_the_text, looped[5], 1e-9);
     assert!(before_it != alone && (before_it / alone - 1.0).abs() < 0.01);
+    // For another part of this tank of heating water its zones stay equal (p. 1132), and the draws get more passes, 2 / 0.3 = 6.
+    let part = joined(&[&tank[..8], &[5.0, 0.3, 0.0, 2.0, 3.0, 3.0, 1e-9], &tank[9..]]);
+    let more_passes = with_a_tank(&mut s, &part, 1, &pipes(1.0), &plate(40.0, 15.0)).unwrap()[5];
+    println!("with more passes {more_passes:.6}");
+    assert!((more_passes / by_the_text - 1.0).abs() < 0.01);
     // An exchanger of 5 kW needs warmer water than this tank has, which then owes its heat for more than 12 hours on end (p. 1140).
     let e = with_a_tank(&mut s, &tank, 1, &none, &[10.0, 5.0, 1.0, 1.0, 0.0, 0.3, 40.0, 0.0, 0.0]).unwrap_err();
     assert!(e.starts_with("TANK_OWES_HEAT"), "{e}");

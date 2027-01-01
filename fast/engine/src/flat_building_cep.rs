@@ -155,7 +155,7 @@
 //!      9 as 2 or 6 for n equal machines that warm t tanks: behind the 9 the whole numbers n and t, and then 2 or 6 with its numbers, which stay those of all machines and of the tank as without the 9. Only the rule HOT_WATER_TIME_PER_MACHINE looks at n and t.
 //!      Of the tanks of 8 each gets the same part of the demand. What they use and lose, and the hot water that is missing, is that of all. Together they serve all groups of the list, also of several zones.
 //!
-//!    A tank may have a second heater: an element, or a boiler, in it or in a second tank behind it, as `flat_plant::tank` reads them. With the kinds 2 and 6 and the boiler of 2 and 4 there the second heater of the list below must be a boiler, 1 or 5, 4 must be 1,
+//!    A tank may have a second heater: an element, or a boiler, in it or in a second tank behind it, as `flat_plant::tank` reads them. Where the 10 stands before the kind, the zones of a tank with another part than half stay equal (p. 1132). With the kinds 2 and 6 and the boiler of 2, 4 and 6 there the second heater of the list below must be a boiler, 1 or 5, 4 must be 1,
 //!    and the generation heats rooms: the first heater warms the tank from below, the boiler adds what is missing in it, and then both heat the rooms one after the other (pp. 678 to 681 and 1160 to 1163).
 //!    The kinds 1 and 4 may also have a heat pump as the first heater of the list, and the boiler or the heat network as the second, one after the other: the second then makes the hot water alone, first in the hour, and heats the rooms with what
 //!    is left of it behind the heat pump. That is a hybrid of the kinds 1 and 2 on p. 1431.
@@ -262,7 +262,7 @@ use crate::rules::*;
 use crate::schedule::{appliances, Schedule};
 use crate::seasons::Calc;
 use crate::sunspace::{self, Lit, Sunspace};
-use crate::tank::Exchanger;
+use crate::tank::{Exchanger, Tank};
 use crate::usage::plugs;
 use crate::year::*;
 use crate::zones::{Ground, Walk};
@@ -459,10 +459,12 @@ fn behind(rules: &Rules, r: &mut Reader, usage: u8, area: f64) -> R<Behind> {
     Ok(Behind { by_beside: cooled == 4, coolers: Vec::new(), cold_pipes, cold_links, by_need: None, links, warms: 1.0, asked, heat, cold, programmer, base, by_unit: [warm_air, matches!(cooled, 1 | 6)], by_machine: [warm_machine, cooled == 2], clock, own, pipes, taps, fans, local: Vec::new(), aired })
 }
 
-fn exchanger(r: &mut Reader) -> R<Exchanger> {
+/// A tank with the exchanger of its first heater. `heating_water`: another exchanger beside it makes the hot water.
+fn tank_and_exchanger(r: &mut Reader, heating_water: bool) -> R<(Tank, Exchanger)> {
+    let tank = tank_with(r, heating_water)?;
     let x = Exchanger { zone: r.index(4)?, height: r.num()?, ua: Some(r.num()?) };
-    x.check()?;
-    Ok(x)
+    tank.holds(&x)?;
+    Ok((tank, x))
 }
 
 /// Modules in the homes with their pipes, item 3 of a generation.
@@ -595,22 +597,34 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
             }
             machines_for_a_tank = machines as f64 / warmed as f64;
         }
+        let heating_water = plate.is_some();
         let by = match by {
-            0 => WaterBy::Element(tank(r)?, r.num()?),
-            1 => WaterBy::FirstBoiler(tank(r)?, exchanger(r)?, 0.0),
-            2 => WaterBy::FirstPump(tank(r)?, exchanger(r)?, table(r, Machine::HotWater)?, limits(r, false)?),
-            3 => WaterBy::OwnPump(tank(r)?, exchanger(r)?, pump_use(r, Machine::HotWater)?, None),
+            0 => WaterBy::Element(tank_with(r, heating_water)?, r.num()?),
+            1 => {
+                let (tank, x) = tank_and_exchanger(r, heating_water)?;
+                WaterBy::FirstBoiler(tank, x, 0.0)
+            }
+            2 => {
+                let (tank, x) = tank_and_exchanger(r, heating_water)?;
+                WaterBy::FirstPump(tank, x, table(r, Machine::HotWater)?, limits(r, false)?)
+            }
+            3 => {
+                let (tank, x) = tank_and_exchanger(r, heating_water)?;
+                WaterBy::OwnPump(tank, x, pump_use(r, Machine::HotWater)?, None)
+            }
             4 => WaterBy::Direct(r.num()?),
             5 => WaterBy::Instant(r.num()?),
             6 => {
                 water_from = r.index(7)?;
                 let m = *HOT_WATER_FROM.get(water_from.wrapping_sub(1)).ok_or("CEP-HEATER: hot water from a source needs a number from 1 to 7")?;
-                WaterBy::FirstPump(tank(r)?, exchanger(r)?, table(r, m)?, limits(r, false)?)
+                let (tank, x) = tank_and_exchanger(r, heating_water)?;
+                WaterBy::FirstPump(tank, x, table(r, m)?, limits(r, false)?)
             }
             _ => {
                 let (source, family) = on_a_source(r, on)?;
                 let nominal = r.num()?;
-                WaterBy::OwnPump(tank(r)?, exchanger(r)?, pump_use(r, HOT_WATER_FROM[family - 1])?, Some((source, nominal)))
+                let (tank, x) = tank_and_exchanger(r, heating_water)?;
+                WaterBy::OwnPump(tank, x, pump_use(r, HOT_WATER_FROM[family - 1])?, Some((source, nominal)))
             }
         };
         let behind_modules = loops.iter().any(|l: &Loop| l.modules.is_some());

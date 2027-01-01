@@ -491,10 +491,9 @@ fn prepare(rules: &Rules, shell: &Shell, s: &Systems, climate: &Climate, theta_i
     let taps = s.pipes.losses(shell.area)?;
     let theta = s.pipes.theta;
     let tank = |t: &TankData, x: Option<&Exchanger>| -> Result<Tank, String> {
-        if let Some(x) = x {
-            x.check()?;
-        }
-        Tank::new(&TankData { departure: theta, ..*t })
+        let tank = Tank::new(&TankData { departure: theta, ..*t })?;
+        x.map_or(Ok(()), |x| tank.holds(x))?;
+        Ok(tank)
     };
     let with_boiler = || if boilers == 1 { Ok(()) } else { Err("hot water by a boiler is only supported if the boiler heats the rooms too".to_string()) };
     let water = match &s.water {

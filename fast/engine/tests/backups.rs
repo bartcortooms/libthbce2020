@@ -79,3 +79,58 @@ fn the_heat_of_two_heaters_closes() {
         assert!(by_second > 10_000.0);
     }
 }
+
+/// An element that warms 30 % of 200 L: zones of 70, 70, 30 and 30 L (p. 1091), and a draw of at most 2 / 0.3 = 6 passes of 30 L (Eqs. 1949 and 1950, pp. 1156 and 1157). All is at 50 °C, and 35 L of it are drawn while 10 °C comes in.
+#[test]
+fn an_element_for_a_part_of_the_tank() {
+    let rules = Rules::default();
+    let of = |part: f64, power: f64| tank(200.0, 3.0).with_element(heater(3, power)).unwrap().with_part(part, false);
+    let mut t = of(0.3, 1e5).unwrap();
+    assert!(t.passes().0 == 6 && (t.passes().1 - 30.0).abs() < 1e-9);
+    near(t.begin(20.0), 90.0, 1e-9);
+    for (x, y) in t.lost.iter().zip([31.5, 31.5, 13.5, 13.5]) {
+        near(*x, y, 1e-9);
+    }
+    near(t.draw(&rules, C_W * 35.0 * 40.0, 3, 0, 45.0, 10.0), 0.0, 1e-9);
+    // 30 L enter the lowest zone, and then 5 L, which push 5 L of its mixture one zone up.
+    let first = (40.0 * 50.0 + 30.0 * 10.0) / 70.0;
+    let drawn = [(65.0 * first + 5.0 * 10.0) / 70.0, (65.0 * 50.0 + 5.0 * first) / 70.0, 50.0, 50.0];
+    for (x, y) in t.now.iter().zip(drawn) {
+        near(*x, y, 1e-9);
+    }
+    // An exchanger over half of the height fills the lowest zone, 0.35, and 0.15 of the next (Eqs. 1782 to 1785). One of 0.7 above the second zone does not fit.
+    near(t.at_exchanger(1, 0.5), (0.35 * (50.0 + drawn[0]) / 2.0 + 0.15 * (50.0 + drawn[1]) / 2.0) / 0.5, 1e-9);
+    let reaches = |zone, height| t.holds(&Exchanger { zone, height, ua: None }).is_ok();
+    assert!(reaches(2, 0.65) && !reaches(2, 0.7) && reaches(1, 1.0) && !reaches(3, 0.35));
+    // Eq. 1815 (p. 1110) for the main heater, each zone by its volume. If it gives nothing, the element warms its 60 L alone, with what they lose.
+    near(t.asked(&rules, 12), C_W * (70.0 * (55.0 - drawn[0]) + 70.0 * (55.0 - drawn[1]) + 60.0 * 5.0) + 90.0, 1e-9);
+    near(t.end([0.0; 4]), C_W * 60.0 * 5.0 + 27.0, 1e-9);
+    near(t.now[2], 55.0, 1e-9);
+    near(t.now[3], 55.0, 1e-9);
+    near(t.now[0], drawn[0] - 31.5 / (C_W * 70.0), 1e-9);
+
+    // Heating water that makes hot water through an exchanger keeps four equal zones, and has the passes alone (pp. 1132 and 1157).
+    let equal = tank(200.0, 3.0).with_element(heater(3, 1e5)).unwrap().with_part(0.3, true).unwrap();
+    assert_eq!(equal.passes(), (6, 50.0));
+    // Nothing of the tank, all of it, and no number, and a tank without an element.
+    assert!([0.0, 1.0, -0.1, f64::NAN].iter().all(|x| of(*x, 1.0).is_err()) && tank(200.0, 3.0).with_part(0.3, false).is_err());
+
+    // What goes in and out is what the water gains, whatever the part is, and half of the tank is the tank as it was.
+    for part in [0.05, 0.3, 0.5, 0.8] {
+        let (mut t, mut half) = (of(part, 900.0).unwrap(), tank(200.0, 3.0).with_element(heater(3, 900.0)).unwrap());
+        let holds = |t: &Tank| [1.0 - part, 1.0 - part, part, part].iter().zip(t.now).map(|(s, x)| C_W * 100.0 * s * x).sum::<f64>();
+        for h in 0..300 {
+            let (before, q) = (holds(&t), [0.0, 0.0, 700.0, 2600.0, 0.0, 5200.0, 300.0][h % 7]);
+            let hour = |t: &mut Tank| {
+                let lost = t.begin(18.0);
+                let left = t.draw(&rules, q, 3, 0, 45.0, 11.0);
+                let first = t.asked(&rules, (h % 24) as u8).min(1500.0);
+                first + t.end([first, 0.0, 0.0, 0.0]) - lost - (q - left)
+            };
+            let gains = hour(&mut t);
+            near(holds(&t) - before, gains, 1e-7);
+            hour(&mut half);
+            assert!(part != 0.5 || half.now == t.now);
+        }
+    }
+}
