@@ -107,6 +107,11 @@ export function prepareMachineForRooms(declared: OfficeAirWaterMachine, floor: O
   let heatLeft = wattHours(0), coldLeft = wattHours(0), coldWater = NO_COOLING_YET, warmWater = { generationId, endHour: 0, operatingWaterC: celsius(20) };
 
   return { emitter: emitterOf(floor), ...(cold && { cooling: { emitter: cold.emitter, programming: cold.programming } }),
+    // This machine has no water for a ventilation unit.
+    pipes({ askedWh, airUnitWh, indoorC, outdoorC, restarting }) {
+      const { generationFreshRequest, recoveredForNextHour } = waterOf(askedWh, indoorC, outdoorC, restarting);
+      return { freshHeatWh: generationFreshRequest + airUnitWh, recovered: recoveredForNextHour };
+    },
     advance({ endHour, askedWh, authorized, restarting, outdoorC, indoorC, cooling: asked = { askedWh: 0, authorized: false }, hotWaterTime }) {
       const warm = waterOf(askedWh, indoorC, outdoorC, restarting), freshWh = warm.generationFreshRequest;
       warmWater = selectHydraulicHeatingTemperature({ generationId, endHour, control, relaunch: restarting, freshRequest: freshWh, priorCarry: heatLeft, networkMeanC: warm.generationNetworkMeanC, previous: warmWater }).next;
