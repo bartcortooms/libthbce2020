@@ -1,8 +1,8 @@
 // Which rules of the library's register `officialDifferences` this calculation knows, by their id. A test compares the two:
 // a new rule in the register is in neither list, so the test fails until somebody decides.
 
-/** Readings of the library for every calculation that the engine does not have as its own. AMB-219: people who overrule the control of a Venetian blind see night when no light falls on the window. */
-export const READINGS = ['venetian-blinds.day-of-an-overruled-window=the-light']
+/** Readings of the library for every calculation that the engine does not have as its own. AMB-219: people who overrule the control of a Venetian blind see night when no light falls on the window. AMB-499: the heat that a tank of heating water gives to a loop does not start its heaters in the same hour. */
+export const READINGS = ['venetian-blinds.day-of-an-overruled-window=the-light', 'tank-thermostat.water-for-a-loop=does-not-count']
 
 /** Known, for the Bbio. The engine has a field with the same id for each (`engine/src/rules.rs`), but for those with a reason and for `bridge`: that asks the engine for an option under another name, or changes what goes in. */
 export const supported = {
@@ -91,6 +91,7 @@ export const supportedCep = {
   SEASON_AT_8_UTC: 'engine',
   EQUIPMENT_FOLLOWS_AT_ONCE: 'engine',
   TANK_ROOM_20C: 'engine',
+  TANK_EXCHANGER_BY_WHAT_IS_OWED: 'engine',
   HOT_WATER_AT_FULL_LOAD: 'engine',
   BOILER_ELECTRICITY_ON_ONE_LINE: 'engine',
   SMALL_HEAT_PUMP_IN_FROST: 'bridge',
@@ -116,7 +117,7 @@ const cep = 'only in Cep', year = 'only in DH and Cep'
 export const unsupported = {
   OPAQUE_WINTER_FACTOR: dh, WINDOW_FACTORS_BY_SEASON: dh, SHUTTER_DAY_ENDS_AT_21_UTC: dh, BLIND_AS_IN_BBIO: dh, WINDOWS_AT_SETPOINT: dh,
   WINDOWS_FOLLOW_NIGHT: year, WINDOWS_IN_HEATING_SEASON: year, FANS_AT_SETPOINT: dh, SLOW_STORAGE_STANDS_STILL: dh,
-  TANK_REFILLED_COLD: cep, NO_HALL_LIGHT: cep, DOUBLE_FLOW_AIR_MASS: year, NO_ASSUMED_HOT_WATER: year, TANK_ROOM_20C: cep,
+  TANK_REFILLED_COLD: cep, NO_HALL_LIGHT: cep, DOUBLE_FLOW_AIR_MASS: year, NO_ASSUMED_HOT_WATER: year, TANK_ROOM_20C: cep, TANK_EXCHANGER_BY_WHAT_IS_OWED: cep,
   HOT_WATER_TIME_PER_MACHINE: cep, CAR_PARK_DETECTED_ALL_DAY: cep, LIFT_TRIPS: cep, SMALL_HEAT_PUMP_IN_FROST: cep, GAS_HEATER_WITHOUT_DEFAULT_LOSS: cep, HOT_WATER_AT_FULL_LOAD: year, BOILER_HEAT_BY_SERVICE: year, BOILER_EFFICIENCY_IN_USE: year,
   EQUIPMENT_FOLLOWS_AT_ONCE: cep, SUMMER_SEASON_WITHOUT_COOLING: cep, STANDBY_OF_COOLING_MODE: cep, INVERTER_CURVE_POINTS: cep, PANEL_TILT_AS_RADIANS: cep, WOOD_BOILER_LOSS_OF_2012: cep, BOILER_ELECTRICITY_ON_ONE_LINE: cep, DRAW_BY_THE_SECOND_TANK: cep
 }

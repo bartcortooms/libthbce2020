@@ -1,8 +1,9 @@
 // AMB-498 and AMB-499: heat pumps on extracted air that warm a shared tank before the substation of a heat network, with an exchanger beside the tank that makes the hot water, by hand (Annexe III §§8.26, 9.12 and 9.14). The files are invented.
 import { describe, expect, it } from 'vitest'
-import { compileDeclaration, importRseeEnergy, simulate, siteOf, teachingClimate } from 'libthbce2020'
+import { compileDeclaration, importRseeEnergy, simulate, siteOf, teachingClimate, withEnergyProfile } from 'libthbce2020'
 import { calculateThermodynamicWaterHeaterHour, prepareThermodynamicWaterHeaterGenerator } from '../dist/method/core/generation/ecs-only-air-heat-pump.js'
-import { expectSameInFast } from './fast-beside-library.js'
+import { flowOfOwedDraws, partForLoop } from '../dist/method/core/thermal-model/heating-water-tank.js'
+import { loadFast } from '../fast/index.js'
 import { codes, component, leaves, onNetwork, replaced, substationsApart, table } from './rsee-homes.js'
 
 const homes = 12, litres = 800
@@ -54,8 +55,13 @@ describe('a year with heat pumps before a substation', () => {
   it('keeps the tank at 60 °C, lets the heat pumps come first, and counts the pump and all losses', async () => {
     const { declaration } = importRseeEnergy(study()), report = await year(declaration)
     expect([report.dh.status, report.cep.status]).toEqual(['computed', 'computed'])
-    await expectSameInFast(report, declaration)
-    let pumps = 0, network = 0, warmest = 0
+    const fast = await loadFast(), prepared = compileDeclaration(declaration, teachingClimate(siteOf(declaration)))
+    expect(fast.cep(prepared).cep).toBeCloseTo(report.cep.value, 3)
+    expect(fast.dh(prepared).dh).toBeCloseTo(report.dh.value, 6)
+    const byOwed = withEnergyProfile(prepared, 'hypotheses:tank-exchanger'), { cep } = await simulate(byOwed, { indicators: ['cep'] })
+    expect(Math.abs(cep.value - report.cep.value)).toBeGreaterThan(0.01)
+    expect(fast.cep(byOwed).cep).toBeCloseTo(cep.value, 3)
+    let pumps = 0, network = 0, warmest = 0, rests = 0
     for (const { storage, networkHeatWh, electricityWh } of report.hours.energy) {
       // The tank gives and takes no more than it holds.
       expect(Math.abs(storage.conservationResidualWh)).toBeLessThan(1e-6)
@@ -65,12 +71,38 @@ describe('a year with heat pumps before a substation', () => {
       warmest = Math.max(warmest, ...storage.zoneTemperaturesC)
       pumps += storage.baseChargeWh
       network += storage.backupChargeWh
+      if (storage.baseChargeWh === 0) rests += 1
       // Eq. 1912: the pump of the exchanger warms the loop in every hour, 50 W for at least a part of it.
       expect(homes * electricityWh.ecs).toBeGreaterThan(0)
     }
     expect(warmest).toBeCloseTo(60, 6)
-    expect([pumps > 0, network > 0]).toEqual([true, true])
+    // The heat pumps rest in hours without a draw, though the loop takes heat in every hour.
+    expect([pumps > 0, network > 0, rests > 1000]).toEqual([true, true, true])
   }, 120000)
+
+  it('counts what the tank owes as draws, closest to official results (AMB-645), by hand', () => {
+    // With cold water at 10 °C and a departure at 53 °C a draw of 48 L at 40 °C is 33.488 L of hot water, and its flow is 0.36 × 30/43 m³/h.
+    const draw = 48 * 30 / 43, flow = 0.36 * 30 / 43
+    expect(flowOfOwedDraws(0, 10, 53)).toMatchObject({ flowM3PerHour: 0, hours: 0 })
+    for (const [litres, draws, together] of [[0.2 * draw, 1, 1], [1.49 * draw, 1, 1], [1.51 * draw, 2, 0.8], [5.4 * draw, 5, 0.4]]) {
+      const found = flowOfOwedDraws(litres, 10, 53)
+      expect(found.flowM3PerHour).toBeCloseTo(draws * flow * together, 12)
+      expect(found.hours).toBeCloseTo(draws * together * 8 / 60, 12)
+    }
+    // One zone of 200 L from 60 to 48 °C gives the loop 0.998 × 1.163 × 200 × 12 = 2785.6 Wh. Below 53 °C it gives nothing.
+    const loop = (loopWh, topC) => partForLoop({ loopWh, topC, returnC: 48, zoneLitres: 200, departureC: 53 }), zone = 0.998 * 1.163 * 200 * 12
+    expect(loop(3000, 60).litres).toBe(200)
+    expect(loop(3000, 60).missingWh).toBeCloseTo(3000 - zone, 9)
+    expect(loop(zone / 4, 60)).toEqual({ litres: expect.closeTo(50, 9), missingWh: 0 })
+    expect(loop(3000, 52.9)).toEqual({ litres: 0, missingWh: 3000 })
+  })
+
+  it('warms the water of a heat pump by the most of the hour before, closest to official results (AMB-645)', () => {
+    const { declaration } = importRseeEnergy(study()), { generator } = tankOf(declaration).heatPump, { generatorId, generationId, groupId } = generator
+    const water = mostOfHourBefore => calculateThermodynamicWaterHeaterHour(prepareThermodynamicWaterHeaterGenerator(generator), { generatorId, generationId, groupId, service: 'ECS', storageAssemblyId: 'tank', endHour: 1, outdoorAirC: 5, called: true,
+      exchangerViewC: 40, extractedAir: { temperatureC: 20, massFlowKgPerS: 1 }, requestedEnergy: 9600, condenserTransferCoefficient: 4800, ...(mostOfHourBefore && { mostOfHourBefore }) }).condenser.downstreamWaterC
+    expect([water(2400), water(12000)]).toEqual([expect.closeTo(40.5, 9), expect.closeTo(42, 9)])
+  })
 
   it('gives two machines half of the air each (Eq. 1453)', () => {
     const { declaration } = importRseeEnergy(study()), { generator } = tankOf(declaration).heatPump

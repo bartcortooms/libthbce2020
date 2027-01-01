@@ -4,7 +4,7 @@
  */
 import { SHARED_LABEL, prepareIndirectHpStorage, type IndirectHpStorageCheckpoint, type IndirectHpStoragePlan, type IndirectHpStorageSystem,
   type SharedChargeExchangerDeclaration, type StandingLossDeclaration } from '../core/thermal-model/dh-indirect-hp-storage.js';
-import { LONGEST_OWED_HOURS, drawersOf, preparePlateExchanger, type HotWaterPlateExchanger } from '../core/thermal-model/heating-water-tank.js';
+import { LONGEST_OWED_HOURS, drawersOf, preparePlateExchanger, type HotWaterPlateExchanger, type TankExchangerByWhatIsOwed } from '../core/thermal-model/heating-water-tank.js';
 import { RETURN_DROP_K } from '../core/thermal-model/hot-water-loop.js';
 import { WATER_HEAT_CAPACITY } from '../core/thermal-model/tank-checks.js';
 import type { HotWaterLitres } from '../core/thermal-model/dh-joule-storage.js';
@@ -49,7 +49,7 @@ type FinishedTank = ReturnType<ReturnType<typeof prepareIndirectHpStorage>['fini
 const KEYS = ['tankId', 'count', 'volume', 'maximumTemperature', 'chargeExchanger', 'controller', 'standingLossStatus', 'standingLossCoefficient', 'heatPump', 'exchangerForHotWater'];
 const TAP_C = 40;
 
-export function prepareSharedBoilerTank(raw: SharedBoilerTank, second: TankOwner, unheatedBufferFactor: number, boilersPower: Watts, homes: number) {
+export function prepareSharedBoilerTank(raw: SharedBoilerTank, second: TankOwner, unheatedBufferFactor: number, boilersPower: Watts, homes: number, tankExchanger?: TankExchangerByWhatIsOwed) {
   const unknown = Object.keys(raw).find(key => !KEYS.includes(key));
   if (unknown !== undefined) throw new Error(`tank.${unknown}: unknown field of the tank behind the boiler.`);
   const { count, heatPump, exchangerForHotWater, ...tank } = raw, { location, groupId, generationId } = second;
@@ -59,7 +59,7 @@ export function prepareSharedBoilerTank(raw: SharedBoilerTank, second: TankOwner
     ...(heatPump ? { kind: 'INDIRECT_SHARED_HP_ECS_TANK_WITH_BOILER_BACKUP', productionType: 1, backup: heatPump.backup } : { kind: 'BASE_ONLY_INDIRECT_SHARED_HP_ECS_TANK', productionType: 0, backup: 'NONE' }),
     storageService: 'ECS_ONLY', connection: 'LOWER_INDIRECT_CHARGE_EXCHANGER',
     position: location === 'HEATED_VOLUME' ? { kind: 'HEATED_VOLUME' } : { kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: unheatedBufferFactor } } as IndirectHpStorageSystem, undefined,
-  exchangerForHotWater && preparePlateExchanger(exchangerForHotWater, drawersOf(homes / count, tank.volume)));
+  exchangerForHotWater && preparePlateExchanger(exchangerForHotWater, drawersOf(homes / count, tank.volume)), exchangerForHotWater && tankExchanger);
 
   /** The draws, then what the thermostat asks of the boiler and how warm the boiler works for it. */
   const plan = ({ endHour, previous, ambientC, enteringC, departureC, askedWh, tapsWh, loopWh, coldC }: SharedTankDraw) => {
@@ -85,7 +85,7 @@ export function prepareSharedBoilerTank(raw: SharedBoilerTank, second: TankOwner
   };
   /** AMB-498: the hour of a tank that heat pumps warm before the substation. */
   const heatPumpFirst = machine && (({ hour }: { readonly hour: IndirectHpStoragePlan }, air: AirOfTankPump, askSecond: (requestedWh: number, waterC: Celsius) => SharedBoilerHour) => {
-    const ran = heatPumpThenSubstation({ machine, storage, hour, air, secondPowerW: boilersPower, askSecond });
+    const ran = heatPumpThenSubstation({ machine, storage, hour, air, secondPowerW: boilersPower, askSecond, byHourBefore: tankExchanger !== undefined && exchangerForHotWater !== undefined });
     return { ...ran, finished: warmEnough(ran.finished) };
   });
 

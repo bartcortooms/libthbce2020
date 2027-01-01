@@ -160,6 +160,8 @@ export interface ThermodynamicWaterHeaterHourRequest {
   readonly called: boolean;
   /** AMB-063: UAhx = 6·Vtot W/K convention, or an attributable caller condenser UA. */
   readonly condenserTransferCoefficient: WattsPerKelvin;
+  /** AMB-645: the most that all machines could give in the hour before, in place of this hour's in AMB-063. */
+  readonly mostOfHourBefore?: WattHours;
   /** AMB-300: only for a machine that also serves the rooms. Th-D does not count electricity and leaves it out. */
   readonly roomMachine?: RoomMachineHour;
 }
@@ -372,7 +374,7 @@ export function calculateThermodynamicWaterHeaterHour(
   // AMB-063 step 1: exchanger first, at the tank-view temperature.
   const atView = fullLoad(product, air, view);
   const capacityAtView = atView.supplied;
-  const correction = Math.min(requested, capacityAtView * rdim * oneHour) / (ua * oneHour);
+  const correction = Math.min(requested, request.mostOfHourBefore ?? capacityAtView * rdim * oneHour) / (ua * oneHour);
   const downstreamWaterC = finite('AMB-063 θaval', view + correction, -50, 100);
   // Full-load point and limits at the corrected θaval.
   const atAval = fullLoad(product, air, downstreamWaterC);

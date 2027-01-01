@@ -1,4 +1,5 @@
 /** What heats the radiators and the hot water of a home or of a whole building: gas boilers (AMB-218, AMB-222), wood boilers (AMB-280), or the substation of a heat network (AMB-251). */
+import type { TankExchangerByWhatIsOwed } from '../thermal-model/heating-water-tank.js';
 import { type BoilerElectricityOnOneLine, type BoilerRules } from './natural-gas-condensing-boiler.js';
 import { celsius, wattHours, watts } from '../../utils/units.js';
 import { prepareHeatNetworkSubstation, substationHour, type EqualSubstations, type HeatNetworkSubstationDeclaration, type PreparedHeatNetworkSubstation, type SubstationRequest } from './heat-network-substation.js';
@@ -15,7 +16,7 @@ export const burnsWood = (generator: { readonly kind: string }): generator is Wo
 const isPreparedWoodBoiler = (generator: PreparedSharedHeatGenerator): generator is PreparedWoodBoiler => burnsWood(generator.declaration);
 
 /** What a comparison with official results changes in the generator. */
-export interface GeneratorRules { readonly fullLoad?: HotWaterAtFullLoad | undefined; readonly woodLoss?: WoodLossOf2012 | undefined; readonly oneLine?: BoilerElectricityOnOneLine | undefined; readonly boiler?: BoilerRules | undefined }
+export interface GeneratorRules { /** Of the tank behind the generator. */ readonly tankExchanger?: TankExchangerByWhatIsOwed | undefined; readonly fullLoad?: HotWaterAtFullLoad | undefined; readonly woodLoss?: WoodLossOf2012 | undefined; readonly oneLine?: BoilerElectricityOnOneLine | undefined; readonly boiler?: BoilerRules | undefined }
 export const prepareSharedHeatGenerator = (generator: SharedHeatGeneratorDeclaration, { fullLoad, woodLoss, oneLine, boiler }: GeneratorRules = {}): PreparedSharedHeatGenerator =>
   isSubstation(generator) ? prepareHeatNetworkSubstation(generator) : burnsWood(generator) ? prepareWoodBoiler(generator, woodLoss, oneLine, fullLoad) : prepareSharedNaturalGasCondensingBoiler(generator, fullLoad, oneLine, boiler);
 
