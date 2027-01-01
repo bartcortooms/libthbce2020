@@ -483,7 +483,9 @@ const exchangerStaysOn = (study: Ruled) =>
   )
 const extraLeaks = (study: Ruled) =>
   rule(
-    extraAir(study, ({ supply, extract }) => [supply, extract].some(({ terminals }) => terminals.every(one => one.flowWhenEmpty === 0))),
+    extraAir(study, ({ supply, extract }) =>
+      [supply, extract].some(({ terminals }) => terminals.every(one => one.flowWhenEmpty === 0))
+    ),
     L(
       'Pendant la surventilation, les conduits fuient aussi quand les pièces sont vides. Dans le texte, ils ne fuient pas quand la centrale serait sinon à l’arrêt.',
       'During extra ventilation the ducts also leak while the rooms are empty. In the text they do not leak when the unit would stand still otherwise.'

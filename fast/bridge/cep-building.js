@@ -192,7 +192,7 @@ function officeOf({ building, equipment }, { climate, standby, zoneArea, at }) {
 }
 /** Every number of the groups of one zone of offices or teaching, that name the same lifts, car parks and panels. `air` as in `zoneBefore`. */
 export function numbersOfOffices(members, climate, timetables, { air = 0 } = {}) {
-  const [first] = members, { building, equipment: { lifts, carParks, photovoltaic, floorAboveGround }, edition } = first, rules = rulesHere(first), { usage } = building.zones[0], area = areaOfAll(members), { units, systems, electricity, wet } = systemsOfOffices(members.map(one => one.equipment.ventilation), { inCep: true, rules })
+  const [first] = members, { building, equipment: { lifts, carParks, photovoltaic, floorAboveGround }, edition } = first, rules = rulesHere(first), { usage } = building.zones[0], area = areaOfAll(members), { units, systems, electricity, wet } = systemsOfOffices(members.map(one => one.equipment.ventilation), { inCep: true })
   const all = { groups: [], generations: [], coolers: [], roomsCooled: [], unitFans: [], byNeed: [], heaters: [], tanks: [], beside: [], besideCools: [], warmParts: [], coldParts: [] }
   requireLeaks(members.map(one => one.building))
   members.forEach((one, place) => {
