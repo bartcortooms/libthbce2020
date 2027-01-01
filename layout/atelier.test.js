@@ -4094,10 +4094,10 @@ describe('While the year of a study is calculated', () => {
     expect(errors).toEqual([])
     await close()
   })
-  it('390 px: uses on one boiler have no estimate, and their bars fill until the end', { timeout: 60000 }, async () => {
+  it('390 px: uses on one boiler have an estimate too, and then the figure', { timeout: 60000 }, async () => {
     const { page, errors, close } = await visit(widths[0], 'fr', 'no-preference'),
       { said } = await watched(page, withResults(onOnePlant()))
-    expect(said).toEqual(['…', expect.stringMatching(/^\d+,\d$/)])
+    expect(said).toEqual(['…', expect.stringMatching(/^≈\s\d+$/), expect.stringMatching(/^\d+,\d$/)])
     expect(errors).toEqual([])
     await close()
   })

@@ -45,7 +45,7 @@ interface PanelsYear {
 }
 
 /** A part of the building as the library takes a use. */
-function useFrom(house: Declared, climate: Climate, assume: Asked['assume'], id: string): UseOfBuilding {
+export function useFrom(house: Declared, climate: Climate, assume: Asked['assume'], id: string): UseOfBuilding {
   if (!isInParts(house)) return { id, zones: [{ groups: [assume(prepare(house, climate))] }] }
   const parts = prepareParts(house, climate).parts.map(part => {
     if (!part) throw new Error('A part of the building has no equipment.')

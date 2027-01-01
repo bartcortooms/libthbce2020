@@ -28,8 +28,10 @@ import {
 import { on, state } from '../examples/studio/store.ts'
 import { request } from '../examples/studio/worker.ts'
 import { packYears } from '../examples/weather/pack.js'
-import { importRseeOffice } from '../dist/index.js'
+import { importRseeOffice, inspectRsee } from '../dist/index.js'
+import { readHouse, withMixed } from '../examples/studio/study-read.ts'
 import { electricOffice } from './rsee-office-file.js'
+import { onOnePlant } from './rsee-mixed-file.js'
 
 const files = {},
   engine = gzipSync(readFileSync(new URL('../fast/thbce.wasm', import.meta.url))).toString('base64'),
@@ -38,6 +40,7 @@ const files = {},
   /** Another house for each test: what is known of one stays. */
   home = width => describedInputs({ width })
 let answer,
+  answered,
   orders,
   /** Years wait for this before they are calculated. */
   held,
@@ -70,7 +73,7 @@ beforeEach(() => {
           await held
           if (this.gone) return
           let said
-          answer = message => (said = message)
+          answer = message => (said = answered = message)
           await globalThis.self.onmessage({ data })
           if (said.type === 'quick') said.found?.forEach(quick => delete quick[unknown])
           this.onmessage({ data: said })
@@ -106,6 +109,9 @@ const shown = (inputs, fig) => {
   return value === undefined ? undefined : fixed(value, digits[fig])
 }
 
+/** The lamps of the offices give no light for their power, which the text refuses. */
+const withLight = json => json.replaceAll('"wattsPerM2PerLux":0', '"wattsPerM2PerLux":0.02')
+
 describe('The fast calculation beside the library', () => {
   it('gives every choice of the walls at once, and each ends with the figure that one gets by choosing it', async () => {
     const inputs = home(11.3),
@@ -134,10 +140,9 @@ describe('The fast calculation beside the library', () => {
     })
   }, 120000)
 
-  it('gives the figures of offices from a study first, and their Bbio not where they share a building with homes', async () => {
+  it('gives the figures of offices from a study first', async () => {
     const { declaration } = importRseeOffice(electricOffice)
-    // Its lamps give no light for their power, which the text refuses.
-    const json = JSON.stringify(declaration).replaceAll('"wattsPerM2PerLux":0', '"wattsPerM2PerLux":0.02')
+    const json = withLight(JSON.stringify(declaration))
     const inputs = { example: 'custom', json, climate: 'open', future: 'now' },
       list = mains.map(fig => ({ inputs, files, fig }))
     page(engine, { 'weather-H1c-now': weatherOf('H1c') })
@@ -148,14 +153,50 @@ describe('The fast calculation beside the library', () => {
       expect(quick.values[fig], fig).toBeCloseTo(values[fig], 4)
       expect(quick.limits).toEqual(limits)
     }
-    const beside = { ...inputs, json: JSON.stringify({ ...JSON.parse(json), beside: { use: 'homes', declaration } }) }
+    // Beside a part without equipment there is no Cep.
+    const beside = { ...inputs, json: JSON.stringify({ ...JSON.parse(json), beside: { use: 'homes', declaration } }) },
+      dh = quickOf(signature(inputs, files), 'dh')
     await all(
       [{ inputs: beside, files, fig: 'dh', quick: true }],
       () => {},
       () => Boolean(figuresFor(beside, files, 'dh'))
     )
-    expect(quickOf(signature(beside, files), 'bbio')).toBeUndefined()
+    const [need, summer, energy] = mains.map(fig => quickOf(signature(beside, files), fig))
+    expect(need.values.bbio).toBeCloseTo(need.ofPart.bbio, 9)
+    expect([summer, energy]).toEqual([dh, undefined])
   }, 60000)
+
+  it('gives the figures of flats and offices on one boiler, and those of the part on screen (AMB-462)', async () => {
+    const xml = onOnePlant(),
+      study = readHouse(xml, withMixed(xml, inspectRsee(xml).buildings), 0, {}, 'homes'),
+      json = withLight(study.json),
+      inputs = { example: 'custom', json, climate: 'open', future: 'now' },
+      name = signature(inputs, files)
+    page(engine, { 'weather-H1c-now': weatherOf('H1c') })
+    await all(
+      [{ inputs, files, fig: 'dh', quick: true }],
+      () => {},
+      () => Boolean(quickOf(name, 'dh'))
+    )
+    // The year of the page, which has the figures of the part as well.
+    const { house, weather: given } = await request(inputs, files)
+    answer = message => (answered = message)
+    await globalThis.self.onmessage({ data: { ...given, house, type: 'run', run: 1 } })
+    const { report } = answered,
+      { ofBuilding, cepOfBuilding } = report
+    // Within half a step of the rounding.
+    for (const [fig, key, building, part] of [
+      ['bbio', 'bbio', ofBuilding.value, report.bbio.value],
+      ['cep', 'cep', cepOfBuilding.cep, report.cep.value],
+      ['cep', 'cepNr', cepOfBuilding.cepNr, report.cepNr.value]
+    ]) {
+      const { values, ofPart, limits } = quickOf(name, fig)
+      expect(Math.abs(values[key] - building), key).toBeLessThan(0.5)
+      expect(Math.abs(ofPart[key] - part), key + ' of the flats').toBeLessThan(0.5)
+      expect(limits).not.toHaveProperty(key)
+    }
+    expect(Math.abs(quickOf(name, 'dh').values.dh - report.dh.value)).toBeLessThan(5)
+  }, 90000)
 
   it('shows the Bbio of the house beside a choice that does not move it', async () => {
     const inputs = home(11.5),
