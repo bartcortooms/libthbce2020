@@ -8,7 +8,7 @@
 // of its representations. Nothing is represented here: what is not read or not calculated is a blocker with
 // a code, and a blocked house gets no declaration, so it can have no Cep.
 import { isLaterPermit, groupsOf, zonesOf } from './rsee.js'
-import { readHomes } from './rsee-coils.js'
+import { readPlant } from './rsee-coils.js'
 import { Ledger } from './rsee-account.js'
 import { supplyBeforeYear, leavesOutWinter } from './rsee-balanced.js'
 import { panelsOf } from './rsee-panels.js'
@@ -516,7 +516,7 @@ const represented: readonly RseeSummerCode[] = ['HEATING_REPRESENTED', 'RADIATOR
 export function importRseeEnergy(xml: string, options: RseeEnergyOptions = {}): RseeEnergyImport {
   const { permitDepositDate, ...shared } = options, summer = importRseeSummer(xml, shared)
   if (dividedInto(summer.envelope)) return { summer, mapped: [], approximated: [], blockers: summer.blockers }
-  const ledger = new Ledger(), source = readHomes(xml, ledger), node = source.buildings[summer.envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!
+  const ledger = new Ledger(), source = readPlant(xml, ledger), node = source.buildings[summer.envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!
   const records = new Records(source.input, node, zone, groupsOf(ledger, zone)[0]!), [own] = summer.envelope.declaration.building.zones
   return energyBeside(summer, { records, zones: new Map([[records.number(zone, 'Index') ?? 1, own as unknown as Zone]]) }, permitOf(ledger, source.simulation, permitDepositDate))
 }

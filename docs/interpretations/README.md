@@ -509,3 +509,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-657 | The season of plants on walls and of trees | [Walls, ground and unheated spaces](walls.md#walls-and-what-meets-them) |
 | AMB-658 | Air handling units that heat or cool the rooms by their need, in DH and Cep | [Offices](offices.md#dh-of-offices) |
 | AMB-659 | Ceiling fans in offices, teaching, canteens and sports halls | [Ceiling fans](fans.md#ceiling-fans) |
+| AMB-660 | Electric coils in the ventilation unit of offices and teaching | [Offices](offices.md#cep-of-offices) |

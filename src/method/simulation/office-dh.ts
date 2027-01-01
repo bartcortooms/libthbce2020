@@ -211,7 +211,7 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
         baseFluxes: { φi: watts(gains.airW + moved.heatW + enteringAirCorrectionW), φs: gains.surfaceW, φmq: gains.massW, φsl: watts(solar.fs2 + solar.ftvc), φsh: solar.envelopeRadiation } } });
     const waterAtFirst: DhMoistureHourInput = { groupId, endHour, previous: { groupId, endHour: iteration, humidity }, volume: group.volume, previousAirDensity: densityWithVapour(previousAir),
       inlets: moist, internalProductionKgPerS: moistureOf(zone, group, dayOfYear, hourOfDay), dehumidification: 'NONE' };
-    const { coils, water: waterOfAir } = afterRooms(ventilation, air, now, warmSide, { heatWh: heating.emitterEnergyRequest, coldWh: 0, meanC: kelvinToCelsius(heating.thermal.meanTemperatures.air) }, waterAtFirst), moisture = calculateDhMoistureHour(waterOfAir);
+    const { coils, electricCoilsWh, water: waterOfAir } = afterRooms(ventilation, air, now, warmSide, { heatWh: heating.emitterEnergyRequest, coldWh: 0, meanC: kelvinToCelsius(heating.thermal.meanTemperatures.air) }, waterAtFirst), moisture = calculateDhMoistureHour(waterOfAir);
     const { finalState } = heating.thermal;
     state = { air: finalState.air, resolution: finalState.resolution, mass: finalState.mass };
     humidity = moisture.endpoint.humidity;
@@ -225,7 +225,7 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
     const contribution = accumulator.add(dh), need = heating.ungatedEmitterEnergyRequest;
     const warm = warmSide.ofHour({ endHour, authorized: authorization.heatingAuthorized, askedWh: heating.emitterEnergyRequest, inSeasonWh: need, ...coils, outdoorC: climate.temperature, indoorC: kelvinToCelsius(heating.thermal.meanTemperatures.air) });
     pipeHeat = warm.recovered;
-    season.pushHour({ iteration, occupied: control.zoneOccupied, thetaOpZeroPowerC: heating.thermal.behaviorLine.thetaSd0, qSysChWh: warm.seasonWh });
+    season.pushHour({ iteration, occupied: control.zoneOccupied, thetaOpZeroPowerC: heating.thermal.behaviorLine.thetaSd0, qSysChWh: warm.seasonWh + electricCoilsWh });
     recording?.onHour?.({ ventilation: air, row: comfortHour({ ...gains, legalHour: hourOfDay, openingExchange },
       { injectedRecoveredHeat: gains.other, heating, moisture, airflow: flow, heatCapacityFlow, enteringAirCorrectionW, pressureResidualKgPerS: residualKgPerS, ...moved.ofComfort, ...(balance.fromGroups && { fromGroups: balance.fromGroups }) }, dh, contribution, need, moved.fan) });
   }

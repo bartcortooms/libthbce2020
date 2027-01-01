@@ -11,6 +11,7 @@ import { named } from './rsee-heating-pump.js'
 import { branchOf } from './rsee-loop.js'
 import { names, readingOfPlant, servesOthers, waterOf, type NoteOfPlant } from './rsee-office-network.js'
 import { factorOf, sharedPipesOf } from './rsee-shared-plant.js'
+import { isElectricCoil, networksOnWater } from './rsee-coils.js'
 import type { XmlNode } from './rsee-xml.js'
 
 type Side = 'Chaud' | 'Froid'
@@ -140,7 +141,7 @@ type ToUnits = Pick<OfficeAirWaterCircuits, 'airUnit' | 'otherAirUnits'>
 /** The circuits of the coils of each unit in their order, nothing without any, or undefined when a coil has no circuit of its own on these machines. */
 function airUnitsOf(plant: Plant): ToUnits | undefined {
   const { records } = plant.reading
-  const units = unitsIn(records).filter(unit => !records.off(unit, 'Is_Prechaud', 'Is_Antigel', 'Is_Prefroid'))
+  const units = unitsIn(records).filter(unit => warmedByWater(records, unit).length > 0 || !records.off(unit, 'Is_Prefroid'))
   // AMB-573: these pipes carry the heat of all groups of the unit, which no group alone can declare.
   if (units.length === 1 && units.some(servesOthers(records))) return {}
   if (units.some(servesOthers(records))) return undefined
@@ -148,12 +149,14 @@ function airUnitsOf(plant: Plant): ToUnits | undefined {
   if (!airUnit) return units.length ? undefined : {}
   return otherAirUnits.every(own => own !== undefined) ? { airUnit, ...(otherAirUnits.length ? { otherAirUnits: otherAirUnits as CircuitsOfUnit[] } : {}) } : undefined
 }
+/** The coils of a unit that need warm water: those without electricity of their own (AMB-660). */
+const warmedByWater = (records: Reading['records'], unit: XmlNode) => (['Is_Prechaud', 'Is_Antigel'] as const).filter(name => !records.off(unit, name) && !isElectricCoil(records, unit, name))
 function circuitsOfUnit(plant: Plant, unit: XmlNode): CircuitsOfUnit | undefined {
   const { reading: { records }, generation } = plant, own = (circuit: XmlNode) => records.number(circuit, 'Id_Gen') === records.number(generation, 'Index')
-  const warmed = ['Is_Prechaud', 'Is_Antigel'].filter(name => !records.off(unit, name)), cooled = !records.off(unit, 'Is_Prefroid')
-  const circuits = records.list(unit, 'Distribution_CTA_Chaud_Collection', 'Distribution_CTA_Chaud'), [node] = circuits, coldNode = records.child(unit, 'Distribution_CTA_Froid')
+  const warmed = warmedByWater(records, unit), cooled = !records.off(unit, 'Is_Prefroid')
+  const circuits = networksOnWater(records, unit), [node] = circuits, coldNode = records.child(unit, 'Distribution_CTA_Froid')
   // One circuit of warm water serves both coils that warm the air.
-  const serves = circuits.length === 1 && node && own(node) && records.off(node, 'Is_ChaudHR') && ['Is_Prechaud', 'Is_Antigel'].every(name => warmed.includes(name) === (records.number(node, name) === 1))
+  const serves = circuits.length === 1 && node && own(node) && records.off(node, 'Is_ChaudHR') && ['Is_Prechaud', 'Is_Antigel'].every(name => warmed.some(own => own === name) === (records.number(node, name) === 1))
   const warm = warmed.length && serves ? warmCircuitOf(plant, node) : undefined, cold = cooled && coldNode && own(coldNode) ? coldCircuitOf(plant, coldNode) : undefined
   if ((warmed.length > 0 && !warm) || (cooled && !cold)) return undefined
   return { ...(warm && { warm }), ...(cold && { cold }) }

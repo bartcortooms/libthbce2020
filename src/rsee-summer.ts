@@ -9,7 +9,7 @@ import { Ledger } from './rsee-account.js'
 import { NoteLines, Records } from './rsee-records.js'
 import { alike, wholeFloor } from './rsee-row.js'
 import { balancedUnitsOf, isBalanced, suppliedAtStart } from './rsee-balanced.js'
-import { readHomes, type WinterSide } from './rsee-coils.js'
+import { readPlant, type WinterSide } from './rsee-coils.js'
 import { leakageClasses, lineOfAll, meanExtract, missingSpaces, overrunOf, peakHoursOf, steady, type Extract } from './rsee-ventilation.js'
 import { unlikeForSummer, unlikeHomesIn } from './rsee-unlike-homes.js'
 import { boilerForSummer, boilerOfHomes, boilerValues } from './rsee-boiler.js'
@@ -535,7 +535,7 @@ export function importRseeSummer(xml: string, options: RseeImportOptions = {}): 
   const envelope = importHousing(xml, options)
   const divided = dividedInto(envelope)
   if (divided) return { envelope, mapped: [], approximated: [], blockers: divided }
-  const ledger = new Ledger(), source = readHomes(xml, ledger), node = source.buildings[envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!
+  const ledger = new Ledger(), source = readPlant(xml, ledger), node = source.buildings[envelope.report.building.position]!, zone = zonesOf(ledger, node)[0]!
   return equipmentBeside(envelope, { records: new Records(source.input, node, zone, groupsOf(ledger, zone)[0]!), permitDate: permitDate(ledger, source.simulation) })
 }
 

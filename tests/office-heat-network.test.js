@@ -83,6 +83,17 @@ describe('the coil that warms the supplied air', () => {
     // 1.2 kg/m³ × 1000 m³/h × 1006 J/(kg·K) × 13 K.
     expect(run(5)).toMatchObject({ supplied: expect.closeTo(18, 9), preheatingW: expect.closeTo(1.2 * 1000 / 3600 * 1006 * 13, 3) })
   })
+  it('takes its heat from electricity where the coil has a heating element, for that coil alone (AMB-660)', () => {
+    // At 0 °C the stale air of 20 °C may not leave below 5: with 80 % the fresh air enters at 20 − 15 / 0.8 = 1.25 °C (Eq. 506), and leaves at 1.25 + 0.8 × 18.75 = 16.25. The flow weighs 1.2 kg/m³.
+    const kgPerS = 1.2 * 1000 / 3600, frostW = kgPerS * 1006 * 1.25, preheatingW = kgPerS * 1006 * (18 - 16.25), heatedBy = 'ELECTRICITY', frostProtection = { staleAirAboveC: 5 }
+    const exchanger = { efficiency: 0.8, efficiencyStatus: 'CERTIFIED', electricalPowerW: 0, bypass: 'NONE' }, through = own => prepareOfficeVentilation({ unit: { ...unit, exchanger, frostProtection, ...own }, extractOnly: [], airingByHand: 'NONE' })
+      .advance({ hour: 1, externalAir: createWeatherExternalAirState({ temperature: 0, humidityRatio: 0.004 }), previousAir: createBbioInternalAirState(20, 0.006), previousOperativeC: 20, inUse: true, legalHour: 10, heatingSeason: true, coolingSeason: false }).unit
+    const near = (onWaterW, electricCoilsW) => ({ onWaterW: expect.closeTo(onWaterW, 3), electricCoilsW: expect.closeTo(electricCoilsW, 3) })
+    expect(through({})).toMatchObject(near(frostW + preheatingW, 0))
+    expect(through({ frostProtection: { ...frostProtection, heatedBy } })).toMatchObject(near(preheatingW, frostW))
+    expect(through({ frostProtection: { ...frostProtection, heatedBy }, preheating: { ...unit.preheating, heatedBy } })).toMatchObject(near(0, frostW + preheatingW))
+    expect(() => through({ preheating: { ...unit.preheating, heatedBy: 'GAS' } })).toThrow(/heatedBy/)
+  })
   it('gives the air its temperature while the unit stands still, which counts in the next hour (AMB-386)', () => {
     const clock = { ...unit, supply: { ...side, terminals: [{ ...side.terminals[0], flowWhenEmpty: 0 }] }, extract: { ...side, terminals: [{ ...side.terminals[0], flowWhenEmpty: 0 }] } }
     const hourAfterRest = preheating => {

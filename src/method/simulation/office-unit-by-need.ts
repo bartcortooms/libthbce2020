@@ -25,11 +25,11 @@ const NOTHING_OWED = { heat: false, cold: false };
 export interface RoomsByUnit { readonly timeShare: number; readonly heatWh: number; readonly coldWh: number; readonly warmAirC?: number; readonly coldAirC?: number }
 /** What the coils of the ventilation units ask for in the hour, Wh. */
 const coilsOf = ({ units }: OfficeVentilationResult, { withCoils }: Pick<ReturnType<typeof prepareOfficeVentilation>, 'withCoils'>): Pick<OfficeHeatingNeed, 'airUnitWh' | 'airUnitColdWh' | 'airUnits'> =>
-  ({ airUnitWh: warmthOfCoils({ units }), airUnitColdWh: units.reduce((sum, { precoolingW }) => sum + precoolingW, 0),
-    ...(withCoils.length > 1 && { airUnits: withCoils.map(({ place, isWarmed }) => ({ isWarmed, warmWh: warmthOfCoils({ units: [units[place]!] }), coldWh: units[place]!.precoolingW })) }) });
+  ({ airUnitWh: warmthOfCoils({ units }, 'onWaterW'), airUnitColdWh: units.reduce((sum, { precoolingW }) => sum + precoolingW, 0),
+    ...(withCoils.length > 1 && { airUnits: withCoils.map(({ place, isWarmed }) => ({ isWarmed, warmWh: units[place]!.onWaterW, coldWh: units[place]!.precoolingW })) }) });
 /** What the unit asks of its coils and its fans use, and the water that comes in, after the balance of the rooms when it heats or cools them (§6.3.3.5), in Th-D as in Th-C (p. 358). */
 export function afterRooms(ventilation: ReturnType<typeof prepareOfficeVentilation>, supplied: OfficeVentilationResult, now: OfficeVentilationHour, { bySuppliedAir }: Pick<PreparedOfficeHeating, 'bySuppliedAir'>, rooms: { readonly heatWh: number; readonly coldWh: number; readonly meanC: number }, water: DhMoistureHourInput, owed: OfficeHeatingHour['owed'] = NOTHING_OWED) {
-  const asked = { coils: coilsOf(supplied, ventilation), fansW: supplied.fansW, water, byUnit: {} as { readonly roomsByUnit?: RoomsByUnit } };
+  const asked = { coils: coilsOf(supplied, ventilation), /** Wh of the coils with electricity, which no water brings (AMB-660). */ electricCoilsWh: warmthOfCoils(supplied, 'electricCoilsW'), fansW: supplied.fansW, water, byUnit: {} as { readonly roomsByUnit?: RoomsByUnit } };
   if (bySuppliedAir === undefined) return asked;
   // The water of the rooms with the air of the first calculation gives their mean humidity (p. 388).
   const meanHumidity = (water.previous.humidity + calculateDhMoistureHour(water).endpoint.humidity) / 2;
@@ -39,5 +39,5 @@ export function afterRooms(ventilation: ReturnType<typeof prepareOfficeVentilati
   const first = water.inlets.find(({ id }) => id === 'supply') ?? { id: 'supply', massFlowKgPerS: 0, humidityKgPerKg: 0 }, massFlowKgPerS = first.massFlowKgPerS + done.moreAirKgPerS;
   const inlets = [...water.inlets.filter(({ id }) => id !== 'supply'), ...(massFlowKgPerS > 0 ? [{ ...first, massFlowKgPerS, humidityKgPerKg: (first.massFlowKgPerS * first.humidityKgPerKg + done.moreWaterKgPerS) / massFlowKgPerS }] : [])];
   const { timeShare, warm, cold } = done, roomsByUnit = { timeShare, heatWh, coldWh, ...(warm && { warmAirC: warm.behindCoilC }), ...(cold && { coldAirC: cold.behindCoilC }) };
-  return { coils: { airUnitWh: done.heatW + done.frostW, airUnitColdWh: done.coldW }, fansW: done.fansW, water: { ...water, inlets }, byUnit: { roomsByUnit } };
+  return { coils: { airUnitWh: done.heatW + done.frost.onWaterW, airUnitColdWh: done.coldW }, electricCoilsWh: done.frost.electricCoilsW, fansW: done.fansW, water: { ...water, inlets }, byUnit: { roomsByUnit } };
 }

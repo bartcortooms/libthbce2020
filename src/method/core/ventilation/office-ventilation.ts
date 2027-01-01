@@ -122,9 +122,9 @@ export interface OfficeBalancedUnit {
     readonly flow?: FlowByTemperature };
   readonly extraVentilation: 'NONE' | OfficeExtraVentilation;
   /** A coil that warms the air behind the exchanger in the heating season, when it is colder outdoors than `outdoorBelowC` (§6.3.3.4.9.1). Omit for none. */
-  readonly preheating?: { readonly outdoorBelowC: number; readonly supplyC: number };
+  readonly preheating?: { readonly outdoorBelowC: number; readonly supplyC: number } & SourceOfCoil;
   /** A coil that warms the fresh air before the exchanger in the heating season, so that the stale air leaves it no colder than this (Eqs. 506 to 511, Table 62). Outside that season the exchanger stops instead. Omit for none. */
-  readonly frostProtection?: { readonly staleAirAboveC: number };
+  readonly frostProtection?: { readonly staleAirAboveC: number } & SourceOfCoil;
   /**
    * A cold coil behind the supply fan, used in the cooling season when it is warmer outdoors than `outdoorAboveC` (§6.3.3.4.10). `coilWaterC` is the design
    * temperature of its water, `theta_dim_fr`: the surface of the coil is 2 K warmer. It works in Th-C only, and not during extra ventilation. Omit for none.
@@ -311,11 +311,16 @@ function meanOf(values: readonly number[], weights: readonly number[]): number {
 }
 const sumOf = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0);
 
+/** What warms a coil for the fresh air. `ELECTRICITY`: a heating element in the coil, a generation of its own without pipes (§8.11.1, p. 610, AMB-660). Omit for water from the heating of the group. */
+export interface SourceOfCoil { readonly heatedBy?: 'ELECTRICITY' }
+const isElectric = (coil: SourceOfCoil | undefined) => coil?.heatedBy === 'ELECTRICITY';
+
 function requireCoils({ exchanger, preheating, frostProtection, precooling, evaporativeCooling }: OfficeBalancedUnit) {
   // ✅ Eq. 388, p. 359 (AMB-388).
   if (precooling !== undefined && evaporativeCooling !== 'NONE') throw new Error('Office ventilation: a unit cannot have both precooling and evaporativeCooling (Annexe III, Eq. 388).');
   if (preheating !== undefined && ![preheating?.outdoorBelowC, preheating?.supplyC].every(Number.isFinite)) throw new Error('Office ventilation: preheating needs outdoorBelowC and supplyC.');
   if (frostProtection !== undefined && (exchanger === 'NONE' || !Number.isFinite(frostProtection?.staleAirAboveC))) throw new Error('Office ventilation: frostProtection needs an exchanger and staleAirAboveC.');
+  if ([preheating, frostProtection].some(coil => coil?.heatedBy !== undefined && !isElectric(coil))) throw new Error("Office ventilation: heatedBy of preheating and frostProtection is 'ELECTRICITY', or absent for water.");
   if (precooling !== undefined && ![precooling?.outdoorAboveC, precooling?.supplyC, precooling?.coilWaterC].every(Number.isFinite)) throw new Error('Office ventilation: precooling needs outdoorAboveC, supplyC and coilWaterC.');
   if (precooling !== undefined && precooling.supplyC < precooling.coilWaterC + COIL_ABOVE_WATER_K) throw new Error('Office ventilation: a coil cannot cool the air below its own temperature, which is 2 K above precooling.coilWaterC (Eq. 539).');
 }
@@ -581,12 +586,17 @@ function prepareUnit(machine: OfficeBalancedUnit, { evaporation, staysOnWithoutB
     supplyDensity = densityOf(supplied); // Eq. 564
     const exchangerW = past || machine.exchanger === 'NONE' ? 0 : machine.exchanger.electricalPowerW; // ✅ Eqs. 496 and 497, p. 378, also without air (AMB-608).
     const share = shareOf(blownKgPerS, drawnKgPerS, groups.map(({ supply }) => supply.highest), own);
-    return { blown: blown[own], drawn: drawn[own], supplied, stale, efficiency: used, bypassOpen: past, extraVentilation: extra, evaporates, preheatingW: share * preheating, frostW: share * frost, precoolingW: share * cooled.coldW, humidity, freshShare: blownTotal > 0 ? freshTotal / blownTotal : 1,
+    return { blown: blown[own], drawn: drawn[own], supplied, stale, efficiency: used, bypassOpen: past, extraVentilation: extra, evaporates, ...heatOfCoils(share * preheating, share * frost), precoolingW: share * cooled.coldW, humidity, freshShare: blownTotal > 0 ? freshTotal / blownTotal : 1,
       electricityW: share * (supplyW + extractW + exchangerW + pumpW),
       /** What the second calculation of the hour needs of the first, for a unit that can have one. */
       ...(machine.recirculation?.coils && { first: { groups, own, unitNow, blown, supplies, humidity, evaporates, electricityW: supplyW + extractW + pumpW, exchangerW } }) };
   }
 
+  /** W of the coil behind the fan and of that against frost, and their sum by what warms them: water, or electricity in the coil. */
+  function heatOfCoils(preheatingW: number, frostW: number) {
+    const coils = [{ coil: machine.preheating, heatW: preheatingW }, { coil: machine.frostProtection, heatW: frostW }], sum = (electric: boolean) => sumOf(coils.filter(({ coil }) => isElectric(coil) === electric).map(({ heatW }) => heatW));
+    return { preheatingW, frostW, onWaterW: sum(false), electricCoilsW: sum(true) };
+  }
   type FirstOfHour = NonNullable<ReturnType<typeof advance>['first']>;
   /** p. 358 and the conditions on pp. 387, 390 and 391: what the unit does for its rooms in the hour. Each by itself (AMB-658). */
   function dutiesOf({ unitNow }: FirstOfHour, needs: readonly NeedOfRooms[], owed: { readonly heat: boolean; readonly cold: boolean }): readonly Duty[] {
@@ -628,7 +638,7 @@ function prepareUnit(machine: OfficeBalancedUnit, { evaporation, staysOnWithoutB
     });
     // One air stream cannot be warm and cold at once, so heat and cold together have the hour at most.
     const timeShare = Math.min(1, sumOf(done.map(one => one.timeShare))), share = shareOf(blownKgPerS, drawnKgPerS, groups.map(({ supply }) => supply.highest), own);
-    return { timeShare, warm: done.find(({ does }) => does === 'HEATING'), cold: done.find(({ does }) => does === 'COOLING'), heatW: share * sumOf(done.map(one => one.heatWh)), coldW: share * sumOf(done.map(one => one.coldWh)), frostW: share * frostW,
+    return { timeShare, warm: done.find(({ does }) => does === 'HEATING'), cold: done.find(({ does }) => does === 'COOLING'), heatW: share * sumOf(done.map(one => one.heatWh)), coldW: share * sumOf(done.map(one => one.coldWh)), frost: heatOfCoils(0, share * frostW),
       /** Into the rooms of this group while the unit works. */
       intoRoomsKgPerS: rooms[own].intoRoomsKgPerS, humidity: meanOf(done.map(one => one.humidity), done.map(one => one.timeShare)), // Eq. 613
       electricityW: share * (timeShare * electricityW + (1 - timeShare) * first.electricityW + first.exchangerW) }; // Eqs. 614 to 618
@@ -676,15 +686,17 @@ function suppliedBy(units: readonly UnitHour[], into: BlownInto) {
 export const unitsOf = ({ unit, otherUnits = [] }: Pick<OfficeVentilation, 'unit' | 'otherUnits'>): readonly OfficeBalancedUnit[] => unit === 'NONE' ? [] : [unit, ...otherUnits];
 
 /**
- * ✅ What the coils of the units that warm the fresh air ask for in an hour, Wh, the part of this group. It counts in the need that decides on its heating season, with that of
+ * ✅ What the coils of the units that warm the fresh air ask for in an hour, Wh, the part of this group: those on water, or those with electricity in the coil. It counts in the need that decides on its heating season, with that of
  * the rooms: Eqs. 999, 1002 and 2499 (pp. 669 and 1389) add all networks between groups, and p. 656 has those to a ventilation unit among them. AMB-412.
  */
-export const warmthOfCoils = ({ units }: Pick<OfficeVentilationResult, 'units'>): number => units.reduce((sum, { preheatingW, frostW }) => sum + (preheatingW + frostW), 0);
+export const warmthOfCoils = ({ units }: Pick<OfficeVentilationResult, 'units'>, by: 'onWaterW' | 'electricCoilsW'): number => units.reduce((sum, { [by]: heatW }) => sum + heatW, 0);
 
 /** The coils of this unit that heat or cool the rooms, if any (AMB-658). */
 export const roomCoilsOf = ({ recirculation }: OfficeBalancedUnit): OfficeRoomCoils => recirculation?.coils ?? {};
 /** Whether water warms the air in this unit: fresh air, against frost, or for the rooms. */
-export const isWarmed = (unit: OfficeBalancedUnit) => (unit.preheating ?? unit.frostProtection ?? roomCoilsOf(unit).heating) !== undefined;
+export const isWarmed = (unit: OfficeBalancedUnit) => [unit.preheating, unit.frostProtection].some(coil => coil !== undefined && !isElectric(coil)) || roomCoilsOf(unit).heating !== undefined;
+/** Whether electricity warms the fresh air in this unit (AMB-660). */
+export const hasElectricCoil = ({ preheating, frostProtection }: OfficeBalancedUnit) => isElectric(preheating) || isElectric(frostProtection);
 /** Whether water warms or cools the air in this unit. */
 export const hasCoil = (unit: OfficeBalancedUnit) => isWarmed(unit) || (unit.precooling ?? roomCoilsOf(unit).cooling) !== undefined;
 
