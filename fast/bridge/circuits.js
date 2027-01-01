@@ -1,4 +1,5 @@
-// Offices whose emitters get their water from machines on outdoor air, which may cool them too, or from a heat network: a generation of the building in the words of the engine.
+// Offices whose emitters get their water from machines on outdoor air, which may cool them too, or from a heat network, and electric heaters and a tank for several groups:
+// each is a generation of the building in the words of the engine.
 import * as lib from './library.js'
 import { list } from './layout.js'
 import { CLOCKS, coldEmitterNumbers, emitterOf, FLOWS, heatingPumpOf, networkOf, PUMPS, substationOf, waterCoolingOf } from './plant.js'
@@ -16,7 +17,7 @@ export const commonOf = (pipes, bufferFactor) => pipes === undefined ? [0, 0, 0,
   : [pipes.heatedLengthM, pipes.heatedLinearUWattsPerMK, pipes.unheatedLengthM, pipes.unheatedLinearUWattsPerMK, bufferFactor, PUMPS.indexOf(pipes.pumpControl), pipes.pumpPowerW]
 
 const IDS = { generatorId: 'machine', generationId: 'heating', groupId: 'g' }
-/** What a group on such machines adds to the building. `fanOf`: the fans of an emitter as numbers. `at`: the place of the group, and how many ventilation systems, generations and cooling machines stand before its own. */
+/** What a group on such machines adds to the building. `fanOf`: the fans of an emitter as numbers. `at`: the place of the group, and the places of its ventilation units, and how many generations and cooling machines stand before its own. */
 export function circuitsOf(heating, { location, standby, fanOf, at }) {
   const { emitters, commonPipes = {}, bufferFactor = 1, airUnit, machine, cooling } = heating, [emitter] = emitters
   refuse(airUnit !== undefined, 'EQUIPMENT', 'warm or cold water for a ventilation unit')
@@ -42,7 +43,27 @@ export function circuitsOf(heating, { location, standby, fanOf, at }) {
 export function networkOfOffices({ substation, radiators: { pipes = lib.NO_PIPES, ...water }, sharedPipes, airUnit, bufferFactor = 1 }, heatingEmitter, { location, unit, at }) {
   const circuitOf = (circuit, name, own) => networkOf(lib.waterCircuitOf(circuit, 'g', name, own, undefined, location), bufferFactor)
   // The library has no pipes with losses to the unit.
-  const toUnit = airUnit === undefined ? [] : [[at.systems + unit, ...circuitOf(airUnit, 'air-unit', lib.NO_PIPES)]]
+  const toUnit = airUnit === undefined ? [] : [[at.units[unit], ...circuitOf(airUnit, 'air-unit', lib.NO_PIPES)]]
   return { emitter: emitterOf({ emitter: lib.emitterOfOffices(heatingEmitter) }), pipes: circuitOf(water, 'radiators', pipes),
     generations: [[substation.location === 'HEATED_VOLUME' ? 1 : 0, bufferFactor, 1, ...list([[at.place]]), ...commonOf(sharedPipes, sharedPipes?.bufferThermalCoefficient), 0, 1, 0, ...list(toUnit), 0, 0, 1, 1, ...substationOf({ ...substation, nominalPower: substation.nominalPowerW })]] }
+}
+
+/** Electric heaters have no pipes, but behind a generation the engine wants them: without length or pump they lose nothing. So much water runs through them that its temperature says nothing, whatever the rooms ask. */
+export const WIRES = [0, 0, 0, 40, 30, 10, 0, 1, 0, 1e5, 0, 0, 0, 0, 0, 0, 1]
+/** Common electric heaters, with the power of all of them. Each group keeps its own season (AMB-492). */
+export function electricHeaters({ places, watts }) {
+  refuse(places.length === 1, 'EQUIPMENT', 'heaters for several groups of offices, in a study of one')
+  return [1, 0, 1, ...list(places.map(place => [place])), ...commonOf(), 0, 0, 20, 0, 0, 0, 1, watts, 0, watts]
+}
+/** No loop and no heating wire between the groups. */
+const NO_LOOP = [0, 0, 0, 0, 1, 0, 0, 0]
+/** One electric tank for several groups. `numbers` are those of `tankOfOffices`: the taps, where the tank stands, and the tank. */
+export const commonTank = ({ places, numbers }) => [...numbers.slice(6, 8), 0, 1, ...list(places.map(place => [place])), ...NO_LOOP, 0, ...numbers.slice(9), 0, 0]
+/** What one group has behind it: litres a week, the temperature of the water, and what its pipes lose. */
+export const tapsBehind = ([litres, , ...pipes]) => [litres, ...pipes.slice(0, 4)]
+/** The same common equipment from each of its groups, by name. */
+export function gather(members) {
+  const all = new Map()
+  for (const { name, place, ...equipment } of members) if (all.has(name)) all.get(name).places.push(place); else all.set(name, { places: [place], ...equipment })
+  return [...all.values()]
 }
