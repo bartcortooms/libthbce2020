@@ -828,10 +828,7 @@ impl<'a> Maker<'a> {
         let loops = || g.water.iter().flat_map(|w| &w.0);
         let taps: Vec<f64> = loops().map(|l| l.groups.iter().map(|k| parts[*k].1).fold(f64::MIN, f64::max)).collect();
         // Eqs. 988 and 989.
-        let shares = |l: &[usize]| {
-            let all: f64 = l.iter().map(|k| area(*k)).sum();
-            l.iter().map(|k| (*k, area(*k) / all)).collect::<Vec<(usize, f64)>>()
-        };
+        let shares = |l: &[usize]| beside::shares_of_floor(l, host, &area);
         let mut all: Vec<usize> = g.groups(&coils).into_iter().map(|k| host[k]).filter(|k| here(*k)).collect();
         all.sort_unstable();
         all.dedup();

@@ -30,7 +30,7 @@ use crate::flat_building_dh::times;
 use crate::emitters::CoolingClock;
 use crate::flat_plant::{heaters, network, pump_use};
 use crate::heat_pump::Machine;
-use crate::pipes::{HeatingPipes, TapLosses};
+use crate::pipes::{CoolingPipes, HeatingPipes, TapLosses};
 use crate::plant::{Cooling, Equipment, HeatSource, HousePlant, WaterSource};
 use crate::room::{Coil, Emitter};
 use crate::rules::Rules;
@@ -76,7 +76,11 @@ pub struct Link {
 /// `theta_2nd_e`, what the pipes lose inside and outside, W/K, and `b_therm`, as for a group whose hot water comes from a generation. Flows, lengths and powers are those of its part.
 ///
 /// In the lists of groups of the generations such a part has a number of its own, behind those of all groups: with 6 groups (0 to 5) the first part in the building is 6, the next one 7, in the order in which they are read.
-/// What the group does not get from these parts it gets from what follows the list: its kind and its numbers as without the 4. The whole floor of the group counts where a generation shares something by floor (Eq. 988, p. 666, reading which-floor-area).
+/// What the group does not get from these parts it gets from what follows the list: its kind and its numbers as without the 4. The whole floor of the group counts where a generation shares something by floor (Eq. 988, p. 666, reading which-floor-area), once for each network.
+///
+/// Several parts of one group, and the rest of it, may stand on the same generation, in one of its networks or in different ones. Each keeps its own circuit: the returns mix in the common pipes, and the warmest decides about the water.
+/// Equipment of 14 of the building, such as an electric heater, takes its part of the heat from the rest too. Example, one group (0) with four sets of fan coils and a floor: kind 4 with a list of four parts, for the fan coils 2 to 4 and the floor, and then 0 with the pipes
+/// of the fan coils 1. The generation has the networks [0, 1, 2, 3] and [4].
 pub(crate) fn links(r: &mut Reader, usage: u8, heat: &Emitter) -> R<(Vec<Link>, f64)> {
     let all = r.many(1000, |r| {
         let part = r.num()?;
@@ -100,6 +104,21 @@ pub(crate) fn links(r: &mut Reader, usage: u8, heat: &Emitter) -> R<(Vec<Link>, 
         return Err("BESIDE: the parts of the heating leave nothing for what heats the rest of the group".into());
     }
     Ok((all, left))
+}
+
+/// A part of the cooling of a group on a generation of the building, with pipes of its own in the group and its own emitters.
+#[derive(Clone, Copy, Debug)]
+pub struct ColdLink {
+    /// Its parts of the cooling and of the cold that is asked for, and the coil in the air of its rooms.
+    pub part: ColdPart,
+    pub pipes: CoolingPipes,
+}
+
+/// The parts of a network in what it shares by floor area (Eqs. 988 and 989, p. 666). A group with several parts in the network counts once, and its parts divide that. `host`: the group of each part, a group its own.
+pub(crate) fn shares_of_floor(l: &[usize], host: &[usize], area: impl Fn(usize) -> f64) -> Vec<(usize, f64)> {
+    let of = |k: usize| area(k) / l.iter().filter(|x| host[**x] == host[k]).count() as f64;
+    let all: f64 = l.iter().map(|k| of(*k)).sum();
+    l.iter().map(|k| (*k, of(*k) / all)).collect()
 }
 
 /// What the losses of a tank and its heaters in the heated volume count for in their group, item 18 of `flat_building_cep.rs` and 12 of `flat_building_dh.rs`. `of`: the place for it in the first equipment of each group, if it has any.
@@ -131,6 +150,8 @@ pub(crate) struct Cooled<'a> {
     pub clock: CoolingClock,
     /// The coil of what cools it first.
     pub coil: Option<Coil>,
+    /// Its other parts on generations.
+    pub links: &'a [ColdLink],
 }
 
 /// Cooling by equipment beside the first of a group. The list may be left out. Each has:
@@ -144,9 +165,18 @@ pub(crate) struct Cooled<'a> {
 /// The clock of the cooling is that of the group. Each machine gives its own part only: what it lacks no other one gives (pp. 1389 and 673). The refrigerant evaporates in the unit at 9 °C, so it also dries the air of its rooms, whatever the others do.
 /// Fans inside its emitters stand in 9 of the building, with their shares of all cold of the group.
 ///
-/// It answers the coolers of each group, none for a group with one.
+/// It answers the coolers of each group, none for a group with one: the first, then its other parts on generations (5 in item 9 of a group), then the equipment here.
 pub(crate) fn cooling(r: &mut Reader, beside: &mut [Beside], groups: &[Cooled]) -> R<Vec<Vec<ColdPart>>> {
-    let mut parts: Vec<Vec<ColdPart>> = vec![Vec::new(); groups.len()];
+    let with_links = |g: &Cooled| {
+        let mut l: Vec<ColdPart> = Vec::new();
+        if !g.links.is_empty() {
+            let [rooms, cold] = [|p: &ColdPart| p.rooms, |p: &ColdPart| p.cold].map(|f| 1.0 - g.links.iter().map(|x| f(&x.part)).sum::<f64>());
+            l.push(ColdPart { rooms, cold, coil: g.coil });
+            l.extend(g.links.iter().map(|x| x.part));
+        }
+        l
+    };
+    let mut parts: Vec<Vec<ColdPart>> = groups.iter().map(with_links).collect();
     if r.at < r.v.len() {
         let last = beside.len().max(1) - 1;
         r.many(beside.len(), |r| {
@@ -303,5 +333,17 @@ impl<'a> Running<'a> {
         self.cold = if self.plant.tank()[3] < 55.0 { self.cold + 1 } else { 0 };
         self.cold_tank |= self.cold > 168;
         Ok(times(given, self.count))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    /// A group of 100 m² with two parts in a network, and one of 50 m²: the first counts once, for two thirds.
+    #[test]
+    fn a_group_with_two_parts_counts_once() {
+        let shares = super::shares_of_floor(&[0, 1, 2], &[0, 1, 0], |k| [100.0, 50.0, 100.0][k]);
+        for ((k, share), group) in shares.iter().zip(0..) {
+            assert!(*k == group && (share - 1.0 / 3.0).abs() < 1e-15);
+        }
     }
 }
