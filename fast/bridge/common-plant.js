@@ -1,6 +1,7 @@
 // A boiler, a heat pump or the substation of a heat network that several homes share, as a generation of the building in the words of the engine. Each home has its own radiators and taps behind the common pipes.
 import { coldPipesOf, commonOf } from './circuits.js'
 import { besideWater, boilerOf, burnsWood, CLOCKS, coldEmitterNumbers, hasCoils, heatingPumpOf, networkOf, PUMPS, sharedHeatPump, ownHeatPump, plantForRooms, plateOf, substationOf, tankBehind, warmedTank, waterCoolingOf, waterOf, waterPumpOf, woodBoilerOf } from './plant.js'
+import { list } from './layout.js'
 import * as lib from './library.js'
 import { refuse } from './refusal.js'
 import { systemsOfFlats } from './systems.js'
@@ -14,10 +15,14 @@ export function plantIn(declared) {
     const { hydraulic, generationControl, unheatedBufferFactor, generator: { location } } = boiler
     return { boiler, hydraulic, generationControl, unheatedBufferFactor, inside: location === 'HEATED_VOLUME', emitter: declared.ecsEmitter, secondary: declared.domesticHotWater }
   }
-  if (!(pump?.homes > 1)) return undefined
+  // One on extracted air is a generation too, also where each home has its own: only these have a source in the engine.
+  if (!(pump?.homes > 1) && !onExtractedAir(pump)) return undefined
   const { hydraulic, generationControl, unheatedBufferFactor } = declared
-  return { pump, hydraulic, generationControl, unheatedBufferFactor, inside: pump.storage.position.kind === 'HEATED_VOLUME', emitter: pump.emitter, secondary: pump.secondary }
+  return { pump, hydraulic, generationControl, unheatedBufferFactor, inside: pump.storage.position.kind === 'HEATED_VOLUME', emitter: pump.emitter, secondary: pump.secondary, servesOutlets: declared.servesOutlets ?? pump.unlikeHomes?.servesOutlets }
 }
+const onExtractedAir = pump => pump?.heatPump.kind === 'SHARED_EXTRACTED_AIR_WATER'
+/** The homes of a group with another sort of heat pump, as if each sort were declared for itself (AMB-431). */
+const otherSorts = ({ sharedSystem, sharedHp = sharedSystem }) => sharedHp?.unlikeHomes?.heatPumps.map(({ system, ...own }) => ({ ...own, sharedHp: system })) ?? []
 
 /** Numbers of `networkOf` that are those of one home: flow, lowest flow, the pump and the two lengths. */
 const OF_ONE_HOME = new Set([9, 10, 11, 12, 14])
@@ -29,17 +34,18 @@ function pipesOfHomes({ hydraulic, unheatedBufferFactor }, { location, siteAltit
   return networkOf(circuit, unheatedBufferFactor).map((value, k) => OF_ONE_HOME.has(k) ? homes * value : value)
 }
 /** The litres of a week of all homes of a group, and the pipes to their taps. */
-function tapsOfHomes({ emitter, secondary }, context, homes) {
+function tapsOfHomes({ emitter, secondary, servesOutlets }, context, homes) {
   if (secondary === undefined) return [0, 55, 0, 0, 1]
   const { outsidePipe } = secondary, b = outsidePipe === 'NONE' ? 0 : outsidePipe.bufferThermalCoefficient
   // With this place `waterOf` also counts the pipe outside.
-  const [litres, , theta, inside, outside] = waterOf({ emitter, secondary: { ...secondary, primaryNetwork: 'NONE' }, location: { bufferThermalCoefficient: b } }, context)
+  const [litres, , theta, inside, outside] = waterOf({ emitter, secondary: { ...secondary, primaryNetwork: 'NONE' }, location: { bufferThermalCoefficient: b }, servesOutlets }, context)
   return [homes * litres, theta, homes * inside, homes * outside, b]
 }
-/** What one group has behind the plant: its pipes and its taps. */
+/** What one group has behind the plant: its pipes and its taps. `links`: the parts of the group on other generations, in front of them. */
 export function behindPlant(declared, context, homes) {
-  const plant = plantIn(declared)
-  return { pipes: pipesOfHomes(plant, context, homes), taps: tapsOfHomes(plant, context, homes) }
+  const plant = plantIn(declared), others = otherSorts(declared)
+  const links = others.map(other => { const { pipes, taps } = behindPlant(other, context, homes); return [other.servedAreaRatio, ...pipes, 1, ...taps] })
+  return { pipes: pipesOfHomes(plant, context, homes), taps: tapsOfHomes(plant, context, homes), links: links.length ? [4, ...list(links)] : [] }
 }
 
 const NO_PIPES = [0, 0, 0, 0, 1]
@@ -110,6 +116,18 @@ function roomPumpParts({ rooms, unheatedBufferFactor }, { thc: { heatingBackup }
   const heaters = [[1, 2, ...heatingPumpOf({ heating: ownHeatPump(rooms, given) })], ...backupOf(heatingBackup)]
   return { b: unheatedBufferFactor, heaters: [heaters.length > 1 ? 1 : 0, heaters.length, ...heaters.flat()] }
 }
+/** The heat pumps of a group on the air that its ventilation draws out, each with a tank: one for each home, or those of one sort of homes. */
+function extractedAirParts({ pump, hydraulic }, { thc, group, sources, place, homes, ...rules }) {
+  const { heatPump, storage, heatingBackup, boilerBackup, tanks = 1 } = pump, { extractedAir } = heatPump, sets = pump.homes === undefined ? homes : 1
+  refuse(extractedAir.addsOutdoorAir, 'EQUIPMENT', 'a heat pump that mixes extracted and outdoor air')
+  refuse(heatingBackup !== undefined || boilerBackup !== undefined, 'EQUIPMENT', 'a second heater behind a heat pump on extracted air')
+  refuse(storage.position.lossShare !== undefined && !globalThis.process?.env.LOSS, 'EQUIPMENT', 'a tank whose loss other homes share, of a heat pump on extracted air')
+  const { heating, ...machine } = sharedHeatPump(pump, { groupId: group.id, generationId: hydraulic.generationId, emitter: thc.emitter, hydraulic }, rules, true)
+  // All equal machines and their tanks are one.
+  const all = { ...machine, heating: { ...heating, identicalMachines: sets * heating.identicalMachines } }, source = sources.numberOf({ extractedAir, limited: false, sets }, place)
+  return { b: storage.position.bufferThermalCoefficient, water: [6, 6, ...warmedTank(storage, lib.prepareIndirectHpStorage(storage), all, pump.secondary.distributionTemperature, sets * tanks)],
+    heaters: [1, 1, 1, 4, source, 6, ...heatingPumpOf(all)] }
+}
 /** A heat pump on outdoor air with a tank, and an electric heater or a boiler for what it cannot give. */
 function pumpParts({ pump, hydraulic }, { thc, group, timePerMachine, ...rules }) {
   const { heatPump, storage, heatingBackup: backup, boilerBackup: boiler, tanks = 1 } = pump
@@ -123,8 +141,12 @@ function pumpParts({ pump, hydraulic }, { thc, group, timePerMachine, ...rules }
 }
 /** The generation, or two when hot water has a substation of its own. `given`: the group that declares it, and the rules for its machine. The DH has no connection of the homes, because their seasons stay their own there. */
 export function generationsOf(members, given) {
+  const sorts = members.flatMap(({ declared, homes }) => otherSorts(declared).map(other => [{ declared: other, homes, place: given.nextLink() }]))
+  return [...generationOf(members, given), ...sorts.flatMap(sort => generationOf(sort, given))]
+}
+function generationOf(members, given) {
   const [{ declared }] = members, plant = plantIn(declared), { generationControl: control } = plant
-  const { b, water, heaters, heatersOfWater } = plant.boiler ? boilerParts(plant, given) : (plant.rooms ? roomPumpParts : pumpParts)(plant, { ...given, thc: declared })
+  const { b, water, heaters, heatersOfWater } = plant.boiler ? boilerParts(plant, given) : (plant.rooms ? roomPumpParts : onExtractedAir(plant.pump) ? extractedAirParts : pumpParts)(plant, { ...given, thc: declared })
   const place = plant.inside ? [1, 0] : [0, b]
   const rooms = [1, ...besideEachOther(heatingNetworks(members).map(({ pipes, places }) => ({ places, metres: metresOf(pipes), rest: pumpOf(pipes) })), 4), declared.seasonalNetworkConnections?.connection === 'PERMANENT' ? 1 : 0, ...(control.kind === 'CONSTANT' ? [0, control.constantWaterC] : [1, 0]), 0]
   if (plant.rooms) return [[...place, ...rooms, 0, ...heaters]]

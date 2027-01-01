@@ -253,7 +253,7 @@ export function networkOf(circuit, unheatedBufferFactor) {
 
 const SHARED = new Set(['kind', 'emitter', 'secondary', 'storage', 'heatPump', 'heatingBackup', 'boilerBackup'])
 /** With these it is the heat pump of several homes, `common-plant.js`. */
-const OF_SEVERAL = new Set(['homes', 'tanks'])
+const OF_SEVERAL = new Set(['homes', 'tanks', 'unlikeHomes'])
 /** What gives the rooms what their heat pump could not: an electric heater, or the boiler that also warms the tank. */
 function backupOf(backup, boiler, unheatedBufferFactor) {
   if (boiler !== undefined) return [2, ...boilerOf({ generator: boiler.generator, unheatedBufferFactor }, true)]
@@ -445,7 +445,7 @@ export const waterHeaterOf = (declarations, given) => heatersOf({ ...declaration
 /** Electric heaters in some rooms beside radiators or a floor with warm water in the others (AMB-089, AMB-277, AMB-349). */
 export const besideWater = emitter => emitter?.kind === 'HYDRONIC_RADIATORS_AND_ELECTRIC_EMITTER' || emitter?.kind === 'HYDRONIC_UNDERFLOOR_AND_ELECTRIC_EMITTER'
 /** All emitters of a home. The Cep keeps the electric heaters beside a heat pump that only heats with that machine. */
-const emitterIn = ({ emitter, heatingInstallation: own }) => own?.electricEmitter === undefined || besideWater(emitter) ? emitter : lib.emittersOfInstallation(own, own.generator.groupId)
+const emitterIn = ({ emitter, heatingInstallation: own, sharedSystem, sharedHp = sharedSystem }) => sharedHp?.unlikeHomes ? lib.emittersOfPumps(sharedHp, emitter) : own?.electricEmitter === undefined || besideWater(emitter) ? emitter : lib.emittersOfInstallation(own, own.generator.groupId)
 /** Whether the unit for the air of homes has an electric coil, against frost or behind the exchanger. Then it is calculated as a building of its own. */
 export const hasCoils = system => system?.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' && (system.exchanger.frostProtection !== 'NONE' || system.extras.preheating !== 'NONE')
 /** Whether a home has equipment that only the list of a building has a place for. */
@@ -470,7 +470,7 @@ export function lossSharesOf({ thermodynamicWaterHeater: heater, ...declarations
   return sortsOf(heater).flatMap(({ tank: { position: { lossShare } } }, i) => lossShare === undefined ? [] : [[place, i + before, lossShare]])
 }
 
-const EMITTERS = new Set(['CONVENTIONAL_SINGLE_JOULE', 'SINGLE_NON_DUCTED_AIR', 'SINGLE_HYDRONIC_RADIATOR', 'SINGLE_HYDRONIC_UNDERFLOOR', ...Object.keys(STOVES)])
+const EMITTERS = new Set(['EMITTERS_OF_UNLIKE_HOMES', 'CONVENTIONAL_SINGLE_JOULE', 'SINGLE_NON_DUCTED_AIR', 'SINGLE_HYDRONIC_RADIATOR', 'SINGLE_HYDRONIC_UNDERFLOOR', ...Object.keys(STOVES)])
 /** What heats the rooms: shares of its heat, differences of temperature in K, and the heat asked for 1 W in the rooms. */
 export function emitterOf(declarations) {
   const emitter = emitterIn(declarations), parts = emitter?.kind === 'EMITTERS_OF_PARTS'
