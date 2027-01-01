@@ -502,8 +502,8 @@ impl Plant for HousePlant<'_> {
 
         // The heaters for hot water that do not heat the rooms, and the heat pump that makes hot water first.
         let mut free = 1.0;
-        // A heat pump for the rooms and for hot water counts its power at rest once: outside the seasons of the rooms with the hot water (p. 819), also while it keeps a buffer tank warm.
-        let mut rests_with_water = false;
+        // A heat pump for several services counts its power at rest once, by the season and also while it keeps a buffer tank warm (p. 819): outside the heating season with the cooling if that is in season, and otherwise with the hot water.
+        let mut rests_elsewhere = false;
         // The upstream temperature of the heat pump that heats the rooms.
         let from = if let Some(g) = &e.ground { g.source(h.imois as usize)? } else { theta_e };
         let mut load = GroundLoad::default();
@@ -537,8 +537,8 @@ impl Plant for HousePlant<'_> {
                 };
                 let t = tank.at_exchanger(exchanger.zone, exchanger.height);
                 let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, table.full_load(from, t).1, tank.data.litres) } else { t };
-                rests_with_water = !(season || cold_season && rules.water_alone == WaterAlone::NeitherSeason);
-                let m = hot_water_first(w_aux, limits, table.full_load(from, aval), from, aval, tank_heat, !rests_with_water);
+                rests_elsewhere = !(season || cold_season && rules.water_alone == WaterAlone::NeitherSeason);
+                let m = hot_water_first(w_aux, limits, table.full_load(from, aval), from, aval, tank_heat, !rests_elsewhere);
                 month.ecs[0] += m.q_cons + duct_fan * m.tau;
                 free = (1.0 - m.tau * *counted).max(0.0);
                 load = GroundLoad { water: m.tau, taken: m.taken, ..load };
@@ -587,8 +587,9 @@ impl Plant for HousePlant<'_> {
                 fou = m.q_fou;
                 // On a day with both seasons the power at rest of a machine for both counts as heating (reading rest-of-a-reversible-machine).
                 let idle = if rules.reversible_rest == ReversibleRest::ByDemand { ar == 0.0 } else { fou == 0.0 };
-                if !(c.reversible && serves && idle) {
+                if !(c.reversible && season && idle) {
                     month.fr += m.q_cons;
+                    rests_elsewhere |= c.reversible && !season;
                 }
                 cools = c.reversible && ar > 0.0;
                 rests = fou == 0.0 && rules.reversible_rest == ReversibleRest::ByHeat;
@@ -682,7 +683,7 @@ impl Plant for HousePlant<'_> {
                     month.ch[0] += fou / power * fan;
                 }
                 HeatSource::Pump(machine) if cools && k == 0 => {
-                    if service && rests && !rests_with_water && !(buffered && left_out) {
+                    if service && rests && !rests_elsewhere && !(buffered && left_out) {
                         // Asked for cold that it cannot give, it only rests, in what the hot water left of the hour (Eqs. 1325 and 1326, p. 819). It gives nothing, so RestBesideWater does not matter.
                         month.ch[0] += machine.part.w_aux * free;
                     }
@@ -692,7 +693,7 @@ impl Plant for HousePlant<'_> {
                         let m = in_an_hour(rules, &machine.part, &machine.limits, machine.table.full_load(from, aval), from, aval, req, service, free)?;
                         load = GroundLoad { free, heating: m.tau, taken: load.taken + m.taken, ..load };
                         fou = m.q_fou;
-                        month.ch[0] += if rests_with_water && k == 0 { m.run } else { m.q_cons } + machine.duct_fan * m.tau * free;
+                        month.ch[0] += if rests_elsewhere && k == 0 { m.run } else { m.q_cons } + machine.duct_fan * m.tau * free;
                     }
                 }
                 HeatSource::Boiler => {
