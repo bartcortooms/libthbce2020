@@ -5,6 +5,7 @@
 //   node fast/bridge/test/compare-cep-buildings.js units [first] [number]               the same with machines that heat and cool the air, and fans in their indoor units
 //   node fast/bridge/test/compare-cep-buildings.js circuits [first] [number]            with machines whose water warms and cools fan coils, or warms a floor
 //   node fast/bridge/test/compare-cep-buildings.js parts [first] [number]               the same with several sets of fan coils, a floor and an electric heater
+//   node fast/bridge/test/compare-cep-buildings.js tanks [first] [number]               the same machines also warm a tank, or radiators and a tank in a care home
 //   node fast/bridge/test/compare-cep-buildings.js machines [first] [number]            with one machine that warms a floor and a tank, and may cool the floor
 //   node fast/bridge/test/compare-cep-buildings.js network [first] [number]             on a heat network that warms radiators, and the fresh air of a ventilation unit
 //   node fast/bridge/test/compare-cep-buildings.js handling [first] [number]            with an air handling unit that blows air of the rooms in again
@@ -224,6 +225,29 @@ export function withParts(seed) {
     { kind: 'ELECTRIC', servedAreaRatio: 0.05, nominalPowerW: 900, convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: 'TOTAL_SHUTOFF' }]
   return declaration
 }
+/** The machines of `withParts` also warm a tank. Every third warms radiators and nothing else, in a care home, and another third has water of one temperature. */
+export function withTankOfParts(seed) {
+  const care = seed % 3 === 0, declaration = care ? randomOffices(seed, one => randomPart(one, 19)) : withParts(seed), { officeEquipment } = declaration, { one, between } = dice(seed + 23e6), { machine: { hotWater } } = oneMachine.forOffice
+  if (care) {
+    const { heating } = withCircuits(4).officeEquipment, [{ heating: { circuit } }] = heating.emitters
+    declaration.building.zones[0].isCooled = false
+    officeEquipment.heating = { kind: 'AIR_TO_WATER_CIRCUITS', restart: officeEquipment.heating.restart, bufferFactor: 1, machine: { ...heating.machine, compressor: { kind: 'ON_OFF', emitterTypology: 2 } },
+      emitters: [{ kind: 'RADIATORS', servedAreaRatio: 1, convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: { status: 'CERTIFIED', variationK: 0.4 }, circuit }] }
+    delete officeEquipment.heatingEmitter
+  }
+  const { heating, ventilation: { unit } } = officeEquipment
+  Object.assign(heating.machine, { hotWater, identicalMachines: 1 + seed % 2 })
+  Object.assign(heating, one([{ location: 'HEATED_VOLUME' }, { location: 'UNHEATED', bufferFactor: between(0.3, 1) }]))
+  if (seed % 3 === 1) {
+    heating.constantWaterC = 52
+    delete heating.airUnit?.warm
+    for (const name of ['preheating', 'frostProtection']) delete unit[name]
+    if (heating.airUnit && !heating.airUnit.cold) delete heating.airUnit
+  }
+  officeEquipment.hotWater = structuredClone(oneMachine.hotWater)
+  return declaration
+}
+export const tanksOfParts = (from, number) => rooms(from, number, withTankOfParts)
 const ofRooms = ({ servedAreaRatio, spatialClass, temporalControl }) => ({ servedAreaRatio, ...(spatialClass ? { spatialClass } : {}), temporalControl })
 /** Gives the unit of the offices coils for the rooms, an odd number by its temperature, an even one by its flow (types 3 and 4, AMB-658), and their air the place of the fan coils `coils`. */
 function blowInPlaceOf({ ceilingBand, heating: warm, cooling: cold }, seed, { heating, ventilation: { unit } }) {
@@ -336,7 +360,7 @@ export async function* flats(from = 0, number = 5, more = '') {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [kind, ...rest] = process.argv.slice(2), from = { rooms, canteens, halls, otherUses, units, circuits, parts, machines, network, blinds, handling, supplied, besides, twoUnits, fanned, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
+  const [kind, ...rest] = process.argv.slice(2), from = { rooms, canteens, halls, otherUses, units, circuits, parts, tanks: tanksOfParts, machines, network, blinds, handling, supplied, besides, twoUnits, fanned, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
   for await (const [name, studyBy] of from(...rest)) for (const profile of ['published', 'closest']) {
     let line
     try { line = await compareCepBuilding(studyBy(profile)) } catch (error) { line = { library: String(error.stack ?? error).slice(0, 300) } }
