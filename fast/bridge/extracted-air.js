@@ -10,7 +10,8 @@ const near = (one, other) => Math.abs(one - other) <= 1e-6 * Math.max(1, Math.ab
 const PATH = ['roomsM3PerHour', 'fanM3PerHour', 'outsideDuctAreaM2', 'fanW']
 
 /** A part of an extraction system: of its flows, of its ducts and of the power of its fan. */
-function partOf({ otherSystems: _, ...system }, systemId, flow, area, watts) {
+function partOf(whole, systemId, flow, area, watts) {
+  const system = { ...whole, otherSystems: undefined }
   const { extract, fans } = system, { assessment, ducts } = extract
   return { ...system, systemId, fans: { ...fans, extractBaseW: watts * fans.extractBaseW, extractPeakW: watts * fans.extractPeakW },
     extract: { ...extract, systemId, mouthId: `${systemId}-mouth`, ducts: ducts.area === undefined ? ducts : { ...ducts, area: area * ducts.area },

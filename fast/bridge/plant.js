@@ -417,7 +417,7 @@ function unitAndHeaters(emitter, unit) {
 export const equipmentOf = (declarations, given) => [...airOf(declarations.system, given.blownDensity), ...heatersOf(declarations, given)]
 
 /** The boilers that some homes of a group have. All their values are those of the mean home of the group, so it has a part of a boiler (AMB-372). */
-const ofSomeHomes = (installation, { boilersPerHome, servesOutlets }) => ({ ...installation, unlikeHomes: undefined, boilersPerHome, servesOutlets })
+const ofSomeHomes = (installation, part) => part === undefined ? installation : { ...installation, unlikeHomes: undefined, boilersPerHome: part.boilersPerHome, servesOutlets: part.servesOutlets }
 /** What the other homes have, each as equipment beside that of the group: boilers of another size, electric heaters and electric tanks. */
 function besideBoiler({ sharedGasHeatingInstallation: { unlikeHomes } = {}, ecsEmitter: emitter }, context, { place, homes }) {
   if (unlikeHomes === undefined) return []
@@ -432,6 +432,14 @@ function boilerForRooms(boiler, makesWater, context) {
   const pipes = pipesOf(boiler.hydraulic, boiler.generationControl, boiler.unheatedBufferFactor, context)
   return burnsWood(boiler) ? [6, ...pipes, ...woodBoilerOf(boiler, context), ...placeOfBoiler(boiler)] : [2, ...pipes, ...boilerOf(boiler, makesWater)]
 }
+/** The hot water of a home whose heater for it is not the heat pump of the rooms. `both`: the boiler that also heats them. */
+function waterOfOneHome({ directJouleTank, thermodynamicWaterHeater, standaloneGasHotWaterInstallation: gasHeater, domesticHotWater, ecsEmitter }, both, context) {
+  if (both) return boilerWater(both, domesticHotWater, ecsEmitter, context)
+  if (gasHeater) return gasWater(gasHeater, domesticHotWater, ecsEmitter, context)
+  if (domesticHotWater?.kind === 'SINGLE_DWELLING_INSTANTANEOUS_JOULE') return instantWater(domesticHotWater, ecsEmitter, context.waterHeater, context)
+  return directJouleTank ? electricTank(directJouleTank, context) : heatPumpTank(sortsOf(thermodynamicWaterHeater)[0], context)
+}
+
 /**
  * What heats the rooms and the water, from the ground on. `context` is the group, the use of its zone and the site. For the Cep it is `forTheCep` and also has the `heater`
  * of rooms without water, or its numbers as `roomHeater`, `frost` for the rule SMALL_HEAT_PUMP_IN_FROST
@@ -440,7 +448,7 @@ function boilerForRooms(boiler, makesWater, context) {
 export function heatersOf(declarations, given) {
   const context = { ...given, system: declarations.system }, { emitter, directJouleTank, thermodynamicWaterHeater, sharedHp, gasHeatingInstallation: gas, heatingInstallation: own, sharedGasHeatingInstallation: shared,
     pelletHeatingInstallation: pellets, manualLogHeatingInstallation: logs, standaloneGasHotWaterInstallation: gasHeater, heatingBackup, domesticHotWater, hydraulic, generationControl, unheatedBufferFactor } = declarations
-  const both = shared?.unlikeHomes ? ofSomeHomes(shared, shared.unlikeHomes) : shared, stove = pellets ?? logs, instant = domesticHotWater?.kind === 'SINGLE_DWELLING_INSTANTANEOUS_JOULE'
+  const both = ofSomeHomes(shared, shared?.unlikeHomes), stove = pellets ?? logs, instant = domesticHotWater?.kind === 'SINGLE_DWELLING_INSTANTANEOUS_JOULE'
   refuse([directJouleTank, thermodynamicWaterHeater, sharedHp, both, instant, gasHeater].filter(Boolean).length !== 1, 'EQUIPMENT', 'hot water')
   refuse(!sharedHp && !gas && hydraulic !== undefined, 'EQUIPMENT', 'heating pipes without their heater')
   refuse(heatingBackup !== undefined && !own, 'EQUIPMENT', 'a second heater without its heat pump')
@@ -449,11 +457,8 @@ export function heatersOf(declarations, given) {
     const machine = sharedHeatPump(sharedHp, { groupId: context.group.id, generationId: hydraulic.generationId, emitter: besideWater(emitter) ? lib.hydronicMember(emitter) : emitter, hydraulic }, context)
     return [...groundOf(sharedHp.heatPump, hydraulic), ...sharedTank(sharedHp, sharedHp, machine, unheatedBufferFactor, context), 1, ...pipesOf(hydraulic, generationControl, unheatedBufferFactor, context), ...heatingPumpOf(machine), ...backupOf(sharedHp.heatingBackup, sharedHp.boilerBackup, sharedHp.storage.position.bufferThermalCoefficient)]
   }
-  const water = both ? boilerWater(both, domesticHotWater, declarations.ecsEmitter, context)
-    : gasHeater ? gasWater(gasHeater, domesticHotWater, declarations.ecsEmitter, context)
-    : instant ? instantWater(domesticHotWater, declarations.ecsEmitter, context.waterHeater, context)
-    : directJouleTank ? electricTank(directJouleTank, context) : heatPumpTank(sortsOf(thermodynamicWaterHeater)[0], context), boiler = gas ?? both
-  return [0, ...water, ...(own ? [1, ...pipesOf(own.hydraulic, own.generationControl, own.unheatedBufferFactor, context), ...heatingPumpOf({ heating: ownHeatPump(own, context) }), ...backupOf(heatingBackup)]
+  const boiler = gas ?? both
+  return [0, ...waterOfOneHome(declarations, both, context), ...(own ? [1, ...pipesOf(own.hydraulic, own.generationControl, own.unheatedBufferFactor, context), ...heatingPumpOf({ heating: ownHeatPump(own, context) }), ...backupOf(heatingBackup)]
     : boiler ? boilerForRooms(boiler, both !== undefined, context) : stove ? stoveOf(stove, context.forTheCep) : context.roomHeater ?? (context.heater && lib.isAirUnitWithHeaters(emitter) ? unitAndHeaters(emitter, context.heater) : dryHeaterOf(context.heater)))]
 }
 
@@ -483,7 +488,7 @@ export function besideOf(declarations, given, { place, homes } = { place: 0, hom
 
 /**
  * What the losses of each tank count for in the group, where tanks in several groups serve the homes of all (AMB-367): the group, the number of the equipment, 0 for the first and then that in `besideOf`, and the factor.
- * `atPlant`: in the DH the first water heater of homes on the pipes of a plant stands in that list too.
+ * In the DH the first water heater of homes on the pipes of a plant stands in that list too.
  */
 export function lossSharesOf({ thermodynamicWaterHeater: heater, ...declarations }, { forTheCep }, { place }) {
   if (heater === undefined) return []

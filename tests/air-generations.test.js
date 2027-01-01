@@ -11,6 +11,7 @@ import { calculateDryingOfRooms, modulatedCoil } from '../dist/method/core/therm
 import { resolveAirUnitWithHeaters } from '../dist/method/core/thermal-model/air-unit-with-heaters.js'
 import { thcEffectiveSeasonType } from '../dist/method/simulation/residential-thc-hour.js'
 import { coilsOfHour } from '../dist/method/simulation/thc-indoor-fans.js'
+import { expectSameInFast } from './fast-beside-library.js'
 import { branchOf, codes, component, cooled, heatersOf, leaves, replaced, run, together } from './rsee-homes.js'
 
 const casesOf = name => JSON.parse(readFileSync(new URL(`../spec/vectors/${name}.json`, import.meta.url), 'utf8')).cases.filter(({ expect: wanted, readings }) => wanted !== 'refused' && !readings)
@@ -160,6 +161,7 @@ describe('a flat of a study file with two machines', () => {
     for (const use of ['heating', 'cooling']) near(two.finalEnergy.detail.annual.electricity.consumed[use], one.finalEnergy.detail.annual.electricity.consumed[use], use)
     near(two.cep.value, one.cep.value, 'Cep')
     expect(two.dh.value).toBe(one.dh.value)
+    await expectSameInFast(two, imported.declaration)
   }, 60000)
 
   it('is refused when both machines must follow an order of their own', () => {
@@ -221,10 +223,11 @@ describe('two groups of a study file on the same machines', () => {
 
   it('differ from groups with machines of their own when one needs more', async () => {
     const change = xml => replaced(xml, /<Uk>0.2</g, '<Uk>0.6<')
-    const [shared, own] = [await yearOf(only(inTwoGroups(1, 2, { change }))), await yearOf(only(inTwoGroups(1, 2, { change, shared: false })))]
+    const both = only(inTwoGroups(1, 2, { change })), [shared, own] = [await yearOf(both), await yearOf(only(inTwoGroups(1, 2, { change, shared: false })))]
     const heat = ({ groups }) => groups.map(({ finalEnergy }) => finalEnergy.detail.annual.heatingNeed.emitterRequestWh)
     heat(shared).forEach((value, i) => near(value, heat(own)[i], 'heat', 1e-6))
     expect(shared.cep.value).not.toBeCloseTo(own.cep.value, 3)
+    await expectSameInFast({ cep: shared.cep }, both.energy.map(({ declaration }) => declaration), both.options)
   }, 120000)
 
   it('need each other, and the right number of homes', async () => {

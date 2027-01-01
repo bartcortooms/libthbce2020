@@ -197,12 +197,6 @@ describe('a refusal of the Cep', () => {
     change(prepared.thc)
     expect(() => numbersOfCep(prepared, climate)).toThrow(expect.objectContaining({ name: 'Refused', code }))
   })
-  it('EQUIPMENT, a boiler beside homes with other equipment', async () => {
-    const study = await random(17, undefined, 'pumps'), { building, thc } = preparedCep(study), { sharedGasHeatingInstallation: boiler } = thc
-    const beside = unlikeHomes => numbersOfCep({ building, thc: { ...thc, sharedGasHeatingInstallation: { ...boiler, unlikeHomes } } }, study.climate)
-    expect(beside(undefined).length).toBeGreaterThan(100)
-    expect(() => beside({ boilersPerHome: 0.5 })).toThrow(expect.objectContaining({ name: 'Refused', code: 'EQUIPMENT' }))
-  })
   it('ALTITUDE, only where the lump sum for cooling depends on it', () => {
     const { building, thc } = preparedCep(example('electric')), at = { building: { ...building, location: { ...building.location, altitude: 400 } }, thc }
     const year = { used: [0, 0, 0, 0, 0, 0], bought: [0, 0, 0, 0, 0, 0], fuel: [0, 0], panels: [0, 0] }

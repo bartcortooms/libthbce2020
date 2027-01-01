@@ -1,6 +1,7 @@
 // AMB-431: homes of one group with heat pumps of different sorts, each with its tank, radiators and taps. All values are invented.
 import { describe, expect, it } from 'vitest'
 import { compileDeclaration, importRseeEnergy, siteOf, teachingClimate } from 'libthbce2020'
+import { expectSameInFast } from './fast-beside-library.js'
 import { component, extractPumps, onExtract, run } from './rsee-homes.js'
 import { clone } from './water-heater-groups.js'
 
@@ -93,10 +94,11 @@ describe('heat pumps of two sorts in one group', () => {
       performance.cop = performance.cop.map(cop => cop / 1.5)
       performance.absorbedPowerW = performance.absorbedPowerW.map(watts => watts * 1.5)
     }))
-    const { annual } = (await run(unequal)).finalEnergy.detail, [first, second] = annual.sortsOfHomes
+    const report = await run(unequal), { annual } = report.finalEnergy.detail, [first, second] = annual.sortsOfHomes
     expect(second.heating / first.heating).toBeCloseTo(0.55 / 0.45, 6)
     expect(first.heating + second.heating).toBeCloseTo(annual.services.heating.suppliedEnergy, 3)
     expect(first.electricity + second.electricity).toBeCloseTo(['heating', 'ecs', 'distributionAuxiliary'].reduce((sum, use) => sum + annual.electricity.consumed[use], 0), 3)
+    await expectSameInFast(report, unequal)
   }, 120000)
 
   it.each([
