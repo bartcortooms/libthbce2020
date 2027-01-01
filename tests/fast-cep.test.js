@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
 import { nameInEngine, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../fast/bridge/index.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
-import { boilers, compareCepBuilding, fanned, machines, network, parts, supplied } from '../fast/bridge/test/compare-cep-buildings.js'
+import { besides, boilers, compareCepBuilding, fanned, machines, network, parts, supplied } from '../fast/bridge/test/compare-cep-buildings.js'
 import { compareDhBuilding } from '../fast/bridge/test/compare-dh-buildings.js'
 import { withPlants } from '../fast/bridge/test/plants.js'
 import { withScreens } from '../fast/bridge/test/random-blinds.js'
@@ -142,13 +142,24 @@ describe('offices whose machines warm and cool water agree with the library', ()
   })
 })
 
-// The coil of an air handling unit heats the rooms, by the flow of its air in 2 and by its temperature in 3 (AMB-658). Neither blows any air in an empty hour until the rooms ask for heat.
+// The coils of an air handling unit heat the rooms, by the flow of its air in 2, where they cool them too, and by its temperature in 3 (AMB-658). Neither blows any air in an empty hour until the rooms ask for heat. 22 shows that the DH calculates such an hour twice: with one calculation it was 0.1 °C·h off.
 it.each([[2, 'published'], [3, 'closest']])('offices that a ventilation unit heats with its air agree with the library, %i, %s', async (seed, profile) => {
   const [[, by]] = await Array.fromAsync(supplied(seed, 1)), found = await compareCepBuilding(by(profile), 1e-6)
   expect(found.library ?? found.reason).toBeUndefined()
   expect(found.result).toBeLessThan(1e-6)
   expect(found.first).toBeUndefined()
-  if (seed === 3) expect((await compareDhBuilding(by(profile))).result).toBeLessThan(1e-7)
+  if (seed === 2) return
+  const [[, other]] = await Array.fromAsync(supplied(22, 1))
+  expect((await compareDhBuilding(other(profile))).result).toBeLessThan(1e-7)
+}, 60_000)
+
+// Beside it stand fan coils that dry the air after the unit, a heated floor and an electric heater in 0, and the electric heater alone in 2. In 4 the fan coils only heat and the unit only cools.
+it.each([[0, 'published'], [2, 'closest'], [4, 'closest']])('offices with a ventilation unit for a part of the heat and the cold agree with the library, %i, %s', async (seed, profile) => {
+  const [[, by]] = await Array.fromAsync(besides(seed, 1)), found = await compareCepBuilding(by(profile), 1e-6)
+  expect(found.library ?? found.reason).toBeUndefined()
+  expect(found.result).toBeLessThan(1e-6)
+  expect(found.first).toBeUndefined()
+  if (seed === 0) expect((await compareDhBuilding(by(profile))).result).toBeLessThan(1e-7)
 }, 60_000)
 
 // Ceiling fans with a thermostat in 1, an office, and a fully automatic control in 2, a canteen (§8.32, AMB-659).

@@ -182,6 +182,10 @@ pub trait Plant {
     fn dries(&self) -> bool {
         false
     }
+    /// It does so only after the second calculation of a ventilation unit: `Group::dries_after_the_unit`.
+    fn dries_later(&self) -> bool {
+        false
+    }
     /// Heating water runs through pipes: their losses count in the need of the season.
     fn has_pipes(&self) -> bool {
         false
@@ -614,12 +618,58 @@ impl<'a> Group<'a> {
         self.w.water
     }
 
-    /// Component `air-for-the-balance-of-water`: `more` kg/s of air and of water in it enter than `temperatures` had, below 0 for less. It changes the moisture alone. The group has no coil of its own that dries the air.
+    /// Component `air-for-the-balance-of-water`: `more` kg/s of air and of water in it enter than `temperatures` had, below 0 for less. It changes the moisture alone. What dries the air comes after it: `dries_after_the_unit`.
     pub fn enters_too(&mut self, more: [f64; 2]) {
         let w = &mut self.w;
         w.entering.q += more[0];
         w.entering.q_omega += more[1];
         w.water = water_balance(&w.entering, w.made, self.r.volume, w.flows.rho_int, self.omega);
+    }
+
+    /// Components `cooling-coils-of-the-emitters` and `water-balance-with-drying`: the moisture at the end of the hour in a group with a cold coil in the air of its rooms, and the cold for the water that condenses on the first one, Wh, 0 or below. `latents` gets that of each.
+    /// `q_sys_fr`: the cold that the group needs, 0 or below. `theta_i`: the mean temperature of its air.
+    /// `speeds`: of the local fans.
+    fn dried(r: &Rooms, omega: f64, speeds: &[Speed], latents: &mut [f64], (e, made, rho_int): (&Entering, f64, f64), q_sys_fr: f64, theta_i: f64) -> (f64, f64) {
+        let by_fans = r.rules.drying == Drying::DeclaredFans;
+        if r.i_clim && q_sys_fr < 0.0 && (!by_fans || r.local.iter().any(|f| f.shares[1] > 0.0)) {
+            // With that rule only units with a declared fan dry the air, each of its own part of the rooms. The fans that do not say whose they are belong to the units that keep their temperature, all in the same part.
+            let with_fans = if by_fans { declared(r.local, r.coolers) } else { 1.0 };
+            // `cooler`: its number in the group, whose coils the fans name if they follow the need.
+            let dried = |cooler: usize, part: f64, coil: &Coil, cold: f64| {
+                if !coil.modulated {
+                    let (end, cold) = water_balance_with_drying(e, made, r.volume, rho_int, omega, part * with_fans, coil.air(cold * with_fans, theta_i, 0.0), true);
+                    return if with_fans == 1.0 { (end, cold) } else { (with_fans * end + (1.0 - with_fans) * water_balance(e, made, r.volume, rho_int, omega), cold) };
+                }
+                let coil = &Coil { direct: coil.direct && !by_fans, ..*coil };
+                let fans = r.local.iter().zip(speeds).filter(|f| f.0.coil_of == Some(cooler)).map(|(f, speed)| (f.shares[1], f.flow(*speed)));
+                water_balance_of_units(e, made, r.volume, rho_int, omega, part, coil, cold, theta_i, fans)
+            };
+            if r.coolers.is_empty() {
+                dried(0, 1.0, &r.coil, q_sys_fr)
+            } else {
+                // Each cools rooms of its own for the hour, and the next one begins with the mean of all (Eq. 837, p. 550).
+                let mut mean = 0.0;
+                for (k, (c, latent)) in r.coolers.iter().zip(latents.iter_mut()).enumerate() {
+                    let (end, cold) = match &c.coil {
+                        Some(coil) if c.rooms > 0.0 => dried(k, c.rooms, coil, c.cold * q_sys_fr),
+                        _ => (water_balance(e, made, r.volume, rho_int, omega), 0.0),
+                    };
+                    mean += c.rooms * end;
+                    *latent = cold;
+                }
+                (mean, latents[0])
+            }
+        } else {
+            latents.fill(0.0);
+            (water_balance(e, made, r.volume, rho_int, omega), 0.0)
+        }
+    }
+
+    /// The same after the second calculation of a ventilation unit, with the air of `enters_too`: the order of `air-for-the-balance-of-water`.
+    pub fn dries_after_the_unit(&mut self) {
+        let w = &self.w;
+        let (entering, made, rho, asked) = (w.entering, w.made, w.flows.rho_int, w.asked);
+        (self.w.water, self.w.asked.latent) = Self::dried(self.r, self.omega, &self.speeds, &mut self.latents, (&entering, made, rho), asked.need.q_sys_fr, asked.now.i_mean);
     }
 
     /// Hour `i`, from 0: whether the group may be heated and cooled. It comes before `begin`.
@@ -985,35 +1035,8 @@ impl<'a> Group<'a> {
 
         let made = r.usage.moisture(i, r.n_adeq, r.room.a_gr);
         // What dries the air changes neither the temperatures nor the need of this hour (component cooling-need-with-drying, p. 528).
-        let by_fans = rules.drying == Drying::DeclaredFans;
-        let (water, latent) = if r.i_clim && n.q_sys_fr < 0.0 && plant.dries() && (!by_fans || r.local.iter().any(|f| f.shares[1] > 0.0)) {
-            // With that rule only units with a declared fan dry the air, each of its own part of the rooms. The fans that do not say whose they are belong to the units that keep their temperature, all in the same part.
-            let with_fans = if by_fans { declared(r.local, r.coolers) } else { 1.0 };
-            // `cooler`: its number in the group, whose coils the fans name if they follow the need.
-            let dried = |cooler: usize, part: f64, coil: &Coil, cold: f64| {
-                if !coil.modulated {
-                    let (end, cold) = water_balance_with_drying(&e, made, r.volume, flows.rho_int, omega, part * with_fans, coil.air(cold * with_fans, now.i_mean, 0.0), true);
-                    return if with_fans == 1.0 { (end, cold) } else { (with_fans * end + (1.0 - with_fans) * water_balance(&e, made, r.volume, flows.rho_int, omega), cold) };
-                }
-                let coil = &Coil { direct: coil.direct && !by_fans, ..*coil };
-                let fans = r.local.iter().zip(&self.speeds).filter(|f| f.0.coil_of == Some(cooler)).map(|(f, speed)| (f.shares[1], f.flow(*speed)));
-                water_balance_of_units(&e, made, r.volume, flows.rho_int, omega, part, coil, cold, now.i_mean, fans)
-            };
-            if r.coolers.is_empty() {
-                dried(0, 1.0, &r.coil, n.q_sys_fr)
-            } else {
-                // Each cools rooms of its own for the hour, and the next one begins with the mean of all (Eq. 837, p. 550).
-                let mut mean = 0.0;
-                for (k, (c, latent)) in r.coolers.iter().zip(&mut self.latents).enumerate() {
-                    let (end, cold) = match &c.coil {
-                        Some(coil) if c.rooms > 0.0 => dried(k, c.rooms, coil, c.cold * n.q_sys_fr),
-                        _ => (water_balance(&e, made, r.volume, flows.rho_int, omega), 0.0),
-                    };
-                    mean += c.rooms * end;
-                    *latent = cold;
-                }
-                (mean, self.latents[0])
-            }
+        let (water, latent) = if plant.dries() && !plant.dries_later() {
+            Self::dried(r, omega, &self.speeds, &mut self.latents, (&e, made, flows.rho_int), n.q_sys_fr, now.i_mean)
         } else {
             self.latents.fill(0.0);
             (water_balance(&e, made, r.volume, flows.rho_int, omega), 0.0)

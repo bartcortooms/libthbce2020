@@ -39,13 +39,16 @@
 //! 10. May be left out, with nothing behind it: the list of generations that cool rooms through pipes (pp. 578 to 609 and 664 to 680). Each has:
 //!    - its number in the list of generations that only cool, behind 3. Its machine and its temperature stand there, and its list of pipes to ventilation units may then be empty. A generation with several networks beside each other, such as one for each building
 //!      (pp. 588 and 603), stands here once for each, with the groups and the pipes of that network and the same flags;
-//!    - the list of the groups that it cools, each with 3 or 5 in its item 9. Every such group is in exactly one list, and every other part of one with 5 too: the parts have numbers of their own behind those of all groups, in the order in which they are read, apart from the
+//!    - the list of the groups that it cools, each with 3 or 5 in its item 9. Every such group is in exactly one list, and every other part of one with 5 and every part of one with 6 too: the parts have numbers of their own behind those of all groups, in the order in which they are read, apart from the
 //!      numbers that the parts for the heating have in 3. Parts of one group may stand in the same list, where their circuits join in the shared pipes, in several lists or on several generations;
 //!    - the shared pipes, `losses-of-the-shared-cooling-pipes` (p. 609): `L_vc`, `U_moyen_vc_fr`, `L_hvc`, `U_moyen_hvc_fr`, `b_therm`, their pump (0 none, 1 constant speed, 2 constant pressure, 3 reduced pressure) and its W. All 0 without such pipes;
 //!    - flag `id_raccord_reseau` (Table 90, p. 552): the groups cannot be shut off alone, so each may be cooled while the generation runs;
 //!    - flag: its machine is the first heater of a generation of 3, a heat pump on the same source. The number of that generation follows, or 0 without the flag. The machine makes hot water first, then cold, and heats only in an hour in which
 //!      no cold is asked of it (pp. 674 to 681). It needs the same W at rest in both places, that of the heating (p. 808). Only with the rule OWN_REST_WHILE_COOLING its place among the generations that only cool may have that of its table for cooling:
 //!      `Taux` of the cooling, 0.01 by default, times the W that it absorbs there at the pivot.
+//!
+//!    A machine that heats and whose cold goes only to the coils of ventilation units stands here too, once: its number, an empty list of groups, 0 for the pipes, the pump, its W and the first flag, and then the second flag with the number of the generation that heats. Its coils are
+//!    those in its own list, behind 3. Then it is one machine, with one power at rest, by the same pages. Its seasons are those of the groups of these units. What the generation heats makes no difference: rooms through pipes, warm coils, or both.
 //! 11. May be left out: the list of what stands under the heat pumps of 3 that do not use outdoor air, as `Source::read` in `source.rs` reads each. Machines on one source share its heat and its pumps. One kind is the air that the ventilation draws out of groups, of one zone or of several.
 //! 12. May be left out: the list of ventilation units with water in their air, 6 of `flat_building_dh.rs`. A humidifier with steam needs pipes like a warm coil, an electric one with lengths and a pump of 0.
 //! 13. May be left out, after 12: the list of sunspaces, 3 of a building in `flat_building.rs`.
@@ -85,7 +88,7 @@
 //! 1. The emitter for heating, `equivalent-emitter-of-a-group` (pp. 505 to 530): `P_em_eq_ch`, `P_sd_eq_ch`, `delta_vs_eq_ch`, `delta_vt_eq_ch`, the part of it by a detector of presence, and the heat asked for each W to the rooms.
 //! 2. The clock of the heating, `restart-of-heating` (pp. 559 to 561): 0 fixed times, 1 also by the temperature indoors, 2 an optimiser; and the outdoor temperature of the coldest day, `theta_base_ext`.
 //! 3. What heats the rooms: 1 equipment of its own, 0 a generation of the building through pipes in the group, 2 the warm coil of a ventilation unit, or 3 a machine for the air of several groups. Then flag: equipment of its own makes the hot water, and not a generation.
-//!    4 if parts of the group are on other generations than the rest, for the rooms, the hot water or both, such as some homes with another kind of heat pump: behind the 4 the list of these parts, `beside::links`, and then one of 0 to 3 for the rest and all that follows it.
+//!    4 if parts of the group are on other generations than the rest, for the rooms, the hot water or both, such as some homes with another kind of heat pump: behind the 4 the list of these parts, `beside::links`, and then one of 0 to 3 for the rest and all that follows it. With 2 the unit heats what these parts and the equipment of 14 leave, such as the rest beside radiators.
 //!    Exactly one generation must have the group in its list for each 0, and exactly one unit with a warm coil must serve it for a 2.
 //! 4. If one of them is 1: a number n of equal homes, 1 for an office, and then the equipment of one of them, as `flat_plant::heaters` reads it (from the flag of the ground heat exchanger to the heaters), with its litres,
 //!    and what cools its rooms, as `flat_plant::cooling` reads it. If a generation or a unit heats the rooms, give the heaters 0. If it makes the hot water, give 0 litres and the heater 4, an electric one without a tank, of any power.
@@ -95,7 +98,7 @@
 //!    `1.163 · 1000 · V · n` as in `flat_building_dh.rs`, and `b_therm` around those outside.
 //! 7. The list of types of ceiling fans, as in `flat_building_dh.rs`. They count as ventilation.
 //! 8. Only from use 3 on: the list of rooms that people air by opening windows, as in `flat_building_dh.rs`.
-//! 9. What cools the rooms beside item 4: 0 nothing, 1 the cold coil of a ventilation unit, 2 a machine for the air of several groups, 3 a generation through pipes in the group, 4 only equipment beside the first, of 16 of the building, 5 as 3 with several circuits. With 1 to 5 the emitter for cooling as in 1 and the clock of the cooling, 0 fixed times, 1 also by the temperature indoors, 2 none, so that it cools at the ordinary temperature all day.
+//! 9. What cools the rooms beside item 4: 0 nothing, 1 the cold coil of a ventilation unit, 2 a machine for the air of several groups, 3 a generation through pipes in the group, 4 only equipment beside the first, of 16 of the building, 5 as 3 with several circuits, 6 as 1 for a part of the cooling, with circuits for the rest. With 1 to 6 the emitter for cooling as in 1 and the clock of the cooling, 0 fixed times, 1 also by the temperature indoors, 2 none, so that it cools at the ordinary temperature all day.
 //!    The group then has nothing in item 4 that cools. From another item it makes no difference what heats it.
 //!    With 3 there follow the coil in the air of the rooms, `cooling-coils-of-the-emitters` (pp. 526 to 528): 0 none, as for a floor or panels, 1 with a constant flow of water, 2 with a flow that follows the need. With 2 each emitter
 //!    in 9 of the building that cools dries the air of its own part of the rooms, its share of the cooling, with the air of its own fan (Eqs. 814, 819, 820 and 835, pp. 526, 527 and 549). At least one must stand there. What they leave of this cooling is for emitters without such a coil, and dries nothing.
@@ -103,6 +106,10 @@
 //!    With 5 parts of the cooling have pipes and emitters of their own (Eqs. 796 to 810, pp. 519 to 524, and p. 656). Between the clock and the coil of 3 stands the list of the parts beside the first. Each has: `Rat_eff_fr`, its part of the cooling, above 0; the cold that it is asked for, for each W to the
 //!    rooms of the group, `Rat_eff_fr / (1 - P_per)`; and its coil and its pipes as with 3, with the flows, lengths and W of its part. Then come the coil and the pipes of the first, which has the rest of both. The emitter above is that of all parts, and its last number the sum of what is asked of them.
 //!    Each part dries the air of its own part of the rooms. Its fans stand in 9 of the building, with their shares of all the cooling of the group.
+//!
+//!    With 6 behind the clock only the list of parts of 5 follows, each with its coil and its pipes, such as fan coils. It may be empty if equipment of 16 has the rest, and with 1 such equipment may stand beside the unit too. The coil of the unit is what cools first: it has what they leave
+//!    of the cooling. That is `Qsys_fr` of Table 61 (p. 344), what the emitter on the unit asks for: the same part of the need in every hour (Eq. 810, p. 524), also if the unit cannot give it. The unit dries the air that it blows in (p. 394). After that each other part dries the air of its
+//!    own part of the rooms, with the air that the unit has then blown in (pp. 395 and 546 to 550). The number of a part in 10 is as with 5, and in 17 the first part is 1.
 //!
 //! A generation, `generation.rs`. It uses outdoor air, the ground or fuel, and only heats, unless 10 of the building says that its heat pump also cools.
 //! 1. Flag: it stands inside the heated volume, and `b` of the space around it if not, 1 outdoors (`air-around-the-generation`, p. 670).
@@ -215,6 +222,7 @@
 
 use crate::air_machine::*;
 use crate::air_systems::{airing, AirSystem};
+use crate::air_units::Follows;
 use crate::beside::{self, heats_nothing, warms_no_water, Beside, ColdLink, Cooled, Host, Link};
 use crate::boiler::Boiler;
 use crate::buildings::{cep, own_electricity, Book, Buildings, Shares};
@@ -314,6 +322,10 @@ impl Behind {
     fn first_cools(&self) -> [f64; 2] {
         self.coolers.first().map_or([1.0; 2], |c| [c.rooms, c.cold])
     }
+    /// The parts of the heat and the cold of the group that the coils of ventilation units are asked for. What stands beside them has the rest.
+    fn of_the_units(&self) -> [f64; 2] {
+        [if self.by_unit[0] { self.asked / self.heat.asked } else { 1.0 }, if self.by_unit[1] { self.first_cools()[1] } else { 1.0 }]
+    }
     /// The cold that the first cooler gives, with that which dries the air, Wh, 0 or above.
     fn asks_for_cold(&self, a: &Asked) -> f64 {
         -(self.first_cools()[1] * a.need.q_sys_fr + a.latent)
@@ -364,9 +376,6 @@ fn behind(rules: &Rules, r: &mut Reader, usage: u8, area: f64) -> R<Behind> {
     if heats == 4 {
         (links, asked) = beside::links(r, usage, &heat)?;
         heats = r.index(3)?;
-        if heats == 2 && links.iter().any(|l| l.net.is_some()) {
-            return heaters_error("a part of a group with heaters beside the warm coil of a ventilation unit, whose part of the heating is not known");
-        }
     }
     let makes_water = r.flag()?;
     let (heats, warm_air, warm_machine) = (heats == 1, heats == 2, heats == 3);
@@ -410,7 +419,7 @@ fn behind(rules: &Rules, r: &mut Reader, usage: u8, area: f64) -> R<Behind> {
     let fans = ventilators(r, usage, area)?;
     let aired = if usage > 2 { airing(&r.many(10_000, |r| r.list())?)? } else { [0.0; 2] };
     let mut clock = CoolingClock::None;
-    let cooled = r.index(5)?;
+    let cooled = r.index(6)?;
     if cooled > 0 {
         if cold.is_some() {
             return heaters_error("a group is cooled by a machine of its own and by something else");
@@ -424,7 +433,7 @@ fn behind(rules: &Rules, r: &mut Reader, usage: u8, area: f64) -> R<Behind> {
         Ok::<_, String>((pipes, (coil > 0).then(|| Coil { theta: pipes.coldest() + pipes.rise / 2.0, modulated: coil == 2, direct: false })))
     };
     let mut cold_links = Vec::new();
-    if let Some(emitter) = cold.filter(|_| cooled == 5) {
+    if let Some(emitter) = cold.filter(|_| cooled > 4) {
         cold_links = r.many(1000, |r| {
             let [rooms, asked] = r.list()?;
             if !(rooms > 0.0 && asked >= rooms) {
@@ -435,7 +444,7 @@ fn behind(rules: &Rules, r: &mut Reader, usage: u8, area: f64) -> R<Behind> {
         })?;
     }
     let cold_pipes = if matches!(cooled, 3 | 5) { Some(circuit(r)?) } else { None };
-    Ok(Behind { by_beside: cooled == 4, coolers: Vec::new(), cold_pipes, cold_links, by_need: None, links, warms: 1.0, asked, heat, cold, programmer, base, by_unit: [warm_air, cooled == 1], by_machine: [warm_machine, cooled == 2], clock, own, pipes, taps, fans, local: Vec::new(), aired })
+    Ok(Behind { by_beside: cooled == 4, coolers: Vec::new(), cold_pipes, cold_links, by_need: None, links, warms: 1.0, asked, heat, cold, programmer, base, by_unit: [warm_air, matches!(cooled, 1 | 6)], by_machine: [warm_machine, cooled == 2], clock, own, pipes, taps, fans, local: Vec::new(), aired })
 }
 
 fn exchanger(r: &mut Reader) -> R<Exchanger> {
@@ -749,7 +758,7 @@ fn coils_by_need(b: &mut Behind, cooler: usize, fans: &[usize]) -> R<()> {
 /// What cools rooms through pipes, and the pipes between its groups. `piped`: the pipes with cold water in each group, and then in each other part of one.
 fn cools_rooms(rules: &Rules, r: &mut Reader, piped: &[Option<CoolingPipes>], cooled: &mut [bool], coolers: &mut [Cooler], generations: &[Generation]) -> R<()> {
     let k = r.index(coolers.len().max(1) - 1)?;
-    let list = members(r, piped.len(), cooled)?;
+    let list = some_members(r, piped.len(), cooled)?;
     let [inside, u_inside, outside, u_outside, b] = r.list()?;
     let pump = [Pump::None, Pump::ConstantSpeed, Pump::ConstantPressure, Pump::ReducedPressure][r.index(3)?];
     let pump_power = r.num()?;
@@ -761,17 +770,24 @@ fn cools_rooms(rules: &Rules, r: &mut Reader, piped: &[Option<CoolingPipes>], co
     let Some(c) = coolers.get_mut(k) else {
         return heaters_error("no such generation cools rooms");
     };
+    if list.is_empty() {
+        // One machine whose cold goes only to ventilation units.
+        if c.coils.is_empty() || !reversible || !c.rooms.is_empty() || c.with.is_some() || inside + outside + pump_power > 0.0 || pump != Pump::None || always_connected {
+            return heaters_error("a place without groups among the generations that cool rooms is for one that only cools ventilation units, with the machine of a generation that heats, without shared pipes and given once");
+        }
+    } else if c.rooms.is_empty() && c.with.is_some() {
+        return heaters_error("a generation that cools rooms and ventilation units stands once without groups and once with them");
+    }
     let another = match c.rooms.first() {
         Some(first) if first.always_connected != always_connected || c.with != reversible.then_some(with) => return heaters_error("the networks of a generation that cools do not say the same of it"),
         first => first.is_some(),
     };
-    if another && list.is_empty() {
-        return heaters_error("a network of pipes without groups");
-    }
     if list.iter().any(|k| piped[*k].is_none()) {
         return heaters_error("a generation cools a group through pipes that it does not have");
     }
-    c.rooms.push(SharedCold { pipes: SharedPipes { groups: list, inside, u_inside, outside, u_outside, b }, pump, pump_power, always_connected });
+    if !list.is_empty() {
+        c.rooms.push(SharedCold { pipes: SharedPipes { groups: list, inside, u_inside, outside, u_outside, b }, pump, pump_power, always_connected });
+    }
     if reversible && !another {
         let first = generations.get(with).and_then(|g| g.heaters.first());
         let same = matches!((&c.by, first), (ColdBy::Machine(m, a, _), Some((Heater::Pump(p, b), _))) if a == b && (m.part.w_aux == p.part.w_aux || rules.rest_while_cooling == RestWhileCooling::Closest));
@@ -979,14 +995,14 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
     }
     let sunspaces = sunspace::read(r, zones.iter_mut().map(|z| &mut z.zone).collect())?;
     let hosts = zones.iter_mut().flat_map(|z| z.behind.iter_mut().map(|b| (z.zone.usage, b)));
-    let hosts = hosts.map(|(usage, b)| Host { usage, heat: &b.heat, asked: &mut b.asked, own: b.own.as_mut().map(|o| &mut o.1), by_unit: b.by_unit[0] });
+    let hosts = hosts.map(|(usage, b)| Host { usage, heat: &b.heat, asked: &mut b.asked, own: b.own.as_mut().map(|o| &mut o.1) });
     let beside = beside::read(rules, r, hosts.collect(), true)?;
     let mut buildings = Buildings::read(r, zones.len(), generations.len(), parks.len())?;
     buildings.read_energy(r)?;
     let mut beside = beside;
     let cooled: Vec<Cooled> = zones.iter().flat_map(|z| &z.behind).map(|b| Cooled {
-        cold: b.cold.as_ref(), by_unit: b.by_unit[1], alone: b.by_beside, clock: b.own.as_ref().and_then(|o| o.1.cooling.as_ref()).map_or(b.clock, |c| c.clock),
-        coil: b.cold_pipes.map_or(Some(Coil::REFRIGERANT), |p| p.1), links: &b.cold_links,
+        cold: b.cold.as_ref(), alone: b.by_beside, clock: b.own.as_ref().and_then(|o| o.1.cooling.as_ref()).map_or(b.clock, |c| c.clock),
+        coil: if b.by_unit[1] { None } else { b.cold_pipes.map_or(Some(Coil::REFRIGERANT), |p| p.1) }, links: &b.cold_links,
     }).collect();
     let coolers_of = beside::cooling(r, &mut beside, &cooled)?;
     for (b, l) in zones.iter_mut().flat_map(|z| &mut z.behind).zip(coolers_of) {
@@ -1046,8 +1062,8 @@ struct GroupPlant<'a> {
     again: f64,
     again_fr: f64,
     drawn: f64,
-    /// A ventilation unit with coils serves the group.
-    by_handler: bool,
+    /// A ventilation unit with coils serves the group, and one that follows the need of the rooms.
+    by_handler: [bool; 2],
     /// The water in its heating pipes, and the heat for its hot water with the losses in its pipes, Wh.
     water: Water,
     q_2nd: f64,
@@ -1102,13 +1118,16 @@ impl Plant for GroupPlant<'_> {
     #[inline]
     fn starts_again(&self, i: usize, aut_ch_eff: bool, aut_fr_eff: bool) -> bool {
         // Whatever unit it is: only one with coils looks at it, and the others have no group that a unit heats or cools.
-        self.by_handler && (self.heats_again(i, aut_ch_eff) > 0.0 || self.cools_again(i, aut_fr_eff) < NO_COOLING_RESTART)
+        self.by_handler[0] && (self.heats_again(i, aut_ch_eff) > 0.0 || self.cools_again(i, aut_fr_eff) < NO_COOLING_RESTART)
     }
     fn cool_the_floor(&mut self, i: usize, season: bool, h: &HourBalance, theta_iifr: f64) -> Result<(f64, f64), String> {
         self.own.as_mut().map_or(Ok((0.0, 0.0)), |(p, _)| p.cool_the_floor(i, season, h, theta_iifr))
     }
     fn dries(&self) -> bool {
         !self.of.coolers.is_empty() || self.of.by_machine[1] || self.of.cold_pipes.is_some_and(|p| p.1.is_some()) || self.own.as_ref().is_some_and(|(p, _)| p.dries())
+    }
+    fn dries_later(&self) -> bool {
+        self.by_handler[1]
     }
     fn has_pipes(&self) -> bool {
         self.of.pipes.is_some() || self.own.as_ref().is_some_and(|(p, _)| p.has_pipes())
@@ -1295,9 +1314,9 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
     let units: Vec<(usize, &AirSystem)> = x.ranges.iter().zip(&b.zones).flat_map(|(r, z)| z.systems.iter().map(|s| (r.start, &s.0))).collect();
     let units = &units;
     let behind_unit = |place: usize| units[place].1.groups.iter().map(move |g| units[place].0 + g.group);
-    let mut handled = vec![false; n];
-    for place in (0..units.len()).filter(|p| units[*p].1.handler.is_some()) {
-        behind_unit(place).for_each(|k| handled[k] = true);
+    let mut handled = vec![[false; 2]; n];
+    for (place, h) in units.iter().enumerate().filter_map(|(p, u)| u.1.handler.as_ref().map(|h| (p, h))) {
+        behind_unit(place).for_each(|k| handled[k] = [true, handled[k][1] || h.follows != Follows::Nothing]);
     }
     let mut plants: Vec<GroupPlant> = equipment
         .iter_mut()
@@ -1466,10 +1485,13 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
         })?;
         if with_coils {
             let left = |place: usize| [warmed_by[place].is_some_and(|m| makers[m].left_over()), cooled_by[place].is_some_and(|m| coolers[m].left_over())];
-            walk.coils(x, i, &mut gs, left, true, |place, _, _, w| {
+            walk.coils(x, i, &mut gs, left, |k| parts[k].of_the_units(), true, |place, _, _, w| {
                 book.used[at[units[place].0]][VENTILATION] += w.fans;
                 asks[place] = [w.heat + w.frost, w.cold];
             });
+            for (g, _) in gs.iter_mut().zip(&plants).filter(|x| x.1.dries_later() && x.1.dries()) {
+                g.dries_after_the_unit();
+            }
         }
 
         // The equipment of the groups, and then what they share. Its losses warm the rooms in the next hour.

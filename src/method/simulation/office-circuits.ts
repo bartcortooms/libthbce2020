@@ -290,8 +290,8 @@ export function prepareCircuitsForRooms(declared: OfficeAirWaterCircuits, { id: 
   }
 
   return { emitter: emission, ...(bySuppliedAir.heat + bySuppliedAir.cold > 0 && { bySuppliedAir }), ...(cooling && { cooling: { emitter: coldEmitterOf(coldUnits), programming: { kind: cooling.restart } } }),
-    pipes({ askedWh, airUnitWh, indoorC, outdoorC, restarting }) {
-      const warm = warmSide.hour(askedWh, airUnitWh + bySuppliedAir.heat * askedWh, { indoorC, outdoorC, restarting }), half = 0.5 * total(warm, one => one.recoveredWh);
+    pipes({ askedWh, airUnitWh, coilForRoomsWh = bySuppliedAir.heat * askedWh, indoorC, outdoorC, restarting }) {
+      const warm = warmSide.hour(askedWh, airUnitWh + coilForRoomsWh, { indoorC, outdoorC, restarting }), half = 0.5 * total(warm, one => one.recoveredWh);
       return { freshHeatWh: total(warm, one => one.askedWh) + ofHeaters * askedWh + (declared.airUnit?.warm ? 0 : airUnitWh), recovered: { convective: half, radiative: half } };
     },
     advance(need) {

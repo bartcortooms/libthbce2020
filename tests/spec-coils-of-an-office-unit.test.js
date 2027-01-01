@@ -55,6 +55,15 @@ describe('a unit that heats or cools the rooms by their need (AMB-658)', () => {
       near(found.behindCoilC, wanted.theta_souf_CHFR)
     }
   })
+  // Eqs. 590 and 591: the outlets then keep the air that comes in, and Eq. 595 leads back to it. Neither side of 0 may be left by rounding.
+  it('asks nothing of the cold coil when its air is cold enough already', () => {
+    for (let temperatureC = 8; temperatureC < 14; temperatureC += 0.37) {
+      const air = { temperatureC, humidity: 0.007 }, rooms = [{ meanC: 24, first: { kgPerS: 0.4, suppliedC: temperatureC, humidity: 0.007 }, throughFanKgPerS: 1.2, intoRoomsKgPerS: 1.15, conductance: 37, aroundC: 18.3 }]
+      const asked = { does: 'COOLING', needWh: -1000, air }, found = workOfUnit({ ...asked, follows: 'FLOW', owed: false, nominalC: 16, rooms })
+      expect(found.timeShare).toBeLessThan(1)
+      expect(coilOfUnit({ ...asked, throughFanKgPerS: 1.2, coilWaterC: 7 }, found).coldWh).toBe(0)
+    }
+  })
   it('takes the heat or the cold for it from its coil, and the water that the cold coil takes out', () => {
     const cases = casesOf('active-coils-of-an-air-handling-unit').filter(({ readings }) => !readings)
     expect(cases.length).toBeGreaterThan(50)

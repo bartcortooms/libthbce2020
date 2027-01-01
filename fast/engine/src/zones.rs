@@ -105,8 +105,9 @@ impl<'a> Walk<'a> {
     }
 
     /// The second calculation of the units with coils, after `hour`. `left`: heat and cold that the generations of a unit did not give in the hour before.
+    /// `part`: for each group the part of its heat and of its cold that the emitter on a unit is asked for, `Qsys_ch` and `Qsys_fr` of Table 61 (p. 344) by Eq. 810 (p. 524). 1 if a unit does not heat or cool it.
     /// `again`: the moisture of the rooms follows the air of both calculations (Th-C). `worked` gets the unit, counted through the building, and its groups.
-    pub fn coils(&mut self, x: &Ground<'a>, i: usize, gs: &mut [Group<'a>], left: impl Fn(usize) -> [bool; 2], again: bool, mut worked: impl FnMut(usize, usize, &[Served], &Worked)) {
+    pub fn coils(&mut self, x: &Ground<'a>, i: usize, gs: &mut [Group<'a>], left: impl Fn(usize) -> [bool; 2], part: impl Fn(usize) -> [f64; 2], again: bool, mut worked: impl FnMut(usize, usize, &[Served], &Worked)) {
         let mut place = 0;
         for (range, systems) in x.ranges.iter().zip(&mut self.systems) {
             for s in systems {
@@ -115,10 +116,11 @@ impl<'a> Walk<'a> {
                     self.after.clear();
                     let mut aut = [false; 2];
                     for g in &s.groups {
+                        let [warm, cool] = part(range.start + g.group);
                         let g = &gs[range.start + g.group];
                         let (theta_end, omega) = g.air();
                         let a = g.asked();
-                        self.after.push(After { theta_end, theta_i: a.now.i_mean, omega: (omega + g.moisture()) / 2.0, heat: a.need.q_sys_ch, cold: a.need.q_sys_fr });
+                        self.after.push(After { theta_end, theta_i: a.now.i_mean, omega: (omega + g.moisture()) / 2.0, heat: warm * a.need.q_sys_ch, cold: cool * a.need.q_sys_fr });
                         aut = [aut[0] || g.may_heat(), aut[1] || g.may_cool()];
                     }
                     if let Some(w) = s.coils(x.rules, &x.climate.air[i], occupied, aut, left(place), &self.after, &mut self.more) {
