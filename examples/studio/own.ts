@@ -114,8 +114,8 @@ export interface Answers extends GroundAnswers, MachineAnswers, ExchangerAnswers
   cold: number
   wet: Wet
   recharge: Recharge
-  /** Where the heated floor of a house with an upper floor is. Asked only with such heating. */
-  heatedFloors: 'slab' | 'both'
+  /** What heats upstairs in a house with a heated floor: nothing, radiators, or that floor too. Asked only with such heating. */
+  heatedFloors: 'slab' | 'radiators' | 'both'
   /** Whether a tank stands between the heat pump and the heating, and where: see buffer.ts. */
   buffer: 'none' | 'inside' | 'outside'
   bufferLitres: number
@@ -176,7 +176,14 @@ export interface Own extends Partial<Answers> {
   partly?: Partial<Record<Decision, number[]>>
   /** The house that the page opens with, and not one of the visitor: see example-house.ts. */
   example?: true | undefined
+  /**
+   * Of a description that began when radiators upstairs could be calculated beside a heated floor (1): they are then what is
+   * assumed. An older one does not have it, and keeps its results.
+   */
+  since?: 1
 }
+/** A new description, with nothing in it yet. */
+export const newOwn: Own = { since: 1 }
 
 // ---- What an answer can be
 type NumberAnswer = { [Key in Answer]: Answers[Key] extends number ? Key : never }[Answer]
@@ -252,9 +259,11 @@ export const words: { readonly [Key in WordAnswer]: readonly Answers[Key][] } = 
     '2-0-2'
   ],
   recharge: ['any', 'night', 'day'],
-  heatedFloors: ['slab', 'both'],
+  heatedFloors: ['radiators', 'both', 'slab'],
   buffer: ['none', 'inside', 'outside'],
   exchanger: ['declared', 'certified'],
+  airProof: ['declared', 'certified'],
+  splitProof: ['declared', 'certified'],
   frontBeside: besides,
   rightBeside: besides,
   backBeside: besides,
@@ -293,6 +302,7 @@ export const glassKeys = ['frontGlass', 'rightGlass', 'backGlass', 'leftGlass'] 
 export const write = (own: Own) =>
   JSON.stringify({
     ...(own.example ? { example: true } : {}),
+    ...(own.since ? { since: own.since } : {}),
     ...Object.fromEntries(answerKeys.filter(key => own[key] !== undefined).map(key => [key, own[key]])),
     ...(own.plan ? { plan: own.plan } : {}),
     ...(own.decided?.length ? { decided: decisions.filter(key => own.decided!.includes(key)) } : {}),
@@ -345,6 +355,7 @@ const others: Record<string, (value: unknown) => boolean> = {
   decided: value => Array.isArray(value) && value.every(item => decisions.includes(item as Decision)),
   plan: isPlan,
   example: value => value === true,
+  since: value => value === 1,
   partly: isPartly
 }
 /** Reads a description. Throws when anything in it is not an answer. */
@@ -550,7 +561,7 @@ const always = {
   ends: 'gables',
   ceiling: 2.5,
   recharge: 'any',
-  // The usual house has radiators upstairs. Descriptions from before this question hold no answer, and keep their results.
+  // Of descriptions from before radiators could be calculated there. They keep their results: see `since`.
   heatedFloors: 'slab',
   // The same: nobody who described a house before said that it has one.
   buffer: 'none',
@@ -597,6 +608,7 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
     given = (name: SideName) => own[`${name}Glass`] ?? half((area * 18 * share(name)) / 76)
   const { place, altitude, noise, roof, ends, ceiling, recharge, heatedFloors, buffer, bufferLitres } = {
       ...always,
+      ...(own.since ? { heatedFloors: 'radiators' as const } : {}),
       ...own
     },
     answers: Answers = {

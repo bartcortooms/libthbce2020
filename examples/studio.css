@@ -1086,7 +1086,8 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
 }
 @media (hover: none) { .drop .mouse { display: none; } }
 @media (max-width: 480px) { .slots { grid-template-columns: 1fr; } .sheetActions .primary { width: 100%; text-align: center; } }
-@media print { .viewSwitch, #aside, #foot, #source, #top nav, .stepper, .peaks, .stripFoot { display: none !important; } #page { display: block; } #rail { position: static; height: auto; } #stage { min-height: 0; } .strip { position: static; } }
+/* A canvas that is drawn again for the paper also wipes the page under it in Chromium, unless it is a layer of its own. */
+@media print { canvas { opacity: .999; } .viewSwitch, #aside, #foot, #source, #top nav, .stepper, .peaks, .stripFoot { display: none !important; } #page { display: block; } #rail { position: static; height: auto; } #stage { min-height: 0; } .strip { position: static; } }
 
 /* A phone: the picture comes soon, and rows that go on are pulled sideways. */
 @media (max-width: 959px) {

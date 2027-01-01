@@ -11,6 +11,9 @@ import type { EnergyCurves, Inputs, Run } from './types.ts'
 export function sheetWords(inputs: Inputs) {
   const { values, given } = machineOf(inputs)
   if (!given) return undefined
+  const certified = values.airProof === 'certified',
+    fr = certified ? 'certifié' : 'déclaré',
+    en = certified ? 'certified' : 'declared'
   const [cop, kw, split, splitKw] = [
     [values.airCop, 2],
     [values.airKw, 1],
@@ -19,19 +22,18 @@ export function sheetWords(inputs: Inputs) {
   ].map(([value, digits]) => n(value, digits))
   switch (inputs.heat) {
     case 'pump':
-      return L(
-        `radiateurs, COP ${cop} certifié à 7/35 °C, ${kw} kW`,
-        `radiators, certified COP ${cop} at 7/35 °C, ${kw} kW`
-      )
+      return L(`radiateurs, COP ${cop} ${fr} à 7/35 °C, ${kw} kW`, `radiators, ${en} COP ${cop} at 7/35 °C, ${kw} kW`)
     case 'floor':
       return L(
-        `eau à 35 °C dans le plancher, COP ${cop} certifié, ${kw} kW`,
-        `water at 35 °C in the floor, certified COP ${cop}, ${kw} kW`
+        `eau à 35 °C dans le plancher, COP ${cop} ${fr}, ${kw} kW`,
+        `water at 35 °C in the floor, ${en} COP ${cop}, ${kw} kW`
       )
     default: {
       const said = !values.splitCop
           ? L('COP par défaut de la méthode', 'default COP of the method')
-          : L(`COP ${split} à 7/20 °C`, `COP ${split} at 7/20 °C`),
+          : values.splitProof === 'certified'
+            ? L(`COP ${split} certifié à 7/20 °C`, `certified COP ${split} at 7/20 °C`)
+            : L(`COP ${split} déclaré à 7/20 °C`, `declared COP ${split} at 7/20 °C`),
         rest =
           inputs.heat === 'air-living'
             ? L(', et des radiateurs électriques dans les autres pièces', ', and electric heaters in the other rooms')

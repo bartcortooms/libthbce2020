@@ -23,7 +23,8 @@ import { meanHome } from './method/authoring/mean-home.js'
 import type { XmlNode } from './rsee-xml.js'
 import { waterControlOf } from './rsee-constant-water.js'
 import { coolsFloors } from './rsee-cooled-floor.js'
-import { heatingPumpIn, heatingPumpOf } from './rsee-heating-pump.js'
+import { floorAndRadiatorsIn, floors, mostlyRadiators, withRadiators } from './rsee-floor-and-radiators.js'
+import { floorOfHome, heatingPumpIn, heatingPumpOf, toFloor } from './rsee-heating-pump.js'
 import { hasPipesOutside, pipeOutside } from './rsee-water-pipes.js'
 import type { RseeImportOptions } from './rsee.js'
 import {
@@ -100,6 +101,9 @@ function radiatorsAndHeaters({ records, blockers, homes }: Reading) {
   return { ...found, electric }
 }
 function radiatorsIn(records: Records, circuits: readonly XmlNode[], homes: number) {
+  const both = floorAndRadiatorsIn(records, circuits, homes)
+  // The floor speaks for both, when they hang on the same pipes to one heat pump.
+  if (both) return generationOf(records, both.floor, generationsOf(records)) === generationOf(records, both.radiators, generationsOf(records)) ? { radiators: both.floor, served: [], described: homes } : undefined
   const apart = everyHomeAlike(circuits, homes), radiators = apart ? circuits[0] : asOneCircuit(records, circuits)
   return radiators && { radiators, served: apart ? circuits.map(item => records.number(item, 'Rat_s_ch')) : [], described: apart ? homes / circuits.length : homes }
 }
@@ -340,10 +344,30 @@ function outsideOf(reading: Reading) {
   return pipeOutside(reading) ?? void reading.blockers.add('HOT_WATER_PIPES_OUTSIDE')
 }
 
-const heatPumpOf = (reading: Reading, generation: XmlNode, machine: XmlNode, names: Names) =>
-  machine.name === extractPump ? extractPumpOf(reading, generation, machine, names) : machineOf(reading, machine, names)
+const heatPumpOf = (reading: Reading, generation: XmlNode, machine: XmlNode, names: Names, ofFloor = false) =>
+  machine.name === extractPump ? extractPumpOf(reading, generation, machine, names) : machineOf(reading, machine, names, 1, ofFloor)
 
-/** The shared heat pump with its radiators as one component, or undefined after naming what is in the way. */
+/** The heated floor of one home, perhaps with radiators on a circuit of their own, or undefined after naming what is in the way (AMB-635). */
+function floorInHome(reading: Reading, { radiators: first, machine, electric }: Plant, names: Names) {
+  const { records, blockers, mapped, approximated, homes } = reading, { circuits } = emittersBySort(records), both = floorAndRadiatorsIn(records, circuits, homes)
+  const emitter = floorOfHome(reading, first, machine, both), raised = raisedBy(circuits.map(item => records.number(item, 'Rat_s_ch')))
+  if (!emitter || homes !== 1 || electric || raised === undefined || machine.name === extractPump) return void blockers.add('HEATING_EMITTERS')
+  const own = circuitOf(reading, pipesOf(records, first)!, names), other = both && circuitOf(reading, pipesOf(records, both.radiators)!, names)
+  const circuit = both ? own && other && withRadiators(own, other) : own
+  if (!circuit) return void blockers.add('HEATING_CIRCUIT')
+  if (raised > 1) approximated.add('ROOMS_WITHOUT_EMITTER')
+  mapped.add('HEATED_FLOOR')
+  if (both) mapped.add('RADIATORS')
+  return { emitter, circuit: { ...circuit, hydraulic: toFloor(circuit.hydraulic) }, distribution: 'DECLARED_TYPE1_UNDERFLOOR_HYDRAULIC', ofFloor: !mostlyRadiators(both) }
+}
+/** The radiators of the homes, or the floor of one home, with their water. */
+function onWaterOf(reading: Reading, plant: Plant, names: Names) {
+  if (reading.records.number(plant.radiators, 'Typologie_Emetteur_Chaud') === floors) return floorInHome(reading, plant, names)
+  const emitter = emittersOf(reading, plant, names), circuit = circuitOf(reading, plant.circuit, names, plant.described, homeFlowsOf(plant.served))
+  return emitter && circuit && { emitter, circuit, distribution: 'DECLARED_TYPE1_RADIATOR_HYDRAULIC', ofFloor: false }
+}
+
+/** The shared heat pump with its radiators or heated floor as one component, or undefined after naming what is in the way. */
 function pumpOfHomes(reading: Reading, names: Names, hotWater: HotWater): Installed | undefined {
   if (unlikePumps(reading.records, generationsOf(reading.records)))
     return unlikePumpsForYear(reading, names, hotWater, { pumpOf, radiatorsIn, emittersOf, circuitOf, homeFlowsOf, neededC, heatPumpOf, tankOf, backupOf, startsOf })
@@ -351,14 +375,15 @@ function pumpOfHomes(reading: Reading, names: Names, hotWater: HotWater): Instal
   if (hotWater.system.tanksPerHome !== undefined) return void reading.blockers.add('HEATING_SYSTEM')
   const plant = plantOf(reading)
   if (!plant) return undefined
-  const emitter = emittersOf(reading, plant, names), circuit = circuitOf(reading, plant.circuit, names, plant.described, homeFlowsOf(plant.served)), heatPump = heatPumpOf(reading, plant.generation, plant.machine, names)
-  const storage = tankOf(reading, plant, names, hotWater.system.tank), heatingBackup = backupOf(reading, plant, names), programme = programmeOf(reading, plant.generation, neededC(reading.records, plant.circuit), true), outsidePipe = outsideOf(reading)
-  if (!emitter || !circuit || !heatPump || !storage || !programme || !outsidePipe) return undefined
+  const onWater = onWaterOf(reading, plant, names), heatPump = heatPumpOf(reading, plant.generation, plant.machine, names, onWater?.ofFloor)
+  const storage = tankOf(reading, plant, names, hotWater.system.tank), heatingBackup = backupOf(reading, plant, names), programme = programmeOf(reading, plant.generation, onWater?.circuit.generationControl.distributionMaximumC, true), outsidePipe = outsideOf(reading)
+  if (!onWater || !heatPump || !storage || !programme || !outsidePipe) return undefined
+  const { emitter, circuit, distribution } = onWater
   const component = {
     id: 'heat-pump', kind: 'SHARED_AIR_WATER_HEAT_PUMP',
     system: { kind: 'SINGLE_GROUP_SHARED_HP_WITH_INDIRECT_ECS_STORAGE', emitter: { ...hotWater.system.emitter, generationId: names.generationId },
       secondary: { ...hotWater.system.secondary, outsidePipe }, storage, heatPump, ...(heatingBackup ? { heatingBackup } : {}) },
-    emitter, distribution: 'DECLARED_TYPE1_RADIATOR_HYDRAULIC', ...circuit, generationControl: waterControlOf(reading, plant.generation, circuit.generationControl.distributionMaximumC)
+    emitter, distribution, ...circuit, generationControl: waterControlOf(reading, plant.generation, circuit.generationControl.distributionMaximumC)
   }
   return { programme, equipment: { heating: 'HEAT_PUMP_DOUBLE_SERVICE', domesticHotWater: 'HEAT_PUMP_DOUBLE_SERVICE' },
     services: { HEATING: component.id, DOMESTIC_HOT_WATER: component.id }, pipesOutside: true, described: ['Heat pump, emitters, circuit and tank'],

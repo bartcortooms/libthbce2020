@@ -1,7 +1,7 @@
 /** REQ-066: one connected floor → hydraulic network → heating-generator hour. */
 import { emitterClassFits } from '../core/generation/heating-emitter-typology.js';
 import { calculateThCHeatingStep, resolveThCDailyInertia, type ThCHeatingStepInput } from '../core/thermal-model/thc-heating-step.js';
-import { hydronicMember, shareGroupHeating, type DhWaterGroupEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
+import { hydronicMember, partOfRadiators, shareGroupHeating, type DhWaterGroupEmitterInput } from '../core/thermal-model/dh-heating-emission.js';
 import { calculateSharedHpGroupHydraulicHour, deriveUnderfloorIntergroupMaximum, requireSharedHpHydronicPairing,
   type SharedHpGroupHydraulicCircuit } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import { temperatureOperandsOfPlant, type PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
@@ -80,7 +80,7 @@ export function calculateResidentialUnderfloorHeatingDemandHour(input: Residenti
       φmq: watts(thermal.baseFluxes.φmq + recoveredRadiative.massRadiativePower) } });
   // Eq. 810: the water circuit carries the radiators' share of the need only (AMB-089).
   const asked = shareGroupHeating(input.emitter, heating.emitterEnergyRequest);
-  const network = calculateSharedHpGroupHydraulicHour(hydraulic, { groupId: thermal.groupId,
+  const network = calculateSharedHpGroupHydraulicHour(hydraulic, { groupId: thermal.groupId, ...partOfRadiators(input.emitter),
     emitterWaterRequest: asked.hydronic,
     meanIndoorAirC: kelvinToCelsius(heating.meanTemperatures.air),
     outdoorAirC: input.outdoorAirC,

@@ -2,6 +2,7 @@ import type { calculateAirWaterHeatPumpHour } from '../core/generation/air-water
 import type { HydronicHeatingHeatPumpDeclaration } from '../core/generation/heating-emitter-typology.js';
 import type { SharedHeatPumpDeclaration } from '../core/generation/shared-ground-heat-pump.js';
 import type { HeatingFlowControl } from '../core/thermal-model/underfloor-hydraulic-hour.js';
+import type { TwoCircuits } from '../core/thermal-model/circuits-of-floor-and-radiators.js';
 import type { calculateResidentialUnderfloorHeatingDemandHour } from './residential-underfloor-heating-hour.js';
 
 type Generation = ReturnType<typeof calculateAirWaterHeatPumpHour>;
@@ -79,6 +80,8 @@ export interface AirWaterHeatingHour extends AirWaterHeatingResult {
   readonly departureC: number;
   readonly returnC: number;
   readonly networkMeanC: number;
+  /** AMB-635: the two circuits behind this water, when radiators stand beside a heated floor. */
+  readonly circuits?: TwoCircuits;
   /** Generation temperature used for the heating performance matrices and operating limits. */
   readonly operatingWaterC: number;
   readonly waterTemperatureSource: 'CONSTANT' | 'RELAUNCH_MAXIMUM' | 'CARRY_PREDECESSOR' | 'NETWORK_MEAN' | 'BUFFER_TANK';
@@ -129,6 +132,7 @@ export function prepareAirWaterHeatingTrace(product: HydronicHeatingHeatPumpDecl
       departureC: network.departureC,
       returnC: network.returnC,
       networkMeanC: network.generationNetworkMeanC,
+      ...(network.circuits === undefined ? {} : { circuits: network.circuits }),
       ...waterOf(temperature, shared ? hour.bufferTank : undefined),
       limits: { ...activeLimits },
       // §8.23.3.7.2 Eq. 1293 applies to a shared machine. A heating-only unit owns its full hour.

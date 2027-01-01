@@ -2,12 +2,12 @@
 // same order, and from its answer to kWh of primary energy. The rooms are those of `dh.js`, and the start and the panels those of `cep.js`.
 import * as lib from './library.js'
 import { contextOf, fields, panelsOf, profileOf, programmerOf, rulesHere, standbyOf, startOf } from './cep.js'
-import { airedBy, checkOffices, groupOf, lampsOf, requireLeaks, tanksOf, zoneBefore, zoneOfOne } from './dh.js'
+import { airedBy, checkOffices, groupOf, hasNoWater, lampsOf, requireLeaks, tanksOf, zoneBefore, zoneOfOne } from './dh.js'
 import { fansOf } from './fans.js'
 import { circuitsOf, networkOfOffices } from './circuits.js'
 import { blindsIn, checkRooms, complete, hasNormalWind, inletsOf, isPlainHouse, lightOf, list, namesOf, openedBays, raw, rulesOfRooms, spacesOf } from './layout.js'
 import { heatOfCoils } from './common-plant.js'
-import { besideOf, burnsWood, coolingOf, emitterOf, hasBeside, hasCoils, heatersOf, heatingPumpOf, tankOfOffices } from './plant.js'
+import { besideOf, burnsWood, coolingOf, emitterOf, hasBeside, hasCoils, heatersOf, heatingPumpOf, NO_WATER, tankOfOffices } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { systemsOfFlats, systemsOfOffices, waterInUnits } from './systems.js'
 import { timetablesOf, timetablesOfUse } from './timetables.js'
@@ -164,13 +164,13 @@ function officeOf({ building, equipment, edition }, { climate, standby, anyway, 
   checkOffices(equipment)
   if (!anyway) checkRooms(building)
   refuse(edition === 'BEFORE_MAY_2026' && usage === 5 && !zone.isCooled, 'RULE', 'the lump sum for cooling of a secondary school by the edition of 2021')
-  const tanks = tanksOf(hotWater, area, several)
+  const hasNone = hasNoWater(namesOf('cep', profileOf({ equipment })), hotWater), tanks = hasNone ? { count: 1 } : tanksOf(hotWater, area, several)
   const { emitter, heater, cooling, unitFans, onWater: { pipes, cooledBy, ...onWater } = {} } = heatingOfOffices(equipment, area, tanks.count, { standby, location, at }), { humidityKgPerKg } = climate.hour('Th-BC', 0)
   // The library begins with 19 °C in the air, 18 °C in the mass and the moisture of the outdoor air (AMB-391).
   const { rooms } = groupOf(building, { opens: undefined, blinds: blindsIn('cep'), automatic: equipment.automaticWindows, inlets: inletsOf('NONE'), light: lightOf(building, zone, group, lampsOf), start: [19, 18, Math.max(0, humidityKgPerKg)], amongOthers: true })
   return { ...onWater, systems: withElectricity(systemsOfOffices(ventilation, at.place), electricityOfOffices(ventilation, heating)), wet: waterInUnits(ventilation, at.systems), unitFans: unitFans?.length ? [[at.place, ...list(unitFans)]] : [],
     groups: [{ rooms, emitter, programmer: programmerOf({ heatingProgramming: { kind: heating.restart, exteriorBaseTemperature: { kind: 'SOURCE_DEPARTMENT_ALTITUDE' } } }, location), homes: tanks.count,
-      equipment: [0, ...tankOfOffices(tanks, { usage, area }), ...heater, ...cooling], fans: [0], aired: airedBy(ventilation), pipes, cooledBy }] }
+      equipment: [0, ...(hasNone ? NO_WATER : tankOfOffices(tanks, { usage, area })), ...heater, ...cooling], fans: [0], aired: airedBy(ventilation), pipes, cooledBy }] }
 }
 /** Every number of the groups of one zone of offices or teaching, that name the same lifts, car parks and panels. `air` as in `zoneBefore`. */
 export function numbersOfOffices(members, climate, timetables, { air = 0, anyway = false } = {}) {

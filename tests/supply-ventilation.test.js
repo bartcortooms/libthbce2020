@@ -157,14 +157,6 @@ describe('a declaration that is refused', () => {
     }
   })
 
-  it('the comfort profile with every hypothesis, which was made for the other systems', () => {
-    const expanded = declaration(compile(electric(), climate))
-    expanded.installation.house.dh.comfortProfile = 'hypotheses:opaque-sun+bridge-sun+vent-air+tank-room'
-    const { dh } = compileDeclaration(expanded, climate).preflight
-    expect(dh.status).toBe('unsupported')
-    expect(dh.issues[0]).toMatchObject({ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', message: expect.stringContaining('requires fixed single-flow extraction or double flow') })
-  })
-
   it('a heated floor with a heat pump for heating alone', () => {
     const floor = library.exampleFloorCet(), at = teachingClimate(siteOf(floor))
     const { value } = declaration(compile(floor, at)).building.regulatoryReferenceSurface

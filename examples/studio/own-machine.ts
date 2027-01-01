@@ -26,7 +26,7 @@ export function machineOf(inputs: Inputs): MachineHere {
   const { heat, water } = inputs
   if (!isDescribed(inputs)) return { values: machineValues({}, heat), keys: [], given: 0 }
   const { own } = describedBy(inputs),
-    keys = own.example ? [] : machineKeys(heat, water === 'same')
+    keys = own.example ? [] : machineKeys(heat, water === 'same', own)
   return { values: machineValues(own, heat), keys, given: keys.filter(key => own[key] !== undefined).length }
 }
 export interface ExchangerHere {

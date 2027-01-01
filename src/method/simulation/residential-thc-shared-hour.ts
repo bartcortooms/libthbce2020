@@ -339,8 +339,8 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   // REQ-096: Eq861's θ_ext_base (A 19785 « Température extérieure de base pour la zone géographique et
   // l'altitude du projet ») is the §3.1.3 site value (department table and altitude correction, A 955–985)
   // that the §8.5 relaunch already declares under the same symbol (A 19438); one site, one value.
-  const law = hydraulic.temperatureControl;
-  if (law?.kind === 'OUTDOOR_MODULATED' && law.baseOutdoorC !== programming.exteriorBaseTemperature) {
+  const laws = [hydraulic.temperatureControl, 'network' in hydraulic ? undefined : hydraulic.radiators?.temperatureControl];
+  if (laws.some(law => law?.kind === 'OUTDOOR_MODULATED' && law.baseOutdoorC !== programming.exteriorBaseTemperature)) {
     throw new Error('Shared Th-C outdoor-reset law θ_ext_base must equal the declared site exterior base temperature of the heating programming.');
   }
   if (input.system.kind === 'ASSESSED_HYGRO_RESIDENTIAL_SINGLE_FLOW_EXTRACTION') {
@@ -434,6 +434,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   const schedule = new ResidentialSchedule();
   const bothSeasons = usesEnergyRule(input.comparisonProfile, 'WINDOWS_WITH_BOTH_SEASONS');
   const density = usesEnergyRule(input.comparisonProfile, 'AIR_DENSITY_WITHOUT_HUMIDITY') ? 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY' : undefined;
+  const takesUnitMass = usesEnergyRule(input.comparisonProfile, 'DOUBLE_FLOW_AIR_MASS');
   // It keeps the opening of every bay from hour to hour, as the state does.
   const openingGroup = prepareThCBayOpenings(building, input.bayOpenings, { endHour: state.endHour, states: state.openingStates },
     { ...openingHypotheses(id => usesEnergyRule(input.comparisonProfile, id)), ...windowHypotheses(false, id => usesEnergyRule(input.comparisonProfile, id)) });
@@ -505,10 +506,10 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
       const ventilation = blowsAirIn(input.system)
         ? calculateBlowingHour(input.system, { hour, groupId: group.id, externalAir,
           previousGroup: { endHour: state.endHour, air: previousAir }, previousSupply: state.previousSupply!,
-          heatingAuthorized: effectiveHeating.authorized })
+          heatingAuthorized: effectiveHeating.authorized, takesUnitMass })
         : calculateDhSingleFlowExtractionHour(input.system, { hour, groupId: group.id,
           previousGroup: { endHour: state.endHour, air: previousAir } });
-      const balance = yield* airOfHour({ comparisonMassFlows: undefined, zone: { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
+      const balance = yield* airOfHour({ zone: { solvePurpose: 'INSTALLED_C_D', zoneId: zone.id, hour, hall: 'fictitious', airInlets,
         siteAltitude: input.siteAltitude, floorAboveGround: input.floorAboveGround, externalAir,
         windSpeed: metersPerSecond(CVENT_LOCAL_WIND_CORRECTION * climate.windSpeed),
         groups: [{ geometry, previous: { groupId: group.id, endHour: state.endHour, air: previousAir }, mechanical: ventilation.pressureMechanical }] } });

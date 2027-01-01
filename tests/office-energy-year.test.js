@@ -135,12 +135,14 @@ describe('the report', () => {
   })
 
   it('follows the rules closest to official results, with the DH of the same rules in its lump sum', async () => {
-    const run = async own => (await simulate(compileBioclimatic({ ...office, officeEquipment: { ...equipment, ...own } }, study.climate), { indicators: ['dh', 'cep'] }))
-    const [closest, cepAlone] = [await run({ comfortProfile: 'closest', energyProfile: 'closest' }), await run({ energyProfile: 'closest' })]
+    const run = async own => (await simulate(compileBioclimatic({ ...office, officeEquipment: { ...equipment, ...own } }, study.climate), { indicators: ['dh', 'cep', 'finalEnergy'] }))
+    const [closest, cepAlone] = [await run({ comfortProfile: 'closest', energyProfile: 'closest', hotWater: { kind: 'NONE_IN_THE_PROJECT' } }), await run({ energyProfile: 'closest' })]
     const rules = ({ office: { cep } }) => cep.detail.comparison?.rules.map(({ id }) => id)
-    expect(rules(closest)).toEqual(['TANK_ROOM_20C', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'ASSUMED_SHUTTER_LIMITS', 'CAR_PARK_DETECTED_ALL_DAY',
-      'WINDOWS_TO_UNHEATED_SPACES', 'SEASON_AT_8_UTC', 'EQUIPMENT_FOLLOWS_AT_ONCE', 'STANDBY_OF_COOLING_MODE', 'INVERTER_CURVE_POINTS', 'PANEL_TILT_AS_RADIANS'])
+    expect(rules(closest)).toEqual(['WINDOWS_ON_RETURN', 'DOUBLE_FLOW_AIR_MASS', 'AIR_DENSITY_WITHOUT_HUMIDITY', 'TANK_ROOM_20C', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'ASSUMED_SHUTTER_LIMITS', 'HEATING_START_SUM', 'CAR_PARK_DETECTED_ALL_DAY',
+      'WINDOWS_FOLLOW_NIGHT', 'WINDOWS_IN_HEATING_SEASON', 'WINDOWS_TO_UNHEATED_SPACES', 'LAMPS_WARM_NEXT_HOUR', 'SEASON_AT_8_UTC', 'NO_ASSUMED_HOT_WATER', 'EQUIPMENT_FOLLOWS_AT_ONCE', 'STANDBY_OF_COOLING_MODE', 'INVERTER_CURVE_POINTS', 'PANEL_TILT_AS_RADIANS'])
     expect(rules(report)).toBeUndefined()
+    // AMB-397: a project without hot water has none.
+    expect(closest.office.finalEnergy.detail.uses.hotWater).toBe(0)
     for (const { dh, office: { cep } } of [closest, cepAlone, report]) expect(cep.detail.coolingLumpSum.degreeHours).toBe(dh.value)
     // The choice for one figure leaves the other alone.
     expect(cepAlone.dh.value).toBe(report.dh.value)

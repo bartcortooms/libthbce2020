@@ -7,7 +7,9 @@ import { numbersOf, preparedBbio, refusals, rulesOf, supported, unsupported } fr
 import { roomsOf } from '../fast/bridge/layout.js'
 import { timetablesOf } from '../fast/bridge/timetables.js'
 import { climateOf, compare } from '../fast/bridge/test/compare.js'
+import { compareBuilding } from '../fast/bridge/test/compare-buildings.js'
 import { examples } from '../fast/bridge/test/examples.js'
+import { randomRooms } from '../fast/bridge/test/random-building.js'
 import { randomHouse } from '../fast/bridge/test/random-house.js'
 import { yearOf } from '../fast/bridge/test/weather.js'
 import {
@@ -47,6 +49,13 @@ describe('the fast Bbio agrees with the library', () => {
   }
   // The two days that stay in the sum of cold (AMB-625) give it another day in autumn: 309 and not 308.
   it('random house 27, closest', async () => agree(withBbioProfile(await randomStudy(27), 'closest')))
+  // Offices have a conventional ventilation by the hours of use, with a density of its own in the engine (AMB-626).
+  it('invented offices, closest', async () => {
+    const offices = randomRooms(0, base), found = await compareBuilding(withBbioProfile(compileBioclimatic(offices, await climateOf(offices)), 'closest'))
+    expect(found.library ?? found.reason).toBeUndefined()
+    expect(found.first).toBeUndefined()
+    expect(found.points).toBeLessThan(1e-9)
+  })
   for (const [id, { words }] of Object.entries(officialDifferences)) if (words.bbio && supported[id] === 'engine') {
     it(`${id} by itself`, async () => {
       // In house 89 the heating and the cooling season run together. In 27 the heating starts again in spring, a day later than by the text.

@@ -1,5 +1,5 @@
 /** AMB-630. Heated floors in the ground slab and on the floor above it, on one circuit. */
-import type { DhSingleUnderfloorEmitterInput, OtherHeatedFloor } from '../core/thermal-model/dh-heating-emission.js';
+import type { DhSingleUnderfloorEmitterInput, OtherHeatedFloor, RadiatorsBesideFloor } from '../core/thermal-model/dh-heating-emission.js';
 
 /** A floor between two heated storeys. It loses nothing behind it (Annexe III §8.1.3.1.5, p. 517). */
 export interface FloorOverHeatedRooms {
@@ -15,9 +15,11 @@ export type FloorEmitterTechnical = Pick<DhSingleUnderfloorEmitterInput, 'floorI
   storeyPlacement?: 'GROUND_SLAB_ONLY';
   /** On two storeys, the heated floors upstairs. The ground slab serves the rest. They share its circuit, control and kind of floor. */
   otherFloors?: readonly FloorOverHeatedRooms[];
+  /** AMB-635: radiators in the other rooms, such as those upstairs. Their circuit is `installation.hydraulic.radiators`. */
+  radiators?: RadiatorsBesideFloor;
 };
 export const FLOOR_EMITTER_KEYS = ['floorInertia', 'ceilingBand', 'temporalControl', 'internalResistanceM2KPerW'];
-export const FLOOR_EMITTER_OPTIONAL_KEYS = ['storeyPlacement', 'otherFloors'];
+export const FLOOR_EMITTER_OPTIONAL_KEYS = ['storeyPlacement', 'otherFloors', 'radiators'];
 
 type Need = (ok: boolean, path: string, message: string) => unknown;
 type Fields = Record<string, unknown>;
@@ -42,14 +44,16 @@ export function checkFloorParts(floors: unknown, need: Need): void {
 
 /** Where the heated floors of a house with the ground slab are. `twoStoreys` is undefined for equipment without a heated floor. */
 export function checkFloorPlacement(floorEmitter: Fields | undefined, storeys: 1 | 2, need: Need): void {
-  const { storeyPlacement, otherFloors } = floorEmitter ?? {};
+  const { storeyPlacement, otherFloors, radiators } = floorEmitter ?? {};
   if (storeys === 1) {
     need(storeyPlacement === undefined, PATH + '.storeyPlacement', 'The underfloor storey placement applies to a two-storey house only.');
     need(otherFloors === undefined, PATH + '.otherFloors', 'Only a house with two storeys has a heated floor upstairs.');
     return;
   }
+  if (radiators !== undefined) need(storeyPlacement === undefined, PATH + '.storeyPlacement', 'With radiators beside it the ground slab does not heat alone. Leave storeyPlacement out.');
   if (otherFloors === undefined) {
-    need(storeyPlacement === 'GROUND_SLAB_ONLY', PATH + '.storeyPlacement', "Say where the heated floors are: storeyPlacement: 'GROUND_SLAB_ONLY' if only the ground slab heats, or otherFloors for those upstairs.");
+    if (radiators !== undefined) return;
+    need(storeyPlacement === 'GROUND_SLAB_ONLY', PATH + '.storeyPlacement', "Say where the heated floors are: storeyPlacement: 'GROUND_SLAB_ONLY' if only the ground slab heats, otherFloors for those upstairs, or radiators.");
     return;
   }
   need(storeyPlacement === undefined, PATH + '.storeyPlacement', 'With otherFloors the ground slab does not heat alone. Leave storeyPlacement out.');
@@ -73,5 +77,5 @@ export function floorEmitterOf(declared: FloorEmitterTechnical, floor: { readonl
   return { kind: 'SINGLE_HYDRONIC_UNDERFLOOR', integratedFloorId: floor.id, floorInertia: declared.floorInertia, ceilingBand: declared.ceilingBand,
     temporalControl: globalThis.structuredClone(declared.temporalControl), servedAreaRatio: 1, servedEnergyRatio: 1, presenceDetection: 'NONE', localFans: 'NONE',
     backLoss: { boundary: 'EXTERIOR_OR_UNHEATED', internalResistanceM2KPerW: declared.internalResistanceM2KPerW, equivalentFloorUValueWPerM2K: floor.uValue },
-    ...(otherFloors === undefined ? {} : { otherFloors }) };
+    ...(otherFloors === undefined ? {} : { otherFloors }), ...(declared.radiators === undefined ? {} : { radiators: globalThis.structuredClone(declared.radiators) }) };
 }

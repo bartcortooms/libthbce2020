@@ -97,7 +97,17 @@ Section and equation numbers are those of Annexe III unless another source is na
   - *One circuit.* All floors have the water temperature, the pump and the control of the one circuit, also where it splits towards a manifold on each storey. Page 569 gives every emitter one network, and does not say that a network has one emitter. *Doubt: medium*, because page 586 speaks of the pair of an emitter and its network.
   - *The flow of each branch* is often unknown and is not asked. The heat is shared by area, as Eq. 810 does. The floors have the same class in Tables 82 and 85, so nothing else in the hour depends on how the water divides.
   - *Over a garage.* The U is that of `envelope.garageCeiling`, without the coefficient b, as for a floor over any unheated space. Only a house with a [shape](../any-shape/rooms.md#heated-rooms-over-the-garage) has such a floor.
-  - *Not calculated:* two circuits with different water, or heated floors below and radiators upstairs.
+  - *Not calculated:* two heated floors with water of different temperatures. For a floor with radiators in the other rooms see AMB-635.
+- **AMB-635 · A heated floor and radiators on two circuits** (§8.1.3.2, Eqs. 796–799, pp. 518–521, Eq. 810, p. 524, §8.7.1, p. 569, and §8.9.3, Eqs. 889–907, pp. 593–598, with Eq. 918, p. 602). `installation.floorEmitter.radiators` gives the radiators and the part of the floor area that they heat, and `installation.hydraulic.radiators` their circuit. [How to declare them](../floor-cooling.md#a-heated-floor-downstairs-and-radiators-upstairs).
+  - *The need.* Each emitter gives its part of the heat by area, and the floor is asked for what it loses behind it too. This is the rule of AMB-630. With equal parts and a slab that loses 20 % the floor is asked for 0.5 / 0.8 = 0.625 and the radiators for 0.5.
+  - *Two circuits.* Page 569 gives each emitter a network of its own. Each has its own law for the temperature, its own flow, losses and pump.
+  - *The heat pump sees one network.* A house has no pipes between groups, but the step remains, with a length of 0 (p. 595). The heat and the flows add up, the returns mix by their flows, and the heat pump works at the mean of the departure and the mixed return.
+  - *The highest departure, not the lowest.* Page 597 prints this step with the lowest departure (Eq. 905), and page 598 prints it again with the highest (Eq. 907). We take the highest: § 8.9.1 says so in words (p. 588), and the 2012 text had only that version. The lowest would leave the radiators too cold. In the invented two-storey house with a floor at 35 °C and radiators at 45 °C the Cep is 113.1, and would be 108.3 with the lowest. The [specification](../../spec/issues/8.9-pipes-between-groups.md) reads it the same way. *Doubt: small.*
+  - *Part of the hour.* The same two equations differ on how long the shared pipes stay warm. This has no effect here, because a house has no shared pipes.
+  - *Class of the emitters.* A heat pump on and off takes longer to start with a heavy floor than with radiators (Table 216). Page 752 wants the main emission system. We take the one that heats the larger part of the area, and the floor when both heat as much, because it is asked for more heat. *Doubt: small.*
+  - *Checked with the specification.* Its program, written from the text alone, calculates an invented house with both. One hour of the library gives the same heat, water, losses and pumps (`tests/floor-and-radiators.test.js`).
+  - *In a study file.* `importRseeEnergy` reads one home with one record of each on the same heat pump, whether that also makes the hot water or not.
+  - *Not calculated:* cooling such a floor, and several homes behind one heat pump with both.
 
 ## Radiators that heat with computers
 

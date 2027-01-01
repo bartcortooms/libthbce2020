@@ -7,6 +7,7 @@ import { type Celsius, type CubicMetersPerHour, type Length, type WattHours, typ
 import type { DhSharedHpHydronicEmitterInput } from './dh-heating-emission.js';
 import { RECOVERED_OF_SHARED_PIPES, requireSharedHeatingPipes, sharedHeatingPipesHour, WATER_AT_REST_C,
   type NoSharedHeatingPipes, type SharedHeatingPipes } from './shared-heating-pipes.js';
+import { circuitsTogether, requireOneHome, type CircuitOfRadiatorsBesideFloor, type TwoCircuits } from './circuits-of-floor-and-radiators.js';
 import { besideOnPipes, pipesOfTwoZonesHour, type PlantBeside, type ZoneCircuitHour } from './zones-on-one-plant.js';
 
 export type HeatingFlowControl = 'CONSTANT_CONTINUOUS' | 'CONSTANT_INTERMITTENT' | 'VARIABLE';
@@ -43,6 +44,8 @@ export interface UnderfloorHydraulicCircuit {
    * asks of its water, as a ratio to that of the mean home. Only the pump of variable speed depends on it (Eq. 862).
    */
   readonly homeFlows?: readonly number[];
+  /** AMB-635: radiators in the other rooms, on a circuit of their own. The emitter then has `radiators` too. */
+  readonly radiators?: CircuitOfRadiatorsBesideFloor;
 }
 
 export interface UnderfloorHydraulicHourInput {
@@ -57,6 +60,8 @@ export interface UnderfloorHydraulicHourInput {
   readonly beside?: PlantBeside | undefined;
   /** AMB-419: a constant flow that a restart asks for more than it can carry leaves warmer than water can be. The hour goes on with what Eq861 gives. */
   readonly anyDeparture?: true;
+  /** AMB-635: the part of `emitterWaterRequest` that radiators on the second circuit ask. */
+  readonly ofRadiators?: number;
 }
 
 const WATER_HEAT_CAPACITY_WH_PER_M3_K = 998 * 1.163; // ✅ Annexe III §8.7 Table95.
@@ -105,7 +110,7 @@ export interface RadiatorGroupNetwork {
  * the floor circuit (flow and temperature law, circulator, zero-branch intergroup node); only the
  * loss geometry is the whole radiator network instead of the floor's feeders.
  */
-export interface HydronicRadiatorHydraulicCircuit extends Omit<UnderfloorHydraulicCircuit, 'feeder'> {
+export interface HydronicRadiatorHydraulicCircuit extends Omit<UnderfloorHydraulicCircuit, 'feeder' | 'radiators'> {
   readonly network: RadiatorGroupNetwork;
 }
 /** The type-1 group circuit of the shared air/water heat pump: floor feeders or a radiator network. */
@@ -172,31 +177,33 @@ export type HeatingTemperatureControlDeclaration = Exclude<HeatingTemperatureCon
     readonly minimumDepartureC: HeatingMinimumDepartureDeclaration;
     readonly limitOutdoorC: HeatingOutdoorLimitDeclaration;
   });
-export type HydraulicCircuitDeclaration<T extends SharedHpGroupHydraulicCircuit> = T extends unknown
-  ? Omit<T, 'temperatureControl'> & { readonly temperatureControl: HeatingTemperatureControlDeclaration } : never;
-export type UnderfloorHydraulicCircuitDeclaration = HydraulicCircuitDeclaration<UnderfloorHydraulicCircuit>;
+export type HydraulicCircuitDeclaration<T extends SharedHpGroupHydraulicCircuit> = T extends unknown ? WithDeclaredLaw<T> : never;
+type WithDeclaredLaw<T> = Omit<T, 'temperatureControl'> & { readonly temperatureControl: HeatingTemperatureControlDeclaration };
+export type RadiatorsBesideFloorCircuitDeclaration = WithDeclaredLaw<CircuitOfRadiatorsBesideFloor>;
+export type UnderfloorHydraulicCircuitDeclaration = Omit<WithDeclaredLaw<UnderfloorHydraulicCircuit>, 'radiators'> & { readonly radiators?: RadiatorsBesideFloorCircuitDeclaration };
 export type HydronicRadiatorHydraulicCircuitDeclaration = HydraulicCircuitDeclaration<HydronicRadiatorHydraulicCircuit>;
-export type SharedHpGroupHydraulicCircuitDeclaration = HydraulicCircuitDeclaration<SharedHpGroupHydraulicCircuit>;
+export type SharedHpGroupHydraulicCircuitDeclaration = UnderfloorHydraulicCircuitDeclaration | HydronicRadiatorHydraulicCircuitDeclaration;
 
 /** ✅ §3.1.3 and §8.7 Table95: resolve the site's base once before numeric hydraulic validation. */
 export function resolveSiteHeatingCircuit(
   declaration: SharedHpGroupHydraulicCircuitDeclaration, site?: ExteriorBaseTemperatureSite, siteAltitude?: Meters,
 ): { readonly circuit: SharedHpGroupHydraulicCircuit; readonly provenance?: SiteExteriorBaseTemperatureProvenance; readonly outdoorLawConventionalProvenance?: HeatingOutdoorLawConventionalProvenance } {
   if (!declaration || !declaration.temperatureControl) throw new Error('Hydraulic circuit requires an explicit temperature law.');
-  const control = declaration.temperatureControl;
-  assertHeatingTable96Applicability(control, control.kind === 'OUTDOOR_MODULATED' && declaration.function === 'HEATING' && declaration.groupType === 1);
-  if (control.kind !== 'OUTDOOR_MODULATED') {
-    // Explicitly reconstruct the numeric control instead of asserting an arbitrary generic subtype.
-    return { circuit: { ...declaration, temperatureControl: control } };
-  }
+  const { temperatureControl, ...origin } = resolveLaw(declaration.temperatureControl, declaration.function === 'HEATING' && declaration.groupType === 1, site, siteAltitude);
+  if ('network' in declaration) return { circuit: Object.freeze({ ...declaration, temperatureControl }), ...origin };
+  const { radiators, ...floor } = declaration;
+  return { circuit: Object.freeze({ ...floor, temperatureControl,
+    ...(radiators === undefined ? {} : { radiators: { ...radiators, temperatureControl: resolveLaw(radiators.temperatureControl, true, site, siteAltitude).temperatureControl } }) }), ...origin };
+}
+function resolveLaw(control: HeatingTemperatureControlDeclaration, eligible: boolean, site: ExteriorBaseTemperatureSite | undefined, siteAltitude: Meters | undefined): { readonly temperatureControl: HeatingTemperatureControl;
+  readonly provenance?: SiteExteriorBaseTemperatureProvenance; readonly outdoorLawConventionalProvenance?: HeatingOutdoorLawConventionalProvenance } {
+  assertHeatingTable96Applicability(control, control?.kind === 'OUTDOOR_MODULATED' && eligible);
+  if (control.kind !== 'OUTDOOR_MODULATED') return { temperatureControl: control };
   const resolved = resolveSiteExteriorBaseTemperature(control.baseOutdoorC, site, siteAltitude);
   const settings = resolveHeatingOutdoorLawSettings(control);
-  const circuit: SharedHpGroupHydraulicCircuit = Object.freeze({ ...declaration,
-    temperatureControl: Object.freeze({ ...control, baseOutdoorC: resolved.baseTemperature, minimumDepartureC: settings.minimumDepartureC, limitOutdoorC: settings.limitOutdoorC }) });
-  return { circuit, provenance: resolved.provenance, outdoorLawConventionalProvenance: settings.provenance };
+  return { temperatureControl: Object.freeze({ ...control, baseOutdoorC: resolved.baseTemperature, minimumDepartureC: settings.minimumDepartureC, limitOutdoorC: settings.limitOutdoorC }),
+    provenance: resolved.provenance, outdoorLawConventionalProvenance: settings.provenance };
 }
-
-
 
 /** REQ-096: the closed key sets of the radiator circuit and its network. */
 /**
@@ -270,23 +277,37 @@ export function requireSharedHpHydronicPairing(emitter: DhSharedHpHydronicEmitte
   const radiatorNetwork = circuit !== null && typeof circuit === 'object' && 'network' in circuit;
   if (emitter?.kind === 'SINGLE_HYDRONIC_RADIATOR' && radiatorNetwork) return 2;
   if (emitter?.kind === 'SINGLE_HYDRONIC_UNDERFLOOR' && !radiatorNetwork) {
+    if ((emitter.radiators === undefined) !== (circuit?.radiators === undefined)) throw new Error('Radiators beside a heated floor have a part of the floor area and a circuit of their own. Declare both.');
+    // P. 752: the class is that of the main emitter. We take the one that heats the larger part, and the floor when both heat as much (AMB-635).
+    if (emitter.radiators !== undefined && emitter.radiators.servedAreaRatio > 0.5) return 2;
     return emitter.floorInertia === 'BUILDING_INTEGRATED_STRONG' ? 1 : 3;
   }
   throw new Error('Shared HP group requires radiators on a WHOLE_RADIATOR_NETWORK circuit or a floor on its feeder circuit.');
 }
 
 /** Dispatches the shared-HP group circuit on its declared loss geometry: floor feeders or radiator network. */
-export function calculateSharedHpGroupHydraulicHour(circuit: SharedHpGroupHydraulicCircuit, hour: UnderfloorHydraulicHourInput) {
+export function calculateSharedHpGroupHydraulicHour(circuit: SharedHpGroupHydraulicCircuit, hour: UnderfloorHydraulicHourInput): ReturnType<typeof calculateUnderfloorHydraulicHour> & { readonly circuits?: TwoCircuits } {
   if (circuit !== null && typeof circuit === 'object' && 'network' in circuit) {
     return calculateHydronicRadiatorHydraulicHour(circuit, hour);
   }
-  const { homeFlows, ...floor } = circuit as UnderfloorHydraulicCircuit;
-  return calculateUnderfloorHydraulicHour(floor, hour, homeFlows);
+  const { homeFlows, radiators, ...floor } = circuit as UnderfloorHydraulicCircuit;
+  if (radiators === undefined) return calculateUnderfloorHydraulicHour(floor, hour, homeFlows);
+  requireOneHome(floor.intergroup, { homeFlows, beside: hour.beside });
+  const { ofRadiators: part, ...rest } = hour;
+  if (part === undefined || !(part > 0 && part < 1)) throw new Error('Two circuits need the part of the heat that the radiators ask, above 0 and below 1.');
+  const ofHour = (share: number) => ({ ...rest, emitterWaterRequest: wattHours(share * hour.emitterWaterRequest) });
+  const { groupId, intergroupId, generationId, groupType, intergroupType, function: use, intergroup } = floor;
+  return circuitsTogether(calculateUnderfloorHydraulicHour(floor, ofHour(1 - part)), calculateHydronicRadiatorHydraulicHour({ ...radiators, groupId, intergroupId, generationId, groupType, intergroupType,
+    function: use, intergroup, groupCircuitId: floor.groupCircuitId + '-radiators' }, ofHour(part)));
 }
 
 /** ✅ §8.9.3.5.2.1 Eq900: intergroup design maximum is the group's mean design water, not departure. */
 export function deriveUnderfloorIntergroupMaximum(circuit: Pick<SharedHpGroupHydraulicCircuit,
-  'groupType' | 'intergroupType' | 'nominalEmitterDropK' | 'temperatureControl'>): Celsius {
+  'groupType' | 'intergroupType' | 'nominalEmitterDropK' | 'temperatureControl'> & Pick<UnderfloorHydraulicCircuit, 'radiators'>): Celsius {
+  if (circuit?.radiators !== undefined) { // Eq. 900: the highest of both networks.
+    const { radiators, ...floor } = circuit, { groupType, intergroupType } = floor;
+    return celsius(Math.max(deriveUnderfloorIntergroupMaximum(floor), deriveUnderfloorIntergroupMaximum({ ...radiators, groupType, intergroupType })));
+  }
   if (!circuit || circuit.groupType !== 1 || circuit.intergroupType !== 1 ||
       !Number.isFinite(circuit.nominalEmitterDropK) || circuit.nominalEmitterDropK <= 0) {
     throw new Error('Eq900 requires a type1 hydraulic group and positive nominal emitter drop.');

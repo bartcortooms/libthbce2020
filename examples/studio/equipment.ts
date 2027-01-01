@@ -4,6 +4,7 @@ import { fanPlaces, placedFans } from './fans.ts'
 import { L, n } from './i18n.ts'
 import { describedBy } from './own.ts'
 import { bufferOf } from './buffer.ts'
+import { upstairsOf } from './heated-floors.ts'
 import { airFlow, beyondStove, hasHygro, hygroW } from './fitted.ts'
 import { airRefusal, besideHeating, fanW, onExtract } from './extract-water.ts'
 import { garaged, garagePipeM, inGarage } from './garage-water.ts'
@@ -139,6 +140,7 @@ function hygroFan(inputs: Inputs) {
   if (!isDescribed(inputs)) return 7
   return onExtract(inputs.water) ? fanW(roomsOf(inputs)) : hygroW(roomsOf(inputs))
 }
+const upstairs = (inputs: Inputs) => (asksFloors(inputs) ? upstairsOf(inputs) : 'slab')
 /** What two storeys change in the heating. It is said before the choice is made. */
 function onTwoStoreys(inputs: Inputs) {
   switch (inputs.heat) {
@@ -148,9 +150,11 @@ function onTwoStoreys(inputs: Inputs) {
     case 'floor-default':
     case 'ground-floor':
     case 'ground-cooled':
-      return asksFloors(inputs) && describedBy(inputs).answers.heatedFloors === 'both'
+      return upstairs(inputs) === 'both'
         ? L('le plancher chauffe aux deux niveaux', 'the floor heats on both storeys')
-        : L('seule la dalle du rez-de-chaussée chauffe', 'only the ground-floor slab heats')
+        : upstairs(inputs) === 'radiators'
+          ? L('la dalle chauffe en bas, des radiateurs à l’étage', 'the slab heats downstairs, radiators upstairs')
+          : L('seule la dalle du rez-de-chaussée chauffe', 'only the ground-floor slab heats')
     case 'air-living':
       return L('l’unité est au rez-de-chaussée', 'the unit is downstairs')
     case 'pellet':

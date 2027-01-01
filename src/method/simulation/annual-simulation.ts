@@ -51,7 +51,7 @@ import {
 import { saisonGpmFromSeasonType } from '../core/solar/gpm-control.js';
 import { ModuleIntegrator, type SolarGainResult } from './module-integrator.js';
 import { asDeclared, SharedZoneBbioInputError, SharedZoneBbioRuntime, sharedZonesOf, type SharedZoneBbioHour } from './shared-zone-bbio.js';
-import { bbioAirDensity, usesBbioRule } from './bbio-comparison.js';
+import { bbioAirDensity, bbioHeatingStart, usesBbioRule } from './bbio-comparison.js';
 import { OrdinaryBbioMoistureRuntime, OrdinaryBbioHumidityInputError } from './ordinary-bbio-moisture.js';
 import { IndicativeAirflowAccumulator, captureGroupIndicativeAirflow,
   type GroupIndicativeAirflowObservation } from './indicative-airflow.js';
@@ -273,8 +273,7 @@ class BbioRun {
           runningMeanC,
           coolingStart: usesBbioRule(this.config.comparisonProfile, 'COOLING_START_THRESHOLD') &&
             (usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING) ? 'OWN_HYPOTHESIS:COOLING_START' : undefined,
-          heatingStart: usesBbioRule(this.config.comparisonProfile, 'HEATING_START_SUM') &&
-            (usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING) ? 'OWN_HYPOTHESIS:HEATING_START' : undefined,
+          heatingStart: bbioHeatingStart(this.config.comparisonProfile, usage),
           seasonHour: usesBbioRule(this.config.comparisonProfile, 'SEASON_AT_8_UTC') ? 'OWN_HYPOTHESIS:SEASON_AT_8_UTC' : undefined,
         }));
       }

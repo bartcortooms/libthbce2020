@@ -243,6 +243,7 @@ function pipesOf(declared, generationControl, unheatedBufferFactor, { location, 
 }
 /** The water and the pipes of a circuit whose temperatures are known. */
 export function networkOf(circuit, unheatedBufferFactor) {
+  refuse(circuit.radiators !== undefined, 'EQUIPMENT', 'a heated floor and radiators on two circuits')
   const { temperatureControl: control, nominalEmitterDropK: drop } = circuit, pipes = circuit.network ?? circuit.feeder
   const departure = control.designDepartureC ?? control.designReturnC + drop
   const outdoor = control.kind === 'OUTDOOR_MODULATED' ? [control.minimumDepartureC, control.limitOutdoorC, control.baseOutdoorC] : [0, 1, 0]
@@ -450,7 +451,7 @@ const emitterIn = ({ emitter, heatingInstallation: own, sharedSystem, sharedHp =
 export const hasCoils = system => system?.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' && (system.exchanger.frostProtection !== 'NONE' || system.extras.preheating !== 'NONE')
 /** Whether a home has equipment that only the list of a building has a place for. */
 export const hasBeside = declarations => declarations?.thermodynamicWaterHeater?.others?.length > 0 || (declarations !== undefined && besideWater(emitterIn(declarations)))
-const NO_WATER = [0, 0, 55, 0, 0, 0, 1, 0, 4, 1e9]
+export const NO_WATER = [0, 0, 55, 0, 0, 0, 1, 0, 4, 1e9]
 /** What stands beside the equipment of `heatersOf` in the only group, as `engine/src/beside.rs` reads it: other sorts of water heater, and electric heaters beside warm water. Each has its own generation. */
 export function besideOf(declarations, given, { place, homes } = { place: 0, homes: 1 }) {
   const { thermodynamicWaterHeater } = declarations, emitter = emitterIn(declarations), context = { ...given, system: declarations.system }
