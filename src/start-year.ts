@@ -25,12 +25,12 @@ export function startYear(study: Study, indicator: 'bbio' | 'dh' | 'cep'): void 
 }
 
 /** The places of the groups behind each plant and behind the same panels, counted through all zones, and the building of each of them when there are several. */
-export interface SharedPlaces { readonly plants: readonly (readonly number[])[], readonly panels: readonly (readonly number[])[], readonly buildings?: readonly number[] }
+export interface SharedPlaces { readonly plants: readonly (readonly number[])[], readonly panels: readonly (readonly number[])[], /** Machines for the air serve several groups (AMB-271). */ readonly air?: boolean, readonly buildings?: readonly number[] }
 function sharedPlacesIn(zones: readonly ZoneOfGroups[]): SharedPlaces {
   const all = zones.flatMap(zone => zone.studies).map((_, i) => i)
   if (all.length === 1) return { plants: [], panels: [] }
-  const { plants, panels } = sharedInZones(zones)
-  return { plants, panels: panels ? [all] : [] }
+  const { plants, panels, air } = sharedInZones(zones)
+  return { plants, air, panels: panels ? [all] : [] }
 }
 /** For each group, what the surfaces of the others in its building conduct to the sunlit spaces that it shares with them (AMB-371). `buildings`: that of each zone. */
 function spacesIn(zones: readonly ZoneOfGroups[], buildings: readonly number[] = zones.map(() => 0)): readonly (SpacesBeside | undefined)[] {
@@ -55,7 +55,7 @@ export function startZones(zones: readonly ZoneOfGroups[], indicator: 'dh' | 'ce
       const beside = spaces[place], request = beside ? withSpaces(state.request, beside) : state.request
       const plan = (people && indicator === 'cep') || onPanels || onPlant || beside
         ? prepareEvaluation(request, { ...(onPanels && { onPanels: sum(homes, onPanels) }), ...(onPlant && { onPlant: sum(homes, onPlant), ...inBuilding(place) }) }, people?.flats) : state.plan
-      new SimulationDiagnostics().run(() => { startResidentialYear(indicator, request, weatherFor(study.climate), plan, { ...people, ...(beside && { aroundSpaces: [...new Set([...beside.values()].flat().map(({ groupId }) => groupId))] }),
+      new SimulationDiagnostics().run(() => { startResidentialYear(indicator, request, weatherFor(study.climate), plan, { ...people, ...(shared.air && { airMachines: { homes: zone.homes[i]! } }), ...(beside && { aroundSpaces: [...new Set([...beside.values()].flat().map(({ groupId }) => groupId))] }),
         ...(onPanels && { panels: { homes: zone.homes[i]!, homesTogether: sum(homes, onPanels), areaShare: zone.areas[i]! / sum(areas, onPanels), other: [], own: [] } }) }) })
       return plan
     })

@@ -1,8 +1,7 @@
 // AMB-332 to AMB-335: radiators that heat with computers (Annexe III §16.14), one hour by hand and in a study file.
 import { describe, expect, it } from 'vitest'
-import { compileDeclaration, importRseeEnergy, importRseeSummer, siteOf, teachingClimate } from 'libthbce2020'
+import { compileDeclaration, importRseeEnergy, importRseeSummer, simulate, siteOf, teachingClimate } from 'libthbce2020'
 import { loadFast } from '../fast/index.js'
-import { numbersOfCep, preparedCep } from '../fast/bridge/index.js'
 import { calculateRoomHeatersHour } from '../dist/method/core/generation/radiators-with-computers.js'
 import { annual as flowsOf } from '../examples/studio/energy.ts'
 import { curvesOf } from '../examples/studio/curves.ts'
@@ -153,12 +152,11 @@ describe('beside other equipment, radiators with computers', () => {
     expect(ready(house).issues.map(({ message }) => message).join()).toMatch(/without cooling/)
   })
 
-  it('are refused by the fast calculation, which gives the DH of the house', async () => {
-    const study = compileDeclaration(declared, teachingClimate(siteOf(declared))), plain = compileDeclaration(withoutComputers(declared), study.climate)
-    const numbers = own => numbersOfCep(preparedCep(own), own.climate), fast = await loadFast()
-    expect(numbers(plain).length).toBeGreaterThan(0)
-    expect(() => numbers(study)).toThrow(expect.objectContaining({ name: 'Refused', code: 'EQUIPMENT', where: 'radiators that heat with computers' }))
-    expect(fast.cep(study)).toMatchObject({ refused: 'EQUIPMENT', reason: expect.stringContaining('computers') })
+  it('give the Cep of the library in the fast calculation, and a DH in which they do not count', async () => {
+    const study = compileDeclaration(declared, teachingClimate(siteOf(declared))), plain = compileDeclaration(withoutComputers(declared), study.climate), fast = await loadFast()
+    const { cep } = await simulate(study, { indicators: ['cep'] }), { cep: own } = fast.cep(study)
+    expect(Math.abs(own / cep.value - 1)).toBeLessThan(1e-4)
+    expect(fast.cep(plain).cep).toBeGreaterThan(own)
     // Nothing of a heater without water counts for the DH.
     expect(fast.dh(study)).toEqual(fast.dh(plain))
   })

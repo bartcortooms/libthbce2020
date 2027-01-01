@@ -619,12 +619,12 @@ function admitComposedCep(request: ResidentialComposedEvaluationRequest, { stage
  * @throws what `evaluateComposedResidential` would report in place of a result.
  */
 export function startResidentialYear(indicator: 'dh' | 'cep', request: ResidentialComposedEvaluationRequest, weather: ResidentialEvaluationWeather, plan: EvaluationPlan,
-  { adultsPerM2, flats, panels, aroundSpaces }: Pick<GroupOfZone, 'adultsPerM2' | 'flats'> & Pick<NonNullable<Observations['thc']>, 'panels'> & { readonly aroundSpaces?: readonly string[] } = {}): void {
+  { adultsPerM2, flats, airMachines, panels, aroundSpaces }: Pick<GroupOfZone, 'adultsPerM2' | 'flats' | 'airMachines'> & Pick<NonNullable<Observations['thc']>, 'panels'> & { readonly aroundSpaces?: readonly string[] } = {}): void {
   if (indicator === 'cep') {
     const issue = assessResidentialPlanarBridgeInputs(request);
     if (issue !== undefined) throw new ConsumerInputError(issue);
     admitComposedCep(request, plan);
-    firstHourAlone(residentialThCYear(thcYearInput(plan, request, () => preparedWeather(request, weather, 'thc')), { retainHourly: false, adultsOfZonePerM2: adultsPerM2, flatsOfZone: flats, ...(panels && { panels }) }), aroundSpaces);
+    firstHourAlone(residentialThCYear(thcYearInput(plan, request, () => preparedWeather(request, weather, 'thc')), { retainHourly: false, adultsOfZonePerM2: adultsPerM2, flatsOfZone: flats, ...(airMachines && { airMachines }), ...(panels && { panels }) }), aroundSpaces);
   }
   firstHourAlone(groupDhYear(dhYearInput(plan, () => preparedWeather(request, weather, 'dh')).input, { retainHourly: false }, adultsPerM2), aroundSpaces);
 }
