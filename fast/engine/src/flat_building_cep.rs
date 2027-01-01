@@ -138,7 +138,8 @@
 //!    The kinds 1 and 4 may also have a heat pump as the first heater of the list, and the boiler or the heat network as the second, one after the other: the second then makes the hot water alone, first in the hour, and heats the rooms with what
 //!    is left of it behind the heat pump. That is a hybrid of the kinds 1 and 2 on p. 1431.
 //!    The kinds 3 and 7, a heat pump for hot water alone, may have a tank with a boiler as its second heater too, and 4 must be 1. Either the list below has that boiler alone and the generation heats no rooms; or the generation heats rooms
-//!    with that boiler, which is then the first boiler of the list, alone or behind a heat pump for the rooms.
+//!    with that boiler, which is then the first boiler of the list, alone or behind a heat pump for the rooms. In the place of the boiler alone the substations of a heat network may stand, 3 in the list: the tank is as with a boiler, 2 or 4 of `flat_plant::tank`.
+//!    They give in the same hour what the upper part of the tank still lacks, with the water of their exchanger, and lose heat in every hour of the year, as they serve only hot water (`id_ECS_seule`, Eq. 1482, p. 940). Rooms on the same network then have a generation of their own.
 //!    A generation that heats rooms cannot have the kinds 0 and 5, nor 3 and 7 without such a boiler: they are a generation of their own.
 //! 4. Flag: the heaters start one after the other (`cascade`). 0 all together, each with its part of the nominal power, or one heater alone. It must be 1 with a tank that a heater of the list warms, and with a backup.
 //! 5. The list of its heaters, the first one first. Give equal heaters one by one, or equal boilers as kind 6. Each has `P_ngen`, its nominal power in W, which only counts if they start together or stand on a source of 11, and its kind:
@@ -638,8 +639,13 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
         Some(WaterBy::FirstBoiler(..)) => g.in_turn && matches!(first, Some(Heater::Boiler(_) | Heater::Network(_))),
         Some(WaterBy::FirstPump(..)) => g.in_turn && g.heat.is_some() && matches!(first, Some(Heater::Pump(..))) && first_from.map(|f| f.min(4)) == Some(water_from.min(4)),
         Some(WaterBy::Direct(_)) => g.heaters.len() == 1 && matches!(first, Some(Heater::Boiler(_) | Heater::Network(_))),
-        // Its tank may have a boiler as the second heater, alone or as one of those of the rooms.
-        Some(WaterBy::OwnPump(tank, ..)) if tank.backup_asks().is_some() => g.in_turn && matches!(g.heaters.get(g.helps_the_tank()), Some((Heater::Boiler(_), _))),
+        // Its tank may have a boiler as the second heater, alone or as one of those of the rooms, or a heat network alone.
+        Some(WaterBy::OwnPump(tank, ..)) if tank.backup_asks().is_some() => g.in_turn && match g.heaters.get(g.helps_the_tank()) {
+            Some((Heater::Boiler(_), _)) => true,
+            // A heat network for the tank alone.
+            Some((Heater::Network(_), _)) => g.heat.is_none(),
+            _ => false,
+        },
         Some(_) => g.heat.is_none() && g.heaters.is_empty(),
     };
     if !fits {

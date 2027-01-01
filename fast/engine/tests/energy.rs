@@ -1115,6 +1115,23 @@ fn a_boiler_behind_a_heat_pump_for_hot_water() {
     // One that works saves gas and takes electricity.
     assert!(all[0][20] < 0.9 * alone[20] && all[0][5] > alone[5] + 1.0);
 
+    // Substations of a heat network in the place of the boiler, for the tank alone: behind a heat pump that never works they give what they give as its only heater, and behind one that works they have less to give.
+    let substations = [16000.0, 3.0, 0.0, 2.0, 8.0, 2.0, 0.4];
+    let mut network = |water: &[f64]| {
+        let none = [0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 2000.0, 3.0, 9000.0];
+        rooms.building(&mut s, &joined(&[&[1.0, 0.0, 1.0], &none, &[0.0], &of.taps]), &joined(&[&start(false), water, &[1.0, 1.0], &substations]), &[0.0])
+    };
+    let [only, never, works, apart] = [joined(&[&[1.0], &tank, &[0.0, 1.0, 0.3, 1200.0]]), tank_of(&whole, true)[1].clone(), tank_of(&upper, false)[1].clone(), tank_of(&behind, false)[1].clone()].map(|w| network(&w));
+    println!("a heat network in the tank: {} alone, {} behind nothing, {} and {} behind a heat pump", only[23], never[23], works[23], apart[23]);
+    for (x, y) in never[..28].iter().zip(&only) {
+        near(*x, *y, 1e-9);
+    }
+    for y in [&works, &apart] {
+        assert!(y[23] > 0.0 && y[23] < 0.9 * only[23] && y[5] > only[5] + 1.0 && y[22] == 0.0);
+    }
+    let rooms_too = joined(&[&start(true), &tank_of(&upper, false)[1], &[1.0, 1.0], &substations]);
+    s.refused(&rooms.layout(&joined(&[&[0.0, 0.0], &of.pipes, &of.taps]), &rooms_too, &[0.0]), "CEP-HEATER");
+
     // A heat pump for hot water in a generation that heats rooms without such a boiler, or with the heaters all together.
     let [_, shared] = tank_of(&[0.0], false);
     for generation in [joined(&[&start(true), &shared, &[1.0, 1.0], &boiler[1]]), joined(&[&start(true), &tank_of(&upper, false)[1], &[0.0, 1.0], &boiler[1]]), joined(&[&start(false), &tank_of(&upper, false)[1], &[0.0, 0.0]])] {
