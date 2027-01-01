@@ -1,5 +1,6 @@
 //! Hot water and heating of a house as numbers, for `flat_dh.rs`. `../bridge/plant.js` writes them, in the same order.
 
+use crate::computers::Computers;
 use crate::solar::plane;
 use crate::solar_water::{Collectors, SolarTankData, SolarWater};
 use crate::fans::{FanControl, FanUse, Fans, Proven};
@@ -262,15 +263,25 @@ fn solar_water(r: &mut Reader) -> R<SolarWater> {
 
 /// Components `emitter-shares-with-a-stove` and `emitter-shares-with-an-air-unit`: the shares of a stove or of a heat pump that blows warm air,
 /// and of the electric heaters beside it. Each is a generation of its own (reading own-generation), so what one cannot give no other one does.
+///
+/// The list, each with its share of the heat and its kind: 0 electric heaters and W; 1 a stove: W, Wh of wood for each Wh of heat, W of its fan; 2 a heat pump that blows warm air, `pump_use`; 3 electric radiators with computers in them, sheet 16.14 (pp. 1663 to 1670):
+/// the number of them, and of one `Pw_max_Qrad_pc`, W with everything on, also the element; `Pw_max_CM_pc`, W of its computers at full load without their supply; `Pw_Qrad_veille`, W at rest; and `eta_alim`, the efficiency of that supply, a part of 1.
+/// They may be the only kind, with the share 1. Their emitter goes with the others of the group: a convection of `radiant-on-wall`, class B3 in space, no fan, and by default that of a radiator without proof in time (p. 1667).
 fn heaters_with_shares(r: &mut Reader) -> R<(Vec<f64>, Vec<HeatingSystem>)> {
     let mut shares = Vec::new();
     let mut systems = Vec::new();
     for k in 0..r.index(9)? {
         let share = r.num()?;
-        let source = match r.index(2)? {
+        let source = match r.index(3)? {
             0 => HeatSource::Joule(r.num()?),
             1 => HeatSource::Stove { power: r.num()?, wood: r.num()?, fan: r.num()? },
-            _ => HeatSource::Pump(pump_use(r, Machine::HeatingAir)?),
+            2 => HeatSource::Pump(pump_use(r, Machine::HeatingAir)?),
+            _ => {
+                let [number, full, computing, rest, supply] = r.list()?;
+                let c = Computers { number, full, computing, rest, supply };
+                c.check()?;
+                HeatSource::Computers(c)
+            }
         };
         if !(share > 0.0 && !matches!(source, HeatSource::Joule(power) | HeatSource::Stove { power, .. } if !(power > 0.0))) {
             return Err("flat: each of several heaters needs a share and a power".into());

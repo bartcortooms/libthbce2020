@@ -148,10 +148,12 @@ rules! {
     assumed_limits: AssumedLimits = "ASSUMED_SHUTTER_LIMITS" { Published = "published", Closest = "closest" }
     /// `closest`: `seasons::StartOfCooling`, for homes in the Bbio and the Cep.
     cooling_start: CoolingStart = "COOLING_START_THRESHOLD" { Published = "published", Closest = "closest" }
-    /// `closest`: `seasons::StartOfHeating`, for homes in the Bbio and the Cep.
+    /// `closest`: `seasons::StartOfHeating`, for every use in the Bbio and the Cep.
     heating_start: HeatingStart = "HEATING_START_SUM" { Published = "published", Closest = "closest" }
-    /// `closest`: `air::density` of homes leaves the moisture out, in every calculation whose rules name it.
+    /// `closest`: `air::density` leaves the moisture out for every use, in every calculation whose rules name it.
     air_density: AirDensity = "AIR_DENSITY_WITHOUT_HUMIDITY" { Published = "published", Closest = "closest" }
+    /// `closest`: `air::supply_density`, for the air that a unit with supply and extraction blows into the rooms, in the summer comfort and the energy use of every use. What it draws out keeps the density of the rule above or of the text.
+    supply_density: SupplyDensity = "SUPPLY_AIR_DENSITY_AT_20C" { Published = "published", Closest = "closest" }
     season_hour: SeasonHour = "SEASON_AT_8_UTC" { Published = "published", Closest = "closest" }
     house_height: HouseHeight = "HOUSE_HEIGHT_AS_ENTERED" { Published = "published", Closest = "closest" }
     buffer_windows: BufferWindows = "WINDOWS_TO_UNHEATED_SPACES" { Published = "published", Closest = "closest" }

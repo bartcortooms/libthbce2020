@@ -116,7 +116,7 @@ pub fn window_opening(rules: &Rules, k: &OpeningKind, h: &OpeningHour, st: &mut 
     // Rule WINDOWS_ALL_YEAR: also in the heating season, by all occupants, from the lower temperature.
     let all_year = thb && rules.windows_all_year == WindowsAllYear::Closest;
     let whole_year = all_year && saison == 3;
-    // Rule WINDOWS_IN_HEATING_SEASON: the same in the summer comfort and the energy use. They shut where the text has it.
+    // Rule WINDOWS_IN_HEATING_SEASON: the same in the summer comfort and the energy use. They shut where the text has it. All occupants also overrule automatic windows then.
     let lower = whole_year || (!thb && rules.windows_heating_season == WindowsHeatingSeason::Closest && saison == 3);
     let printed = h.theta_iifr_plus + h.dtheta_conf_adapt + sign;
     let ouv2 = if lower { printed - 1.0 } else { printed };
@@ -186,8 +186,8 @@ pub fn window_opening(rules: &Rules, k: &OpeningKind, h: &OpeningHour, st: &mut 
     if by_hand_only {
         return occ * pocc * cpr * mod_man * st.man;
     }
-    let p_auto = if h.i_occ && k.override_possible { (1.0 - h.pocc) + h.pocc * 0.5 } else { 1.0 };
-    let part = (1.0 - p_auto) * occ * if rules.opening_share == OpeningShare::Once { 1.0 } else { h.pocc };
+    let p_auto = if h.i_occ && k.override_possible { (1.0 - pocc) + pocc * 0.5 } else { 1.0 };
+    let part = (1.0 - p_auto) * occ * if rules.opening_share == OpeningShare::Once { 1.0 } else { pocc };
     part * cpr * mod_man * st.man + p_auto * share_auto
 }
 

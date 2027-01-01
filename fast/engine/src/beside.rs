@@ -28,8 +28,9 @@
 use crate::flat::{Reader, R};
 use crate::flat_building_dh::times;
 use crate::emitters::CoolingClock;
-use crate::flat_plant::{heaters, pump_use};
+use crate::flat_plant::{heaters, network, pump_use};
 use crate::heat_pump::Machine;
+use crate::pipes::{HeatingPipes, TapLosses};
 use crate::plant::{Cooling, Equipment, HeatSource, HousePlant, WaterSource};
 use crate::room::{Coil, Emitter};
 use crate::rules::Rules;
@@ -45,6 +46,8 @@ pub struct Beside {
     /// So many equal ones, and the equipment of one.
     pub count: f64,
     pub equipment: Equipment,
+    /// What its losses in the heated volume count for in this group, 1 as a rule: `shares_of_losses`.
+    pub warms: f64,
     /// If it also cools: its number among the coolers of the group (`year::ColdPart`), and its part of the cold.
     pub cold: Option<(usize, f64)>,
 }
@@ -54,6 +57,67 @@ impl Beside {
     fn only_cools(&self) -> bool {
         heats_nothing(&self.equipment) && warms_no_water(&self.equipment)
     }
+}
+
+/// A part of a group on another generation of the building than the rest: some of its homes have another kind of heat pump, or only their hot water comes from elsewhere. It has pipes of its own in the group.
+#[derive(Clone, Debug)]
+pub struct Link {
+    /// Heat asked of it for each W to the rooms, 0 for hot water alone.
+    pub asked: f64,
+    /// Heating pipes with the outdoor temperature of the coldest day, and litres at 40 °C a week with what the pipes of the hot water lose.
+    pub net: Option<(HeatingPipes, f64)>,
+    pub taps: Option<(f64, TapLosses)>,
+}
+
+/// The parts of a group on other generations, behind the 4 as its kind of heaters, and the heat asked for each W to the rooms that they leave for the rest.
+///
+/// Each kind is a set of emitters with its own share `Rat_eff_ch` and its own network (Eqs. 796 to 810, pp. 520 to 524, and p. 656), as for the equipment of this file.
+/// The list, each with: the part of the heat for the rooms that it is asked for, as 2 above, or 0; if it is not 0 the pipes in its part of the group, the numbers of `flat_plant::network`; flag: it gives hot water, and with 1 the litres a week of its part,
+/// `theta_2nd_e`, what the pipes lose inside and outside, W/K, and `b_therm`, as for a group whose hot water comes from a generation. Flows, lengths and powers are those of its part.
+///
+/// In the lists of groups of the generations such a part has a number of its own, behind those of all groups: with 6 groups (0 to 5) the first part in the building is 6, the next one 7, in the order in which they are read.
+/// What the group does not get from these parts it gets from what follows the list: its kind and its numbers as without the 4. The whole floor of the group counts where a generation shares something by floor (Eq. 988, p. 666, reading which-floor-area).
+pub(crate) fn links(r: &mut Reader, usage: u8, heat: &Emitter) -> R<(Vec<Link>, f64)> {
+    let all = r.many(1000, |r| {
+        let part = r.num()?;
+        let net = if part > 0.0 { Some(network(r)?) } else { None };
+        let taps = if r.flag()? {
+            let [litres, theta, inside, outside, b] = r.list()?;
+            if litres < 0.0 || inside < 0.0 || outside < 0.0 {
+                return Err("building: hot water below 0".into());
+            }
+            Some((litres, TapLosses::of(theta, inside, outside, b).plugs(plugs(usage))))
+        } else {
+            None
+        };
+        if !(part >= 0.0) || net.is_none() && taps.is_none() {
+            return Err("BESIDE: a part of a group on another generation gets heat for its rooms, hot water or both".into());
+        }
+        Ok(Link { asked: part, net, taps })
+    })?;
+    let left = heat.asked - all.iter().map(|l| l.asked).sum::<f64>();
+    if !(left > 1e-9) {
+        return Err("BESIDE: the parts of the heating leave nothing for what heats the rest of the group".into());
+    }
+    Ok((all, left))
+}
+
+/// What the losses of a tank and its heaters in the heated volume count for in their group, item 18 of `flat_building_cep.rs` and 12 of `flat_building_dh.rs`. `of`: the place for it in the first equipment of each group, if it has any.
+pub(crate) fn shares_of_losses(r: &mut Reader, mut of: Vec<Option<&mut f64>>, beside: &mut [Beside]) -> R<()> {
+    if r.at == r.v.len() {
+        return Ok(());
+    }
+    let last = of.len() - 1;
+    r.many(10_000, |r| {
+        let (group, which, factor) = (r.index(last)?, r.index(1000)?, r.num()?);
+        let place = if which == 0 { of[group].as_deref_mut() } else { beside.iter_mut().filter(|b| b.group == group).nth(which - 1).map(|b| &mut b.warms) };
+        match place {
+            Some(x) if factor >= 0.0 => *x = factor,
+            _ => return Err("BESIDE: a share of losses that is below 0, or of equipment that is not there".into()),
+        }
+        Ok(())
+    })?;
+    Ok(())
 }
 
 /// What `cooling` must know of a group.
@@ -187,7 +251,7 @@ pub(crate) fn read(rules: &Rules, r: &mut Reader, mut groups: Vec<Host>, cools: 
             }
             *host.asked = left;
         }
-        Ok(Beside { group, count, equipment, cold: None })
+        Ok(Beside { group, count, equipment, warms: 1.0, cold: None })
     })?;
     // The heaters of the first equipment keep their shares of what is left.
     for h in groups {
@@ -214,7 +278,9 @@ pub(crate) struct Running<'a> {
 impl<'a> Running<'a> {
     pub fn new(x: &Ground<'a>, calc: Calc, b: &'a mut Beside) -> Self {
         let wood = b.equipment.burns_wood();
-        Running { group: b.group, plant: HousePlant::new(x.rules, calc, x.hours, x.rooms[b.group].usage.schedule, x.climate, &mut b.equipment), count: b.count, cold_part: b.cold, wood, cold: 0, cold_tank: false }
+        let mut plant = HousePlant::new(x.rules, calc, x.hours, x.rooms[b.group].usage.schedule, x.climate, &mut b.equipment);
+        plant.warms = b.warms;
+        Running { group: b.group, plant, count: b.count, cold_part: b.cold, wood, cold: 0, cold_tank: false }
     }
     pub fn before(&mut self) -> Given {
         times(self.plant.before(), self.count)
