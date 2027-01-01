@@ -1568,7 +1568,7 @@ fn airing_by_hand(g: &G, _: &Rules) -> Out {
 fn aired_by_hand(g: &G, _: &Rules) -> Out {
     only(g.w("I_climatique") == "no", "air through a sun room")?;
     let air = climate::Air { t_e: g.n("theta_ext"), we: g.n("we"), ..Default::default() };
-    Ok(vec![("q_m_aeration", v(air_systems::aired(g.n("q_spec_souffle"), &air)))])
+    Ok(vec![("q_m_aeration", v(air_systems::aired(false, g.n("q_spec_souffle"), &air)))])
 }
 
 /// The flows of some groups through a unit, by the steps of `AirSystem::hour`. What a group has not is 0 in the lists.

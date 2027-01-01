@@ -9,7 +9,7 @@
 //! `balanced.rs` has the unit of one home with constant flows. All flows here are positive, those out of the rooms too, but for `Moved`.
 //! `air_units.rs` has the units whose coils heat or cool the rooms. Not here: ground ducts, and ventilation without fans.
 
-use crate::air::{density, rho_moist, supply_density};
+use crate::air::{density, supply_density};
 use crate::air_units::{After, Handler, Worked};
 use crate::balanced::Bypass;
 use crate::climate::Air;
@@ -608,8 +608,8 @@ pub fn airing(rooms: &[[f64; 4]]) -> R<[f64; 2]> {
     Ok([all(2), all(0)])
 }
 
-/// Component `ventilation-by-opening-windows`: the same in kg/s of outdoor air.
+/// Component `ventilation-by-opening-windows`: the same in kg/s of outdoor air, with the density of `air::dry_air`.
 #[inline]
-pub fn aired(q: f64, air: &Air) -> f64 {
-    rho_moist(air.t_e, air.we) * q / 3600.0
+pub fn aired(dry: bool, q: f64, air: &Air) -> f64 {
+    density(dry, air.t_e, air.we) * q / 3600.0
 }
