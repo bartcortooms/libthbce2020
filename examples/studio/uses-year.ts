@@ -8,6 +8,7 @@ import { amountsOfOfficeGroups, amountsOfOffices, energyOfOfficeGroups, energyOf
 import { isInParts, partsInZones, prepareParts } from './parts.ts'
 import { addHighest, isOneMachine, partYear, yearOfParts } from './parts-year.ts'
 import { besideOf, hasCepBeside, isLeftOpen } from './uses.ts'
+import { inTurn } from './in-turn.ts'
 import type {
   BioclimaticDeclaration,
   Climate,
@@ -31,7 +32,8 @@ interface Asked {
   assume: (study: Study) => Study
   /** The hours of the part on screen are wanted for a picture. */
   hours: boolean
-  progress?: ((progress: Progress) => void) | undefined
+  /** How much of all uses together is calculated. */
+  progress?: ((share: number) => void) | undefined
 }
 interface PanelsYear {
   /** The figures of the part on screen. */
@@ -113,11 +115,19 @@ export interface PlantYear {
   curves: Pick<Curves, 'energy'>
 }
 /** The Bbio of the part on screen, which depends on nothing else. */
-async function envelopeYear(house: Declared, climate: Climate, assume: Asked['assume'], days?: readonly number[]) {
-  if (isInParts(house)) return yearOfParts(house, climate, { figs: ['bbio'], assume, ...(days && { days }) })
+async function envelopeYear(
+  house: Declared,
+  climate: Climate,
+  assume: Asked['assume'],
+  days?: readonly number[],
+  progress?: (progress: Progress) => void
+) {
+  if (isInParts(house))
+    return yearOfParts(house, climate, { figs: ['bbio'], assume, ...(days && { days }), ...(progress && { progress }) })
   const { hours, ...report } = await simulate(assume(prepare(house, climate)), {
     indicators: ['bbio'],
-    ...(days ? { hours: 'all' as const, heatBudget: true, heatBudgetDays: days } : {})
+    ...(days ? { hours: 'all' as const, heatBudget: true, heatBudgetDays: days } : {}),
+    ...(progress && { progressEvery: 'day', onProgress: progress })
   })
   return { report: report as AnnualReport, hours }
 }
@@ -131,13 +141,17 @@ export async function yearOnCommonPlant(
     figs,
     days,
     progress
-  }: Pick<Asked, 'assume' | 'progress'> & { figs: readonly Figure[]; days?: readonly number[] }
+  }: Pick<Asked, 'assume'> & {
+    figs: readonly Figure[]
+    days?: readonly number[]
+    progress?: (progress: Progress) => void
+  }
 ): Promise<PlantYear> {
-  const { report, hours: needs } = await envelopeYear(house, climate, assume, days),
+  const { report, hours: needs } = await envelopeYear(house, climate, assume, days, progress),
     houses = [house, ...besideOf(house)!.map(({ declaration }) => declaration as Declared)],
     cepToo = figs.includes('cep') && hasCepBeside(house) && !isLeftOpen(house, rules),
     none: PlantYear = { report, hours: needs, summers: [], curves: {}, ...(isInParts(house) ? { parts: [] } : {}) },
-    done = new Map<string, number>()
+    done = { bbio: 0, dh: 0, thc: 0 }
   if (!cepToo && !figs.includes('dh')) return none
   try {
     const year = await simulateUses(
@@ -145,11 +159,11 @@ export async function yearOnCommonPlant(
         {
           indicators: cepToo ? ['dh', 'finalEnergy', 'cep', 'cepNr'] : ['dh'],
           ...(days ? { hours: 'all' as const } : {}),
-          // Uses on one plant are announced once.
-          onProgress({ mode, completed, total }, use) {
-            done.set(use + mode, Math.max(done.get(use + mode) ?? 0, completed / total))
-            const sum = [...done.values()].reduce((all, part) => all + part, 0)
-            progress?.({ mode: 'thc', completed: Math.min(1, sum / (cepToo ? 2 : 1)) * total, total })
+          progressEvery: 'day',
+          // Uses on one plant are announced once. Another use has its years after them.
+          onProgress({ mode, completed, total }) {
+            done[mode] = Math.max(done[mode], completed)
+            progress?.({ mode, completed: done[mode], total })
           }
         }
       ),
@@ -177,19 +191,18 @@ export async function yearUnderPanels(
   climate: Climate,
   { assume, hours, progress }: Asked
 ): Promise<PanelsYear | undefined> {
-  const count = houses.length
-  let done = 0
+  // Each use has a year of its summer and one of its energy, which a zone announces for itself.
+  const told = houses.map((house, i) =>
+    inTurn(isInParts(house) ? 2 * partsInZones(house).length : 2, share => progress?.((i + share) / houses.length))
+  )
   try {
     const year = await simulateUses(
       houses.map((house, i) => useFrom(house, climate, assume, String(i))),
       {
         indicators: ['finalEnergy', 'cep', 'cepNr'],
         ...(hours ? { hours: 'all' as const } : {}),
-        // Each use has several years, which are one to the page.
-        onProgress({ completed, total }, use) {
-          done = Math.max(done, (Number(use) + completed / total) / count)
-          progress?.({ mode: 'thc', completed: done * total, total })
-        }
+        progressEvery: 'day',
+        onProgress: (step, use) => told[Number(use)](step)
       }
     )
     return energyIn(houses[0], year)

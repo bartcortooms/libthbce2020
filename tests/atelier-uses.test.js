@@ -46,6 +46,14 @@ const yearOf = async (study, rules = 'closest') => {
   await worker.onmessage({ data: { type: 'run', run: 1, house, rules } })
   const answer = said.at(-1)
   expect(answer.type, answer.message).toBe('result')
+  // The wait for the other uses goes on evenly where that for the part on screen ends. A step comes every 80 ms.
+  const order = ['bbio', 'dh', 'thc'],
+    at = said
+      .filter(({ type }) => type === 'progress')
+      .map(({ mode, completed, total }) => order.indexOf(mode) + completed / total)
+  expect(at).toEqual(at.toSorted((a, b) => a - b))
+  expect(at.at(-1)).toBeCloseTo(Math.ceil(at.at(-1) - 1e-9), 9)
+  expect(Math.max(...at.slice(1).map((share, i) => share - at[i]))).toBeLessThan(0.4)
   return { inputs: {}, house, ...answer }
 }
 /** The Cep of the building by the library, from the same file. */

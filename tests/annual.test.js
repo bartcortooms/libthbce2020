@@ -54,12 +54,16 @@ function checkResults(report) {
 
 describe('one common house, three physical years', () => {
   it('gives Bbio, then DH, before the rest of the year, equal to those of the report', async () => {
-    const seen = [], report = await simulate(house('electric'), {
-      onProgress: ({ mode, completed }) => { if (completed === 8760) seen.push(mode) },
+    const seen = [], months = [], report = await simulate(house('electric'), {
+      onProgress: ({ mode, completed }) => {
+        if (mode === 'bbio') months.push(completed / 24)
+        if (completed === 8760) seen.push(mode)
+      },
       onIndicator: early => seen.push(early)
     })
     const { limits } = report, short = ({ status, value, unit }) => ({ status, value, unit })
     expect(seen).toEqual(['bbio', { bbio: short(report.bbio), limits }, 'dh', { dh: short(report.dh), limits }, 'thc'])
+    expect(months).toEqual([31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365])
     // It can judge what it gives, and changing it does not reach the report.
     expect(distancesToMaxima(seen[1])).toEqual({ bbio: distancesToMaxima(report).bbio })
     seen[1].bbio.value = 0
@@ -68,8 +72,10 @@ describe('one common house, three physical years', () => {
   })
   it('replays each of 8,760 thermal balances and reconciles every comfort and energy hour', async () => {
     const progress = []
-    const report = await simulate(house('electric'), { hours: 'all', onProgress: item => progress.push(item) })
+    const report = await simulate(house('electric'), { hours: 'all', progressEvery: 'day', onProgress: item => progress.push(item) })
     checkResults(report)
+    const days = Array.from({ length: 365 }, (_, day) => 24 * (day + 1))
+    expect(['bbio', 'dh', 'thc'].map(mode => progress.filter(item => item.mode === mode).map(item => item.completed))).toEqual([days, days, days])
     expect(report.climate.kind).toBe('synthetic')
     expect(report.hours.ledger.length).toBe(0)
     expect(progress.filter(p => p.completed === 8760).map(p => p.mode)).toEqual(['bbio', 'dh', 'thc'])

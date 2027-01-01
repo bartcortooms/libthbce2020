@@ -722,6 +722,8 @@ const partOfTab = () => {
   const near = nearestPart(shown())
   return near ? h('span', { 'aria-hidden': 'true' }, ' ' + near.short) : null
 }
+/** In the place of a figure that is on its way. */
+const coming = '…'
 /** Why a tab has no figure. */
 const missingWords = (key: Figure, study: boolean, run: Run | undefined, item: Figures | undefined) =>
   study
@@ -737,7 +739,7 @@ const missingWords = (key: Figure, study: boolean, run: Run | undefined, item: F
           ? L('Pas dans l’enveloppe seule', 'Not from the envelope alone')
           : item || run
             ? L('Pas calculé pour ', 'Not calculated for ') + homeOf(run).this
-            : '…'
+            : coming
 interface InTab {
   item: Figures | undefined
   /** At both ends of automatic shutters. */
@@ -852,7 +854,10 @@ export function renderTabs() {
         ' ',
         h('small', short, phone() && key === 'dh' ? partOfTab() : null)
       )
-      if (value === undefined) return tab(key, label, h('span.standing', missingWords(key, study, run, item)))
+      if (value === undefined) {
+        const words = missingWords(key, study, run, item)
+        return tab(key, label, h('span.standing' + (words === coming ? '.coming' : ''), words))
+      }
       const face = (adding: SoFar | undefined) => {
         // A year that adds up in the picture is that of the house before.
         const sum = hand ? undefined : adding

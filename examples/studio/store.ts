@@ -202,9 +202,12 @@ function calculate({ inputs, files }: Base, then: (run: Run) => void, part?: Par
     state.busy = false
     return then(known)
   }
-  Object.assign(state, { busy: true, progress: part ? part[0] / part[1] : 0, done: {} })
+  const progress = part ? part[0] / part[1] : 0
+  Object.assign(state, { busy: true, progress, done: { bbio: progress, dh: progress, cep: progress } })
+  // The worker gets its order first: the page takes a while to draw.
+  const asked = compute(inputs, files, then, part)
   draw()
-  return compute(inputs, files, then, part)
+  return asked
 }
 
 function land(run: Run) {
@@ -244,12 +247,14 @@ function begin(second = false) {
   const { start } = state
   if (!start || inForce(start.run) || same(start, state)) return calculate(state, land, second ? [1, 2] : undefined)
   underway = true
+  // A year in memory takes no time, so it is no part of the wait.
+  const calculated = !recall(start.inputs)
   return calculate(
     start,
     run => {
       underway = false
       if (state.start && same(state.start, run)) state.start = { ...state.start, run }
-      begin(true)
+      begin(calculated)
     },
     [0, 2]
   )

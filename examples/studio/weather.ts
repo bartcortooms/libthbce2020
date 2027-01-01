@@ -115,6 +115,12 @@ interface Years {
   thD: ClimateCsv
 }
 const years = new Map<string, Promise<Years>>()
+/** Those that are unpacked. */
+const opened = new Map<string, Years>()
+const nameOfYears = (zone: Zone, climate: Future, by: Rules) =>
+  zone + '.' + climate + (lowering(zone, climate, by) ? '.lowered' : '')
+/** The same as `openYears`, at once, where they were asked for before. */
+export const yearsNow = (zone: Zone, climate: Future, by: Rules) => opened.get(nameOfYears(zone, climate, by))
 /**
  * Both raw CSV texts of a zone under a climate, as `loadClimate` takes them, for the rules that they are calculated with.
  * A lowered year has a name of its own, because the workers know a year by its name.
@@ -122,7 +128,7 @@ const years = new Map<string, Promise<Years>>()
 export function openYears(zone: Zone, climate: Future, by: Rules): Promise<Years> {
   const key = zone + '.' + climate,
     less = lowering(zone, climate, by),
-    name = key + (less ? '.lowered' : '')
+    name = nameOfYears(zone, climate, by)
   if (!years.has(name)) {
     const opening = (async () => {
       const packed = JSON.parse((await part(partOf(zone, climate), weatherHere)) || '{}')[key]
@@ -147,7 +153,10 @@ export function openYears(zone: Zone, climate: Future, by: Rules): Promise<Years
     })()
     years.set(name, opening)
     // A failure is not kept, so the next house can try again.
-    opening.catch(() => years.delete(name))
+    opening.then(
+      found => opened.set(name, found),
+      () => years.delete(name)
+    )
   }
   return years.get(name)!
 }
