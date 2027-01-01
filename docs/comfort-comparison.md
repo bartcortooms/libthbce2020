@@ -90,6 +90,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | DH | `evaporation` | `EVAPORATION_AS_PRINTED` | Yes |
 | DH | `exchanger-without-bypass` | `EXCHANGER_WITHOUT_BYPASS_STAYS_ON` | Yes |
 | DH | `extra-ventilation-leaks` | `DUCTS_LEAK_IN_EXTRA_VENTILATION` | Yes |
+| DH | `frost` | `EXCHANGER_RUNS_IN_FROST` | Yes |
 | DH | `windows` | `WINDOWS_AT_SETPOINT`, `WINDOWS_FOLLOW_NIGHT` | Yes |
 | DH | `windows-heating-season` | `WINDOWS_IN_HEATING_SEASON` | Yes |
 | DH | `opening-height` | `HOUSE_HEIGHT_AS_ENTERED` | Yes |
@@ -124,6 +125,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Cep | `evaporation` | `EVAPORATION_AS_PRINTED` | Yes |
 | Cep | `exchanger-without-bypass` | `EXCHANGER_WITHOUT_BYPASS_STAYS_ON` | Yes |
 | Cep | `extra-ventilation-leaks` | `DUCTS_LEAK_IN_EXTRA_VENTILATION` | Yes |
+| Cep | `frost` | `EXCHANGER_RUNS_IN_FROST` | Yes |
 | Cep | `lift-trips` | `LIFT_TRIPS` | Yes |
 | Cep | `car-park-detection` | `CAR_PARK_DETECTED_ALL_DAY` | Yes |
 | Cep | `windows` | `WINDOWS_FOLLOW_NIGHT` | Yes |
@@ -188,6 +190,7 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `EVAPORATION_AS_PRINTED` | The equations count as printed, with grams of water added to kilograms. The stale air always leaves the humidifier with 80 % of the water that saturated air holds at its temperature before. Its temperature falls by all that water. Such air cannot exist: it holds more water than air can at that temperature, and can be below freezing in summer. | The grams count as grams. The air takes up 80 % of the water that makes it saturated, and cools by that. §6.3.3.4.5.3, equations 476 to 483, pp. 375 and 376 | Offices and teaching with water that evaporates in the stale air of a ventilation unit |
 | `EXCHANGER_WITHOUT_BYPASS_STAYS_ON` | During extra ventilation a heat exchanger without a bypass goes on as in any other hour. It warms the cool night air and uses its electricity. With a bypass the air goes past it. | Extra ventilation puts every heat exchanger out of use, with or without a bypass. Page 377 has the same rule in a section for exchangers with a bypass only. §6.12, equation 776, p. 469, and §6.3.3.4.6.2, equation 492, p. 377 | Offices and teaching with extra ventilation against heat, through a unit whose heat exchanger has no bypass |
 | `DUCTS_LEAK_IN_EXTRA_VENTILATION` | During extra ventilation the ducts leak as in hours of use, also in a unit that stands still in empty hours otherwise. | The leaks are those of the usual flow of the hour. Where that flow is 0 there are none. The text does not settle this: p. 468 says that the leaks count, and pp. 464 and 465 calculate the area of the ducts again from the extra flow for them. §6.12, equations 760, 761 and 775, pp. 464, 465 and 468, and §6.2.3.2, p. 339 | Offices and teaching with extra ventilation against heat, through a unit that stands still in empty hours |
+| `EXCHANGER_RUNS_IN_FROST` | A heat exchanger without a coil against frost goes on however cold it is outdoors. | It stops in every hour in which its stale air would leave it below a limit, in every season. The fresh air then comes in without its heat. The limit is the one of the project, or else 5 °C in homes and 0 °C for plates or −5 °C for a rotary exchanger elsewhere. §6.3.3.4.6.4, equations 506 and 509 to 511, and table 62, p. 379 | Homes, offices and teaching with balanced ventilation through a heat exchanger that no coil keeps from freezing |
 | `LIFT_TRIPS` | A mean trip has 1.1 × (N + 1) / 2N of the height of the lift, with N floors above the lowest stop. People in flats make 1,582.4 trips a year, whatever the date of the permit. | A mean trip has 1.1 × (N + 1) / (N + 2) of the height. In flats with a permit from before May 2026 people make 1,600 trips. §10.1, equation 2286 and table 310, pp. 1300 and 1305 | Lifts. With two floors above the lowest stop the trip stays the same |
 | `CAR_PARK_DETECTED_ALL_DAY` | Presence detection controls the light of a car park at every hour, as soon as hours are given for it. | It does so in the given hours only. In the others the light burns at full power. §10.4.3, equations 2351 to 2353 | Car parks with presence detection for a part of the day or of the week |
 | `WINDOWS_AT_SETPOINT` | The indoor temperatures at which windows open and shut stay those of the cooling setpoint, also after hot days. | They rise with the comfort limit, by what it is above the cooling setpoint. §5.13.3.1, equations 242 and 243, and §13.5.3.4, equation 2546 | Windows that open |

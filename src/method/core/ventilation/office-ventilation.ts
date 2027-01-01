@@ -10,6 +10,7 @@ import type { FixedExteriorAirInlets } from './fixed-exterior-inlet.js';
 import { celsius, cubicMetersPerHour, kilogramsPerKilogram, meters, type CubicMetersPerHour } from '../../utils/units.js';
 import { blownByUnit, createCtaDryAirState, createSupplyAirState, createSupplyAirStateFromExternal, densityRuleOf, type HumidityAwareAirState } from './air-state.js';
 import { coolByEvaporation, evaporationRule, LOWEST_BASE_TEMPERATURE_C, pumpOfHumidifierW, saturatedKgPerKg, type EvaporationRule } from './evaporative-cooling.js';
+import { coldestFreshAirC, efficiencyInFrost, usualFrostLimitC } from './exchanger-in-frost.js';
 import { NETWORK_LEAKAGE } from './residential-installed-mouth.js';
 import { VENTILATION_CONSTANTS } from './types.js';
 
@@ -100,6 +101,8 @@ export interface OfficeBalancedUnit {
     readonly efficiency: number;
     readonly efficiencyStatus: 'CERTIFIED' | 'JUSTIFIED' | 'DECLARED';
     readonly electricalPowerW: number;
+    /** Without `frostProtection`: the exchanger stops when the stale air would leave it colder than this, −10 to 10 °C (Eq. 509, AMB-168). Omit for Tableau 62: −5 °C for a rotary exchanger, which uses electricity, and 0 °C for plates. */
+    readonly frostLimitC?: number;
     readonly bypass: 'NONE' | {
       readonly heatingSeason: { readonly outdoorAboveC: number; readonly indoorAboveC: number };
       readonly restOfYear: { readonly outdoorAboveC: number; readonly indoorAboveC: number };
@@ -112,7 +115,7 @@ export interface OfficeBalancedUnit {
   readonly extraVentilation: 'NONE' | OfficeExtraVentilation;
   /** A coil that warms the air behind the exchanger in the heating season, when it is colder outdoors than `outdoorBelowC` (§6.3.3.4.9.1). Omit for none. */
   readonly preheating?: { readonly outdoorBelowC: number; readonly supplyC: number };
-  /** A coil that warms the fresh air before the exchanger in the heating season, so that the stale air leaves it no colder than this (Eqs. 506 to 511, Table 62). Omit for none. */
+  /** A coil that warms the fresh air before the exchanger in the heating season, so that the stale air leaves it no colder than this (Eqs. 506 to 511, Table 62). Outside that season the exchanger stops instead. Omit for none. */
   readonly frostProtection?: { readonly staleAirAboveC: number };
   /**
    * A cold coil behind the supply fan, used in the cooling season when it is warmer outdoors than `outdoorAboveC` (§6.3.3.4.10). `coilWaterC` is the design
@@ -239,6 +242,7 @@ function usefulEfficiency(exchanger: OfficeBalancedUnit['exchanger']): number {
   if (exchanger === 'NONE') return 0;
   const efficiency = requireAmount(exchanger.efficiency, 'exchanger efficiency', 1);
   requireAmount(exchanger.electricalPowerW, 'exchanger power');
+  if (exchanger.frostLimitC !== undefined && !(Math.abs(exchanger.frostLimitC) <= 10)) throw new Error('Office ventilation: exchanger.frostLimitC is −10 to 10 °C (Annexe III, Tableau 61).');
   switch (exchanger.efficiencyStatus) {
     case 'CERTIFIED': return efficiency;
     case 'JUSTIFIED': return 0.9 * efficiency;
@@ -330,7 +334,7 @@ export function behindWarmCoil(preheating: OfficeBalancedUnit['preheating'], out
 /** ✅ Eqs. 506, 507 and 510: the temperature of the fresh air where it enters the exchanger. Colder air would cool the stale air below its limit. */
 export function behindFrostCoil(protection: OfficeBalancedUnit['frostProtection'], outdoorC: number, heatingSeason: boolean, staleC: number, efficiency: number): number {
   if (protection === undefined || !heatingSeason || efficiency <= 0) return outdoorC;
-  return Math.max(outdoorC, staleC + (protection.staleAirAboveC - staleC) / efficiency);
+  return Math.max(outdoorC, coldestFreshAirC(protection.staleAirAboveC, staleC, efficiency));
 }
 
 /** ✅ p. 383: the surface of the cold coil is this much warmer than its water (Eq. 539). Eq. 545 gives the heat of evaporation. */
@@ -414,12 +418,15 @@ export interface UnitRules {
   readonly staysOnWithoutBypass?: boolean;
   /** DUCTS_LEAK_IN_EXTRA_VENTILATION (AMB-655): also in hours without a usual flow. */
   readonly leaksWithExtra?: boolean;
+  /** EXCHANGER_RUNS_IN_FROST (AMB-168): an exchanger without a coil never stops. */
+  readonly runsInFrost?: boolean;
 }
-export const unitRules = (takes: (id: 'EVAPORATION_AS_PRINTED' | 'EXCHANGER_WITHOUT_BYPASS_STAYS_ON' | 'DUCTS_LEAK_IN_EXTRA_VENTILATION') => boolean): UnitRules => ({
-  evaporation: evaporationRule(takes('EVAPORATION_AS_PRINTED')), staysOnWithoutBypass: takes('EXCHANGER_WITHOUT_BYPASS_STAYS_ON'), leaksWithExtra: takes('DUCTS_LEAK_IN_EXTRA_VENTILATION') });
+export const unitRules = (takes: (id: 'EVAPORATION_AS_PRINTED' | 'EXCHANGER_WITHOUT_BYPASS_STAYS_ON' | 'DUCTS_LEAK_IN_EXTRA_VENTILATION' | 'EXCHANGER_RUNS_IN_FROST') => boolean): UnitRules => ({
+  evaporation: evaporationRule(takes('EVAPORATION_AS_PRINTED')), staysOnWithoutBypass: takes('EXCHANGER_WITHOUT_BYPASS_STAYS_ON'), leaksWithExtra: takes('DUCTS_LEAK_IN_EXTRA_VENTILATION'),
+  runsInFrost: takes('EXCHANGER_RUNS_IN_FROST') });
 
 /** One balanced unit through the year. It remembers the density of its air and the call for extra ventilation. */
-function prepareUnit(machine: OfficeBalancedUnit, { evaporation, staysOnWithoutBypass, leaksWithExtra }: UnitRules) {
+function prepareUnit(machine: OfficeBalancedUnit, { evaporation, staysOnWithoutBypass, leaksWithExtra, runsInFrost }: UnitRules) {
   if (machine.sharedAs !== undefined && (typeof machine.sharedAs !== 'string' || machine.sharedAs.trim() === '')) throw new Error('Office ventilation: unit.sharedAs is the name of a unit that several groups share.');
   const ownSupply = prepareSide(machine.supply, 'supply', leaksWithExtra), ownExtract = prepareSide(machine.extract, 'extract', leaksWithExtra);
   requireFan(machine.fans?.supply, 'supply'); requireFan(machine.fans.extract, 'extract');
@@ -434,6 +441,10 @@ function prepareUnit(machine: OfficeBalancedUnit, { evaporation, staysOnWithoutB
     requireSettings(machine.extraVentilation.summer, 'summer'); requireSettings(machine.extraVentilation.restOfYear, 'restOfYear');
   }
   const efficiency = usefulEfficiency(machine.exchanger);
+  const frostLimitC = machine.frostProtection?.staleAirAboveC ?? (machine.exchanger === 'NONE' ? 0 : machine.exchanger.frostLimitC ?? usualFrostLimitC(machine.exchanger));
+  /** Eqs. 506 to 511. Nothing protects the exchanger during extra ventilation (p. 469). */
+  const inFrost = (used: number, outdoorC: number, staleC: number, { heatingSeason, extra }: { readonly heatingSeason: boolean; readonly extra: boolean }) =>
+    extra ? used : efficiencyInFrost(used, { limitC: frostLimitC, hasCoil: machine.frostProtection !== undefined, heatingSeason, outdoorC, staleC, runs: runsInFrost });
   const staysOn = staysOnWithoutBypass === true && machine.exchanger !== 'NONE' && machine.exchanger.bypass === 'NONE';
   /** Density of the supplied air in the previous hour (Eq. 564), kg/m³ of dry air at 20 °C. The year starts at 1.2. */
   let supplyDensity = 1.2;
@@ -522,8 +533,8 @@ function prepareUnit(machine: OfficeBalancedUnit, { evaporation, staysOnWithoutB
       pumpW = pumpOfHumidifierW(drawnTotal * Math.max(0, behind.humidityKgPerKg - room.humidity)); // Eqs. 486, 566 and 567
     }
     // Nor without fresh air. The density behind the exchanger counts in the next hour (Eq. 564). AMB-386.
-    const used = past || Math.min(thrownOut, freshTotal) === 0 ? 0 : efficiency;
-    const fresh = behindFrostCoil(machine.frostProtection, outdoor, unitNow.heatingSeason, stale, used);
+    const used = inFrost(past || Math.min(thrownOut, freshTotal) === 0 ? 0 : efficiency, outdoor, stale, unitNow);
+    const fresh = behindFrostCoil(machine.frostProtection, outdoor, unitNow.heatingSeason && !extra, stale, used);
     let frost = 0, humidity = unitNow.outdoorHumidity, supplied = fresh + used * (stale - fresh); // Eq. 512
     if (blownTotal > 0) {
       frost = CP * freshTotal * (fresh - outdoor); // Eqs. 508 and 511

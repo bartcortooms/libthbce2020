@@ -1,6 +1,7 @@
 // The balanced ventilation of homes from a study file: a unit that draws air out and blows air in, with a heat exchanger between the two.
 //
 // The library calculates such a unit with a fixed flow (Annexe III §6.3, AMB-046). A file that has more in it than that gives no declaration.
+import { USUAL_FROST_LIMIT_OF_HOMES_C } from './method/core/ventilation/exchanger-in-frost.js'
 import { previousSupply } from './method/core/ventilation/dh-supply-flow.js'
 import type { DhDoubleFlowSystem } from './method/core/ventilation/dh-double-flow.js'
 import type { Records } from './rsee-records.js'
@@ -46,12 +47,14 @@ export function leavesOutWinter(records: Records): boolean {
 /** p. 346, idstatut_echangeur: 0 declared by the maker, 1 justified and 2 certified. */
 const statuses = ['DECLARED', 'JUSTIFIED', 'CERTIFIED'] as const
 
-/** Table 62 (p. 379), for « autres cas ». The limit changes nothing without a coil against frost (AMB-168), and with one the file has to give it. */
-const usualFrostLimit = 5
+/** The lowest temperature of the stale air behind the exchanger. A file writes 0 in fields that it does not use, so without a coil a 0 is no value, and Table 62 has one (AMB-168). */
+function frostLimitOf(records: Records, unit: XmlNode): number {
+  const written = records.number(unit, 'T_sec_h_rep_LIM') ?? USUAL_FROST_LIMIT_OF_HOMES_C
+  return Math.abs(written) > 10 || (written === 0 && records.off(unit, 'Is_Antigel')) ? USUAL_FROST_LIMIT_OF_HOMES_C : written
+}
 
 function exchangerOf(records: Records, unit: XmlNode): DhDoubleFlowSystem['exchanger'] | undefined {
-  const written = records.number(unit, 'T_sec_h_rep_LIM') ?? usualFrostLimit
-  const common = { kind: 'SIMPLIFIED', frostProtection: 'NONE', exhaustFrostLimit: (Math.abs(written) <= 10 ? written : usualFrostLimit) as never } as const
+  const common = { kind: 'SIMPLIFIED', frostProtection: 'NONE', exhaustFrostLimit: frostLimitOf(records, unit) as never } as const
   // p. 378: without an exchanger nothing is recovered and nothing is used.
   if (records.off(unit, 'Type_Echangeur')) return { ...common, efficiencyStatus: 'CERTIFIED', efficiency: 0, electricalPowerW: 0, bypass: { kind: 'NONE' } }
   const efficiency = records.amount(unit, 'Epsilon'), efficiencyStatus = statuses[records.number(unit, 'Certificat_Efficacite_Echangeur') ?? -1], passes = records.number(unit, 'Is_ByPass') ?? 0

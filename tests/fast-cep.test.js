@@ -13,6 +13,7 @@ import { fast } from '../fast/bridge/test/compare.js'
 import { prepareDirectJouleTankHour } from '../dist/method/simulation/dh-direct-joule-tank-hour.js'
 import { climateOfGroups, groupDeclaration } from './groups-fixture.js'
 import { turnWindows } from './turned-windows.js'
+import { component } from './rsee-homes.js'
 import { compile, compileDeclaration, declaration, exampleFloorCooling, exampleFloorPv, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withEnergyProfile } from '../dist/index.js'
 
 const both = ['published', 'closest']
@@ -174,15 +175,17 @@ describe('offices and schools with boilers for the rooms and the hot water agree
 
 describe('a rule of the Cep by itself', () => {
   // Houses in which the rule makes a difference. 24 has panels and a heat pump water heater, and 17 a boiler that makes the hot water, which stands among the rooms in 47. In 134 the summer season begins while the heating runs, and in 5 the cooling season.
-  const houses = { WINDOWS_ON_RETURN: 23, WINDOWS_IN_HEATING_SEASON: 23, ROOF_BY_SLOPE: 25, SMALL_HEAT_PUMP_IN_FROST: 25, HOUSE_HEIGHT_AS_ENTERED: 5, WINDOWS_TO_UNHEATED_SPACES: 5, ASSUMED_SHUTTER_LIMITS: 41, HOT_WATER_AT_FULL_LOAD: 17, BOILER_HEAT_BY_SERVICE: 47, BOILER_EFFICIENCY_IN_USE: 17, BOILER_ELECTRICITY_ON_ONE_LINE: 17, GAS_HEATER_WITHOUT_DEFAULT_LOSS: 2, HOT_WATER_TIME_PER_MACHINE: 25, WIND_SECTOR_LIMIT: 7, ROOF_WINDOWS_IN_WIND_SECTORS: 50, SEASON_AT_8_UTC: 35, SUMMER_SEASON_WITHOUT_COOLING: 134, WINDOWS_WITH_BOTH_SEASONS: 5, HEATING_START_SUM: 15, DOUBLE_FLOW_AIR_MASS: 3 }
+  const houses = { WINDOWS_ON_RETURN: 23, WINDOWS_IN_HEATING_SEASON: 23, ROOF_BY_SLOPE: 25, SMALL_HEAT_PUMP_IN_FROST: 25, HOUSE_HEIGHT_AS_ENTERED: 5, WINDOWS_TO_UNHEATED_SPACES: 5, ASSUMED_SHUTTER_LIMITS: 41, HOT_WATER_AT_FULL_LOAD: 17, BOILER_HEAT_BY_SERVICE: 47, BOILER_EFFICIENCY_IN_USE: 17, BOILER_ELECTRICITY_ON_ONE_LINE: 17, GAS_HEATER_WITHOUT_DEFAULT_LOSS: 2, HOT_WATER_TIME_PER_MACHINE: 25, WIND_SECTOR_LIMIT: 7, ROOF_WINDOWS_IN_WIND_SECTORS: 50, SEASON_AT_8_UTC: 35, SUMMER_SEASON_WITHOUT_COOLING: 134, WINDOWS_WITH_BOTH_SEASONS: 5, HEATING_START_SUM: 15, DOUBLE_FLOW_AIR_MASS: 3, EXCHANGER_RUNS_IN_FROST: 3 }
   const kinds = { 'cooling-standby': 'cooled', 'cooling-start': 'cooled', 'windows-both-seasons': 'cooled', 'hot-water-at-full-load': 'pumps', 'boiler-heat': 'pumps', 'boiler-efficiency': 'pumps', 'boiler-electricity': 'pumps', 'no-gas-default-loss': 'heater', 'hot-water-time-per-machine': 'several' }
   // These change nothing in a house. `npm run fast:compare-cep-buildings` has the first nine, in flats and offices. The others are about the common plant of flats.
   const ofBuildings = ['NO_ASSUMED_HOT_WATER', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'NO_HALL_LIGHT', 'CAR_PARK_DETECTED_ALL_DAY', 'LIFT_TRIPS', 'EVAPORATION_AS_PRINTED', 'EXCHANGER_WITHOUT_BYPASS_STAYS_ON', 'DUCTS_LEAK_IN_EXTRA_VENTILATION',
     'TANK_REFILLED_COLD', 'WOOD_BOILER_LOSS_OF_2012', 'WOOD_BOILER_IN_USE_OF_2012', 'DRAW_BY_THE_SECOND_TANK', 'TANK_EXCHANGER_BY_WHAT_IS_OWED']
+  // An exchanger with a low efficiency hardly ever stops.
+  const changes = { 'wind-sector-limit': turnWindows, frost: full => Object.assign(component(full, 'ventilation').system.exchanger, { efficiencyStatus: 'CERTIFIED', efficiency: 0.9 }) }
   const words = new Set(Object.keys(supportedCep).filter(id => ['engine', 'bridge'].includes(supportedCep[id]) && !ofBuildings.includes(id)).map(id => officialDifferences[id].words.cep))
   for (const word of words) it(word, async () => {
     const ids = Object.keys(officialDifferences).filter(id => officialDifferences[id].words.cep === word)
-    const published = await random(houses[ids[0]] ?? 24, word === 'blown-air' ? undefined : 'extract', kinds[word], word === 'wind-sector-limit' ? turnWindows : undefined), study = withEnergyProfile(published, 'hypotheses:' + word)
+    const published = await random(houses[ids[0]] ?? 24, ['blown-air', 'frost'].includes(word) ? undefined : 'extract', kinds[word], changes[word]), study = withEnergyProfile(published, 'hypotheses:' + word)
     expect(Math.abs(fast.cep(study).cep - fast.cep(published).cep)).toBeGreaterThan(0.001)
     expect(rulesOfCep(preparedCep(study)).filter(id => !id.includes('=')).sort()).toEqual(ids.filter(id => supportedCep[id] === 'engine').flatMap(id => id === 'TANK_ROOM_20C' ? [id, 'ELECTRIC_TANK_ROOM_20C'] : [nameInEngine(id)]).sort())
     await agree(study)

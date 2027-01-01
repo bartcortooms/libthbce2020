@@ -22,7 +22,7 @@ function balancedOf(system, density) {
     hour: 1, groupId, heatingAuthorized: true,
     externalAir: lib.createWeatherExternalAirState({ hour: 1, temperature: 7, humidityRatio: 0.005 }),
     previousGroup: { endHour: 0, air: lib.createInternalAirState(19, 0.006) },
-    previousSupply: { endHour: 0, densityConvention: 'annex-iii-6.3-dry-20c', density }
+    previousSupply: { endHour: 0, densityConvention: 'annex-iii-6.3-dry-20c', density }, runsInFrost: true
   })
   return [1, supplyMouth.groupFlow, supplyMouth.fanFlow, -extractMouth.groupFlow, -extractMouth.fanFlow, diagnostics.supplyConductanceWPerK, diagnostics.extractConductanceWPerK,
     diagnostics.supplyFanW, diagnostics.extractFanW, diagnostics.efficiency, exchanger.electricalPowerW, exchanger.exhaustFrostLimit, ductAmbientReductionFactor, density,

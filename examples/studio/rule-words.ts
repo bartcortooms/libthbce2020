@@ -494,6 +494,23 @@ const evaporation = ({ offices = [] }: Ruled) =>
       'Water that evaporates in the stale air cools far more than in reality: this air would hold more water than air can carry. So the DH is often far lower than in the text. Do not count on this comfort in the building.'
     )
   )
+const exchangerInFrost = (study: Ruled) =>
+  rule(
+    componentsOf(study).some(
+      component =>
+        /"kind":"FIXED_RESIDENTIAL_DOUBLE_FLOW"/.test(JSON.stringify(component)) &&
+        /"frostProtection":"NONE"/.test(JSON.stringify(component))
+    ) ||
+      (study.offices ?? []).some(({ ventilation }) =>
+        unitsOf(ventilation).some(
+          ({ exchanger, frostProtection }) => exchanger !== 'NONE' && frostProtection === undefined
+        )
+      ),
+    L(
+      'Même par grand froid, l’échangeur de la ventilation double flux continue de récupérer la chaleur. Dans le texte, un échangeur sans protection contre le gel s’arrête dès qu’il risque de givrer, et l’air neuf entre alors sans être préchauffé.',
+      'The heat exchanger of the balanced ventilation goes on recovering heat however cold it is. In the text one without protection against frost stops as soon as it could freeze, and the fresh air then comes in without that heat.'
+    )
+  )
 const extraAir = ({ offices = [] }: Ruled, holds: (unit: ReturnType<typeof unitsOf>[number]) => boolean) =>
   offices.some(({ ventilation }) => unitsOf(ventilation).some(unit => unit.extraVentilation !== 'NONE' && holds(unit)))
 const exchangerStaysOn = (study: Ruled) =>
@@ -628,6 +645,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     EVAPORATION_AS_PRINTED: evaporation,
     EXCHANGER_WITHOUT_BYPASS_STAYS_ON: exchangerStaysOn,
     DUCTS_LEAK_IN_EXTRA_VENTILATION: extraLeaks,
+    EXCHANGER_RUNS_IN_FROST: exchangerInFrost,
     NO_ASSUMED_HOT_WATER: noAssumedWater,
     CROSSING_AS_ENTERED: crossedInFile,
     AIR_BETWEEN_STOREYS: betweenStoreys,
@@ -722,6 +740,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     EVAPORATION_AS_PRINTED: evaporation,
     EXCHANGER_WITHOUT_BYPASS_STAYS_ON: exchangerStaysOn,
     DUCTS_LEAK_IN_EXTRA_VENTILATION: extraLeaks,
+    EXCHANGER_RUNS_IN_FROST: exchangerInFrost,
     WINDOWS_FOLLOW_NIGHT: study =>
       rule(
         hasOpenings(study),

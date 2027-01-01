@@ -56,6 +56,7 @@ describe('a year with heat pumps before a substation', () => {
     const { declaration } = importRseeEnergy(study()), report = await year(declaration)
     expect([report.dh.status, report.cep.status]).toEqual(['computed', 'computed'])
     const fast = await loadFast(), prepared = compileDeclaration(declaration, teachingClimate(siteOf(declaration)))
+    // Three decimals: the windows make a rounding difference grow in spring (AMB-217), in the library beside itself too.
     expect(fast.cep(prepared).cep).toBeCloseTo(report.cep.value, 3)
     expect(fast.dh(prepared).dh).toBeCloseTo(report.dh.value, 6)
     const byOwed = withEnergyProfile(prepared, 'hypotheses:tank-exchanger'), { cep } = await simulate(byOwed, { indicators: ['cep'] })

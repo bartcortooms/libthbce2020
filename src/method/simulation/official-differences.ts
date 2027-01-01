@@ -319,6 +319,17 @@ export const officialDifferences = {
     evidence: 'It fits every hour that we compared, in one building.',
     effect: 'None: it is a house. More air passes, so the DH falls: in an invented office with a bypass from 399 to 349 °C·h'
   },
+  EXCHANGER_RUNS_IN_FROST: {
+    subject: 'Heat exchangers of ventilation units in frost, DH and Cep',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'A heat exchanger without a coil against frost goes on however cold it is outdoors.',
+    published: 'It stops in every hour in which its stale air would leave it below a limit, in every season. The fresh air then comes in without its heat. The limit is the one of the project, or else 5 °C in homes and 0 °C for plates or −5 °C for a rotary exchanger elsewhere.',
+    source: 'Annexe III §6.3.3.4.6.4, equations 506 and 509 to 511, and table 62, p. 379',
+    appliesTo: 'Homes, offices and teaching with balanced ventilation through a heat exchanger that no coil keeps from freezing',
+    words: { dh: 'frost', cep: 'frost' }, closest: ['dh', 'cep'], offices: ['dh', 'cep'], confidence: 'MEDIUM',
+    evidence: 'Studies written by later versions of the official program do not show the stop.',
+    effect: 'None: its exchanger of 50 % would stop only below −10 °C. With one of 85 % the Cep by the text is 10 % higher than with the rule'
+  },
   LIFT_TRIPS: {
     subject: 'How far and how often a lift moves, Cep',
     status: 'OWN_HYPOTHESIS',
