@@ -423,7 +423,7 @@ impl<'a> Running<'a> {
         let mut out = GenerationHour::default();
         let season = a.season && self.g.heat.is_some();
         let inside = self.g.place.is_inside();
-        // The service of its first heater for the rooms: with a buffer tank all year, and then its power at rest counts there.
+        // The service of its first heater for the rooms: with a buffer tank all year.
         let serves = season || self.g.buffer.is_some() && Buffer::in_service(rules, season);
         if let Some(b) = self.g.buffer.as_ref().filter(|b| b.tank.last().data.setpoint < self.warmest) {
             return Err(format!("BUFFER: a tank that is kept at {} °C is cooler than the {} °C that its pipes need at design (p. 1156)", b.tank.last().data.setpoint, self.warmest));
@@ -544,6 +544,8 @@ impl<'a> Running<'a> {
 
         // The heaters for hot water. The boiler and the heat network come with the heating below.
         let mut free = 1.0;
+        // Its first heat pump counts its power at rest with the hot water or with the cooling in this hour.
+        let mut rests_elsewhere = false;
         let mut first_water = (0.0, 0.0);
         if let Some((_, by)) = &mut self.g.water {
             match by {
@@ -572,7 +574,9 @@ impl<'a> Running<'a> {
                     let am = from(*source, sources);
                     let t = tank.at_exchanger(exchanger.zone, exchanger.height);
                     let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, full(*source, sources, table, t).1, tank.data.litres) } else { t };
-                    let m = hot_water_first(first.part.w_aux, limits, full(*source, sources, table, aval), am, aval, tank_heat, serves || cold_season && rules.water_alone == WaterAlone::NeitherSeason);
+                    // Its power at rest counts once: outside the seasons of the rooms with the hot water (p. 819), also while it keeps a buffer tank warm.
+                    rests_elsewhere = !(season || cold_season && rules.water_alone == WaterAlone::NeitherSeason);
+                    let m = hot_water_first(first.part.w_aux, limits, full(*source, sources, table, aval), am, aval, tank_heat, !rests_elsewhere);
                     free = if rules.water_time == WaterTime::Closest && self.calc == Calc::ThC { (1.0 - m.tau * self.g.machines_for_a_tank).max(0.0) } else { 1.0 - m.tau };
                     first_load = Load { does: [true, true, first_load.does[2]], water: m.tau, left: free, into: -m.taken, ..first_load };
                     out.electricity[1] += m.q_cons + tank.end([m.q_fou, 0.0, 0.0, 0.0]);
@@ -588,7 +592,8 @@ impl<'a> Running<'a> {
         // The cooling of the first heat pump, before its heating (pp. 674 to 681). Asked for cold it gives no heat in this hour, also if it cannot give that cold.
         let mut cold = ColdHour::default();
         if let Some(c) = &mut cooler {
-            cold = c.hour(free, serves, o.theta_e, sources)?;
+            cold = c.hour(free, season, o.theta_e, sources)?;
+            rests_elsewhere |= cold.keeps_its_rest;
             first_load = Load { cooling: cold.tau, asked_for_cold: cold.asked, into: first_load.into + cold.into, ..first_load };
         }
 
@@ -648,12 +653,12 @@ impl<'a> Running<'a> {
                     load.nominal = *nominal;
                     if cooled {
                         // It cannot give the cold, and only rests, in what the hot water left of the hour (Eqs. 1325 and 1326, p. 819).
-                        out.electricity[0] += if service && cold.rests && !(left_out && from_tank.is_some()) { m.part.w_aux * free } else { 0.0 };
+                        out.electricity[0] += if service && cold.rests && !(rests_elsewhere && k == 0) && !(left_out && from_tank.is_some()) { m.part.w_aux * free } else { 0.0 };
                     } else if !left_out && free > 0.0 {
                         let am = from(*source, sources);
                         let m = in_an_hour(rules, &m.part, &m.limits, full(*source, sources, &m.table, at), am, at, asks, service, free)?;
                         gives = m.q_fou;
-                        out.electricity[0] += m.q_cons;
+                        out.electricity[0] += if rests_elsewhere && k == 0 { m.run } else { m.q_cons };
                         // Out of season it may still warm the buffer tank.
                         load = Load { heating: m.tau, into: load.into - m.taken, season: [load.season[0] || m.tau > 0.0 && from_tank.is_some(), load.season[1]], ..load };
                     }
@@ -866,6 +871,8 @@ pub struct ColdHour {
     pub asked: bool,
     /// It gave none, and by the rule for its rest that counts as heating.
     pub rests: bool,
+    /// It is the machine of the heating, outside the season of that, so its power at rest counts with the cooling (p. 819).
+    pub keeps_its_rest: bool,
     pub tau: f64,
     /// Heat into its source, W.
     pub into: f64,
@@ -897,7 +904,7 @@ impl<'a> Cooling<'a> {
     }
 
     /// Components `demand-and-temperature-for-cooling` (pp. 664 to 673), `demand-on-a-machine-that-cools` (pp. 673 to 680) and that of the machine, with what stands in `asks`.
-    /// `left`: the part of the hour after the hot water of the same machine. `warms`: that machine is in its heating season.
+    /// `left`: the part of the hour after the hot water of the same machine. `warms`: that machine is in its heating season. A buffer tank that it keeps warm outside it does not count (p. 819, reading by-the-season of reversible-machine-at-rest).
     pub fn hour(&mut self, left: f64, warms: bool, theta_e: f64, sources: &mut [Source]) -> R<ColdHour> {
         let (rules, nets, season) = (self.rules, &self.asks.nets, self.asks.season);
         let q: f64 = nets.iter().map(|w| w.q).sum();
@@ -910,7 +917,7 @@ impl<'a> Cooling<'a> {
                 let am = source.map_or(theta_e, |s| sources[s].theta);
                 let left = if rules.change_over == ChangeOver::AfterWater { left } else { 1.0 };
                 let y = cool_in_an_hour(rules, &m.part, &m.limits, m.table.full_load(am, self.theta), am, self.theta, asks, season, left)?;
-                out = ColdHour { rests: y.q_fou == 0.0 && rules.reversible_rest == ReversibleRest::ByHeat, tau: y.tau, into: y.q_fou + y.run, ..out };
+                out = ColdHour { rests: y.q_fou == 0.0 && rules.reversible_rest == ReversibleRest::ByHeat, keeps_its_rest: self.c.with.is_some() && season && !warms, tau: y.tau, into: y.q_fou + y.run, ..out };
                 if let (Some(s), None) = (source, self.c.with) {
                     sources[*s].loads.push(Load { nominal: *nominal, does: [false, false, true], season: [false, season], left: 1.0, cooling: y.tau, asked_for_cold: out.asked, into: out.into, ..Default::default() });
                 }

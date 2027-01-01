@@ -1,6 +1,6 @@
 // The heaters, the hot water and the extracted air of a prepared study as the numbers that `engine/src/flat_plant.rs` reads, in the same order.
 import * as lib from './library.js'
-import { farMasksOf, raw } from './layout.js'
+import { farMasksOf, list, raw } from './layout.js'
 import { refuse } from './refusal.js'
 
 const KELVIN = 273.15, WATER = 1.163
@@ -246,17 +246,25 @@ function sharedTank(system, { storage: tank }, machine, unheatedBufferFactor, co
 
 export const FLOWS = ['CONSTANT_CONTINUOUS', 'CONSTANT_INTERMITTENT', 'VARIABLE'], CONTROLS = ['CONSTANT_DEPARTURE', 'CONSTANT_RETURN', 'OUTDOOR_MODULATED'],
   PUMPS = ['NO_PUMP', 'CONSTANT_SPEED', 'VARIABLE_CONSTANT_PRESSURE', 'VARIABLE_REDUCED_PRESSURE']
-/** The pipes of radiators or of a heated floor, and how the temperature of their water is set. */
-function pipesOf(declared, generationControl, unheatedBufferFactor, { location, siteAltitude }) {
-  const { circuit } = lib.resolveSiteHeatingCircuit(declared, location, siteAltitude)
+const TWO_CIRCUITS = 'a heated floor and radiators on two circuits'
+/** The pipes of radiators or of a heated floor, and how the temperature of their water is set. With radiators on a circuit of their own beside a floor, and with `severalOf`, these are a list, and each has its part of the heat. */
+function pipesOf(declared, generationControl, unheatedBufferFactor, { location, siteAltitude }, severalOf) {
+  const { circuit: { radiators, ...circuit } } = lib.resolveSiteHeatingCircuit(declared, location, siteAltitude)
   const { intergroup } = circuit
   refuse(intergroup.kind !== 'NO_PHYSICAL_BRANCH' || circuit.homeFlows !== undefined, 'EQUIPMENT', 'heating pipes shared by homes')
   const constant = generationControl.kind === 'CONSTANT'
-  return [...networkOf(circuit, unheatedBufferFactor), constant ? 0 : 1, constant ? generationControl.constantWaterC : 0]
+  refuse(radiators !== undefined && severalOf?.ofRadiators === undefined, 'EQUIPMENT', TWO_CIRCUITS)
+  const all = radiators === undefined ? [[1, circuit]] : [[1 - severalOf.ofRadiators, circuit], [severalOf.ofRadiators, radiators]], nets = all.map(([part, one]) => [part, ...networkOf(one, unheatedBufferFactor)])
+  // The engine wants one coldest day for all circuits, also where only one of them follows the weather.
+  const coldest = all.map(([, { temperatureControl: control }]) => control.baseOutdoorC).find(value => value !== undefined)
+  if (coldest !== undefined) for (const [k, [, { temperatureControl: control }]] of all.entries()) if (control.baseOutdoorC === undefined) nets[k][1 + COLDEST] = coldest
+  return [...(severalOf === undefined ? nets[0].slice(1) : list(nets)), constant ? 0 : 1, constant ? generationControl.constantWaterC : 0]
 }
+/** The place of the coldest day in the numbers of `networkOf`. */
+const COLDEST = 8
 /** The water and the pipes of a circuit whose temperatures are known. */
 export function networkOf(circuit, unheatedBufferFactor) {
-  refuse(circuit.radiators !== undefined, 'EQUIPMENT', 'a heated floor and radiators on two circuits')
+  refuse(circuit.radiators !== undefined, 'EQUIPMENT', TWO_CIRCUITS)
   const { temperatureControl: control, nominalEmitterDropK: drop } = circuit, pipes = circuit.network ?? circuit.feeder
   const departure = control.designDepartureC ?? control.designReturnC + drop
   const outdoor = control.kind === 'OUTDOOR_MODULATED' ? [control.minimumDepartureC, control.limitOutdoorC, control.baseOutdoorC] : [0, 1, 0]
@@ -265,7 +273,7 @@ export function networkOf(circuit, unheatedBufferFactor) {
     pipes.heatedLengthM, pipes.heatedLinearUWattsPerMK, pipes.unheatedLengthM, pipes.unheatedLinearUWattsPerMK, unheatedBufferFactor]
 }
 
-const SHARED = new Set(['kind', 'emitter', 'secondary', 'storage', 'heatPump', 'heatingBackup', 'boilerBackup'])
+const SHARED = new Set(['kind', 'emitter', 'secondary', 'storage', 'heatPump', 'heatingBackup', 'boilerBackup', 'bufferTank'])
 /** With these it is the heat pump of several homes, `common-plant.js`. */
 const OF_SEVERAL = new Set(['homes', 'tanks', 'unlikeHomes'])
 /** What gives the rooms what their heat pump could not: an electric heater, or the boiler that also warms the tank. */
@@ -274,6 +282,17 @@ function backupOf(backup, boiler, unheatedBufferFactor) {
   if (backup === undefined) return [0]
   refuse(backup.kind !== 'DIRECT_JOULE_HEATING_BACKUP' || backup.identicalGenerators !== 1 || backup.generationManagement !== 'CASCADE', 'EQUIPMENT', 'a second heater for the rooms')
   return [1, backup.nominalPowerW]
+}
+/** The numbers of a tank of heating water between a heat pump and the rooms, as `engine/src/buffer.rs` reads them. It is connected by pipes at the bottom and the top, and has no second heater. */
+export function bufferOf(tank) {
+  refuse(tank.kind !== 'HEATING_BUFFER_TANK_ON_PIPES', 'EQUIPMENT', tank.kind)
+  const { effectiveUa } = lib.resolveIndirectHpStandingLoss(tank, 'buffer tank'), { controller, setpointC } = tank
+  return [...tankOf(tank, effectiveUa, controller, controller.baseSensorZone, 0, 1, setpointC), 4, 1, 0]
+}
+/** A heat pump on the water of the rooms: kind 1, or 7 with several circuits or a buffer tank. `pipes` gets the parts of these circuits, or nothing. */
+function pumpOnWater({ machine, hydraulic, emitter, bufferTank, backup }, pipes) {
+  const several = hydraulic.radiators !== undefined || bufferTank !== undefined
+  return [several ? 7 : 1, ...pipes(several ? lib.partOfRadiators(emitter) : undefined), ...heatingPumpOf(machine), ...backup, ...(bufferTank ? [1, ...placeOf(bufferTank.position.kind === 'HEATED_VOLUME' ? 'HEATED_VOLUME' : bufferTank.position), ...bufferOf(bufferTank)] : several ? [0] : [])]
 }
 /** Minutes that a machine needs to start, by what it heats or cools. */
 const startOf = ({ emitterTypology }) => [32, 19, 6, 2][emitterTypology - 1]
@@ -307,7 +326,6 @@ export const sharedHeatPump = (...given) => sharedHeatPumps(...given).machine
 /** The machine, and the same with its tables for air that is mixed with outdoor air if it does that. */
 export function sharedHeatPumps(system, context, { frost }, several = false) {
   refuse(!ON_WATER.has(context.emitter?.kind), 'EQUIPMENT', context.emitter?.kind)
-  refuse(system.bufferTank !== undefined, 'EQUIPMENT', 'a buffer tank for heating')
   refuse(system.kind !== 'SINGLE_GROUP_SHARED_HP_WITH_INDIRECT_ECS_STORAGE' || Object.keys(system).some(key => system[key] !== undefined && !SHARED.has(key) && !(several && OF_SEVERAL.has(key))), 'EQUIPMENT', 'a heat pump for several homes or with another heater')
   return lib.prepareSharedHeatPump(system.heatPump, context, frost)
 }
@@ -471,10 +489,11 @@ export function heatersOf(declarations, given) {
   if (own) requireOwnMachine(own)
   if (sharedHp) {
     const machine = sharedHeatPump(sharedHp, { groupId: context.group.id, generationId: hydraulic.generationId, emitter: besideWater(emitter) ? lib.hydronicMember(emitter) : emitter, hydraulic }, context)
-    return [...groundOf(sharedHp.heatPump, hydraulic), ...sharedTank(sharedHp, sharedHp, machine, unheatedBufferFactor, context), 1, ...pipesOf(hydraulic, generationControl, unheatedBufferFactor, context), ...heatingPumpOf(machine), ...backupOf(sharedHp.heatingBackup, sharedHp.boilerBackup, sharedHp.storage.position.bufferThermalCoefficient)]
+    return [...groundOf(sharedHp.heatPump, hydraulic), ...sharedTank(sharedHp, sharedHp, machine, unheatedBufferFactor, context),
+      ...pumpOnWater({ machine, hydraulic, emitter, bufferTank: sharedHp.bufferTank, backup: backupOf(sharedHp.heatingBackup, sharedHp.boilerBackup, sharedHp.storage.position.bufferThermalCoefficient) }, parts => pipesOf(hydraulic, generationControl, unheatedBufferFactor, context, parts))]
   }
   const boiler = gas ?? both
-  return [0, ...waterOfOneHome(declarations, both, context), ...(own ? [1, ...pipesOf(own.hydraulic, own.generationControl, own.unheatedBufferFactor, context), ...heatingPumpOf({ heating: ownHeatPump(own, context) }), ...backupOf(heatingBackup)]
+  return [0, ...waterOfOneHome(declarations, both, context), ...(own ? pumpOnWater({ machine: { heating: ownHeatPump(own, context) }, hydraulic: own.hydraulic, emitter: own.emitter ?? emitter, backup: backupOf(heatingBackup) }, parts => pipesOf(own.hydraulic, own.generationControl, own.unheatedBufferFactor, context, parts))
     : boiler ? boilerForRooms(boiler, both !== undefined, context) : stove ? stoveOf(stove, context.forTheCep) : context.roomHeater ?? (context.heater && lib.isAirUnitWithHeaters(emitter) ? unitAndHeaters(emitter, context.heater) : dryHeaterOf(context.heater)))]
 }
 
