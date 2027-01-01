@@ -225,12 +225,17 @@ function showCalculation(root: HTMLElement) {
         )
       : L('Cliquez une ligne pour voir sa part dans l’image.', 'Click a row to see its part in the picture.')
 }
+let underPicture: Node[] = []
 export function renderStage() {
   drawStage()
+  // An open plan is not drawn anew, so what stood under it goes first.
+  for (const old of underPicture) old.parentNode?.removeChild(old)
+  underPicture = []
   if (!phone()) return
   if (state.comparing || showsChanges()) return
   for (const under of [uncounted(), state.describing ? null : detailsUnder()])
-    if (under) el('image').append(...made(under))
+    if (under) underPicture.push(...made(under))
+  el('image').append(...underPicture)
 }
 /** In the place of the picture until a house has a year of its own. */
 function firstYear(root: HTMLElement) {

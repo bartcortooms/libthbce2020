@@ -306,7 +306,7 @@ export const startOf = (setting: Setting): Base => (state.trial?.setting === set
 export function changedBy(from: Inputs, setting: Setting, patch: Patch, own?: string): Inputs {
   const known =
     isDescribed(from) && decisions.includes(setting as Decision)
-      ? { own: own ?? decide(from.own, setting as Decision) }
+      ? { own: own ?? patch.own ?? decide(from.own, setting as Decision) }
       : {}
   return {
     ...from,

@@ -64,18 +64,18 @@ const extraOf = extra => extra === 'NONE' ? [0] : [1 + WHEN.indexOf(extra.when),
 const OFFICE_UNIT = new Set(['sharedAs', 'supply', 'extract', 'ductAmbientReductionFactor', 'fans', 'exchanger', 'evaporativeCooling', 'extraVentilation', 'preheating', 'frostProtection', 'precooling', 'recirculation'])
 /** `Type_ventilation_mecaniq` of a unit that blows air of the rooms in again. */
 const kindOf = ({ follows }) => follows === undefined ? 2 : follows === 'TEMPERATURE' ? 3 : 4
-function unitOf(unit) {
+function unitOf(unit, place) {
   for (const name of Object.keys(unit)) refuse(!OFFICE_UNIT.has(name), 'UNKNOWN_FIELD', 'ventilation: ' + name)
   const { supply, extract, fans, exchanger, extraVentilation, frostProtection: frost } = unit, bypass = exchanger.bypass ?? 'NONE', pair = name => [fans.extract[name] ?? 0, fans.supply[name] ?? 0]
   refuse(unit.sharedAs !== undefined, 'VENTILATION', 'a unit for several groups')
   const { recirculation: again, preheating: warm } = unit, recirculates = again !== undefined, atFresh = ['extract', 'supply'].map(side => fans[side].freshInUseW ?? fans[side].inUseW)
-  return [recirculates ? kindOf(again) : 1, 0, ...extraOf(extraVentilation), 1, 0, ...sideOf(extract, recirculates), ...sideOf(supply, recirculates), extract.ducts.resistanceM2KPerW, supply.ducts.resistanceM2KPerW,
+  return [recirculates ? kindOf(again) : 1, 0, ...extraOf(extraVentilation), 1, place, ...sideOf(extract, recirculates), ...sideOf(supply, recirculates), extract.ducts.resistanceM2KPerW, supply.ducts.resistanceM2KPerW,
     ...(recirculates ? [...pair('inUseW'), ...atFresh, ...pair('whenEmptyW')] : [...pair('whenEmptyW'), ...pair('inUseW')]), ...pair('extraW'), unit.ductAmbientReductionFactor, ...(exchanger === 'NONE' ? [0, 2] : [exchanger.efficiency, PROVEN.indexOf(exchanger.efficiencyStatus)]),
     frost === undefined ? -10 : frost.staleAirAboveC, frost === undefined ? 0 : 1,
     ...(bypass === 'NONE' ? [0] : [1, bypass.heatingSeason.outdoorAboveC, bypass.heatingSeason.indoorAboveC, bypass.restOfYear.outdoorAboveC, bypass.restOfYear.indoorAboveC]),
     ...(recirculates ? [1, again.control === 'OPTIMISED' ? 1 : 0, again.leastFreshAirUpToC, again.allFreshAirAtC] : []), ...(warm === undefined ? [0] : [1, warm.outdoorBelowC, warm.supplyC]), 0]
 }
-/** The units and extractions of offices and teaching. A cold coil does not work in the DH. */
-export const systemsOfOffices = ventilation => [...lib.unitsOf(ventilation).map(unitOf), ...ventilation.extractOnly.map(side => [0, 0, 0, 1, 0, ...sideOf(side)])]
-/** The units in whose stale air water evaporates in summer, each with its place in `systemsOfOffices`. The library has no humidifier for winter, and no water in the supply air. */
-export const waterInUnits = ventilation => lib.unitsOf(ventilation).flatMap(({ evaporativeCooling: water }, k) => water === 'NONE' ? [] : [[k, 0, 0, 2, water.roomsAboveC, water.flow?.startsAfterK ?? 0, water.flow?.overK ?? 0]])
+/** The units and extractions of offices and teaching, for the group with this place in its zone. A cold coil does not work in the DH. */
+export const systemsOfOffices = (ventilation, place = 0) => [...lib.unitsOf(ventilation).map(unit => unitOf(unit, place)), ...ventilation.extractOnly.map(side => [0, 0, 0, 1, place, ...sideOf(side)])]
+/** The units in whose stale air water evaporates in summer, each with its place among the systems of the zone, of which `before` come first. The library has no humidifier for winter, and no water in the supply air. */
+export const waterInUnits = (ventilation, before = 0) => lib.unitsOf(ventilation).flatMap(({ evaporativeCooling: water }, k) => water === 'NONE' ? [] : [[before + k, 0, 0, 2, water.roomsAboveC, water.flow?.startsAfterK ?? 0, water.flow?.overK ?? 0]])

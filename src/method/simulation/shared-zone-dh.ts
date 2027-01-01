@@ -268,19 +268,21 @@ function airOfZone<R>(members: readonly GroupInZone<R>[], steps: Step<R>[], { pl
   else throughRealHall(flow, previous, homes, endHour);
 }
 
+function hourOfAll<R>(members: readonly GroupInZone<R>[], steps: Step<R>[], zones: readonly ZoneOfPlaces[], circles: readonly (readonly number[])[]): void {
+  tellAroundSpaces(members, steps);
+  tellOnUnits(members, steps);
+  for (const zone of zones) airOfZone(members, steps, zone);
+  tellOnPlantOfOffices(members, steps);
+  for (const circle of circles) tellOthers(members, steps, circle);
+}
+
 /**
  * Runs the years of all groups of a building, hour by hour. Air passes between the groups of one zone and not between zones. `circles` are the groups that ask one
  * plant for heat, and a sunlit space joins any of them (AMB-430). The first hour starts from each group alone, because the text gives no start.
  */
 export function runZonesOfGroups<R>(members: readonly GroupInZone<R>[], zones: readonly ZoneOfPlaces[], circles: readonly (readonly number[])[]): R[] {
   const steps = members.map(({ within, year }) => within(() => year.next()));
-  while (steps.some(step => step.done !== true)) {
-    tellAroundSpaces(members, steps);
-    tellOnUnits(members, steps);
-    for (const zone of zones) airOfZone(members, steps, zone);
-    tellOnPlantOfOffices(members, steps);
-    for (const circle of circles) tellOthers(members, steps, circle);
-  }
+  while (steps.some(step => step.done !== true)) hourOfAll(members, steps, zones, circles);
   return steps.map(step => step.value as R);
 }
 
@@ -290,3 +292,9 @@ export const runZonesTogether = <R>(zones: readonly GroupInZone<R>[]): R[] => ru
 /** Runs the years of all groups of one zone. */
 export const runGroupsOfZone = <R>(groups: readonly GroupInZone<R>[], hallGroupId?: string): R[] =>
   runZonesOfGroups(groups, [{ places: placesOf(groups), ...(hallGroupId === undefined ? {} : { hallGroupId }) }], [placesOf(groups)]);
+/** The first hour of all groups of one zone, with all that is checked before it. The rest of the year is not calculated. */
+export function firstHourOfZone<R>(groups: readonly GroupInZone<R>[], hallGroupId?: string): void {
+  const steps = groups.map(({ within, year }) => within(() => year.next()));
+  if (steps.some(step => step.done !== true)) hourOfAll(groups, steps, [{ places: placesOf(groups), ...(hallGroupId === undefined ? {} : { hallGroupId }) }], [placesOf(groups)]);
+  for (const { year } of groups) year.return(undefined as R);
+}

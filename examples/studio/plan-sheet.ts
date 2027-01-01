@@ -23,6 +23,7 @@ import { openOf } from './plan-open.ts'
 import { cornersOf, placedOn } from './plan-garage.ts'
 import { pergolaCorners } from './plan-pergola.ts'
 import { gable, inRoof } from './plan-openings.ts'
+import { hasLetters, letterOf, paneWords } from './plan-panes-panel.ts'
 import { kindName, spotName, wallName } from './plan-words.ts'
 import { desk, levelNow, roomNow, seen } from './plan-state.ts'
 import { isJoined, joinedSpan, onCompass } from './own.ts'
@@ -178,7 +179,7 @@ function openingShape(plan: Floor, opening: Opening) {
         'opening',
         id,
         on,
-        `${kindName(kind)}${assumed ? L(', supposée', ', assumed') : ''}, ${metres(w)} × ${metres(h)} m, ${spotName(plan, indexOf(plan, wall), kind).toLowerCase()}. ` +
+        `${kindName(kind)}${assumed ? L(', supposée', ', assumed') : ''}, ${metres(w)} × ${metres(h)} m${paneWords(opening)}, ${spotName(plan, indexOf(plan, wall), kind).toLowerCase()}. ` +
           L('Flèches pour la déplacer.', 'Arrows move it.')
       )
     },
@@ -192,7 +193,7 @@ export const placeDepth = (plan: Floor, opening: Opening) => {
   if (kind === 'roof') return inRoof(opening, roomNow()).to + 15 / frame.k
   const doors = openingsHere(plan).filter(item => item.kind === 'door' && item.wall === wall)
   // Clear of the doors that stand open on this wall.
-  return thickOf(plan) + Math.max(0, ...doors.map(({ w }) => w + 0.1)) + 15 / frame.k
+  return thickOf(plan) + Math.max(0, ...doors.map(({ w }) => w + 0.1)) + (hasLetters() ? 26 : 15) / frame.k
 }
 /** The place of a chosen opening on its wall: what is left on each side of it. */
 function placeLines(plan: Floor, opening: Opening) {
@@ -504,21 +505,38 @@ function ridgeLine(plan: Floor) {
   })
 }
 
+/** Where words stand inside a wall, `deep` pixels from it: beside an upright one, over or under a level one. */
+function besideWall(floor: Floor, i: number, u: number, deep: number) {
+  const out = outward(floor, i),
+    [x, y] = beside(floor, i)(u, thickOf(floor))
+  return {
+    x: x - out[0] * deep,
+    // The sheet counts down.
+    y: y + (out[1] ? (out[1] < 0 ? -deep - 1 : deep + 9) : 4),
+    'text-anchor': out[0] ? (out[0] > 0 ? 'end' : 'start') : 'middle'
+  }
+}
+/** The letter of the glazing beside each window, once the house has two kinds. */
+const paneLetters = (floor: Floor) =>
+  openingsHere(floor).map(opening => {
+    const letter = letterOf(seen().plan, opening)
+    return letter
+      ? s('text.planU', besideWall(floor, indexOf(floor, opening.wall), opening.at + opening.w / 2, 7), letter)
+      : null
+  })
 /** Inside each wall that has an insulation of its own: its U. */
 const insulationWords = (floor: Floor) =>
   floor.walls.map(({ u, joined }, i) => {
     if (!u || joined) return null
-    const inside = innerOf(floor),
-      [a, b] = [inside[i], inside[(i + 1) % inside.length]],
-      out = outward(floor, i),
-      [x, y] = spotOf([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]),
-      // Beside the middle of an upright wall, and over or under that of a level one. The sheet counts down.
-      anchor = out[0] ? (out[0] > 0 ? 'end' : 'start') : 'middle'
-    return s(
-      'text.planU',
-      { x: x - out[0] * 7, y: y + (out[1] ? (out[1] < 0 ? -8 : 16) : 4), 'text-anchor': anchor },
-      'U ' + n(u, 2)
-    )
+    const middle = lengthOf(floor, i) / 2,
+      // Clear of the letter of a window there.
+      met = openingsHere(floor).some(
+        opening =>
+          letterOf(seen().plan, opening) &&
+          indexOf(floor, opening.wall) === i &&
+          Math.abs(opening.at + opening.w / 2 - middle) * frame.k < 32
+      )
+    return s('text.planU', besideWall(floor, i, middle, met ? 21 : 7), 'U ' + n(u, 2))
   })
 /** The rooms without a ceiling, tinted between the walls, with their words clear of those of the area. */
 function openShape(plan: Plan, floor: Floor) {
@@ -562,6 +580,7 @@ export function drawSheet(svg: SVGElement) {
       openShape(plan, floor),
       areaWords(floor),
       insulationWords(floor),
+      paneLetters(floor),
       cornerShapes(floor),
       here.map(opening => openingShape(floor, opening)),
       held ? placeLines(floor, held) : null,

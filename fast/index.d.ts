@@ -90,19 +90,19 @@ export interface FastCep {
   readonly coldTank?: true
 }
 
-/** The DH of each group of a zone of homes, in the order in which they were given: `report.groups[i].dh.value` of `simulateGroups`. */
+/** The DH of each group of a zone, in the order in which they were given: `report.groups[i].dh.value` of `simulateGroups`. */
 export interface FastDhGroups {
   readonly refused?: undefined
   readonly groups: readonly { readonly dh: number }[]
 }
 
-/** The Cep and the Cep,nr of a zone of homes in several groups, `report.cep.value` and `report.cepNr.value` of `simulateGroups`, with the DH of each group. */
+/** The Cep and the Cep,nr of a zone in several groups, `report.cep.value` and `report.cepNr.value` of `simulateGroups`. The DH of each group is left out for offices and teaching that are all cooled, because their Cep does not need it. */
 export interface FastCepGroups {
   readonly refused?: undefined
   readonly cep: number
   readonly cepNr: number
   readonly areaM2: number
-  readonly groups: readonly { readonly dh: number, readonly coldTank?: true }[]
+  readonly groups: readonly { readonly dh?: number, readonly coldTank?: true }[]
 }
 
 /** A zone of homes: its study, as `simulateZones` takes it, or the studies of its groups, as `simulateZonesOfGroups`. */
@@ -143,9 +143,9 @@ export interface FastCalculator {
   dh(study: Study): FastDh | FastRefusal
   /** The Cep and the Cep,nr of a full study of a house, flats, offices or teaching in one thermal group, in the same way, with the rules of its energy profile. The climate needs both years, Th-BC and Th-D. */
   cep(study: Study): FastCep | FastRefusal
-  /** The DH of the groups of one zone of homes, from one study for each, as `simulateGroups` takes them. `hall`: the group that is the hall of the zone. */
+  /** The DH of the groups of one zone of homes, offices or teaching, from one study for each, as `simulateGroups` takes them. `hall`: the group that is the hall of the zone. */
   dhGroups(studies: readonly Study[], options?: { readonly hall?: { readonly groupId: string } }): FastDhGroups | FastRefusal
-  /** Their Cep together. Each group has equipment of its own, or they share a boiler, a heat pump or a heat network. Lifts and solar panels can be common too. */
+  /** Their Cep together. Each group has equipment of its own, or homes share a boiler, a heat pump or a heat network. Lifts and solar panels can be common too. */
   cepGroups(studies: readonly Study[], options?: { readonly hall?: { readonly groupId: string } }): FastCepGroups | FastRefusal
   /** The DH of the groups of both zones of a building of flats. */
   dhZones(zones: readonly FastZone[]): FastDhZones | FastRefusal

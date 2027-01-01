@@ -114,9 +114,11 @@ describe('Th-B heat budget', () => {
     const { lines, annual } = report.heatBudget
     closed(annual)
     expect(annual.coolingKWh).toBeGreaterThan(0)
-    const aggregate = lines.find(line => line.component === 'window' && line.attribution === 'aggregate')
-    expect(aggregate.annualKWh).toBeGreaterThan(0)
-    expect(aggregate).not.toHaveProperty('componentId')
+    // Each window has the loss of its own shutter, hour by hour, and together they close the year.
+    const windows = lines.filter(line => line.component === 'window')
+    expect(windows.map(line => line.bayIndex)).toEqual(windows.map((_, i) => i))
+    expect(windows.length).toBeGreaterThan(1)
+    for (const line of windows) expect([line.attribution, line.annualKWh > 0]).toEqual(['direct', true])
   }, 30000)
 
   it('reports the three actual owners and no retained hours when only the budget is requested', async () => {

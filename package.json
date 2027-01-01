@@ -51,6 +51,7 @@
     "fast:compare-buildings": "npm run build && node fast/bridge/test/compare-buildings.js",
     "fast:compare-dh": "npm run build && node fast/bridge/test/compare-dh.js",
     "fast:compare-dh-buildings": "npm run build && node fast/bridge/test/compare-dh-buildings.js",
+    "fast:compare-office-groups": "npm run build && node fast/bridge/test/compare-office-groups.js",
     "fast:compare-plants": "npm run build && node fast/bridge/test/compare-plants.js",
     "fast:compare-cep": "npm run build && node fast/bridge/test/compare-cep.js",
     "fast:compare-cep-buildings": "npm run build && node fast/bridge/test/compare-cep-buildings.js",
