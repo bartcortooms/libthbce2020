@@ -33,6 +33,8 @@ export interface Opening {
   sill: number
   /** What shades it from above and from its sides. Nobody assumes any: a window has them when somebody says so. */
   shades?: Shades
+  /** Its glazing, where it is not that of the other windows. */
+  pane?: PaneKey
   assumed?: boolean
 }
 /** An unheated garage against a wall of the ground floor. What nobody said of it is assumed in plan-garage.ts. */
@@ -120,7 +122,17 @@ export interface Floor {
   thick?: number
 }
 /** The ground floor, with what stands on it and against it. */
+/** A second or a third kind of glazing: see panes.ts. */
+export type PaneKey = 'B' | 'C'
+export interface Pane {
+  /** Uw of the bare window, in W/(m²·K). */
+  u: number
+  /** Sw and TLw. Without them those of the other windows count. */
+  solar?: number
+  light?: number
+}
 export interface Plan extends Floor {
+  panes?: Partial<Record<PaneKey, Pane>>
   /** An upper floor smaller than the ground floor, in the same coordinates. It holds the openings of the level `two`. */
   upper?: Floor
   lower?: LowerRoof

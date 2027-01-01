@@ -30,8 +30,9 @@ import { slabM, soilOn, soilTrouble } from './plan-soil.ts'
 import { beyond, lowerFacts, upperTrouble } from './plan-upper.ts'
 import { kindName, spotName } from './plan-words.ts'
 import { L, n } from './i18n.ts'
-import { answerName, checkNumber, checkWord, inRange, unknown, unreadable } from './wrong-setting.ts'
+import { answerName, checkNumber, checkWord, inRange, unknown, unreadable, WrongSetting } from './wrong-setting.ts'
 import { airLimits } from './air-living.ts'
+import { groundTrouble, groundValues } from './ground-values.ts'
 import { mostLiving, roomsBy, usualLiving } from './rooms.ts'
 import type {
   HouseShape,
@@ -41,7 +42,8 @@ import type {
   ShapeSide,
   ShapeSurfaces
 } from '../../dist/index.js'
-import type { Floor, Level, Opening, Plan as DrawnPlan, XY } from './plan-house.ts'
+import type { Floor, Level, Opening, PaneKey, Plan as DrawnPlan, XY } from './plan-house.ts'
+import type { GroundAnswers } from './ground-values.ts'
 import type { LowerFacts } from './plan-upper.ts'
 import type { Inputs, Zone } from './types.ts'
 
@@ -74,7 +76,7 @@ export type Wet =
 export type Recharge = 'any' | 'night' | 'day'
 
 /** Everything a visitor can say of the house itself. Lengths are in metres, outside. */
-export interface Answers {
+export interface Answers extends GroundAnswers {
   place: string
   /** The three classes of altitude of the method (Annexe III §3.1.3.4). */
   altitude: 'low' | 'middle' | 'high'
@@ -192,7 +194,14 @@ export const limits: Record<NumberAnswer, readonly [min: number, max: number, st
   frontShift: [-19, 19, 0.1],
   rightShift: [-19, 19, 0.1],
   backShift: [-19, 19, 0.1],
-  leftShift: [-19, 19, 0.1]
+  leftShift: [-19, 19, 0.1],
+  // The machine, the probe and the ground of a heat pump there. The method cools with water of 15 to 25 °C (p. 973).
+  pumpCop: [2.5, 7, 0.1],
+  probeM: [20, 1000, 1],
+  groundWinter: [0, 25, 0.1],
+  groundSummer: [0, 25, 0.1],
+  floorWater: [15, 25, 0.1],
+  floorLimit: [5, 24.5, 0.1]
 }
 const besides: readonly Beside[] = ['open', 'joined', 'house', 'trees']
 export const words: { readonly [Key in WordAnswer]: readonly Answers[Key][] } = {
@@ -289,7 +298,9 @@ const isPartly = (value: unknown) =>
 function isPlan(text: unknown) {
   try {
     return typeof text === 'string' && planText(readPlan(text)) === text
-  } catch {
+  } catch (error) {
+    // A value of its glazing is named as one of the settings is.
+    if (error instanceof WrongSetting) throw error
     return false
   }
 }
@@ -307,7 +318,7 @@ export function read(text: string): Own {
     if (!Object.hasOwn(others, key)) checkAnswer(key, value)
     else if (!others[key](value)) unreadable(key)
   const described = own as Own,
-    why = described.plan && objection(described)
+    why = groundTrouble(described) ?? (described.plan && objection(described))
   if (why) throw new Refused(why)
   return described
 }
@@ -546,6 +557,7 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
   const { place, altitude, roof, ends, ceiling, recharge, heatedFloors } = { ...always, ...own },
     answers: Answers = {
       ...plan,
+      ...groundValues(own),
       place,
       altitude,
       roof,
@@ -672,12 +684,12 @@ function span(floor: Floor, { id, wall, level, at, w }: Opening) {
   return { startM: at + from, widthM: w - from - to }
 }
 const asWindow = (floor: Floor, up: boolean, opening: Opening): ShapeOpening => {
-  const { id, wall, kind, h, sill, shades } = opening,
+  const { id, wall, kind, h, sill, shades, pane } = opening,
     i = indexOf(floor, wall)
   return {
     id,
     sideId: idOf(floor, i, up),
-    typeId: (kind === 'bay' ? 'clear' : 'casement') + (inner(floor, i) ? '-corner' : ''),
+    typeId: (kind === 'bay' ? 'clear' : 'casement') + (pane ? '-' + pane : '') + (inner(floor, i) ? '-corner' : ''),
     ...span(floor, opening),
     sillM: sill,
     heightM: sill + h > cm(sill + h) ? h - 1e-9 : h,
@@ -996,6 +1008,8 @@ const roofOf = (
             : {})
         }
       : { kind: 'FLAT' }
+/** The other kind of glazing in the name of a window type, if it has one. */
+export const paneOf = (typeId: string) => /-([BC])(?:-|$)/.exec(typeId)?.[1] as PaneKey | undefined
 /** The windows in the slopes of a described house. */
 export const inSlopesOf = ({ roof }: HouseShape) => (roof.kind === 'HEATED_GABLE' ? (roof.windows ?? []) : [])
 /** The described house as a shape of the library. */

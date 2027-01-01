@@ -34,8 +34,12 @@ const flats = change => {
 describe('a heat pump for the rooms of several flats', () => {
   it('gives each flat what a machine of its own would', async () => {
     const own = computed(await simulate(compileDeclaration(flats(() => {}), climate)))
-    const common = computed(await simulate(compileDeclaration(flats(({ installation }) => { installation.homes = homes; installation.generator.identicalMachines = homes }), climate)))
+    const study = compileDeclaration(flats(({ installation }) => { installation.homes = homes; installation.generator.identicalMachines = homes }), climate), common = computed(await simulate(study))
     for (const key of ['dh', 'cep', 'cepNr', 'finalEnergy']) near(common[key].value, own[key].value, key)
+    // The calculation in Rust, which was written from the specification alone (docs/fast.md). With a tank it comes within 0.0004 kWh/m².
+    const fast = (await loadFast()).cep(study)
+    expect(fast.reason).toBeUndefined()
+    for (const key of ['cep', 'cepNr']) expect(Math.abs(fast[key] - common[key].value), key).toBeLessThan(4e-4)
   }, 120000)
 
   it('gives the same as two zones that are alike', async () => {

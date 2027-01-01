@@ -63,13 +63,10 @@
  *
  * ## Attribution boundaries
  *
- * - Bay ("window") transmission decomposes per bay from the static Eq. 210
- *   Usp terms ONLY while no current-hour Eq. 210/211 Uap override is active
- *   for the group. Under an active override the per-bay proportions are not
- *   observable at this level. One aggregate `window` line carries the
- *   whole Hges path (attribution: 'aggregate'), including any IN_WINDOW
- *   vr-box conductance (Annexe IV §3.2.5.1 Formula 15) that gets its own
- *   `vr-box` line in the non-override case.
+ * - Bay ("window") transmission decomposes per bay: from the static Eq. 210
+ *   Usp terms, or from the Eq. 210/211 terms of the hour where a protection
+ *   changes them. IN_WINDOW vr-box conductance (Annexe IV §3.2.5.1
+ *   Formula 15) has its own `vr-box` line.
  * - Opaque/bridge transmission decomposes pro-rata to each component's
  *   HTH share (Eq. 295 / Eqs. 304+307). The Eq. 339 series amplification
  *   HTH→Hgem is a scalar factor on the summed HTH, distributed pro-rata

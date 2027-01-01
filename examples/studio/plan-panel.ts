@@ -12,6 +12,7 @@ import { backOf, onCompass } from './own.ts'
 import { shifted, shiftKey, shiftQuestion, wayChoice } from './own-neighbour.ts'
 import { addGarage, garagePanel } from './plan-garage-panel.ts'
 import { openFields } from './plan-open-panel.ts'
+import { paneChoice, paneList, wallPanes } from './plan-panes-panel.ts'
 import { addPergola, pergolaPanel } from './plan-pergola-panel.ts'
 import { mostPergolas } from './plan-pergola.ts'
 import { addSunspace, sunspacePanel } from './plan-sunspace-panel.ts'
@@ -256,6 +257,7 @@ function openingRow(opening: Opening) {
     on
       ? h(
           'div',
+          paneChoice(opening),
           field('w-' + id, L('Largeur', 'Width'), w, 'm', set('w'), { guess }),
           field(
             'h-' + id,
@@ -346,7 +348,9 @@ function openingList(plan: Floor, i: number): Child {
       level === 'ground' ? button(L('Porte', 'Door'), 'add-door', () => add(id, 'door')) : null,
       under || (level !== 'slopes' && underAnyRoof()) ? roofButton(id) : null
     ),
-    refusedAt('add-roof')
+    refusedAt('add-roof'),
+    wallPanes(here),
+    paneList()
   ]
 }
 /** How far this house stands from the one against this wall. */
@@ -716,6 +720,7 @@ function wholePanel(plan: Plan) {
     pergolaLines(plan),
     thickLine(plan),
     roofEnds(plan),
+    plan.panes ? paneList() : null,
     guesses
       ? h(
           'div.planLine',

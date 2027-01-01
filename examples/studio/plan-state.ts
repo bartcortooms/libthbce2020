@@ -13,7 +13,7 @@ import { settleOpenings } from './plan-openings.ts'
 import { brought, partOf, planBehind, withPart, withPlan } from './plan-own.ts'
 import { follow, leastUpperM2, merge, raise } from './plan-upper.ts'
 import type { Described, Own } from './own.ts'
-import type { Floor, Leg, Level, Plan } from './plan-house.ts'
+import type { Floor, Leg, Level, PaneKey, Plan } from './plan-house.ts'
 
 export type Chosen =
   | { kind: 'wall' | 'opening'; id: string }
@@ -42,6 +42,8 @@ interface Desk {
   guide?: { axis: 0 | 1; at: number } | undefined
   /** The part of the chosen wall that can be pushed by itself, from its left end. */
   part?: { from: number; to: number } | undefined
+  /** The kind of glazing whose fields are open. */
+  pane?: PaneKey | undefined
   /** What the pull does to the openings, in words. */
   said?: string | undefined
 }
