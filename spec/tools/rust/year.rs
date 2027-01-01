@@ -68,6 +68,8 @@ pub struct Year {
     pub w: World, run: Run, changes: Vec<Vec<(usize, f64, f64, f64)>>, first_window: usize, months: [Vec<f64>; 3],
     /// Of the year, and then by month: what is imported, the needs, what is used, and the electricity of the panels and what the home uses of it.
     table: Vec<[Vec<f64>; 4]>, swing: Vec<Swing>,
+    /// The electricity of the appliances for each m², which is a sum over the hours and stands outside the energy use.
+    appliances: f64,
 }
 /// A small warmth without weather, people or sun, carried along with the conductances of each hour. Where the heating runs, it holds the operative temperature.
 #[derive(Clone)]
@@ -135,7 +137,7 @@ impl Year {
         w.own.extend([("theta_op_1", 9), ("theta_op_2", 9)]);
         w.first.extend([("theta_i_first", 19.0), ("theta_mq_first", 18.0), ("theta_op_first", 19.0)]);   // omega_i_first is we of hour 1, see below
         let n = groups.len();
-        let mut y = Year { groups, w, run, changes: vec![vec![(1, 1.0, 0.0, 3.0)]; n], first_window: 0, months: Default::default(), table: vec![Default::default(); 13], swing: vec![Swing::new(1.0); n] };
+        let mut y = Year { groups, w, run, changes: vec![vec![(1, 1.0, 0.0, 3.0)]; n], first_window: 0, months: Default::default(), table: vec![Default::default(); 13], swing: vec![Swing::new(1.0); n], appliances: 0.0 };
         let (w, groups) = (&mut y.w, y.groups.clone());
         for h in 1..=8760 {                                         // the restart looks ahead in the timetable, the adaptive period in the weather
             clock(w, f, h)?;
@@ -298,6 +300,7 @@ impl Year {
         }
         if run.systems() {
             if run.shared() { shared(w, &groups)?; } else if run.stove() { stove(w)?; } else { systems(w, run)?; }
+            self.appliances += w.get("electricity-of-appliances.C_ef_us_mob_annuel");
             let fuels = fuels(w);
             let imported = [w.val("own-electricity-of-a-building.W_elec_IMP").v(), fuels.clone()].concat();
             let used = [USED.map(|k| w.get(k)).to_vec(), fuels].concat();
@@ -320,7 +323,7 @@ impl Year {
 
     /// The results of the year: name and value. A list of values for the months, and for the changes of season.
     pub fn end(&mut self) -> Go<Vec<(String, Val)>> {
-        let cep = self.cep();
+        let (cep, appliances) = (self.cep(), self.appliances);
         let w = &mut self.w;
         let mut out = vec![("first_hour_with_a_window_open".to_string(), N(self.first_window as f64)), ];
         for (g, l) in self.groups.iter().zip(&self.changes) { out.push((if g.is_empty() { "changes_of_season".into() } else { format!("changes_of_season.{g}") }, V(l.iter().flat_map(|c| [c.0 as f64, c.1, c.2, c.3]).collect()))); }
@@ -335,6 +338,7 @@ impl Year {
             w.run("cep-of-a-building", "", vec![("Q_imp", V(year[0].clone()))])?;
             let all = w.outputs("cep-of-a-building");
             show(w, "cep-of-a-building", all);
+            out.push(("C_ef_us_mob_annuel".into(), N(appliances)));
             // the same by month, use and kind of energy. The lump sum for cooling belongs to the year alone
             let mut months: Vec<(String, Vec<f64>)> = vec![];
             for [imported, needs, ..] in table {
@@ -376,6 +380,7 @@ impl Year {
             let [a, b, c] = self.months.clone().map(V);
             w.run("bbio-of-a-group", "", vec![("B_Ch_mois", a.clone()), ("B_Fr_mois", b.clone()), ("B_Ecl_mois", c.clone())])?;
             w.run("bbio-of-a-zone-or-building", "", vec![])?;
+            show(w, "bbio-of-a-group", &["Bbio_pts_annuel"]);
             show(w, "bbio-of-a-zone-or-building", &["SREF", "B_Ch", "B_Fr", "B_Ecl", "Bbio_pts"]);
             out.extend([("B_Ch_mois".into(), a), ("B_Fr_mois".into(), b), ("B_Ecl_mois".into(), c)]);
         }
