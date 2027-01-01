@@ -210,6 +210,8 @@ fn a_private_sports_hall() {
 #[test]
 fn a_shop() {
     other("shop", 0.0);
+    // With a large sales area the rule for single rooms changes nothing.
+    other_by("shop", 0.0, DAYLIGHT_BY_ROOM);
 }
 
 /// Use 6: the blinds of the offices, with other people to move them.
