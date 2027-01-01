@@ -1,9 +1,9 @@
-/** The uses that have rooms, an own timetable and the airflows of Tableau 56-1: offices, teaching, restaurants, school canteens, sports halls and shops. Homes are not among them. */
+/** The uses that have rooms, an own timetable and the airflows of Tableau 56-1: offices, teaching, restaurants, school canteens, sports halls, shops, libraries, crèches and changing rooms. Homes are not among them. */
 import { UsageType } from '../building/types.js';
 import { getBureauxThBCoolingSetpoint, getBureauxThBHeatingSetpoint } from '../thermal-model/bureaux-thb-setpoint.js';
 import { BUREAUX_HOT_WATER_LITRES_PER_M2_WEEK, BUREAUX_OCCUPANT_HEAT_W, BUREAUX_REFERENCE_WEEK_OCCUPIED_HOURS, BUREAUX_SETPOINTS, getBureauxHotWaterFactors, getBureauxInternalGainsPerM2, getBureauxLightingIndicator, getBureauxMovement, getBureauxSetpointScenario,
   getBureauxVentilationIndicator, getBureauxZoneOccupancy } from './bureaux-scenario.js';
-import { USE_4, USE_5, USE_7, USE_13, USE_14, USE_15, USE_16, USE_25, USE_26, USE_27, USE_28, USE_17 } from './teaching-timetables.js';
+import { USE_4, USE_5, USE_7, USE_13, USE_14, USE_15, USE_16, USE_25, USE_26, USE_27, USE_28, USE_17, USE_6, USE_12, USE_18 } from './teaching-timetables.js';
 import { scenarioOf, type UseScenario } from './use-timetables.js';
 
 /** Offices keep their own transcription, which rounds a few shares otherwise than the workbook (AMB-472). */
@@ -40,17 +40,22 @@ const scenarios = {
   [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: scenarioOf(USE_15),
   [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: scenarioOf(USE_16),
   [UsageType.PRIVATE_SPORTS_FACILITY]: scenarioOf(USE_28),
-  // Nor this one (AMB-664).
-  [UsageType.SHOP]: scenarioOf(USE_17)
+  // Nor these (AMB-664 and AMB-666).
+  [UsageType.SHOP]: scenarioOf(USE_17),
+  [UsageType.LIBRARY]: scenarioOf(USE_6),
+  [UsageType.DAY_NURSERY]: scenarioOf(USE_12),
+  [UsageType.CHANGING_ROOMS]: scenarioOf(USE_18)
 } as const satisfies Partial<Record<UsageType, UseScenario>>;
 
 /** The uses that have a DH here besides homes. */
 export type UseWithSummer = UsageType.OFFICE | UsageType.PRIMARY_EDUCATION | UsageType.SECONDARY_EDUCATION_DAY | UsageType.HIGHER_EDUCATION
   | UsageType.SCHOOL_CANTEEN_ONE_MEAL | UsageType.SCHOOL_CANTEEN_THREE_MEALS | UsageType.SPORTS_FACILITY
-  | UsageType.RESTAURANT_ALL_DAY | UsageType.RESTAURANT_ONE_MEAL | UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS | UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS | UsageType.PRIVATE_SPORTS_FACILITY | UsageType.SHOP;
+  | UsageType.RESTAURANT_ALL_DAY | UsageType.RESTAURANT_ONE_MEAL | UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS | UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS | UsageType.PRIVATE_SPORTS_FACILITY | UsageType.SHOP
+  | UsageType.LIBRARY | UsageType.DAY_NURSERY | UsageType.CHANGING_ROOMS;
 const withSummer: ReadonlySet<UsageType> = new Set<UseWithSummer>([UsageType.OFFICE, UsageType.PRIMARY_EDUCATION, UsageType.SECONDARY_EDUCATION_DAY, UsageType.HIGHER_EDUCATION,
   UsageType.SCHOOL_CANTEEN_ONE_MEAL, UsageType.SCHOOL_CANTEEN_THREE_MEALS, UsageType.SPORTS_FACILITY,
-  UsageType.RESTAURANT_ALL_DAY, UsageType.RESTAURANT_ONE_MEAL, UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS, UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS, UsageType.PRIVATE_SPORTS_FACILITY, UsageType.SHOP]);
+  UsageType.RESTAURANT_ALL_DAY, UsageType.RESTAURANT_ONE_MEAL, UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS, UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS, UsageType.PRIVATE_SPORTS_FACILITY, UsageType.SHOP,
+  UsageType.LIBRARY, UsageType.DAY_NURSERY, UsageType.CHANGING_ROOMS]);
 export const hasSummer = (usage: UsageType): usage is UseWithSummer => withSummer.has(usage);
 export const isHome = (usage: UsageType): usage is UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING => usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING;
 

@@ -13,7 +13,8 @@ type Teaching = UsageType.PRIMARY_EDUCATION | UsageType.SECONDARY_EDUCATION_DAY 
 type Restaurant = UsageType.RESTAURANT_ALL_DAY | UsageType.RESTAURANT_ONE_MEAL | UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS | UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS;
 type Canteen = UsageType.SCHOOL_CANTEEN_ONE_MEAL | UsageType.SCHOOL_CANTEEN_THREE_MEALS;
 /** The uses whose family is transcribed. */
-export type UsageWithBlinds = UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING | UsageType.OFFICE | Teaching | Restaurant | Canteen | UsageType.SPORTS_FACILITY | UsageType.PRIVATE_SPORTS_FACILITY | UsageType.SHOP;
+export type UsageWithBlinds = UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING | UsageType.OFFICE | Teaching | Restaurant | Canteen | UsageType.SPORTS_FACILITY | UsageType.PRIVATE_SPORTS_FACILITY | UsageType.SHOP
+  | UsageType.LIBRARY | UsageType.DAY_NURSERY | UsageType.CHANGING_ROOMS;
 
 type Night = number | NightBySeason;
 interface ProtectionTables { readonly manual: ManualVoletMatrices<Night>; readonly derogation: DerogationMatrices<Night> }
@@ -60,10 +61,12 @@ export function blindFamilyOf(usage: UsageType): BlindFamily {
     case UsageType.COLLECTIVE_HOUSING:
       return homes;
     case UsageType.OFFICE:
+    case UsageType.LIBRARY:
       return offices;
     case UsageType.PRIMARY_EDUCATION:
     case UsageType.SECONDARY_EDUCATION_DAY:
     case UsageType.HIGHER_EDUCATION:
+    case UsageType.DAY_NURSERY:
       return teaching;
     case UsageType.RESTAURANT_ALL_DAY:
     case UsageType.RESTAURANT_ONE_MEAL:
@@ -75,6 +78,7 @@ export function blindFamilyOf(usage: UsageType): BlindFamily {
     case UsageType.SPORTS_FACILITY:
     case UsageType.PRIVATE_SPORTS_FACILITY:
     case UsageType.SHOP:
+    case UsageType.CHANGING_ROOMS:
       return others;
     default:
       throw new Error(`Shutters and blinds: usage ${String(usage)} needs the tables of its family (Annexe III Figures 34 to 47) first (REQ-024).`);

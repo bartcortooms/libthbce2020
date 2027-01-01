@@ -101,6 +101,24 @@ const USAGE_DEFINITIONS: Readonly<Record<number, RegulatoryUsageDefinition>> = {
     surfaceBasis: 'SU',
     residential: false,
   },
+  [UsageType.LIBRARY]: {
+    usage: UsageType.LIBRARY,
+    label: 'médiathèque ou bibliothèque',
+    surfaceBasis: 'SU',
+    residential: false,
+  },
+  [UsageType.DAY_NURSERY]: {
+    usage: UsageType.DAY_NURSERY,
+    label: "établissement d'accueil de la petite enfance",
+    surfaceBasis: 'SU',
+    residential: false,
+  },
+  [UsageType.CHANGING_ROOMS]: {
+    usage: UsageType.CHANGING_ROOMS,
+    label: 'vestiaires seuls',
+    surfaceBasis: 'SU',
+    residential: false,
+  },
   [UsageType.SPORTS_FACILITY]: {
     usage: UsageType.SPORTS_FACILITY,
     label: 'établissement sportif municipal ou scolaire',

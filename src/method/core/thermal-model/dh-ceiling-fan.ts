@@ -126,7 +126,7 @@ function statusFactor(status: DhFanProductStatus, quantity: 'power' | 'flow'): n
 /** ✅ Table 257, pp. 995 and 996: the part of the floor area in use by day, in a building without homes. */
 const BY_DAY: Readonly<Record<UseWithSummer, number>> = { [UsageType.OFFICE]: .7, [UsageType.PRIMARY_EDUCATION]: .85, [UsageType.SECONDARY_EDUCATION_DAY]: .75, [UsageType.HIGHER_EDUCATION]: .75,
   [UsageType.SPORTS_FACILITY]: .75, [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: .7, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: .7,
-  [UsageType.RESTAURANT_ALL_DAY]: .7, [UsageType.RESTAURANT_ONE_MEAL]: .7, [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: .7, [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: .7, [UsageType.PRIVATE_SPORTS_FACILITY]: .75, [UsageType.SHOP]: .93 };
+  [UsageType.RESTAURANT_ALL_DAY]: .7, [UsageType.RESTAURANT_ONE_MEAL]: .7, [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: .7, [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: .7, [UsageType.PRIVATE_SPORTS_FACILITY]: .75, [UsageType.SHOP]: .93, [UsageType.LIBRARY]: .75, [UsageType.DAY_NURSERY]: .728, [UsageType.CHANGING_ROOMS]: .75 };
 /** ✅ The same table, by night. 0 for every other use here: nobody is there. */
 const BY_NIGHT: Partial<Record<UseWithSummer, number>> = { [UsageType.RESTAURANT_ALL_DAY]: .7 };
 export const isFanUsage = (usage: unknown): usage is DhCeilingFanSystem['usage'] => usage === 'INDIVIDUAL_HOUSE' || usage === 'COLLECTIVE_HOUSING' || typeof usage === 'number' && Object.hasOwn(BY_DAY, usage);

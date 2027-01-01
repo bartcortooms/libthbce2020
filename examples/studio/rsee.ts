@@ -90,7 +90,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
       `Logements collectifs. Le fichier dit s’ils ont des ouvertures sur plusieurs côtés : ${infiltrationGeometry!.winterTraversant ? 'oui' : 'non'} en hiver, ${[...new Set(groups.map(group => (group.surventilationTraversant ? 'oui' : 'non')))].join(' ou ')} pour aérer en été. La méthode laisse ce choix à l’étude (annexe III, tableaux 22 et 43).`
   ),
   PERMEABILITY_DEFAULT: () =>
-    'Le fichier demande la perméabilité par défaut de la méthode, et non une valeur mesurée : 0,6 m³/(h·m²) pour une maison, 1 pour des logements collectifs et 1,7 pour des bureaux, une école, l’enseignement supérieur, un restaurant, une cantine ou un gymnase, et 3 pour un commerce (annexe III, § 5.6.3.3.3, tableau 30, AMB-572). Une valeur écrite à côté n’est pas utilisée.',
+    'Le fichier demande la perméabilité par défaut de la méthode, et non une valeur mesurée : 0,6 m³/(h·m²) pour une maison, 1 pour des logements collectifs, 3 pour un commerce et 1,7 pour les autres usages lus ici (annexe III, § 5.6.3.3.3, tableau 30, AMB-572). Une valeur écrite à côté n’est pas utilisée.',
   PROTECTION_AIR_CLASS: () =>
     'Volets ou stores dont le fichier donne la classe de passage d’air 5, celle d’une fenêtre sans protection. Ils sont calculés avec la classe la plus ouverte d’une protection, qui laisse passer 75 % de l’air une fois fermée (annexe III, tableau 40, AMB-600).',
   PERMEABILITY_SAMPLING: () =>
@@ -179,7 +179,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     ' Les numéros de ses locaux sont lus dans l’ordre des scénarios conventionnels, qu’aucun fichier n’a encore confirmé (AMB-471 et AMB-473).',
   USE_NOT_COMPARED: building =>
     (comparedOf({ building }, 'bbio')?.few ?? '') +
-    ' Aucun fichier n’a donc confirmé les numéros de ses locaux (AMB-664).',
+    ' Aucun fichier n’a donc confirmé les numéros de ses locaux (AMB-664 et AMB-666).',
   RESTAURANT_NOT_COMPARED: building =>
     (comparedOf({ building }, 'bbio')?.few ?? '') +
     ' Aucun fichier n’a donc confirmé les numéros de ses locaux (AMB-662 et AMB-663).',
@@ -265,8 +265,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
 
 const only = () =>
   L(
-    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver ou si elles ont la même hauteur. Il lit aussi des bureaux, une école, un collège, un lycée, un bâtiment d’enseignement supérieur, un restaurant, un commerce, une cantine scolaire, un gymnase ou un établissement sportif privé. Un bâtiment peut réunir plusieurs de ces usages et des logements, avec une zone par usage.',
-    'The Atelier can read a house or flats that are described as a single zone. It also reads two zones of flats, if air crosses the flats of only one of them in winter or if they have the same height. It also reads offices, a school, a building for higher education, a restaurant, a shop, a school canteen, or a municipal, school or private sports hall. One building can have several of these uses and homes, with one zone for each use.'
+    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver ou si elles ont la même hauteur. Il lit aussi des bureaux, une école, un collège, un lycée, un bâtiment d’enseignement supérieur, un restaurant, un commerce, une médiathèque, une crèche, des vestiaires, une cantine scolaire, un gymnase ou un établissement sportif privé. Un bâtiment peut réunir plusieurs de ces usages et des logements, avec une zone par usage.',
+    'The Atelier can read a house or flats that are described as a single zone. It also reads two zones of flats, if air crosses the flats of only one of them in winter or if they have the same height. It also reads offices, a school, a building for higher education, a restaurant, a shop, a library, a crèche, changing rooms, a school canteen, or a municipal, school or private sports hall. One building can have several of these uses and homes, with one zone for each use.'
   )
 type Refusal = () => [short: string, sentence: string]
 /** Why a building of a study cannot be opened: in a few words beside its row, and as the first sentence of a refusal. */

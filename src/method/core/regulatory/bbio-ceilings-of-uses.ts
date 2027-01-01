@@ -12,6 +12,7 @@ export const FIRST_PERMITS: Partial<Record<UsageType, string>> = {
   [UsageType.OFFICE]: '2022-07-01', [UsageType.PRIMARY_EDUCATION]: '2022-07-01', [UsageType.SECONDARY_EDUCATION_DAY]: '2022-07-01', [UsageType.HIGHER_EDUCATION]: '2026-05-01',
   [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: '2026-05-01', [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: '2026-05-01', [UsageType.SPORTS_FACILITY]: '2026-05-01',
   [UsageType.RESTAURANT_ALL_DAY]: '2026-05-01', [UsageType.RESTAURANT_ONE_MEAL]: '2026-05-01', [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: '2026-05-01', [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: '2026-05-01', [UsageType.PRIVATE_SPORTS_FACILITY]: '2026-05-01', [UsageType.SHOP]: '2026-05-01',
+  [UsageType.LIBRARY]: '2026-05-01', [UsageType.DAY_NURSERY]: '2026-05-01', [UsageType.CHANGING_ROOMS]: '2026-05-01',
 };
 
 const ZONES = ['H1a', 'H1b', 'H1c', 'H2a', 'H2b', 'H2c', 'H2d', 'H3'];
@@ -69,6 +70,35 @@ const ceilings: Partial<Record<UsageType, Ceiling>> = {
       '>800m': [0.5, 0.6, 0.5, 0.3, 0.4, 0.2, 0.25, 0.15],
     },
     noise: [0.1, 0.05, 0.1, 0.1, 0.15, 0.2, 0.1, 0.15],
+  },
+  // III.I.6 (AMB-666).
+  [UsageType.LIBRARY]: {
+    mean: 117,
+    geography: {
+      '<400m': [0.05, 0.2, 0.25, -0.1, 0, 0, 0.3, 0.2],
+      '400-800m': [0.2, 0.3, 0.3, 0, 0.1, 0, 0.25, 0.15],
+      '>800m': [0.4, 0.5, 0.4, 0.15, 0.3, 0.1, 0.25, 0.15],
+    },
+    noise: [0.15, 0.1, 0.1, 0.15, 0.15, 0.2, 0.1, 0.15],
+  },
+  // III.I.12 (AMB-666). The first row prints « 0, » for H2b, which is 0 in every other table of this row.
+  [UsageType.DAY_NURSERY]: {
+    mean: 139,
+    geography: {
+      '<400m': [0.1, 0.15, 0.1, 0, 0, -0.1, 0.1, 0],
+      '400-800m': [0.25, 0.3, 0.25, 0.15, 0.2, 0.05, 0.1, 0.05],
+      '>800m': [0.45, 0.5, 0.4, 0.4, 0.4, 0.25, 0.25, 0.15],
+    },
+    noise: [0.05, 0.1, 0.15, 0.1, 0.15, 0.2, 0.25, 0.3],
+  },
+  // III.I.18 (AMB-666).
+  [UsageType.CHANGING_ROOMS]: {
+    mean: 225,
+    geography: {
+      '<400m': [0.05, 0.1, 0.1, -0.05, 0, -0.1, 0, -0.1],
+      '400-800m': [0.3, 0.3, 0.25, 0.2, 0.25, 0.05, 0.1, 0],
+      '>800m': [0.55, 0.55, 0.5, 0.45, 0.5, 0.3, 0.25, 0.15],
+    },
   },
   // III.I.13 (AMB-662).
   [UsageType.RESTAURANT_ALL_DAY]: {

@@ -19,7 +19,6 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 - [Offices](offices.md)
 - [Opening the windows, and air through the envelope](openings.md)
 - [Radiators, electric heaters and heating pipes](emitters.md)
-- [Restaurants, private sports buildings and shops](other-uses.md)
 - [Results and ceilings](results.md)
 - [Shared boilers and heat networks](shared-boilers.md)
 - [Shared heat pumps](shared-heat-pumps.md)
@@ -27,6 +26,7 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 - [Solar panels](solar-panels.md)
 - [Sports halls](sports-halls.md)
 - [Teaching](teaching.md)
+- [Uses that came in 2026](other-uses.md)
 - [Walls, ground and unheated spaces](walls.md)
 - [Windows, daylight and what shades them](windows.md)
 - [Zones and groups that share their air](zones.md)
@@ -512,7 +512,9 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-659 | Ceiling fans in offices, teaching, canteens and sports halls | [Ceiling fans](fans.md#ceiling-fans) |
 | AMB-660 | Electric coils in the ventilation unit of offices and teaching | [Offices](offices.md#cep-of-offices) |
 | AMB-661 | A humidifier for winter in the ventilation unit of offices and teaching | [Offices](offices.md#cep-of-offices) |
-| AMB-662 | Restaurants and private sports buildings | [Restaurants, private sports buildings and shops](other-uses.md#bbio-dh-and-cep) |
-| AMB-663 | Restaurants and private sports buildings in a study file | [Restaurants, private sports buildings and shops](other-uses.md#in-a-study-file) |
-| AMB-664 | Shops | [Restaurants, private sports buildings and shops](other-uses.md#bbio-dh-and-cep) |
-| AMB-665 | Shops in a study file | [Restaurants, private sports buildings and shops](other-uses.md#in-a-study-file) |
+| AMB-662 | Restaurants and private sports buildings | [Uses that came in 2026](other-uses.md#bbio-dh-and-cep) |
+| AMB-663 | Restaurants and private sports buildings in a study file | [Uses that came in 2026](other-uses.md#in-a-study-file) |
+| AMB-664 | Shops | [Uses that came in 2026](other-uses.md#bbio-dh-and-cep) |
+| AMB-665 | Shops in a study file | [Uses that came in 2026](other-uses.md#in-a-study-file) |
+| AMB-666 | Libraries, crèches and changing rooms | [Uses that came in 2026](other-uses.md#bbio-dh-and-cep) |
+| AMB-667 | Libraries, crèches and changing rooms in a study file | [Uses that came in 2026](other-uses.md#in-a-study-file) |

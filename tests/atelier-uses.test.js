@@ -402,7 +402,7 @@ describe('a school with its canteen and its sports hall', () => {
     await expect(
       openStudy(whole.replaceAll('Espace_Tampon_Non_Solarise', 'Espace_Tampon_Solarise'), () => {})
     ).rejects.toThrow(/touche plusieurs usages/)
-    await expect(openStudy(whole.replace('<Usage>25<', '<Usage>20<'), () => {})).rejects.toThrow(/usage, ou plusieurs/)
+    await expect(openStudy(whole.replace('<Usage>25<', '<Usage>29<'), () => {})).rejects.toThrow(/usage, ou plusieurs/)
   })
 
   it('has the DH of each part and the Cep of the building when each has its own equipment', async () => {

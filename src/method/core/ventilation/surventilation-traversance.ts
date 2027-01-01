@@ -15,65 +15,38 @@ function groupContext(group: TraversanceGroup): string {
   return `group '${group.id}' (${group.name})`;
 }
 
+/** ✅ Table 43 (pp. 265 and 266): whether air crosses a building of each use through open windows. Flats say it themselves. */
+const TABLE_43: Partial<Record<UsageType, boolean>> = {
+  [UsageType.SINGLE_FAMILY_HOUSE]: true,
+  [UsageType.SPORTS_FACILITY]: true, [UsageType.PRIVATE_SPORTS_FACILITY]: true, [UsageType.SHOP]: true, [UsageType.CHANGING_ROOMS]: true,
+  [UsageType.OFFICE]: false, [UsageType.PRIMARY_EDUCATION]: false, [UsageType.SECONDARY_EDUCATION_DAY]: false, [UsageType.HIGHER_EDUCATION]: false,
+  [UsageType.RESTAURANT_ALL_DAY]: false, [UsageType.RESTAURANT_ONE_MEAL]: false, [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: false, [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: false,
+  [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: false, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: false, [UsageType.LIBRARY]: false, [UsageType.DAY_NURSERY]: false
+};
+
 export function resolveSurventilationTraversant(
   usage: UsageType,
   group: TraversanceGroup
 ): boolean {
   const authoredValue: unknown = group.surventilationTraversant;
   const context = groupContext(group);
-
-  switch (usage) {
-    case UsageType.SINGLE_FAMILY_HOUSE:
-      if (authoredValue !== undefined) {
-        throw new Error(
-          `Invalid authored surventilationTraversant for ${context}, usage ${usage}: ` +
-            `Table 43 conventionally fixes individual housing to true; omit the authored field.`
-        );
-      }
-      return true;
-
-    case UsageType.SPORTS_FACILITY:
-    case UsageType.PRIVATE_SPORTS_FACILITY:
-    case UsageType.SHOP:
-      if (authoredValue !== undefined) {
-        throw new Error(
-          `Invalid authored surventilationTraversant for ${context}, usage ${usage}: ` +
-            `Table 43 conventionally fixes sports facilities and shops to true; omit the authored field.`
-        );
-      }
-      return true;
-
-    case UsageType.COLLECTIVE_HOUSING:
-      if (typeof authoredValue !== 'boolean') {
-        throw new Error(
-          `Invalid or missing surventilationTraversant for collective-housing ${context}: ` +
-            `got ${String(authoredValue)} (${typeof authoredValue}). Table 43 requires an ` +
-            `explicit primitive Boolean at thermal-group scope.`
-        );
-      }
-      return authoredValue;
-
-    case UsageType.PRIMARY_EDUCATION:
-    case UsageType.SECONDARY_EDUCATION_DAY:
-    case UsageType.HIGHER_EDUCATION:
-    case UsageType.RESTAURANT_ALL_DAY:
-    case UsageType.RESTAURANT_ONE_MEAL:
-    case UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS:
-    case UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS:
-    case UsageType.SCHOOL_CANTEEN_ONE_MEAL:
-    case UsageType.SCHOOL_CANTEEN_THREE_MEALS:
-    case UsageType.OFFICE:
-      if (authoredValue !== undefined) {
-        throw new Error(
-          `Invalid authored surventilationTraversant for ${context}, usage ${usage}: ` +
-            `Table 43 conventionally fixes this usage to false; omit the authored field.`
-        );
-      }
-      return false;
-
-    default:
+  if (usage === UsageType.COLLECTIVE_HOUSING) {
+    if (typeof authoredValue !== 'boolean') {
       throw new Error(
-        `Unsupported usage ${String(usage)} for Table 43 surventilation traversance in ${context}.`
+        `Invalid or missing surventilationTraversant for collective-housing ${context}: ` +
+          `got ${String(authoredValue)} (${typeof authoredValue}). Table 43 requires an ` +
+          `explicit primitive Boolean at thermal-group scope.`
       );
+    }
+    return authoredValue;
   }
+  const fixed = TABLE_43[usage];
+  if (fixed === undefined) throw new Error(`Unsupported usage ${String(usage)} for Table 43 surventilation traversance in ${context}.`);
+  if (authoredValue !== undefined) {
+    throw new Error(
+      `Invalid authored surventilationTraversant for ${context}, usage ${usage}: ` +
+        `Table 43 conventionally fixes ${usage === UsageType.SINGLE_FAMILY_HOUSE ? 'individual housing' : 'this usage'} to ${fixed}; omit the authored field.`
+    );
+  }
+  return fixed;
 }

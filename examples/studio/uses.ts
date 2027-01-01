@@ -19,6 +19,9 @@ const codes: Record<number, Use> = {
   15: 'restaurant-seven-days',
   16: 'restaurant-six-days',
   17: 'shop',
+  6: 'library',
+  12: 'creche',
+  18: 'changing-rooms',
   25: 'sports-hall',
   26: 'canteen',
   27: 'canteen-three-meals',
@@ -40,6 +43,9 @@ const uses: readonly Use[] = [
   'restaurant-seven-days',
   'restaurant-six-days',
   'shop',
+  'library',
+  'creche',
+  'changing-rooms',
   'sports-hall',
   'private-sports'
 ]
@@ -254,6 +260,34 @@ const names: Record<Use, () => UseNames> = {
     ofArea: L('de commerce', 'of shop'),
     among: L('un commerce', 'a shop'),
     masculine: L('ce commerce', 'this shop')
+  }),
+  library: () => ({
+    title: L('Médiathèque', 'Library'),
+    the: L('la médiathèque', 'the library'),
+    of: L('de la médiathèque', 'of the library'),
+    own: L('de la médiathèque', 'of the library'),
+    inStudy: L('La médiathèque de l’étude', 'The library of the study'),
+    ofArea: L('de médiathèque', 'of library'),
+    among: L('une médiathèque', 'a library')
+  }),
+  creche: () => ({
+    title: L('Crèche', 'Crèche'),
+    the: L('la crèche', 'the crèche'),
+    of: L('de la crèche', 'of the crèche'),
+    own: L('de la crèche', 'of the crèche'),
+    inStudy: L('La crèche de l’étude', 'The crèche of the study'),
+    ofArea: L('de crèche', 'of crèche'),
+    among: L('une crèche', 'a crèche')
+  }),
+  'changing-rooms': () => ({
+    title: L('Vestiaires', 'Changing rooms'),
+    the: L('le vestiaire', 'the changing room'),
+    of: L('du vestiaire', 'of the changing room'),
+    own: L('du vestiaire', 'of the changing room'),
+    inStudy: L('Le vestiaire de l’étude', 'The changing room of the study'),
+    ofArea: L('de vestiaires', 'of changing room'),
+    among: L('des vestiaires', 'changing rooms'),
+    masculine: L('ce vestiaire', 'this changing room')
   }),
   'private-sports': () => ({
     title: L('Établissement sportif privé', 'Private sports building'),
