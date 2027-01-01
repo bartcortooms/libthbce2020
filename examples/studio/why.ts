@@ -13,6 +13,7 @@ import { climateNames } from './climates.ts'
 import { wordsFor } from './options.ts'
 import { houses } from './model.ts'
 import { placeName } from './own.ts'
+import { glazingChanged } from './pane-words.ts'
 import type { Path } from './budget.ts'
 import { isDescribed } from './house-kind.ts'
 import type { EnergyRun, Figure, HeatRun, Inputs, NeedRun, Run, Series, Setting, Use } from './types.ts'
@@ -53,10 +54,6 @@ const byNumber = (): Partial<Record<Setting, Pair>> => ({
   roof: [
     L('Avec un toit mieux isolé', 'With a better insulated roof'),
     L('Avec un toit moins bien isolé', 'With a less insulated roof')
-  ],
-  glass: [
-    L('Avec des vitrages qui isolent mieux', 'With glazing that insulates better'),
-    L('Avec des vitrages qui isolent moins bien', 'With glazing that insulates less')
   ],
   q4: [
     L('Avec une maison plus étanche', 'With a more airtight house'),
@@ -147,6 +144,7 @@ const bySetting: Partial<Record<Setting, Said>> = {
       ? L(`Avec la maison « ${name} »`, `With the house “${name}”`)
       : L('Avec ', 'With ') + buildingWords(b).this
   },
+  glass: glazingChanged,
   heat: () => L('Avec ce chauffage', 'With this heating'),
   water: () => L('Avec cette production d’eau chaude', 'With this hot-water system')
 }

@@ -1,6 +1,7 @@
 // The described house as a declaration: its shape, with the constructions and the equipment of the example house.
 import { sunspaceMade } from './plan-sunspace.ts'
-import { describedBy, garageOf, inSlopesOf, siteOf, typicalBox, typicalDoor, typicalGlazing } from './own.ts'
+import { describedBy, garageOf, inSlopesOf, paneOf, siteOf, typicalBox, typicalDoor, typicalGlazing } from './own.ts'
+import { closedBehind } from './glazing.ts'
 import { inSlope, inWall, setBackOf, typicalRoofWindow } from './own-glass.ts'
 import { junctionsOf, usual, usualOutside } from './own-junctions.ts'
 import { outsideOf } from './wall-side.ts'
@@ -25,12 +26,27 @@ function shadedBy(inputs: Inputs, id: string) {
     surfaces.pergolas?.some(({ windowIds }, i) => plan?.pergolas?.[i]?.cover !== 'none' && windowIds.includes(id))
   )
 }
+/** The glazing of this window: that of the settings, or another kind of the plan. A shutter adds the same resistance to each. */
+function glazingOf(clear: WindowType, typeId: string, inputs: Inputs) {
+  const key = paneOf(typeId),
+    pane = key && describedBy(inputs).plan?.panes?.[key],
+    { solar: sun, light: day } = typicalGlazing
+  if (!pane) return { solar: sun, light: day, own: {}, said: '', taken: 'the median of nine product lines' }
+  const { u, solar = sun, light = day } = pane
+  return {
+    solar,
+    light,
+    own: { uValue: u, ...('uValueWithPM' in clear ? { uValueWithPM: closedBehind(inputs, u) } : {}) },
+    said: ' · ' + note(`glazing ${key} of the plan: Uw = ${u}`),
+    taken: pane.solar || pane.light ? `given for glazing ${key} or assumed` : 'the median of nine product lines'
+  }
+}
 /**
  * A window of the catalogues in its place in the wall. The large windows slide and the others are casements. Beside an inside
  * corner or a fin, and under an overhang, the method wants the light of the whole product and the depth of the reveal.
  */
 function placed(clear: WindowType, opening: ShapeOpening, inputs: Inputs): WindowType {
-  const { solar, light } = typicalGlazing,
+  const { solar, light, own, said, taken } = glazingOf(clear, opening.typeId, inputs),
     { sideId, typeId, widthM, heightM, overhang, fins } = opening,
     { answers, shape } = describedBy(inputs),
     { front } = answers,
@@ -46,6 +62,7 @@ function placed(clear: WindowType, opening: ShapeOpening, inputs: Inputs): Windo
     tliSp = light * kept.light
   return {
     ...structuredClone(clear),
+    ...own,
     ...(typeId.startsWith('casement') ? { aouvMaxFraction: inputs.side / 100, openingType: 'française' } : {}),
     assembledSolarFactors: { c: parts(kept.winter), e: parts(kept.summer) },
     bareLight: { ...bareLight, tliSp, tlidSp: (bareLight.tlidSp * tliSp) / bareLight.tliSp },
@@ -53,9 +70,10 @@ function placed(clear: WindowType, opening: ShapeOpening, inputs: Inputs): Windo
     ...(under ? { underOverhang: { tlw: light, glazingToExteriorPlaneM: setBackM } } : {}),
     source:
       clear.source +
+      said +
       ' · ' +
       note(
-        `Sw = ${solar} and TLw = ${light}, the median of nine product lines, in a wall of ${wallM} m with the glazing ` +
+        `Sw = ${solar} and TLw = ${light}, ${taken}, in a wall of ${wallM} m with the glazing ` +
           `${setBackM} m behind its face (${under ? 'without correction, under an overhang or a pergola: Annexe IV §3.3.2.3.2' : 'Annexe IV, Formulas 173 to 176 and 210'})`
       ) +
       (typeId.startsWith('casement')

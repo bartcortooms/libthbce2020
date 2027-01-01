@@ -2873,6 +2873,57 @@ describe('The plan of the visitor’s house', () => {
       await close()
     }
   )
+  it.each(both)(
+    '%o in %s: gives windows a glazing of their own, and tries a better one for those alone',
+    { timeout: 180000 },
+    async (size, language) => {
+      const plan = 'e1100.n800.w1100.s800_gb0-120-240-215-0.w0-480-120-125-90.w2-150-120-125-90.w2-820-120-125-90',
+        inputs = { ...describedInputs({ width: 11, depth: 8, storeys: 'one', plan }), glass: 1.3 },
+        link = JSON.stringify(snapshot(true, { inputs, start: undefined, fig: 'bbio', near: 0, hour: null })),
+        { page, errors, close } = await visit(size, language, 'reduce', '#study=' + encodeURIComponent(link)),
+        letters = () => page.locator('.planU').allTextContents(),
+        figure = async () => Number((await value(page)).replace(',', '.'))
+      await page.locator('[data-key="correct"]').click()
+      await page.locator('[data-key="draw-plan"]').click()
+      await page.locator('[data-key="plan-opening-g1"]').focus()
+      await page.keyboard.press('Enter')
+      expect(await letters()).toEqual([])
+      await page.locator('#plan-pane-g1').selectOption('new')
+      // What the new kind is comes next, and the cursor is there.
+      await page.waitForFunction(() => document.activeElement?.id === 'plan-pane-name-B')
+      await page.locator('#plan-pane-u-B').fill('9')
+      await page.keyboard.press('Enter')
+      expect(await page.locator('.planSide [role="alert"]').innerText()).toMatch(/0[,.]7 .* 6[,.]2/)
+      await page.locator('#plan-pane-name-B').selectOption('4.5')
+      expect((await letters()).toSorted()).toEqual(['A', 'A', 'A', 'B'])
+      expect(await page.locator('[data-key="plan-opening-g1"]').getAttribute('aria-label')).toMatch(
+        /(vitrage|glazing) B/
+      )
+      // Both windows of the back wall at once.
+      await page.locator('[data-key="plan-wall-m2"]').focus()
+      await page.keyboard.press('Enter')
+      await page.locator('#plan-panes-wall').selectOption('B')
+      expect((await letters()).toSorted()).toEqual(['A', 'B', 'B', 'B'])
+      await calculated(page)
+      await sound(page, 'the plan with two kinds of glazing')
+      // On a phone this stands under the plan, once however often it is drawn.
+      expect(await page.locator('.uncounted').count()).toBe(1)
+      const old = await figure()
+      await page.locator('[data-key="plan-done"]').click()
+      await page.locator('[data-key="described"]').click()
+      if (isPhone(size[0])) await openSettings(page)
+      await openRow(page, 'glass')
+      await page.locator('#exact-glass-B').fill('1.3')
+      await calculated(page)
+      expect(await figure()).toBeLessThan(old - 1)
+      expect(await page.locator('body').innerText()).toMatch(
+        /(vitrage B qui isole mieux|glazing B that insulates better)/
+      )
+      await sound(page, 'a better glazing B on trial')
+      expect(errors).toEqual([])
+      await close()
+    }
+  )
   it(
     'lets a finger push a part of a wall, with its figures, and takes it back at once',
     { timeout: 180000 },

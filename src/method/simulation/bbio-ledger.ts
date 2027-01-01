@@ -46,13 +46,15 @@ export interface LedgerHourValues {
   hgemWK: number;
   /** Fs2 + Ftvc (W) — φsl credited on the bay path through θes. */
   glazingReemissionW: number;
-  hgesOverrideActive: boolean;
+  /** Eq. 210/211 W/K of each window in this hour, where a protection changes it. Their sum with the boxes is `hgesWK`. */
+  windowConductances: ReadonlyMap<Building['envelope']['windows'][number], number> | undefined;
   storageW: number;
 }
 
 /** Per-run provenance. The hour is emitted only after all group balances close. */
 export class BbioLedger {
   private statics = new Map<string, EnvelopeShares>();
+  private windows: Building['envelope']['windows'] = [];
   private readonly pending: LedgerHourValues[] = [];
 
   constructor(private readonly ledger: LedgerEmitter) {}
@@ -80,6 +82,7 @@ export class BbioLedger {
     const statics = new Map<string, EnvelopeShares>();
     for (const groupId of groupIds) statics.set(groupId, envelopeShares(envelope, groupId, componentsFor(groupId)));
     this.statics = statics;
+    this.windows = envelope.windows;
   }
 
   /**
@@ -221,30 +224,24 @@ export class BbioLedger {
     // Hges·(θs,moy − θe) minus the φsl = Fs2+Ftvc credit carried by θes.
     const surfaceDeltaK = values.surfaceMeanC - values.exteriorC;
     if (values.hgesWK !== 0) {
-      if (values.hgesOverrideActive) {
-        // Attribution boundary: under a current-hour Eq. 210/211 Uap
-        // override the per-bay proportions are not observable here — one
-        // honest aggregate line instead of a fake static split.
+      const { windowConductances } = values;
+      for (const bay of statics.bays) {
+        const now = bay.bayIndex === undefined ? undefined : windowConductances?.get(this.windows[bay.bayIndex]);
+        if (windowConductances !== undefined && bay.bayIndex !== undefined && now === undefined) {
+          throw new Error(`Ledger: window ${bay.id} of group ${values.groupId} has no conductance in hour ${values.hour}.`);
+        }
         line(
           'loss',
-          'window',
-          values.hgesWK * surfaceDeltaK,
-          'Annexe III Eq. 210/211 current-hour Usp/Uap bay blend (REQ-024); Eq. 341 Hges',
-          'aggregate'
+          bay.component,
+          (now ?? bay.conductanceWK) * surfaceDeltaK,
+          bay.component === 'vr-box'
+            ? 'Annexe IV §3.2.5.1 Formula 15 Uc·Ac (IN_WINDOW VR box); Eq. 341 Hges'
+            : now === undefined
+              ? 'Annexe III Eq. 210 bay term A·b_therm·Usp; Eq. 341 Hges'
+              : 'Annexe III Eq. 210/211 current-hour Usp/Uap bay blend (REQ-024); Eq. 341 Hges',
+          'direct',
+          { componentId: bay.id, bayIndex: bay.bayIndex, orientation: bay.orientation }
         );
-      } else {
-        for (const bay of statics.bays) {
-          line(
-            'loss',
-            bay.component,
-            bay.conductanceWK * surfaceDeltaK,
-            bay.component === 'vr-box'
-              ? 'Annexe IV §3.2.5.1 Formula 15 Uc·Ac (IN_WINDOW VR box); Eq. 341 Hges'
-              : 'Annexe III Eq. 210 bay term A·b_therm·Usp; Eq. 341 Hges',
-            'direct',
-            { componentId: bay.id, bayIndex: bay.bayIndex, orientation: bay.orientation }
-          );
-        }
       }
     }
       line(

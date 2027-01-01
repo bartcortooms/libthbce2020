@@ -30,7 +30,7 @@ import { slabM, soilOn, soilTrouble } from './plan-soil.ts'
 import { beyond, lowerFacts, upperTrouble } from './plan-upper.ts'
 import { kindName, spotName } from './plan-words.ts'
 import { L, n } from './i18n.ts'
-import { answerName, checkNumber, checkWord, inRange, unknown, unreadable } from './wrong-setting.ts'
+import { answerName, checkNumber, checkWord, inRange, unknown, unreadable, WrongSetting } from './wrong-setting.ts'
 import { airLimits } from './air-living.ts'
 import { groundTrouble, groundValues } from './ground-values.ts'
 import { mostLiving, roomsBy, usualLiving } from './rooms.ts'
@@ -42,8 +42,8 @@ import type {
   ShapeSide,
   ShapeSurfaces
 } from '../../dist/index.js'
+import type { Floor, Level, Opening, PaneKey, Plan as DrawnPlan, XY } from './plan-house.ts'
 import type { GroundAnswers } from './ground-values.ts'
-import type { Floor, Level, Opening, Plan as DrawnPlan, XY } from './plan-house.ts'
 import type { LowerFacts } from './plan-upper.ts'
 import type { Inputs, Zone } from './types.ts'
 
@@ -298,7 +298,9 @@ const isPartly = (value: unknown) =>
 function isPlan(text: unknown) {
   try {
     return typeof text === 'string' && planText(readPlan(text)) === text
-  } catch {
+  } catch (error) {
+    // A value of its glazing is named as one of the settings is.
+    if (error instanceof WrongSetting) throw error
     return false
   }
 }
@@ -682,12 +684,12 @@ function span(floor: Floor, { id, wall, level, at, w }: Opening) {
   return { startM: at + from, widthM: w - from - to }
 }
 const asWindow = (floor: Floor, up: boolean, opening: Opening): ShapeOpening => {
-  const { id, wall, kind, h, sill, shades } = opening,
+  const { id, wall, kind, h, sill, shades, pane } = opening,
     i = indexOf(floor, wall)
   return {
     id,
     sideId: idOf(floor, i, up),
-    typeId: (kind === 'bay' ? 'clear' : 'casement') + (inner(floor, i) ? '-corner' : ''),
+    typeId: (kind === 'bay' ? 'clear' : 'casement') + (pane ? '-' + pane : '') + (inner(floor, i) ? '-corner' : ''),
     ...span(floor, opening),
     sillM: sill,
     heightM: sill + h > cm(sill + h) ? h - 1e-9 : h,
@@ -1006,6 +1008,8 @@ const roofOf = (
             : {})
         }
       : { kind: 'FLAT' }
+/** The other kind of glazing in the name of a window type, if it has one. */
+export const paneOf = (typeId: string) => /-([BC])(?:-|$)/.exec(typeId)?.[1] as PaneKey | undefined
 /** The windows in the slopes of a described house. */
 export const inSlopesOf = ({ roof }: HouseShape) => (roof.kind === 'HEATED_GABLE' ? (roof.windows ?? []) : [])
 /** The described house as a shape of the library. */

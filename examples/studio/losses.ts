@@ -99,7 +99,7 @@ const named = [
   ...(['roofStep', 'garageEdge', 'garageCeilingEdge', 'sunspaceEdge'] as const),
   ...(['partyWallCorner', 'partyWallRecess', 'partyWallStep'] as const)
 ]
-/** How wide a strip of window loses as much as each junction: ψ over the mean Uw of the house. */
+/** How wide a strip of window loses as much as each junction: ψ over the mean Uw of the house, by area. */
 function seamsOf({ shape, envelope }: ShapedHouse): Seams {
   const { windowTypes, junctions } = envelope,
     bays = shape.levels
