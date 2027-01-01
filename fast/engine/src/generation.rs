@@ -388,6 +388,7 @@ impl<'a> Running<'a> {
         let cold_season = cooler.as_ref().is_some_and(|c| c.asks.season);
         let summer = cold_season && rules.cooling_air == CoolingAir::Counts;
         let from = |source: Option<usize>, sources: &[Source]| source.map_or(o.theta_e, |s| sources[s].theta);
+        let full = |source: Option<usize>, sources: &[Source], table: &Table, aval: f64| source.map_or_else(|| table.full_load(o.theta_e, aval), |s| sources[s].full_load(table, aval));
         let mut first_load = Load { left: 1.0, does: [true, false, cooler.is_some()], season: [season, cold_season], ..Default::default() };
         self.year.hours_of_season += season as u32;
 
@@ -470,10 +471,11 @@ impl<'a> Running<'a> {
                     out.electricity[1] += tanks * (q + tank.end([q, 0.0, 0.0, 0.0]));
                 }
                 WaterBy::OwnPump(tank, exchanger, m, source) => {
-                    let am = from(source.map(|s| s.0), sources);
+                    let at = source.map(|s| s.0);
+                    let am = from(at, sources);
                     let t = tank.at_exchanger(exchanger.zone, exchanger.height);
-                    let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, m.table.full_load(am, t).1, tank.data.litres) } else { t };
-                    let m = in_an_hour(rules, &m.part, &m.limits, m.table.full_load(am, aval), am, aval, tank_heat, true, 1.0)?;
+                    let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, full(at, sources, &m.table, t).1, tank.data.litres) } else { t };
+                    let m = in_an_hour(rules, &m.part, &m.limits, full(at, sources, &m.table, aval), am, aval, tank_heat, true, 1.0)?;
                     if let Some((s, nominal)) = *source {
                         sources[s].loads.push(Load { nominal: tanks * nominal, does: [false, true, false], water: m.tau, left: 1.0 - m.tau, into: -tanks * m.taken, ..Default::default() });
                     }
@@ -488,8 +490,8 @@ impl<'a> Running<'a> {
                     let Some((Heater::Pump(first, source), _)) = self.g.heaters.first() else { return Err("building: the first heater has no heat pump".into()) };
                     let am = from(*source, sources);
                     let t = tank.at_exchanger(exchanger.zone, exchanger.height);
-                    let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, table.full_load(am, t).1, tank.data.litres) } else { t };
-                    let m = hot_water_first(first.part.w_aux, limits, table.full_load(am, aval), am, aval, tank_heat, season || cold_season && rules.water_alone == WaterAlone::NeitherSeason);
+                    let aval = if tank_heat > 0.0 { exchanger.water(rules, t, tank_heat, full(*source, sources, table, t).1, tank.data.litres) } else { t };
+                    let m = hot_water_first(first.part.w_aux, limits, full(*source, sources, table, aval), am, aval, tank_heat, season || cold_season && rules.water_alone == WaterAlone::NeitherSeason);
                     free = if rules.water_time == WaterTime::Closest && self.calc == Calc::ThC { (1.0 - m.tau * self.g.machines_for_a_tank).max(0.0) } else { 1.0 - m.tau };
                     first_load = Load { does: [true, true, first_load.does[2]], water: m.tau, left: free, into: -m.taken, ..first_load };
                     out.electricity[1] += m.q_cons + tank.end([m.q_fou, 0.0, 0.0, 0.0]);

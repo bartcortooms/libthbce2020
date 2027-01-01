@@ -5,7 +5,7 @@ mod common;
 use common::read;
 use std::collections::BTreeMap;
 use thbce::ground::GroundPump;
-use thbce::source::{through_the_exchanger, Flows, GroundWaterExchanger, Load, Source, SourceKind};
+use thbce::source::{through_the_exchanger, Drawn, Flows, GroundWaterExchanger, Load, Source, SourceKind, StaleAirSource};
 use thbce::{air::*, air_systems::{self, ColdCoil as FreshCold, Terminal, WarmCoil}, air_units::{coil as active_coil, fresh_air, supply_air, Active, FreshControl}, balanced::*, bbio::*, boiler::*, calendar, fans::*, flat_building_dh::{SharedPipes, SharedTaps}, climate::{self, Sun}, common_parts::*, generation::{temperature_of_the_cold, ColdBy, Cooler, SharedCold, Loop, LoopKind, Outside}, emitters::*, envelope::*, heat_network::Substation, heat_pump::*, house, json::Json, lighting, openings::*, pipes::*, plant::Place, room::*, rules::*, schedule::*, seasons::*, shutter_tables::*, shutters::*, solar::*, storage::*, summer::*, sunspace::{heated_side, Blinds, Face, Neighbour, Outdoors, State as SpaceState, Sunspace}, table_78::ROOMS, tank::*, usage::{of_homes, Use}, ventilation::*};
 
 enum Stop {
@@ -714,8 +714,35 @@ fn emitter(g: &G, _: &Rules) -> Out {
     Ok(vec![("Rat_eff_ch", s), ("P_em_eq_ch", v(e.p_em)), ("P_sd_eq_ch", v(e.p_sd)), ("delta_vt_eq_ch", v(e.delta_vt)), ("delta_vs_eq_ch", v(e.delta_vs)), ("delta_presence_eq_ch", v(e.delta_presence))])
 }
 
+/// Several groups on one fan, as the source of a heat pump counts them. Each stands as a system of its own, for its own `b`.
+fn fan_of_groups(g: &G) -> Out {
+    let [spec, cond, area, inside, r, b, theta, omega] = ["q_spec_repris", "q_repris_cond", "A_cond_rep", "Ratfuitevc", "R_rep", "b", "theta_i_fin", "omega_i_fin"].map(|k| g.l(k));
+    only(cond.iter().all(|q| *q < 0.0), "a group without air")?;
+    let dugd = g.l("Dugd").into_iter().fold(0.0, f64::max);
+    let power = if g.n("i_rafnoc_active") == 1.0 { g.n("P_vent_rafnoc_rep") } else { (g.n("Pventpointe") * dugd + g.n("Pventbase") * (168.0 - dugd)) / 168.0 };
+    let all = (0..cond.len()).map(|k| {
+        let side = air_systems::Side { area: area[k], inside: inside[k], ..Default::default() };
+        (Drawn { system: k, r_ducts: r[k], b: b[k], fan: [0.0; 3] }, if k == 0 { power } else { 0.0 }, std::iter::once((-spec[k], -cond[k], side.conductance(r[k]), theta[k], omega[k])))
+    });
+    let (t, m) = StaleAirSource::hour(all, g.n("theta_ext"));
+    Ok(vec![("T_air_extrait", v(t)), ("q_m_air_extrait", v(m))])
+}
+/// Only where the air is the limit: the engine keeps the smaller of the two at once (Eq. 1291).
+fn air_limit(g: &G, _: &Rules) -> Out {
+    only(g.w("service") != "cooling", "a machine that cools with stale air")?;
+    let brut = g.n("Pfou_pc_brut");
+    let (_, y) = limited_by_air((g.n("Pabs_pc"), brut), (g.n("theta_amont"), g.n("q_m_air_extrait") / g.n("R_dim")), g.n("T_air_lim"));
+    only(y < brut, "the machine is the limit, and not the air")?;
+    Ok(vec![("Pfou_source_amont_maxi", v(y))])
+}
 fn fan(g: &G, _: &Rules) -> Out {
-    only(g.len("q_repris_cond") == 1 && g.n("i_rafnoc_active") == 0.0, "more than one group, or more air at night")?;
+    if g.len("q_repris_cond") == 0 {
+        return Err(Refused("no groups".into()));
+    }
+    if g.len("q_repris_cond") > 1 {
+        return fan_of_groups(g);
+    }
+    only(g.n("i_rafnoc_active") == 0.0, "more air at night")?;
     only(g.n("q_spec_repris_systems") == g.n("q_spec_repris"), "more than one system")?;
     if g.l("Dugd").is_empty() {
         return Err(Refused("no outlets".into()));
@@ -1775,7 +1802,7 @@ fn vectors() {
         ("shutter-closing", shutter), ("venetian-blinds", venetian), ("window-factors", window_factors), ("shutter-automation", automation), ("window-opening", opening), ("window-airflow", airflow), ("buffer-space-heated-side", warm_side), ("glazed-buffer-space-control", space_control), ("glazed-buffer-space", space_balance), ("zone-wind-leaks", leaks),
         ("zone-air-balance", balance), ("imaginary-hall", hall), ("bbio-ventilation-flows", bbio_flows), ("monthly-needs-of-a-group", month), ("bbio-of-a-group", group_year), ("bbio-of-a-zone-or-building", building), ("group-gains", gains), ("occupants-and-internal-gains", people), ("artificial-lighting", lamps), ("artificial-lighting-of-other-uses", other_lamps), ("rooms-and-lamps-of-other-uses", rooms_and_lamps), ("zone-schedules", zone_hour), ("legal-time", time),
         ("occupancy-for-shutters", occupancy), ("season-running-sums", sums), ("season-of-the-day", season), ("long-heat-storage", capacity), ("summer-comfort-limit", comfort),
-        ("bbio-ventilation", blown), ("water-balance-of-a-group", moisture), ("water-balance-with-drying", drying), ("cooling-coils-of-the-emitters", coil), ("extract-ventilation-of-a-dwelling", extract), ("balanced-ventilation-of-a-dwelling", balanced), ("extract-fan", fan),
+        ("bbio-ventilation", blown), ("water-balance-of-a-group", moisture), ("water-balance-with-drying", drying), ("cooling-coils-of-the-emitters", coil), ("extract-ventilation-of-a-dwelling", extract), ("balanced-ventilation-of-a-dwelling", balanced), ("extract-fan", fan), ("heat-pump-extract-air-limit", air_limit),
         ("equivalent-emitter-of-a-group", emitter), ("hot-water-taps", taps), ("hot-water-needs", water), ("hot-water-pipes-of-a-group", tap_pipes), ("restart-of-heating", again),
         ("temperatures-of-the-heating-pipes", heating_water), ("losses-of-the-heating-pipes", heating_losses), ("pipes-between-groups", shared), ("temperature-of-a-generation", gen_temperature),
         ("heat-pump-performance-table", table), ("cooling-machine-performance-table", cold_table), ("heat-pump-part-load-data", part), ("heat-pump-in-an-hour", hour_of_pump), ("heat-pump-hot-water-before-heating", water_first),

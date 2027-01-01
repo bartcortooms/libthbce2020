@@ -652,7 +652,7 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<DhBuilding> {
     let tapped: Vec<bool> = own().map(|h| !matches!(h, Heaters::Own { equipment, .. } if !matches!(equipment.water, WaterSource::Instant(_)))).collect();
     let mut on = Vec::new();
     let generations = if r.at < r.v.len() { r.many(1000, |r| generation(r, &piped, &tapped, &mut heated, &mut watered, &mut systems, &mut on))? } else { Vec::new() };
-    let sources = sources(r, &on)?;
+    let sources = sources(r, &on, &zones.iter().flat_map(|z| &z.systems).collect::<Vec<_>>())?;
     if zones.iter().flat_map(|z| &z.systems).zip(&systems).any(|(s, x)| s.handler.as_ref().is_some_and(|h| h.warm.is_some()) && !x.1) {
         return Err("building: the warm coil of a ventilation unit has no pipes".into());
     }
@@ -859,6 +859,9 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
         })
         .collect();
     let mut sources = building.sources.clone();
+    // For stale air under heat pumps: the rooms at the end of the hour before, and the systems with stronger ventilation.
+    let on_air = sources.iter().any(|s| s.air.is_some());
+    let (mut rooms_before, mut extra_now) = (Vec::new(), vec![false; asks.len()]);
     for (g, rho) in systems.iter_mut().flatten().flat_map(|s| &mut s.groups).zip(rho) {
         g.rho = *rho;
     }
@@ -886,7 +889,12 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
         for g in &mut gs {
             g.seasons(i)?;
         }
+        if on_air {
+            rooms_before.clear();
+            rooms_before.extend(gs.iter().map(Group::air));
+        }
         walk.hour(x, i, &mut gs, &mut plants, |place, a| {
+            extra_now[place] = a.extra;
             for (n, yes) in out.systems[place].iter_mut().zip([a.runs, a.past, a.extra]) {
                 *n += yes as u32;
             }
@@ -941,6 +949,10 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
         // The generations, with their pipes. Without a cooler nothing else stands on a source.
         for (s, source) in sources.iter_mut().enumerate() {
             let season = makers.iter().any(|m| m.stands_on(s) && m.may_heat(&gs));
+            source.breathes(air.t_e, &rooms_before, |place| {
+                let (first, system) = walk.system(x, place);
+                (first, system, x.rooms[first].usage.schedule.slots[i].i_vent > 0.0, extra_now[place])
+            });
             source.begin(x.hours[i].imois as usize, [season, false])?;
         }
         for m in &mut makers {

@@ -1092,6 +1092,88 @@ fn a_sunspace_before_flats_on_one_generation() {
     }
 }
 
+/// The stale air of homes that one extract fan serves, as the last list but one of the building. The fan has the mean power of its week (Eq. 641), and each home the outlets of `known_air`.
+fn homes_on_stale_air(rooms: &Rooms, behind: &[f64], n: usize, generations: &[f64], machines: f64) -> Vec<f64> {
+    let group = joined(&[&[0.0], &rooms.inlets, &rooms.part, &rooms.emitter, &[0.0, -9.5], behind, &[0.0; 2]]);
+    let (_, outlets, fan) = known_air();
+    let size = n as f64;
+    // 14 hours a week at the high flow.
+    let mean = (fan[1] * 14.0 + fan[0] * (168.0 - 14.0)) / 168.0;
+    let served: Vec<Vec<f64>> = (0..n).map(|k| joined(&[&[k as f64, 3.0, 0.0, 0.0], &listed(&outlets)])).collect();
+    let system = joined(&[&[1.0, 0.0, 0.0, 0.0], &listed(&served), &[size * fan[0], size * fan[1], 0.0]]);
+    let source = if generations.len() > 1 { vec![1.0, 5.0, 1.0, 0.0, 0.6, 1.0, size * mean, size * mean, 0.0, machines, 5.0] } else { vec![0.0] };
+    joined(&[&[VERSION, 1.0, 1.0, 0.0, 1.0, 0.0, 100.0, 0.3], &listed(&vec![group; n]), &system, generations, &[0.0; 4], &[0.0], &[600.0, 1250.0].repeat(n), &[0.0; 3], &source])
+}
+
+/// A water heater on the stale air (p. 929) as equipment of one home, and as a generation on the stale air of the building. Two homes on one fan, with a tank and a machine each that share the air, are twice one.
+#[test]
+fn hot_water_from_the_stale_air_of_several_homes() {
+    let mut s = conventional();
+    let rooms = Rooms::of(&s);
+    let (_, mut first, _) = two_kinds_of_water_heater();
+    // The ducts of 120 m² in place of 100: 5 % of that in m², and the leaks go with it. Flows out of the rooms and through the fan, and m² of duct outside.
+    let (q, leak) = (first[23], 4.0 * (first[24] - first[23]) / 3.0);
+    let leaks = 0.2 * leak;
+    first[23] = q + 0.25 * leaks;
+    first[24] += leaks;
+    first[25] *= 1.2;
+    // The tank, its exchanger, the flag with seven numbers of the air, and the machine.
+    let (water, tank, machine) = (&first[1..7], &first[10..22], &first[30..121]);
+    assert_eq!((first[9], first[22], first[29]), (1.0, 1.0, 5.0));
+    let heaters = [3.0, 9000.0];
+    let own = joined(&[&[1.0, 1.0, 1.0], &first[..121], &heaters, &[0.0]]);
+    let behind = joined(&[&[1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 1.0], &heaters, &[0.0], &[water[0]], &water[2..]]);
+    let generation = |n: usize| {
+        let groups: Vec<f64> = (0..n).map(|k| k as f64).collect();
+        let equal: &[f64] = if n > 1 { &[8.0, 2.0] } else { &[] };
+        joined(&[&[1.0, 1.0, 0.0, 0.0, 1.0, n as f64], &groups, &[0.0; 8], equal, &[7.0, 0.0, 5.0, 500.0], tank, machine, &[0.0, 0.0]])
+    };
+    let of = |behind: &[f64], n: usize, g: &[f64], machines: f64| homes_on_stale_air(&rooms, behind, n, g, machines);
+    let [alone, single, twins, greedy] = [of(&own, 1, &[0.0], 1.0), of(&behind, 1, &generation(1), 1.0), of(&behind, 2, &generation(2), 2.0), of(&behind, 2, &generation(2), 1.0)].map(|v| s.run(&v));
+    println!("hot water from stale air: {alone:?} {single:?}, with all the air for each {}", greedy[5]);
+    for k in (0..28).filter(|k| *k != 2) {
+        near(single[k], alone[k], 1e-9);
+        near(twins[k], single[k], 1e-9);
+    }
+    assert!(alone[5] > 1.0 && greedy[5] != twins[5]);
+}
+
+/// The heat pump for the rooms and the tank on the stale air. With a table that says the same at every temperature of the air it is the machine outdoors. With its own table it meets air of 20 °C, and uses less.
+/// Its hot water may have the table from stale air, whose flow limits it, and its rooms that of sheet 16.6.
+#[test]
+fn rooms_and_hot_water_from_the_stale_air() {
+    let mut s = conventional();
+    let rooms = Rooms::of(&s);
+    let home = home_with_a_heat_pump();
+    let behind = joined(&[&[0.0, 0.0], &home.pipes, &home.taps]);
+    // In the generation: the kind of the hot water, its table of 7 rows, the kind of the first heater, and its table of 5.
+    let g = &home.generation;
+    let heater = g.len() - 3 - 25 * 2 - 4 - 3 - 1;
+    let tank = [200.0, 1.4, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 1.0, 0.3, 1200.0];
+    let water = g.windows(12).position(|x| x == tank).unwrap();
+    assert_eq!((g[water - 1], g[heater], g[heater - 1]), (2.0, 2.0, 6900.0));
+    let flat = |t: &[f64], columns: usize| t.chunks(5).flat_map(|r| vec![r[2]; columns]).collect::<Vec<f64>>();
+    let build = |on: Option<[f64; 2]>, same: bool| {
+        let [wet, warm] = on.unwrap_or([4.0; 2]);
+        let columns = if wet > 4.0 { 6 } else { 5 };
+        let (w, h) = (&g[water + 12..water + 82], &g[heater + 1..heater + 51]);
+        let (w, h) = (if same { flat(w, columns) } else { w.to_vec() }, if same { flat(h, 5) } else { h.to_vec() });
+        let (a, b) = if on.is_some() { (vec![6.0, wet], vec![4.0, 0.0, warm]) } else { (vec![2.0], vec![2.0]) };
+        joined(&[&g[..water - 1], &a, &tank, &w, &g[water + 82..heater], &b, &h, &g[heater + 51..]])
+    };
+    let mut run = |on, same| s.run(&homes_on_stale_air(&rooms, &behind, 1, &build(on, same), 1.0));
+    let [outdoors, stale, limited, of_16_6, real, better] = [run(None, true), run(Some([4.0; 2]), true), run(Some([5.0, 4.0]), true), run(Some([6.0; 2]), true), run(None, false), run(Some([4.0; 2]), false)];
+    println!("rooms and water from stale air: {:?} {:?} {:?}", &limited[3..6], &real[3..6], &better[3..6]);
+    for k in 0..28 {
+        near(stale[k], outdoors[k], 1e-9);
+        near(of_16_6[k], outdoors[k], 1e-9);
+    }
+    assert!(better[3] < real[3] && better[5] < real[5]);
+    assert!(limited[5] != stale[5]);
+    let v = homes_on_stale_air(&rooms, &behind, 1, &build(Some([4.0, 5.0]), true), 1.0);
+    s.refused(&v, "sheet 16.6");
+}
+
 /// A heat pump that never works, as it needs 60 °C outdoors, and a boiler behind it that warms the whole tank: that is the boiler alone.
 #[test]
 fn a_boiler_behind_nothing() {
