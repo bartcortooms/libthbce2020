@@ -1,4 +1,4 @@
-/** REQ-024: bounded Th-D manual volet or roller blind of a home, an office or a school as PM1; no PM2. */
+/** REQ-024: bounded Th-D manual volet or roller blind of a home, an office or a school as PM1. */
 import { hasSummer, isHome } from '../internal-gains/use-scenarios.js';
 import { HOURS_PER_YEAR } from '../calendar/conventional-calendar.js';
 import { SimulationMode } from '../modes/types.js';
@@ -14,7 +14,8 @@ export interface DhManualShutterInput {
   readonly pmType: 'volet' | 'store_enroulable';
   readonly gpmControl: 'manual';
   readonly pmMotorized: boolean;
-  readonly hasSecondPM: false;
+  /** The screen against glare. It changes how people use the first protection, but not after a hot day of the adaptive period (Eq. 201). */
+  readonly hasSecondPM: boolean;
   /** Eq176: incident illuminance after any buffer reduction, lux. */
   readonly etpLux: number;
   readonly ioccGpm: IoccGpm;
@@ -48,8 +49,8 @@ const hotNight = ({ pmType, usage }: DhManualShutterInput, ordinary: number): nu
 export function computeDhManualShutterRprot(input: DhManualShutterInput): ManualGpmResult {
   if (!input || input.mode !== SimulationMode.TH_D || !(isHome(input.usage) || hasSummer(input.usage)) ||
       (input.pmType !== 'volet' && input.pmType !== 'store_enroulable') || input.gpmControl !== 'manual' ||
-      typeof input.pmMotorized !== 'boolean' || input.hasSecondPM !== false) {
-    throw new Error('DH manual shutters require Th-D, a home, an office or teaching, a manual volet or roller blind as PM1 with explicit motorization and explicit PM2 absence.');
+      typeof input.pmMotorized !== 'boolean' || typeof input.hasSecondPM !== 'boolean') {
+    throw new Error('DH manual shutters require Th-D, a home, an office or teaching, a manual volet or roller blind as PM1 with explicit motorization and an explicit PM2 or none.');
   }
   if (!Number.isFinite(input.etpLux) || input.etpLux < 0) throw new Error('DH shutter Etp must be finite nonnegative lux.');
   if (input.ioccGpm !== -1 && input.ioccGpm !== 0 && input.ioccGpm !== 1) {
@@ -80,7 +81,7 @@ export function computeDhManualShutterRprot(input: DhManualShutterInput): Manual
   // adaptive period must never manufacture a summer row or change Eclman.
   const threshold = baseline.occ.Eclman[key];
   const rprotOccupiedShare = jour
-    ? (input.etpLux >= threshold ? 1 : base + (1 - base) * input.etpLux / threshold)
+    ? input.hasSecondPM && !modified ? baseline.occ.RprotWithPm2[key] : (input.etpLux >= threshold ? 1 : base + (1 - base) * input.etpLux / threshold)
     : (modified ? hotNight(input, occupiedNight) : occupiedNight);
   const rprotUnoccupiedShare = jour
     ? (modified ? Math.max(daytimeMinimum, baseline.inocc.RprotDay[key]) : baseline.inocc.RprotDay[key])

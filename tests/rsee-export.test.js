@@ -82,7 +82,8 @@ describe('writing a study file', () => {
 
   it('writes a file it has read, controller settings and buffer spaces included', () => {
     const settings = { eclimAutoLux: 15000, tophLimHighC: 25, tophLimLowC: 23 }
-    const first = importRsee(syntheticRsee({ buildings: [{ exact: true }] }), { automaticProtection: settings }).declaration
+    const first = importRsee(syntheticRsee({ buildings: [{ exact: true }] }).replace('<PM2>0<', '<PM2>1<'), { automaticProtection: settings }).declaration
+    expect(first.building.envelope.windows[0].hasSecondPM).toBe(true)
     const { building } = reopen(exportRsee(first).xml, first).declaration
     const plain = part => JSON.parse(JSON.stringify(part, (key, value) => ['id', 'name', 'groupId', 'groupIds', 'bufferId'].includes(key) ? undefined : value))
     expect(plain(building.envelope)).toEqual(plain(first.building.envelope))

@@ -23,7 +23,7 @@ import { hours } from '../utils/units.js';
 import { calculateThermalBridgeRadiationByGroup, calculateDhThermalBridgeRadiationByGroup, describeThermalBridgeRadiation, type DescribeBridge } from '../core/solar/thermal-bridge-radiation.js';
 import { SimulationMode } from '../core/modes/types.js';
 import { computeDhManualShutterRprot } from '../core/solar/dh-manual-shutter.js';
-import { hasVenetianControl, isSupportedShutter } from '../core/solar/shutter-support.js';
+import { hasVenetianControl, isSupportedShutter, isSecondProtectionKnown } from '../core/solar/shutter-support.js';
 import type { DhAdaptiveComfortHour } from '../indicators/dh/comfort-inputs.js';
 /**
  * Module integration for annual simulation
@@ -40,7 +40,7 @@ import type { DhAdaptiveComfortHour } from '../indicators/dh/comfort-inputs.js';
    by the admitted mode-specific Th-B/Th-C/Th-D paths.
  - Th-D unprotected bays require explicit e components (Eq.224); opaque/bridge
    c/e selection consumes the same-hour adaptive-climate record (Eqs.291/302).
- - PM2: Luminous‑only diagnostic via computeRprot2LuminousOnly (no thermal effect).
+ - PM2: a screen against glare, which changes the light alone (§5.9.3.5).
  - Hges override: When a window declares assembled uValueWithPM (Uap), the
    direct Eq. 210/211 group Hges is exposed through a typed integrator map.
 */
@@ -149,13 +149,13 @@ import {
   resolveNonSolarizedBufferBays,
   resolveWindowBTherm,
 } from '../core/thermal-model/envelope-transmission-adapter.js';
-import { computeRprot2LuminousOnly } from '../core/solar/gpm-pm2.js';
-import { blindFamilyOf, secondBlindLimit, type UsageWithBlinds } from '../core/solar/gpm-families.js';
+import { screenAgainstGlare } from '../core/solar/gpm-pm2.js';
+import { blindFamilyOf, type UsageWithBlinds } from '../core/solar/gpm-families.js';
 import {
   computeManualRprot,
   computeAutoRprot,
   computeAutoVenetianRprot,
-  resolveSaisonKey,
+  isHotAdaptiveDay,
   IoccGpm,
   SaisonGpm,
   type AutoGpmThermalState,
@@ -952,8 +952,8 @@ export class ModuleIntegrator {
       const context = `Bay '${window.id}': Th-D solar mobile-protection`;
       const venetian = window.pmType === 'store_venitien';
       if (zone === undefined || !(isHome(zone.usage) || hasSummer(zone.usage)) ||
-          window.hasSecondPM !== false || !(venetian ? hasVenetianControl(window) : isSupportedShutter(window))) {
-        throw new Error(`${context} supports only a shutter, roller blind or Venetian blind of a home, an office or teaching, with a complete control, as PM1, with explicit no PM2.`);
+          !isSecondProtectionKnown(window) || !(venetian ? hasVenetianControl(window) : isSupportedShutter(window))) {
+        throw new Error(`${context} supports only a shutter, roller blind or Venetian blind of a home, an office or teaching, with a complete control, as PM1, and an explicit PM2 or none.`);
       }
       requireBayOpeningFraction(window.aouvMaxFraction, context);
       validateProtectedPmAirPassageDeclaration(window, context);
@@ -983,14 +983,14 @@ export class ModuleIntegrator {
     prepareManualVenetianThDOptics(window.manualVenetianOpticsThD);
   }
 
-  /** A protected bay needs a second protection excluded and every value that its closed part uses. */
+  /** A protected bay needs its second protection declared or excluded, and every value that its closed part uses. */
   private checkProtectedBay(window: Window, buffer: NonSolarizedBufferBayBoundary | undefined, context: string): void {
+    if (window.hasSecondPM === true && window.pmType === undefined) {
+      throw new Error(`${context}: a screen against glare (hasSecondPM) comes beside a shutter or blind (pmType). Annexe III has no limit of light for it alone (p. 215).`);
+    }
     if ((this.mode === CalculationMode.TH_B || window.pmType === 'store_venitien') && window.pmType !== undefined) {
-      if (window.hasSecondPM !== false) {
-        throw new Error(
-          `${context}: supported PM1 runtime requires hasSecondPM=false explicitly; ` +
-            'PM2 has separate Eq. 234 luminous semantics.'
-        );
+      if (!isSecondProtectionKnown(window)) {
+        throw new Error(`${context}: say with hasSecondPM whether the bay has a second protection against glare.`);
       }
       if (window.uValueWithPM === undefined) {
         throw new Error(
@@ -1341,8 +1341,8 @@ export class ModuleIntegrator {
           }
           let venetianOptics: ReturnType<typeof resolveManualVenetianOptics> | undefined;
           if (window.pmType === 'store_venitien') {
-            if (!hasVenetianControl(window) || window.hasSecondPM !== false || window.inclination !== 90) {
-              throw new Error(`${thBSolarContext}: a Venetian blind requires a complete control (by hand, or automatic with its clock and the limits that Table 33 gives no value for), explicit PM2=false and a vertical bay.`);
+            if (!hasVenetianControl(window) || !isSecondProtectionKnown(window) || window.inclination !== 90) {
+              throw new Error(`${thBSolarContext}: a Venetian blind requires a complete control (by hand, or automatic with its clock and the limits that Table 33 gives no value for), an explicit PM2 or none, and a vertical bay.`);
             }
             if (window.baySolar?.exposure !== 'EXTERIOR_AIR' || window.nonSolarizedBuffer !== undefined ||
                 this.building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(window.id))) {
@@ -1397,9 +1397,9 @@ export class ModuleIntegrator {
           }
 
           let rprot = 0; // Aggregated Rprot,b; 0 = no protection mobile declared
-          // REQ-028: Rprot2,b — 2nd (anti-glare) protection closure over the
-          // unshaded part of PM1, luminous-only (§5.9.3.5); 0 when absent.
-          let rprot2Lum = 0;
+          // REQ-028: Rprot2,b — the part of the bay behind the 2nd protection against
+          // glare, luminous-only (§5.9.3.5); 0 when absent.
+          let behindSecond = 0;
           // Automatic-management shares for the Hges Eq. 211 split (manual
           // management and unshaded windows leave this undefined and use the
           // aggregate-Rprot Eq. 210 path).
@@ -1457,28 +1457,29 @@ export class ModuleIntegrator {
             // Vvent,c = Cvent × Vent (§3.2.3.8, Cvent = 0.9 conventional)
             const vventC = CVENT_LOCAL_WIND_CORRECTION * getRawValue(weather.windSpeed);
 
-            let jour: boolean;
+            /** part_GPM and the share of it that the first protection leaves bare. */
+            let bareToPeople: number;
             if (this.mode === CalculationMode.TH_D && window.gpmControl === 'manual') {
               let gpm: ManualGpmResult;
               if (window.pmType === 'store_venitien') {
                 // ✅ Eq205/Table34 uses the actual D adaptive flag, no Type-PM3 hot gate.
                 gpm = computeManualRprot({ pmType: 'store_venitien', mode: CalculationMode.TH_D,
                   usage: zone.usage as UsageWithBlinds,
-                  hasSecondPM: false, etpLux, ioccGpm, saisonGpm,
+                  hasSecondPM: window.hasSecondPM!, etpLux, ioccGpm, saisonGpm,
                   adaptiveComfortPeriod: dhClimate!.adaptiveComfortPeriod,
                   windSpeedMs: vventC, storeIsExterior: window.pmStoreIsExterior });
               } else {
                 const previousDayMax = this.requireDhPrevDayMax(hour, group.id, thBSolarContext);
                 gpm = computeDhManualShutterRprot({
                   mode: SimulationMode.TH_D, usage: zone.usage as UsageWithBlinds,
-                  pmType: window.pmType, gpmControl: 'manual', pmMotorized: window.pmMotorized!, hasSecondPM: false,
+                  pmType: window.pmType, gpmControl: 'manual', pmMotorized: window.pmMotorized!, hasSecondPM: window.hasSecondPM!,
                   storeIsExterior: window.pmStoreIsExterior, windSpeedMs: vventC,
                   etpLux, ioccGpm, saisonGpm,
                   adaptiveComfortPeriod: dhClimate!.adaptiveComfortPeriod,
                   previousDayMaxOperativeC: celsius(previousDayMax) });
               }
               rprot = gpm.rprot;
-              jour = gpm.jour;
+              bareToPeople = gpm.partGpm * (1 - gpm.rprotOccupiedShare);
             } else if (window.gpmControl === 'auto') {
               // REQ-024 §5.9.3.4.1.1/§5.9.3.4.2.1: automatic management.
               // Pderog[z] per Figure 34; Table 33 controller settings are
@@ -1531,8 +1532,8 @@ export class ModuleIntegrator {
               }
               if (gpm.thermalState !== undefined) pendingAutoByBay.set(window, gpm.thermalState);
               rprot = gpm.rprot;
-              // The second protection belongs to the share of people (Eq. 234), who go by the light (AMB-219).
-              jour = gpm.derogationJour;
+              // The second protection belongs to the share of people (Eqs. 235 to 237).
+              bareToPeople = gpm.partGpm * (1 - gpm.rprotDerogationShare);
               autoGpmShares = {
                 partGpm: gpm.partGpm,
                 derogShare: gpm.rprotDerogationShare,
@@ -1542,7 +1543,7 @@ export class ModuleIntegrator {
               const gpm = window.pmType === 'store_venitien' ? computeManualRprot({
                 pmType: 'store_venitien', mode: this.mode as CalculationMode.TH_B | CalculationMode.TH_C,
                 usage: zone.usage as UsageWithBlinds,
-                hasSecondPM: false, etpLux, ioccGpm, saisonGpm,
+                hasSecondPM: window.hasSecondPM!, etpLux, ioccGpm, saisonGpm,
                 windSpeedMs: vventC, storeIsExterior: window.pmStoreIsExterior,
               }) : computeManualRprot({
                 pmType: window.pmType, usage: zone.usage,
@@ -1557,7 +1558,7 @@ export class ModuleIntegrator {
                 poccZ,
               });
               rprot = gpm.rprot;
-              jour = gpm.jour;
+              bareToPeople = gpm.partGpm * (1 - gpm.rprotOccupiedShare);
               if (baySolarTrace !== undefined) {
                 tracedController = {
                   etpLux, ioccGpm, saisonGpm,
@@ -1581,20 +1582,10 @@ export class ModuleIntegrator {
               ) }
             );
 
-            // PM2 anti-glare ratio (luminous-only, §5.9.3.5) for the lighting path.
-            // Applies to the unshaded portion of PM1; no thermal effect. Under
-            // automatic management the Ecl2 thresholds come from the derogation
-            // rows of Figure 35/38 ("idem avec ou sans détecteur").
-            if (window.hasSecondPM === true && ioccGpm === 1 && jour) {
-              const ecl2 = secondBlindLimit(zone.usage, window, resolveSaisonKey(
-                saisonGpm,
-                this.prevDayMaxOperativeByGroup.get(group.id)
-              ));
-              const rprot2 = computeRprot2LuminousOnly(etpLux, { occupied: true, ecl2 });
-              if (rprot2 === undefined || !Number.isFinite(rprot2)) {
-                throw new Error(`${thBSolarContext}: PM2 needs a valid Ecl2 threshold for this branch.`);
-              }
-              rprot2Lum = rprot2;
+            if (window.hasSecondPM === true && bareToPeople > 0) {
+              const yesterday = this.mode === CalculationMode.TH_D ? this.requireDhPrevDayMax(hour, group.id, thBSolarContext) : undefined;
+              behindSecond = bareToPeople * screenAgainstGlare({ window, usage: zone.usage, saisonGpm, etpLux, occupied: ioccGpm === 1,
+                hotDay: isHotAdaptiveDay(dhClimate?.adaptiveComfortPeriod, yesterday) });
             }
           }
 
@@ -1610,25 +1601,9 @@ export class ModuleIntegrator {
                 `bay '${window.id}' has no prevalidated Formules 210–211 transmission.`
             );
           }
-          // Eq. 234: the 2nd protection applies ONLY to the part_GPM share
-          // whose PM1 is not down ("uniquement pour les baies appartenant à
-          // part_GPM"). Manual management has a single share (part_GPM = 1)
-          // so Rprot2 passes through; automatic management splits PM1 into
-          // derogation (= part_GPM) and automatic shares, so the equivalent
-          // single-pair input is
-          //   Rprot2_eff = part_GPM·(1 − Rprot1_derog)·Rprot2 / (1 − Rprot)
-          // which makes the reduced form exact:
-          //   pm2 share (1−Rprot)·Rprot2_eff = part·(1−R1_derog)·Rprot2, and
-          //   bare share (1−Rprot)·(1−Rprot2_eff)
-          //     = part·(1−R1_derog)·(1−Rprot2) + (1−part)·(1−R1_auto). ✓
-          // (Rprot2_eff ≤ 1 since part·(1−R1_derog) ≤ 1−Rprot.)
-          const rprot2ForFlux =
-            autoGpmShares !== undefined && rprot2Lum > 0
-              ? rprot < 1
-                ? (autoGpmShares.partGpm * (1 - autoGpmShares.derogShare) * rprot2Lum) /
-                  (1 - rprot)
-                : 0 // PM1 fully closed: no unshaded part for PM2 to act on
-              : rprot2Lum;
+          // ✅ Eqs. 235 to 237 (p. 244): the 2nd protection stands before the bare part of the share of people alone, part_GPM·(1 − Rprot1_people)·Rprot2.
+          // `luminousFluxes` takes it as a part of all that the first protection leaves bare.
+          const rprot2ForFlux = rprot < 1 ? Math.min(1, behindSecond / (1 - rprot)) : 0;
           // ✅ Eqs.113/231–233: exact zero flux, without invented optical inputs.
           const fluxes = buffer !== undefined ? { fit1: 0, fit2: 0, fit3: 0 } : luminousFluxes({
             areaM2: window.area,

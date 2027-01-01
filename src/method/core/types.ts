@@ -174,9 +174,9 @@ export interface ThermalGroup {
     /** Effective heat capacity per floor area */
     Cmq_surf: ThermalCapacityPerArea;
   };
-  /** Heating setpoint temperature - typically 19°C for residential */
+  /** The scenario of the use sets the temperatures of every hour: this can only be 19 °C or that of the use (Annexe III p. 59). */
   heatingSetpoint?: Temperature;
-  /** Cooling setpoint temperature - typically 28°C for residential */
+  /** As the heating setpoint: 26 °C. */
   coolingSetpoint?: Temperature;
   /** Height under ceiling in meters - used for volume calculation and UI */
   height?: Length;

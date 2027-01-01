@@ -170,19 +170,21 @@ function venetianOf(window, { factors, dh }, bSolar, where) {
 
 function shutterOf(window, where) {
   const nothing = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0]
+  refuse(window.hasSecondPM === true && window.pmType === undefined, 'SECOND_PROTECTION', where)
   if (window.pmType === undefined) return nothing
-  refuse(window.hasSecondPM === true, 'SECOND_PROTECTION', where)
   const type = { volet: 1, store_enroulable: 2, store_venitien: 3 }[window.pmType], venetian = type === 3
   refuse(type === undefined, 'SHUTTER', where)
+  // 5, 6 and 7 have a screen against glare inside as well.
+  const kind = window.hasSecondPM === true ? type + 4 : type
   const outside = window.pmStoreIsExterior === true ? 1 : 0
-  if (window.gpmControl === 'manual') return [type, outside, window.pmMotorized && !venetian ? 1 : 0, ...nothing.slice(3)]
+  if (window.gpmControl === 'manual') return [kind, outside, window.pmMotorized && !venetian ? 1 : 0, ...nothing.slice(3)]
   const { gpmAutoController: limits, gpmClockType: clock, gpmDaySchedule: day } = window
   refuse(window.gpmControl !== 'auto' || !limits || ![0, 1, 2].includes(clock), 'SHUTTER', where)
   // Hours for winter, between seasons and summer.
   const times = clock === 2 ? ['startHour', 'endHour'].flatMap(end => ['winter', 'mid', 'summer'].map(season => day[season][end])) : nothing.slice(5, 11)
-  if (venetian) return [type, outside, 2, 0, clock, ...times, limits.eclimAutoLux, 0, 0, limits.vventlimAutoMs ?? 1e9, 0]
+  if (venetian) return [kind, outside, 2, 0, clock, ...times, limits.eclimAutoLux, 0, 0, limits.vventlimAutoMs ?? 1e9, 0]
   refuse(![limits.tophLimHighC, limits.tophLimLowC].every(Number.isFinite), 'SHUTTER', where)
-  return [type, outside, 2, window.pmDetecPres ? 1 : 0, clock, ...times, limits.eclimAutoLux, limits.tophLimHighC, limits.tophLimLowC,
+  return [kind, outside, 2, window.pmDetecPres ? 1 : 0, clock, ...times, limits.eclimAutoLux, limits.tophLimHighC, limits.tophLimLowC,
     limits.vventlimAutoMs ?? 1e9, limits.temperaturesAssumed ? 1 : 0]
 }
 

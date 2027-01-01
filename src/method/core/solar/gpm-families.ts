@@ -44,7 +44,7 @@ const restaurants: BlindFamily = {
   ...offices, volet: { manual: VOLET_MANUAL_RESTAURANT, derogation: VOLET_DEROGATION_RESTAURANT },
   store_enroulable: { manual: STORE_ENROULABLE_MANUAL_RESTAURANT, derogation: STORE_ENROULABLE_DEROGATION_BUREAU }
 };
-/** « Autres usages »: Venetian blinds are those of offices (Figure 43-3), but for the second protection, which goes with no Venetian blind here. */
+/** « Autres usages »: Venetian blinds are those of offices (Figure 43-3), but for the limit of the second protection. */
 const others: BlindFamily = {
   ...offices, volet: { manual: VOLET_MANUAL_OTHERS, derogation: VOLET_DEROGATION_OTHERS },
   store_enroulable: { manual: STORE_ENROULABLE_MANUAL_OTHERS, derogation: STORE_ENROULABLE_DEROGATION_OTHERS }
@@ -74,9 +74,10 @@ export function blindFamilyOf(usage: UsageType): BlindFamily {
 /** The ratio of a night cell in this season. */
 export const atNight = (cell: Night, season: 'winter' | 'mid' | 'summer'): number => typeof cell === 'number' ? cell : cell[season];
 
-/** Ecl2 of the second protection, against glare, for the row that applies. */
+/** Ecl2 of the second protection, against glare, for the row that applies. ✅ Figures 35 to 43-3 (pp. 197 to 204): behind a Venetian blind it is always that of a shutter worked by hand. */
 export function secondBlindLimit(usage: UsageType, bay: { readonly pmType?: string, readonly gpmControl?: string, readonly pmDetecPres?: boolean, readonly pmMotorized?: boolean },
   season: SaisonKey): number | undefined {
+  if (bay.pmType === 'store_venitien') return blindFamilyOf(usage).volet.manual.nonMotorized.occ.Ecl2?.[season];
   if (bay.pmType !== 'volet' && bay.pmType !== 'store_enroulable') return undefined;
   const { manual, derogation } = blindFamilyOf(usage)[bay.pmType];
   const rows = bay.gpmControl === 'auto' ? bay.pmDetecPres === true ? derogation.avecDetecteur : derogation.sansDetecteur

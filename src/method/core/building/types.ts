@@ -326,12 +326,10 @@ export interface Envelope {
   mechanicalVentilationFlow?: number;
 
   /**
-   * Site wind exposure category for Cp lookup (Annexe III, Tableau 23).
-   * - 'sheltered' → Écranté
-   * - 'average'   → Normal
-   * - 'exposed'   → Ouvert
+   * Site wind exposure category for Cp lookup (Annexe III, Tableau 23). The method calculates every site as « Normal »
+   * (§5.6.3.1.3), so 'average' is the only value. A declaration may leave it out.
    */
-  windExposure?: 'sheltered' | 'average' | 'exposed';
+  windExposure?: 'average';
 }
 
 /**

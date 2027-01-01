@@ -7,6 +7,13 @@ export const blinded = of => seed => {
   return declaration
 }
 
+/** A screen against glare beside every shutter and blind of a building. Gives their number. */
+export function withScreens(building) {
+  const closing = building.envelope.windows.filter(({ pmType }) => pmType !== undefined)
+  for (const window of closing) window.hasSecondPM = true
+  return closing.length
+}
+
 /** Venetian blinds of any kind on the vertical windows of a building. `clock`: that of every control, where only one is wanted. */
 export function withBlinds(seed, building, clock) {
   const { chance, between, one, whole } = dice(seed + 7000)
