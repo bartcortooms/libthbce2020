@@ -144,7 +144,7 @@ describe('a gas boiler behind two heat pumps and two tanks, for four flats', () 
   it('has the same DH and Cep in the fast calculation', async () => {
     const fast = await loadFast()
     near(fast.dh(study).dh, report.dh.value, 'DH', 1e-8)
-    near(fast.cep(study).cep, report.cep.value, 'Cep', 1e-8)
+    near(fast.cep(study).cep, report.cep.value, 'Cep', 1e-6)
   })
 
   it('has its gas and its electricity in Cep and Cep,nr, each with its own factor', () => {

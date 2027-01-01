@@ -33,14 +33,12 @@ const CASES = {
   'on a network': () => boilers(study => onHeatNetwork(study))
 }
 
-/** The rules of `closest`, but for the one on tanks behind a loop, which the engine has not. */
-const CLOSEST = 'hypotheses:' + [...new Set(Object.entries(T.officialDifferences).filter(([id, { closest }]) => closest.includes('cep') && id !== 'TANK_REFILLED_COLD').map(([, { words }]) => words.cep))].join('+')
 const [, , word = '', profile] = process.argv
 for (const [name, make] of Object.entries(CASES)) {
   if (!name.includes(word)) continue
   const buildings = make().map(zones => zones.map(study => {
     const compiled = T.compileDeclaration(study, climate)
-    return profile === 'closest' ? T.withEnergyProfile(compiled, process.env.P ?? CLOSEST) : compiled
+    return profile === 'closest' ? T.withEnergyProfile(compiled, 'closest') : compiled
   }))
   let dh, cep
   try { [dh, cep] = [fast.dhBuildings(buildings), fast.cepBuildings(buildings)] } catch (error) {
