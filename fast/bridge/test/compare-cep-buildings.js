@@ -66,7 +66,7 @@ export async function compareCepBuilding(study, tolerance = 1e-7) {
 }
 
 /** Other heaters, lifts, car parks and panels for the offices of `randomPart`, the same for the same number. */
-function randomOffices(seed, part = randomPart) {
+export function randomOffices(seed, part = randomPart) {
   const declaration = part(seed), { officeEquipment } = declaration, { chance, between, one, whole } = dice(seed + 6e6)
   if (seed % 3 > 0) officeEquipment.heating.nominalPowerW *= one([0.3, 1, 1])
   if (chance(0.4)) officeEquipment.lifts = Array.from({ length: whole(1, 2) }, (_, k) => ({ id: 'lift-' + k, kind: one(['GEARED', 'GEARLESS', 'OTHER']), loadKg: one([630, 1000]), speedMPerS: 1, travelM: between(6, 20), floors: whole(2, 6),
@@ -89,7 +89,7 @@ const machine = { identicalMachines: 1, idleRatio: { status: 'CERTIFIED', ratio:
   heating: { compressor, limits: { selector: 'NONE' }, performance: { kind: 'DECLARED_COP', declaredCopPivot: 4, absorbedPowerPivotW: 5000, nominalHeatingPowerAt7W: 20000 } },
   cooling: { compressor, limits: { selector: 'NONE' }, nominalCoolingPowerW: 20000, performance: { kind: 'DECLARED_EER', declaredEerPivot: 4, absorbedPowerPivotW: 5000 } } }
 /** Machines on outdoor air with one or two sets of indoor units, most with fans of their own, and sometimes an electric heater. */
-function withUnits(seed, part) {
+export function withUnits(seed, part) {
   const declaration = randomOffices(seed, part), { officeEquipment } = declaration, { chance, one } = dice(seed + 7e6), sets = one([[0.9], [0.5, 0.4]])
   const fans = () => ({ control: one(['BY_HAND', 'NEVER_STOPS', 'STOPS_WITHOUT_NEED']), highSpeedW: 200, middleSpeedW: 100, lowSpeedW: 20, ...(chance(0.5) ? { veryLowSpeedW: 5 } : {}) }), fanned = chance(0.8)
   declaration.building.zones[0].isCooled = true
@@ -102,7 +102,7 @@ function withUnits(seed, part) {
 export const handling = (from, number) => rooms(from, number, seed => randomOffices(seed, withRecirculation))
 const water = { flowControl: 'CONSTANT_CONTINUOUS', pumpControl: 'CONSTANT_SPEED' }, spare = { status: 'SOURCE_DEFAULT', shutoff: 'TOTAL_SHUTOFF' }
 /** Machines whose water warms and may cool the fan coils of the offices, with pipes around the rooms, or a heated floor. An even number also has a unit that blows air of the rooms in again. */
-function withCircuits(seed) {
+export function withCircuits(seed) {
   const declaration = withUnits(seed, seed % 2 === 0 ? withRecirculation : undefined), { officeEquipment } = declaration, { chance, between, one } = dice(seed + 9e6)
   const pipes = () => ({ heatedLengthM: between(0, 60), heatedLinearUWattsPerMK: 0.3, unheatedLengthM: between(0, 20), unheatedLinearUWattsPerMK: 0.4 }), flow = () => one([{ flowControl: 'CONSTANT_CONTINUOUS' }, { flowControl: 'CONSTANT_INTERMITTENT' }, { flowControl: 'VARIABLE', residualFlowM3PerHour: 0.2 }])
   const common = chance(0.4), shared = () => [{ id: 'a', ...pipes(), pumpControl: 'CONSTANT_SPEED', pumpPowerW: 50 }], cools = chance(0.7), compressor = { kind: one(['ON_OFF', 'VARIABLE']), emitterTypology: 3 }

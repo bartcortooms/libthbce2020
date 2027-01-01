@@ -12,15 +12,21 @@ const computed = report => {
   return report
 }
 const run = async study => computed(await simulate(compileDeclaration(study, climate), all))
-const runZones = async studies => {
-  const { zones } = await simulateZones(studies.map(study => compileDeclaration(study, climate)), all)
-  return zones.map(computed)
+const buildingOf = async studies => {
+  const compiled = studies.map(study => compileDeclaration(study, climate)), { zones, cep } = await simulateZones(compiled, all)
+  return { compiled, cep, zones: zones.map(computed) }
 }
+const runZones = async studies => (await buildingOf(studies)).zones
+/** Every zone with its own name for its group, which the fast calculation asks. */
+const ownGroups = studies => studies.map((study, i) => {
+  const { groupId } = heatingPumpIn(study).installation.generator
+  return JSON.parse(JSON.stringify(study).replaceAll(`"${groupId}"`, `"${groupId}-${i}"`))
+})
 const sumOf = (hours, of) => hours.reduce((total, hour) => total + of(hour), 0)
 
 describe('a house whose heat pump also cools the floor', () => {
-  let report, hours, alone
-  beforeAll(async () => { report = await run(cooled()); hours = report.hours.energy; alone = await run(copy(house)) }, 120000)
+  let study, report, hours, alone
+  beforeAll(async () => { study = compileDeclaration(cooled(), climate); report = computed(await simulate(study, all)); hours = report.hours.energy; alone = await run(copy(house)) }, 120000)
   const cold = () => hours.filter(({ coolingWater }) => coolingWater.floorWh > 0)
 
   it('takes the cold of an hour through the circuit, by hand', () => {
@@ -46,6 +52,12 @@ describe('a house whose heat pump also cools the floor', () => {
     })
     expect(least).toBeGreaterThan(0)
     expect(least).toBeLessThan(cold().length)
+  })
+
+  it('has the same DH and Cep in the fast calculation', async () => {
+    const fast = await loadFast()
+    near(fast.dh(study).dh, report.dh.value, 'dh', 1e-6)
+    near(fast.cep(study).cep, report.cep.value, 'cep', 1e-6)
   })
 
   it('gives in the next hour what the pipes took', () => {
@@ -89,7 +101,7 @@ describe('homes on one machine', () => {
   }, 180000)
 
   it('share the machine by what each zone asks in two zones that differ', async () => {
-    const both = await runZones(zones(piped, { sizes: [1, 1.5] })), [first, second] = both.map(({ hours }) => hours.energy)
+    const { compiled, cep, zones: both } = await buildingOf(ownGroups(zones(piped, { sizes: [1, 1.5] }))), [first, second] = both.map(({ hours }) => hours.energy)
     let ran = 0, unequal = 0
     first.forEach((one, i) => {
       const pair = [one, second[i]], sum = of => pair.reduce((total, hour, zone) => total + counts[zone] * of(hour), 0)
@@ -107,6 +119,9 @@ describe('homes on one machine', () => {
     })
     expect(ran).toBeGreaterThan(300)
     expect(unequal).toBeGreaterThan(0)
+    const quick = (await loadFast()).cepZones(compiled)
+    quick.zones.forEach(({ groups: [{ dh }] }, i) => near(dh, both[i].dh.value, 'fast DH', 1e-6))
+    near(quick.cep, cep.value, 'fast Cep', 1e-5)
   }, 180000)
 
   it('must be described with one machine', async () => {
@@ -125,9 +140,5 @@ describe('what is refused', () => {
     expect(await reason((_, pump) => { delete pump.installation.cooling })).toMatch(/installation\.cooling/)
     expect(await reason((_, pump) => { pump.coolingLink.generationId = 'another' })).toMatch(/coolingLink/)
     expect(await reason((_, pump) => { pump.kind = 'HEATING_ONLY_AIR_WATER_HEAT_PUMP'; delete pump.coolingLink })).toMatch(/cool/i)
-  })
-  it('is the fast calculation', async () => {
-    const fast = await loadFast(), study = compileDeclaration(cooled(), climate)
-    expect([fast.dh(study).refused, fast.cep(study).refused]).toEqual(['EQUIPMENT', 'COOLING'])
   })
 })

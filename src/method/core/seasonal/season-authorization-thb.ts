@@ -240,8 +240,11 @@ export class SeasonAuthorizationThB {
     return this.setpointsAt?.(iteration) ?? { heating: this.heatingSetpointC, cooling: this.coolingSetpointC };
   }
 
-  /** Th-B/Th-D: own and effective seasons coincide; Th-C supplies its daily propagation history. */
-  protected springRestartFirstTestDay(ownStopDay: number): number | undefined { return ownStopDay + 1; }
+  /**
+   * The first day whose test for a restart in spring has a day without heating behind it, as seen on `day`, or nothing while the heating still runs or runs again.
+   * Th-B/Th-D: own and effective seasons coincide; Th-C supplies its daily propagation history.
+   */
+  protected springRestartFirstTestDay(ownStopDay: number, _day: number): number | undefined { return ownStopDay + 1; }
 
   getDiagnostics(): SeasonDiagnostics {
     return {
@@ -428,7 +431,7 @@ export class SeasonAuthorizationThB {
    */
   private updateMgDhCh(j: number): void {
     let contextStart: number | undefined;
-    const restartTest = this.chStopDay === undefined ? undefined : this.springRestartFirstTestDay(this.chStopDay);
+    const restartTest = this.chStopDay === undefined ? undefined : this.springRestartFirstTestDay(this.chStopDay, j);
     if (j >= 253 && this.autCh === 0) {
       contextStart = 253;
     } else if (
@@ -617,7 +620,7 @@ export class SeasonAuthorizationThB {
         this.chStopDay = j;
       }
     } else {
-      const restartTest = this.chStopDay === undefined ? undefined : this.springRestartFirstTestDay(this.chStopDay);
+      const restartTest = this.chStopDay === undefined ? undefined : this.springRestartFirstTestDay(this.chStopDay, j);
       // Eq. 78: the restart test runs from the day after the stop, once one
       // 9h-day of effective stop has passed (AMB-054; see updateMgDhCh).
       if (

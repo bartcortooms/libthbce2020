@@ -12,7 +12,13 @@ import type { OfficeHeating } from './method/simulation/office-heating.js'
 import { sharedHeatersOf } from './method/simulation/shared-heaters-of-offices.js'
 import type { AmongGroups } from './method/simulation/shared-plant-of-offices.js'
 import { unitsOf, type OfficeBalancedUnit } from './method/core/ventilation/office-ventilation.js'
-import { runGroupsOfZone } from './method/simulation/shared-zone-dh.js'
+import { firstHourOfZone, runGroupsOfZone, type GroupYear } from './method/simulation/shared-zone-dh.js'
+import { annexEditionOf } from './method/core/regulatory/annex-edition.js'
+import type { Kelvin } from './method/utils/units.js'
+import { SimulationDiagnostics } from './method/validation/invariants/invariant-violation-log.js'
+import { weatherFor } from './climate.js'
+import { beginOfficeDh } from './office-dh.js'
+import { beginOfficeEnergy } from './office-energy.js'
 
 const isOffice = (study: Study) => { const plan = planOf(study); return plan.kind === 'bioclimatic' && plan.office !== undefined }
 /** Whether one of these studies is of offices with their equipment. */
@@ -104,13 +110,34 @@ function sharedBy(declared: readonly BioclimaticDeclaration[], withPanels: boole
   return declared.map((_, i) => ({ zoneAreaM2: sum(() => true), onTanksM2: on(tanks, i), onHeatersM2: heaters[i] === undefined ? areas[i]! : areas.reduce((total, area, k) => heaters[k] === heaters[i] ? total + area * heatersOf(declared[k]!)!.part : total, 0), ...(withPanels && { panels: { own: uses[i]!, others: uses.filter((_uses, k) => k !== i) } }) }))
 }
 
-/** @internal The years of all groups of a zone of offices, hour by hour. Each has its own DH, and the air of the others where the balance of the zone brings it. */
-export async function simulateOfficeGroups(studies: readonly Study[], { hall, houses, onProgress, indicators = ['dh'], ...options }: GroupsOptions): Promise<GroupsReport> {
-  checkIndicators(indicators)
+/** @internal The declarations of the groups of a zone of offices, once all is checked that they have to say together. */
+export function checkedOffices(studies: readonly Study[], { hall, houses }: Pick<GroupsOptions, 'hall' | 'houses'>, withConsumption: boolean): readonly BioclimaticDeclaration[] {
   check(houses === undefined, 'houses', 'Offices, schools and higher education have no houses.')
   const declared = declarationsOf(studies)
   check(hall === undefined || (declared.length > 1 && declared.some(study => groupOf(study).id === hall.groupId)), 'hall.groupId', 'The hall is one of at least two groups of the zone.')
-  if (indicators.some(key => key !== 'dh')) checkConsumption(declared)
+  if (withConsumption) checkConsumption(declared)
+  return declared
+}
+
+const alongside = <R extends { readonly endAir: Kelvin }>(ids: readonly string[], years: readonly GroupYear<R>[]) => years.map((year, i) => ({ groupId: ids[i]!, homes: 1, year, endAir: ({ endAir }: R) => endAir, within: <T>(body: () => T) => body() }))
+/** @internal Begins the years of all groups of a zone for one figure and stops after the first hour, as `startYear` does for one study. The Cep needs the DH too, for the lump sum for cooling. */
+export function startOffices(studies: readonly Study[], options: Pick<GroupsOptions, 'hall' | 'houses'>, indicator: 'dh' | 'cep'): void {
+  const declared = checkedOffices(studies, options, indicator === 'cep'), among = sharedBy(declared, false), ids = declared.map(study => groupOf(study).id)
+  const members = studies.map((study, i) => {
+    const state = planOf(study)
+    if (state.kind !== 'bioclimatic' || state.office === undefined) throw new Error('A study without equipment has no DH and no Cep.')
+    return { plan: state.office, building: state.prepared.building, weather: weatherFor(study.climate), edition: annexEditionOf(state.input.dhFiling?.permitDepositDate), ...(among[i] && { among: among[i] }) }
+  })
+  new SimulationDiagnostics().run(() => {
+    if (indicator === 'cep') firstHourOfZone(alongside(ids, members.map(({ plan, ...own }) => beginOfficeEnergy(plan.equipment, own))), options.hall?.groupId)
+    firstHourOfZone(alongside(ids, members.map(({ plan, ...own }) => beginOfficeDh(plan, own))), options.hall?.groupId)
+  })
+}
+
+/** @internal The years of all groups of a zone of offices, hour by hour. Each has its own DH, and the air of the others where the balance of the zone brings it. */
+export async function simulateOfficeGroups(studies: readonly Study[], { hall, houses, onProgress, indicators = ['dh'], ...options }: GroupsOptions): Promise<GroupsReport> {
+  checkIndicators(indicators)
+  const declared = checkedOffices(studies, { ...(hall && { hall }), ...(houses && { houses }) }, indicators.some(key => key !== 'dh'))
   const among = sharedBy(declared, declared[0]!.officeEquipment?.photovoltaic !== undefined)
   const groups = await yearsTogether(studies, { ...options, indicators }, { word: 'group', ids: declared.map(study => groupOf(study).id), homes: declared.map(() => 1), run: years => runGroupsOfZone(years, hall?.groupId),
     // All are in the same hour, so the first tells how far they are.
