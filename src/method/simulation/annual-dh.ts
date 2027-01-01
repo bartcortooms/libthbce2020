@@ -943,9 +943,6 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     if (actualZone.usage !== UsageType.SINGLE_FAMILY_HOUSE || system.usage !== 'INDIVIDUAL_HOUSE') {
       throw new Error('A comfortProfile with tank-room requires an individual house. Collective housing is unsupported.');
     }
-    if (system.kind !== 'FIXED_RESIDENTIAL_SINGLE_FLOW_EXTRACTION' && system.kind !== 'FIXED_RESIDENTIAL_DOUBLE_FLOW') {
-      throw new Error('A comfortProfile with vent-air requires fixed single-flow extraction or double flow. Assessed hygro is unsupported.');
-    }
   }
   // AMB-106: fans in several rooms are admitted wherever a single fan is.
   if (ensembleDeclaration !== undefined && (manualLogInput !== undefined || pelletInput !== undefined))

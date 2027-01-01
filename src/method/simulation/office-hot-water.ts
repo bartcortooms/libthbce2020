@@ -106,10 +106,6 @@ export interface OfficeHotWaterHour {
   readonly next: OfficeHotWaterState;
 }
 
-/** NO_ASSUMED_HOT_WATER (AMB-397): an hour without the hot water that the text assumes. It uses nothing and warms nothing. */
-export const NO_HOT_WATER = { atTapsWh: 0, drawnFromTanksWh: 0, notServedWh: 0, pipeLossWh: 0, tankLossWh: 0, electricityWh: 0, givenWh: 0, hotWaterTime: 0 } as const;
-export const withoutHotWater = (state: OfficeHotWaterState): OfficeHotWaterState => ({ ...state, recovered: { convective: watts(0), radiative: watts(0) } });
-
 export interface PreparedOfficeHotWater {
   /** Tanks that serve several groups: their name, and what this group draws from them in an hour. The answer of all groups goes to `advance`. */
   readonly shared?: { readonly name: string; ask(endHour: number, climate: WeatherData, meanAirTemperature: Kelvin, previous: OfficeHotWaterState): AskOfGroup };
@@ -141,6 +137,13 @@ function tanksOf(declared: AssumedOfficeHotWater | OfficeElectricTanks, areaM2: 
   const zoneAreaM2 = among?.zoneAreaM2 ?? areaM2;
   return { ...assumedOfficeTanks(zoneAreaM2, declared.storeyAreasM2), ...(zoneAreaM2 > areaM2 && { sharedAs: 'assumed' }) };
 }
+
+/** NO_ASSUMED_HOT_WATER (AMB-397): without the hot water that the text assumes, an hour uses nothing and warms nothing. */
+const NO_HOT_WATER = { atTapsWh: 0, drawnFromTanksWh: 0, notServedWh: 0, pipeLossWh: 0, tankLossWh: 0, electricityWh: 0, givenWh: 0, hotWaterTime: 0 } as const;
+const warmsNothing = (state: OfficeHotWaterState): OfficeHotWaterState => ({ ...state, recovered: { convective: watts(0), radiative: watts(0) } });
+/** What becomes of the tanks and of each hour of them when a rule leaves out those that the text assumes. */
+export const leaveOutAssumed = (asks: boolean, hotWater: OfficeHotWater): { state(state: OfficeHotWaterState): OfficeHotWaterState; hour(hour: OfficeHotWaterHour): OfficeHotWaterHour } => asks && isAssumed(hotWater)
+  ? { state: warmsNothing, hour: ({ next }) => ({ ...NO_HOT_WATER, next: warmsNothing(next) }) } : { state: state => state, hour: hour => hour };
 
 /** The hot water of an hour, when the air of the rooms is known. Common tanks wait for what the other groups draw from them (AMB-492). */
 export function* hotWaterHour({ shared, advance }: PreparedOfficeHotWater, endHour: number, climate: WeatherData, air: { readonly mean: Kelvin; readonly end: Kelvin }, previous: OfficeHotWaterState, rooms: RoomSeasons):

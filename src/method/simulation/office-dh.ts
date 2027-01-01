@@ -17,7 +17,7 @@ import { calculateDhSingleEmitterHeatingStep, type DhHeatingTemporalControl, typ
 import { DhAdditionalInertiaHistory, DH_ADDITIONAL_INERTIA_INITIAL_TEMPERATURE, initialDhAdditionalInertiaHistoryMean, type DhAdditionalInertiaKind } from '../core/thermal-model/dh-inertia-history.js';
 import { resolveDhGroupInertia, type DhAdditionalInertiaParameters, type DhAdditionalInertiaStepInput, type DhAdditionalInertiaStepResult, type DhGroupInertiaInput } from '../core/thermal-model/dh-inertia.js';
 import { bbioCalculatedWater, calculateDhMoistureHour } from '../core/thermal-model/dh-moisture.js';
-import { createBbioInternalAirState, createWeatherExternalAirState, densityWithVapour } from '../core/ventilation/air-state.js';
+import { createBbioInternalAirState, createWeatherExternalAirState, densityWithoutHumidity, densityWithVapour } from '../core/ventilation/air-state.js';
 import type { AutomaticWindow } from '../core/ventilation/automatic-bay-opening.js';
 import { controlSeasonOf, prepareDhBayOpenings } from '../core/ventilation/dh-bay-opening.js';
 import type { InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
@@ -128,7 +128,7 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
   const resolved = resolveDhGroupInertia(inertia);
   const { nbHOccRef, hourlyControls } = prepareResidentialDhHourlyControls({ mode: SimulationMode.TH_D, weather, temperatureBasis: 'SITE_CORRECTED', zone, groupId });
   const profile = officeProfile('dh', equipment.comfortProfile), takes = (id: DifferenceOf<'dh'>) => usesDhRule(profile, id);
-  const density = takes('AIR_DENSITY_WITHOUT_HUMIDITY') ? 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY' : undefined, takesUnitMass = takes('DOUBLE_FLOW_AIR_MASS');
+  const density = densityWithoutHumidity(takes('AIR_DENSITY_WITHOUT_HUMIDITY')), takesUnitMass = takes('DOUBLE_FLOW_AIR_MASS');
   const season = new SeasonAuthorizationThD({ topology: 'ISOLATED_DIRECT_ELECTRIC_GROUP', areaM2: group.area, nbHOccRef, hourlyControls,
     runningMeanC: runningMeanByDay(weather.data.map<number>(row => row.temperature), 0), seasonHour: dhSeasonHour(profile) });
   const integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_D, profile);

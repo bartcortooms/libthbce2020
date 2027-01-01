@@ -286,6 +286,9 @@ export function createSupplyAirStateFromExternal(
   return createSupplyAirState(temperature, kilogramsPerKilogram(value), densityRuleOf(externalAir));
 }
 
+/** The rule AIR_DENSITY_WITHOUT_HUMIDITY when a profile asks for it (AMB-626). */
+export const densityWithoutHumidity = (asks: boolean): AirDensityRule | undefined => asks ? 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY' : undefined;
+
 /** The air that a unit with supply and extraction blows in, with the density of the unit when DOUBLE_FLOW_AIR_MASS asks for it. */
 export const blownByUnit = (air: HumidityAwareAirState<'supply'>, takesUnitMass: boolean | undefined): HumidityAwareAirState<'supply'> => !takesUnitMass ? air
   : humidityAwareState('supply', '133', air.temperature, air.humidityRatio, air.humidityRatioProvenance, 'OWN_HYPOTHESIS:DOUBLE_FLOW_AIR_MASS');

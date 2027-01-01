@@ -109,6 +109,8 @@ const OFFICE_FIELDS = new Set(['ventilation', 'heatingEmitter', 'slowInertia', '
 /** The lamps of the project in a room. A detector or a dimmer only counts by its number. */
 export const lampsOf = ({ lamps }) => [lamps.powerWPerM2, lamps.controlPowerWPerM2, lamps.presenceControl, lamps.daylightControl, lamps.separateDaylightControl ? 2 : 1, lamps.desk?.illuminanceLux ?? 0, lamps.desk?.wattsPerM2PerLux ?? 0]
 /** The tanks, each with its part of the taps. Heaters are not described: the DH has no heat from their pipes (AMB-385 to AMB-391). */
+/** Whether the project has no hot water and the rules leave out the tanks that the text assumes (AMB-397). */
+export const hasNoWater = (ids, hotWater) => hotWater?.kind === 'NONE_IN_THE_PROJECT' && ids.includes('NO_ASSUMED_HOT_WATER')
 /** The tanks of one group. Those that the text assumes serve all groups of the zone together. */
 export function tanksOf(hotWater, area, several) {
   const assumed = hotWater.kind === 'NONE_IN_THE_PROJECT'
@@ -139,9 +141,10 @@ function officeInSummer({ building, equipment }, at, { anyway, several }) {
   checkOffices(equipment)
   const [zone] = building.zones, [group] = zone.groups, { usage } = zone, area = raw(group.area), { ventilation } = equipment
   if (!anyway) checkRooms(building)
+  const ids = namesOf('dh', profileOf({ equipment }))
   const inertia = { ...equipment.slowInertia, area: group.area, daily: { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) } }
-  const { rooms, solar } = groupOf(building, { opens: undefined, blinds: blindsIn('dh', namesOf('dh', profileOf({ equipment }))), automatic: equipment.automaticWindows, inlets: inletsOf('NONE'), light: lightOf(building, zone, group, lampsOf), amongOthers: true })
-  return { numbers: [...rooms, ...solar(), ...slowOf(inertia), ...emitterOf({ emitter: emitterInSummer(equipment) }), 0, ...airedBy(ventilation), ...waterOfOffices(equipment.hotWater, { area, usage, several })],
+  const { rooms, solar } = groupOf(building, { opens: undefined, blinds: blindsIn('dh', ids), automatic: equipment.automaticWindows, inlets: inletsOf('NONE'), light: lightOf(building, zone, group, lampsOf), amongOthers: true })
+  return { numbers: [...rooms, ...solar(), ...slowOf(inertia), ...emitterOf({ emitter: emitterInSummer(equipment) }), 0, ...airedBy(ventilation), ...waterOfOffices(hasNoWater(ids, equipment.hotWater) ? undefined : equipment.hotWater, { area, usage, several })],
     systems: systemsOfOffices(ventilation, at.place), wet: waterInUnits(ventilation, at.systems) }
 }
 /** Every number of the groups of one zone of offices or teaching. `air` as in `zoneBefore`. */

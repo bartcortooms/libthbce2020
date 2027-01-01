@@ -190,8 +190,8 @@ describe('the rule closest to official results', () => {
   it('is the rules that offices take, without those about homes', async () => {
     const [published, closest, named] = [await run({}), await run({ comfortProfile: 'closest' }), await run({ comfortProfile: 'hypotheses:' + officeProfileWords('dh').join('+') })].map(({ detail }) => detail)
     expect(published.calculationBasis).toEqual({ kind: 'PUBLISHED_METHOD', profile: 'published' })
-    expect([closest.calculationBasis.profile, closest.calculationBasis.rules.map(({ id }) => id)]).toEqual(['closest', ['OPAQUE_WINTER_FACTOR', 'NO_HORIZON_ON_WALLS', 'SHUTTER_DAY_ENDS_AT_21_UTC', 'BRIDGE_HORIZONTAL_SUN', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX',
-      'BLIND_KEEPS_U_VALUE', 'BLIND_AS_IN_BBIO', 'ASSUMED_SHUTTER_LIMITS', 'WINDOWS_TO_UNHEATED_SPACES', 'SEASON_AT_8_UTC']])
+    expect([closest.calculationBasis.profile, closest.calculationBasis.rules.map(({ id }) => id)]).toEqual(['closest', ['OPAQUE_WINTER_FACTOR', 'WINDOWS_ON_RETURN', 'NO_HORIZON_ON_WALLS', 'SHUTTER_DAY_ENDS_AT_21_UTC', 'BRIDGE_HORIZONTAL_SUN', 'DOUBLE_FLOW_AIR_MASS', 'AIR_DENSITY_WITHOUT_HUMIDITY', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX',
+      'BLIND_KEEPS_U_VALUE', 'BLIND_AS_IN_BBIO', 'ASSUMED_SHUTTER_LIMITS', 'WINDOWS_AT_SETPOINT', 'WINDOWS_FOLLOW_NIGHT', 'WINDOWS_IN_HEATING_SEASON', 'WINDOWS_TO_UNHEATED_SPACES', 'LAMPS_WARM_NEXT_HOUR', 'SEASON_AT_8_UTC', 'NO_ASSUMED_HOT_WATER', 'SLOW_STORAGE_STANDS_STILL']])
     expect(closest.degreeHours).toBeLessThan(published.degreeHours)
     expect(named.degreeHours).toBe(closest.degreeHours)
   }, 60_000)
@@ -203,11 +203,20 @@ describe('the rule closest to official results', () => {
     expect(fast.dh(study).dh).toBeCloseTo(automatic, 5)
     expect((await run({ automaticWindows: [] })).detail.degreeHours).toBe(byHand)
   }, 60_000)
+  // AMB-397. Without the rule the tanks that the text assumes warm the rooms.
+  it('leaves out the hot water that the project does not have, in the fast calculation too', async () => {
+    const none = { hotWater: { kind: 'NONE_IN_THE_PROJECT' } }, profile = { ...none, comfortProfile: 'hypotheses:no-assumed-water' }
+    const [assumed, left, without] = [await run(none), await run(profile), await run({ hotWater: undefined })].map(({ value }) => value)
+    expect(left).toBe(without)
+    expect(left).toBeLessThan(assumed)
+    const study = compileBioclimatic({ ...declaration, officeEquipment: { ...declaration.officeEquipment, ...profile } }, climate), fast = await loadFast()
+    expect(fast.dh(study).dh).toBeCloseTo(left, 5)
+  }, 60_000)
   it('takes no rule that was found in homes, and no window that stays shut', () => {
     const compile = changes => () => compileBioclimatic({ ...declaration, officeEquipment: { ...declaration.officeEquipment, ...changes } }, climate)
-    expect(compile({ comfortProfile: 'hypotheses:opaque-sun+windows' })).toThrow(/comfortProfile|homes/)
+    expect(compile({ comfortProfile: 'hypotheses:opaque-sun+fans' })).toThrow(/comfortProfile|homes/)
     expect(compile({ comfortProfile: 'fans' })).toThrow(/comfortProfile|homes/)
-    for (const word of ['slow-storage', 'windows', 'wind-sector-limit']) expect(compile({ comfortProfile: 'hypotheses:' + word })).toThrow(/found in homes only/)
+    for (const word of ['fans', 'air-between-storeys', 'wind-sector-limit']) expect(compile({ comfortProfile: 'hypotheses:' + word })).toThrow(/found in homes only/)
     for (const word of ['no-hall-light', 'hot-water-at-full-load', 'no-horizon-on-walls']) expect(compile({ energyProfile: 'hypotheses:' + word })).toThrow(/energyProfile|homes/)
     expect(compile({ automaticWindows: ['no-window'] })).toThrow(/windows that open/)
     const [{ id }] = declaration.building.envelope.windows.filter(bay => bay.aouvMaxFraction > 0), own = { shutAtC: 22, shutsBelowC: 23, opensAboveC: 25, openAtC: 26, outdoorShutAtC: 8, outdoorOpenAtC: 16, outdoorColderByK: 2 }
