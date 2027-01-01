@@ -66,7 +66,7 @@ export interface OfficeCep {
 
 function lumpSum({ usage = UsageType.OFFICE, edition, cooled = false, degreeHours, highestDegreeHours, climateZone, altitude }: OfficeCepInput): OfficeCoolingLumpSum {
   const primaryPerDegreeHour = primaryPerDegreeHourOf(usage, edition), found = { degreeHours, from: LOW_DH, to: highestDegreeHours, primaryPerDegreeHour };
-  // The highest DH of most canteens is below the 350 °C·h from which the sum counts, and then Eq. 2493 gives them none (AMB-646).
+  // The highest DH of most canteens is below the 350 °C·h from which the cooling allowance counts, and then Eq. 2493 gives them none (AMB-646).
   if (cooled || Math.min(degreeHours, highestDegreeHours) <= LOW_DH) return { ...found, finalKWhPerM2: 0 };
   const factor = climateAltitudeFactor(climateZone, altitude);
   return { ...found, climateAltitudeFactor: factor, finalKWhPerM2: primaryPerDegreeHour * (Math.min(degreeHours, highestDegreeHours) - LOW_DH) * factor / ELECTRIC_PRIMARY_FACTOR };

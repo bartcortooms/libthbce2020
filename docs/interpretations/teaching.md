@@ -112,10 +112,10 @@ The Bbio is calculated for primary schools (4), secondary schools (5), buildings
   | Hot water at 40 °C, litres per m² and week | 4.5 | 9.8 | Tableau 277, p. 1054 |
   | Cold plugs in an hour with a draw | 2 | 2 | Tableau 279, p. 1072 |
   | Trips in a lift for each person in a year | 402 | 1206 | Tableau 310, p. 1301 |
-  | Lump sum for cooling, kWh of primary energy per m² and °C·h | 0.009 | 0.009 | Tableau 335, pp. 1383 and 1384 |
+  | Cooling allowance, kWh of primary energy per m² and °C·h | 0.009 | 0.009 | Tableau 335, pp. 1383 and 1384 |
 
   - *Maxima.* They hold for permits from 1 May 2026. The edition from that day and the one from 1 July 2026 have the same values, and the new term for the height of the ceiling is 0 for these uses. In category 3 there is no highest DH. `schoolCanteenCepCeilings` gives the two of the energy, in which only the place counts.
-  - *Lump sum for cooling.* It counts the DH from 350 °C·h up to the highest one allowed. In category 1 that is below 350, so there is no sum, however warm the canteen gets: Eq. 2493 (p. 1383) never lets it fall below 0.
+  - *Cooling allowance.* It counts the DH from 350 °C·h up to the highest one allowed. In category 1 that is below 350, so there is no allowance, however warm the canteen gets: Eq. 2493 (p. 1383) never lets the allowance fall below 0.
   - *A project without hot water.* §9.24.2 (p. 1294) lists the uses that then get small electric heaters, and it names no canteen. So we refuse it: a Cep without hot water would leave out a large part. No part of the water is for showers (Tableau 274, p. 1047).
   - *Lamps.* C1 is 1 in the dining room and the kitchen, so no switch or detector lowers their light. In the service rooms it is 0.06, 0.05, 0.04 and 0.02 (Tableau 78, p. 490).
   - *Shutters and blinds after a hot day* have the column of restaurants in Tableau 34 (p. 218): at least 70 % closed by day with a motor and 60 % without, and at most 70 % at night, for roller blinds too.
