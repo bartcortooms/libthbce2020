@@ -179,6 +179,8 @@ pub struct Generation {
     pub tanks: f64,
     /// Equal machines for each tank, by the rule HOT_WATER_TIME_PER_MACHINE: their number divided by that of the tanks.
     pub machines_for_a_tank: f64,
+    /// What the losses of its heaters and its tank in the heated volume count for, 1 as a rule: `beside::shares_of_losses`. Only for a generation of one group.
+    pub warms: f64,
     /// Each tank holds heating water, and this exchanger beside it makes the hot water.
     pub plate: Option<Plate>,
     /// One after the other, or all together, each with its part of the nominal power.
@@ -192,7 +194,7 @@ impl Generation {
     pub fn makes_the_water(&self) -> usize {
         matches!(self.heaters.first(), Some((Heater::Pump(..), _))) as usize
     }
-    /// The place of the boiler that is the second heater of a tank. Behind a heat pump for hot water alone it is the only boiler, and else the second heater of the rooms.
+    /// The place of the boiler that is the second heater of a tank. Behind a heat pump for hot water alone it is the only boiler, or without one the heat network, and else the second heater of the rooms.
     pub fn helps_the_tank(&self) -> usize {
         if matches!(self.water, Some((_, WaterBy::OwnPump(..)))) { self.heaters.iter().position(|h| matches!(h.0, Heater::Boiler(_))).unwrap_or(0) } else { 1 }
     }
@@ -213,6 +215,15 @@ impl Generation {
         l.sort_unstable();
         l.dedup();
         l
+    }
+}
+
+impl Generation {
+    /// The group that it serves, if it is the only one. `host`: the group of each number in its lists, `more`: groups that it reaches in another way, through ventilation units or with cold.
+    pub(crate) fn only_group(&self, host: &[usize], more: impl Iterator<Item = usize>) -> Option<usize> {
+        let mut all = self.heated().into_iter().chain(self.watered()).map(|k| host[k]).chain(more);
+        let first = all.next()?;
+        all.all(|k| k == first).then_some(first)
     }
 }
 
@@ -587,6 +598,11 @@ impl<'a> Running<'a> {
             }
             let free = if k == 0 { free } else { 1.0 };
             let mut gives = 0.0;
+            // This heater may also be the second one of the tank (step 4, p. 1161). The first one has ended its part above.
+            let backup = if k == backup_at { self.g.water.as_ref().and_then(|w| w.1.tank()).and_then(Tank::backup_asks) } else { None };
+            if let (Some(x), Some(power)) = (backup, match heater { Heater::Boiler(b) => Some(b.power()), Heater::Network(n) => Some(n.power()), _ => None }) {
+                first_water = (x.q, if x.q > 0.0 { x.exchanger.water(rules, x.meets, x.q, power, x.litres) } else { x.meets });
+            }
             let makes_water = k == water_at && matches!(self.g.water, Some((_, WaterBy::FirstBoiler(..) | WaterBy::Direct(_))));
             match heater {
                 Heater::Joule(w) => {
@@ -614,7 +630,7 @@ impl<'a> Running<'a> {
                     let around = self.g.place.air(season, summer, o.theta_e);
                     let mut free = free;
                     let mut taken = [0.0; 2];
-                    if makes_water {
+                    if makes_water || backup.is_some() {
                         // Hot water first (p. 674). Without a tank only on a day with hot water, and with one whenever the tank asks, also for nothing.
                         let tank = self.g.water.as_mut().and_then(|w| w.1.tank_mut());
                         let runs = tank.is_some() || a.water.iter().any(|w| w.1);
@@ -622,6 +638,7 @@ impl<'a> Running<'a> {
                         taken[1] = y.taken;
                         free = 1.0 - y.load;
                         match tank {
+                            Some(tank) if backup.is_some() => tank.backup(y.given),
                             Some(tank) => out.electricity[1] += tank.end([y.given, 0.0, 0.0, 0.0]),
                             None => left = w_req - y.given,
                         }
@@ -637,11 +654,6 @@ impl<'a> Running<'a> {
                     }
                 }
                 Heater::Boiler(b) => {
-                    // This heater may also be the second one of the tank (step 4, p. 1161). The first one has ended its part above.
-                    let backup = if k == backup_at { self.g.water.as_ref().and_then(|w| w.1.tank()).and_then(Tank::backup_asks) } else { None };
-                    if let Some(x) = backup {
-                        first_water = (x.q, if x.q > 0.0 { x.exchanger.water(rules, x.meets, x.q, b.power(), x.litres) } else { x.meets });
-                    }
                     let makes_water = makes_water || backup.is_some();
                     let y = b.hour(
                         &BoilerInput {

@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
 import { cepOf, nameInEngine, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../fast/bridge/index.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
-import { circuits, compareCepBuilding, network } from '../fast/bridge/test/compare-cep-buildings.js'
+import { compareCepBuilding, machines, network, parts } from '../fast/bridge/test/compare-cep-buildings.js'
+import { compareDhBuilding } from '../fast/bridge/test/compare-dh-buildings.js'
 import { instantHouse } from '../fast/bridge/test/random-instant.js'
 import { yearsAt } from '../fast/bridge/test/compare-dh.js'
 import { fast } from '../fast/bridge/test/compare.js'
@@ -128,22 +129,33 @@ describe('a cooled house agrees with the library', () => {
 })
 
 // Offices with fan coils that machines on outdoor air warm and cool through pipes. The unit of the second also blows air of the rooms in again (type 2).
+// Each has two sets of fan coils, a heated floor and an electric heater. In 8 the machines cool the fresh air too, and the warmest of their two waters counts (Eq. 1011, AMB-423).
 describe('offices whose machines warm and cool water agree with the library', () => {
-  it.each([[1, 'closest'], [2, 'published']])('invented offices %i, %s', async (seed, profile) => {
-    const [[, by]] = await Array.fromAsync(circuits(seed, 1)), found = await compareCepBuilding(by(profile), 1e-6)
+  it.each([[8, 'closest'], [2, 'published']])('invented offices %i, %s', async (seed, profile) => {
+    const [[, by]] = await Array.fromAsync(parts(seed, 1)), found = await compareCepBuilding(by(profile), 1e-6)
     expect(found.library ?? found.reason).toBeUndefined()
     expect(found.result).toBeLessThan(1e-6)
     expect(found.first).toBeUndefined()
   })
 })
 
-// The network also warms the fresh air of the ventilation unit. In 14 that decides when the heating season ends. In 17 the unit has a heat exchanger and stands still at night.
+// The machine makes the hot water first, then cold, then heat, and rests with another power while it cools.
+it('offices with one machine for the floor, the tank and the cooling agree with the library', async () => {
+  const [[, by]] = await Array.fromAsync(machines(0, 1)), found = await compareCepBuilding(by('closest'), 1e-6)
+  expect(found.library ?? found.reason).toBeUndefined()
+  expect(found.result).toBeLessThan(1e-6)
+  expect(found.first).toBeUndefined()
+  expect((await compareDhBuilding(by('closest'))).result).toBeLessThan(1e-7)
+})
+
+// The network also warms the fresh air of the ventilation unit. In 14 that decides when the heating season ends, in the DH too (Eq. 2499, AMB-412). In 17 the unit has a heat exchanger and stands still at night.
 describe('offices and schools on a heat network agree with the library', () => {
   it.each([[14, 'published'], [17, 'closest']])('invented building %i, %s', async (seed, profile) => {
     const [[, by]] = await Array.fromAsync(network(seed, 1)), found = await compareCepBuilding(by(profile), 1e-6)
     expect(found.library ?? found.reason).toBeUndefined()
     expect(found.result).toBeLessThan(1e-6)
     expect(found.first).toBeUndefined()
+    if (seed === 14) expect((await compareDhBuilding(by(profile))).result).toBeLessThan(1e-7)
   })
 })
 

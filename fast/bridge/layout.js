@@ -48,6 +48,9 @@ const has500Lux = ({ usage, groups }) => {
 export const rulesOfRooms = ({ zones }, ids) => ['zone-schedules.last-day-of-the-year=ordinary-week-for-every-timetable',
   ...(ids.includes('ROOM_DAYLIGHT_DIVIDED_TWICE') ? ['artificial-lighting-of-other-uses.daylight-of-a-room-that-it-reaches-in-part=by-the-share-of-each-kind-of-room'] : []),
   ...(ids.includes('MEETING_ROOM_AT_500_LUX') || zones.some(has500Lux) ? ['rooms-and-lamps-of-other-uses.meeting-room-in-an-office-building=like-other-meeting-rooms'] : [])]
+/** The same for DH and Cep alone: in a primary school with a permit from before May 2026 a switch in the rest room counts as in other rooms (AMB-491). */
+export const rulesOfLamps = ({ zones }) => zones.some(({ usage, groups }) => usage === 4 && groups.some(({ roomLighting }) => roomLighting.edition === 'BEFORE_MAY_2026'))
+  ? ['rooms-and-lamps-of-other-uses.rest-room-of-a-primary-school=like-other-rooms'] : []
 export const namesOf = (indicator, profile) => profile === undefined || profile === 'published' ? [] : lib.rulesOfProfile(indicator, profile) ?? []
 export function rulesOfProfile(indicator, profile, known) {
   if (profile === undefined || profile === 'published') return []
@@ -400,14 +403,6 @@ export function lightOf(building, { usage }, { id, roomLighting }, lampsOf = () 
     known('room', room)
     return [roomOf(room.type, usage), room.areaRatio, room.daylightAccessRatio, ...lampsOf(room)]
   })), ...windows]
-}
-
-/** For DH and Cep: a reading of the library that the engine does not have, so that its answer would be another. */
-export function checkRooms({ zones }) {
-  for (const { usage, groups } of zones) for (const { roomLighting } of lib.hasRooms(usage) ? groups : []) {
-    const { edition, locals } = roomLighting
-    refuse(usage === 4 && edition === 'BEFORE_MAY_2026' && locals.some(({ type, lamps }) => type === 'REST_ROOM' && lamps.presenceControl === 1), 'RULE', 'a rest room of a primary school by the edition of 2021')
-  }
 }
 
 /** How the groups of a zone share their air: 0 not, 1 through an imaginary hall, and from 2 on the group that is the hall. */

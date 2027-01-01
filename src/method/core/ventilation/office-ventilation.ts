@@ -33,7 +33,7 @@ export interface OfficeAirSide {
   readonly ducts: {
     /** ✅ Table 59. */
     readonly leakageClass: 'A' | 'B' | 'C' | 'DEFAULT';
-    /** Outer area of all ducts of this side in m², or that of Eqs. 424, 425 and Table 60. */
+    /** Outer area of all ducts of this side in m², or that of Eqs. 424, 425 and Table 60. Terminals with a larger `extraFlow` than `flowInUse` get the area of Eqs. 760 and 761 instead. */
     readonly areaM2: number | 'DEFAULT';
     /** Ratfuitevc: share of the ducts in the heated volume. The default of Table 60 is 0.75. */
     readonly shareInHeatedVolume: number | 'DEFAULT';
@@ -175,10 +175,11 @@ function prepareSide(side: OfficeAirSide, name: string) {
   const sum = (flow: (terminal: typeof terminals[number]) => number) => terminals.reduce((total, terminal) => total + flow(terminal), 0);
   const { ducts } = side;
   if (!Object.hasOwn(NETWORK_LEAKAGE, ducts.leakageClass)) throw new Error(`Office ventilation: ${name} needs a leakage class A, B, C or DEFAULT.`);
-  // Eqs. 424, 425, 760 and 761. An extra flow above the flow in use makes the ducts wider, also those with an area of their own.
-  const byFlow = DEFAULT_DUCT_M2_PER_M3H * sum(({ inUse, extra }) => Math.max(inUse, extra));
-  const wider = terminals.some(({ inUse, extra }) => extra > inUse);
-  const area = ducts.areaM2 === 'DEFAULT' ? byFlow : wider ? Math.max(byFlow, requireAmount(ducts.areaM2, `${name} duct area`)) : requireAmount(ducts.areaM2, `${name} duct area`);
+  // Eqs. 424, 425, 760 and 761 (AMB-387). Where the extra flow of a terminal is above its flow in use, its ducts get the area by that flow in place of their part of the declared one.
+  const byFlow = ({ inUse, extra }: typeof terminals[number]) => DEFAULT_DUCT_M2_PER_M3H * Math.max(inUse, extra), inUseOfAll = sum(({ inUse }) => inUse);
+  const declared = ducts.areaM2 === 'DEFAULT' ? undefined : requireAmount(ducts.areaM2, `${name} duct area`);
+  const area = declared === undefined ? sum(byFlow) : terminals.some(({ inUse, extra }) => extra > inUse)
+    ? sum(terminal => terminal.extra > terminal.inUse ? byFlow(terminal) : inUseOfAll === 0 ? declared / terminals.length : declared * terminal.inUse / inUseOfAll) : declared;
   const share = ducts.shareInHeatedVolume === 'DEFAULT' ? DEFAULT_SHARE_IN_HEATED_VOLUME : requireAmount(ducts.shareInHeatedVolume, `${name} share in the heated volume`, 1);
   const leak = 3600 * NETWORK_LEAKAGE[ducts.leakageClass] * area * DUCT_PRESSURE_PA ** LEAK_EXPONENT;
   const flowOf = (terminalFlow: number, leaks: number): SideFlow => ({ group: terminalFlow + share * leaks, fan: terminalFlow + leaks });
@@ -294,7 +295,9 @@ function meanOf(values: readonly number[], weights: readonly number[]): number {
 }
 const sumOf = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0);
 
-function requireCoils({ exchanger, preheating, frostProtection, precooling }: OfficeBalancedUnit) {
+function requireCoils({ exchanger, preheating, frostProtection, precooling, evaporativeCooling }: OfficeBalancedUnit) {
+  // ✅ Eq. 388, p. 359 (AMB-388).
+  if (precooling !== undefined && evaporativeCooling !== 'NONE') throw new Error('Office ventilation: a unit cannot have both precooling and evaporativeCooling (Annexe III, Eq. 388).');
   if (preheating !== undefined && ![preheating?.outdoorBelowC, preheating?.supplyC].every(Number.isFinite)) throw new Error('Office ventilation: preheating needs outdoorBelowC and supplyC.');
   if (frostProtection !== undefined && (exchanger === 'NONE' || !Number.isFinite(frostProtection?.staleAirAboveC))) throw new Error('Office ventilation: frostProtection needs an exchanger and staleAirAboveC.');
   if (precooling !== undefined && ![precooling?.outdoorAboveC, precooling?.supplyC, precooling?.coilWaterC].every(Number.isFinite)) throw new Error('Office ventilation: precooling needs outdoorAboveC, supplyC and coilWaterC.');
@@ -563,6 +566,12 @@ function suppliedBy(units: readonly UnitHour[], into: BlownInto) {
 
 /** The balanced units of a group, the first one first. */
 export const unitsOf = ({ unit, otherUnits = [] }: Pick<OfficeVentilation, 'unit' | 'otherUnits'>): readonly OfficeBalancedUnit[] => unit === 'NONE' ? [] : [unit, ...otherUnits];
+
+/**
+ * ✅ What the coils of the units that warm the fresh air ask for in an hour, Wh, the part of this group. It counts in the need that decides on its heating season, with that of
+ * the rooms: Eqs. 999, 1002 and 2499 (pp. 669 and 1389) add all networks between groups, and p. 656 has those to a ventilation unit among them. AMB-412.
+ */
+export const warmthOfCoils = ({ units }: Pick<OfficeVentilationResult, 'units'>): number => units.reduce((sum, { preheatingW, frostW }) => sum + (preheatingW + frostW), 0);
 
 /** Whether water warms or cools the air in this unit. */
 export const hasCoil = ({ preheating, frostProtection, precooling }: OfficeBalancedUnit) => (preheating ?? frostProtection ?? precooling) !== undefined;

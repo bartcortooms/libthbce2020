@@ -40,9 +40,9 @@ function officesOf({ input, prepared, office }) {
 export const rulesOfCep = prepared => [...rulesOfProfile('cep', profileOf(prepared), supportedCep).flatMap(id => id === 'TANK_ROOM_20C' ? [id, 'ELECTRIC_TANK_ROOM_20C'] : [id]), ...readingsOf(prepared),
   ...(rulesHere(prepared).has('STANDBY_OF_COOLING_MODE') ? ['OWN_REST_WHILE_COOLING=closest'] : [])]
 /** AMB-163: with both seasons, a machine that is asked for cold and gives none rests for the heating. */
-/** AMB-300: the power at rest of a machine that also heats the air of the rooms is that of the hot water only outside both seasons. */
-const readingsOf = ({ thc }) => ['heat-pump-in-an-hour.rest-of-a-reversible-machine=heating-unless-it-gives-cold',
-  ...(onRoomMachine(thc?.thermodynamicWaterHeater) ? ['heat-pump-hot-water-before-heating.season-for-hot-water-only=neither-season'] : [])]
+/** AMB-300 and AMB-415: the power at rest of a machine that also heats and cools the rooms is that of the hot water only outside both seasons. */
+const readingsOf = ({ thc, equipment }) => ['heat-pump-in-an-hour.rest-of-a-reversible-machine=heating-unless-it-gives-cold',
+  ...(onRoomMachine(thc?.thermodynamicWaterHeater) || equipment?.hotWater?.kind === 'TANK_OF_THE_MACHINE' ? ['heat-pump-hot-water-before-heating.season-for-hot-water-only=neither-season'] : [])]
 export const profileOf = ({ thc, equipment }) => thc ? thc.comparisonProfile : lib.officeProfile('cep', equipment.energyProfile)
 /** Those of them that change a product before the year begins. */
 export const rulesHere = prepared => new Set(namesOf('cep', profileOf(prepared)))
