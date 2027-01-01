@@ -6,8 +6,9 @@ use crate::rules::Rules;
 use crate::schedule::{Schedule, Slot, Timetables};
 use crate::shutter_tables::{FAMILY, PDEROG, POCC};
 
-/// The uses whose Bbio this program calculates, by their number in Table 4 (p. 57).
-pub const KNOWN: &[(u8, &str)] = &[(1, "houses"), (2, "collective housing"), (3, "offices"), (4, "primary schools"), (5, "secondary schools"), (6, "libraries"), (7, "universities"), (12, "nurseries"),
+/// The uses that this program calculates, by their number in Table 4 (p. 57).
+pub const KNOWN: &[(u8, &str)] = &[(1, "houses"), (2, "collective housing"), (3, "offices"), (4, "primary schools"), (5, "secondary schools"), (6, "libraries"), (7, "universities"), (12, "nurseries"), (13, "restaurants open all day"), (14, "restaurants with one meal on five days"),
+    (15, "restaurants with two meals on seven days"), (16, "restaurants with two meals on six days"), (17, "shops"), (18, "changing rooms alone"),
     (25, "municipal and school sports halls"), (26, "school canteens with one meal a day"), (27, "school canteens with three meals a day"), (28, "private sports halls")];
 
 /// Table 4: people live or stay the night there (`i_hebergement`).

@@ -29,8 +29,8 @@ pub(crate) const GROUND: [f64; 2] = [0.2, 0.2];
 pub struct Place {
     pub(crate) climate: Climate,
     pub(crate) suns: Suns,
-    /// The sun through the windows of before, each with the rule for its factors: another study at the same place may ask for another rule.
-    panes: Vec<(Window, Daylight, WindowFactors, Rc<WindowYear>)>,
+    /// The sun through the windows of before, each with the rules for its factors and its light: another study at the same place may ask for other rules.
+    panes: Vec<(Window, Daylight, (WindowFactors, RevealEdges, GroundFromBelow), Rc<WindowYear>)>,
 }
 
 /// A house, ready for the Bbio.
@@ -407,19 +407,20 @@ impl Place {
     /// `lamps`: the rooms of another use than homes, among which the light is divided.
     pub(crate) fn panes_of(&mut self, rules: &Rules, calc: Calc, f: &Flat, lamps: Option<&Lamps>) -> Vec<Rc<WindowYear>> {
         let mut panes = Vec::with_capacity(f.windows.len());
+        let by = (rules.window_factors, rules.reveal_edges, rules.ground_from_below);
         for (k, w) in f.windows.iter().enumerate() {
             let lit = match lamps {
                 None => Daylight::home(f.area),
                 Some(l) => Daylight { kind: l.windows[k], floor: l.daylit(l.windows[k] != 2, f.area) },
             };
-            let y = match self.panes.iter().find(|(o, a, by, _)| *a == lit && *by == rules.window_factors && same_glass(o, w)) {
+            let y = match self.panes.iter().find(|(o, a, b, _)| *a == lit && *b == by && same_glass(o, w)) {
                 Some(x) => x.3.clone(),
                 None => {
                     let y = Rc::new(window_year(rules, &mut self.suns, &self.climate, calc, w, GROUND, lit));
                     if self.panes.len() >= 40 {
                         self.panes.remove(0);
                     }
-                    self.panes.push((w.clone(), lit, rules.window_factors, y.clone()));
+                    self.panes.push((w.clone(), lit, by, y.clone()));
                     y
                 }
             };

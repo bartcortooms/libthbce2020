@@ -234,6 +234,8 @@ pub(crate) fn cooling(r: &mut Reader, beside: &mut [Beside], groups: &[Cooled]) 
 /// What the reader must know of a group.
 pub(crate) struct Host<'a> {
     pub usage: u8,
+    /// Those of its zone.
+    pub rules: &'a Rules,
     pub heat: &'a Emitter,
     /// The heat asked of the first equipment for each W to the rooms. The reader takes the parts of the others off.
     pub asked: &'a mut f64,
@@ -250,7 +252,7 @@ pub(crate) fn warms_no_water(e: &Equipment) -> bool {
 }
 
 /// `cools`: `cooling` comes behind it, so that a machine that only cools may stand here.
-pub(crate) fn read(rules: &Rules, r: &mut Reader, mut groups: Vec<Host>, cools: bool) -> R<Vec<Beside>> {
+pub(crate) fn read(r: &mut Reader, mut groups: Vec<Host>, cools: bool) -> R<Vec<Beside>> {
     if r.at == r.v.len() {
         return Ok(Vec::new());
     }
@@ -260,7 +262,7 @@ pub(crate) fn read(rules: &Rules, r: &mut Reader, mut groups: Vec<Host>, cools: 
         let part = r.num()?;
         let count = r.index(100_000)? as f64;
         let host = &mut groups[group];
-        let mut equipment = heaters(rules, r, &Emitter { asked: part, ..*host.heat })?;
+        let mut equipment = heaters(host.rules, r, &Emitter { asked: part, ..*host.heat })?;
         equipment.taps = equipment.taps.plugs(plugs(host.usage));
         if count < 1.0 || !(part >= 0.0) {
             return Err("BESIDE: equipment beside that of a group needs a number of 1 or more, and a part of the heating that is not below 0".into());
@@ -311,7 +313,7 @@ pub(crate) struct Running<'a> {
 impl<'a> Running<'a> {
     pub fn new(x: &Ground<'a>, calc: Calc, b: &'a mut Beside) -> Self {
         let wood = b.equipment.burns_wood();
-        let mut plant = HousePlant::new(x.rules, calc, x.hours, x.rooms[b.group].usage.schedule, x.climate, &mut b.equipment);
+        let mut plant = HousePlant::new(x.rooms[b.group].rules, calc, x.hours, x.rooms[b.group].usage.schedule, x.climate, &mut b.equipment);
         plant.warms = b.warms;
         Running { group: b.group, plant, count: b.count, cold_part: b.cold, wood, cold: 0, cold_tank: false }
     }

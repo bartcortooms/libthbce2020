@@ -194,6 +194,36 @@ fn a_sports_hall() {
     other_by("sports-hall", 0.0, DAYLIGHT_BY_ROOM);
 }
 
+/// Open until midnight (use 13), with default leaks. The uses 14 to 16 have the same numbers in the Bbio.
+#[test]
+fn a_restaurant() {
+    other("restaurant", 1.0);
+}
+
+/// Use 28: a hall of large volume with one of its façades, and a kind of rooms that the municipal halls do not have.
+#[test]
+fn a_private_sports_hall() {
+    other("private-sports-hall", 0.0);
+}
+
+/// Use 17: half of the light and half of the ventilation in one hour of the day, and a large sales area as a hall of large volume beside ordinary rooms.
+#[test]
+fn a_shop() {
+    other("shop", 0.0);
+}
+
+/// Use 6: the blinds of the offices, with other people to move them.
+#[test]
+fn a_library() {
+    other("library", 0.0);
+}
+
+/// Use 18: as much air in empty hours as in the others.
+#[test]
+fn changing_rooms() {
+    other("changing-rooms", 0.0);
+}
+
 /// Flats above an office: `bbio-of-a-zone-or-building` takes the mean by reference area, and the zones do not touch each other.
 #[test]
 fn flats_above_an_office() {

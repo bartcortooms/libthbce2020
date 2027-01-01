@@ -12,6 +12,7 @@ from pathlib import Path
 
 import yaml
 
+from times_of_uses import restaurant, shop
 from two_of_a_kind import FLOOR, SPLIT, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters
 
 HERE = Path(__file__).resolve().parent
@@ -196,6 +197,41 @@ def nursery(plan, year, house, things):
           ['circulation', 0.16, 0.2, 3, 0.1, '3', '0', '1'], ['toilets-and-changing-rooms', 0.08, 0.3, 4, 0.1, '3', '0', '1'])
 
 
+def restaurant_with_fans(plan, year, house, things):
+    """Open all day and until midnight (use 13), with the ceiling fans of the sports hall: a part of the floor is in use by night too."""
+    sports_hall(plan, year, house, things)
+    house['house'] |= {'Usage_number': '13', 'h_zone': 3.2, 'V': 1500, 'expo_BR': 'BR2'}
+    change(plan, 'ceiling-fans', Vol=1500, Us_p=['day', 'day'])
+    rooms(plan, ['restaurant', 0.66, 0.8, 9, 0.2, '4', '4', '1'], ['kitchen', 0.24, 0.2, 11, 0.1, '1', '2', '2'], ['service-room', 0.1, 0, 5, 0.1, '3', '0', '1'])
+
+
+def a_shop(plan, year, house, things):
+    """Sales areas with less than 4.5 W/m² and with more (p. 481), one of them a hall of large volume, and the default leaks."""
+    house['house'] |= {'Usage_number': '17', 'Pocc': 0.7, 'h_zone': 4.5, 'V': 2000, 'origine_Q_4Pa': 'default'}
+    rooms(plan, ['sales-area-above-300-m2', 0.5, 0.4, 3, 0.1, '1', '3', '2'], ['sales-area-up-to-300-m2', 0.2, 0.7, 12, 0.2, '2', '2', '1'], ['circulation', 0.2, 0.3, 3, 0.1, '3', '0', '1'],
+          ['service-room', 0.06, 0, 4, 0.1, '1', '1', '1'], ['toilets', 0.04, 0, 4, 0.1, '3', '0', '1'])
+
+
+def changing_rooms(plan, year, house, things):
+    """Much hot water, and air that crosses the group through its windows."""
+    house['house'] |= {'Usage_number': '18', 'Pocc': 0.9}
+    rooms(plan, ['toilets', 0.5, 0.3, 5, 0.1, '3', '0', '1'], ['showers', 0.3, 0.1, 6, 0.1, '3', '1', '1'], ['circulation', 0.2, 0.5, 3, 0.1, '4', '4', '2'])
+
+
+# Buildings with timetables of their own.
+TIMES = {'restaurant': restaurant, 'shop': shop}
+
+
+def times_of(name, plan, data):
+    """Gives a building with timetables of its own those. The tests read them from other-uses.json."""
+    if name not in TIMES:
+        return
+    mine = TIMES[name](json.loads((data / f'{OFFICE}-timetables.json').read_text()))
+    plan['timetables'] = f'{name}-timetables.json'
+    (data / plan['timetables']).write_text(json.dumps(mine))
+    change(plan, 'electricity-of-appliances', A_l=[480 * share for share in mine['values']['Rat_loc']])
+
+
 def with_mixed_air(plan, year, house, things):
     """The office with a unit of type 2: a flow that is always the same, which it mixes with air of the rooms, and an electric coil that warms it to 21 °C when it is colder than 14 °C outdoors. In summer it runs faster at night."""
     flows = 'air-handling-unit-flows'
@@ -345,7 +381,7 @@ def main():
     data = there / 'year' / 'buildings'
     file = HERE / 'other-summers.json'
     out = json.loads(file.read_text()) if len(sys.argv) > 2 and file.exists() else {'about': 'Written by other_summers.py. All values are invented.', 'buildings': {}}
-    for name, base, build in [('school', OFFICE, school), ('canteen', OFFICE, canteen), ('sports-hall', OFFICE, sports_hall), ('flats', BLOCK, flats), ('block-with-its-boiler-inside', BLOCK, with_its_boiler_inside), ('nursery', OFFICE, nursery), ('office-with-mixed-air', OFFICE, with_mixed_air),
+    for name, base, build in [('school', OFFICE, school), ('canteen', OFFICE, canteen), ('sports-hall', OFFICE, sports_hall), ('flats', BLOCK, flats), ('block-with-its-boiler-inside', BLOCK, with_its_boiler_inside), ('nursery', OFFICE, nursery), ('restaurant', OFFICE, restaurant_with_fans), ('shop', OFFICE, a_shop), ('changing-rooms', OFFICE, changing_rooms), ('office-with-mixed-air', OFFICE, with_mixed_air),
                               ('office-with-windows-that-open-by-themselves', OFFICE, with_windows_that_open_by_themselves), ('office-with-venetian-blinds', OFFICE, venetian_blinds),
                               ('office-with-a-hall-and-a-sunspace', 'office-heated-and-cooled-by-its-air-units', with_a_hall_and_a_sunspace),
                               ('office-with-an-extraction-beside-its-unit', 'office-heated-and-cooled-by-its-air-units', with_an_extraction_beside_its_unit),
@@ -369,6 +405,7 @@ def main():
         for part in ('has_none', 'left_out', 'expected'):      # what they say is about the first building
             about[part] = []
         build(plan, year, house, about['things'])
+        times_of(name, plan, data)
         (data / f'{name}-house.json').write_text(json.dumps(house))
         (data / f'{name}.yaml').write_text(yaml.safe_dump(plan, sort_keys=False))
         (there / 'buildings' / f'{name}.yaml').write_text(yaml.safe_dump(about, sort_keys=False))

@@ -1,7 +1,7 @@
 //! The use of energy of buildings with several groups: whole years of the specification. Everything goes in as numbers, by the layout of `flat_building_cep.rs`.
 
 mod common;
-use common::{a_network_for_each, air_unit_rooms, air_units, block_boiler, block_generation, boiler_behind, cells, heat_pump, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, joined, lines, list, listed, near, num, one_machine_for_air_and_water, plant_of_several_uses, quiet_plant, part_unit, read, room_kinds, second_heaters, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use common::{a_network_for_each, air_unit_rooms, air_units, block_boiler, block_generation, boiler_behind, cells, heat_pump, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, joined, lines, list, listed, near, num, own_timetables, one_machine_for_air_and_water, plant_of_several_uses, quiet_plant, part_unit, read, room_kinds, second_heaters, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, venetian_blinds, warm_floor_and_electric_heaters, warm_pipes, weather, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, CHANGING_ROOMS, FLOOR_AIR, OFFICE_ROOMS, RESTAURANT_ROOMS, SCHOOL_ROOMS, SHOP_ROOMS, SPORTS_ROOMS};
 use thbce::air_units::{coil, supply_air, Active};
 use thbce::{boiler::*, flat::Desk, flat_building_cep::{LOOK_BUILDING, LOOK_GROUP, VERSION}, heat_pump::*, json::Json, pipes::{tap_correction, weekly_litres, Bath}, schedule};
 
@@ -2163,6 +2163,8 @@ fn what_is_refused() {
 /// A building of another use with one group, the walls of the office, its electric radiators and a small tank with an element.
 struct Work<'a> {
     usage: u8,
+    /// Those of the office if it has none.
+    timetables: Option<String>,
     rooms: Kinds<'a>,
     spread: bool,
     q4: f64,
@@ -2183,10 +2185,10 @@ struct Work<'a> {
 }
 fn office() -> Work<'static> {
     let litres = 1.25 * 480.0 * (1.0 - 0.5 * 0.05) * (1.0 - 0.05);
-    Work { usage: 3, rooms: OFFICE_ROOMS, spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, fans: vec![], aired: vec![], litres, plugs: 2.0, system: joined(&[&work_unit([0.0; 2], [0.0; 2], &[0.0]), &[0.0]]), generations: vec![0.0; 2], lifts: vec![0.0], dh: 420.314169643 }
+    Work { usage: 3, timetables: None, rooms: OFFICE_ROOMS, spread: false, q4: 1.0, shutter: [2.0, 1.0, 0.0], noise: 0.0, fans: vec![], aired: vec![], litres, plugs: 2.0, system: joined(&[&work_unit([0.0; 2], [0.0; 2], &[0.0]), &[0.0]]), generations: vec![0.0; 2], lifts: vec![0.0], dh: 420.314169643 }
 }
 fn work(s: &mut Site, j: &Json, w: &Work) -> Vec<f64> {
-    let t = s.desk.timetables(&std::fs::read_to_string(format!("{BUILDINGS}/{OFFICE}-timetables.json")).unwrap()).unwrap();
+    let t = s.desk.timetables(&w.timetables.clone().unwrap_or_else(|| std::fs::read_to_string(format!("{BUILDINGS}/{OFFICE}-timetables.json")).unwrap())).unwrap();
     let house = j.get("house").unwrap();
     let area = num(house, "A_gr");
     let numbers = Numbers {
@@ -2285,7 +2287,7 @@ fn other_work(name: &str, changes: impl FnOnce(&mut Work)) -> (Vec<f64>, Json) {
     let own = found.get("house").unwrap().get("house").unwrap();
     let Json::Obj(mut j) = read(&format!("{BUILDINGS}/{OFFICE}-house.json")) else { panic!() };
     j.iter_mut().find(|x| x.0 == "house").unwrap().1 = own.clone();
-    let mut w = Work { usage: own.get("Usage_number").unwrap().str().unwrap().parse().unwrap(), litres: 480.0 * 0.92625, dh: 500.0, ..office() };
+    let mut w = Work { usage: own.get("Usage_number").unwrap().str().unwrap().parse().unwrap(), timetables: own_timetables(name), litres: 480.0 * 0.92625, dh: 500.0, ..office() };
     changes(&mut w);
     let v = work(&mut s, &Json::Obj(j), &w);
     let a = s.run(&v);
@@ -2361,6 +2363,35 @@ fn a_sports_hall() {
         w.rooms = SPORTS_ROOMS;
         w.litres *= 13.2;
         w.fans = vec![vec![6.0, 0.45 * 480.0, 1.0, 1.0, 1.0, 2.0, 0.0, 0.0, 90.0, 0.0, 25000.0, 1.0], vec![3.0, 0.2 * 480.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 60.0, 2.0, 16000.0, 2.0]];
+    });
+}
+
+/// Use 16: 4.7 litres a week for each m², the number of the workbook that the reading restaurant-open-six-days takes, and pipes that fill three times in an hour with draws (Table 279, p. 1072).
+#[test]
+fn a_restaurant() {
+    other_work("restaurant", |w| {
+        w.rooms = RESTAURANT_ROOMS;
+        w.litres *= 4.7;
+        w.plugs = 3.0;
+    });
+}
+
+/// Use 17: lamps of 3 W/m² in a sales area count as 4.5 (p. 481), and an hour with half of the light and the ventilation has the fans of an occupied one.
+#[test]
+fn a_shop() {
+    other_work("shop", |w| {
+        w.rooms = SHOP_ROOMS;
+        w.q4 = 3.0;
+        w.litres *= 0.24;
+    });
+}
+
+/// Use 18: much hot water from a small tank, which is often too cold.
+#[test]
+fn changing_rooms() {
+    other_work("changing-rooms", |w| {
+        w.rooms = CHANGING_ROOMS;
+        w.litres *= 79.0;
     });
 }
 
@@ -3132,6 +3163,151 @@ fn collectors_behind_a_hill() {
     assert!(closed[5] > open[5] + 1.0);
 }
 
+/// The block of flats, two groups, and the office, one, as zones whose heat and hot water come from a generation.
+fn homes_and_desks(s: &mut Site) -> (Vec<f64>, Vec<f64>) {
+    let tail = 1 + block_generation([0.0, 1.0], &block_boiler()).len() + 1 + 2 + 5;
+    let homes = block(s, &[0.0, 0.0]);
+    let homes = homes[2..homes.len() - tail].to_vec();
+    let w = office();
+    let v = work(s, &read(&format!("{BUILDINGS}/{OFFICE}-house.json")), &w);
+    let own = joined(&[&[1.0; 3], &small_tank_and_radiators(480.0, w.litres, w.plugs), &[0.0]]);
+    let at = v.windows(own.len()).position(|x| x == own).unwrap();
+    let pipes = [2.0, 2.0, 0.0, 55.0, 45.0, 10.0, 20.0, 15.0, -9.5, 1.5, 0.08, 0.0, 100.0, 0.25, 0.0, 0.0, 1.0];
+    let desks = joined(&[&v[2..at], &[0.0, 0.0], &pipes, &[w.litres, 53.0, 3.0, 0.0, 1.0], &v[at + own.len()..v.len() - 8]]);
+    (homes, desks)
+}
+
+/// The lists of 8 to 18 without anything, and then the flag for the results of each zone.
+const EACH_ZONE: [f64; 12] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0];
+
+/// What each zone uses, worked out beside the engine. The flats and the office, of 480 m² each, have a boiler outside that is too small, so that what it owes goes over to other hours. Heating pipes without a length lose nothing.
+/// - The gas for the rooms follows in each hour what the rooms ask (Eqs. 996 to 1001 and 1484), and the floor area in an hour in which none does.
+/// - A lift of 630 kg serves both, and one of 1000 kg the office alone: Q_z is 630 and 1630 kg, so the flats have 630 / 2260 of the first (Eq. 2309, p. 1308).
+/// - A car park for both goes by reference area, here in halves.
+/// - Panels of 3 kW in all hours lower the imports of both at one rate, that of the building (Eq. 2536, p. 1394). The same hours give the part of each zone in what the building uses itself.
+#[test]
+fn the_results_of_each_zone() {
+    let mut s = site();
+    let (mut homes, mut desks) = homes_and_desks(&mut s);
+    for (zone, lengths) in [(&mut homes, &[100.0, 70.0][..]), (&mut desks, &[100.0])] {
+        for metres in lengths {
+            let at = zone.windows(6).position(|w| w == [0.0, *metres, 0.25, 0.0, 0.0, 1.0]).unwrap();
+            zone[at + 1] = 0.0;
+        }
+    }
+    let mut plant = plant_of_several_uses(&[0.0, 1.0, 2.0], false);
+    let boiler = plant.iter().position(|x| *x == 80000.0).unwrap();
+    plant[boiler] = 15000.0;
+    let lifts = joined(&[&[2.0], &[1.0, 630.0, 1.0, 8.4, 3.0, 0.0, 0.0, 0.0, 2.0, 0.0, 10.0, 630.0, 1.0, 20.0, 1630.0], &[1.0, 1000.0, 1.0, 8.4, 3.0, 0.0, 0.0, 0.0, 1.0, 1.0, 20.0, 1630.0]]);
+    let park = [1.0, 0.0, 1.0, 20.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0];
+    let mut run = |plant: &[f64], more: &[f64], hours: bool| {
+        let v = joined(&[&[VERSION, 2.0], &homes, &desks, plant, &[0.0], &lifts, &park, &[1.0], &[3000.0; 8760], &[1.0], &[500.0, 1250.0].repeat(3), more]);
+        s.desk.building_cep(s.place, s.rules, &v, &[], hours).unwrap()
+    };
+    let without = run(&plant, &[], false);
+    let a = run(&plant, &EACH_ZONE, true);
+    let (a, hours) = a.split_at(a.len() - 8760 * (16 + 3 * 6));
+    let (all, zones) = a.split_at(a.len() - 2 * 29);
+    println!("each zone: {zones:?} of {all:?}");
+    assert_eq!(all.len(), without.len());
+    all.iter().zip(&without).for_each(|(x, y)| near(*x, *y, 1e-9));
+    let [flats, work] = zones.chunks(29).collect::<Vec<_>>()[..] else { panic!() };
+    // The mean of both is the building, number by number.
+    for (k, place) in [0, 1, 25].into_iter().chain(3..25).chain([26, 27]).enumerate().map(|(n, place)| (if n < 2 { n } else { n + 1 }, place)) {
+        near((flats[k] + work[k]) / 2.0, all[place], 1e-9);
+    }
+    assert_eq!([flats[2], work[2], flats[28], work[28]], [480.0, 480.0, 0.0, 0.0]);
+
+    let need = |hours: &[f64], k: usize, i: usize| hours[8760 * (16 + 6 * k) + 6 * i + 2];
+    // By the column of its energy in an hour.
+    let of_the_flats = |hours: &[f64], column: usize| {
+        let an_hour = |i: usize| {
+            let (home, desk) = (need(hours, 0, i) + need(hours, 1, i), need(hours, 2, i));
+            hours[16 * i + column] * if home + desk > 0.0 { home / (home + desk) } else { 0.5 }
+        };
+        (0..8760).map(an_hour).sum::<f64>() / 1000.0
+    };
+    near(flats[20] * 480.0, of_the_flats(hours, 8), 1e-9);
+    let missing = all[28 + 21 + 4];
+    println!("hours without enough heat {missing}");
+    assert!(missing > 100.0);
+
+    // At the end: the systems, the halls of each zone, the lifts and the car park, and the hours of 11.
+    let n = all.len() - 3;
+    let [halls, no_halls, both, other, light, fans] = all[n - 6..n] else { panic!() };
+    assert!(halls > 0.0 && no_halls == 0.0 && light > 0.0 && fans > 0.0);
+    near(flats[4 + 6] * 480.0, both * 630.0 / 2260.0, 1e-9);
+    near(work[4 + 6] * 480.0, both * 1630.0 / 2260.0 + other, 1e-9);
+
+    // What each makes itself is what it uses and does not import.
+    for z in [flats, work] {
+        near(z[4..12].iter().sum::<f64>() - z[12..20].iter().sum::<f64>(), z[27], 1e-9);
+        assert!(z[26] > z[27] && z[27] > 1.0);
+        near(z[0], 2.3 * (z[12..19].iter().sum::<f64>() + z[3]) + z[20] + z[21], 1e-9);
+    }
+    // The panels make 3 kW in all hours, for 480 m² each time.
+    near(flats[26] + work[26], 3.0 * 8760.0 / 480.0, 1e-9);
+
+    // The same with two substations of a heat network in place of the boiler.
+    let mut network = plant[..boiler].to_vec();
+    network.extend([15000.0, 3.0, 0.0, 2.0, 7.5, 2.0, 0.4]);
+    let a = run(&network, &EACH_ZONE, true);
+    let (a, hours) = a.split_at(a.len() - 8760 * (16 + 3 * 6));
+    let (all, zones) = a.split_at(a.len() - 2 * 29);
+    println!("each zone on a heat network: {zones:?}");
+    assert!(zones[20] == 0.0 && zones[23] > 10.0);
+    near(zones[23] * 480.0, of_the_flats(hours, 11), 1e-9);
+    near((zones[1] + zones[29 + 1]) / 2.0, all[1], 1e-9);
+}
+
+/// Each zone by rules of its own. On a plant outside that gives all they ask, without `id_raccord_reseau`, the flats with other rules for their light, their windows, their halls and their seasons give what they give alone with these rules, and the office what it gives alone with those of the call,
+/// in whichever order they stand and whatever was calculated before at this place. With the flag all groups run with the plant, also if their zones change their seasons at other hours.
+#[test]
+fn zones_with_rules_of_their_own() {
+    let mut s = site();
+    let (homes, desks) = homes_and_desks(&mut s);
+    let other = s.desk.rules("specification,EQUIPMENT_FOLLOWS_AT_ONCE,SEASON_AT_8_UTC,NO_HALL_LIGHT,artificial-lighting.curve-for-dwellings=table-79,window-opening.start-of-opening=one-degree,window-factors.reveal-with-a-fin-or-overhang=only-the-edge-with-one").unwrap();
+    let call = s.rules;
+    let by = |zone: &[f64], set: usize| joined(&[&[zone[0] + 100.0 * (set + 1) as f64], &zone[1..]]);
+    let groups_of = |z: &[f64]| if z.len() == homes.len() { 2 } else { 1 };
+    // Every hour of each group, and all before.
+    let mut run = |zones: &[&[f64]], rules: usize, connected: bool| {
+        let groups: usize = zones.iter().map(|z| groups_of(z)).sum();
+        let plant = plant_of_several_uses(&(0..groups).map(|k| k as f64).collect::<Vec<_>>(), connected);
+        let v = joined(&[&[VERSION, zones.len() as f64], &zones.concat(), &plant, &[0.0; 4], &[1.0], &[500.0, 1250.0].repeat(groups), &EACH_ZONE]);
+        let mut a = s.desk.building_cep(s.place, rules, &v, &[], true).unwrap();
+        let hours = a.split_off(a.len() - 8760 * (16 + groups * 6));
+        (a, hours[8760 * 16..].to_vec())
+    };
+    let (flats, same, work) = (run(&[&homes], other, false), run(&[&homes], call, false), run(&[&desks], call, false));
+    assert!(flats.1 != same.1 && flats.0[6] != same.0[6]);
+    let own = by(&homes, other);
+    let both = run(&[&own, &desks], call, false);
+    assert!(both.1 == [&flats.1[..], &work.1].concat());
+    let turned = run(&[&desks, &by(&homes, other)], call, false);
+    assert!(turned.1 == [&work.1[..], &flats.1].concat());
+    // The set of the call, by name.
+    let named = run(&[&own, &by(&desks, call)], other, false);
+    assert!(named.1 == both.1);
+    // Light, fans and appliances of each zone are those that it has alone, and so is the heat that both ask.
+    let zones = |a: &[f64]| a[a.len() - 29 * 2..].to_vec();
+    let (a, b) = (zones(&both.0), zones(&turned.0));
+    for k in [4 + 3, 4 + 4, 4 + 7] {
+        near(a[k], flats.0[k - 1], 1e-9);
+        near(a[29 + k], work.0[k - 1], 1e-9);
+    }
+    a.iter().zip(b[29..].iter().chain(&b[..29])).for_each(|(x, y)| near(*x, *y, 1e-9));
+    near(both.0[28 + 21], flats.0[28 + 14] + work.0[28 + 7], 1e-9);
+
+    let (one, _) = run(&[&own, &desks], call, true);
+    let (two, _) = run(&[&homes, &desks], call, true);
+    println!("with one season: {:?}", [one[29], one[36], one[43], one[49 + 7], two[49 + 7]]);
+    assert!([one[29], one[36], one[43]].iter().all(|h| *h == one[49 + 7]));
+    assert!(one[49 + 7] != two[49 + 7]);
+    let v = joined(&[&[VERSION, 1.0, 9902.0], &homes[1..]]);
+    assert!(s.desk.building_cep(s.place, call, &v, &[], false).is_err());
+}
+
 /// The block of flats and the office on one boiler outside with one tank, each a zone with timetables of its own, and no pipes that they share.
 /// - Each asks what it asks with such a boiler for itself, so the two sums are those of the two alone, and the order of the zones does not matter. The rules for boilers hold for it.
 /// - If the groups cannot be shut off alone, each has the season of the boiler (Eqs. 839 to 841, pp. 554 and 555).
@@ -3140,15 +3316,7 @@ fn collectors_behind_a_hill() {
 #[test]
 fn homes_and_an_office_on_one_plant() {
     let mut s = site();
-    let tail = 1 + block_generation([0.0, 1.0], &block_boiler()).len() + 1 + 2 + 5;
-    let homes = block(&mut s, &[0.0, 0.0]);
-    let homes = homes[2..homes.len() - tail].to_vec();
-    let w = office();
-    let v = work(&mut s, &read(&format!("{BUILDINGS}/{OFFICE}-house.json")), &w);
-    let own = joined(&[&[1.0; 3], &small_tank_and_radiators(480.0, w.litres, w.plugs), &[0.0]]);
-    let at = v.windows(own.len()).position(|x| x == own).unwrap();
-    let pipes = [2.0, 2.0, 0.0, 55.0, 45.0, 10.0, 20.0, 15.0, -9.5, 1.5, 0.08, 0.0, 100.0, 0.25, 0.0, 0.0, 1.0];
-    let desks = joined(&[&v[2..at], &[0.0, 0.0], &pipes, &[w.litres, 53.0, 3.0, 0.0, 1.0], &v[at + own.len()..v.len() - 8]]);
+    let (homes, desks) = homes_and_desks(&mut s);
     let mut run = |zones: &[&[f64]], plant: &[f64], parks: &[f64]| {
         let groups: usize = zones.iter().map(|z| if z.len() == homes.len() { 2 } else { 1 }).sum();
         let v = joined(&[&[VERSION, zones.len() as f64], &zones.concat(), plant, &[0.0, 0.0], parks, &[0.0, 1.0], &[500.0, 1250.0].repeat(groups)]);
