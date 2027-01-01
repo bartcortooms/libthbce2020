@@ -1,6 +1,7 @@
 // AMB-621: homes in several buildings on one generation of electric heaters (Annexe III §8.4, Eqs. 839 to 841). All values are invented.
 import { beforeAll, describe, expect, it } from 'vitest'
 import { compile, compileDeclaration, declaration, exampleHouse, importRseeBuildings, importRseeZones, simulate, simulateBuildings, siteOf, teachingClimate } from 'libthbce2020'
+import { loadFast } from '../fast/index.js'
 import { codes, inTwoBuildings, replaced, tied } from './rsee-homes.js'
 
 const climate = teachingClimate(siteOf(exampleHouse('electric')))
@@ -22,12 +23,12 @@ const asked = { indicators: ['finalEnergy'], hours: 'all' }
 const warmed = report => new Set(report.hours.energy.filter(({ electricityWh }) => electricityWh.heating > 0).map(({ hour }) => Math.floor(hour / 24)))
 
 describe('two houses on one electric generation that is always connected', () => {
-  let alone, both
+  let alone, both, houses
   beforeAll(async () => {
-    const houses = [1, 3].map((loss, i) => houseOf('ab'[i], loss, 'PERMANENT'))
+    houses = [1, 3].map((loss, i) => houseOf('ab'[i], loss, 'PERMANENT'))
     alone = []
     for (const study of houses) alone.push(await simulate(study, asked))
-    both = await simulateBuildings(houses.map(study => [study]), asked)
+    both = await simulateBuildings(houses.map(study => [study]), { ...asked, indicators: ['finalEnergy', 'cep'] })
   }, 120000)
 
   it('are heated for as long as one of them is in its season (Eqs. 839 and 840)', () => {
@@ -37,6 +38,12 @@ describe('two houses on one electric generation that is always connected', () =>
     // The first house gets heat on days on which it had none, and never outside the season of both.
     expect([...first].filter(day => !before.has(day)).length).toBeGreaterThan(0)
     expect(new Set([...first, ...second]).size).toBeLessThanOrEqual(together + 1)
+  })
+
+  // There the heaters are one large one, whose electricity goes by what each house asks in the hour. Here each pays for its own heat, also when that comes an hour late (AMB-233).
+  it('have the same Cep in the fast calculation', async () => {
+    const { buildings } = (await loadFast()).cepBuildings(houses.map(study => [study]))
+    both.buildings.forEach(({ cep }, b) => expect(buildings[b].cep).toBeCloseTo(cep.value, 2))
   })
 
   it('use no less than each alone, and each what its own rooms ask (Eqs. 1065 to 1070)', () => {
