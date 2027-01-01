@@ -753,6 +753,24 @@ The table of uses was made before version 0.23.0. Since then the motor of the he
 - <a id="the-planted-roofs-of-rset-am"></a>**`rset-am` is the only study with plants on a roof, and it cannot test them.** It gives them a season from hour 0 to hour 0, which is none, so they count as bare and our results are what they were before plants could be read ([AMB-657](interpretations/walls.md)). With leaves, from April to September or all year, the DH of the large group by the text would go from 16 to 15 % above the file, and with the closest rules from 5 to 6 %, where we had expected it to come closer. Bbio and Cep move by less than 0.1 %. The other differences in this study are larger, so it does not say which is right.
 - **What stays unexplained:** the start of cooling in `rset-an` and the DH of one group of higher education.
 
+### How close all of them are
+
+On 1 January 2027 every study that opens was calculated with version 0.26.0 and the official weather, and set beside the result in its own file. The four studies that stay aside and two that wait for a prediction are left out. The difference in the middle is the median of the differences without their sign.
+
+| Figure | Compared | Rules | In the middle | Within 1 % | Within 5 % | Within 10 % |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| Bbio | 81 buildings, 31 studies | Closest | 0.06 % | 78 | 81 | 81 |
+| | | As published | 1.8 % | 32 | 57 | 72 |
+| DH | 113 groups or zones, 30 studies | Closest | 0.65 % | 75 | 111 | 112 |
+| | | As published | 9.6 % | 6 | 32 | 60 |
+| Cep | 79 buildings, 31 studies | Closest | 0.34 % | 65 | 76 | 78 |
+| | | As published | 1.9 % | 26 | 66 | 73 |
+
+- **This is not a blind test.** Most of these studies helped to find the closest rules, so a new study can be further away. The [studies kept aside](#studies-kept-aside) and the predictions above say more about that.
+- **Farthest with the closest rules:** the Cep of the two offices of `rset-g`, 10 % too low, and the DH of `rset-j`, 18 % too high. That DH is small, 74.9 °C·h, and [says little](#the-trips-of-lifts).
+- **Not counted:** the Cep of `rset-e`, whose file leaves out hot water, and a DH below 50 °C·h, where a small difference is a large percentage. The automatic shutters have the settings that were found for a study where its file gives none.
+- **Mostly homes.** Six studies have offices or a building for higher education.
+
 ## The legal limits, against the national database
 
 On 1 January 2027 we compared the maxima of the annex to article R. 172-4 with those that the ministry publishes for real buildings in the [OPEE database](https://www.data.gouv.fr/datasets/opee-observatoire-des-performances-energetiques-et-environnementales-des-batiments-neufs) (Observatoire des performances énergétiques et environnementales des bâtiments neufs, Licence Ouverte 2.0, edition of August 2026). The comparison covers 113,016 zones with a permit of 2022 to 2025. It tests the limits only, and says nothing about the results that are set against them.
