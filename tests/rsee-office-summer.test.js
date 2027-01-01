@@ -114,13 +114,16 @@ it('reads a unit that blows air from the rooms in again, and names a share that 
   expect([0.4, 40, 0.25].map(named)).toEqual([false, false, true])
 })
 
-it.each([[3, 'TEMPERATURE'], [4, 'FLOW']])('reads a unit of type %i that follows the need of the rooms for the DH, and has no Cep (AMB-595)', (type, follows) => {
+it.each([[3, 'TEMPERATURE'], [4, 'FLOW']])('reads a unit of type %i that follows the need of the rooms for the DH, and its first calculation alone for the Cep where it has no coils (AMB-595, AMB-658)', (type, follows) => {
   const { declaration, approximated, withoutCep } = importRseeOffice(recirculating(electricOffice.replace('<Type_Humidification_Ete>0<', '<Type_Humidification_Ete>2<'), type)), { unit } = declaration.officeEquipment.ventilation
   expect(unit.recirculation.follows).toBe(follows)
   const own = follows === 'FLOW' ? { fans: { supply: { freshInUseW: 30 } }, extract: { terminals: [{ freshFlowInUse: 160 }] }, evaporativeCooling: { roomsAboveC: 24, flow: { startsAfterK: 1, overK: 2 } } } : { evaporativeCooling: { roomsAboveC: 24 } }
   expect(unit).toMatchObject(own)
-  expect([codes(approximated).includes('OFFICE_UNIT_BY_NEED'), codes(withoutCep)]).toEqual([true, ['OFFICE_UNIT_COILS']])
-  expect(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))).preflight).toMatchObject({ dh: { status: 'ready' }, thc: { status: 'unsupported' } })
+  expect([codes(approximated).includes('OFFICE_UNIT_BY_NEED'), codes(withoutCep)]).toEqual([true, []])
+  expect(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))).preflight).toMatchObject({ dh: { status: 'ready' }, thc: { status: 'ready' } })
+  // A coil without water, or outlets that say what it serves, keeps its DH alone.
+  const bare = importRseeOffice(recirculating(electricOffice.replace('<Is_Prechaud>0<', '<Is_Prechaud>1<'), type))
+  expect([bare.blockers, codes(bare.withoutCep)]).toEqual([[], ['OFFICE_UNIT_COILS']])
 })
 
 it('leaves out a code that a unit with fresh air alone cannot use, and says so (AMB-601)', () => {

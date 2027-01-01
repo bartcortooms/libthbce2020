@@ -9,7 +9,8 @@ import type { ResidentialAssumption, ResidentialEvaluationWeather, ResidentialIn
   from './method/authoring/residential-evaluation-types.js'
 import { outcome, preparedWeather } from './method/authoring/residential-evaluation-house.js'
 import { calculateOfficeCep, HIGHEST_DH, OFFICE_USES, type OfficeCep, type OfficeFuel, type OfficeUseValues } from './method/indicators/cep/office-cep.js'
-import { hasCoil, unitsOf } from './method/core/ventilation/office-ventilation.js'
+import { hasCoil, roomCoilsOf, unitsOf } from './method/core/ventilation/office-ventilation.js'
+import { watchSuppliedAir, type SuppliedAirBeyondLimits } from './method/simulation/supplied-air-limits.js'
 import { officeEnergyYear, requireOfficeEnergy, type OfficeEnergyHour, type OfficeEnergyYear } from './method/simulation/office-thc.js'
 import { carrierOf } from './method/simulation/office-boiler.js'
 import type { OfficeEquipment } from './method/simulation/office-dh.js'
@@ -45,7 +46,7 @@ export interface OfficeEnergyRow {
   /** At the end of the hour. */
   readonly airC: number
   readonly operativeC: number
-  /** The heat that the rooms and the supplied air ask for. */
+  /** The heat that the rooms and the supplied air ask for. What the rooms get from the supplied air counts once, in the heat of its coil (AMB-658). */
   readonly heatingAskedWh: number
   /** The heat that comes for them from the heaters, or from a substation with what its pipes lose. */
   readonly heatingGivenWh: number
@@ -66,6 +67,8 @@ export interface OfficeEnergyRow {
   readonly producedWh: number
   /** The part of every use that solar panels cover, 0 to 1. The rest is bought. */
   readonly coveredShare: number
+  /** In an hour in which the ventilation unit heats or cools the rooms: the part of the hour for which it does so, the need of the rooms that it meets, and the temperature of its air behind the coil (AMB-658). */
+  readonly roomsByUnit?: NonNullable<OfficeEnergyHour['roomsByUnit']>
 }
 /** The energy of offices in a year, as it is bought. */
 export interface OfficeEnergyDetail extends OfficeEnergyUse {
@@ -84,6 +87,8 @@ export interface OfficeEnergyDetail extends OfficeEnergyUse {
   readonly fuel?: { readonly carrier: OfficeFuel, readonly heatingKWh: number, readonly hotWaterKWh: number }
   /** Absent without solar panels. */
   readonly photovoltaic?: OfficePanelsEnergy
+  /** A ventilation unit that heats or cools the rooms needed air warmer than 60 °C, or colder than its coil, for more than six hours in a row (AMB-658). The method gives an error message then. Absent otherwise. */
+  readonly suppliedAirBeyondLimits?: SuppliedAirBeyondLimits
   readonly weather: PreparedClimateSource & { readonly scenario: 'Th-BC' }
   readonly officeEquipment: OfficeEquipment
   /** Our rules for the year of the equipment, when some were asked for. */
@@ -154,10 +159,11 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
     const annual = none(), months = Array.from({ length: 12 }, (_, i) => ({ month: i + 1, ...none() })), ofParks = { lightingKWh: 0, ventilationKWh: 0 }
     const ofPanels = { producedKWh: 0, exportedKWh: 0, covered: zero(), coveredAppliancesKWh: 0 }
     const { isCooled } = building.zones[0]!
+    const coils = unitsOf(equipment.ventilation).map(roomCoilsOf).find(({ heating, cooling }) => heating ?? cooling), limits = watchSuppliedAir(coils?.cooling?.coilWaterC)
     let heatingKWh = 0, coolingKWh = 0, networkHeatKWh = 0
     const burnt = { heatingKWh: 0, hotWaterKWh: 0 }, { heating } = equipment
     /** `othersWh` is what the other groups under the same panels use in the hour. */
-    const count = ({ hour, uses: { appliances, networkHeat, fuelForHeating, fuelForHotWater, ...uses }, heatingAskedWh, suppliedAirAskedWh, suppliedAirColdAskedWh, heatingGivenWh, coolingAskedWh, coolingGivenWh, hotWater, end }: OfficeEnergyHour, othersWh: number) => {
+    const count = ({ hour, uses: { appliances, networkHeat, fuelForHeating, fuelForHotWater, ...uses }, heatingAskedWh, suppliedAirAskedWh, suppliedAirColdAskedWh, heatingGivenWh, coolingAskedWh, coolingGivenWh, hotWater, roomsByUnit, end }: OfficeEnergyHour, othersWh: number) => {
       const park = parks?.hour(hour - 1) ?? { lightingWh: 0, ventilationWh: 0 }
       const used = { ...uses, lighting: uses.lighting + park.lightingWh, ventilation: uses.ventilation + park.ventilationWh }
       // Eqs. 2519 and 2527 to 2535: the panels cover the same part of every use in the hour, and the rest is bought.
@@ -180,8 +186,9 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
       networkHeatKWh += networkHeat / 1000
       burnt.heatingKWh += fuelForHeating / 1000
       burnt.hotWaterKWh += fuelForHotWater / 1000
-      onHour?.({ hour: hour - 1, outdoorC: row.temperature, airC: end.airC, operativeC: end.operativeC, heatingAskedWh: heatingAskedWh + suppliedAirAskedWh, heatingGivenWh,
-        coolingAskedWh: coolingAskedWh + suppliedAirColdAskedWh, coolingGivenWh, hotWaterGivenWh: hotWater.givenWh, hotWaterWh: hotWater.atTapsWh, uses: used, appliancesWh: appliances, networkHeatWh: networkHeat, ...(heating?.kind === 'BOILER' && { [carrierOf(heating) === 'WOOD' ? 'woodWh' : 'gasWh']: { heating: fuelForHeating, hotWater: fuelForHotWater } }), producedWh, coveredShare: covered })
+      limits.count(roomsByUnit)
+      onHour?.({ hour: hour - 1, outdoorC: row.temperature, airC: end.airC, operativeC: end.operativeC, heatingAskedWh: heatingAskedWh - (roomsByUnit?.heatWh ?? 0) + suppliedAirAskedWh, heatingGivenWh,
+        coolingAskedWh: coolingAskedWh - (roomsByUnit?.coldWh ?? 0) + suppliedAirColdAskedWh, coolingGivenWh, hotWaterGivenWh: hotWater.givenWh, hotWaterWh: hotWater.atTapsWh, uses: used, appliancesWh: appliances, networkHeatWh: networkHeat, ...(heating?.kind === 'BOILER' && { [carrierOf(heating) === 'WOOD' ? 'woodWh' : 'gasWh']: { heating: fuelForHeating, hotWater: fuelForHotWater } }), producedWh, coveredShare: covered, ...(roomsByUnit && { roomsByUnit }) })
     }
     const common = panels && among?.panels, waiting: OfficeEnergyHour[] = []
     await runYear(officeEnergyYear({ building, weather: year.data, equipment, ...(edition && { edition }), ...(among && { among }) }, hour => {
@@ -192,9 +199,9 @@ export async function evaluateOfficeEnergy(equipment: OfficeEquipment, building:
       waiting.push(hour)
     }))
     waiting.forEach((hour, i) => { count(hour, common!.others.reduce((sum, uses) => sum + uses[i]!, 0)) })
-    const total = OFFICE_USES.reduce((sum, use) => sum + annual.uses[use], 0)
+    const total = OFFICE_USES.reduce((sum, use) => sum + annual.uses[use], 0), beyond = limits.found
     return { ...annual, totalKWh: total, heatingKWh, ...(isCooled && { coolingKWh }), monthly: months, ...(parks && { carParks: ofParks }),
-      ...(heating?.kind === 'HEAT_NETWORK' && { networkHeatKWh }), ...(heating?.kind === 'BOILER' && { fuel: { carrier: carrierOf(heating), ...burnt } }), ...(panels && { photovoltaic: ofPanels }), weather: { ...year.provenance, scenario: 'Th-BC' }, officeEquipment: structuredClone(equipment), ...comparisonOf(equipment) }
+      ...(heating?.kind === 'HEAT_NETWORK' && { networkHeatKWh }), ...(heating?.kind === 'BOILER' && { fuel: { carrier: carrierOf(heating), ...burnt } }), ...(panels && { photovoltaic: ofPanels }), ...(beyond && { suppliedAirBeyondLimits: beyond }), weather: { ...year.provenance, scenario: 'Th-BC' }, officeEquipment: structuredClone(equipment), ...comparisonOf(equipment) }
   })
   return found.status !== 'computed' ? found : { ...found, assumptionsUsed: used(assumptions, 'thc') }
 }

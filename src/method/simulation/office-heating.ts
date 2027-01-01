@@ -81,12 +81,16 @@ export interface OfficeHeatingHour {
   readonly freshHeatWh: number;
   /** Cold, 0 or more, with the electricity for it: 0 where nothing cools. `freshWh` has the losses of the pipes in it. */
   readonly cooling: { readonly suppliedWh: number; readonly consumedWh: number; readonly freshWh: number };
+  /** Whether the machines still owe heat or cold of this hour to the next one (Tableau 61, isreport). Only for a plant whose ventilation unit can heat or cool the rooms. */
+  readonly owed?: { readonly heat: boolean; readonly cold: boolean };
 }
 /** What goes through the warm pipes in an hour. */
 export type WarmWaterNeed = Pick<OfficeHeatingNeed, 'airUnitWh' | 'restarting' | 'outdoorC' | 'indoorC'> & { readonly askedWh: number };
 /** The electricity of the fans warms the air of the rooms in the next hour (Eq. 813 and Tableau 324). */
 export interface PreparedOfficeHeating {
   readonly emitter: DhSingleHeatingEmitterInput | EmittersOfPartsInput;
+  /** The parts of what the rooms ask that a ventilation unit gives with the supplied air (AMB-658). `askedWh` of `advance` still has them, and `airUnitWh` what its coils then ask. */
+  readonly bySuppliedAir?: { readonly heat: number; readonly cold: number };
   readonly cooling?: { readonly emitter: ThCCoolingEmitterInput; readonly programming: ThCCoolingProgramming };
   /** The name of heaters that serve several groups, and the part of the heat of the rooms that they give here. Omit the part for all of it. */
   readonly sharedAs?: string;

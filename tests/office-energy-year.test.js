@@ -127,7 +127,7 @@ describe('the report', () => {
   it.each([
     ['without heating', own => without(own, 'heating'), 'The Cep of offices needs their heating and their hot water.'],
     ['without hot water', own => without(own, 'hotWater'), 'The Cep of offices needs their heating and their hot water.'],
-    ['with a coil that nothing heats', own => ({ ...own, ventilation: { ...own.ventilation, unit: { ...own.ventilation.unit, preheating: { outdoorBelowC: 15, supplyC: 18 } } } }), 'A coil that warms the air of the ventilation unit needs a circuit of warm water: give preheating or frostProtection in officeEquipment.ventilation.unit together with officeEquipment.heating.airUnit.'],
+    ['with a coil that nothing heats', own => ({ ...own, ventilation: { ...own.ventilation, unit: { ...own.ventilation.unit, preheating: { outdoorBelowC: 15, supplyC: 18 } } } }), 'A coil that warms the air of the ventilation unit needs a circuit of warm water: give preheating, frostProtection or recirculation.coils.heating in officeEquipment.ventilation.unit together with officeEquipment.heating.airUnit.'],
     ['with coils in two units', own => { const unit = { ...own.ventilation.unit, preheating: { outdoorBelowC: 15, supplyC: 18 } }; return { ...own, ventilation: { ...own.ventilation, unit, otherUnits: [unit] } } }, 'The Cep is calculated when a coil warms or cools the air of one ventilation unit of the group. Each unit has pipes of its own to its coils (AMB-573).']
   ])('is refused %s', async (_, change, message) => {
     const refused = compileBioclimatic({ ...office, officeEquipment: change(equipment) }, study.climate)

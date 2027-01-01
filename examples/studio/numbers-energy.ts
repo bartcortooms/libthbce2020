@@ -9,6 +9,7 @@ import { cepAccount, ceilingOf, isShort, spanOf } from './accounts.ts'
 import { figuresOf, staysLow } from './figures.ts'
 import { coilHeatOf, waterHeatersOf } from './curves.ts'
 import { machinesIn } from './building-energy.ts'
+import { beyondWords } from './office-energy.ts'
 import { annual, useNames } from './energy.ts'
 import { temperature, css, inkOn } from './color.ts'
 import { daysDrawn, during, theseDays } from './time.ts'
@@ -487,6 +488,7 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
     b = n(((need ?? 0) * partOfWhole(run)) / 1000, 0),
     each = run.report.cep.detail.referenceSurface.value < whole(run) - 0.5 ? L(' par logement', ' per home') : '',
     kwh = (value: number) => [[n(value / 1000, 0), unit('kWh')], '.res']
+  const beyond = beyondWords(machinesIn(run))
   return page(
     period === 'year'
       ? L(
@@ -499,6 +501,7 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined) {
         ),
     'wide',
     [
+      beyond && h('p', beyond),
       purchases(run, before, span, {
         caption: L('De l’achat au Cep', 'From the purchase to Cep') + (period === 'year' ? '' : ', ' + during(period)),
         total: span ? L('Cette période', 'This period') : 'Cep'

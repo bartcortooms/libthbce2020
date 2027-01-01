@@ -1,6 +1,6 @@
 // The energy of offices in the words of the pictures and accounts, which were made for the report of a home. The library
 // gives offices a report of their own: it has other uses, one more heat carrier and a summer allowance without a rebate.
-import { L } from './i18n.ts'
+import { L, n } from './i18n.ts'
 import { curve } from './curves.ts'
 import { amountsOf, curvesTogether } from './building-energy.ts'
 import type { Machines, Amounts } from './building-energy.ts'
@@ -14,6 +14,7 @@ import type {
 } from '../../dist/index.js'
 import type { EnergyCurves, Series, Use } from './types.ts'
 
+type BeyondLimits = NonNullable<OfficeEnergyDetail['suppliedAirBeyondLimits']>
 type OfficeUses = OfficeEnergyDetail['uses']
 /** The names that the report of a home has for the same uses. */
 const postsOf = (uses: OfficeUses, times = 1) => ({
@@ -30,7 +31,7 @@ const postsOf = (uses: OfficeUses, times = 1) => ({
 /** What makes the heat of offices. The hot water comes from electric tanks of its own, or from the machine of the rooms. */
 export interface OfficeMachines extends Machines {
   /** How many machines warm the rooms, where they can be counted, and how many tanks there are. */
-  offices: { heaters?: number; tanks: number }
+  offices: { heaters?: number; tanks: number; beyond?: BeyondLimits }
 }
 /** What makes the hot water, and the tanks for it. Without hot water in the project the text assumes one tank in offices of this size, and the rules close to official none. */
 function waterOf({ officeEquipment: { hotWater }, uses }: OfficeEnergyDetail) {
@@ -52,14 +53,15 @@ function machinesOf(detail: OfficeEnergyDetail): OfficeMachines {
   const heating = detail.officeEquipment.heating!,
     kind = heating.kind === 'BOILER' && heating.boiler.kind === 'WOOD_BOILER' ? 'WOOD_BOILER' : heating.kind,
     several = 'machine' in heating && 'identicalMachines' in heating.machine ? heating.machine.identicalMachines : 0,
-    { from, tanks } = waterOf(detail)
+    { from, tanks } = waterOf(detail),
+    beyond = detail.suppliedAirBeyondLimits
   return {
     common: true,
     heating: [/AIR_TO_/.test(kind) ? 'HEAT_PUMP' : kind],
     water: [from],
     heaters: false,
     stored: detail.officeEquipment.hotWater?.kind !== 'FROM_THE_BOILER',
-    offices: { ...(several ? { heaters: several } : {}), tanks }
+    offices: { ...(several ? { heaters: several } : {}), tanks, ...(beyond && { beyond }) }
   }
 }
 /** The machines of all groups. Common tanks, and the tank that the method assumes for a building, count once. */
@@ -74,16 +76,42 @@ function machinesOfGroups(details: readonly OfficeEnergyDetail[]): OfficeMachine
       hotWater?.kind === 'NONE_IN_THE_PROJECT'
         ? 'assumed'
         : ((hotWater?.kind === 'ELECTRIC_TANKS' ? hotWater.sharedAs : undefined) ?? i)
-    )
+    ),
+    beyond = all.flatMap(({ offices }) => offices.beyond ?? [])[0]
   return {
     ...all[0],
     heating: names(({ heating }) => heating),
     water: names(({ water }) => water),
     offices: {
       heaters: Math.max(1, pumps),
-      tanks: all.reduce((sum, { offices }, i) => sum + (sorts.indexOf(sorts[i]) === i ? offices.tanks : 0), 0)
+      tanks: all.reduce((sum, { offices }, i) => sum + (sorts.indexOf(sorts[i]) === i ? offices.tanks : 0), 0),
+      ...(beyond && { beyond })
     }
   }
+}
+/** What the page says when a unit had to blow air that its coil cannot give. The method has an error message for it. */
+export function beyondWords(machines: Machines | undefined) {
+  const { warm, cold } = (machines as Partial<OfficeMachines> | undefined)?.offices?.beyond ?? {},
+    degrees = (value: number) => n(value, 0) + '\u00a0°C'
+  return [
+    warm &&
+      L(
+        `Pour chauffer ces locaux, la centrale d’air a dû souffler à plus de ${degrees(warm.limitC)} pendant ${n(warm.hours, 0)} heures, dont ${n(warm.longestInARow, 0)} de suite.`,
+        `To heat these rooms the air handling unit had to blow air above ${degrees(warm.limitC)} for ${n(warm.hours, 0)} hours, ${n(warm.longestInARow, 0)} of them in a row.`
+      ),
+    cold &&
+      L(
+        `Pour refroidir ces locaux, la centrale d’air a dû souffler un air plus froid que sa batterie (${degrees(cold.limitC)}) pendant ${n(cold.hours, 0)} heures, dont ${n(cold.longestInARow, 0)} de suite.`,
+        `To cool these rooms the air handling unit had to blow air colder than its coil (${degrees(cold.limitC)}) for ${n(cold.hours, 0)} hours, ${n(cold.longestInARow, 0)} of them in a row.`
+      ),
+    (warm ?? cold) &&
+      L(
+        'Au-delà de six heures de suite, la méthode demande de revoir la centrale (annexe III, éq. 597 et 605). Le calcul continue, mais ce Cep suppose un air qu’elle ne peut pas donner.',
+        'After more than six hours in a row the method asks for another size of unit (Annexe III, Eqs. 597 and 605). The calculation goes on, but this Cep assumes air that the unit cannot give.'
+      )
+  ]
+    .filter(Boolean)
+    .join(' ')
 }
 /** The name of the machines of offices in the picture. */
 export function makerOfOffices({ heating: [heating, other], offices: { heaters = 1, tanks } }: OfficeMachines) {
