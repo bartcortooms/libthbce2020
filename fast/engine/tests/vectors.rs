@@ -572,7 +572,7 @@ fn local_fans(g: &G, _: &Rules) -> Out {
             "automatic-always-on" => LocalControl::AlwaysOn(l("i_spv") == 1.0),
             _ => LocalControl::WithStop,
         };
-        let fan = LocalFan { shares: [l("Rat_eff_ch"), l("Rat_eff_fr")], control, watts: [l("P_VCV_SPV"), l("P_VCV_PV"), l("P_VCV_MV"), l("P_VCV_GV")], flows: [l("Q_v_recirc_PV"), l("Q_v_recirc_MV"), l("Q_v_recirc_GV")] };
+        let fan = LocalFan { shares: [l("Rat_eff_ch"), l("Rat_eff_fr")], control, watts: [l("P_VCV_SPV"), l("P_VCV_PV"), l("P_VCV_MV"), l("P_VCV_GV")], flows: [l("Q_v_recirc_PV"), l("Q_v_recirc_MV"), l("Q_v_recirc_GV")], coil_of: None };
         let before = [Speed::Stopped, Speed::SuperLow, Speed::Low, Speed::Middle, Speed::High][NAMES.iter().position(|n| *n == g.words("vitesse_1")[i]).unwrap()];
         let now = fan.speed(&h, l("Q_sys_ch_em"), -l("Q_sys_fr_em"), before);
         watts.push(fan.electricity(now));
@@ -619,7 +619,7 @@ fn coil(g: &G, _: &Rules) -> Out {
         (_, "constant-return") => g.n("theta_ret_dim_fr") - g.n("dtheta_em_dim_fr").abs() / 2.0,
         _ => g.n("theta_dep_dim_fr") + g.n("dtheta_em_dim_fr").abs() / 2.0,
     };
-    let (air, dry) = Coil { theta, modulated: g.w("batterie") == "modulated" }.air(g.n("Q_sys_fr_em"), g.n("theta_i_mean"), g.n("Q_m_recirc"));
+    let (air, dry) = Coil { theta, modulated: g.w("batterie") == "modulated", direct: g.w("id_type") == "fictitious" }.air(g.n("Q_sys_fr_em"), g.n("theta_i_mean"), g.n("Q_m_recirc"));
     Ok(vec![("Q_m_recirc_eff", v(air)), ("omega_sat", v(dry))])
 }
 fn drying(g: &G, _: &Rules) -> Out {

@@ -59,6 +59,13 @@
 //!    Each group gets its part of what a generation, or a machine of 8, uses by what it asks of it in the hour, for each service apart, and by floor area if nobody asks (`demand-shares-of-a-generation` and `energy-of-a-generation-by-group`,
 //!    pp. 666 to 669, 948 and 949). The pumps of shared pipes for the rooms follow the demand too, those of shared hot water and to ventilation units the area and the highest flows.
 //! 16. May be left out, after 15: cooling by equipment of 14, such as a split unit that heats and cools a part of rooms whose other heat or cold comes from a generation: `beside::cooling`. To reach it without several buildings give an empty list for 15.
+//! 17. May be left out, after 16: the list of coolers whose coils follow the need, `cooling-coils-of-the-emitters` (Eqs. 814 to 820, pp. 526 and 527), such as the indoor units of an air-to-air machine. Each has:
+//!    - the number of the group, counted through the building;
+//!    - the number of the cooler in the group: 0 for what cools it first, a machine in its item 4 or one of 8, or the water of its item 9 with the coil 2; then 1 for the first equipment of 16 in this group, 2 for the next, in the order of that list. If only equipment of 16 cools the group it still begins with 1;
+//!    - the list of its fans: their places, from 0, in the list of this group in 9. Each has a share of the cooling above 0 there, a part of that of its cooler, and belongs to one cooler.
+//!
+//!    Each of these emitters dries the air of its own part of the rooms with the air of its own fan, at a temperature that follows its need and is never below 9 °C with a refrigerant. What they leave of the cooling of a machine is for units that keep 9 °C, which need no flow of air,
+//!    as all units of a machine do that does not stand here. The water of item 9 with the coil 2 needs no place here if all other fans of the group only heat.
 //!
 //! A zone: the first seven items of a zone in `flat_building.rs`, from its use to its list of groups, and then the list of its ventilation systems as in `flat_building_dh.rs`. Behind each system comes its electricity:
 //! - with a unit, also one with coils, `P_ech` of its exchanger, W while the air does not go past it. The power of the fans is in the unit already;
@@ -85,7 +92,7 @@
 //!    The group then has nothing in item 4 that cools. From another item it makes no difference what heats it.
 //!    With 3 there follow the coil in the air of the rooms, `cooling-coils-of-the-emitters` (pp. 526 to 528): 0 none, as for a floor or panels, 1 with a constant flow of water, 2 with a flow that follows the need. With 2 each emitter
 //!    in 9 of the building that cools dries the air of its own part of the rooms, its share of the cooling, with the air of its own fan (Eqs. 814, 819, 820 and 835, pp. 526, 527 and 549). At least one must stand there. What they leave of this cooling is for emitters without such a coil, and dries nothing.
-//!    Fans in the emitters of equipment of 16 cannot stand in 9 together with these. Then the pipes in the group, the same numbers as those to a cold coil below, from the flow to `b_therm`. Here the W of the pump counts too.
+//!    If fans in the emitters of equipment of 16 stand in 9 too, 17 says which are whose. Then the pipes in the group, the same numbers as those to a cold coil below, from the flow to `b_therm`. Here the W of the pump counts too.
 //!
 //! A generation, `generation.rs`. It uses outdoor air, the ground or fuel, and only heats, unless 10 of the building says that its heat pump also cools.
 //! 1. Flag: it stands inside the heated volume, and `b` of the space around it if not, 1 outdoors (`air-around-the-generation`, p. 670).
@@ -258,6 +265,8 @@ pub struct Behind {
     pub coolers: Vec<ColdPart>,
     /// Pipes with cold water in the group, and the coil in the air of its rooms.
     pub cold_pipes: Option<(CoolingPipes, Option<Coil>)>,
+    /// The coil of the first cooler, if 17 of the building says that it follows the need.
+    pub by_need: Option<Coil>,
 }
 
 impl Behind {
@@ -368,11 +377,11 @@ fn behind(rules: &Rules, r: &mut Reader, usage: u8, area: f64) -> R<Behind> {
     let cold_pipes = if cooled == 3 {
         let coil = r.index(2)?;
         let pipes = cooling_pipes(r)?;
-        Some((pipes, (coil > 0).then(|| Coil { theta: pipes.coldest() + pipes.rise / 2.0, modulated: coil == 2 })))
+        Some((pipes, (coil > 0).then(|| Coil { theta: pipes.coldest() + pipes.rise / 2.0, modulated: coil == 2, direct: false })))
     } else {
         None
     };
-    Ok(Behind { by_beside: cooled == 4, coolers: Vec::new(), cold_pipes, asked: heat.asked, heat, cold, programmer, base, by_unit: [warm_air, cooled == 1], by_machine: [warm_machine, cooled == 2], clock, own, pipes, taps, fans, local: Vec::new(), aired })
+    Ok(Behind { by_beside: cooled == 4, coolers: Vec::new(), cold_pipes, by_need: None, asked: heat.asked, heat, cold, programmer, base, by_unit: [warm_air, cooled == 1], by_machine: [warm_machine, cooled == 2], clock, own, pipes, taps, fans, local: Vec::new(), aired })
 }
 
 fn exchanger(r: &mut Reader) -> R<Exchanger> {
@@ -580,6 +589,38 @@ fn cooling_pipes(r: &mut Reader) -> R<CoolingPipes> {
     let pipes = CoolingPipes { departure, ret, rise, flow, by_return, pump, pump_power, q_nom, q_resid, inside, u_inside, outside, u_outside, b };
     pipes.check()?;
     Ok(pipes)
+}
+
+/// The cold coils of a cooler of a group follow the need, and these are the fans of the group that blow through them.
+fn coils_by_need(b: &mut Behind, cooler: usize, fans: &[usize]) -> R<()> {
+    let water = b.cold_pipes.and_then(|p| p.1).filter(|c| cooler == 0 && c.modulated);
+    let by_air = match cooler {
+        0 => b.by_machine[1] || b.own.as_ref().is_some_and(|o| o.1.cooling.is_some()),
+        k => k < b.coolers.len(),
+    };
+    if water.is_none() && !by_air || b.local.iter().any(|f| f.coil_of == Some(cooler)) {
+        return heaters_error("a coil that follows the need belongs to a machine for the air of the group or to pipes with such a coil, each once");
+    }
+    let rooms = b.coolers.get(cooler).map_or(1.0, |c| c.rooms);
+    let mut by_fans = 0.0;
+    for f in fans {
+        let Some(fan) = b.local.get_mut(*f).filter(|f| f.shares[1] > 0.0 && f.coil_of.is_none()) else {
+            return heaters_error("a coil that follows the need has a fan that does not cool, that is not there, or that another coil has");
+        };
+        fan.coil_of = Some(cooler);
+        by_fans += fan.shares[1];
+    }
+    if !(by_fans > 0.0 && by_fans <= rooms + 1e-9) {
+        return heaters_error("coils that follow the need stand in emitters with fans, which have no more of the cooling together than what cools them. If others of the group have fans too, 17 of the building says which are whose");
+    }
+    let coil = water.unwrap_or(Coil::REFRIGERANT_BY_NEED);
+    if let Some(c) = b.coolers.get_mut(cooler) {
+        c.coil = Some(coil);
+    }
+    if cooler == 0 {
+        b.by_need = Some(coil);
+    }
+    Ok(())
 }
 
 /// What cools rooms through pipes, and the pipes between its groups.
@@ -813,9 +854,20 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
     let coolers_of = beside::cooling(r, &mut beside, &cooled)?;
     for (b, l) in zones.iter_mut().flat_map(|z| &mut z.behind).zip(coolers_of) {
         b.coolers = l;
-        let (by_fans, rooms) = (b.local.iter().map(|f| f.shares[1]).sum::<f64>(), b.coolers.first().map_or(1.0, |c| c.rooms));
-        if b.cold_pipes.is_some_and(|p| p.1.is_some_and(|c| c.modulated)) && !(by_fans > 0.0 && by_fans <= rooms + 1e-9) {
-            return heaters_error("coils whose flow of water follows the need stand in emitters with fans, which have no more of the cooling together than the generation");
+    }
+    if r.at < r.v.len() {
+        r.many(total * 10, |r| {
+            let (k, cooler) = (r.index(total - 1)?, r.index(1000)?);
+            let group = zones.iter_mut().flat_map(|z| &mut z.behind).nth(k).ok_or("building: no such group")?;
+            let fans = r.many(100, |r| r.index(1000))?;
+            coils_by_need(group, cooler, &fans)
+        })?;
+    }
+    for b in zones.iter_mut().flat_map(|z| &mut z.behind) {
+        if b.cold_pipes.is_some_and(|p| p.1.is_some_and(|c| c.modulated)) && b.local.iter().all(|f| f.coil_of != Some(0)) {
+            // All fans that no other cooler has.
+            let fans: Vec<usize> = (0..b.local.len()).filter(|f| b.local[*f].shares[1] > 0.0 && b.local[*f].coil_of.is_none()).collect();
+            coils_by_need(b, 0, &fans)?;
         }
     }
     r.end()?;
@@ -1569,7 +1621,7 @@ impl Desk {
                     cold: s.cold.unwrap_or(Emitter::BBIO),
                     fans: &s.fans,
                     local: &s.local,
-                    coil: s.cold_pipes.and_then(|p| p.1).unwrap_or(Coil::REFRIGERANT),
+                    coil: s.by_need.or(s.cold_pipes.and_then(|p| p.1)).unwrap_or(Coil::REFRIGERANT),
                     coolers: &s.coolers,
                     limits: None,
                     storage: None,
