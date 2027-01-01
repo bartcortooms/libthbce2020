@@ -4,7 +4,7 @@ import type { ResidentialCepAssembledEnvelope2026, ResidentialCepFinishedValues2
   ResidentialUnsupportedReason } from './residential-evaluation-types.js';
 import { Orientation } from '../core/building/types.js';
 import { orientationToRepositoryAzimuth } from '../core/solar/orientation-conventions.js';
-import { hasVenetianControl, isSupportedShutter } from '../core/solar/shutter-support.js';
+import { hasVenetianControl, isSupportedShutter, isSecondProtectionKnown } from '../core/solar/shutter-support.js';
 import { resolveWindowBareLightTransmissions } from '../core/lighting/bare-bay-light-transmission.js';
 import type { Building, Window } from '../core/building/types.js';
 import { SolarizedBufferRuntime } from '../core/building/solarized-buffer-runtime.js';
@@ -253,8 +253,8 @@ const lookOpposite = (first: Slope['orientation'], second: Slope['orientation'])
 function assessFixedShadeMaskBay(window: Window, path: string, inventory: ResidentialCepAssembledEnvelope2026['equivalentMaskBays'],
   sourceFor: (path: string, componentId: string) => Reason | undefined): Reason | undefined {
   const isProtected = window.pmType !== undefined;
-  if (isProtected && (!isSupportedShutter(window) || window.hasSecondPM !== false)) {
-    return boundary([`${path}.pmType`], 'Beside a fixed shade only one shutter or roller blind is admitted.');
+  if (isProtected && (!isSupportedShutter(window) || !isSecondProtectionKnown(window))) {
+    return boundary([`${path}.pmType`], 'Beside a fixed shade only a shutter or roller blind is admitted.');
   }
   try {
     validateWindowRevealNearMask(window.revealNearMask!, window.inclination, `Window ${window.id}`);
@@ -313,11 +313,10 @@ function assessEquivalentMaskBay(window: Window, index: number,
   // Tableaux 39/52 row 1 « … et/ou avec protection mobile extérieure en place et/ou avec
   // surplombs … » (A4:5945/6391) is a disjunction, and Annexe III composes the masks with both Rprot shares
   // (Eq. 219, A3:7792–7803). Both rows and Eq. 219 read the closed share alone, so its control does not matter.
-  // A second protection is not admitted.
   const protectedBay = window.pmType !== undefined;
-  if (protectedBay && (!isSupportedShutter(window) || window.hasSecondPM !== false)) {
+  if (protectedBay && (!isSupportedShutter(window) || !isSecondProtectionKnown(window))) {
     return boundary([`${path}.pmType`],
-      'Under equivalent masks only a completely declared volet or roller blind without a second protection is admitted (Tableaux 39/52 row 1, Formules 177/179, 212/213).');
+      'Under equivalent masks only a completely declared volet or roller blind is admitted (Tableaux 39/52 row 1, Formules 177/179, 212/213).');
   }
   try {
     const context = `Later Cep window ${window.id}`;
@@ -930,17 +929,17 @@ export function assessLaterCepEnvelope(request: ResidentialHouseRequest, heating
       // REQ-024/071: 2026 Th-Bat pp200–201/218, Table27/42 and Form181–193/214–215
       // preserve the C45/E90 products. This audit consumes completed assembled bays only;
       // intrinsic corrections and equivalent-mask Venetian applicability remain outside it.
-      if (!hasVenetianControl(window) || window.hasSecondPM !== false || window.uValueWithPM === undefined ||
+      if (!hasVenetianControl(window) || !isSecondProtectionKnown(window) || window.uValueWithPM === undefined ||
           window.manualVenetianOpticsThC === undefined || window.manualVenetianOpticsThC.kind === 'INTRINSIC_PRODUCT' || window.manualVenetianOpticsThD?.kind !== 'ASSEMBLED_BAY' ||
           request.building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(window.id))) {
-        return boundary([path], 'Later Cep Venetian admission requires ordinary exterior PM1 with a complete control, completed assembled C45°/E90° products, actual Uap and explicit PM2 absence; intrinsic and buffer-facing routes remain unaudited.');
+        return boundary([path], 'Later Cep Venetian admission requires ordinary exterior PM1 with a complete control, completed assembled C45°/E90° products, actual Uap and an explicit PM2 or none; intrinsic and buffer-facing routes remain unaudited.');
       }
       for (const field of ['uValueWithPM', 'manualVenetianOpticsThC', 'manualVenetianOpticsThD']) {
         const missing = sourceFor(`${path}.${field}`, window.id);
         if (missing !== undefined) return missing;
       }
     } else if (window.pmType !== undefined) {
-      if (!isSupportedShutter(window) || window.hasSecondPM === true ||
+      if (!isSupportedShutter(window) || (window.hasSecondPM !== undefined && !isSecondProtectionKnown(window)) ||
           window.uValueWithPM === undefined || window.protectedAssembledSolarFactors?.c === undefined ||
           window.protectedAssembledSolarFactors.e === undefined || window.protectedLightTransmission === undefined) {
         return boundary([path], 'Only a volet or roller blind with complete authored protected assembled inputs was audited.');

@@ -25,7 +25,7 @@ import { energyComparisonBasis } from '../simulation/energy-comparison.js';
 import { residentialThCYear, simulateResidentialThC, type OfPermit, type ResidentialThCAnnualInput } from '../simulation/annual-thc.js';
 import type { FlatsOfZone } from '../simulation/energy-hour.js';
 import { UsageType, type Building } from '../core/building/types.js';
-import { hasVenetianControl } from '../core/solar/shutter-support.js';
+import { hasVenetianControl, isSecondProtectionKnown } from '../core/solar/shutter-support.js';
 import { buildingSiteIssue } from '../core/building/building.js';
 import { assessResidentialPlanarBridgeInputs, composedHeatingFloor } from './residential-later-cep-admission.js';
 import { admitResidentialCep, authorResidentialBuilding, prepareResidentialBbio, ConsumerInputError, evaluateResidentialBbio, evaluateResidentialLimits,
@@ -140,9 +140,9 @@ function requireModeProtectionSupport(building: Building, mode: 'Th-C' | 'Th-D')
   for (const [index, bay] of building.envelope.windows.entries()) {
     if (bay.pmType !== 'store_venitien') continue;
     const path = `building.envelope.windows[${index}]`;
-    requireInput(hasVenetianControl(bay) && bay.hasSecondPM === false && bay.inclination === 90,
+    requireInput(hasVenetianControl(bay) && isSecondProtectionKnown(bay) && bay.inclination === 90,
       'UNSUPPORTED_RESIDENTIAL_SCOPE', [`${path}.gpmControl`, `${path}.hasSecondPM`, `${path}.inclination`],
-      `${mode} Venetian is calculated for homes on a vertical bay, by hand or with a clock and the limits of its control, with explicit PM2 absence.`);
+      `${mode} Venetian is calculated for homes on a vertical bay, by hand or with a clock and the limits of its control, with an explicit PM2 or none.`);
     requireInput(bay.baySolar?.exposure === 'EXTERIOR_AIR' && bay.nonSolarizedBuffer === undefined &&
       !building.solarizedBuffers?.some(buffer => buffer.interfaceIds.includes(bay.id)),
       'UNSUPPORTED_RESIDENTIAL_SCOPE', [`${path}.baySolar.exposure`, `${path}.nonSolarizedBuffer`, 'building.solarizedBuffers'],

@@ -6,8 +6,14 @@ Section and equation numbers are those of Annexe III unless another source is na
 
 | Key | What affects the result |
 | --- | --- |
-| AMB-026 | The residential manual Venetian blind calculation uses Figure 41 and the 15,000 lux threshold in Table 33, with Table 34 adjustments for Th-D and no second protection. For Th-B and Th-C at 45° blade tilt, linear interpolation between six declared profile samples and retaining the 75° value above 75° are engineering choices (§5.10.3.6.2). |
+| AMB-026 | The residential manual Venetian blind calculation uses Figure 41 and the 15,000 lux threshold in Table 33, with Table 34 adjustments for Th-D. For Th-B and Th-C at 45° blade tilt, linear interpolation between six declared profile samples and retaining the 75° value above 75° are engineering choices (§5.10.3.6.2). |
 | AMB-210 | A roller blind worked by hand follows Figure 38 (p. 200) in Bbio, DH and Cep, with a motor or without. **Hot days in Th-D** (Table 34, p. 218, Eq. 204): by day it is at least 80 % down with a motor and 70 % without, as a shutter. At night it is 50 % down, in occupied and in empty rooms. For a shutter the table gives a maximum there (« =min »), for the blind of a home a value, so 50 % replaces the 10 or 20 % of Figure 38 also where it is more. **Wind:** from 10 m/s people at home raise all blinds that hang outside, also those of the rooms where nobody is (Eq. 192). In an empty home the blinds stay as they are, because Eq. 193 has no condition on the wind. The sentence on p. 211 has no exception for an empty home, so the other reading is possible. A blind in front of an unheated space stays refused. |
+
+## Screens against glare
+
+| Key | What affects the result |
+| --- | --- |
+| AMB-640 | A window can have a second protection, a screen inside that only takes away glare (`hasSecondPM`, §5.9.3.5, pp. 214 to 216). It changes the light alone, in Bbio, DH and Cep. People close it in occupied hours, evenly with the light on the window up to the limit Ecl2 of Figures 35 to 43-3 (pp. 197 to 204), before the part of their share of the windows that the first protection leaves bare (Eqs. 198 and 235 to 237). Beside it they close a shutter or roller blind less, as those figures print. **Three readings are ours.** Figures 41 to 43-3 have no such column for a Venetian blind, so people close that blind as without a screen. Eq. 201 opens the screen after a hot day of the adaptive comfort period in Th-D, and it names no kind of protection, so this holds beside a Venetian blind too. There, people then use the shutter as without a screen. Figures 56 to 58 (p. 215) have no limit for a window without a first protection, so a screen alone is refused. |
 
 ## Automatic shutters and roller blinds
 

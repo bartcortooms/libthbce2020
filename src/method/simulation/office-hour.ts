@@ -31,8 +31,8 @@ export function requireOffice(building: Building, name: 'DH' | 'Cep' = 'DH'): Th
   }
   if (building.solarizedBuffers?.length) throw new Error(`The ${name} of offices does not support a glazed buffer space yet.`);
   for (const bay of building.envelope.windows) {
-    if (bay.hasSecondPM === true || (bay.pmType !== undefined && !(bay.pmType === 'store_venitien' ? isSupportedVenetian(bay, building, optics) : isSupportedShutter(bay)))) {
-      throw new Error(`The ${name} of offices needs window '${bay.id}' without a second protection, and its shutter or blind with a complete control.`);
+    if ((bay.hasSecondPM === true && bay.pmType === undefined) || (bay.pmType !== undefined && !(bay.pmType === 'store_venitien' ? isSupportedVenetian(bay, building, optics) : isSupportedShutter(bay)))) {
+      throw new Error(`The ${name} of offices needs window '${bay.id}' with a complete control of its shutter or blind, and no second protection without a first.`);
     }
   }
   for (const local of group.roomLighting?.locals ?? []) requireLamps(local, zone.usage, `Group '${group.id}'`);

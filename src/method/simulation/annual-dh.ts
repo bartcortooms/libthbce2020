@@ -29,7 +29,7 @@ import { resolveGroupDailyInertia } from '../core/building/thermal-inertia.js';
 import type { AnnualWeatherData } from '../core/climate/types.js';
 import { SimulationMode } from '../core/modes/types.js';
 import { CalculationMode } from '../utils/constants.js';
-import { isSupportedShutter, isSupportedVenetian } from '../core/solar/shutter-support.js';
+import { isSupportedShutter, isSupportedVenetian, isSecondProtectionKnown } from '../core/solar/shutter-support.js';
 import { CVENT_LOCAL_WIND_CORRECTION } from '../core/solar/gpm-constants.js';
 import { saisonGpmFromSeasonType } from '../core/solar/gpm-control.js';
 import { DhOperativeDayMaximum, DH_FIRST_DAY_PREVIOUS_MAX_OPERATIVE_C } from '../core/solar/dh-manual-shutter.js';
@@ -1261,13 +1261,13 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   }
   for (const bay of building.envelope.windows) {
     const venetian = bay.pmType === 'store_venitien';
-    if (bay.hasSecondPM === true ||
-        (bay.pmType !== undefined && (bay.hasSecondPM !== false ||
+    if ((bay.hasSecondPM === true && bay.pmType === undefined) ||
+        (bay.pmType !== undefined && (!isSecondProtectionKnown(bay) ||
           (venetian ? !isSupportedVenetian(bay, building, 'manualVenetianOpticsThD')
             : !isSupportedShutter(bay))))) {
       throw new Error(venetian
-        ? `Annual DH protected bay '${bay.id}' requires a Venetian blind with a complete control on a vertical window to the outside air, its factors for Th-D and explicit no PM2.`
-        : `Annual DH protected bay '${bay.id}' requires one completely declared volet or roller blind, and explicit no PM2.`);
+        ? `Annual DH protected bay '${bay.id}' requires a Venetian blind with a complete control on a vertical window to the outside air, its factors for Th-D and an explicit PM2 or none.`
+        : `Annual DH protected bay '${bay.id}' requires one completely declared volet or roller blind, and an explicit PM2 or none.`);
     }
   }
   // REQ-055/078: bounded shared composition reuses the same native DAY law and first-OFF heat lag.

@@ -116,6 +116,12 @@ class Reader {
   }
 }
 
+/** A screen against glare comes beside a first protection only. */
+function screenOf(bay: Reader, family: unknown): 0 | 1 {
+  if (family === undefined) bay.one('hasSecondPM', false, undefined)
+  return family !== undefined && bay.one('hasSecondPM', false, true, undefined) === true ? 1 : 0
+}
+
 function openingHeightOf(stack: Reader): number {
   const kind = stack.one('kind', 'GENERAL', 'INDIVIDUAL_HOUSING', 'OFFICIAL_INPUT_FILE')
   if (kind === 'INDIVIDUAL_HOUSING') return Math.min(stack.number('sharedDwellingOpeningSpan'), 15)
@@ -336,15 +342,14 @@ export function exportRsee(declaration: BioclimaticDeclaration): RseeExport {
     const own = bay.optional('noiseZone') ?? noise
     if (own !== 'BR1' && own !== 'BR2' && own !== 'BR3') throw bay.fault('noiseZone', 'a noise class BR1, BR2 or BR3 is expected.')
     const share = bay.number('aouvMaxFraction')
+    const family = bay.one('pmType', 'volet', 'store_enroulable', undefined)
     // A tilt between 30° and 60° mixes a vertical and a horizontal U-value (Annexe III Eq. 207). Both are the finished one.
     const record: Record<string, Leaf> = { Index: i + 1, Alpha: alphaOf(bay), Beta: beta, Ab: bay.number('area'), Type_volume: 1, Type_Baie: 2,
       Usp_Vert: u, Usp_Horiz: u, Sw1_sp_c: c.number('sw1'), Sw2_sp_c: c.number('sw2'), Sw3_sp_c: c.number('sw3'),
       Sw1_sp_e: e.number('sw1'), Sw2_sp_e: e.number('sw2'), Sw3_sp_e: e.number('sw3'), Tli_sp: light.number('tliSp'), Tlid_sp: light.number('tlidSp'),
-      Id_Et: 0, Loc_Occ_Pass: 0, PM2: 0, Exp_BR: Number(own.slice(2)), Baie_ouvrable: share > 0 ? 1 : 0, Valeur_Saisie_Defaut_Rouvmax: 1,
+      Id_Et: 0, Loc_Occ_Pass: 0, PM2: screenOf(bay, family), Exp_BR: Number(own.slice(2)), Baie_ouvrable: share > 0 ? 1 : 0, Valeur_Saisie_Defaut_Rouvmax: 1,
       Rouv_Max: share, Has_Gestion_Auto_Ouverture: 0, Valeur_Declaree_Defaut_Ouverture_Baie_Auto: 0, Type_Ouvrant: 0, Type_Horl: 0, Detec_Pres: 0 }
     noisiest = Math.max(noisiest, Number(own.slice(2)))
-    bay.one('hasSecondPM', false, undefined)
-    const family = bay.one('pmType', 'volet', 'store_enroulable', undefined)
     // Nothing closes before the glass, so the closed window is the open one.
     if (family === undefined) Object.assign(record, { Choix_PM_GPM: 0, Typo_Permea_PM: 5, Prot_Ext: 0, Uap_Vert: u, Uap_Horiz: u,
       Sw1_ap: c.number('sw1'), Sw2_ap: c.number('sw2'), Sw3_ap: c.number('sw3'), Tli_ap: light.number('tliSp'), Tlid_ap: light.number('tlidSp') })
