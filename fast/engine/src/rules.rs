@@ -128,6 +128,8 @@ rules! {
     /// Not a reading of the specification: whether the air around a machine that also cools follows its cooling season.
     cooling_air: CoolingAir = "air-around-the-generation.season-of-cooling" { Counts = "counts", LeftOut = "left-out" }
     /// Not a reading of the specification: what a boiler loses for the rooms in a restart in which it does not count.
+    /// The other choice only counts for a boiler with the default loss.
+    wood_loss: WoodLoss = "combustion-boiler.default-loss-of-a-wood-boiler" { AsPrinted = "as-printed", At70Degrees = "already-at-70-degrees" }
     restart_losses: RestartLosses = "combustion-boiler.losses-for-heating-in-a-restart" { TakenOff = "taken-off", WarmTheRooms = "warm-the-rooms" }
     ground_pump: GroundPumpHours = "source-electricity-by-use.hours-in-which-it-counts" { InSeason = "in-its-season", Always = "always" }
     /// Not a reading of the specification: whether the calculation ends when a tank stays below its setpoint for more than 168 hours (p. 1162).
@@ -142,6 +144,10 @@ rules! {
     assumed_limits: AssumedLimits = "ASSUMED_SHUTTER_LIMITS" { Published = "published", Closest = "closest" }
     /// `closest`: `seasons::StartOfCooling`, for homes in the Bbio and the Cep.
     cooling_start: CoolingStart = "COOLING_START_THRESHOLD" { Published = "published", Closest = "closest" }
+    /// `closest`: `seasons::StartOfHeating`, for homes in the Bbio and the Cep.
+    heating_start: HeatingStart = "HEATING_START_SUM" { Published = "published", Closest = "closest" }
+    /// `closest`: `air::density` of homes leaves the moisture out, in every calculation whose rules name it.
+    air_density: AirDensity = "AIR_DENSITY_WITHOUT_HUMIDITY" { Published = "published", Closest = "closest" }
     season_hour: SeasonHour = "SEASON_AT_8_UTC" { Published = "published", Closest = "closest" }
     house_height: HouseHeight = "HOUSE_HEIGHT_AS_ENTERED" { Published = "published", Closest = "closest" }
     buffer_windows: BufferWindows = "WINDOWS_TO_UNHEATED_SPACES" { Published = "published", Closest = "closest" }
@@ -175,6 +181,9 @@ rules! {
     /// `closest`: the light of halls and stairs in flats, use 2 (`light-of-common-parts`, pp. 502 and 503), is no part of the use of the building. Lifts and car parks keep theirs.
     hall_light: HallLight = "NO_HALL_LIGHT" { Published = "published", Closest = "closest" }
     summer_boiler: SummerBoiler = "HOT_WATER_AT_FULL_LOAD" { Published = "published", Closest = "closest" }
+    /// §8.23.3 (pp. 808 and 819): a machine on water that heats and cools has one power at rest for all its uses, that of its table for heating. `closest`: in the hours that count for its cooling it has that of its table for cooling.
+    /// On a day with both seasons an hour without cold counts for the heating, by `heat-pump-in-an-hour.rest-of-a-reversible-machine`, with the power of the heating.
+    rest_while_cooling: RestWhileCooling = "OWN_REST_WHILE_COOLING" { Published = "published", Closest = "closest" }
     boiler_electricity: BoilerElectricity = "BOILER_ELECTRICITY_ON_ONE_LINE" { Published = "published", Closest = "closest" }
 }
 

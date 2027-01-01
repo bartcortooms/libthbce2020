@@ -1,7 +1,7 @@
 // The DH, the degree hours of discomfort in summer: from a prepared study to the list of numbers that `engine/src/flat_dh.rs` reads, in the same order.
 import * as lib from './library.js'
 import { fansOf } from './fans.js'
-import { blindsIn, checkBuilding, checkRooms, complete, crossedAsEntered, hasNormalWind, inletsOf, isPlainHouse, leaksOf, lightOf, list, namesOf, openedBays, partOf, peopleOf, raw, roomsOf, rulesOfProfile, withoutHomes, rulesOfRooms, spacesOf } from './layout.js'
+import { blindsIn, checkBuilding, checkRooms, complete, crossedAsEntered, hasNormalWind, inletsOf, isPlainHouse, leaksOf, lightOf, list, namesOf, openedBays, partOf, peopleOf, raw, roomsOf, rulesOfProfile, rulesOfRooms, spacesOf } from './layout.js'
 import { besideOf, emitterOf, equipmentOf, hasBeside, heatersOf, tankOfOffices } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { supportedDh } from './rules.js'
@@ -30,7 +30,7 @@ const officesOf = study => {
 }
 
 /** The ids of the rules that a study asks for in place of the published ones. */
-export const rulesOfDh = ({ declarations, equipment }) => rulesOfProfile('dh', profileOf({ declarations, equipment }), declarations ? supportedDh : withoutHomes(supportedDh))
+export const rulesOfDh = ({ declarations, equipment }) => rulesOfProfile('dh', profileOf({ declarations, equipment }), supportedDh)
 const profileOf = ({ declarations, equipment }) => declarations ? declarations.comfortProfile : lib.officeProfile('dh', equipment.comfortProfile)
 
 const fields = new Set(`inertia siteAltitude floorAboveGround windExposure bayOpenings numericalStartupSeeds comfortEnhancement emitter directJouleHeatingInstallation

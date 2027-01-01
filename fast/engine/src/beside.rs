@@ -20,17 +20,19 @@
 //! A machine on the stale air of the ventilation takes the flow, the ducts and the fan of one machine: those of its ventilation system, divided by the number of equal machines on it (`R_dim`, Eq. 1453, p. 929). Another kind of machine
 //! on the same system does not count in that number: the reading air-for-several-uses of `heat-pump-extract-air-limit` gives each kind all the air. The air has the temperature of the rooms of this group.
 //!
-//! Nothing here cools the rooms: that stays with the first equipment.
+//! Nothing here cools the rooms, unless `cooling` below says so: item 16 of `flat_building_cep.rs`.
 
 use crate::flat::{Reader, R};
 use crate::flat_building_dh::times;
-use crate::flat_plant::heaters;
-use crate::plant::{Equipment, HeatSource, HousePlant, WaterSource};
-use crate::room::Emitter;
+use crate::emitters::CoolingClock;
+use crate::flat_plant::{heaters, pump_use};
+use crate::heat_pump::Machine;
+use crate::plant::{Cooling, Equipment, HeatSource, HousePlant, WaterSource};
+use crate::room::{Coil, Emitter};
 use crate::rules::Rules;
 use crate::seasons::Calc;
 use crate::usage::plugs;
-use crate::year::{Asked, Given, Group, Plant};
+use crate::year::{Asked, ColdPart, Given, Group, Plant};
 use crate::zones::Ground;
 
 /// Equipment that stands beside the first of a group.
@@ -40,6 +42,88 @@ pub struct Beside {
     /// So many equal ones, and the equipment of one.
     pub count: f64,
     pub equipment: Equipment,
+    /// If it also cools: its number among the coolers of the group (`year::ColdPart`), and its part of the cold.
+    pub cold: Option<(usize, f64)>,
+}
+
+impl Beside {
+    /// It neither heats nor makes hot water, so that it must cool.
+    fn only_cools(&self) -> bool {
+        heats_nothing(&self.equipment) && warms_no_water(&self.equipment)
+    }
+}
+
+/// What `cooling` must know of a group.
+pub(crate) struct Cooled<'a> {
+    /// The emitter for cooling, `equivalent-cooling-emitter-of-a-group`, if something cools the group.
+    pub cold: Option<&'a Emitter>,
+    /// The coil of a ventilation unit cools the rooms.
+    pub by_unit: bool,
+    /// Only equipment beside the first cools the group.
+    pub alone: bool,
+    pub clock: CoolingClock,
+    /// The coil of what cools it first.
+    pub coil: Option<Coil>,
+}
+
+/// Cooling by equipment beside the first of a group. The list may be left out. Each has:
+/// 1. The number of the equipment in the list above, from 0, each at most once. A machine that only cools stands there too: with 0 as its part of the heat, the heaters 0, 0 litres and the heater 4.
+/// 2. `Rat_eff_fr` of its emitter: its part of the cooling of the group, above 0. It also dries this part of the rooms.
+/// 3. The part of the cold for the rooms that it is asked for: `Rat_eff_fr / (1 - P_per)`, as in 2 of the list above. The cold asked for each W to the rooms, the last number of the emitter for cooling of the group, is the sum over all its emitters.
+///    What the parts here leave of 2 and 3 is for what cools the group in its items 4 or 9. With 4 in item 9 nothing else does, and the parts leave nothing.
+/// 4. Flag: it is the machine that heats, a heat pump, and then heats only in an hour in which no cold is asked of it. 0 for a machine that only cools.
+/// 5. The machine for cold air of one of the n equal ones, as `flat_plant::cooling` reads it: 20 EER, 20 kW absorbed, W at rest, `D_fou0`, `LR`, `Ccp`, and its limits.
+///
+/// The clock of the cooling is that of the group. Each machine gives its own part only: what it lacks no other one gives (pp. 1389 and 673). The refrigerant evaporates in the unit at 9 °C, so it also dries the air of its rooms, whatever the others do.
+/// Fans inside its emitters stand in 9 of the building, with their shares of all cold of the group.
+///
+/// It answers the coolers of each group, none for a group with one.
+pub(crate) fn cooling(r: &mut Reader, beside: &mut [Beside], groups: &[Cooled]) -> R<Vec<Vec<ColdPart>>> {
+    let mut parts: Vec<Vec<ColdPart>> = vec![Vec::new(); groups.len()];
+    if r.at < r.v.len() {
+        let last = beside.len().max(1) - 1;
+        r.many(beside.len(), |r| {
+            let at = r.index(last)?;
+            let [rooms, asked] = r.list()?;
+            let reversible = r.flag()?;
+            let machine = pump_use(r, Machine::CoolingAir)?;
+            let b = &mut beside[at];
+            let of = &groups[b.group];
+            let Some(cold) = of.cold.filter(|_| !of.by_unit && b.cold.is_none()) else {
+                return Err("BESIDE: equipment cools twice, or beside the cold coil of a ventilation unit, whose part of the cooling is not known, or in a group without an emitter for cooling".into());
+            };
+            if !(rooms > 0.0 && asked >= rooms) {
+                return Err("BESIDE: equipment that cools needs a part of the cooling above 0, and cold for it that is not below that part".into());
+            }
+            if reversible && !b.equipment.systems.first().is_some_and(|s| matches!(s.source, HeatSource::Pump(_))) {
+                return Err("BESIDE: a machine that heats and cools is the heat pump of the same equipment".into());
+            }
+            let l = &mut parts[b.group];
+            if l.is_empty() {
+                l.push(ColdPart { rooms: 1.0, cold: 1.0, coil: of.coil });
+            }
+            let part = asked / cold.asked;
+            l[0].rooms -= rooms;
+            l[0].cold -= part;
+            l.push(ColdPart { rooms, cold: part, coil: Some(Coil::REFRIGERANT) });
+            b.cold = Some((l.len() - 1, part));
+            b.equipment.cooling = Some(Cooling { machine, reversible, clock: of.clock, theta_iifr_plus: 26.0 });
+            Ok(())
+        })?;
+    }
+    if beside.iter().any(|b| b.only_cools() && b.cold.is_none()) {
+        return Err("BESIDE: equipment that neither heats nor cools nor makes hot water".into());
+    }
+    for (l, g) in parts.iter_mut().zip(groups) {
+        let left = l.first().map_or([1.0; 2], |p| [p.rooms, p.cold]);
+        if g.alone && left.iter().any(|x| x.abs() > 1e-9) || !g.alone && left.iter().any(|x| !(*x > 1e-9)) {
+            return Err("BESIDE: the parts of the cooling leave nothing for the first cooler of the group, or something where there is none".into());
+        }
+        if g.alone {
+            l[0] = ColdPart { rooms: 0.0, cold: 0.0, coil: None };
+        }
+    }
+    Ok(parts)
 }
 
 /// What the reader must know of a group.
@@ -62,7 +146,8 @@ pub(crate) fn warms_no_water(e: &Equipment) -> bool {
     e.litres == 0.0 && matches!(e.water, WaterSource::Instant(_))
 }
 
-pub(crate) fn read(rules: &Rules, r: &mut Reader, mut groups: Vec<Host>) -> R<Vec<Beside>> {
+/// `cools`: `cooling` comes behind it, so that a machine that only cools may stand here.
+pub(crate) fn read(rules: &Rules, r: &mut Reader, mut groups: Vec<Host>, cools: bool) -> R<Vec<Beside>> {
     if r.at == r.v.len() {
         return Ok(Vec::new());
     }
@@ -83,7 +168,7 @@ pub(crate) fn read(rules: &Rules, r: &mut Reader, mut groups: Vec<Host>) -> R<Ve
         if part == 0.0 && matches!(equipment.water, WaterSource::HeatingPump { .. }) {
             return Err("BESIDE: hot water of the heat pump of the rooms, in equipment that does not heat them".into());
         }
-        if part == 0.0 && warms_no_water(&equipment) {
+        if !cools && part == 0.0 && warms_no_water(&equipment) {
             return Err("BESIDE: equipment that neither heats nor makes hot water".into());
         }
         if equipment.ground.as_ref().is_some_and(|g| g.floor.is_some()) {
@@ -99,7 +184,7 @@ pub(crate) fn read(rules: &Rules, r: &mut Reader, mut groups: Vec<Host>) -> R<Ve
             }
             *host.asked = left;
         }
-        Ok(Beside { group, count, equipment })
+        Ok(Beside { group, count, equipment, cold: None })
     })?;
     // The heaters of the first equipment keep their shares of what is left.
     for h in groups {
@@ -115,8 +200,9 @@ pub(crate) struct Running<'a> {
     pub group: usize,
     pub plant: HousePlant<'a>,
     count: f64,
-    /// It burns wood, and not gas, for the rooms.
-    pub wood: bool,
+    cold_part: Option<(usize, f64)>,
+    /// It burns wood, and not gas, for the rooms and for the hot water.
+    pub wood: [bool; 2],
     /// Hours in a row in which the top of its tank is below 55 °C, and whether they were ever more than a week.
     cold: u32,
     pub cold_tank: bool,
@@ -125,7 +211,7 @@ pub(crate) struct Running<'a> {
 impl<'a> Running<'a> {
     pub fn new(x: &Ground<'a>, calc: Calc, b: &'a mut Beside) -> Self {
         let wood = b.equipment.burns_wood();
-        Running { group: b.group, plant: HousePlant::new(x.rules, calc, x.hours, x.rooms[b.group].usage.schedule, x.climate, &mut b.equipment), count: b.count, wood, cold: 0, cold_tank: false }
+        Running { group: b.group, plant: HousePlant::new(x.rules, calc, x.hours, x.rooms[b.group].usage.schedule, x.climate, &mut b.equipment), count: b.count, cold_part: b.cold, wood, cold: 0, cold_tank: false }
     }
     pub fn before(&mut self) -> Given {
         times(self.plant.before(), self.count)
@@ -135,15 +221,14 @@ impl<'a> Running<'a> {
         let (theta_i, omega) = g.air();
         self.plant.air(i, theta_i, omega, g.may_heat());
     }
-    /// `again`: the setpoint of a restart of the group, 0 without.
-    pub fn hour(&mut self, a: &Asked, again: f64) -> R<Given> {
+    /// `again`: the setpoints of a restart of the group, for heating and for cooling. `latent`: the cold that dries the air for each cooler of the group.
+    pub fn hour(&mut self, a: &Asked, again: [f64; 2], latent: &[f64]) -> R<Given> {
         let mut one = *a;
         let n = &mut one.need;
         for x in [&mut n.conv, &mut n.rad, &mut n.q_sys_ch] {
             *x /= self.count;
         }
-        // The first equipment of the group cools.
-        (n.q_sys_fr, one.latent) = (0.0, 0.0);
+        (n.q_sys_fr, one.latent) = self.cold_part.map_or((0.0, 0.0), |(at, part)| (part * n.q_sys_fr / self.count, latent[at] / self.count));
         self.plant.restarts_with(again);
         let given = self.plant.hour(&one)?;
         self.cold = if self.plant.tank()[3] < 55.0 { self.cold + 1 } else { 0 };

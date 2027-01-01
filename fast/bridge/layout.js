@@ -29,13 +29,9 @@ export function crossedAsEntered(building, indicator, profile) {
   return { ...building, zones: building.zones.map(zone => inFile(zone) ? { ...zone, infiltrationGeometry: { ...zone.infiltrationGeometry, winterTraversant: true } } : zone) }
 }
 
-/** The library has the density of air without humidity for homes only (AMB-626), and the engine does not have it: only homes with it are refused. */
-export const withoutHomes = known => ({ ...known, AIR_DENSITY_WITHOUT_HUMIDITY: 'changes nothing: only in homes' })
-
 /** The ids of the rules that a study asks for in place of the published ones. */
 export function rulesOf({ building, bbio }) {
-  const known = building?.zones.every(({ usage }) => lib.hasRooms(usage)) ? withoutHomes(supported) : supported
-  const ids = rulesOfProfile('bbio', bbio.comparisonProfile, known)
+  const ids = rulesOfProfile('bbio', bbio.comparisonProfile, supported)
   // These two were found in homes, and the library keeps them for homes.
   return building?.zones.some(({ usage }) => lib.hasRooms(usage)) ? [...ids.filter(id => id !== 'COOLING_START_THRESHOLD' && id !== 'HEATING_START_SUM'), ...rulesOfRooms(building, namesOf('bbio', bbio.comparisonProfile))] : ids
 }

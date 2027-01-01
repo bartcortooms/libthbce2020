@@ -38,6 +38,13 @@ pub struct Sums {
     pub mg_bfr: f64,
 }
 
+/// Whether the sum of cold runs on day `j` (p. 86): the heating is off and may start again. `days` as in `season_running_sums`.
+pub fn cold_sum_runs(rules: &Rules, j: i64, days: &[Day]) -> bool {
+    let day = |age: usize| days.get(age).copied().unwrap_or_default();
+    let test = if rules.restart_sum == RestartSum::OneDay { day(0).aut_ch_eff } else { day(1).aut_ch_eff };
+    !day(0).aut_ch_pro && (j >= 253 || ((57..=182).contains(&j) && !test))
+}
+
 /// Component `season-running-sums`, pp. 86 to 92. `days` holds the days that ended, the newest first.
 pub fn season_running_sums(rules: &Rules, j: i64, a_gr: f64, days: &[Day], nb_redemarrage: f64, p: &Sums) -> Sums {
     let zero = Day::default();
@@ -47,8 +54,7 @@ pub fn season_running_sums(rules: &Rules, j: i64, a_gr: f64, days: &[Day], nb_re
     let mut s = Sums { jours_ch: days.iter().take(7).filter(|d| d.aut_ch_pro).count() as f64, ..Sums::default() };
 
     // Cold degree-hours, while the heating is off (p. 86).
-    let test = if rules.restart_sum == RestartSum::OneDay { new.aut_ch_eff } else { day(1).aut_ch_eff };
-    if !new.aut_ch_pro && (j >= 253 || ((57..=182).contains(&j) && !test)) {
+    if cold_sum_runs(rules, j, days) {
         s.nb_j_integration_ch = (p.nb_j_integration_ch + 1.0).min(28.0);
         if s.nb_j_integration_ch == 1.0 {
             s.nb_h_occ_somme_ch = new.nb_h_occ;
@@ -223,6 +229,52 @@ impl StartOfCooling {
     pub fn warm_enough(&self) -> bool {
         let (sum, least) = self.sums();
         sum >= least
+    }
+}
+
+/// Rule `HEATING_START_SUM`: the sum of cold that starts the heating of homes again, in the Bbio and in the Cep. The published text is that of `season-running-sums`
+/// (p. 86, Eqs. 68 to 70, with Eq. 60, p. 77), and the limit stays that of `season-of-the-day`.
+/// The sum has 28 days more after its first, and only then does the day leave that began 28 days before the newest decision. So its first two days stay for good beside the last 27.
+/// An hour compares its own setpoint with the temperature of the hour before, and the sum of cold ends an hour before the decision: its days run from 8 h to 8 h, those of the occupied hours from 9 h to 9 h.
+#[derive(Clone, Debug, Default)]
+pub struct StartOfHeating {
+    /// K below the setpoint in every hour of the year so far, and whether people were there.
+    under: Vec<(f64, bool)>,
+    before: Option<f64>,
+    /// Hours that had passed at the decision of the day before.
+    yesterday: usize,
+    /// The same where the sum begins, while it runs.
+    begins: Option<usize>,
+}
+
+impl StartOfHeating {
+    /// Two days that stay.
+    const STAY: usize = 48;
+    /// 27 days.
+    const LAST: usize = 648;
+
+    /// The hour that ends: its mean operative temperature without power, the setpoint of this hour, and whether people are there.
+    #[inline]
+    pub fn hour(&mut self, theta_op: f64, setpoint: f64, people: bool) {
+        // Before the first hour no temperature is known, so that hour counts nothing.
+        let under = self.before.filter(|_| people).map_or(0.0, |t| (setpoint - t).max(0.0));
+        self.under.push((under, people));
+        self.before = Some(theta_op);
+    }
+
+    /// At a decision, each day once: the cold in °C·h and the occupied hours. `runs`, from `cold_sum_runs`: the text adds up the cold on this day. The sum begins with the day before the first such decision.
+    pub fn sums(&mut self, runs: bool) -> (f64, f64) {
+        let now = self.under.len();
+        self.begins = runs.then(|| self.begins.unwrap_or(self.yesterday));
+        self.yesterday = now;
+        let Some(b) = self.begins else { return (0.0, 0.0) };
+        let middle = (b + Self::STAY).min(now);
+        let (mut cold, mut people) = (0.0, 0.0);
+        for (from, to) in [(b, middle), (middle.max(now.saturating_sub(Self::LAST)), now)] {
+            cold += self.under[from.saturating_sub(1)..to.saturating_sub(1)].iter().map(|x| x.0).sum::<f64>();
+            people += self.under[from..to].iter().filter(|x| x.1).count() as f64;
+        }
+        (cold, people)
     }
 }
 

@@ -141,6 +141,10 @@ function humidityAwareState<Role extends HumidityAwareAirRole>(
   };
 }
 
+/** The density with its water vapour, for the balance of water and the coils that dry the air: AIR_DENSITY_WITHOUT_HUMIDITY leaves those as they are (AMB-626). */
+export const densityWithVapour = (air: HumidityAwareAirState<HumidityAwareAirRole>): KilogramsPerCubicMeter =>
+  densityRuleOf(air) ? humidityAwareDensity(air.temperature, air.humidityRatio, air.humidityRatioProvenance, undefined) : air.density;
+
 /** Annexe III §5.6.3.1.1 Eq. 131. */
 export function createExternalAirState(
   temperature: Celsius,
