@@ -53,6 +53,16 @@ export enum UsageType {
   SPORTS_FACILITY = 25, // Etablissements sportifs municipaux ou scolaires
   SCHOOL_CANTEEN_ONE_MEAL = 26, // Restaurants scolaires, 1 repas par jour, 5 jours sur 7
   SCHOOL_CANTEEN_THREE_MEALS = 27, // Restaurants scolaires, 3 repas par jour, 5 jours sur 7
+  SHOP = 17, // Commerces
+  LIBRARY = 6, // Médiathèques et bibliothèques
+  HOTEL_DAY = 10, // Hôtels 0, 1 et 2 étoiles (partie jour)
+  LARGE_HOTEL_DAY = 11, // Hôtels 3, 4 et 5 étoiles (partie jour)
+  DAY_NURSERY = 12, // Etablissements d'accueil de la petite enfance
+  CHANGING_ROOMS = 18, // Vestiaires seuls
+  HEALTH_DAY = 21, // Etablissements de santé (partie jour)
+  AIRPORT = 22, // Aérogares
+  INDUSTRY_THREE_SHIFTS = 23, // Industries ou artisanats 3x8h
+  INDUSTRY_DAY = 24, // Industries ou artisanats 8h à 18h
   PRIVATE_SPORTS_FACILITY = 28, // Etablissements sportifs privés
   // Additional types exist in full regulation
 }

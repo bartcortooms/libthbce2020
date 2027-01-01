@@ -6,10 +6,10 @@ import type { XmlNode } from './rsee-xml.js'
 import type { ImportedZone, ZoneContext } from './rsee.js'
 import { MEETING_ROOMS_AT_50_LUX } from './room-light.js'
 import { airtightnessOf, choiceOf, inertiaOf, numberOf, openingHeightOf, optionalOf, refuse, sharedAirOf, windBandOf } from './rsee.js'
-import { checkOrderOfRooms } from './rsee-sports-hall.js'
+import { checkOrderOfRooms } from './rsee-large-rooms.js'
 
-/** The uses of Annexe III Tableau 4 that have rooms and that are calculated: offices, primary schools, secondary schools, higher education, restaurants, sports halls and school canteens. */
-export type UseOfRooms = 3 | 4 | 5 | 7 | 13 | 14 | 15 | 16 | 25 | 26 | 27 | 28
+/** The uses of Annexe III Tableau 4 that have rooms and that are calculated. */
+export type UseOfRooms = 3 | 4 | 5 | 6 | 7 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28
 export const roomsOf = (usage: number | undefined): UseOfRooms | undefined => usage !== undefined && usage in uses ? usage as UseOfRooms : undefined
 
 interface Use {
@@ -25,6 +25,8 @@ const schoolsNotCompared = 'No result of a school has been compared with this ca
 const canteensNotCompared = 'No study of a school canteen has been opened or compared with this calculation yet. No file has confirmed how its rooms are numbered (AMB-483 and AMB-504).'
 const restaurantsNotCompared = 'No study of a restaurant has been opened or compared with this calculation yet. No file has confirmed how its rooms are numbered (AMB-662 and AMB-663).'
 const hallsNotCompared = 'No study of a sports hall has been opened or compared with this calculation yet. The numbers of its rooms are read in the order of the conventional scenarios, which no file has confirmed (AMB-500 and AMB-504).'
+/** For a use of which no file has been seen at all. `amb` has the interpretations. */
+const unseen = (said: string, amb: string) => ['USE_NOT_COMPARED', `No study of ${said} has been opened or compared with this calculation yet. No file has confirmed how the rooms are numbered (${amb}).`] as const
 /** The rooms of a restaurant and of a canteen. */
 const DINING: Use['rooms'] = ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM']
 const SPORTS: Pick<Use, 'rooms' | 'flows'> = { rooms: ['CIRCULATION', 'SPORTS_HALL', 'SERVICE_ROOM', 'SANITARY', 'SHOWERS'], flows: 'sports_facility' }
@@ -40,6 +42,20 @@ const uses: Record<UseOfRooms, Use> = {
   // AMB-504: the names of these fields are those of the uses, and their numbers are again as many as chapter 15 has rooms.
   25: { said: 'municipal and school sports halls', name: 'Sports hall', field: 'Locaux_Gymnase_municipal_scolaire', ...SPORTS },
   28: { said: 'private sports buildings', name: 'Sports hall', field: 'Locaux_Gymnase_salle_de_sport_prive', ...SPORTS },
+  // AMB-665: the order of chapter 15 again.
+  17: { said: 'shops', name: 'Shop', field: 'Locaux_Commerce_Magazin_ZI', rooms: ['SANITARY', 'SHOWERS', 'LARGE_SALES_AREA', 'SALES_AREA', 'CIRCULATION', 'SERVICE_ROOM'], flows: 'shop' },
+  // AMB-667: and again.
+  6: { said: 'libraries', name: 'Library', field: 'Locaux_Mediatheque', rooms: ['CIRCULATION', 'OFFICE', 'SANITARY', 'SERVICE_ROOM', 'MEETING_ROOM', 'LIBRARY', 'MULTIPURPOSE_ROOM'], flows: 'library' },
+  12: { said: 'crèches', name: 'Crèche', field: 'Locaux_Creche_Garderie_Pouponieres', rooms: ['OFFICE', 'CIRCULATION', 'MEETING_ROOM', 'PLAYROOM', 'REST_ROOM', 'SANITARY'], flows: 'day_nursery' },
+  18: { said: 'changing rooms', name: 'Changing rooms', field: 'Locaux_Vestiaires', rooms: ['SHOWERS', 'SANITARY', 'CIRCULATION'], flows: 'changing_rooms' },
+  // AMB-669: and again.
+  10: { said: 'hotels of 0 to 2 stars by day', name: 'Hotel by day', field: 'Locaux_Hotel_1_ou_2etoiles_Jour', rooms: ['OFFICE', 'CIRCULATION', 'SANITARY', 'BREAKFAST_ROOM'], flows: 'hotel_day' },
+  11: { said: 'hotels of 3 to 5 stars by day', name: 'Hotel by day', field: 'Locaux_Hotel_3_ou_4etoiles_Jour', rooms: ['OFFICE', 'CIRCULATION', 'SANITARY', 'BREAKFAST_ROOM', 'MEETING_ROOM', 'BAR'], flows: 'large_hotel_day' },
+  21: { said: 'health establishments by day', name: 'Health establishment by day', field: 'Locaux_Hopital_partie_jour', rooms: ['MEETING_ROOM', 'SHOWERS', 'SANITARY', 'CIRCULATION', 'OFFICE', 'PRODUCTION_AREA', 'WAITING_ROOM'], flows: 'health_day' },
+  22: { said: 'airports', name: 'Airport', field: 'Locaux_Transport_Aerogare', rooms: ['PASSENGER_AREA', 'CIRCULATION', 'SHOP', 'OFFICE', 'SANITARY', 'SECURITY_CHECK'], flows: 'airport' },
+  // AMB-671: and again.
+  23: { said: 'industry in three shifts', name: 'Industrial building', field: 'Locaux_Industrie_3_8', rooms: ['OFFICE', 'PRODUCTION_HALL', 'CIRCULATION', 'SANITARY', 'SHOWERS', 'SERVICE_ROOM'], flows: 'industry' },
+  24: { said: 'industry by day', name: 'Industrial building', field: 'Locaux_Industrie_8h_18', rooms: ['OFFICE', 'PRODUCTION_HALL', 'CIRCULATION', 'SANITARY', 'SHOWERS', 'SERVICE_ROOM'], flows: 'industry' },
   // AMB-663: the format has a field for each kind of restaurant.
   13: { said: 'restaurants that are open all day', name: 'Restaurant', field: 'Locaux_Restauration_Continue', rooms: DINING, flows: 'restaurant' },
   14: { said: 'restaurants with one meal a day, five days a week', name: 'Restaurant', field: 'Locaux_Restaurant_1_Repas_5_7', rooms: DINING, flows: 'restaurant' },
@@ -49,19 +65,24 @@ const uses: Record<UseOfRooms, Use> = {
   27: { said: 'school canteens with three meals a day', name: 'Canteen', field: 'Locaux_Restaurant_3_Repas_jour_5_7', rooms: DINING, flows: 'school_canteen' }
 }
 /** On how little the figures of a use rest. */
-const notCompared: { readonly [usage in UseOfRooms]?: readonly [code: 'SCHOOL_NOT_COMPARED' | 'TEACHING_ONE_STUDY' | 'SPORTS_HALL_NOT_COMPARED' | 'CANTEEN_NOT_COMPARED' | 'RESTAURANT_NOT_COMPARED', message: string] } = {
+const notCompared: { readonly [usage in UseOfRooms]?: readonly [code: 'SCHOOL_NOT_COMPARED' | 'TEACHING_ONE_STUDY' | 'SPORTS_HALL_NOT_COMPARED' | 'CANTEEN_NOT_COMPARED' | 'RESTAURANT_NOT_COMPARED' | 'USE_NOT_COMPARED', message: string] } = {
   4: ['SCHOOL_NOT_COMPARED', schoolsNotCompared], 5: ['SCHOOL_NOT_COMPARED', schoolsNotCompared],
   7: ['TEACHING_ONE_STUDY', 'The Bbio of only one building for higher education has been compared with this calculation (AMB-471).'],
   25: ['SPORTS_HALL_NOT_COMPARED', hallsNotCompared], 28: ['SPORTS_HALL_NOT_COMPARED', hallsNotCompared],
+  17: unseen('a shop', 'AMB-664 and AMB-665'), 6: unseen('a library', 'AMB-666 and AMB-667'), 12: unseen('a crèche', 'AMB-666 and AMB-667'), 18: unseen('changing rooms', 'AMB-666 and AMB-667'),
+  10: unseen('a hotel', 'AMB-668 and AMB-669'), 11: unseen('a hotel', 'AMB-668 and AMB-669'), 21: unseen('a health establishment', 'AMB-668 and AMB-669'), 22: unseen('an airport', 'AMB-668 and AMB-669'), 23: unseen('industry', 'AMB-670 and AMB-671'), 24: unseen('industry', 'AMB-670 and AMB-671'),
   26: ['CANTEEN_NOT_COMPARED', canteensNotCompared], 27: ['CANTEEN_NOT_COMPARED', canteensNotCompared],
   ...Object.fromEntries([13, 14, 15, 16].map(usage => [usage, ['RESTAURANT_NOT_COMPARED', restaurantsNotCompared] as const]))
 }
 /** In the notes: whose rooms or areas they are. */
 export const saidOf = (usage: UseOfRooms): string => uses[usage].said
+/** In a refusal: all of them, each with its number. */
+export const readUses = (): string => Object.entries(uses).map(([usage, { said }]) => said + ' (' + usage + ')').join(', ')
 const kinds: Record<RoomLightingLocalType, string> = { OFFICE: 'offices', MEETING_ROOM: 'meeting rooms', CIRCULATION: 'circulation', SANITARY: 'toilets',
   CLASSROOM: 'classrooms', LECTURE_HALL: 'lecture halls', COMPUTER_ROOM: 'computer rooms', LIBRARY: 'libraries',
   REST_ROOM: 'rest rooms', STAFF_ROOM: 'staff rooms', MULTIPURPOSE_ROOM: 'conference rooms',
-  RESTAURANT: 'restaurants', KITCHEN: 'kitchens', SERVICE_ROOM: 'service rooms', SPORTS_HALL: 'sports halls', SHOWERS: 'showers' }
+  RESTAURANT: 'restaurants', KITCHEN: 'kitchens', SERVICE_ROOM: 'service rooms', SPORTS_HALL: 'sports halls', SHOWERS: 'showers', SALES_AREA: 'sales areas up to 300 m²', LARGE_SALES_AREA: 'sales areas above 300 m²', PLAYROOM: 'playrooms',
+  BREAKFAST_ROOM: 'breakfast rooms', BAR: 'bars', PRODUCTION_AREA: 'production areas', WAITING_ROOM: 'waiting and consulting rooms', PASSENGER_AREA: 'passenger areas', SHOP: 'shops', SECURITY_CHECK: 'security checks', PRODUCTION_HALL: 'production halls' }
 const rounded = (value: number, digits = 1) => Number(value.toFixed(digits))
 
 /** One group of a zone: `label` starts what the report says of it, and is empty for the only one. */

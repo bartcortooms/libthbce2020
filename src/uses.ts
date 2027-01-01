@@ -15,7 +15,8 @@ import { isOfSeveralUses } from './method/simulation/office-lifts.js'
 import { annexEditionOf } from './method/core/regulatory/annex-edition.js'
 import type { LiftInstallation, LiftZone, LiftZoneOfRooms } from './method/core/lifts.js'
 import type { BuildingPhotovoltaicInstallation } from './method/core/generation/photovoltaic-field.js'
-import { plantsOfUses, usesTogether, type PlantOfUses, type SharedByUses } from './uses-on-one-plant.js'
+import { networksIn, plantsOfUses, usesTogether, type PlantOfUses, type SharedByUses } from './uses-on-one-plant.js'
+import { floorTogether, type FloorOfNetworks } from './method/core/thermal-model/zones-on-one-plant.js'
 import type { OfficeEquipment } from './method/simulation/office-dh.js'
 import type { Progress } from './recording.js'
 import type { Indicator } from './report.js'
@@ -63,7 +64,7 @@ export interface UsesReport extends Pick<GroupsReport, 'version' | 'climate'> {
 }
 
 /** @internal A use after its checks. */
-export interface CheckedUse extends Pick<UseOfBuilding, 'id' | 'zones'> { readonly usage: number, readonly areaM2: number, /** Solar panels serve the building. */ readonly panels: boolean, /** The boilers or heat network that it has with other uses. */ readonly plant?: PlantOfUses }
+export interface CheckedUse extends Pick<UseOfBuilding, 'id' | 'zones'> { readonly usage: number, readonly areaM2: number, /** What its networks for heat and hot water serve. */ readonly networks: FloorOfNetworks, /** Solar panels serve the building. */ readonly panels: boolean, /** The boilers or heat network that it has with other uses. */ readonly plant?: PlantOfUses }
 type Declared = StudyDeclaration | BioclimaticDeclaration
 const total = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0)
 const zoneIn = ({ building }: Declared) => building.zones[0]!
@@ -76,19 +77,19 @@ function inUse<T>(u: number, body: () => T): T {
   }
 }
 
-function declaredZones(zones: readonly ZoneOfUse[], withConsumption: boolean): readonly { readonly declared: readonly Declared[], readonly areaM2: number }[] {
+function declaredZones(zones: readonly ZoneOfUse[], withConsumption: boolean): readonly { readonly declared: readonly Declared[], readonly areas: readonly number[] }[] {
   check(Array.isArray(zones) && (zones.length === 1 || zones.length === 2) && zones.every(zone => Array.isArray(zone?.groups) && zone.groups.length > 0), 'zones', 'Give the studies of the one zone of this use, or those of the two zones of its flats.')
   if (zones.length === 2) {
     check(zones.every(({ houses }) => houses === undefined), 'zones', 'Only flats have two zones here, and they give their number in their own study.')
-    return zonesOf(zones).map(({ declared, areas }) => ({ declared, areaM2: total(areas) }))
+    return zonesOf(zones).map(({ declared, areas }) => ({ declared, areas }))
   }
   const [{ groups, hall, houses }] = zones as [ZoneOfUse], options = { ...(hall && { hall }), ...(houses && { houses }) }
   if (haveOffices(groups)) {
     const declared = checkedOffices(groups, options, withConsumption)
-    return [{ declared, areaM2: total(declared.map(study => zoneIn(study).groups[0]!.area as number)) }]
+    return [{ declared, areas: declared.map(study => zoneIn(study).groups[0]!.area as number) }]
   }
   const { declared, areas } = zoneOfGroups(groups, options)
-  return [{ declared, areaM2: total(areas) }]
+  return [{ declared, areas }]
 }
 
 /** The generations that homes name. The names in `officeEquipment` are those of one zone. */
@@ -172,7 +173,7 @@ export function checkedUses(uses: readonly UseOfBuilding[], withConsumption: boo
   const plants = checkApart(placed, withConsumption)
   const panels = panelsOf(first.study) !== undefined
   const plantOf = (u: number) => { const plant = plants.find(({ uses: on }) => on.includes(u)); return plant && { plant } }
-  return uses.map(({ id, zones: given }, u) => ({ ...plantOf(u), id, zones: given, panels, usage: usages[u]!, areaM2: total(zones[u]!.map(({ areaM2 }) => areaM2)) }))
+  return uses.map(({ id, zones: given }, u) => ({ ...plantOf(u), id, zones: given, panels, usage: usages[u]!, areaM2: total(zones[u]!.flatMap(({ areas }) => areas)), networks: floorTogether(zones[u]!.flatMap(({ declared, areas }) => declared.map((study, i) => networksIn(study, areas[i]!)))) }))
 }
 
 /** ✅ Annexe à l'article R.172-4, II.V: « au prorata des surfaces de référence ». */
@@ -211,7 +212,7 @@ type Askers = (use: CheckedUse) => GroupsOptions & { readonly indicators: readon
 async function unitOf(unit: readonly Place[], askedOf: Askers, panelsOf: (u: number) => SharedByUses['panels']): Promise<ReportOfUse[]> {
   const plant = unit[0]!.use.plant, shared = (u: number) => { const panels = panelsOf(u); return panels && { panels } }
   if (!plant) return Promise.all(unit.map(({ u, use }) => yearOf(use, askedOf(use), shared(u))))
-  const meeting = usesTogether(plant, unit.length, total(unit.map(({ use }) => use.areaM2)))
+  const meeting = usesTogether(plant, unit.map(({ use }) => use))
   const ended = await Promise.allSettled(unit.map(async ({ u, use }, k) => {
     // All calculate their years in one order, and the Cep needs the DH.
     const { indicators, onProgress, ...asked } = askedOf(use), needsDh = indicators.some(key => key !== 'finalEnergy'), inOrder = [...(needsDh ? ['dh' as const] : []), ...indicators.filter(key => key !== 'dh')]
@@ -248,7 +249,7 @@ async function yearsOf(checked: readonly CheckedUse[], askedOf: Askers, areaM2: 
 
 /**
  * Calculate a building with several uses of which each has its own ventilation, from the studies of each use: the DH of each group, and Cep and Cep,nr
- * of the building (AMB-647). Each use is declared as a building of its own, and can be homes, offices, teaching, a restaurant, a school canteen or a sports hall. Lifts and solar
+ * of the building (AMB-647). Each use is declared as a building of its own, and can be homes, offices, teaching, a restaurant, a shop, a library, a crèche, changing rooms, the day part of a hotel or a health establishment, an airport, industry, a school canteen or a sports hall. Lifts and solar
  * panels may serve several uses (AMB-652), and so may gas or wood boilers or a heat network (AMB-462). Without `indicators`, DH and both Cep are calculated. Bbio is that of `simulateBbioParts`.
  */
 export async function simulateUses(uses: readonly UseOfBuilding[], { indicators = ['dh', 'finalEnergy', 'cep', 'cepNr'], onProgress, ...options }: UsesOptions = {}): Promise<UsesReport> {

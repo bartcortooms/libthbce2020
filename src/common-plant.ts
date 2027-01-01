@@ -1,6 +1,7 @@
 // A boiler or heat pump that several zones of a building or groups of a zone share: what they must declare alike (AMB-220, AMB-233).
 import { HouseInputError } from './input.js'
 import type { StudyDeclaration } from './house.js'
+import type { FloorOfNetworks } from './method/core/thermal-model/zones-on-one-plant.js'
 
 export function check(condition: unknown, path: string, message: string): asserts condition {
   if (!condition) throw new HouseInputError([{ code: 'INVALID_DECLARATION', path, message }])
@@ -66,6 +67,16 @@ export const isPlantKind = (kind: string | undefined) => kind === BOILER || kind
 const isPlant = (component: Component): component is Plant => isPlantKind(component.kind)
 const NAMES = { [BOILER]: 'boiler', [WOOD]: 'boiler', [SUBSTATION]: 'substation', [PUMP]: 'heat pump', [HEATING_PUMP]: 'heat pump', [COOLING_PUMP]: 'heat pump' } as const
 const plantOf = ({ installation }: StudyDeclaration) => installation.components.findIndex(isPlant)
+/** The part of the floor that electric heaters beside the radiators or the heated floor of a plant heat, such as towel rails. */
+function besideWater(plant: Plant): number {
+  if (isHeatingPump(plant)) return plant.installation.electricEmitter?.servedAreaRatio ?? 0
+  return isPump(plant) && 'electric' in plant.emitter ? plant.emitter.electric.servedAreaRatio : 0
+}
+/** What the networks of homes serve: the rooms that are not left to electric heaters (Annexe III Eq. 890, p. 593), and the taps. */
+export function networksOfHomes(study: StudyDeclaration, areaM2: number): FloorOfNetworks {
+  const plant = study.installation.components.find(isPlant)
+  return { heatingM2: areaM2 * (1 - (plant ? besideWater(plant) : 0)), hotWaterM2: areaM2 }
+}
 const generationOf = (plant: Plant) => isPump(plant) ? plant.system.heatPump.generationId : plant.installation.generator.generationId
 
 /** The boiler or substation of a study of homes, with its path. One with other homes that have boilers of their own (`unlikeHomes`) serves nobody else. */

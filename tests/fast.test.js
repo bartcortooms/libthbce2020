@@ -176,6 +176,8 @@ describe('the entry libthbce2020/fast', () => {
     const [first, other] = [study, closest].map(each => fast.bbio(each).bbio)
     expect(other).not.toBe(first)
     expect([study, closest].map(each => fast.bbio(each).bbio)).toEqual([first, other])
+    // The sun that it keeps for one set of rules does not reach the other.
+    expect((await loadFast()).bbio(closest).bbio).toBe(other)
   })
   it('refuses with a code and words', async () => {
     const study = await randomStudy(5)

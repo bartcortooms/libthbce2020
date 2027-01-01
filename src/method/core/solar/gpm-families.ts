@@ -9,12 +9,6 @@ import { STORE_ENROULABLE_DEROGATION_BUREAU, STORE_ENROULABLE_DEROGATION_HAB, ST
   type DerogationMatrices, type ManualVoletMatrices, type NightBySeason, type SaisonKey, type VenetianRows } from './gpm-tables.js';
 import { AUTO_RES_VENITIEN, AUTO_RES_VOLET_STORE, AUTO_TERTIAIRE_VENITIEN, AUTO_TERTIAIRE_VOLET_STORE, type AutoMatrix } from './gpm-tables-auto.js';
 
-type Teaching = UsageType.PRIMARY_EDUCATION | UsageType.SECONDARY_EDUCATION_DAY | UsageType.HIGHER_EDUCATION;
-type Restaurant = UsageType.RESTAURANT_ALL_DAY | UsageType.RESTAURANT_ONE_MEAL | UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS | UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS;
-type Canteen = UsageType.SCHOOL_CANTEEN_ONE_MEAL | UsageType.SCHOOL_CANTEEN_THREE_MEALS;
-/** The uses whose family is transcribed. */
-export type UsageWithBlinds = UsageType.SINGLE_FAMILY_HOUSE | UsageType.COLLECTIVE_HOUSING | UsageType.OFFICE | Teaching | Restaurant | Canteen | UsageType.SPORTS_FACILITY | UsageType.PRIVATE_SPORTS_FACILITY;
-
 type Night = number | NightBySeason;
 interface ProtectionTables { readonly manual: ManualVoletMatrices<Night>; readonly derogation: DerogationMatrices<Night> }
 export interface BlindFamily {
@@ -51,33 +45,24 @@ const others: BlindFamily = {
   store_enroulable: { manual: STORE_ENROULABLE_MANUAL_OTHERS, derogation: STORE_ENROULABLE_DEROGATION_OTHERS }
 };
 
+/** The family of each use in Figure 34. */
+const FAMILIES = {
+  [UsageType.SINGLE_FAMILY_HOUSE]: homes, [UsageType.COLLECTIVE_HOUSING]: homes,
+  [UsageType.OFFICE]: offices, [UsageType.LIBRARY]: offices, [UsageType.HOTEL_DAY]: offices, [UsageType.LARGE_HOTEL_DAY]: offices, [UsageType.HEALTH_DAY]: offices,
+  [UsageType.PRIMARY_EDUCATION]: teaching, [UsageType.SECONDARY_EDUCATION_DAY]: teaching, [UsageType.HIGHER_EDUCATION]: teaching, [UsageType.DAY_NURSERY]: teaching,
+  [UsageType.RESTAURANT_ALL_DAY]: restaurants, [UsageType.RESTAURANT_ONE_MEAL]: restaurants, [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: restaurants, [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: restaurants, [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: restaurants, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: restaurants,
+  [UsageType.SPORTS_FACILITY]: others, [UsageType.PRIVATE_SPORTS_FACILITY]: others, [UsageType.SHOP]: others, [UsageType.CHANGING_ROOMS]: others, [UsageType.AIRPORT]: others, [UsageType.INDUSTRY_THREE_SHIFTS]: others, [UsageType.INDUSTRY_DAY]: others,
+} satisfies Partial<Record<UsageType, BlindFamily>>;
+/** The uses whose family is transcribed. */
+export type UsageWithBlinds = keyof typeof FAMILIES;
+const hasFamily = (usage: UsageType): usage is UsageWithBlinds => Object.hasOwn(FAMILIES, usage);
+
 /** « Autres usages » of Figure 34. */
 export const isOtherUse = (usage: UsageType): boolean => blindFamilyOf(usage) === others;
 export const isRestaurant = (usage: UsageType): boolean => blindFamilyOf(usage) === restaurants;
 export function blindFamilyOf(usage: UsageType): BlindFamily {
-  switch (usage) {
-    case UsageType.SINGLE_FAMILY_HOUSE:
-    case UsageType.COLLECTIVE_HOUSING:
-      return homes;
-    case UsageType.OFFICE:
-      return offices;
-    case UsageType.PRIMARY_EDUCATION:
-    case UsageType.SECONDARY_EDUCATION_DAY:
-    case UsageType.HIGHER_EDUCATION:
-      return teaching;
-    case UsageType.RESTAURANT_ALL_DAY:
-    case UsageType.RESTAURANT_ONE_MEAL:
-    case UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS:
-    case UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS:
-    case UsageType.SCHOOL_CANTEEN_ONE_MEAL:
-    case UsageType.SCHOOL_CANTEEN_THREE_MEALS:
-      return restaurants;
-    case UsageType.SPORTS_FACILITY:
-    case UsageType.PRIVATE_SPORTS_FACILITY:
-      return others;
-    default:
-      throw new Error(`Shutters and blinds: usage ${String(usage)} needs the tables of its family (Annexe III Figures 34 to 47) first (REQ-024).`);
-  }
+  if (!hasFamily(usage)) throw new Error(`Shutters and blinds: usage ${String(usage)} needs the tables of its family (Annexe III Figures 34 to 47) first (REQ-024).`);
+  return FAMILIES[usage];
 }
 
 /** The ratio of a night cell in this season. */

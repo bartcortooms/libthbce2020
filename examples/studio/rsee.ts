@@ -90,7 +90,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
       `Logements collectifs. Le fichier dit s’ils ont des ouvertures sur plusieurs côtés : ${infiltrationGeometry!.winterTraversant ? 'oui' : 'non'} en hiver, ${[...new Set(groups.map(group => (group.surventilationTraversant ? 'oui' : 'non')))].join(' ou ')} pour aérer en été. La méthode laisse ce choix à l’étude (annexe III, tableaux 22 et 43).`
   ),
   PERMEABILITY_DEFAULT: () =>
-    'Le fichier demande la perméabilité par défaut de la méthode, et non une valeur mesurée : 0,6 m³/(h·m²) pour une maison, 1 pour des logements collectifs et 1,7 pour des bureaux, une école, l’enseignement supérieur, un restaurant, une cantine ou un gymnase (annexe III, § 5.6.3.3.3, tableau 30, AMB-572). Une valeur écrite à côté n’est pas utilisée.',
+    'Le fichier demande la perméabilité par défaut de la méthode, et non une valeur mesurée : 0,6 m³/(h·m²) pour une maison, 1 pour des logements collectifs, 3 pour un commerce, une aérogare ou une industrie et 1,7 pour les autres usages lus ici (annexe III, § 5.6.3.3.3, tableau 30, AMB-572). Une valeur écrite à côté n’est pas utilisée.',
   PROTECTION_AIR_CLASS: () =>
     'Volets ou stores dont le fichier donne la classe de passage d’air 5, celle d’une fenêtre sans protection. Ils sont calculés avec la classe la plus ouverte d’une protection, qui laisse passer 75 % de l’air une fois fermée (annexe III, tableau 40, AMB-600).',
   PERMEABILITY_SAMPLING: () =>
@@ -164,9 +164,11 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   OFFICE_AIRFLOW_DIFFERS: () =>
     'La ventilation conventionnelle du Bbio suit la surface utile (annexe III, éq. 399, 402, 405 et 408 et tableau 56-1, p. 334). Le fichier a d’autres débits, qui ne sont pas utilisés (AMB-361).',
   HALL_WINDOWS: () =>
-    'Ce que chaque fenêtre d’un gymnase éclaire, d’après le fichier : la salle de sport, de façon uniforme ou non, ou les autres locaux. La lumière du jour ne passe pas de l’une aux autres (annexe III, tableau 35 et éq. 783 et 784, AMB-501 et AMB-505).',
+    'Ce que chaque fenêtre éclaire, d’après le fichier : la salle de sport, l’aire de vente de plus de 300 m² ou l’aire de production, de façon uniforme ou non, ou les autres locaux. La lumière du jour ne passe pas de l’une aux autres (annexe III, tableau 35 et éq. 783 et 784, AMB-501 et AMB-505).',
+  NO_LARGE_ROOM: () =>
+    'Des fenêtres que le fichier donne à un grand volume, dans un groupe sans aire de vente de plus de 300 m² ni aire de production. Elles éclairent ici ses autres locaux : seules de telles aires sont un grand volume dans un commerce ou une industrie (annexe III, p. 482, AMB-665 et AMB-671).',
   HALL_WITHOUT_DAYLIGHT: () =>
-    'Une salle de sport qu’aucune fenêtre n’éclaire, d’après le fichier. Ses lampes restent donc allumées tant qu’il y a du monde. Si elle a des fenêtres, le fichier les a mal rangées et ce Bbio est trop haut (AMB-505).',
+    'Une salle de sport, une aire de vente de plus de 300 m² ou une aire de production qu’aucune fenêtre n’éclaire, d’après le fichier. Ses lampes restent donc allumées tant qu’il y a du monde. Si elle a des fenêtres, le fichier les a mal rangées et ce Bbio est trop haut (AMB-505).',
   LIGHT_SHARES: () =>
     'La somme des parts de surface des locaux éclairés n’est pas exactement 100 %. Chaque part est prise telle quelle. La méthode additionne les locaux et ne dit pas quoi faire d’un écart (annexe III, éq. 787, AMB-362).',
   // The comparisons with other studies are told in the words that stand beside the figures.
@@ -175,6 +177,9 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   SCHOOL_NOT_COMPARED: building =>
     (comparedOf({ building }, 'bbio')?.few ?? '') +
     ' Les numéros de ses locaux sont lus dans l’ordre des scénarios conventionnels, qu’aucun fichier n’a encore confirmé (AMB-471 et AMB-473).',
+  USE_NOT_COMPARED: building =>
+    (comparedOf({ building }, 'bbio')?.few ?? '') +
+    ' Aucun fichier n’a donc confirmé les numéros de ses locaux (AMB-664, AMB-666, AMB-668 et AMB-670).',
   RESTAURANT_NOT_COMPARED: building =>
     (comparedOf({ building }, 'bbio')?.few ?? '') +
     ' Aucun fichier n’a donc confirmé les numéros de ses locaux (AMB-662 et AMB-663).',
@@ -260,8 +265,8 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
 
 const only = () =>
   L(
-    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver ou si elles ont la même hauteur. Il lit aussi des bureaux, une école, un collège, un lycée, un bâtiment d’enseignement supérieur, un restaurant, une cantine scolaire, un gymnase ou un établissement sportif privé. Un bâtiment peut réunir plusieurs de ces usages et des logements, avec une zone par usage.',
-    'The Atelier can read a house or flats that are described as a single zone. It also reads two zones of flats, if air crosses the flats of only one of them in winter or if they have the same height. It also reads offices, a school, a building for higher education, a restaurant, a school canteen, or a municipal, school or private sports hall. One building can have several of these uses and homes, with one zone for each use.'
+    'L’Atelier sait lire une maison ou des logements collectifs décrits en une seule zone. Il lit aussi deux zones de logements collectifs, si l’air traverse les logements d’une seule en hiver ou si elles ont la même hauteur. Il lit aussi des bureaux, une école, un collège, un lycée, un bâtiment d’enseignement supérieur, un restaurant, un commerce, une médiathèque, une crèche, des vestiaires, la partie jour d’un hôtel ou d’un établissement de santé, une aérogare, un bâtiment industriel, une cantine scolaire, un gymnase ou un établissement sportif privé. Un bâtiment peut réunir plusieurs de ces usages et des logements, avec une zone par usage.',
+    'The Atelier can read a house or flats that are described as a single zone. It also reads two zones of flats, if air crosses the flats of only one of them in winter or if they have the same height. It also reads offices, a school, a building for higher education, a restaurant, a shop, a library, a crèche, changing rooms, the day part of a hotel or a health establishment, an airport terminal, an industrial building, a school canteen, or a municipal, school or private sports hall. One building can have several of these uses and homes, with one zone for each use.'
   )
 type Refusal = () => [short: string, sentence: string]
 /** Why a building of a study cannot be opened: in a few words beside its row, and as the first sentence of a refusal. */
@@ -314,12 +319,12 @@ const byMessage: [test: RegExp, words: Refusal][] = [
     ]
   ],
   [
-    /decides which rooms the window lights|windows of a sports hall and its rooms contradict/,
+    /decides which rooms the window lights|windows of a large room and the rooms of its group contradict/,
     () => [
-      L('fenêtres du gymnase non rangées', 'windows of the sports hall not sorted'),
+      L('fenêtres non rangées par local', 'windows not sorted by room'),
       L(
-        'Le fichier ne dit pas, ou dit d’une façon qui ne peut pas être juste, si une fenêtre du gymnase éclaire la salle de sport ou les autres locaux. Le calcul de l’éclairage en a besoin.',
-        'The file does not say whether a window of the sports hall lights the hall or the other rooms, or says it in a way that cannot be right. The calculation of light needs it.'
+        'Le fichier ne dit pas, ou dit d’une façon qui ne peut pas être juste, si une fenêtre éclaire la salle de sport, l’aire de vente de plus de 300 m² ou l’aire de production, ou les autres locaux. Le calcul de l’éclairage en a besoin.',
+        'The file does not say whether a window lights the sports hall, the sales area above 300 m² or the production hall, or the other rooms, or says it in a way that cannot be right. The calculation of light needs it.'
       )
     ]
   ],
@@ -338,8 +343,8 @@ const byMessage: [test: RegExp, words: Refusal][] = [
     () => [
       L('permis d’avant la RE2020 pour cet usage', 'permit from before RE2020 for this use'),
       L(
-        'La RE2020 s’applique aux écoles, collèges et lycées dont le permis est demandé à partir du 1er juillet 2022, et à l’enseignement supérieur, aux restaurants, aux cantines scolaires et aux établissements sportifs à partir du 1er mai 2026. Le fichier donne une date antérieure, ou n’en donne pas.',
-        'RE2020 applies to schools whose permit was asked for from 1 July 2022, and to higher education, restaurants, school canteens and sports halls from 1 May 2026. The file gives an earlier date, or none.'
+        'La RE2020 s’applique aux écoles, collèges et lycées dont le permis est demandé à partir du 1er juillet 2022, et aux autres usages sans logement que nous lisons à partir du 1er mai 2026, sauf les bureaux, soumis dès juillet 2022. Le fichier donne une date antérieure, ou n’en donne pas.',
+        'RE2020 applies to schools whose permit was asked for from 1 July 2022, and to the other uses without homes that we read from 1 May 2026, except offices, which have been covered since July 2022. The file gives an earlier date, or none.'
       )
     ]
   ],

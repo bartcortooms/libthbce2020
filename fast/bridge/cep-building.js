@@ -2,11 +2,11 @@
 // same order, and from its answer to kWh of primary energy. The rooms are those of `dh.js`, and the start and the panels those of `cep.js`.
 import * as lib from './library.js'
 import { contextOf, fields, panelsOf, profileOf, programmerOf, rulesHere, standbyOf, startOf } from './cep.js'
-import { airedBy, areaOfAll, checkOffices, groupOf, hasNoWater, lampsOf, requireLeaks, tanksOf, zoneBefore, zoneOfOne } from './dh.js'
+import { airedBy, areaOfAll, checkOffices, groupOf, hasNoWater, lampsOf, NOTHING_BEFORE, requireLeaks, tanksOf, zoneBefore, zoneOfOne } from './dh.js'
 import { fansOf, officeFansOf } from './fans.js'
 import { boilersOfOffices, circuitsOf, circuitsToUnits, commonTank, electricHeaters, gather, networkOfOffices, oneMachineOf, tapsBehind, WIRES } from './circuits.js'
 import { blindsIn, complete, hasNormalWind, inletsOf, isPlainHouse, lightOf, list, namesOf, openedBays, raw, rulesOfLamps, rulesOfRooms, spacesOf, upToLast } from './layout.js'
-import { heaterOfCoils, heatOfCoils } from './common-plant.js'
+import { heaterOfCoils, heatOfCoils, numbersOfGeneration } from './common-plant.js'
 import { airMachinesOf, hasAirMachines } from './air-machines.js'
 import { besideOf, coolingOf, emitterOf, hasBeside, hasCoils, hasWoodBoiler, heatersOf, heatingPumpOf, NO_WATER, tankOfOffices } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
@@ -84,11 +84,13 @@ export const withDh = (numbers, ...dhs) => { placesOfDh.get(numbers).forEach((pl
 /** A group behind the numbers of its rooms. It has equipment of its own, or `pipes` when a generation of the building heats it, with `warmParts` on circuits of their own, and `taps` when one makes its hot water. */
 const groupNumbers = ({ rooms, emitter, programmer, homes = 1, equipment, fans, aired = [], byUnit = false, pipes = [], warmParts = [], taps = [], cooledBy = [0] }) =>
   [...rooms, ...emitter, ...programmer, ...(warmParts.length ? [4, ...list(warmParts)] : []), byUnit ? 2 : pipes.length ? 0 : 1, taps.length ? 0 : 1, ...((byUnit || pipes.length) && taps.length ? [] : [homes, ...equipment]), ...pipes, ...taps, ...fans, ...aired, ...cooledBy]
-/** The whole list for one zone. `highest`: for each group the DH from which the lump sum stays the same. `withDh` puts in the DH itself. `unitFans`: the groups with fans in their emitters. */
-function buildingOf({ building, before, groups, systems, generations = [], coolers = [], lifts, parks, panels, highest, unitFans = [], roomsCooled = [], wet = [], spaces = [], beside = [], besideCools = [], byNeed = [] }) {
-  const upToDh = [VERSION, ...before, ...groups.flatMap(groupNumbers), ...list(systems), ...list(generations), ...list(coolers), ...lifts, ...parks, ...panels, CLIMATES.indexOf(building.location.climateZone)]
-  // No machine for the air of several groups, then the groups with fans in their emitters, and what cools rooms through pipes. Behind what stands beside the first equipment: one building, what of it cools, and the indoor units whose coils follow the need.
-  const all = complete([...upToDh, ...highest.flatMap(most => [0, most]), 0, ...list(unitFans), ...list(roomsCooled), 0, ...upToLast(wet, spaces, beside, [], besideCools, byNeed)])
+/**
+ * The whole list of a building, from its parts: `zones` with the numbers of each, and lists of rows. `highest`: for each group the DH from which the lump sum stays the same. `dhs`: the DH itself, or `withDh` puts it in. `unitFans`: the groups with fans in their emitters.
+ * `panels` are those of the plot, and `ownOf` is what each of several buildings has. `perZone`: the answer has each zone too.
+ */
+export function numbersOfBuilding({ location, zones, generations = [], coolers = [], lifts = [], parks = [], panels = [0], highest, dhs, airMachines = [], unitFans = [], roomsCooled = [], sources = [], wet = [], spaces = [], beside = [], ownOf, besideCools = [], byNeed = [], shares = [], perZone = false }) {
+  const upToDh = [VERSION, ...list(zones), ...list(generations.map(numbersOfGeneration)), ...list(coolers), ...list(lifts), ...list(parks), ...panels, CLIMATES.indexOf(location.climateZone)]
+  const all = complete([...upToDh, ...highest.flatMap((most, i) => [dhs?.[i] ?? 0, most]), ...list(airMachines), ...list(unitFans), ...list(roomsCooled), ...list(sources), ...upToLast(wet, spaces, beside, ownOf ? { numbers: ownOf } : [], besideCools, byNeed, shares, perZone ? { numbers: [1] } : [])])
   placesOfDh.set(all, highest.map((_, k) => upToDh.length + 2 * k))
   return all
 }
@@ -122,11 +124,11 @@ function numbersOfFlats(prepared, climate, timetables) {
   const context = contextOf(prepared, rules, group), equipment = { ...thc, sharedHp: thc.sharedSystem }
   // The numbers of the zone and those of its only group.
   const { rooms } = zoneOfOne(building, { opens: openedBays(thc.bayOpenings), blinds: blindsIn('cep'), timetables: timetables(timetablesOf(zone.dwellingInfo.dwellingAreaFraction ?? 1, zone.usage === 2, true)), floorAboveGround: thc.floorAboveGround, inlets: inletsOf(thc.airInlets, group.id), start: startOf(thc.initialCheckpoint).rooms })
-  const own = besideOf(equipment, context), air = hasAirMachines(thc) ? airMachinesOf(thc, standbyOf(rules), { place: 0, homes: 1 }) : undefined
-  const more = air && { beside: [...own, ...air.beside], besideCools: air.coolersBeside.map(([k, ...numbers]) => [own.length + k, ...numbers]), unitFans: air.fans, byNeed: air.coils }
-  return buildingOf({ building, before: [], highest: [1250], lifts: list(lifts), beside: own, ...more, spaces: spacesOf(building), generations: heatOfCoils([system]),
-    groups: [{ rooms, emitter: emitterOf(thc), programmer: programmerOf(thc, building.location), equipment: air ? [...heatersOf(equipment, { ...context, roomHeater: air.heater }), ...air.cooling] : [...heatersOf(equipment, context), ...coolingOf(thc, standbyOf(rules))], fans: fansOf(thc.cooling === undefined ? thc.ceilingFan : 'NONE') }],
-    systems: withElectricity(systemsOfFlats(system), electricityOfFlats(system)), parks: list(parksOf(carParks, building.regulatoryReferenceSurface.value, rules.has('CAR_PARK_DETECTED_ALL_DAY'))), panels: panelsOf(thc.photovoltaic, climate, rules) })
+  const besides = besideOf(equipment, context), air = hasAirMachines(thc) ? airMachinesOf(thc, standbyOf(rules), { place: 0, homes: 1 }) : undefined
+  const more = air && { beside: [...besides, ...air.beside], besideCools: air.coolersBeside.map(([k, ...numbers]) => [besides.length + k, ...numbers]), unitFans: air.fans, byNeed: air.coils }
+  const own = { rooms, emitter: emitterOf(thc), programmer: programmerOf(thc, building.location), equipment: air ? [...heatersOf(equipment, { ...context, roomHeater: air.heater }), ...air.cooling] : [...heatersOf(equipment, context), ...coolingOf(thc, standbyOf(rules))], fans: fansOf(thc.cooling === undefined ? thc.ceilingFan : 'NONE') }
+  return numbersOfBuilding({ location: building.location, highest: [1250], lifts, beside: besides, ...more, spaces: spacesOf(building), generations: heatOfCoils([system]), zones: [[...groupNumbers(own), ...list(withElectricity(systemsOfFlats(system), electricityOfFlats(system)))]],
+    parks: parksOf(carParks, building.regulatoryReferenceSurface.value, rules.has('CAR_PARK_DETECTED_ALL_DAY')), panels: panelsOf(thc.photovoltaic, climate, rules) })
 }
 
 const IDS = { generatorId: 'machine', generationId: 'rooms', groupId: 'g', indoorUnits: 'NON_DUCTED', outdoorUnit: 'NON_DUCTED', technology: 'OUTDOOR_AIR_TO_RECYCLED_AIR' }
@@ -198,22 +200,23 @@ function officeOf({ building, equipment }, { climate, standby, lossOf2012, zoneA
     groups: [{ rooms, emitter, programmer: programmerOf({ heatingProgramming: { kind: heating.restart, exteriorBaseTemperature: { kind: 'SOURCE_DEPARTMENT_ALTITUDE' } } }, location), homes: parts,
       equipment: [0, ...(own ?? NO_WATER), ...heater, ...cooling], fans: zone.isCooled ? [0] : officeFansOf(equipment.ceilingFans), aired: airedBy(ventilation), byUnit, pipes, warmParts, taps, cooledBy }], warmParts }
 }
-/** Every number of the groups of one zone of offices or teaching, that name the same lifts, car parks and panels. `air` as in `zoneBefore`. */
-export function numbersOfOffices(members, climate, timetables, { air = 0 } = {}) {
-  const [first] = members, { building, equipment: { lifts, carParks, photovoltaic, floorAboveGround }, edition } = first, rules = rulesHere(first), { usage } = building.zones[0], area = areaOfAll(members), { units, systems, electricity, wet, onWater, electric } = systemsOfOffices(members.map(one => one.equipment.ventilation), { inCep: true })
+/** What one zone of offices or teaching has in `numbersOfBuilding`. Its groups name the same lifts, car parks and panels. `air` as in `zoneBefore`. `before`: what stands in the building before it. */
+export function partsOfOffices(members, climate, timetables, { air = 0, before = NOTHING_BEFORE } = {}) {
+  const [first] = members, { building, equipment: { lifts, carParks, photovoltaic, floorAboveGround }, edition } = first, rules = rulesHere(first), { usage } = building.zones[0], area = areaOfAll(members), { all: groupsOfAll = members.length } = before, { units, systems, electricity, wet, onWater, electric } = systemsOfOffices(members.map(one => one.equipment.ventilation), { inCep: true, before: before.systems })
   const all = { groups: [], generations: [], coolers: [], roomsCooled: [], unitFans: [], byNeed: [], heaters: [], tanks: [], beside: [], besideCools: [], warmParts: [], coldParts: [] }
   requireLeaks(members.map(one => one.building))
   members.forEach((one, place) => {
-    const own = officeOf(one, { climate, standby: standbyOf(rules), lossOf2012: rules.has('WOOD_BOILER_LOSS_OF_2012'), zoneArea: area, at: { place, units: units[place], onWater: onWater[place], generations: all.generations.length, coolers: all.coolers.length, beside: all.beside.length, warmParts: members.length + all.warmParts.length, coldParts: members.length + all.coldParts.length } })
+    const own = officeOf(one, { climate, standby: standbyOf(rules), lossOf2012: rules.has('WOOD_BOILER_LOSS_OF_2012'), zoneArea: area, at: { place: before.groups + place, units: units[place], onWater: onWater[place], generations: all.generations.length, coolers: all.coolers.length, beside: all.beside.length, warmParts: groupsOfAll + all.warmParts.length, coldParts: groupsOfAll + all.coldParts.length } })
     for (const [name, found] of Object.entries(own)) all[name].push(...found)
   })
-  const { heaters, tanks, ...others } = all, generations = [...all.generations, ...gather(heaters).map(electricHeaters), ...gather(tanks).map(commonTank), ...electric.map(heaterOfCoils)]
-  return buildingOf({ building, ...others, generations, systems: withElectricity(systems, electricity), wet, highest: members.map(({ highest }) => Math.min(highest, 1e9)), before: zoneBefore(building, { timetables: timetables(timetablesOfUse(usage, lifts !== undefined)), floorAboveGround, air, groups: members.length }),
-    lifts: list(lifts === undefined ? [] : liftsOf(liftsOfOneUse(lifts), [[0, peopleOnLifts(area * lib.mostPeoplePerM2(usage), usage, edition)]], rules.has('LIFT_TRIPS'))), parks: list(parksOf(carParks, area, rules.has('CAR_PARK_DETECTED_ALL_DAY'))), panels: panelsOf(photovoltaic, climate, rules) })
+  const { groups, heaters, tanks, ...others } = all, generations = [...all.generations, ...gather(heaters).map(electricHeaters), ...gather(tanks).map(commonTank), ...electric.map(heaterOfCoils)]
+  return { location: building.location, ...others, generations, wet, systems: systems.length, highest: members.map(({ highest }) => Math.min(highest, 1e9)),
+    zones: [[...zoneBefore(building, { timetables: timetables(timetablesOfUse(usage, lifts !== undefined)), floorAboveGround, air, groups: members.length }), ...groups.flatMap(groupNumbers), ...list(withElectricity(systems, electricity))]],
+    lifts: lifts === undefined ? [] : liftsOf(liftsOfOneUse(lifts), [[before.zones, peopleOnLifts(area * lib.mostPeoplePerM2(usage), usage, edition)]], rules.has('LIFT_TRIPS')), parks: parksOf(carParks, area, rules.has('CAR_PARK_DETECTED_ALL_DAY')), panels: panelsOf(photovoltaic, climate, rules) }
 }
 
 /** Every number of flats, offices or teaching for the Cep, or a refusal. `withDh` has to follow. `timetables` is that of `numbersOfDhBuilding`. */
-export const numbersOfCepBuilding = (prepared, climate, timetables, options) => prepared.thc ? numbersOfFlats(prepared, climate, timetables) : numbersOfOffices([prepared], climate, timetables, options)
+export const numbersOfCepBuilding = (prepared, climate, timetables, options) => prepared.thc ? numbersOfFlats(prepared, climate, timetables) : numbersOfBuilding(partsOfOffices([prepared], climate, timetables, options))
 
 /** Homes that share the lifts, as the engine gives the electricity of whole lifts. */
 const homesOnLifts = ({ thc, building }) => thc?.installedUses.lifts?.zones.find(({ id }) => id === building.zones[0].id)?.numberOfDwellings ?? 1
@@ -221,12 +224,13 @@ const NUMBERS_OF_A_BUILDING = 28
 /** What a year tells besides its result: a tank that stayed cold (AMB-290), and the hours in which water in pipes was colder than -50 or warmer than 100 °C (AMB-419). */
 export const noticesOf = (cold, extremeWaterHours) => ({ ...(cold ? { coldTank: true } : {}), ...(extremeWaterHours > 0 ? { extremeWaterHours } : {}) })
 /**
- * The last parts of the answer of the engine, `# The answer` in `engine/src/flat_building_cep.rs`: the notices of each of `groups`, the numbers of each of several `buildings`, and wood for hot water, which is there only if `wood` burns somewhere.
+ * The last parts of the answer of the engine, `# The answer` in `engine/src/flat_building_cep.rs`: the notices of each of `groups`, the numbers of each of several `buildings`, wood for hot water, which is there only if `wood` burns somewhere, and the numbers of each of `zones` if they were asked for.
  * `end`: where the hours begin.
  */
-export function endOfAnswer(answer, { groups, buildings = 0, wood = false, hours = false }) {
-  const end = answer.length - (hours ? 8760 * (hourColumnsCepBuilding.length + groups * hourColumnsCepGroup.length) : 0), woodAt = end - (wood ? 1 + buildings : 0), first = woodAt - NUMBERS_OF_A_BUILDING * buildings
+export function endOfAnswer(answer, { groups, zones = 0, buildings = 0, wood = false, hours = false }) {
+  const end = answer.length - (hours ? 8760 * (hourColumnsCepBuilding.length + groups * hourColumnsCepGroup.length) : 0), zonesAt = end - zones * (NUMBERS_OF_A_BUILDING + 1), woodAt = zonesAt - (wood ? 1 + buildings : 0), first = woodAt - NUMBERS_OF_A_BUILDING * buildings
   return { end, notices: Array.from({ length: groups }, (_, i) => noticesOf(answer[34 + 7 * i], answer[first - groups + i])),
+    ofZones: Array.from({ length: zones }, (_, z) => answer.subarray(zonesAt + (NUMBERS_OF_A_BUILDING + 1) * z, zonesAt + (NUMBERS_OF_A_BUILDING + 1) * (z + 1))),
     ofBuildings: Array.from({ length: buildings }, (_, b) => answer.subarray(first + NUMBERS_OF_A_BUILDING * b, first + NUMBERS_OF_A_BUILDING * (b + 1))), ...(wood ? { hotWaterWood: answer[woodAt] } : {}) }
 }
 /** kWh/m² of final and of primary energy, from the answer of the engine for one group. It has the lump sum for cooling in it. `whole`: the number of homes, if the engine calculated all of them and not their mean home. */

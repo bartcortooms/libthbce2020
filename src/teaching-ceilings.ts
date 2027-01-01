@@ -5,8 +5,9 @@ import { BBIO_MAX_MOYEN, MBGEO_ENSEIGNEMENT } from './method/core/regulatory/con
 import { calculateMbsurfTotExact } from './method/core/regulatory/modulation/surface-modulation.js'
 import { add, decimal, multiply, project } from './method/core/regulatory/bbio-dh-precision.js'
 import { isPermitDate } from './method/core/regulatory/residential-edition.js'
-import { bbioCeilingOfUse } from './method/core/regulatory/bbio-ceilings-of-uses.js'
-import { cepCeilingsOfUse, type EnergyCeilingOfUse } from './method/core/regulatory/cep-ceilings-of-uses.js'
+import { areaCounts, bbioCeilingOfUse, categoryCounts } from './method/core/regulatory/bbio-ceilings-of-uses.js'
+import type { HeatNetwork } from './method/core/regulatory/calculators/residential-collective-maxima-raw.js'
+import { cepCeilingsOfUse, networkCounts, type EnergyCeilingOfUse } from './method/core/regulatory/cep-ceilings-of-uses.js'
 import { UsageType } from './method/core/building/types.js'
 import { BuildingUsage, ClimateZone } from './method/core/regulatory/types.js'
 
@@ -40,55 +41,68 @@ export function higherEducationBbioCeiling(facts: HigherEducationBbioFacts): Cei
   })
 }
 
-/** The facts of a building in which only the place changes the maxima: a restaurant (uses 13 to 16), a sports hall (25 and 28) or a school canteen (26 and 27). */
+/** The facts of a library (use 6), the day part of a hotel (10 and 11), a crèche (12), a restaurant (13 to 16), a shop (17), changing rooms (18), the day part of a health establishment (21), an airport (22), industry (23 and 24), a sports hall (25 and 28) or a school canteen (26 and 27). The place changes all their maxima, and the category and the area those of some. */
 export interface UseCeilingFacts extends Pick<HouseCeilingFacts, 'permitDepositDate' | 'climateZone' | 'altitude'> {
-  usage: 13 | 14 | 15 | 16 | 25 | 26 | 27 | 28
+  usage: 6 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28
+  /** The category of external constraints of Chapter V. Libraries, hotels, crèches and shops need it, and the others leave it out. */
+  category?: 1 | 2 | 3
+  /** The useful area in m² of all parts of the building with this use. Shops, health establishments and industry need it, and the others leave it out. */
+  referenceArea?: number
+  /** Only for the Cep of industry by day (24) with a permit before 2028: a building on a classed network, under article L. 712-1 of the Code de l'énergie, may need more. */
+  heatNetwork?: HeatNetwork
 }
-const byPlace: readonly number[] = [13, 14, 15, 16, 25, 26, 27, 28] satisfies readonly UseCeilingFacts['usage'][]
+const withOwnCeilings: readonly number[] = [6, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 22, 23, 24, 25, 26, 27, 28] satisfies readonly UseCeilingFacts['usage'][]
 
-function placeOf(facts: UseCeilingFacts, among = byPlace): UseCeilingFacts {
+function placeOf(facts: UseCeilingFacts, among = withOwnCeilings, forCep = false): UseCeilingFacts {
   const input = snapshot(facts, 'ceilings')
-  requireKeys(input, ['permitDepositDate', 'climateZone', 'altitude', 'usage'], 'ceilings')
-  const { permitDepositDate, climateZone, altitude, usage } = input
+  const { permitDepositDate, climateZone, altitude, usage, category, referenceArea, heatNetwork } = input
   if (!isPermitDate(permitDepositDate) || permitDepositDate < '2026-05-01') invalid('ceilings.permitDepositDate', 'Give the date of the permit as YYYY-MM-DD. This use has a maximum from 1 May 2026.')
   requirePlace(climateZone, altitude)
   if (!among.includes(usage)) invalid('ceilings.usage', 'Give one of these uses of Annexe III Tableau 4: ' + among.join(', ') + '.')
+  const withNetwork = forCep && networkCounts(usage, permitDepositDate)
+  requireKeys(input, ['permitDepositDate', 'climateZone', 'altitude', 'usage', ...(categoryCounts(usage) ? ['category'] : []), ...(areaCounts(usage) ? ['referenceArea'] : []), ...(withNetwork ? ['heatNetwork'] : [])], 'ceilings')
+  if (withNetwork && !['NONE', 'CONNECTED', 'CLASSED'].includes(heatNetwork as string)) invalid('ceilings.heatNetwork', 'Use NONE, CONNECTED or CLASSED. It changes the Cep maximum of this use for a permit before 2028.')
+  if (categoryCounts(usage) && ![1, 2, 3].includes(category as number)) invalid('ceilings.category', 'Give category 1, 2 or 3 of Chapter V.')
+  if (areaCounts(usage) && !(typeof referenceArea === 'number' && Number.isFinite(referenceArea) && referenceArea > 0)) invalid('ceilings.referenceArea', 'Give the useful area in m².')
   return input
 }
-function bbioOf({ usage, climateZone, altitude }: UseCeilingFacts): Ceiling<'points', { readonly geography: number }> {
-  const { base, exact, geography } = bbioCeilingOfUse(usage, { climateZone, altitude })!
-  return { maximum: project(exact), unit: 'points', base, coefficients: { geography } }
+/** The terms that are added to 1. `noise` and `area` are there for a use that has them. */
+export interface UseCeilingTerms { readonly geography: number, readonly noise?: number, readonly area?: number }
+const termsOf = (usage: UsageType, { geography, noise, area }: Required<UseCeilingTerms>): UseCeilingTerms => ({ geography, ...(categoryCounts(usage) ? { noise } : {}), ...(areaCounts(usage) ? { area } : {}) })
+function bbioOf({ usage, climateZone, altitude, category, referenceArea: areaM2 }: UseCeilingFacts): Ceiling<'points', UseCeilingTerms> {
+  const found = bbioCeilingOfUse(usage, { climateZone, altitude, category, areaM2 })!
+  return { maximum: project(found.exact), unit: 'points', base: found.base, coefficients: termsOf(usage, found) }
 }
-const energyCeiling = ({ maximum, base, geography }: EnergyCeilingOfUse) => ({ maximum, unit: 'kWhep/m²/year' as const, base, coefficients: { geography } })
-function cepOf({ usage, ...place }: UseCeilingFacts): CepCeilings {
-  const { cep, cepNr } = cepCeilingsOfUse(usage, place)!
-  return { cep: energyCeiling(cep), cepNr: energyCeiling(cepNr) }
+const energyCeiling = (usage: UsageType, found: EnergyCeilingOfUse) => ({ maximum: found.maximum, unit: 'kWhep/m²/year' as const, base: found.base, coefficients: termsOf(usage, found) })
+function cepOf({ usage, climateZone, altitude, category, referenceArea: areaM2, heatNetwork }: UseCeilingFacts): CepCeilings {
+  const { cep, cepNr } = cepCeilingsOfUse(usage, { climateZone, altitude, category, areaM2, onClassedNetwork: heatNetwork === 'CLASSED' })!
+  return { cep: energyCeiling(usage, cep), cepNr: energyCeiling(usage, cepNr) }
 }
 
-/** The highest Cep and Cep,nr of a use in which only the place counts. */
+/** The highest Cep and Cep,nr of a use. */
 export interface CepCeilings {
-  readonly cep: Ceiling<'kWhep/m²/year', { readonly geography: number }>
-  readonly cepNr: Ceiling<'kWhep/m²/year', { readonly geography: number }>
+  readonly cep: Ceiling<'kWhep/m²/year', UseCeilingTerms>
+  readonly cepNr: Ceiling<'kWhep/m²/year', UseCeilingTerms>
 }
 
 /**
- * ✅ Annexe à l'article R.172-4, II.I, III.I.13 to 16 and III.I.25 to 28 (AMB-484, AMB-503 and AMB-662): the highest Bbio allowed for a restaurant, a sports
- * hall or a school canteen. Like use 7 they came with décret 2026-16. Only the place counts.
+ * ✅ Annexe à l'article R.172-4, II.I, III.I.6, 10 to 18 and 21 to 28 (AMB-484, AMB-503, AMB-662, AMB-664, AMB-666, AMB-668 and AMB-670): the highest Bbio allowed for
+ * the uses of `UseCeilingFacts`. Like use 7 they came with décret 2026-16.
  */
-export const bbioCeilingOf = (facts: UseCeilingFacts): Ceiling<'points', { readonly geography: number }> => guarded(() => bbioOf(placeOf(facts)))
+export const bbioCeilingOf = (facts: UseCeilingFacts): Ceiling<'points', UseCeilingTerms> => guarded(() => bbioOf(placeOf(facts)))
 
 /**
- * ✅ The same annexe, II.II, III.II.13 to 16 and III.II.25 to 28 (AMB-646, AMB-643 and AMB-662): the highest Cep and Cep,nr allowed for these uses. Only the
- * place counts. The values are the same in the editions from 1 May and from 1 July 2026.
+ * ✅ The same annexe, II.II, III.II.6, 10 to 18 and 21 to 28 (AMB-646, AMB-643, AMB-662, AMB-664, AMB-666, AMB-668 and AMB-670): the highest Cep and Cep,nr allowed for these uses.
+ * The values are the same in the editions from 1 May and from 1 July 2026.
  */
-export const cepCeilingsOf = (facts: UseCeilingFacts): CepCeilings => guarded(() => cepOf(placeOf(facts)))
+export const cepCeilingsOf = (facts: UseCeilingFacts): CepCeilings => guarded(() => cepOf(placeOf(facts, withOwnCeilings, true)))
 
 /** The facts of a school canteen with one meal a day (use 26) or three (use 27). */
 export interface SchoolCanteenBbioFacts extends UseCeilingFacts {
   usage: 26 | 27
 }
 /** `bbioCeilingOf` for a school canteen. */
-export const schoolCanteenBbioCeiling = (facts: SchoolCanteenBbioFacts): Ceiling<'points', { readonly geography: number }> => guarded(() => bbioOf(placeOf(facts, [26, 27])))
+export const schoolCanteenBbioCeiling = (facts: SchoolCanteenBbioFacts): Ceiling<'points', UseCeilingTerms> => guarded(() => bbioOf(placeOf(facts, [26, 27])))
 /** `cepCeilingsOf` for a school canteen. */
 export const schoolCanteenCepCeilings = (facts: SchoolCanteenBbioFacts): CepCeilings => guarded(() => cepOf(placeOf(facts, [26, 27])))
 
@@ -128,6 +142,6 @@ function hallOf(facts: SportsHallBbioFacts): UseCeilingFacts {
   return placeOf({ ...input, usage: 25 })
 }
 /** `bbioCeilingOf` for a municipal or school sports hall. */
-export const sportsHallBbioCeiling = (facts: SportsHallBbioFacts): Ceiling<'points', { readonly geography: number }> => guarded(() => bbioOf(hallOf(facts)))
+export const sportsHallBbioCeiling = (facts: SportsHallBbioFacts): Ceiling<'points', UseCeilingTerms> => guarded(() => bbioOf(hallOf(facts)))
 /** `cepCeilingsOf` for a municipal or school sports hall. */
 export const sportsHallCepCeilings = (facts: SportsHallBbioFacts): CepCeilings => guarded(() => cepOf(hallOf(facts)))

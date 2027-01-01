@@ -306,7 +306,7 @@ The rule `cooling-standby` ([AMB-318](interpretations/air-to-air.md)) came with 
 | `rset-af`, the building with cooling | +20 % | −1 % | +1.8 % | +1.4 % |
 
 - **The files print the electricity with one decimal**, so 2 % is within the rounding in `rset-ah`, and 6 % in `rset-af`. With the rule all three round to the figure in the file, and without it none does.
-- **The first two had a part in finding the rule**, so they do not test it. In `rset-ah` one group stays 3 % too low, and the other is 2 % too high.
+- **The first two had a part in finding the rule**, so they do not test it. In `rset-ah` one group stayed 3 % too low, and the other was 2 % too high. Since 0.25.0 the standby of shared machines is divided by the floor that they cool in each group ([AMB-271](interpretations/air-to-air.md)), as the text says. The groups are now 1 and 2 % too low, and both round to the figure in the file.
 - **`rset-af` had no part in it.** What we expected was written down before the cooling in the file was read. It is a weak test: we knew from an earlier comparison that our figure was too high, so only the size was predicted.
 - **As published nothing changes.**
 

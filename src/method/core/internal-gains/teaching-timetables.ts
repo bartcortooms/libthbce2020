@@ -1,8 +1,8 @@
 /**
- * The conventional timetables of teaching (uses 4, 5 and 7), of restaurants (13 to 16), of school canteens (26 and 27) and of sports halls (25 and 28) of Annexe III Tableau 4 (p. 57). Written by
+ * The conventional timetables of teaching (uses 4, 5 and 7), of restaurants (13 to 16), of shops (17), of libraries (6), of crèches (12), of changing rooms (18), of the day parts of hotels (10 and 11) and of health establishments (21), of airports (22), of industry (23 and 24), of school canteens (26 and 27) and of sports halls (25 and 28) of Annexe III Tableau 4 (p. 57). Written by
  * tools/timetables.py. Do not edit.
  * @source ✅ Official scenarios workbook of 29 April 2026 (docs/sources.md), one sheet for each use,
- * with the decimals that it stores. No study has checked uses 4, 5, 13 to 16 and 25 to 28 (AMB-471, AMB-483, AMB-500, AMB-662).
+ * with the decimals that it stores. No study has checked uses 4, 5, 6, 10 to 18 and 21 to 28 (AMB-471, AMB-483, AMB-500, AMB-662, AMB-664, AMB-666, AMB-668, AMB-670).
  */
 import { celsius } from '../../utils/units.js';
 import type { UseTimetables } from './use-timetables.js';
@@ -111,6 +111,82 @@ const day100 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1
 const day101 = [0, 0, 0, 0, 0, 0, 0, 0, 0.06666666666666667, 0, 0, 0, 0.1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 const day102 = [0, 0, 0, 0, 0, 0, 0, 0, 0.011273957158962795, 0.011273957158962795, 0.011273957158962795, 0.011273957158962795, 0.011273957158962795, 0.011273957158962795, 0.011273957158962795, 0.011273957158962795, 0.011273957158962795, 0.011273957158962795, 0.011273957158962795, 0.011273957158962795, 0.012401352874859077, 0, 0, 0];
 const day103 = [0, 0, 0, 0, 0, 0, 0, 0, 0.011273957158962795, 0.011273957158962795, 0.011273957158962795, 0.011273957158962795, 0.011273957158962795, 0.011273957158962795, 0.011273957158962795, 0.011273957158962795, 0.011273957158962795, 0.012401352874859077, 0, 0, 0, 0, 0, 0];
+const day104 = [0, 0, 0, 0, 0, 0, 0, 0.15, 0.15, 0.2, 0.25, 0.3, 0.35, 0.35, 0.4, 0.45, 0.45, 0.4, 0.2, 0.1, 0.05, 0, 0, 0];
+const day105 = [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0];
+const day106 = [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0];
+const day107 = [0, 0, 0, 0, 0, 0, 0.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0];
+const day108 = [0, 0, 0, 0, 0, 0, 0.16666666666666666, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day109 = [0, 0, 0, 0, 0, 0, 0, 0.12, 0.25, 0.35, 0.27, 0.53, 0.41, 0.43, 0.57, 0.56, 0.59, 0.47, 0.22, 0.01, 0.03, 0, 0, 0];
+const day110 = [0, 0, 0, 0, 0, 0, 0, 0.14, 0.26, 0.36, 0.27, 0.54, 0.42, 0.43, 0.56, 0.56, 0.58, 0.5, 0.26, 0.04, 0.03, 0, 0, 0];
+const day111 = [0, 0, 0, 0, 0, 0, 0, 0.13, 0.25, 0.37, 0.28, 0.54, 0.45, 0.53, 0.7, 0.69, 0.69, 0.53, 0.28, 0.05, 0.04, 0, 0, 0];
+const day112 = [0, 0, 0, 0, 0, 0, 0, 0.15, 0.29, 0.4, 0.3, 0.56, 0.45, 0.49, 0.61, 0.59, 0.6, 0.49, 0.27, 0.05, 0.04, 0, 0, 0];
+const day113 = [0, 0, 0, 0, 0, 0, 0, 0.13, 0.27, 0.39, 0.31, 0.53, 0.47, 0.53, 0.68, 0.7, 0.71, 0.56, 0.33, 0.09, 0.06, 0, 0, 0];
+const day114 = [0, 0, 0, 0, 0, 0, 0, 0.07, 0.26, 0.54, 0.48, 0.47, 0.52, 0.78, 1, 1, 1, 0.71, 0.36, 0.07, 0.06, 0, 0, 0];
+const day115 = [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0, 0, 0];
+const day116 = [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0];
+const day117 = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0];
+const day118 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.45, 0.45, 0.45, 0, 0, 0.45, 0.45, 0.45, 0.45, 0.45, 0, 0, 0, 0, 0];
+const day119 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.45, 0.45, 0.45, 0, 0, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45, 0.45, 0];
+const day120 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.45, 0.45, 0.45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day121 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0];
+const day122 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0];
+const day123 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.020833333333333332, 0.020833333333333332, 0.020833333333333332, 0, 0, 0.020833333333333332, 0.020833333333333332, 0.020833333333333332, 0.020833333333333332, 0.041666666666666664, 0, 0, 0, 0, 0];
+const day124 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.020833333333333332, 0.020833333333333332, 0.020833333333333332, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day125 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.57, 1, 0.57, 0, 0, 0.57, 1, 1, 0.57, 0, 0, 0, 0, 0, 0];
+const day126 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.57, 0.57, 0.57, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day127 = [0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.55, 1, 1, 0.55, 0.55, 1, 1, 1, 0.55, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111];
+const day128 = [0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.55, 0.55, 0.55, 0.11, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111];
+const day129 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.25, 0.5, 0.5, 0, 0, 0.5, 0.5, 0.5, 0.5, 0.5, 0, 0, 0, 0, 0];
+const day130 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.25, 0.5, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day131 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 1, 1, 0, 0, 1, 1, 1, 1, 0.5, 0, 0, 0, 0, 0];
+const day132 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day133 = [0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.5, 1, 1, 0.111, 0.111, 1, 1, 1, 1, 0.5, 0.111, 0.111, 0.111, 0.111, 0.111];
+const day134 = [0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.5, 1, 1, 0, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111, 0.111];
+const day135 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0.5, 0];
+const day136 = [0, 0, 0, 0, 0, 0, 0, 0.3, 0, 0, 0, 0.05, 0.05, 0, 0, 0, 0.05, 0.2, 0.05, 0, 0, 0, 0, 0];
+const day137 = [-1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0];
+const day138 = [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0];
+const day139 = [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1];
+const day140 = [0, 0, 0, 0, 0, 0, 0.005, 0.008333333333333333, 0.018666666666666665, 0.018666666666666665, 0.018666666666666665, 0.018666666666666665, 0.018666666666666665, 0.018666666666666665, 0.018666666666666665, 0.018666666666666665, 0.018666666666666665, 0.018666666666666665, 0, 0, 0, 0, 0, 0];
+const day141 = [0, 0, 0, 0, 0, 0, 0, 0.57, 1, 1, 1, 0.57, 0.57, 1, 1, 1, 1, 0.57, 0, 0, 0, 0, 0, 0];
+const day142 = [0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.55, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.55, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111];
+const day143 = [0, 0, 0, 0, 0, 0, 0, 0, 0.25, 0.5, 0.5, 0.25, 0.25, 0.5, 0.5, 0.5, 0, 0, 0, 0, 0, 0, 0, 0];
+const day144 = [0, 0, 0, 0, 0, 0, 0.25, 0.5, 1, 1, 1, 1, 1, 1, 1, 1, 0.5, 0.5, 0, 0, 0, 0, 0, 0];
+const day145 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day146 = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0];
+const day147 = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0];
+const day148 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.4444444444444444, 0.4444444444444444, 0.4444444444444444, 0.4444444444444444, 0.4444444444444444, 0.4444444444444444, 0.4444444444444444, 0.4444444444444444, 0.4444444444444444, 0, 0, 0, 0, 0, 0];
+const day149 = [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0];
+const day150 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0189, 0.0189, 0.0189, 0.0189, 0.0189, 0.0121, 0.0121, 0.0121, 0.0121, 0, 0, 0, 0, 0, 0];
+const day151 = [0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.11111, 0.11111, 0.11111, 0.11111];
+const day152 = [0, 0, 0, 0, 0, 0, 0.5, 1, 1, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+const day153 = [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.5, 1, 1, 0.5, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1];
+const day154 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.2, 0.2, 0.2, 0, 0, 0.5, 0.5, 0, 0, 0, 0, 0];
+const day155 = [0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.2, 0.2, 0.2, 0.12, 0.12, 0.5, 0.5, 0.12, 0.12, 0.12, 0.12, 0.12];
+const day156 = [0, 0, 0, 0, 0, 0, 0, 0.3, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.3, 0.05, 0, 0, 0, 0];
+const day157 = [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0];
+const day158 = [0, 0, 0, 0, 0, 0, 0.018518518518518517, 0.018518518518518517, 0.018518518518518517, 0.018518518518518517, 0.018518518518518517, 0.018518518518518517, 0, 0, 0, 0, 0.018518518518518517, 0.018518518518518517, 0.018518518518518517, 0, 0, 0, 0, 0];
+const day159 = [0, 0, 0, 0, 0, 0, 0, 0, 0.25, 0.5, 0.5, 0.5, 0.25, 0.25, 0.5, 0.5, 0, 0, 0, 0, 0, 0, 0, 0];
+const day160 = [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0];
+const day161 = [0, 0, 0, 0, 0, 0, 0, 0.57, 1, 1, 1, 1, 0.57, 0.57, 1, 1, 0.57, 0, 0, 0, 0, 0, 0, 0];
+const day162 = [0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.55, 1, 1, 1, 1, 1, 1, 1, 1, 0.55, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111, 0.1111];
+const day163 = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0.5, 0.5, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0];
+const day164 = [0, 0, 0, 0.05, 0.05, 0.1, 0.15, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.15, 0.15, 0.1, 0.1, 0.05];
+const day165 = [0, 0, 0, 0, 0, 0, 0.007936507936507936, 0.007936507936507936, 0.007936507936507936, 0.007936507936507936, 0.007936507936507936, 0.007936507936507936, 0.007936507936507936, 0.007936507936507936, 0.007936507936507936, 0.007936507936507936, 0.007936507936507936, 0.007936507936507936, 0.007936507936507936, 0.007936507936507936, 0.007936507936507936, 0.007936507936507936, 0.007936507936507936, 0.007936507936507936];
+const day166 = [0, 0, 0, 0, 0, 0.7, 0.6, 0.6, 0.6, 0.6, 0.3, 0.3, 0.8, 0.6, 0.3, 0.3, 0.8, 0.8, 0.8, 0.7, 0.7, 0.3, 0.3, 0.3];
+const day167 = [0, 0, 0, 0, 0, 0.1, 0.5, 0.7, 0.7, 0.7, 0.4, 0.5, 0.4, 0.7, 0.4, 0.4, 0.4, 0.4, 0.4, 0.7, 0.7, 0.4, 0.4, 0.4];
+const day168 = [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+const day169 = [0, 0, 0, 0, 0, 0.1, 0.7, 0.7, 0.7, 0.7, 0.4, 0.4, 0.8, 0.7, 0.4, 0.4, 0.8, 0.8, 0.8, 0.7, 0.7, 0.4, 0.4, 0.4];
+const day170 = [0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.55, 1, 1, 1, 1, 1, 1, 1, 1, 0.55, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111, 0.11111];
+const day171 = [0, 0, 0, 0, 0, 0.7, 0.7, 0.7, 0.7, 0.7, 0.4, 0.3, 0.3, 0.7, 0.4, 0.4, 0.4, 0.4, 0.4, 0.7, 0.7, 0.4, 0.4, 0.4];
+const day172 = [0, 0, 0, 0, 0, 0.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.5, 0.5, 0.5, 0.5, 0.5];
+const day173 = [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1];
+const day174 = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+const day175 = [0, 0, 0, 0, 0, 0, 0, 0.03571428571428571, 0.03571428571428571, 0, 0, 0, 0, 0, 0, 0.03571428571428571, 0.03571428571428571, 0, 0, 0, 0, 0, 0, 0];
+const day176 = [0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0.4, 0.2, 0.2, 0.4, 0.4, 0.2, 0.2, 0.4, 0.5, 0, 0, 0, 0, 0, 0];
+const day177 = [-1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0];
+const day178 = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1];
+const day179 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.06666666666666667, 0.06666666666666667, 0.06666666666666667, 0, 0, 0, 0];
 // The factor of each week: a line for each week of a month, a column for each month.
 const year1 = [
   [0, 0, 1, 1, 1, 1, 0.5, 0.5, 1, 1, 0, 1],
@@ -243,6 +319,48 @@ const year19 = [
   [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1],
+  [null, null, 1, null, 1, null, null, 1, null, null, 1, null],
+];
+const year20 = [
+  [1.1, 1.1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1.1, 1.1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.1],
+  [1.1, 1.1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.1],
+  [1.1, 1.1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+  [null, null, 1, null, 1, null, null, 1, null, null, 1, null],
+];
+const year21 = [
+  [0.5, 0.5, 1, 1, 1, 1, 0.5, 0.5, 1, 1, 1, 1],
+  [1, 0.5, 1, 0.5, 1, 1, 0.5, 0.5, 1, 1, 1, 1],
+  [1, 1, 1, 0.5, 1, 1, 0.5, 0.5, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 0.5, 0.5, 1, 0.5, 1, 0.5],
+  [null, null, 1, null, 1, null, null, 0.5, null, null, 1, null],
+];
+const year22 = [
+  [0.9, 0.9, 1, 1, 1, 1, 1.2, 1.2, 1, 1, 0.9, 0.9],
+  [0.9, 0.9, 1, 1, 1, 1, 1.2, 1.2, 1, 1, 0.9, 0.9],
+  [0.9, 0.9, 1, 1, 1, 1, 1.2, 1.2, 1, 1, 0.9, 0.9],
+  [0.9, 0.9, 1, 1, 1, 1, 1.2, 1.2, 1, 1, 0.9, 0.9],
+  [null, null, 1, null, 1, null, null, 1.1, null, null, 0.9, null],
+];
+const year23 = [
+  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [null, null, 0, null, 0, null, null, 0, null, null, 0, null],
+];
+const year24 = [
+  [1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 1],
+  [1, 1, 1, 0.5, 1, 1, 1, 0.5, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 0.5],
+  [null, null, 1, null, 1, null, null, 1, null, null, 1, null],
+];
+const year25 = [
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.5],
   [null, null, 1, null, 1, null, null, 1, null, null, 1, null],
 ];
 
@@ -597,5 +715,356 @@ export const USE_28: UseTimetables =
       { name: 'Douches collectives', ratLocal: 0.05, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
         occupants: { week: [day77, day77, day77, day77, day77, day77, day18], year: year15 },
         qMaxProcWPerM2: 0, equipment: { week: [day77, day77, day77, day77, day77, day77, day18], year: year15 } },
+    ]
+  };
+
+/** Use 17 of Annexe III Tableau 4. */
+export const USE_17: UseTimetables =
+  // Sheet COM: 17. Commeres
+  {
+    heating: { normal: celsius(19), reducedShort: celsius(16), reducedLong: celsius(7) },
+    cooling: { normal: celsius(26), reducedShort: celsius(30), reducedLong: celsius(30) },
+    movement: { week: [day104, day104, day104, day104, day104, day104, day2], year: year6 },
+    occupancy: { week: [day105, day105, day105, day105, day105, day105, day2], year: year6 },
+    heatingState: { week: [day106, day106, day106, day106, day106, day106, day2], year: year6 },
+    coolingState: { week: [day106, day106, day106, day106, day106, day106, day2], year: year6 },
+    ventilation: { week: [day107, day107, day107, day107, day107, day107, day2], year: year6 },
+    lighting: { week: [day107, day107, day107, day107, day107, day107, day2], year: year6 },
+    hotWaterLitresPerM2AndWeek: 0.24,
+    hotWater: { week: [day108, day108, day108, day108, day108, day108, day2], year: year6 },
+    rooms: [
+      { name: 'Sanitaires collectifs', ratLocal: 0.01, noccNomPerM2: 0, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day106, day106, day106, day106, day106, day106, day2], year: year6 },
+        qMaxProcWPerM2: 0, equipment: { week: [day106, day106, day106, day106, day106, day106, day2], year: year6 } },
+      { name: 'Douches collectives', ratLocal: 0.01, noccNomPerM2: 0, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day106, day106, day106, day106, day106, day106, day2], year: year6 },
+        qMaxProcWPerM2: 0, equipment: { week: [day106, day106, day106, day106, day106, day106, day2], year: year6 } },
+      { name: 'Aire de vente (supérieure à 300m²)', ratLocal: 0.25, noccNomPerM2: 0.15, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day109, day110, day111, day112, day113, day114, day2], year: year6 },
+        qMaxProcWPerM2: 8, equipment: { week: [day115, day115, day115, day115, day115, day115, day2], year: year6 } },
+      { name: 'Aire de vente (inférieure à 300m²)', ratLocal: 0.4, noccNomPerM2: 0.25, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day109, day110, day111, day112, day113, day114, day2], year: year6 },
+        qMaxProcWPerM2: 8, equipment: { week: [day116, day116, day116, day116, day116, day116, day2], year: year6 } },
+      { name: 'Circulation Accueil', ratLocal: 0.28, noccNomPerM2: 0.2, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day109, day110, day111, day112, day113, day114, day2], year: year6 },
+        qMaxProcWPerM2: 8, equipment: { week: [day116, day116, day116, day116, day116, day116, day2], year: year6 } },
+      { name: 'Local service', ratLocal: 0.05, noccNomPerM2: 0, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day117, day117, day117, day117, day117, day117, day2], year: year6 },
+        qMaxProcWPerM2: 0, equipment: { week: [day117, day117, day117, day117, day117, day117, day2], year: year6 } },
+    ]
+  };
+
+/** Use 6 of Annexe III Tableau 4. */
+export const USE_6: UseTimetables =
+  // Sheet MED: 6. Médiathèques et bibliothèques
+  {
+    heating: { normal: celsius(19), reducedShort: celsius(16), reducedLong: celsius(7) },
+    cooling: { normal: celsius(26), reducedShort: celsius(30), reducedLong: celsius(30) },
+    movement: { week: [day118, day118, day118, day118, day119, day120, day2], year: year11 },
+    occupancy: { week: [day121, day121, day121, day121, day122, day36, day2], year: year11 },
+    heatingState: { week: [day121, day121, day121, day121, day122, day36, day2], year: year19 },
+    coolingState: { week: [day121, day121, day121, day121, day122, day36, day2], year: year19 },
+    ventilation: { week: [day121, day121, day121, day121, day122, day36, day2], year: year11 },
+    lighting: { week: [day121, day121, day121, day121, day122, day36, day2], year: year11 },
+    hotWaterLitresPerM2AndWeek: 0.2,
+    hotWater: { week: [day123, day123, day123, day123, day123, day124, day2], year: year20 },
+    rooms: [
+      { name: 'Circulation accueil', ratLocal: 0.1, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day121, day121, day121, day121, day122, day36, day2], year: year11 },
+        qMaxProcWPerM2: 0, equipment: { week: [day121, day121, day121, day121, day122, day36, day2], year: year11 } },
+      { name: 'Bureau standard', ratLocal: 0.05, noccNomPerM2: 0.1, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day125, day125, day125, day125, day125, day126, day2], year: year11 },
+        qMaxProcWPerM2: 16, equipment: { week: [day127, day127, day127, day127, day127, day128, day11], year: year11 } },
+      { name: 'Sanitaires collectifs', ratLocal: 0.05, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day121, day121, day121, day121, day122, day36, day2], year: year11 },
+        qMaxProcWPerM2: 0, equipment: { week: [day121, day121, day121, day121, day122, day36, day2], year: year11 } },
+      { name: 'Local service', ratLocal: 0.05, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day121, day121, day121, day121, day121, day36, day2], year: year11 },
+        qMaxProcWPerM2: 0, equipment: { week: [day121, day121, day121, day121, day121, day36, day2], year: year11 } },
+      { name: 'Salle de réunion', ratLocal: 0.1, noccNomPerM2: 0.42, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day129, day129, day129, day129, day129, day130, day2], year: year11 },
+        qMaxProcWPerM2: 10, equipment: { week: [day129, day129, day129, day129, day129, day130, day2], year: year11 } },
+      { name: 'Centre de documentation', ratLocal: 0.6, noccNomPerM2: 0.1, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day131, day131, day131, day131, day131, day132, day2], year: year11 },
+        qMaxProcWPerM2: 5, equipment: { week: [day133, day133, day133, day133, day133, day134, day56], year: year11 } },
+      { name: 'Salle multi-fonctions', ratLocal: 0.05, noccNomPerM2: 0.26, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day131, day131, day131, day131, day135, day132, day2], year: year11 },
+        qMaxProcWPerM2: 10, equipment: { week: [day131, day131, day131, day131, day135, day132, day2], year: year11 } },
+    ]
+  };
+
+/** Use 12 of Annexe III Tableau 4. */
+export const USE_12: UseTimetables =
+  // Sheet CRE: 12. Etablissements d'accueil de la petite enfance
+  {
+    heating: { normal: celsius(21), reducedShort: celsius(18), reducedLong: celsius(7) },
+    cooling: { normal: celsius(26), reducedShort: celsius(30), reducedLong: celsius(30) },
+    movement: { week: [day136, day136, day136, day136, day136, day2, day2], year: year21 },
+    occupancy: { week: [day39, day39, day39, day39, day39, day2, day2], year: year6 },
+    heatingState: { week: [day137, day138, day138, day138, day139, day6, day6], year: year6 },
+    coolingState: { week: [day137, day138, day138, day138, day139, day6, day6], year: year6 },
+    ventilation: { week: [day138, day138, day138, day138, day138, day2, day2], year: year6 },
+    lighting: { week: [day138, day138, day138, day138, day138, day2, day2], year: year6 },
+    hotWaterLitresPerM2AndWeek: 0.714,
+    hotWater: { week: [day140, day140, day140, day140, day140, day2, day2], year: year21 },
+    rooms: [
+      { name: 'Bureau standard', ratLocal: 0.15, noccNomPerM2: 0.067, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day141, day141, day141, day141, day141, day2, day2], year: year21 },
+        qMaxProcWPerM2: 16, equipment: { week: [day142, day142, day142, day142, day142, day11, day11], year: year21 } },
+      { name: 'Circulation Accueil', ratLocal: 0.15, noccNomPerM2: 0, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day138, day138, day138, day138, day138, day2, day2], year: year21 },
+        qMaxProcWPerM2: 0, equipment: { week: [day138, day138, day138, day138, day138, day2, day2], year: year21 } },
+      { name: 'Salle de réunion', ratLocal: 0.1, noccNomPerM2: 0.42, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day143, day143, day143, day143, day143, day2, day2], year: year21 },
+        qMaxProcWPerM2: 10, equipment: { week: [day143, day143, day143, day143, day143, day2, day2], year: year21 } },
+      { name: 'Salle de jeux', ratLocal: 0.3, noccNomPerM2: 0.25, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day144, day144, day144, day144, day144, day2, day2], year: year21 },
+        qMaxProcWPerM2: 0, equipment: { week: [day138, day138, day138, day138, day138, day2, day2], year: year21 } },
+      { name: 'Salle de repos', ratLocal: 0.2, noccNomPerM2: 0.66, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day145, day145, day145, day145, day145, day2, day2], year: year21 },
+        qMaxProcWPerM2: 0, equipment: { week: [day145, day145, day145, day145, day145, day2, day2], year: year21 } },
+      { name: 'Sanitaires vestiaires', ratLocal: 0.1, noccNomPerM2: 0, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day138, day138, day138, day138, day138, day2, day2], year: year21 },
+        qMaxProcWPerM2: 0, equipment: { week: [day138, day138, day138, day138, day138, day2, day2], year: year21 } },
+    ]
+  };
+
+/** Use 18 of Annexe III Tableau 4. */
+export const USE_18: UseTimetables =
+  // Sheet VES: 18. Vestiaires
+  {
+    heating: { normal: celsius(19), reducedShort: celsius(16), reducedLong: celsius(7) },
+    cooling: { normal: celsius(26), reducedShort: celsius(30), reducedLong: celsius(30) },
+    movement: { week: [day2, day2, day2, day2, day2, day2, day2], year: year16 },
+    occupancy: { week: [day77, day77, day77, day77, day77, day77, day18], year: year16 },
+    heatingState: { week: [day77, day77, day77, day77, day77, day77, day18], year: year17 },
+    coolingState: { week: [day77, day77, day77, day77, day77, day77, day18], year: year17 },
+    ventilation: { week: [day146, day146, day146, day146, day146, day146, day147], year: year16 },
+    lighting: { week: [day77, day77, day77, day77, day77, day77, day18], year: year16 },
+    hotWaterLitresPerM2AndWeek: 79,
+    hotWater: { week: [day78, day78, day78, day78, day78, day78, day79], year: year18 },
+    rooms: [
+      { name: 'Douches collectives', ratLocal: 0.3, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day80, day80, day80, day80, day80, day80, day81], year: year15 },
+        qMaxProcWPerM2: 0, equipment: { week: [day80, day80, day80, day80, day80, day80, day81], year: year15 } },
+      { name: 'Sanitaires vestiaires', ratLocal: 0.5, noccNomPerM2: 0.1, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day77, day77, day77, day77, day77, day77, day18], year: year15 },
+        qMaxProcWPerM2: 0, equipment: { week: [day77, day77, day77, day77, day77, day77, day18], year: year15 } },
+      { name: 'Circulation Accueil', ratLocal: 0.2, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day77, day77, day77, day77, day77, day77, day18], year: year15 },
+        qMaxProcWPerM2: 0, equipment: { week: [day77, day77, day77, day77, day77, day77, day18], year: year15 } },
+    ]
+  };
+
+/** Use 10 of Annexe III Tableau 4. */
+export const USE_10: UseTimetables =
+  // Sheet HOT012_J: 10. Hôtels 0, 1 et 2 étoiles (partie jour)
+  {
+    heating: { normal: celsius(19), reducedShort: celsius(16), reducedLong: celsius(7) },
+    cooling: { normal: celsius(26), reducedShort: celsius(30), reducedLong: celsius(30) },
+    movement: { week: [day148, day148, day148, day148, day148, day148, day148], year: year6 },
+    occupancy: { week: [day149, day149, day149, day149, day149, day149, day149], year: year6 },
+    heatingState: { week: [day149, day149, day149, day149, day149, day149, day149], year: year6 },
+    coolingState: { week: [day149, day149, day149, day149, day149, day149, day149], year: year6 },
+    ventilation: { week: [day149, day149, day149, day149, day149, day149, day149], year: year6 },
+    lighting: { week: [day149, day149, day149, day149, day149, day149, day149], year: year6 },
+    hotWaterLitresPerM2AndWeek: 5.694,
+    hotWater: { week: [day150, day150, day150, day150, day150, day150, day150], year: year6 },
+    rooms: [
+      { name: 'Bureau standard', ratLocal: 0.1161, noccNomPerM2: 0.067, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day149, day149, day149, day149, day149, day149, day149], year: year6 },
+        qMaxProcWPerM2: 16, equipment: { week: [day151, day151, day151, day151, day151, day151, day151], year: year6 } },
+      { name: 'Circulation Accueil', ratLocal: 0.4308, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day149, day149, day149, day149, day149, day149, day149], year: year6 },
+        qMaxProcWPerM2: 0, equipment: { week: [day149, day149, day149, day149, day149, day149, day149], year: year6 } },
+      { name: 'Sanitaires collectifs', ratLocal: 0.0512, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day149, day149, day149, day149, day149, day149, day149], year: year6 },
+        qMaxProcWPerM2: 0, equipment: { week: [day149, day149, day149, day149, day149, day149, day149], year: year6 } },
+      { name: 'Salle petits déjeuners', ratLocal: 0.4019, noccNomPerM2: 0.5, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day152, day152, day152, day152, day152, day152, day152], year: year6 },
+        qMaxProcWPerM2: 88.8, equipment: { week: [day153, day153, day153, day153, day153, day153, day153], year: year6 } },
+    ]
+  };
+
+/** Use 11 of Annexe III Tableau 4. */
+export const USE_11: UseTimetables =
+  // Sheet HOT345_J: 11. Hôtels 3, 4 et 5 étoiles (partie jour)
+  {
+    heating: { normal: celsius(19), reducedShort: celsius(16), reducedLong: celsius(7) },
+    cooling: { normal: celsius(26), reducedShort: celsius(30), reducedLong: celsius(30) },
+    movement: { week: [day148, day148, day148, day148, day148, day148, day148], year: year6 },
+    occupancy: { week: [day149, day149, day149, day149, day149, day149, day149], year: year6 },
+    heatingState: { week: [day149, day149, day149, day149, day149, day149, day149], year: year6 },
+    coolingState: { week: [day149, day149, day149, day149, day149, day149, day149], year: year6 },
+    ventilation: { week: [day149, day149, day149, day149, day149, day149, day149], year: year6 },
+    lighting: { week: [day149, day149, day149, day149, day149, day149, day149], year: year6 },
+    hotWaterLitresPerM2AndWeek: 4.76,
+    hotWater: { week: [day150, day150, day150, day150, day150, day150, day150], year: year22 },
+    rooms: [
+      { name: 'Bureau standard', ratLocal: 0.105, noccNomPerM2: 0.067, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day149, day149, day149, day149, day149, day149, day149], year: year6 },
+        qMaxProcWPerM2: 16, equipment: { week: [day151, day151, day151, day151, day151, day151, day151], year: year6 } },
+      { name: 'Circulation Accueil', ratLocal: 0.173, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day149, day149, day149, day149, day149, day149, day149], year: year6 },
+        qMaxProcWPerM2: 0, equipment: { week: [day149, day149, day149, day149, day149, day149, day149], year: year6 } },
+      { name: 'Sanitaires collectifs', ratLocal: 0.037, noccNomPerM2: 0, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day149, day149, day149, day149, day149, day149, day149], year: year6 },
+        qMaxProcWPerM2: 0, equipment: { week: [day149, day149, day149, day149, day149, day149, day149], year: year6 } },
+      { name: 'Salle petits déjeuners', ratLocal: 0.17, noccNomPerM2: 0.5, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day152, day152, day152, day152, day152, day152, day152], year: year6 },
+        qMaxProcWPerM2: 44.3, equipment: { week: [day153, day153, day153, day153, day153, day153, day153], year: year6 } },
+      { name: 'salle de séminaires  réunion', ratLocal: 0.4276, noccNomPerM2: 0.42, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day13, day13, day13, day13, day13, day13, day13], year: year6 },
+        qMaxProcWPerM2: 10, equipment: { week: [day13, day13, day13, day13, day13, day13, day13], year: year6 } },
+      { name: 'Bar', ratLocal: 0.0874, noccNomPerM2: 0.1, qMaxOccW: 90, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day154, day154, day154, day154, day154, day154, day154], year: year6 },
+        qMaxProcWPerM2: 34.4, equipment: { week: [day155, day155, day155, day155, day155, day155, day155], year: year6 } },
+    ]
+  };
+
+/** Use 21 of Annexe III Tableau 4. */
+export const USE_21: UseTimetables =
+  // Sheet SAN_J: 21. Etablissements de santé (partie jour)
+  {
+    heating: { normal: celsius(21), reducedShort: celsius(18), reducedLong: celsius(7) },
+    cooling: { normal: celsius(26), reducedShort: celsius(30), reducedLong: celsius(30) },
+    movement: { week: [day156, day156, day156, day156, day156, day156, day2], year: year6 },
+    occupancy: { week: [day157, day157, day157, day157, day157, day157, day2], year: year6 },
+    heatingState: { week: [day157, day157, day157, day157, day157, day157, day2], year: year6 },
+    coolingState: { week: [day157, day157, day157, day157, day157, day157, day2], year: year6 },
+    ventilation: { week: [day157, day157, day157, day157, day157, day157, day2], year: year6 },
+    lighting: { week: [day157, day157, day157, day157, day157, day157, day2], year: year6 },
+    hotWaterLitresPerM2AndWeek: 25.2,
+    hotWater: { week: [day158, day158, day158, day158, day158, day158, day2], year: year6 },
+    rooms: [
+      { name: 'Salle de réunion', ratLocal: 0.15, noccNomPerM2: 0.42, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day159, day159, day159, day159, day159, day2, day2], year: year6 },
+        qMaxProcWPerM2: 10, equipment: { week: [day159, day159, day159, day159, day159, day2, day2], year: year6 } },
+      { name: 'Douches collectives', ratLocal: 0.05, noccNomPerM2: 0, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day160, day160, day160, day160, day160, day160, day2], year: year6 },
+        qMaxProcWPerM2: 0, equipment: { week: [day160, day160, day160, day160, day160, day160, day2], year: year6 } },
+      { name: 'Sanitaires collectifs', ratLocal: 0.05, noccNomPerM2: 0, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day160, day160, day160, day160, day160, day160, day2], year: year6 },
+        qMaxProcWPerM2: 0, equipment: { week: [day160, day160, day160, day160, day160, day160, day2], year: year6 } },
+      { name: 'Circulation Accueil', ratLocal: 0.25, noccNomPerM2: 0, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day160, day160, day160, day160, day160, day160, day2], year: year6 },
+        qMaxProcWPerM2: 0, equipment: { week: [day160, day160, day160, day160, day160, day160, day2], year: year6 } },
+      { name: 'Bureau standard', ratLocal: 0.2, noccNomPerM2: 0.57, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day161, day161, day161, day161, day161, day2, day2], year: year6 },
+        qMaxProcWPerM2: 16, equipment: { week: [day162, day162, day162, day162, day162, day34, day34], year: year6 } },
+      { name: 'Aire de production', ratLocal: 0.05, noccNomPerM2: 0.14, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day163, day163, day163, day163, day163, day163, day2], year: year6 },
+        qMaxProcWPerM2: 5, equipment: { week: [day163, day163, day163, day163, day163, day163, day2], year: year6 } },
+      { name: 'Salle d\'attente et de consultation', ratLocal: 0.25, noccNomPerM2: 0.4, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day161, day161, day161, day161, day161, day2, day2], year: year6 },
+        qMaxProcWPerM2: 0, equipment: { week: [day162, day162, day162, day162, day162, day34, day34], year: year6 } },
+    ]
+  };
+
+/** Use 22 of Annexe III Tableau 4. */
+export const USE_22: UseTimetables =
+  // Sheet AER: 22. Aérogares
+  {
+    heating: { normal: celsius(19), reducedShort: celsius(16), reducedLong: celsius(16) },
+    cooling: { normal: celsius(26), reducedShort: celsius(30), reducedLong: celsius(30) },
+    movement: { week: [day164, day164, day164, day164, day164, day164, day164], year: year6 },
+    occupancy: { week: [day83, day83, day83, day83, day83, day83, day83], year: year6 },
+    heatingState: { week: [day84, day84, day84, day84, day84, day84, day84], year: year6 },
+    coolingState: { week: [day84, day84, day84, day84, day84, day84, day84], year: year6 },
+    ventilation: { week: [day84, day84, day84, day84, day84, day84, day84], year: year6 },
+    lighting: { week: [day84, day84, day84, day84, day84, day84, day84], year: year6 },
+    hotWaterLitresPerM2AndWeek: 0.24,
+    hotWater: { week: [day165, day165, day165, day165, day165, day165, day165], year: year6 },
+    rooms: [
+      { name: 'Espace voyageurs', ratLocal: 0.42, noccNomPerM2: 0.25, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day166, day166, day166, day166, day166, day166, day166], year: year6 },
+        qMaxProcWPerM2: 5, equipment: { week: [day84, day84, day84, day84, day84, day84, day84], year: year6 } },
+      { name: 'Circulation Accueil', ratLocal: 0.179, noccNomPerM2: 0.08, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day167, day167, day167, day167, day167, day167, day167], year: year23 },
+        qMaxProcWPerM2: 2, equipment: { week: [day168, day168, day168, day168, day168, day168, day168], year: year6 } },
+      { name: 'Commerces', ratLocal: 0.109, noccNomPerM2: 0.12, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day169, day169, day169, day169, day169, day169, day169], year: year6 },
+        qMaxProcWPerM2: 5, equipment: { week: [day84, day84, day84, day84, day84, day84, day84], year: year6 } },
+      { name: 'Bureau standard', ratLocal: 0.143, noccNomPerM2: 0.1, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day43, day43, day43, day43, day43, day2, day2], year: year24 },
+        qMaxProcWPerM2: 16, equipment: { week: [day170, day170, day170, day170, day170, day11, day11], year: year24 } },
+      { name: 'Sanitaires vestiaires', ratLocal: 0.105, noccNomPerM2: 0.2, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day171, day171, day171, day171, day171, day171, day171], year: year6 },
+        qMaxProcWPerM2: 0, equipment: { week: [day2, day2, day2, day2, day2, day2, day2], year: year23 } },
+      { name: 'Inspection filtrage', ratLocal: 0.043, noccNomPerM2: 0.33, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day166, day166, day166, day166, day166, day166, day166], year: year6 },
+        qMaxProcWPerM2: 10, equipment: { week: [day172, day172, day172, day172, day172, day172, day172], year: year6 } },
+    ]
+  };
+
+/** Use 23 of Annexe III Tableau 4. */
+export const USE_23: UseTimetables =
+  // Sheet IND_3x8: 23. Industries ou artisanats 3x8h
+  {
+    heating: { normal: celsius(15), reducedShort: celsius(7), reducedLong: celsius(7) },
+    cooling: { normal: celsius(26), reducedShort: celsius(30), reducedLong: celsius(30) },
+    movement: { week: [day173, day173, day173, day173, day173, day173, day173], year: year25 },
+    occupancy: { week: [day174, day174, day174, day174, day174, day174, day174], year: year25 },
+    heatingState: { week: [day174, day174, day174, day174, day174, day174, day174], year: year25 },
+    coolingState: { week: [day174, day174, day174, day174, day174, day174, day174], year: year25 },
+    ventilation: { week: [day174, day174, day174, day174, day174, day174, day174], year: year25 },
+    lighting: { week: [day174, day174, day174, day174, day174, day174, day174], year: year25 },
+    hotWaterLitresPerM2AndWeek: 0.24,
+    hotWater: { week: [day175, day175, day175, day175, day175, day175, day175], year: year25 },
+    rooms: [
+      { name: 'Bureau standard', ratLocal: 0.1, noccNomPerM2: 0.1, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day22, day22, day22, day22, day22, day2, day2], year: year25 },
+        qMaxProcWPerM2: 16, equipment: { week: [day24, day24, day24, day24, day24, day11, day11], year: year25 } },
+      { name: 'Aire de production', ratLocal: 0.6, noccNomPerM2: 0.14, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day174, day174, day174, day174, day174, day174, day174], year: year25 },
+        qMaxProcWPerM2: 2, equipment: { week: [day174, day174, day174, day174, day174, day174, day174], year: year25 } },
+      { name: 'Circulation Accueil', ratLocal: 0.1, noccNomPerM2: 0, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day174, day174, day174, day174, day174, day174, day174], year: year25 },
+        qMaxProcWPerM2: 0, equipment: { week: [day174, day174, day174, day174, day174, day174, day174], year: year25 } },
+      { name: 'Sanitaires vestiaires', ratLocal: 0.05, noccNomPerM2: 0, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day174, day174, day174, day174, day174, day174, day174], year: year25 },
+        qMaxProcWPerM2: 0, equipment: { week: [day174, day174, day174, day174, day174, day174, day174], year: year25 } },
+      { name: 'Douches collectives', ratLocal: 0.05, noccNomPerM2: 0, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day174, day174, day174, day174, day174, day174, day174], year: year25 },
+        qMaxProcWPerM2: 0, equipment: { week: [day174, day174, day174, day174, day174, day174, day174], year: year25 } },
+      { name: 'Local service', ratLocal: 0.1, noccNomPerM2: 0, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day174, day174, day174, day174, day174, day174, day174], year: year25 },
+        qMaxProcWPerM2: 0, equipment: { week: [day174, day174, day174, day174, day174, day174, day174], year: year25 } },
+    ]
+  };
+
+/** Use 24 of Annexe III Tableau 4. */
+export const USE_24: UseTimetables =
+  // Sheet IND_8_18h: 24. Industries ou artisanats 8h à 18h
+  {
+    heating: { normal: celsius(15), reducedShort: celsius(7), reducedLong: celsius(7) },
+    cooling: { normal: celsius(26), reducedShort: celsius(30), reducedLong: celsius(30) },
+    movement: { week: [day176, day176, day176, day176, day176, day2, day2], year: year25 },
+    occupancy: { week: [day18, day18, day18, day18, day18, day2, day2], year: year25 },
+    heatingState: { week: [day177, day18, day18, day18, day178, day6, day6], year: year25 },
+    coolingState: { week: [day177, day18, day18, day18, day178, day6, day6], year: year25 },
+    ventilation: { week: [day18, day18, day18, day18, day18, day2, day2], year: year25 },
+    lighting: { week: [day18, day18, day18, day18, day18, day2, day2], year: year25 },
+    hotWaterLitresPerM2AndWeek: 0.24,
+    hotWater: { week: [day179, day179, day179, day179, day179, day2, day2], year: year25 },
+    rooms: [
+      { name: 'Bureau standard', ratLocal: 0.1, noccNomPerM2: 0.1, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day22, day22, day22, day22, day22, day2, day2], year: year25 },
+        qMaxProcWPerM2: 16, equipment: { week: [day24, day24, day24, day24, day24, day11, day11], year: year25 } },
+      { name: 'Aire de production', ratLocal: 0.6, noccNomPerM2: 0.14, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day18, day18, day18, day18, day18, day2, day2], year: year25 },
+        qMaxProcWPerM2: 2, equipment: { week: [day18, day18, day18, day18, day18, day2, day2], year: year25 } },
+      { name: 'Circulation Accueil', ratLocal: 0.1, noccNomPerM2: 0, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day18, day18, day18, day18, day18, day2, day2], year: year25 },
+        qMaxProcWPerM2: 0, equipment: { week: [day18, day18, day18, day18, day18, day2, day2], year: year25 } },
+      { name: 'Sanitaires vestiaires', ratLocal: 0.05, noccNomPerM2: 0, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day18, day18, day18, day18, day18, day2, day2], year: year25 },
+        qMaxProcWPerM2: 0, equipment: { week: [day18, day18, day18, day18, day18, day2, day2], year: year25 } },
+      { name: 'Douches collectives', ratLocal: 0.05, noccNomPerM2: 0, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day18, day18, day18, day18, day18, day2, day2], year: year25 },
+        qMaxProcWPerM2: 0, equipment: { week: [day18, day18, day18, day18, day18, day2, day2], year: year25 } },
+      { name: 'Local service', ratLocal: 0.1, noccNomPerM2: 0, qMaxOccW: 105, omegaMaxOccKgPerH: 0.055,
+        occupants: { week: [day18, day18, day18, day18, day18, day2, day2], year: year25 },
+        qMaxProcWPerM2: 0, equipment: { week: [day18, day18, day18, day18, day18, day2, day2], year: year25 } },
     ]
   };

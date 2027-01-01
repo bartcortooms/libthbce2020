@@ -22,12 +22,12 @@ const lightsIn = text => importRsee(text).declaration.building.envelope.windows.
 
 describe('a study file of a canteen, a restaurant or a sports hall alone', () => {
   it.each([[26, 'CANTEEN_NOT_COMPARED'], [27, 'CANTEEN_NOT_COMPARED'], [25, 'SPORTS_HALL_NOT_COMPARED'],
-    ...[13, 14, 15, 16].map(usage => [usage, 'RESTAURANT_NOT_COMPARED']), [28, 'SPORTS_HALL_NOT_COMPARED']])('reads use %i', (usage, code) => {
+    ...[13, 14, 15, 16].map(usage => [usage, 'RESTAURANT_NOT_COMPARED']), [28, 'SPORTS_HALL_NOT_COMPARED'], ...[6, 10, 11, 12, 17, 18, 21, 22, 23, 24].map(usage => [usage, 'USE_NOT_COMPARED'])])('reads use %i', (usage, code) => {
     const text = roomsFile(usage), { declaration: { building }, report } = importRsee(text)
     expect(inspectRsee(text).buildings[0]).toMatchObject({ importable: true, usages: [usage], usefulM2: 100 })
     expect(report.building).toMatchObject({ usage, dwellings: 0 })
     expect(building.regulatoryReferenceSurface).toMatchObject({ basis: 'SU', value: 100 })
-    // Tableau 56-1: 8 m³/h per m² in a canteen, 10 in a restaurant and 3 in a sports hall, and 60 m³/h without people. The file has the same.
+    // Tableau 56-1: 8 m³/h per m² in a canteen, 10 in a restaurant, 3.7 in a shop, and 3 in a sports hall, and 60 m³/h without people. The file has the same.
     expect(codes(report.mapped)).toContain('OFFICE_AIRFLOW')
     expect(codes(report.approximated)).toContain(code)
     expect(report.unrecognised).toEqual([])
@@ -52,6 +52,16 @@ describe('a study file of a canteen, a restaurant or a sports hall alone', () =>
     expect(refusal(canteen.replaceAll('Locaux_Restaurant_1_Repas_5_7', 'Locaux_Restaurant_3_Repas_jour_5_7'))).toMatchObject({ code: 'INVALID_FILE', message: 'Eclairage/Locaux_Restaurant_1_Repas_5_7 is missing.' })
   })
 
+  it('reads the rooms of a shop, and which of them a window lights (AMB-665)', () => {
+    const shop = roomsFile(17), small = shop.replaceAll('Magazin_ZI>2<', 'Magazin_ZI>3<')
+    expect(roomsIn(shop)).toEqual(['LARGE_SALES_AREA', 'SALES_AREA', 'CIRCULATION', 'SANITARY'])
+    expect(new Set(lightsIn(shop))).toEqual(new Set(['LARGE_ROOM', 'OTHER_ROOMS']))
+    // Without a sales area of more than 300 m² there is no large volume, whatever the file says of a window (p. 482).
+    expect(new Set(lightsIn(small))).toEqual(new Set([undefined]))
+    expect(codes(importRsee(small).report.approximated)).toContain('NO_LARGE_ROOM')
+    expect(codes(importRsee(shop).report.approximated)).not.toContain('NO_LARGE_ROOM')
+  })
+
   it('refuses a sports hall whose circulation asks for more light than the hall', () => {
     const lit = (circulation, sport) => hall.replace(/(<Locaux_Gymnase_municipal_scolaire>)([01])(<.*?<Eiproj>)500</gs, (_, field, room, rest) => field + room + rest + (room === '0' ? circulation : sport) + '<')
     expect(roomsIn(lit(100, 300))).toEqual(roomsIn(hall))
@@ -66,12 +76,12 @@ describe('a study file of a canteen, a restaurant or a sports hall alone', () =>
     expect(codes(importRsee(first(1, 2)).report.approximated)).toContain('HALL_WITHOUT_DAYLIGHT')
     expect(codes(importRsee(hall).report.approximated)).not.toContain('HALL_WITHOUT_DAYLIGHT')
     for (const [volume, kind, field] of [[undefined, 0, 'Type_volume'], [2, 0, 'Type_volume'], [0, undefined, 'Type_Baie'], [0, 2, 'Type_Baie'], [0, 3, 'Type_Baie']]) {
-      expect(refusal(first(volume, kind)), `${volume} ${kind}`).toMatchObject({ code: 'INVALID_FILE', message: expect.stringMatching(new RegExp(`^Baie\\[1\\]/${field} of a sports hall.*Tableau 35`)) })
+      expect(refusal(first(volume, kind)), `${volume} ${kind}`).toMatchObject({ code: 'INVALID_FILE', message: expect.stringMatching(new RegExp(`^Baie\\[1\\]/${field} (is|has).*Tableau 35`)) })
     }
     // A wall window cannot light a hall evenly. A roof window can, where daylight reaches all of the hall (p. 482).
     expect(refusal(first(0, 1))).toMatchObject({ code: 'INVALID_FILE', message: expect.stringMatching(/contradict.*only a roof window.*Type_volume 0 with Type_Baie 1/) })
     const roof = change(first(0, 1), ['<Beta>90</Beta><Ab>6<', '<Beta>30</Beta><Ab>6<'])
-    expect(refusal(roof).message).toMatch(/daylight reaches all of a hall/)
+    expect(refusal(roof).message).toMatch(/daylight reaches all of a large room/)
     expect(lightsIn(change(roof, ['<Ratio_ecl_nat>0.8<', '<Ratio_ecl_nat>1<']))[0]).toBe('LARGE_ROOM_EVENLY')
     // Without a hall no window can light one.
     expect(refusal(hall.replaceAll('municipal_scolaire>1<', 'municipal_scolaire>3<')).message).toMatch(/no room of the type SPORTS_HALL/)
@@ -132,7 +142,7 @@ describe('several uses in one building of a study file', () => {
     expect(refusal(whole).message).toMatch(/importRseeUses/)
     expect(refusal(school, importRseeUses).message).toMatch(/one use/)
     expect(refusal(besideEachOther(school, canteen, canteen), importRseeUses)).toMatchObject({ code: 'SEVERAL_ZONES', message: expect.stringMatching(/school canteens with one meal a day \(usage 26\)/) })
-    expect(refusal(besideEachOther(school, change(canteen, ['<Usage>26<', '<Usage>20<'])), importRseeUses)).toMatchObject({ code: 'NOT_A_HOUSE', message: expect.stringMatching(/usage 5, 20/) })
+    expect(refusal(besideEachOther(school, change(canteen, ['<Usage>26<', '<Usage>29<'])), importRseeUses)).toMatchObject({ code: 'NOT_A_HOUSE', message: expect.stringMatching(/usage 5, 29/) })
     // A school of 2023 can stand in a file, and a canteen only since May 2026.
     expect(refusal(besideEachOther(roomsFile(5), canteen), importRseeUses).message).toMatch(/1 May 2026.*school canteens/)
     const sunlit = whole.replaceAll('Espace_Tampon_Non_Solarise', 'Espace_Tampon_Solarise')

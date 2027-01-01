@@ -14,11 +14,17 @@ async function yearOf(groups, indicators = ['dh', 'finalEnergy', 'cep']) {
 /** The rooms that stand for the offices, meeting rooms, circulation and toilets of the invented file. */
 const rooms = { 4: ['CLASSROOM', 'REST_ROOM', 'CIRCULATION', 'SANITARY'], 5: ['CLASSROOM', 'LIBRARY', 'STAFF_ROOM', 'MULTIPURPOSE_ROOM'],
   25: ['SPORTS_HALL', 'SHOWERS', 'CIRCULATION', 'SANITARY'], 26: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM', 'SERVICE_ROOM'], 27: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM', 'SERVICE_ROOM'],
-  16: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM', 'SERVICE_ROOM'], 28: ['SPORTS_HALL', 'SHOWERS', 'CIRCULATION', 'SANITARY'] }
+  16: ['RESTAURANT', 'KITCHEN', 'SERVICE_ROOM', 'SERVICE_ROOM'], 28: ['SPORTS_HALL', 'SHOWERS', 'CIRCULATION', 'SANITARY'],
+  17: ['LARGE_SALES_AREA', 'SALES_AREA', 'CIRCULATION', 'SANITARY'], 6: ['LIBRARY', 'MEETING_ROOM', 'CIRCULATION', 'SANITARY'],
+  12: ['PLAYROOM', 'REST_ROOM', 'CIRCULATION', 'SANITARY'], 18: ['SHOWERS', 'SANITARY', 'CIRCULATION', 'SANITARY'],
+  10: ['BREAKFAST_ROOM', 'BREAKFAST_ROOM', 'CIRCULATION', 'SANITARY'], 11: ['MEETING_ROOM', 'BAR', 'CIRCULATION', 'SANITARY'], 21: ['WAITING_ROOM', 'PRODUCTION_AREA', 'CIRCULATION', 'SANITARY'], 22: ['PASSENGER_AREA', 'SECURITY_CHECK', 'CIRCULATION', 'SANITARY'],
+  24: ['PRODUCTION_HALL', 'SHOWERS', 'CIRCULATION', 'SANITARY'] }
 
-const used = { 16: ['Restaurant', '2026-07-06', 'RESTAURANT_YEAR_NOT_COMPARED'], 28: ['Sports hall', '2026-07-06', 'SPORTS_HALL_YEAR_NOT_COMPARED'],
+const used = { 17: ['Shop', '2026-07-06', 'USE_YEAR_NOT_COMPARED'], 6: ['Library', '2026-07-06', 'USE_YEAR_NOT_COMPARED'],
+  12: ['Crèche', '2026-07-06', 'USE_YEAR_NOT_COMPARED'], 18: ['Changing rooms', '2026-07-06', 'USE_YEAR_NOT_COMPARED'],
+  10: ['Hotel by day', '2026-07-06', 'USE_YEAR_NOT_COMPARED'], 11: ['Hotel by day', '2026-07-06', 'USE_YEAR_NOT_COMPARED'], 21: ['Health establishment by day', '2026-07-06', 'USE_YEAR_NOT_COMPARED'], 22: ['Airport', '2026-07-06', 'USE_YEAR_NOT_COMPARED'], 24: ['Industrial building', '2026-07-06', 'USE_YEAR_NOT_COMPARED'], 16: ['Restaurant', '2026-07-06', 'RESTAURANT_YEAR_NOT_COMPARED'], 28: ['Sports hall', '2026-07-06', 'SPORTS_HALL_YEAR_NOT_COMPARED'],
   25: ['Sports hall', '2026-07-06', 'SPORTS_HALL_YEAR_NOT_COMPARED'], 4: ['School', '2023-03-06', 'SCHOOL_YEAR_NOT_COMPARED'], 5: ['School', '2023-03-06', 'SCHOOL_YEAR_NOT_COMPARED'], 26: ['Canteen', '2026-07-06', 'CANTEEN_YEAR_NOT_COMPARED'], 27: ['Canteen', '2026-07-06', 'CANTEEN_YEAR_NOT_COMPARED'] }
-it.each([4, 5, 16, 25, 26, 27, 28])('reads the equipment of use %i as that of the same offices', usage => {
+it.each([4, 5, 6, 10, 11, 12, 16, 17, 18, 21, 22, 24, 25, 26, 27, 28])('reads the equipment of use %i as that of the same offices', usage => {
   const [name, date, note] = used[usage], [{ declaration, approximated, blockers, withoutCep }] = read(school(usage, date)), office = copy(importRseeOffice(equipped(1)).declaration)
   expect([blockers, withoutCep]).toEqual([[], []])
   expect(codes(approximated)).toContain(note)
@@ -34,7 +40,7 @@ it.each([4, 5, 16, 25, 26, 27, 28])('reads the equipment of use %i as that of th
     delete room.lamps.desk
   }
   // The file says it of each window (AMB-505).
-  if (usage === 25 || usage === 28) office.building.envelope.windows.forEach((window, i) => { window.lights = i === 0 ? 'LARGE_ROOM' : 'OTHER_ROOMS' })
+  if ([17, 24, 25, 28].includes(usage)) office.building.envelope.windows.forEach((window, i) => { window.lights = i === 0 ? 'LARGE_ROOM' : 'OTHER_ROOMS' })
   expect(declaration.building).toEqual(office.building)
 })
 

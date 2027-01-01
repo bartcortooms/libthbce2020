@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { roomsOf } from '../dist/method/core/lighting/room-lighting.js'
-import { installedLampPower, installedLampsWPerM2, lampFactorsOf } from '../dist/method/core/lighting/office-lamps.js'
+import { installedLampPower, lampPowerIn, installedLampsWPerM2, lampFactorsOf } from '../dist/method/core/lighting/office-lamps.js'
 import { coolByEvaporation, pumpOfHumidifierW } from '../dist/method/core/ventilation/evaporative-cooling.js'
 import { extraVentilationRuns, freshAirOf, prepareOfficeVentilation, staleAirOf } from '../dist/method/core/ventilation/office-ventilation.js'
 
@@ -25,20 +25,21 @@ describe('installed lamps', () => {
   it('compares some rooms', () => expect(rooms.length).toBeGreaterThan(8))
 
   // Offices in a school have no lamps on the desks (p. 481), so their power is that of the project.
-  const names = { ...types, classroom: 'CLASSROOM', 'computer-classroom': 'COMPUTER_ROOM', 'documentation-centre': 'LIBRARY', 'staff-room': 'STAFF_ROOM', 'rest-room': 'REST_ROOM', 'toilets-and-changing-rooms': 'SANITARY', restaurant: 'RESTAURANT', kitchen: 'KITCHEN', 'sports-hall': 'SPORTS_HALL', showers: 'SHOWERS' }
-  const typeIn = (use, name) => name === 'conference-room' ? { 5: 'MULTIPURPOSE_ROOM', 7: 'LECTURE_HALL' }[use] : name === 'service-room' ? [13, 14, 15, 16, 25, 26, 27, 28].includes(Number(use)) ? 'SERVICE_ROOM' : undefined : names[name]
-  const taught = cases('rooms-and-lamps-of-other-uses').filter(({ given: g }) => ['4', '5', '7', '13', '14', '15', '16', '25', '26', '27', '28'].includes(g.Usage_number) && g.calculation !== 'Th-B' && g.type_local.every(name => typeIn(g.Usage_number, name)))
+  const names = { ...types, classroom: 'CLASSROOM', 'computer-classroom': 'COMPUTER_ROOM', 'documentation-centre': 'LIBRARY', 'staff-room': 'STAFF_ROOM', 'rest-room': 'REST_ROOM', 'toilets-and-changing-rooms': 'SANITARY', restaurant: 'RESTAURANT', kitchen: 'KITCHEN', 'sports-hall': 'SPORTS_HALL', showers: 'SHOWERS', 'sales-area-up-to-300-m2': 'SALES_AREA', 'sales-area-above-300-m2': 'LARGE_SALES_AREA', 'multi-purpose-room': 'MULTIPURPOSE_ROOM', playroom: 'PLAYROOM',
+    'breakfast-room': 'BREAKFAST_ROOM', bar: 'BAR', 'production-area': 'PRODUCTION_AREA', 'waiting-and-consulting-room': 'WAITING_ROOM', 'passenger-area': 'PASSENGER_AREA', shop: 'SHOP', 'security-check': 'SECURITY_CHECK' }
+  const typeIn = (use, name) => name === 'production-area' && Number(use) > 22 ? 'PRODUCTION_HALL' : name === 'conference-room' ? { 5: 'MULTIPURPOSE_ROOM', 7: 'LECTURE_HALL' }[use] : name === 'service-room' ? [6, 13, 14, 15, 16, 17, 23, 24, 25, 26, 27, 28].includes(Number(use)) ? 'SERVICE_ROOM' : undefined : names[name]
+  const taught = cases('rooms-and-lamps-of-other-uses').filter(({ given: g }) => ['4', '5', '6', '7', '10', '11', '12', '13', '14', '15', '16', '17', '18', '21', '22', '23', '24', '25', '26', '27', '28'].includes(g.Usage_number) && g.calculation !== 'Th-B' && g.type_local.every(name => typeIn(g.Usage_number, name)))
   it.each(taught.map(one => [one.id, one]))('of teaching, restaurants, canteens and sports halls have the power, the factor and the light of %s', (_, { given: g, expect: wanted }) => {
     const use = Number(g.Usage_number)
     g.type_local.forEach((name, i) => {
       const type = typeIn(use, name)
-      if (wanted.P_ecl_tot) expect(installedLampPower({ powerWPerM2: g.P_ecl_tot_projet[i] })).toBeCloseTo(wanted.P_ecl_tot[i], 9)
+      if (wanted.P_ecl_tot) expect(lampPowerIn({ type }, { powerWPerM2: g.P_ecl_tot_projet[i] })).toBeCloseTo(wanted.P_ecl_tot[i], 9)
       expect(lampFactorsOf(use, type)[g.Gest_ecl_projet[i]]).toBeCloseTo(wanted.C1[i], 9)
       expect(roomsOf(use, undefined, 'test')[type].eiRefLux).toBe(wanted.E_iref[i])
     })
   })
   it('compares all kinds of rooms of teaching, restaurants, canteens and sports halls', () => {
-    expect(new Set(taught.flatMap(({ given: g }) => g.type_local.map(name => `${g.Usage_number} ${name}`))).size).toBe(6 + 9 + 8 + 4 * 3 + 5 + 3 + 3 + 5)
+    expect(new Set(taught.flatMap(({ given: g }) => g.type_local.map(name => `${g.Usage_number} ${name}`))).size).toBe(6 + 9 + 8 + 4 * 3 + 6 + 7 + 6 + 3 + 5 + 3 + 3 + 5 + 4 + 6 + 7 + 6 + 2 * 6)
   })
 
   // A case has the numbers of a room and not its name, so it is one of these rooms with one of these controls, or none.

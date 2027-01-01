@@ -45,6 +45,7 @@ import type {
   Progress
 } from '../dist/index.js'
 import type { Quick } from './studio/quick.ts'
+import { quickOfUses } from './studio/uses-quick.ts'
 import type { Beside } from './studio/uses.ts'
 import type {
   AnnualReport,
@@ -327,32 +328,47 @@ async function ceilingsOf(house: Declared, thD: ClimateCsv) {
   }
   return ceilings.get(key)!
 }
+const quickFigures = (limits: AnnualReport['limits'], values: Partial<Record<AnyFigure, number>>) =>
+  figuresOf({
+    limits,
+    ...Object.fromEntries(Object.entries(values).map(([key, value]) => [key, { status: 'computed', value }]))
+  } as unknown as AnnualReport)
+/** What the fast calculation knows of a building with several uses. */
+async function quickOfAll(house: Declared, climate: Climate, thD: ClimateCsv, rules: Rules): Promise<Quick> {
+  const { values, ofPart, dhOf } = quickOfUses(fast!, house, climate, rules, study => assume(study, rules)),
+    { bbio, dh, cep, cepNr } = values,
+    // The ceilings of a part are not those of the building.
+    limits = (await ceilingsOf(house, thD))?.dh,
+    of = (values: Partial<Record<AnyFigure, number>>) =>
+      quickFigures((limits ? { dh: limits } : {}) as AnnualReport['limits'], values)
+  return {
+    ...(bbio === undefined ? {} : { bbio: { ...of({ bbio }), ofPart } }),
+    ...(dh === undefined ? {} : { dh: { ...of({ dh }), dhOf } }),
+    ...(cep === undefined ? {} : { cep: { ...of({ cep, cepNr: cepNr! }), ofPart } })
+  }
+}
 /** What the fast calculation knows of a house. What it refuses is left out, and the library calculates it. */
 async function quickOf({ house, thBC, thD, rules }: { house: Declared } & WorkerInput['weather']): Promise<Quick> {
-  // A plant of other buildings or of several uses, a building in parts and an envelope alone are for the library.
-  if (!thD || thBC.bbioOnly || isInParts(house) || plantOf(house) || hasCommonPlant(house)) return {}
-  const study = assume(prepare(house, await climateFor(siteOf(house), thBC, thD)), rules)
+  const mixed = besideOf(house) !== undefined
+  // A plant of other buildings, a building with one use in parts and an envelope alone are for the library.
+  if (!thD || thBC.bbioOnly || plantOf(house) || (isInParts(house) && !mixed)) return {}
+  const climate = await climateFor(siteOf(house), thBC, thD)
   fast ??= await loadFast(engine)
-  // The Bbio and the Cep of a building with several uses are not those of the part on screen.
-  const mixed = besideOf(house) !== undefined,
-    need = mixed ? undefined : fast.bbio(study),
+  if (mixed) return quickOfAll(house, climate, thD, rules)
+  const study = assume(prepare(house, climate), rules),
+    need = fast.bbio(study),
     // The equipment of offices can be enough for the DH alone.
-    year = mixed || (hasOfficeDh(house) && !hasOfficeCep(house)) ? undefined : fast.cep(study),
+    year = hasOfficeDh(house) && !hasOfficeCep(house) ? undefined : fast.cep(study),
     summer = !year || year.refused ? fast.dh(study) : year,
-    limits = await ceilingsOf(house, thD),
-    of = (values: Partial<Record<AnyFigure, number>>) =>
-      figuresOf({
-        limits,
-        ...Object.fromEntries(Object.entries(values).map(([key, value]) => [key, { status: 'computed', value }]))
-      } as unknown as AnnualReport)
+    limits = await ceilingsOf(house, thD)
   return {
-    ...(!need || need.refused ? {} : { bbio: of({ bbio: need.bbio }) }),
-    ...(summer.refused ? {} : { dh: of({ dh: summer.dh }) }),
-    ...(!year || year.refused ? {} : { cep: of({ cep: year.cep, cepNr: year.cepNr }) })
+    ...(need.refused ? {} : { bbio: quickFigures(limits, { bbio: need.bbio }) }),
+    ...(summer.refused ? {} : { dh: quickFigures(limits, { dh: summer.dh }) }),
+    ...(!year || year.refused ? {} : { cep: quickFigures(limits, { cep: year.cep, cepNr: year.cepNr }) })
   }
 }
 /** Nothing at all when WebAssembly is not allowed here. */
-async function quickFigures({ engine: given, list }: Extract<Order, { type: 'quick' }>) {
+async function manyQuick({ engine: given, list }: Extract<Order, { type: 'quick' }>) {
   engine = given ?? engine
   try {
     fast ??= await loadFast(engine)
@@ -450,7 +466,7 @@ self.onmessage = async ({ data }: MessageEvent<Order>) => {
       return
     }
     if (data.type === 'quick') {
-      self.postMessage({ type: 'quick', found: await quickFigures(data) })
+      self.postMessage({ type: 'quick', found: await manyQuick(data) })
       return
     }
     if (data.type === 'probe') {

@@ -67,9 +67,10 @@ export interface UseScenario {
   readonly heatingState: (day: number, hour: number) => 1 | 0 | -1;
   /** The same for the cooling. In primary schools the cooling goes on for an hour longer on Fridays. */
   readonly coolingState: (day: number, hour: number) => 1 | 0 | -1;
+  /** Ivent, Eq. 45. An hour with people for a part of it, such as 0.5 in a shop, is an hour with people (AMB-664). */
   readonly isVentilated: (day: number, hour: number) => boolean;
   /** Iecl, Eq. 54. */
-  readonly lighting: (day: number, hour: number) => 0 | 1;
+  readonly lighting: (day: number, hour: number) => number;
   /** Eqs. 38 to 43. */
   readonly gains: (day: number, hour: number) => UseGainsPerM2;
   /** People per m² of useful area (Eq. 38). */
@@ -93,10 +94,10 @@ function factorsAt({ week, year }: Timetable, day: number, hour: number): readon
 }
 const product = (table: Timetable, day: number, hour: number): number => factorsAt(table, day, hour).reduce((a, b) => a * b);
 
-/** ✅ Tableau 5: −1 wins from 0, and 0 from 1. */
+/** ✅ Tableau 5: −1 wins from 0, and 0 from 1. A week of half strength in industry has 0.5 and is heated as any other (AMB-670). */
 function stateAt(table: Timetable, day: number, hour: number): 1 | 0 | -1 {
   const state = Math.min(...factorsAt(table, day, hour));
-  return state === 1 ? 1 : state === 0 ? 0 : -1;
+  return state > 0 ? 1 : state === 0 ? 0 : -1;
 }
 function setpointAt(table: Timetable, setpoints: Setpoints, day: number, hour: number): Celsius {
   const state = stateAt(table, day, hour);
@@ -104,7 +105,8 @@ function setpointAt(table: Timetable, setpoints: Setpoints, day: number, hour: n
 }
 
 export function scenarioOf(use: UseTimetables): UseScenario {
-  const isOccupied = (day: number, hour: number) => product(use.occupancy, day, hour) === 1;
+  /** Half of the people come in a week of half strength in industry, so somebody is there (AMB-670). Every other use has 0 and 1 only. */
+  const isOccupied = (day: number, hour: number) => product(use.occupancy, day, hour) > 0;
   /** Eq. 38 for one room. */
   const peopleIn = (room: ConventionalRoom, day: number, hour: number) => room.ratLocal * room.noccNomPerM2 * (isOccupied(day, hour) ? 1 : 0) * product(room.occupants, day, hour);
   return {
@@ -117,8 +119,8 @@ export function scenarioOf(use: UseTimetables): UseScenario {
     coolingState: (day, hour) => stateAt(use.coolingState, day, hour),
     people: (day, hour) => use.rooms.reduce((sum, room) => sum + peopleIn(room, day, hour), 0),
     movement: (day, hour) => product(use.movement, day, hour),
-    isVentilated: (day, hour) => product(use.ventilation, day, hour) === 1,
-    lighting: (day, hour) => product(use.lighting, day, hour) === 1 ? 1 : 0,
+    isVentilated: (day, hour) => product(use.ventilation, day, hour) > 0,
+    lighting: (day, hour) => product(use.lighting, day, hour),
     hotWaterLitresPerM2AndWeek: use.hotWaterLitresPerM2AndWeek,
     hotWaterFactors: (day, hour) => { const [annual, weekly] = factorsAt(use.hotWater, day, hour); return { annual, weekly }; },
     gains: (day, hour) => {

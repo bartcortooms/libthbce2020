@@ -18,6 +18,16 @@ const codes: Record<number, Use> = {
   14: 'restaurant-one-meal',
   15: 'restaurant-seven-days',
   16: 'restaurant-six-days',
+  17: 'shop',
+  6: 'library',
+  12: 'creche',
+  18: 'changing-rooms',
+  10: 'hotel-day',
+  11: 'large-hotel-day',
+  21: 'health-day',
+  22: 'airport',
+  23: 'industry-three-shifts',
+  24: 'industry-day',
   25: 'sports-hall',
   26: 'canteen',
   27: 'canteen-three-meals',
@@ -38,6 +48,16 @@ const uses: readonly Use[] = [
   'restaurant-one-meal',
   'restaurant-seven-days',
   'restaurant-six-days',
+  'shop',
+  'library',
+  'creche',
+  'changing-rooms',
+  'hotel-day',
+  'large-hotel-day',
+  'health-day',
+  'airport',
+  'industry-three-shifts',
+  'industry-day',
   'sports-hall',
   'private-sports'
 ]
@@ -242,6 +262,103 @@ const names: Record<Use, () => UseNames> = {
     ofArea: L('de gymnase', 'of sports hall'),
     among: L('un gymnase', 'a sports hall'),
     masculine: L('ce gymnase', 'this sports hall')
+  }),
+  shop: () => ({
+    title: L('Commerce', 'Shop'),
+    the: L('le commerce', 'the shop'),
+    of: L('du commerce', 'of the shop'),
+    own: L('du commerce', 'of the shop'),
+    inStudy: L('Le commerce de l’étude', 'The shop of the study'),
+    ofArea: L('de commerce', 'of shop'),
+    among: L('un commerce', 'a shop'),
+    masculine: L('ce commerce', 'this shop')
+  }),
+  library: () => ({
+    title: L('Médiathèque', 'Library'),
+    the: L('la médiathèque', 'the library'),
+    of: L('de la médiathèque', 'of the library'),
+    own: L('de la médiathèque', 'of the library'),
+    inStudy: L('La médiathèque de l’étude', 'The library of the study'),
+    ofArea: L('de médiathèque', 'of library'),
+    among: L('une médiathèque', 'a library')
+  }),
+  creche: () => ({
+    title: L('Crèche', 'Crèche'),
+    the: L('la crèche', 'the crèche'),
+    of: L('de la crèche', 'of the crèche'),
+    own: L('de la crèche', 'of the crèche'),
+    inStudy: L('La crèche de l’étude', 'The crèche of the study'),
+    ofArea: L('de crèche', 'of crèche'),
+    among: L('une crèche', 'a crèche')
+  }),
+  'changing-rooms': () => ({
+    title: L('Vestiaires', 'Changing rooms'),
+    the: L('le vestiaire', 'the changing room'),
+    of: L('du vestiaire', 'of the changing room'),
+    own: L('du vestiaire', 'of the changing room'),
+    inStudy: L('Le vestiaire de l’étude', 'The changing room of the study'),
+    ofArea: L('de vestiaires', 'of changing room'),
+    among: L('des vestiaires', 'changing rooms'),
+    masculine: L('ce vestiaire', 'this changing room')
+  }),
+  'hotel-day': () => ({
+    title: L('Hôtel, partie jour', 'Hotel, day part'),
+    the: L('la partie jour de l’hôtel', 'the day part of the hotel'),
+    of: L('de la partie jour de l’hôtel', 'of the day part of the hotel'),
+    own: L('de la partie jour de l’hôtel', 'of the day part of the hotel'),
+    inStudy: L('La partie jour de l’hôtel de l’étude', 'The day part of the hotel of the study'),
+    ofArea: L('d’hôtel, partie jour', 'of hotel, day part'),
+    among: L('un hôtel de 0 à 2 étoiles, partie jour', 'a hotel of 0 to 2 stars, day part')
+  }),
+  'large-hotel-day': () => ({
+    title: L('Hôtel, partie jour', 'Hotel, day part'),
+    the: L('la partie jour de l’hôtel', 'the day part of the hotel'),
+    of: L('de la partie jour de l’hôtel', 'of the day part of the hotel'),
+    own: L('de la partie jour de l’hôtel', 'of the day part of the hotel'),
+    inStudy: L('La partie jour de l’hôtel de l’étude', 'The day part of the hotel of the study'),
+    ofArea: L('d’hôtel, partie jour', 'of hotel, day part'),
+    among: L('un hôtel de 3 à 5 étoiles, partie jour', 'a hotel of 3 to 5 stars, day part')
+  }),
+  'health-day': () => ({
+    title: L('Santé, partie jour', 'Health, day part'),
+    the: L('la partie jour de l’établissement de santé', 'the day part of the health establishment'),
+    of: L('de la partie jour de l’établissement de santé', 'of the day part of the health establishment'),
+    own: L('de la partie jour de l’établissement de santé', 'of the day part of the health establishment'),
+    inStudy: L(
+      'La partie jour de l’établissement de santé de l’étude',
+      'The day part of the health establishment of the study'
+    ),
+    ofArea: L('d’établissement de santé, partie jour', 'of health establishment, day part'),
+    among: L('un établissement de santé, partie jour', 'a health establishment, day part')
+  }),
+  airport: () => ({
+    title: L('Aérogare', 'Airport terminal'),
+    the: L('l’aérogare', 'the airport terminal'),
+    of: L('de l’aérogare', 'of the airport terminal'),
+    own: L('de l’aérogare', 'of the airport terminal'),
+    inStudy: L('L’aérogare de l’étude', 'The airport terminal of the study'),
+    ofArea: L('d’aérogare', 'of airport terminal'),
+    among: L('une aérogare', 'an airport terminal')
+  }),
+  'industry-three-shifts': () => ({
+    title: L('Industrie, 3 × 8 h', 'Industry, three shifts'),
+    the: L('le bâtiment industriel', 'the industrial building'),
+    of: L('du bâtiment industriel', 'of the industrial building'),
+    own: L('du bâtiment industriel', 'of the industrial building'),
+    inStudy: L('Le bâtiment industriel de l’étude', 'The industrial building of the study'),
+    ofArea: L('d’industrie', 'of industry'),
+    among: L('une industrie en 3 × 8 h', 'industry in three shifts'),
+    masculine: L('ce bâtiment industriel', 'this industrial building')
+  }),
+  'industry-day': () => ({
+    title: L('Industrie, 8 h à 18 h', 'Industry, 8 to 18 h'),
+    the: L('le bâtiment industriel', 'the industrial building'),
+    of: L('du bâtiment industriel', 'of the industrial building'),
+    own: L('du bâtiment industriel', 'of the industrial building'),
+    inStudy: L('Le bâtiment industriel de l’étude', 'The industrial building of the study'),
+    ofArea: L('d’industrie', 'of industry'),
+    among: L('une industrie de 8 h à 18 h', 'industry from 8 to 18 h'),
+    masculine: L('ce bâtiment industriel', 'this industrial building')
   }),
   'private-sports': () => ({
     title: L('Établissement sportif privé', 'Private sports building'),

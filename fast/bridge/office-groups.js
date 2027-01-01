@@ -3,8 +3,8 @@
 // Groups stay as they are here: there is no mean home.
 import * as lib from './library.js'
 import { preparedCep, rulesOfCep } from './cep.js'
-import { numbersOfOffices, rulesOfCepBuilding, withDh } from './cep-building.js'
-import { officesInSummer, preparedDh, rulesOfDh, rulesOfDhBuilding } from './dh.js'
+import { numbersOfBuilding, partsOfOffices, rulesOfCepBuilding, withDh } from './cep-building.js'
+import { numbersInSummer, officesInSummer, preparedDh, rulesOfDh, rulesOfDhBuilding } from './dh.js'
 import { hasWoodBoiler } from './plant.js'
 import { refuse } from './refusal.js'
 
@@ -21,12 +21,21 @@ function rulesOfAll(prepared, rulesOf) {
 }
 /** Every number of the zone for the DH, and its rules. */
 export function dhOfOffices({ studies, air }, timetables) {
+  const { rules, parts } = dhPartsOfOffices({ studies, air }, timetables)
+  return { rules, numbers: numbersInSummer(parts) }
+}
+/** What the zone has in `numbersInSummer`. `before`: as there. */
+export function dhPartsOfOffices({ studies, air }, timetables, before) {
   const prepared = studies.map(study => preparedDh(study))
-  return { rules: rulesOfAll(prepared, one => [...rulesOfDh(one), ...rulesOfDhBuilding(one)]), numbers: officesInSummer(prepared, timetables, { air }) }
+  return { rules: rulesOfAll(prepared, one => [...rulesOfDh(one), ...rulesOfDhBuilding(one)]), parts: officesInSummer(prepared, timetables, { air, before }) }
 }
 /** The same for the Cep. `wood`: whether wood burns somewhere. `needsDh`: a group without cooling gets a lump sum by its DH. `withDhs` puts in the DH of each group. `prepare`: see `besideUses`. */
-export function cepOfOffices({ studies, air }, timetables, climate, prepare = preparedCep) {
-  const prepared = studies.map(study => prepare(study)), rules = rulesOfAll(prepared, one => [...rulesOfCep(one), ...rulesOfCepBuilding(one)]), numbers = numbersOfOffices(prepared, climate, timetables, { air })
-  const uncooled = prepared.some(({ building }) => building.zones[0].isCooled !== true)
-  return { rules, needsDh: uncooled, wood: prepared.some(hasWoodBoiler), withDhs: dhs => withDh(numbers, ...dhs) }
+export function cepOfOffices(zone, timetables, climate, prepare) {
+  const { rules, parts, needsDh, wood } = cepPartsOfOffices(zone, timetables, climate, prepare), numbers = numbersOfBuilding(parts)
+  return { rules, needsDh, wood, withDhs: dhs => withDh(numbers, ...dhs) }
+}
+/** What the zone has in `numbersOfBuilding`, without the DH. `before`: as in `partsOfOffices`. */
+export function cepPartsOfOffices({ studies, air }, timetables, climate, prepare = preparedCep, before = undefined) {
+  const prepared = studies.map(study => prepare(study)), rules = rulesOfAll(prepared, one => [...rulesOfCep(one), ...rulesOfCepBuilding(one)])
+  return { rules, parts: partsOfOffices(prepared, climate, timetables, { air, before }), needsDh: prepared.some(({ building }) => building.zones[0].isCooled !== true), wood: prepared.some(hasWoodBoiler) }
 }

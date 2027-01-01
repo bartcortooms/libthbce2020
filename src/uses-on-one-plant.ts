@@ -1,5 +1,5 @@
 // Boilers or a heat network for several uses of a building, such as homes above offices (AMB-462): what each use says of them, and the years of these uses side by side.
-import { boilerIn, check } from './common-plant.js'
+import { boilerIn, check, networksOfHomes } from './common-plant.js'
 import { usesOf } from './zones.js'
 import { ConsumerInputError } from './method/composition/consumer-input.js'
 import type { BioclimaticDeclaration, StudyDeclaration } from './house.js'
@@ -10,6 +10,7 @@ import type { OfficeEquipment } from './method/simulation/office-dh.js'
 import { substationIn } from './method/simulation/office-heat-network.js'
 import type { PanelsOfUses } from './method/simulation/photovoltaic-self-consumption.js'
 import { runZonesOfGroups, type GroupInZone, type ZoneOfPlaces } from './method/simulation/shared-zone-dh.js'
+import { floorTogether, type FloorOfNetworks } from './method/core/thermal-model/zones-on-one-plant.js'
 import type { SharedGenerationSeason } from './method/simulation/thc-hourly-controls.js'
 
 type Declared = StudyDeclaration | BioclimaticDeclaration
@@ -35,6 +36,17 @@ function ofRooms({ heating, hotWater }: OfficeEquipment): Said | undefined {
     machines: { generator: { ...(heating.kind === 'BOILER' ? boilersIn(heating, groupId) : substationIn(heating, groupId)), ...owner } as SharedHeatGeneratorDeclaration, bufferFactor: heating.bufferFactor ?? 1, ...(isOfBoiler(hotWater) && { hotWater: waterOf(hotWater) }) } }
 }
 const said = (study: Declared): Said | undefined => 'installation' in study ? ofHomes(study) : ofRooms((study.officeEquipment ?? {}) as unknown as OfficeEquipment)
+
+/**
+ * ✅ The m² that the networks of a study serve on a plant of several uses. That of the radiators and that of each unit for fresh air both count with the floor of the group
+ * (Annexe III Eq. 943, p. 616, and Eq. 990, p. 666), so a group with both counts twice. Hot water counts where it comes from the plant (Eq. 992, p. 667).
+ */
+export function networksIn(study: Declared, areaM2: number): FloorOfNetworks {
+  if ('installation' in study) return networksOfHomes(study, areaM2)
+  const { heating, hotWater } = (study.officeEquipment ?? {}) as unknown as OfficeEquipment
+  const coils = canBeCommon(heating) ? (heating.airUnit ? 1 : 0) + (heating.otherAirUnits?.length ?? 0) : 0
+  return { heatingM2: areaM2 * (1 + coils), hotWaterM2: isOfBoiler(hotWater) ? areaM2 : 0 }
+}
 
 /** Names of the owner and where a value comes from. They do not change the machine. */
 const LABELS = new Set(['service', 'generatorId', 'generationId', 'groupId', 'productId', 'tankId', 'source', 'basis', 'declarationReference'])
@@ -82,6 +94,8 @@ export interface PlaceOnPlant {
   readonly machines: CommonMachines
   /** The floor area of all uses on it: SHAB of homes and SU of the others. */
   readonly areaM2: number
+  /** What the networks of all uses on it serve. */
+  readonly networks: FloorOfNetworks
   /** The season of one more group on it. Undefined when the networks can be closed off. */
   readonly season: () => SharedGenerationSeason | undefined
   /** Runs the years of this use beside those of the others, hour by hour. */
@@ -93,8 +107,9 @@ export interface SharedByUses { readonly panels?: PanelsOfUses, readonly plant?:
 interface Waiting { readonly members: readonly GroupInZone<unknown>[], readonly zones: readonly ZoneOfPlaces[], readonly resolve: (results: unknown[]) => void, readonly reject: (error: unknown) => void }
 const anotherFailed = () => new ConsumerInputError({ code: 'UNSUPPORTED_RESIDENTIAL_SCOPE', inputPaths: ['uses'], message: 'Another use of this building cannot be calculated. They share what heats them, so none of them has a result.' })
 
-/** Where the uses on one plant wait for each other, once for each year that they calculate. */
-export function usesTogether({ machines, isAlwaysConnected }: PlantOfUses, count: number, areaM2: number) {
+/** Where the uses on one plant wait for each other, once for each year that they calculate. `uses`: the floor of each, and what its networks serve. */
+export function usesTogether({ machines, isAlwaysConnected }: PlantOfUses, uses: readonly { readonly areaM2: number, readonly networks: FloorOfNetworks }[]) {
+  const count = uses.length, areaM2 = uses.reduce((sum, use) => sum + use.areaM2, 0), networks = floorTogether(uses.map(use => use.networks))
   const years = new Map<string, Map<number, Waiting>>(), gone = new Map<number, Set<string>>(), seasons: boolean[][] = []
   const go = (name: string) => {
     const here = years.get(name)
@@ -127,7 +142,7 @@ export function usesTogether({ machines, isAlwaysConnected }: PlantOfUses, count
     return { own, others: hour => seasons.some(other => other !== own && other[hour] === true) }
   }
   return {
-    place: (use: number): PlaceOnPlant => ({ machines, areaM2, season,
+    place: (use: number): PlaceOnPlant => ({ machines, areaM2, networks, season,
       run: <Result>(year: string, members: readonly GroupInZone<Result>[], zones: readonly ZoneOfPlaces[]) => new Promise<Result[]>((resolve, reject) => {
         const here = years.get(year) ?? new Map<number, Waiting>()
         years.set(year, here.set(use, { members: members as readonly GroupInZone<unknown>[], zones, resolve: resolve as Waiting['resolve'], reject }))

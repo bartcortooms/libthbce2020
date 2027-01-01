@@ -10,7 +10,7 @@ import { InstallationCompositionError } from './method/composition/components.js
 import { ConsumerInputError } from './method/composition/consumer-input.js'
 import { UsageType, type Zone } from './method/core/building/types.js'
 import { hasRooms } from './method/core/internal-gains/use-scenarios.js'
-import { FIRST_PERMITS } from './method/core/regulatory/bbio-ceilings-of-uses.js'
+import { categoryCounts, FIRST_PERMITS } from './method/core/regulatory/bbio-ceilings-of-uses.js'
 import { isPermitDate } from './method/core/regulatory/residential-edition.js'
 import type { ConstraintCategory } from './method/core/regulatory/types.js'
 import { requireConventionalValues } from './conventional-values.js'
@@ -26,7 +26,7 @@ import {
 
 /**
  * What the maximum of a part with rooms needs. Offices give the year up to 2025, or the date. From 2026 the date is needed, because the light of
- * meeting rooms changes on 1 May (AMB-363). Higher education (use 7) gives the date and the category, and schools (uses 4 and 5),
+ * meeting rooms changes on 1 May (AMB-363). Libraries (use 6), higher education (7), hotels (10 and 11), crèches (12), shops (17), health establishments (21) and airports (22) give the date and the category, and schools (uses 4 and 5),
  * restaurants (uses 13 to 16), school canteens (26 and 27) and sports halls (25 and 28) the date.
  */
 export type PartWithRoomsFiling = { permitYear: 2022 | 2023 | 2024 | 2025, constraintCategory: 1 | 2 | 3 }
@@ -100,7 +100,7 @@ function officeHumidity({ building, bbio }: OfficeRequest) {
 }
 
 /** The uses whose maximum depends on the category of external constraints (R172-4, III.I.3 and III.I.7). */
-const withCategory: readonly UsageType[] = [UsageType.OFFICE, UsageType.HIGHER_EDUCATION]
+const needsCategory = (usage: UsageType) => usage === UsageType.OFFICE || categoryCounts(usage)
 
 /** Returns the filing in the form of the ceilings: with a year, also when only the date is given. */
 function limitInputOf(regulatoryInput: BbioPartDeclaration['regulatoryInput'], usage: UsageType, path: string): NonNullable<BbioBuildingPart['regulatoryInput']> {
@@ -110,9 +110,9 @@ function limitInputOf(regulatoryInput: BbioPartDeclaration['regulatoryInput'], u
     return regulatoryInput as ResidentialBbioPartInput
   }
   const byYear = usage === UsageType.OFFICE && 'permitYear' in regulatoryInput
-  fields(regulatoryInput, path, [byYear ? 'permitYear' : 'permitDepositDate', ...(withCategory.includes(usage) ? ['constraintCategory'] : [])])
+  fields(regulatoryInput, path, [byYear ? 'permitYear' : 'permitDepositDate', ...(needsCategory(usage) ? ['constraintCategory'] : [])])
   const filing = regulatoryInput as { readonly permitYear?: unknown, readonly permitDepositDate?: unknown, readonly constraintCategory?: ConstraintCategory }
-  check(!withCategory.includes(usage) || [1, 2, 3].includes(filing.constraintCategory as number), path + '.constraintCategory', 'Declare the Chapter V category (constraintCategory) as 1, 2 or 3.')
+  check(!needsCategory(usage) || [1, 2, 3].includes(filing.constraintCategory as number), path + '.constraintCategory', 'Declare the Chapter V category (constraintCategory) as 1, 2 or 3.')
   if (byYear) {
     check([2022, 2023, 2024, 2025].includes(filing.permitYear as number), path + '.permitYear',
       'A year alone is enough for permits of 2022–2025. For a later one give permitDepositDate, because the light of offices changes on 1 May 2026.')

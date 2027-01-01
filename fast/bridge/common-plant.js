@@ -11,7 +11,7 @@ export function plantIn(declared) {
   // The heat pump has another name in the Cep.
   const { sharedGasHeatingInstallation: boiler, sharedSystem, sharedHp: pump = sharedSystem, heatingInstallation: rooms } = declared
   if (plantForRooms(declared)) return { rooms, hydraulic: rooms.hydraulic, generationControl: rooms.generationControl, unheatedBufferFactor: rooms.unheatedBufferFactor, inside: false }
-  if (boiler?.homes > 1) {
+  if (boiler?.homes > 1 || boiler?.servesOtherUses) {
     const { hydraulic, generationControl, unheatedBufferFactor, generator: { location } } = boiler
     return { boiler, hydraulic, generationControl, unheatedBufferFactor, inside: location === 'HEATED_VOLUME', emitter: declared.ecsEmitter, secondary: declared.domesticHotWater }
   }
@@ -84,7 +84,7 @@ const loopsOf = members => networksOf(members, loopIn)
 
 /** For the DH: the common pipes alone, because no heat of a plant outside reaches the rooms, or the whole generation where it stands inside. `members` are the groups behind it, as for `networksOf`. */
 export function plantInSummer(members, given) {
-  return plantIn(members[0].declared).inside ? { heating: [], water: [], generations: generationsOf(members, given) } : { ...commonPipesInSummer(members), generations: [] }
+  return given.withUses || plantIn(members[0].declared).inside ? { heating: [], water: [], generations: generationsOf(members, given) } : { ...commonPipesInSummer(members), generations: [] }
 }
 const commonPipesInSummer = members => ({
   heating: heatingNetworks(members).flatMap(({ pipes, places }) => pipes.kind === 'SHARED_PIPES' ? [[places.length, ...places, ...metresOf(pipes)]] : []),
@@ -152,10 +152,27 @@ function pumpParts({ pump, hydraulic }, { thc, group, timePerMachine, ...rules }
   const heaters = [[1, 2, ...heatingPumpOf(machine)], ...(boiler ? [boilerIn(boiler, rules)] : backupOf(backup))]
   return { b: storage.position.bufferThermalCoefficient, water: [...perTank, 2, ...warmedTank(storage, lib.prepareIndirectHpStorage(storage), machine, pump.secondary.distributionTemperature, tanks)], heaters: [1, heaters.length, ...heaters.flat()] }
 }
-/** The generation, or two when hot water has a substation of its own. `given`: the group that declares it, and the rules for its machine. The DH has no connection of the homes, because their seasons stay their own there. */
+/**
+ * The numbers of a generation, which is a list of them already or what `generationOf` gives: `networks` with the heating pipes, each with its groups, or none; how its water is controlled; the pipes to ventilation units;
+ * `loops` for the hot water, or none, and `source`, what makes it.
+ */
+export function numbersOfGeneration(generation) {
+  if (Array.isArray(generation)) return generation
+  const { place, buffer, networks, isPermanent, control, units = [], loops, source, heaters } = generation
+  return [...place, ...(networks.length ? [...(buffer ? [2, ...buffer] : [1]), ...besideEachOther(networks, 4), isPermanent ? 1 : 0, ...control, ...list(units)] : [0]), ...(loops.length ? [1, ...besideEachOther(loops, 3), ...source] : [0]), ...heaters]
+}
+/** The generations of several uses, with the one that they have in common (`isCommon`) once: each use says the same of its machines, and adds its own pipes (AMB-462). That of homes comes first, and the plant follows their rules. */
+export function onOnePlant(generations) {
+  const common = generations.filter(({ isCommon }) => isCommon), [first] = common, of = name => common.flatMap(own => own[name] ?? [])
+  // Without homes a use may have its hot water from it, and the one before not.
+  const { source, heaters } = common.find(({ loops }) => loops.length) ?? first, merged = { ...first, source, heaters, networks: of('networks'), units: of('units'), loops: of('loops') }
+  return generations.flatMap(own => own === first ? [merged] : own.isCommon ? [] : [own])
+}
+/** The generation, or two when hot water has a substation of its own. `given`: the group that declares it, and the rules for its machine. `withUses`: it serves other uses too. The DH has no connection of the homes, because their seasons stay their own there. */
 export function generationsOf(members, given) {
   const sorts = members.flatMap(({ declared, homes }) => otherSorts(declared).map(other => [{ declared: other, homes, place: given.nextLink() }]))
-  return [...generationOf(members, given), ...sorts.flatMap(sort => generationOf(sort, given))]
+  const [own, ...others] = generationOf(members, given)
+  return [given.withUses ? { ...own, isCommon: true } : own, ...others, ...sorts.flatMap(sort => generationOf(sort, given))]
 }
 /** What the losses of the tanks of these generations count for in the only group, as `lossSharesOf` in `plant.js` has those of its own equipment (AMB-367). `before`: how many generations stand in the building already. */
 export function lossSharesOfGenerations(members, before) {
@@ -172,11 +189,12 @@ function generationOf(members, given) {
   const place = plant.inside ? [1, 0] : [0, b]
   if (hasTwoCircuits(plant)) refuse(members.length !== 1, 'EQUIPMENT', 'a heated floor and radiators on two circuits, in several groups')
   const circuits = hasTwoCircuits(plant) ? [given.nextLink()] : []
-  const rooms = [...(buffer ? [2, ...buffer] : [1]), ...besideEachOther(heatingNetworks(members).map(({ pipes, places }) => ({ places: [...places, ...circuits], metres: metresOf(pipes), rest: pumpOf(pipes) })), 4), declared.seasonalNetworkConnections?.connection === 'PERMANENT' ? 1 : 0, ...(control.kind === 'CONSTANT' ? [0, control.constantWaterC] : [1, 0]), 0]
-  if (plant.rooms) return [[...place, ...rooms, 0, ...heaters]]
+  const rooms = { place, buffer, networks: heatingNetworks(members).map(({ pipes, places }) => ({ places: [...places, ...circuits], metres: metresOf(pipes), rest: pumpOf(pipes) })), isPermanent: declared.seasonalNetworkConnections?.connection === 'PERMANENT',
+    control: control.kind === 'CONSTANT' ? [0, control.constantWaterC] : [1, 0], loops: [], heaters }
+  if (plant.rooms) return [rooms]
   const loop = of => of ? [1, of.linearLossWPerMK, of.heatedLength, of.outsideLength, of.bufferThermalCoefficient, of.pumpPowerW, 0, 0] : [0, 0, 0, 0, 1, 0, 0, 0]
-  const taps = [1, ...besideEachOther(loopsOf(members).map(({ pipes, places }) => ({ places, metres: [], rest: loop(pipes) })), 3), ...water]
-  return heatersOfWater ? [[...place, ...rooms, 0, ...heaters], [...place, 0, ...taps, ...heatersOfWater]] : [[...place, ...rooms, ...taps, ...heaters]]
+  const taps = { loops: loopsOf(members).map(({ pipes, places }) => ({ places, metres: [], rest: loop(pipes) })), source: water }
+  return heatersOfWater ? [rooms, { place, networks: [], ...taps, heaters: heatersOfWater }] : [{ ...rooms, ...taps }]
 }
 
 /** What of a home grows with their number in `coldPipesOf`: the flows, the pump and the two lengths. */

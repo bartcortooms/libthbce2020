@@ -68,7 +68,9 @@ export const OFFICE_LIFT_NIGHT_S = (12 * daysInYear + 52 * 48 + 9 * 24) * second
 /** Table 310, pp. 1300 and 1301: trips that one person makes in a year, by the use of the zone. */
 export const TRIPS_OF_USE = { [UsageType.COLLECTIVE_HOUSING]: 1582.4, [UsageType.OFFICE]: 1731.9, [UsageType.PRIMARY_EDUCATION]: 804, [UsageType.SECONDARY_EDUCATION_DAY]: 1206, [UsageType.HIGHER_EDUCATION]: 1608,
   [UsageType.SCHOOL_CANTEEN_ONE_MEAL]: 402, [UsageType.SCHOOL_CANTEEN_THREE_MEALS]: 1206, [UsageType.SPORTS_FACILITY]: 2680,
-  [UsageType.RESTAURANT_ALL_DAY]: 2190, [UsageType.RESTAURANT_ONE_MEAL]: 510, [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: 1460, [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: 1248, [UsageType.PRIVATE_SPORTS_FACILITY]: 2680 } as const
+  [UsageType.RESTAURANT_ALL_DAY]: 2190, [UsageType.RESTAURANT_ONE_MEAL]: 510, [UsageType.RESTAURANT_TWO_MEALS_SEVEN_DAYS]: 1460, [UsageType.RESTAURANT_TWO_MEALS_SIX_DAYS]: 1248, [UsageType.PRIVATE_SPORTS_FACILITY]: 2680, [UsageType.SHOP]: 4158, [UsageType.LIBRARY]: 1608, [UsageType.DAY_NURSERY]: 924, [UsageType.CHANGING_ROOMS]: 402,
+  [UsageType.HOTEL_DAY]: 2920, [UsageType.LARGE_HOTEL_DAY]: 2920, [UsageType.HEALTH_DAY]: 2920, [UsageType.AIRPORT]: 7665,
+  [UsageType.INDUSTRY_THREE_SHIFTS]: 2190, [UsageType.INDUSTRY_DAY]: 1040 } as const
 /** The same in the editions before that of 19 March 2026 (AMB-491). The others came with the new one. */
 const TRIPS_BEFORE_2026: Partial<Record<UsageType, number>> = { [UsageType.COLLECTIVE_HOUSING]: 1600, [UsageType.OFFICE]: 1700, [UsageType.PRIMARY_EDUCATION]: 800, [UsageType.SECONDARY_EDUCATION_DAY]: 1200 }
 export const tripsOf = (usage: keyof typeof TRIPS_OF_USE, edition?: AnnexEdition): number => (edition === 'BEFORE_MAY_2026' ? TRIPS_BEFORE_2026[usage] : undefined) ?? TRIPS_OF_USE[usage]

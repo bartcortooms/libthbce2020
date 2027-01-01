@@ -86,7 +86,7 @@ describe('several generations behind the units of a group', () => {
   describe('and one that serves two groups', () => {
     // 2 homes of 100 m² here and 3 of 50 m² there. The machine is declared for one of the five homes.
     const shared = generator(machine('a', 1000, 1000), { homes: 5 }), own = { ...need, homes: 2, areaM2: 200, fresh: { heating: 600, cooling: 0 } }
-    const other = (fresh, change = {}) => [{ generationId: 'one', homes: 3, areaM2: 150, airC: 20, authorized: { heating: true, cooling: true }, fresh, carry: both(0), ...change }]
+    const other = (fresh, change = {}) => [{ generationId: 'one', homes: 3, servedM2: both(150), airC: 20, authorized: { heating: true, cooling: true }, fresh, carry: both(0), ...change }]
 
     it('gives all of them what they ask together, and each its part of what it uses (Eqs. 996 to 1004)', () => {
       const { hour: found } = hour(shared, own, other({ heating: 1800, cooling: 0 })), whole = alone(generator(machine('a', 5000, 5000)), { heatingRequestIncludingCarry: 3000 })
@@ -99,6 +99,15 @@ describe('several generations behind the units of a group', () => {
       const { hour: found } = hour(shared, { ...own, fresh: both(0) }, other(both(0))), whole = alone(generator(machine('a', 5000, 5000)), {})
       expect(whole.heating.auxiliaryEnergy).toBeCloseTo(12.5, 9)
       expect(found.heating.auxiliaryEnergy).toBeCloseTo(12.5 * 200 / 350 / 2, 9)
+    })
+
+    it('counts of each group only the floor that it heats (Eqs. 990 and 996)', () => {
+      // Of our 200 m² electric heaters have a tenth, and its units a machine of their own for 60 % of the rest: 72 m². The others have 150 m².
+      const mixed = generator(machine('a', 1000, 1000), { homes: 5, share: both(0.4), otherGenerations: [{ ...machine('b', 1000, 1000), generationId: 'two', share: both(0.6) }] })
+      const all = prepareAirGenerations(mixed), asked = askedOfAirGenerations(all, startOfAirGenerations(all, both(0)), { ...own, heatedPart: 0.9, fresh: both(0) })
+      const { hour: found } = calculateAirGenerationsHour({ generations: all.generations.slice(0, 1) }, asked.slice(0, 1), other(both(0)), at)
+      expect(asked[0].servedM2).toEqual({ heating: expect.closeTo(72, 9), cooling: expect.closeTo(80, 9) })
+      expect(found.heating.auxiliaryEnergy).toBeCloseTo(12.5 * 72 / 222 / 2, 9)
     })
 
     it('gives no heat in an hour in which another group asks for cold (p. 675)', () => {

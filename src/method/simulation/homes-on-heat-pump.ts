@@ -8,7 +8,7 @@ import type { SharedHpJouleHeatingBackupHour } from '../core/generation/shared-h
 import type { DhRecoveredWaterHeat } from '../core/thermal-model/dh-domestic-hot-water.js';
 import type { IndirectHpStorageCheckpoint, prepareIndirectHpStorage } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { waterEnteringTank, type HotWaterLoop, type TankRefilledCold } from '../core/thermal-model/hot-water-loop.js';
-import { demandShare, type PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
+import { demandShare, idleOf, type PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
 import { wattHours, watts, type Celsius, type WattHours } from '../utils/units.js';
 
 /** The homes on a heat pump, and the equal tanks behind it. */
@@ -96,9 +96,9 @@ export interface AskedOfHeatPump { readonly heatingFreshWh: number; readonly hea
 /** What all homes ask, with those of the other zone (AMB-220), and the part of a home of this zone in it. */
 export function askedOfHeatPump({ heatingFreshWh, heatingWh, hotWaterWh }: AskedOfHeatPump, homes: number, equal: PartsOfHome | undefined, beside: PlantBeside | undefined) {
   if (beside === undefined) return { heatingWh: wattHours(heatingWh * homes), hotWaterWh: hotWaterWh * homes, parts: equal };
-  const { zone, other, carry } = beside, part = (own: number, others: number) => demandShare(zone.homes * own, others, zone.areaShare) / zone.homes;
+  const { zone, other, carry } = beside, idle = idleOf(zone), part = (own: number, others: number, whenIdle: number) => demandShare(zone.homes * own, others, whenIdle) / zone.homes;
   return { heatingWh: wattHours(zone.homes * heatingWh + other.heatingWh + carry.heatingWh), hotWaterWh: zone.homes * hotWaterWh + other.hotWaterWh,
-    parts: { heating: part(heatingFreshWh, other.heatingWh), ecs: part(hotWaterWh, other.hotWaterWh), area: zone.areaShare / zone.homes } };
+    parts: { heating: part(heatingFreshWh, other.heatingWh, idle.heating), ecs: part(hotWaterWh, other.hotWaterWh, idle.hotWater), area: zone.areaShare / zone.homes } };
 }
 /** Eq. 1951 for the draws and the loops of both zones. */
 export function enteringWithBoth(drawnWh: number, lostWh: number, { zone: { homes }, other }: PlantBeside, water: { readonly departureC: number; readonly coldC: Celsius }, hypothesis?: TankRefilledCold): Celsius {

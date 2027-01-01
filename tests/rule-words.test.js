@@ -70,6 +70,14 @@ it('names the start of cooling for homes only, and the start of heating and the 
   }
 })
 
+it('names the wind on roof windows for every use that air crosses, and for no other (Tableau 43)', () => {
+  const { building, installations } = ruled(built(exampleHouse('electric')))
+  const windows = building.envelope.windows.map((window, i) => i ? window : { ...window, inclination: 30, aouvMaxFraction: 0.5 })
+  const named = usage => namedIn('bbio', { installations, building: { envelope: { ...building.envelope, windows }, zones: building.zones.map(zone => ({ ...zone, usage })) } }).includes('ROOF_WINDOWS_IN_WIND_SECTORS')
+  expect([1, 17, 18, 22, 23, 24, 25, 28].map(named)).toEqual(Array(8).fill(true))
+  expect([3, 4, 6, 10, 16, 21, 26].map(named)).toEqual(Array(7).fill(false))
+})
+
 it('names the walls without a horizon for a horizon only, and not for trees, which still shade them', () => {
   const study = built(exampleHouse('electric')), horizon = Array(36).fill(20)
   const named = mask => {

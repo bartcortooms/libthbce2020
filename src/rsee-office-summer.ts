@@ -68,6 +68,7 @@ const wording = {
   OFFICE_FANS_NOT_COMPARED: 'Ceiling fans in a building without homes. They follow the text, and no study with such fans has been compared (AMB-659).',
   CANTEEN_YEAR_NOT_COMPARED: 'No DH or Cep of a school canteen has been compared with this calculation yet (AMB-642).',
   RESTAURANT_YEAR_NOT_COMPARED: 'No DH or Cep of a restaurant has been compared with this calculation yet (AMB-662).',
+  USE_YEAR_NOT_COMPARED: 'No DH or Cep of this use has been compared with this calculation yet (AMB-664, AMB-666, AMB-668 and AMB-670).',
   SPORTS_HALL_YEAR_NOT_COMPARED: 'No DH or Cep of a sports hall has been compared with this calculation yet (AMB-644).',
   NO_NOISE_CATEGORY: 'The file does not give the category of external constraint (Categorie_CE), so the highest DH allowed is not known. The date of the permit is still used (AMB-571).',
   NO_CEP_OF_GROUPS: 'Another group of the zone has equipment whose energy is not calculated. The groups share their air and perhaps their equipment, so none of them has a Cep.',
@@ -94,7 +95,7 @@ const wording = {
   // No Cep.
   OFFICE_HEATING: 'Heating by something else than one sort of electric heaters, of air-to-air machines, of radiators on a heat network or behind gas or wood boilers, of one machine that warms a floor and the taps, or of machines on outdoor air behind fan coils and floors, or with values that are missing.',
   OFFICE_PREHEATING: 'A coil that warms the supplied air, without electricity, or the circuit of a heat network, of boilers or of machines on outdoor air, behind it, or without its temperatures. A coil in a ventilation unit for several groups has this code too (AMB-573).',
-  OFFICE_WATER: 'Hot water from something else than electric tanks in the heated rooms or the machine of the heating, or with values that are missing. Or offices of more than 750 m² without hot water, for which the text needs the area of each storey, or a school canteen or sports hall without any, for which the text assumes none (AMB-646 and AMB-643).',
+  OFFICE_WATER: 'Hot water from something else than electric tanks in the heated rooms or the machine of the heating, or with values that are missing. Or offices of more than 750 m² without hot water, for which the text needs the area of each storey. Or a use for which the text assumes no heaters, such as a school canteen, a crèche or a sports hall, in a project without hot water (§9.24.2, p. 1294).',
   OFFICE_COOLING: 'Cooling of the supplied air, or of the rooms, by something else than machines on outdoor air that also heat them.',
   OFFICE_AIR_TREATMENT: 'A ventilation unit that moistens the air in winter without saying how much, or that does so with steam, or protects its exchanger from frost, without a circuit of warm water that can be calculated.',
   OFFICE_UNIT_COILS: 'An air handling unit that heats or cools the rooms by their need, with coils that are not calculated: without water from machines on outdoor air, without the rooms that they serve or a temperature, in a second such unit, or in a unit for several groups (Annexe III §6.3.3.5, AMB-658).',
@@ -541,7 +542,7 @@ function filingOf({ records, approximated }: Reading, simulation: XmlNode): Offi
 
 /** On how few studies the DH and the Cep of a use rest. Nothing for offices. */
 const fewComparedOf = (usage: UsageType) => usage === 7 ? 'TEACHING_DH_ONE_STUDY' : usage === 4 || usage === 5 ? 'SCHOOL_YEAR_NOT_COMPARED' : usage === 26 || usage === 27 ? 'CANTEEN_YEAR_NOT_COMPARED'
-  : usage >= 13 && usage <= 16 ? 'RESTAURANT_YEAR_NOT_COMPARED' : isSportsUse(usage) ? 'SPORTS_HALL_YEAR_NOT_COMPARED' : undefined
+  : usage >= 13 && usage <= 16 ? 'RESTAURANT_YEAR_NOT_COMPARED' : isSportsUse(usage) ? 'SPORTS_HALL_YEAR_NOT_COMPARED' : usage === 3 ? undefined : 'USE_YEAR_NOT_COMPARED'
 const areaOf = ({ declaration }: RseeImport) => declaration.building.zones[0]!.groups.reduce((sum, { area }) => sum + area, 0)
 
 /**
@@ -634,7 +635,7 @@ function envelopeOfGroup(whole: RseeImport, place: number, isCooled: boolean): R
 }
 
 /**
- * Import a building of offices, a school, a restaurant, a school canteen, a sports hall or a building for higher education in one or several groups, for the DH of each and for the Cep. Give the declarations of all groups together to
+ * Import a building of offices, a school, a restaurant, a shop, a library, a crèche, changing rooms, the day part of a hotel or a health establishment, an airport, industry, a school canteen, a sports hall or a building for higher education in one or several groups, for the DH of each and for the Cep. Give the declarations of all groups together to
  * `simulateGroups` with `options`: they share the air of their zone, and perhaps a ventilation unit, heaters or a tank. The envelope is the one of `importRsee`, and the same options apply.
  */
 export const importRseeOfficeGroups = (xml: string, options: RseeImportOptions = {}): RseeOfficeGroupsImport => officeGroupsIn(xml, options)

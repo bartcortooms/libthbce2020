@@ -31,6 +31,8 @@ export function prepareAirUnitHeaters(emitter: { readonly kind: string } | DhAir
       if (endHour !== 0) throw new Error('A year with electric heaters beside an air unit resumes with what each of them still owes.');
       return partOf(heaters.map(([part, { generator }]) => [part, electricGenerationStart(generator)]));
     },
+    /** The part of the floor that the indoor units heat. */
+    unitPart: shares.unit,
     unitRequest: (request: WattHours): WattHours => shareAirUnitHeating(shares, request).unit,
     advance(hour: { readonly endHour: number; readonly freshRequest: WattHours; readonly authorized: boolean }, previous: AirUnitHeatersState) {
       const asked = shareAirUnitHeating(shares, hour.freshRequest);

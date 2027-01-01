@@ -128,7 +128,7 @@ export const effects = {
   // AMB-471: no study of a school has been compared.
   SCHOOL_NOT_COMPARED: unknown,
   // AMB-500, AMB-483 and AMB-662: no study of a sports hall, a canteen or a restaurant has been opened. AMB-505: a hall whose windows the file may have marked wrongly.
-  SPORTS_HALL_NOT_COMPARED: unknown, CANTEEN_NOT_COMPARED: unknown, RESTAURANT_NOT_COMPARED: unknown, HALL_WITHOUT_DAYLIGHT: unknown, HALL_WINDOWS: none,
+  SPORTS_HALL_NOT_COMPARED: unknown, CANTEEN_NOT_COMPARED: unknown, RESTAURANT_NOT_COMPARED: unknown, USE_NOT_COMPARED: unknown, HALL_WITHOUT_DAYLIGHT: unknown, HALL_WINDOWS: none, NO_LARGE_ROOM: unknown,
   // AMB-471: one study of higher education has been compared, for its Bbio.
   TEACHING_ONE_STUDY: unknown,
   // AMB-363: 50 lux instead of 500 gives less light and more heating. The other value may hold, for a permit before or after 1 May 2026.
