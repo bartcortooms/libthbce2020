@@ -722,6 +722,26 @@ fn one_home_on_a_shared_generation() {
     }
 }
 
+/// The same with a water heater on the stale air of the home: its seven numbers of the air are then a source of the building, with the system of the ventilation and its fan.
+#[test]
+fn hot_water_from_the_stale_air_by_a_generation() {
+    let mut s = site();
+    let (_, first, _) = two_kinds_of_water_heater();
+    let radiators = [3.0, 9000.0];
+    let own = joined(&[&first[..121], &radiators]);
+    let v = house_with(&s, &known_house(), &[0.95, 0.5, 0.0, 0.4, 0.0, 1.0], &own, &[]);
+    let whole = joined(&[&[1.0, 1.0], &own]);
+    let at = v.windows(whole.len()).position(|x| x == whole).unwrap();
+    let air = &first[23..30];
+    let mut shared = v.clone();
+    shared.splice(at..at + whole.len(), joined(&[&[1.0, 1.0], &first[..9], &[4.0, 1.0], &radiators]));
+    let generation = joined(&[&[1.0, 1.0, 0.0, 0.0, 1.0, 1.0], &[0.0; 9], &[7.0, 0.0, 5.0, 500.0], &first[10..22], &first[30..121], &[0.0, 0.0]]);
+    shared.extend(joined(&[&[0.0], &generation, &[1.0, 5.0, 1.0, 0.0, air[4], air[5], air[3], air[3], 0.0, 1.0, air[6]]]));
+    let (a, b) = (s.run(&v), s.run(&shared));
+    println!("hot water from stale air: {a:?} {b:?}");
+    near(b[0], a[0], 1e-9);
+}
+
 /// The boiler, the tank, the pipes and the loop of the block of flats as a generation. Outside the heated volume it gives what the pipes alone give, which is the year of the specification.
 /// Inside it warms both groups (`other-summers.json`).
 #[test]
