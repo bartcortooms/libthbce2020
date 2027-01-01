@@ -29,6 +29,7 @@ use crate::flat::{Reader, R};
 use crate::flat_building_dh::times;
 use crate::emitters::CoolingClock;
 use crate::flat_plant::{heaters, network, pump_use};
+use crate::generation::Generation;
 use crate::heat_pump::Machine;
 use crate::pipes::{CoolingPipes, HeatingPipes, TapLosses};
 use crate::plant::{Cooling, Equipment, HeatSource, HousePlant, WaterSource};
@@ -122,17 +123,25 @@ pub(crate) fn shares_of_floor(l: &[usize], host: &[usize], area: impl Fn(usize) 
 }
 
 /// What the losses of a tank and its heaters in the heated volume count for in their group, item 18 of `flat_building_cep.rs` and 12 of `flat_building_dh.rs`. `of`: the place for it in the first equipment of each group, if it has any.
-pub(crate) fn shares_of_losses(r: &mut Reader, mut of: Vec<Option<&mut f64>>, beside: &mut [Beside]) -> R<()> {
+/// `alone`: for each generation the group that it serves, if that is the only one.
+pub(crate) fn shares_of_losses(r: &mut Reader, mut of: Vec<Option<&mut f64>>, beside: &mut [Beside], generations: &mut [Generation], alone: &[Option<usize>]) -> R<()> {
     if r.at == r.v.len() {
         return Ok(());
     }
     let last = of.len() - 1;
     r.many(10_000, |r| {
-        let (group, which, factor) = (r.index(last)?, r.index(1000)?, r.num()?);
-        let place = if which == 0 { of[group].as_deref_mut() } else { beside.iter_mut().filter(|b| b.group == group).nth(which - 1).map(|b| &mut b.warms) };
+        let (group, which, factor) = (r.index(last)?, r.index(1999)?, r.num()?);
+        let its = || alone.iter().enumerate().filter(|a| *a.1 == Some(group)).map(|a| a.0);
+        let place = if which >= 1000 {
+            its().find(|m| *m == which - 1000).map(|m| &mut generations[m].warms)
+        } else if which == 0 && of[group].is_none() {
+            its().next().filter(|_| its().count() == 1).map(|m| &mut generations[m].warms)
+        } else if which == 0 {
+            of[group].as_deref_mut()
+        } else { beside.iter_mut().filter(|b| b.group == group).nth(which - 1).map(|b| &mut b.warms) };
         match place {
             Some(x) if factor >= 0.0 => *x = factor,
-            _ => return Err("BESIDE: a share of losses that is below 0, or of equipment that is not there".into()),
+            _ => return Err("BESIDE: a share of losses that is below 0, or of equipment that is not there, or of a generation that serves several groups".into()),
         }
         Ok(())
     })?;

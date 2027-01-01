@@ -70,6 +70,8 @@
 //! 18. May be left out, after 17: the list of shares of losses. What the equipment of a group and its tank lose in the heated volume warms that group. If tanks in several groups together serve them all, the text shares the losses of all of them by floor area
 //!    (`Rat_surf`, Eq. 988, p. 666, and Eq. 2362, p. 1339), wherever each stands. Each has: the group; 0 for its first equipment, or 1, 2 and so on for that beside it in 14, in the order of that list; and the factor on the losses that warm the group, 0 or more, 1 without this list.
 //!    For n_k equal tanks in group k the factor is (n_1 + n_2 + ...) / n_k times the part of group k in the floor of these groups. Then the sum stays that of all tanks: nobody checks that here. The same list is 12 in `flat_building_dh.rs`.
+//!    A generation of 3 that serves one group alone, such as a heat pump with its tank in a home, may stand here too: 0 is that generation for a group without equipment of its own in 4, if it is the only one that serves this group alone. 1000 and more always names a generation, 1000 for the
+//!    first in the list of 3. The factor is on what its heaters and its tank lose in the heated volume, and not on its pipes. A generation that serves several groups, also through ventilation units or with cold, is refused: it shares by floor already. Without effect for one that stands outside.
 //!
 //! A zone: the first seven items of a zone in `flat_building.rs`, from its use to its list of groups, and then the list of its ventilation systems as in `flat_building_dh.rs`. Behind each system comes its electricity:
 //! - with a unit, also one with coils, `P_ech` of its exchanger, W while the air does not go past it. The power of the fans is in the unit already;
@@ -219,7 +221,7 @@ use crate::envelope::{heat_on_facets, Opaque};
 use crate::fans::Fans;
 use crate::flat::*;
 use crate::flat_building::{make_schedules, zone, ZonePart};
-use crate::flat_building_dh::{members, school_days, served_by_units, shares_of_a_unit, some_members, system, times, ventilators, warm_coils, water_in_units, warm_up, AirPower, SharedPipes, UnitPipes};
+use crate::flat_building_dh::{groups_of_units, members, school_days, served_by_units, shares_of_a_unit, some_members, system, times, ventilators, warm_coils, water_in_units, warm_up, AirPower, SharedPipes, UnitPipes};
 use crate::flat_plant::*;
 use crate::generation::*;
 use crate::hot_water_exchangers::{MainPipes, Modules, Plate};
@@ -643,7 +645,7 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
         first_from.get_or_insert(from);
         Ok((h, nominal))
     })?;
-    let mut g = Generation { place, heat, water, tanks, machines_for_a_tank, plate, in_turn, heaters };
+    let mut g = Generation { place, heat, water, tanks, machines_for_a_tank, warms: 1.0, plate, in_turn, heaters };
     if tanks != 1.0 && !(tanks > 1.0 && matches!(&g.water, Some((_, WaterBy::Element(..) | WaterBy::OwnPump(..)))) && g.heaters.is_empty() && g.heat.is_none()) {
         return heaters_error("equal tanks are 1 or more, each with an element or a heat pump of its own. The text does not say how they share a heater of the generation");
     }
@@ -900,7 +902,7 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
     let systems = || zones.iter().flat_map(|z| &z.systems).map(|s| &s.0);
     let mut units = warm_coils(systems());
     let mut on = Vec::new();
-    let generations = r.many(1000, |r| generation(r, &piped, &tapped, &mut heated, &mut watered, &mut units, &mut on))?;
+    let mut generations = r.many(1000, |r| generation(r, &piped, &tapped, &mut heated, &mut watered, &mut units, &mut on))?;
     let mut cold_units: Vec<(bool, bool)> = systems().map(|s| (s.handler.as_ref().is_some_and(|h| h.cold.is_some()) || s.treatment().cold.is_some(), false)).collect();
     let mut coolers = r.many(1000, |r| cooler(r, &mut cold_units, &mut on))?;
     if piped != heated || tapped != watered {
@@ -988,7 +990,14 @@ pub fn read(rules: &Rules, v: &[f64]) -> R<CepBuilding> {
             coils_by_need(group, cooler, &fans)
         })?;
     }
-    beside::shares_of_losses(r, zones.iter_mut().flat_map(|z| &mut z.behind).map(|b| b.own.is_some().then_some(&mut b.warms)).collect(), &mut beside)?;
+    let host: Vec<usize> = (0..total).chain(zones.iter().flat_map(|z| &z.behind).enumerate().flat_map(|(k, b)| b.links.iter().map(move |_| k))).chain(zones.iter().flat_map(|z| &z.behind).enumerate().flat_map(|(k, b)| b.cold_links.iter().map(move |_| k))).collect();
+    let units = groups_of_units(zones.iter().map(|z| (z.behind.len(), z.systems.iter().map(|s| &s.0).collect())));
+    let alone: Vec<Option<usize>> = generations.iter().enumerate().map(|(m, g)| {
+        let cools = || coolers.iter().filter(move |c| c.with == Some(m));
+        let coils = g.heat.iter().flat_map(|h| &h.coils).map(|c| c.system).chain(cools().flat_map(|c| &c.coils).map(|c| c.system));
+        g.only_group(&host, coils.flat_map(|s| units[s].iter().copied()).chain(cools().flat_map(|c| &c.rooms).flat_map(|s| &s.pipes.groups).map(|k| host[*k])))
+    }).collect();
+    beside::shares_of_losses(r, zones.iter_mut().flat_map(|z| &mut z.behind).map(|b| b.own.is_some().then_some(&mut b.warms)).collect(), &mut beside, &mut generations, &alone)?;
     for b in zones.iter_mut().flat_map(|z| &mut z.behind) {
         if b.cold_pipes.is_some_and(|p| p.1.is_some_and(|c| c.modulated)) && b.local.iter().all(|f| f.coil_of != Some(0)) {
             // All fans that no other cooler has.
@@ -1315,7 +1324,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
         warmed.sort_unstable();
         warmed.dedup();
         warmed.retain(|k| at[*k] == b.buildings.of_generation[m]);
-        shares(&warmed)
+        shares(&warmed).into_iter().map(|(k, share)| (k, share * g.warms)).collect()
     }]).collect();
     // Eq. 890 (p. 593): the floor area that the pipes to a group serve, without the part of what stands beside them.
     let warmed_area = |k: usize| area(&k) * parts[k].asked / parts[k].heat.asked;

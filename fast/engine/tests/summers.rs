@@ -754,6 +754,13 @@ fn a_group_on_two_generations() {
     println!("two kinds in a group: {a:?} {b:?}");
     near(b[0], a[0], 1e-9);
     assert_eq!(b[3..6], a[3..6]);
+    // Nothing of what the tank behind the heat pump gives back, as its own equipment and as the first of two generations of this group.
+    let [of_own, of_first] = [joined(&[&v, &[0.0; 3], &[1.0, 0.0, 0.0, 0.0]]), joined(&[&shared, &[0.0; 2], &[1.0, 0.0, 1000.0, 0.0]])].map(|v| s.run(&v)[0]);
+    println!("without the losses of the heat pump: {of_own} {of_first}");
+    near(of_first, of_own, 1e-9);
+    assert!(of_own < a[0] - 1.0);
+    // Two generations serve it alone, so 0 does not say which.
+    assert!(s.desk.building_dh(s.place, s.rules, &joined(&[&shared, &[0.0; 2], &[1.0, 0.0, 0.0, 0.0]]), &[], false).unwrap_err().contains("share of losses"));
 
     let tank = [0.0, 700.0, 700.0, 53.0, 6.0, 0.0, 1.0, 1.0, 1.0, 0.0, 300.0, 2.0, 0.0, 5.0, 1.0, 80.0, 55.0, 53.0, 0.0, 3000.0];
     let v = house_with(&s, &known_house(), &emitter, &joined(&[&tank, &[3.0, 9000.0]]), &joined(&[&[1.0, 0.0, 0.0, 1.0], &tank, &[0.0]]));
