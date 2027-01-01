@@ -1,7 +1,7 @@
 /**
  * AMB-220: two zones of flats on one plant. Their years run side by side, hour by hour, and each knows what the other asks of the plant in the
  * same hour. The plant works for both. What it uses is shared by the heat asked (Annexe III Eqs. 893, 996 to 1004 and 1739), and what it
- * loses in the heated volume warms both by floor area (Eqs. 988 and 2360 to 2362).
+ * loses in the heated volume warms both by floor area (Eqs. 988 and 2360 to 2362). For common heating pipes that is the floor that they serve (Eq. 891).
  * AMB-256: the zones of several buildings on one plant do the same. Pipes may then serve all of them, or the zones of one building.
  */
 import { celsius, wattHours, type Celsius, type WattHours } from '../../utils/units.js';
@@ -63,8 +63,8 @@ export interface ZoneOnPlant {
   /** The floor area of this zone over that of both, or of all. */
   readonly areaShare: number;
   /** Where the plant also serves other buildings: the homes of both zones of this one, and the part of this zone in their floor area. */
-  readonly inBuilding?: { readonly homes: number; readonly areaShare: number };
-  /** What this zone carries of the energy of the plant in an hour in which nobody asks. Without it, `areaShare`. */
+  readonly inBuilding?: { readonly homes: number; readonly areaShare: number; /** As `idle`, among the zones of this building. */ readonly idle?: IdleShares };
+  /** The part of this zone in the floor that the networks serve: what it carries of the energy of the plant in an hour in which nobody asks, and what it gets of the heat of common heating pipes. Without it, `areaShare`. */
   readonly idle?: IdleShares;
   /** The plant also serves other uses, such as offices below flats. Each has pipes of its own, so `inBuilding` are the homes alone. */
   readonly withUses?: true;
@@ -88,7 +88,7 @@ export const NOBODY: OthersOnPlantHour = Object.freeze({ all: AT_REST, inBuildin
 export function besideOnPipes(homes: number, beside: PlantBeside): PlantBeside | undefined {
   const { zone, inBuilding } = beside;
   if (homes === zone.homesTogether && !zone.withUses) return beside;
-  return inBuilding !== undefined && homes === zone.inBuilding?.homes ? { ...beside, zone: { ...zone, areaShare: zone.inBuilding.areaShare }, other: inBuilding } : undefined;
+  return inBuilding !== undefined && homes === zone.inBuilding?.homes ? { ...beside, zone: { ...zone, areaShare: zone.inBuilding.areaShare, idle: zone.inBuilding.idle }, other: inBuilding } : undefined;
 }
 
 /** Several zones or groups in one hour, as the plant and the common pipes see them: their heat and water add up, and the warmest and the longest decide. */
@@ -146,7 +146,7 @@ export const demandShare = (ownWh: number, otherWh: number, areaShare: number): 
 
 /** One hour of pipes that both zones share, for the mean home of one of them. */
 export interface PipesOfTwoZonesHour extends SharedHeatingPipesHour {
-  /** The part of the zone in the loss inside that warms its rooms (Eq. 2360), before the 60 % of Table 324. */
+  /** The part of the zone in the loss inside that warms its rooms, by the floor that the pipes serve (`Rat_surf` of Eqs. 891 and 2360), before the 60 % of Table 324. */
   readonly warmingWh: number;
   readonly meanWaterC: Celsius;
 }
@@ -161,9 +161,9 @@ export function pipesOfTwoZonesHour(pipes: SharedHeatingPipes, own: ZoneCircuitH
   const meanWaterC = (departureC + returnC) / 2 as Celsius; // AMB-419: above 100 °C too
   const whole = sharedHeatingPipesHour({ ...pipes, homes: 1 }, { lossModulation: Math.max(own.lossModulation, other.circuit.lossModulation),
     effectiveFlowM3PerHour: flow, nominalFlowM3PerHour: sum('nominalFlowM3PerHour'), meanWaterC, outdoorAirC })!;
-  const share = demandShare(own.askedWh, other.circuit.askedWh, zone.areaShare) / zone.homes;
+  const served = idleOf(zone).heating, share = demandShare(own.askedWh, other.circuit.askedWh, served) / zone.homes;
   return { insideLossWh: whole.insideLossWh * share, outsideLossWh: whole.outsideLossWh * share, pumpWh: whole.pumpWh * share,
-    warmingWh: whole.insideLossWh * zone.areaShare / zone.homes, meanWaterC };
+    warmingWh: whole.insideLossWh * served / zone.homes, meanWaterC };
 }
 
 /** The operands of the water temperature of the plant (Eqs. 980, 1005 and 1010), for one home of this zone and with the other zone. */

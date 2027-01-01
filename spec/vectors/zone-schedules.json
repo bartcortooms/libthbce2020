@@ -1,6 +1,6 @@
 {
  "component": "zone-schedules",
- "version": "0.1.4",
+ "version": "0.1.5",
  "absolute": 1e-09,
  "cases": [
   {
@@ -1409,6 +1409,51 @@
    "intermediate": {}
   },
   {
+   "id": "industry-in-its-week-at-half",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "23",
+    "p_a_occ": 1,
+    "p_s_occ": 1,
+    "p_a_mob": 0.5,
+    "p_s_mob": 0.4,
+    "p_a_ch": 1,
+    "p_s_ch": 1,
+    "p_a_fr": 1,
+    "p_s_fr": 1,
+    "p_a_vent": 0.5,
+    "p_s_vent": 1,
+    "p_a_light": 0.5,
+    "p_s_light": 1,
+    "p_a_ECS": 0.5,
+    "p_s_ECS": 0.02,
+    "theta_iich_plus": 20,
+    "theta_iich_0": 17,
+    "theta_iich_minus": 12,
+    "theta_iifr_plus": 25,
+    "theta_iifr_0": 29,
+    "theta_iifr_minus": 31
+   },
+   "expect": {
+    "i_hebergement": 0,
+    "i_enseignement": 0,
+    "theta_iich": 20,
+    "theta_iifr": 25,
+    "Uk": 0.2,
+    "I_vent": 0.5,
+    "ah": 0.01,
+    "i_vac": 1,
+    "i_ecs": 1,
+    "i_occ_zone": 1,
+    "I_ecl": 0.5,
+    "p_ch": 1,
+    "p_fr": 1,
+    "p_ch_s": 1,
+    "p_fr_s": 1
+   },
+   "intermediate": {}
+  },
+  {
    "id": "refused-half-a-week-of-occupation",
    "origin": "evaluator",
    "given": {
@@ -1605,7 +1650,7 @@
    "expect": "refused"
   },
   {
-   "id": "random-22",
+   "id": "random-23",
    "origin": "evaluator",
    "given": {
     "Usage_number": "12",
@@ -1650,7 +1695,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-23",
+   "id": "random-24",
    "origin": "evaluator",
    "given": {
     "Usage_number": "6",
@@ -1695,7 +1740,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-24",
+   "id": "random-25",
    "origin": "evaluator",
    "given": {
     "Usage_number": "4",
@@ -1740,7 +1785,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-25",
+   "id": "random-26",
    "origin": "evaluator",
    "given": {
     "Usage_number": "23",
@@ -1785,7 +1830,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-26",
+   "id": "random-27",
    "origin": "evaluator",
    "given": {
     "Usage_number": "23",
@@ -1830,7 +1875,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-27",
+   "id": "random-28",
    "origin": "evaluator",
    "given": {
     "Usage_number": "11",
@@ -1875,7 +1920,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-28",
+   "id": "random-29",
    "origin": "evaluator",
    "given": {
     "Usage_number": "8",
@@ -1920,7 +1965,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-29",
+   "id": "random-30",
    "origin": "evaluator",
    "given": {
     "Usage_number": "3",
@@ -1960,51 +2005,6 @@
     "p_ch": 0,
     "p_fr": 0,
     "p_ch_s": 0,
-    "p_fr_s": 0
-   },
-   "intermediate": {}
-  },
-  {
-   "id": "random-30",
-   "origin": "evaluator",
-   "given": {
-    "Usage_number": "1",
-    "p_a_occ": 1,
-    "p_s_occ": 1,
-    "p_a_mob": 1,
-    "p_s_mob": 0.8,
-    "p_a_ch": 1,
-    "p_s_ch": -1,
-    "p_a_fr": 0,
-    "p_s_fr": 0,
-    "p_a_vent": 1,
-    "p_s_vent": 1,
-    "p_a_light": 1,
-    "p_s_light": 0.25,
-    "p_a_ECS": 1,
-    "p_s_ECS": 0.019,
-    "theta_iich_plus": 20,
-    "theta_iich_0": 17,
-    "theta_iich_minus": 12,
-    "theta_iifr_plus": 25,
-    "theta_iifr_0": 29,
-    "theta_iifr_minus": 31
-   },
-   "expect": {
-    "i_hebergement": 1,
-    "i_enseignement": 0,
-    "theta_iich": 12,
-    "theta_iifr": 29,
-    "Uk": 0.8,
-    "I_vent": 1,
-    "ah": 0.019,
-    "i_vac": 1,
-    "i_ecs": 1,
-    "i_occ_zone": 1,
-    "I_ecl": 0.25,
-    "p_ch": -1,
-    "p_fr": 0,
-    "p_ch_s": -1,
     "p_fr_s": 0
    },
    "intermediate": {}

@@ -11,11 +11,11 @@ The official text of Th-BCE 2020 leaves questions open. We chose an answer to ea
 
 This page and the folder `doubts` are written by `tools/doubts.py`. Change the component, [questions.yaml](questions.yaml) or the measurement, not these files. [PROCESS.md](PROCESS.md#doubt) has the rule for the levels.
 
-Of 3,105 readings 663 have a doubt: 189 high and 474 medium. Readings that rest on the same question count as one here, which leaves 592.
+Of 3,105 readings 664 have a doubt: 191 high and 473 medium. Readings that rest on the same question count as one here, which leaves 593.
 
 ## Which of these change a result?
 
-32 of the 592 change a yearly result of one of our buildings by 1% or more. These are the 20 largest. The number in the first column leads to the full entry. **Another building can react otherwise**, above all one with other equipment.
+32 of the 593 change a yearly result of one of our buildings by 1% or more. These are the 20 largest. The number in the first column leads to the full entry. **Another building can react otherwise**, above all one with other equipment.
 
 | Entry | Question | Doubt | Largest change |
 | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ The others:
 | 37 | Measured: less than 1% in every building |
 | 62 | Measured, but none of our buildings comes where it matters |
 | 204 | No number: none of our buildings has this equipment or this use |
-| 178 | No number: it is about an input, which the project or the program gives |
+| 179 | No number: it is about an input, which the project or the program gives |
 | 19 | No number: the difference lies in another component |
 | 58 | No number: the other answer has no formula |
 | 2 | No number: with the other answer the calculation stops |
@@ -56,16 +56,18 @@ The others:
 
 | Level | Sign | Meaning | Readings |
 | --- | --- | --- | --- |
-| high | `second-reader` | A second reader chose otherwise, or we call our own choice uncertain | 56 |
+| high | `second-reader` | A second reader chose otherwise, or we call our own choice uncertain | 57 |
 | high | `probable-misprint` | We follow the print, but something else was probably meant | 30 |
-| high | `conflict` | Another passage in force says otherwise about the same thing, and at most one says what we follow | 103 |
+| high | `conflict` | Another passage in force says otherwise about the same thing, and at most one says what we follow | 104 |
 | medium | `judged-again` | It was a high doubt, and a judge who saw only the pages chose as we do, at least 80 % sure | 70 |
-| medium | `outvoted` | One passage in force says otherwise about the same thing, two or more say what we follow | 227 |
+| medium | `outvoted` | One passage in force says otherwise about the same thing, two or more say what we follow | 226 |
 | medium | `medium-confidence` | We state medium confidence ourselves | 36 |
 | medium | `inferred-both-ways` | No passage says it directly, and one elsewhere points the other way | 137 |
 | medium | `other-document` | Only the method of 2012 or the preparatory report of 2019 points to an answer, and to the other one | 4 |
 
 Measured: three invented houses in invented weather. base is the house of YEAR.md, heavy the same with thick walls that store much heat, large-windows the same with windows of twice the size. The results with a stove are those of the home of house-stove.json: a pellet stove, electric radiators, sun for the hot water, and solar panels. And seven more invented buildings in invented weather, for the options with a doubt only: a home with cooling, one with a tank for the heating, a small block of flats (YEAR.md), and the four of year/buildings: an office with electric radiators, and homes with a boiler, a reversible heat pump and a solar tank. In the last three only the doubts that the first three houses do not reach were measured.
+
+**7 components have changed since:** cooling-pipes-between-groups 0.1.0, losses-of-the-shared-cooling-pipes 0.1.0, losses-of-the-shared-heating-pipes 0.1.0, occupancy-for-shutters 0.1.4, pipes-between-groups 0.3.2, recovered-losses 0.1.6, zone-schedules 0.1.4. Measure again with `tools/option_effects.py`.
 
 ## The full entries
 
@@ -73,11 +75,11 @@ Measured: three invented houses in invented weather. base is the house of YEAR.m
 
 <a id="a-clear-effect-but-no-evidence-for-the-other-answer"></a>**[A clear effect, but no evidence for the other answer](doubts/no-evidence.md):** 59 options. We see no real doubt there, but a wrong answer would cost most.
 
-<a id="strong-evidence-effect-unknown"></a><a id="small-effect-or-none-in-our-buildings"></a><a id="weaker-evidence-effect-unknown"></a>**The other 560** are in tables by chapter. A question about several components stands under one of them.
+<a id="strong-evidence-effect-unknown"></a><a id="small-effect-or-none-in-our-buildings"></a><a id="weaker-evidence-effect-unknown"></a>**The other 561** are in tables by chapter. A question about several components stands under one of them.
 
 | Sheets | About | Strong evidence, effect unknown | Small effect, or none in our buildings | Weaker evidence, effect unknown |
 | --- | --- | --- | --- | --- |
-| 3.1 to 4.7 | [Weather, surroundings, timetables and indoor conditions](doubts/3-weather-and-timetables.md) | 4 | 12 | 15 |
+| 3.1 to 4.7 | [Weather, surroundings, timetables and indoor conditions](doubts/3-weather-and-timetables.md) | 5 | 12 | 15 |
 | 5.3 to 5.21 | [The building](doubts/5-building.md) | 12 | 22 | 33 |
 | 6.1 to 6.5 | [Ventilation: air handling units and fans](doubts/6-air-handling-and-fans.md) | 10 | 6 | 32 |
 | 6.6 to 6.12 | [Ventilation: natural ventilation, the ground, and extra ventilation](doubts/6-natural-ventilation-and-ground-ducts.md) | 4 | 1 | 20 |
@@ -87,7 +89,7 @@ Measured: three invented houses in invented weather. base is the house of YEAR.m
 | 8.23 to 8.33 | [Heating and cooling: heat pumps, networks, cooling with the ground, and ceiling fans](doubts/8-heat-pumps-and-other.md) | 24 | 7 | 27 |
 | 9.5 to 9.14 | [Hot water: needs, pipes and tanks](doubts/9-pipes-and-tanks.md) | 3 | 13 | 20 |
 | 9.15 to 9.24 | [Hot water: sun, waste water, and data from tests](doubts/9-solar-and-waste-water.md) | 12 | 2 | 19 |
-| 10.1 to 13.6 | [Lifts, car parks, recovered losses, solar electricity and results](doubts/10-to-13-other-uses-and-results.md) | 6 | 10 | 18 |
+| 10.1 to 13.6 | [Lifts, car parks, recovered losses, solar electricity and results](doubts/10-to-13-other-uses-and-results.md) | 7 | 10 | 17 |
 | 16.1 to 16.11 | [Named products and special systems, 16.1 to 16.11](doubts/16-named-products-1.md) | 18 | – | 34 |
 | 16.12 to 16.24 | [Named products and special systems, 16.12 to 16.24](doubts/16-named-products-2.md) | 20 | 3 | 36 |
 | Annexe II | [Greenhouse gas of the energy](doubts/annexe-ii-greenhouse-gas.md) | – | – | 2 |

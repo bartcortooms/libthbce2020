@@ -41,6 +41,7 @@ NAMED = {
     'ventilation-and-lighting-at-half': hour('17', p_s_vent='0.5', p_s_light='0.5'),
     'half-a-week-of-lifts': hour('3', p_a_mob='0.5'),
     'hot-water-factor-above-one': hour(p_a_ECS='1.2'),
+    'industry-in-its-week-at-half': hour('23', p_a_mob='0.5', p_a_vent='0.5', p_a_light='0.5', p_a_ECS='0.5'),
     'refused-half-a-week-of-occupation': hour('23', p_a_occ='0.5'),
     'refused-half-a-week-of-heating': hour('23', p_a_ch='0.5'),
     'refused-half-an-hour-of-cooling': hour(p_s_fr='0.5'),

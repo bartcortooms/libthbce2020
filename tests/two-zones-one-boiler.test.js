@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { compile, compileDeclaration, declaration, exampleCombi, simulate, simulateZones, siteOf, teachingClimate } from 'libthbce2020'
-import { demandShare, pipesOfTwoZonesHour } from '../dist/method/core/thermal-model/zones-on-one-plant.js'
+import { demandShare, besideOnPipes, pipesOfTwoZonesHour } from '../dist/method/core/thermal-model/zones-on-one-plant.js'
 import { boilerIn, flatsOf, zonesOnOneBoiler } from './flats-fixture.js'
 
 const near = (found, wanted, name, precision = 1e-9) => expect(Math.abs(found - wanted), name).toBeLessThanOrEqual(precision * Math.max(1, Math.abs(wanted)))
@@ -42,8 +42,20 @@ describe('pipes that the circuits of two zones share', () => {
     near(found.insideLossWh, asked * wanted.phi_pertes_vc_dp, 'asked of the boiler inside')
     near(found.outsideLossWh, asked * wanted.phi_pertes_hvc_dp, 'asked of the boiler outside')
     near(found.pumpWh, asked * wanted.W_aux, 'pump')
-    // Eq. 2360 takes the floor area and not the demand.
+    // Eq. 2360 takes the floor that the pipes serve (`Ratsurf` of Eq. 891) and not the demand.
     near(found.warmingWh, area * wanted.phi_pertes_vc_dp, 'heat in the rooms')
+  })
+  it('warm each zone by the floor that they serve, without the rooms of electric heaters (Eqs. 890, 891 and 2360)', () => {
+    // 2 flats of 50 m² with 80 % of their floor on the pipes, and 4 of 75 m² with 90 %: 80 and 270 m² of the 400. Another building on the same plant has 250 m² on it.
+    // 10 m of pipes in the rooms lose 0.5 W/(m·K) from water at (45 + 35) / 2 = 40 °C to air at 20 °C: 100 Wh. The first zone asks a quarter of the heat.
+    const own = { askedWh: 500, lossModulation: 1, flowM3PerHour: 0.5, nominalFlowM3PerHour: 1, residualFlowM3PerHour: 0, departureC: 45, returnC: 35 }, other = zoneHour({ ...own, askedWh: 1500 })
+    const zone = { homes: 2, homesTogether: 10, areaShare: 100 / 650, idle: { heating: 80 / 600, hotWater: 100 / 650 }, inBuilding: { homes: 6, areaShare: 100 / 400, idle: { heating: 80 / 350, hotWater: 100 / 400 } } }
+    const network = homes => ({ ...pipes, homes, heatedLengthM: 10, heatedLinearUWattsPerMK: 0.5 }), beside = { zone, other, carry: { heatingWh: 0, hotWaterWh: 0 }, inBuilding: other }
+    for (const [homes, served] of [[10, 600], [6, 350]]) {
+      const found = pipesOfTwoZonesHour(network(homes), own, besideOnPipes(homes, beside), 5)
+      near(2 * found.warmingWh, 100 * 80 / served, `heat in the rooms, ${homes} flats`)
+      near(2 * found.insideLossWh, 100 / 4, `asked of the plant, ${homes} flats`)
+    }
   })
   it('are compared in enough cases', () => {
     expect(mixed.length).toBeGreaterThan(10)

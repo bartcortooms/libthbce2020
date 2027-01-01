@@ -170,7 +170,7 @@ export async function yearsSideBySide({ studies, declarations, seasons, panels, 
   const networks = declarations.map((study, i) => networksOfHomes(study, areas[i]!)), homesTogether = total(homes), area = total(areas), usesBeside = (i: number) => partners[i] === undefined ? [] : uses[partners[i]]!
   const inBuilding = (i: number) => {
     const partner = partners[i]
-    return buildings === undefined || partner === undefined ? {} : { inBuilding: { homes: homes[i]! + homes[partner]!, areaShare: areas[i]! / (areas[i]! + areas[partner]!) } }
+    return buildings === undefined || partner === undefined ? {} : { inBuilding: { homes: homes[i]! + homes[partner]!, areaShare: areas[i]! / (areas[i]! + areas[partner]!), idle: idleSharesOf(networks[i]!, floorTogether([networks[i]!, networks[partner]!])) } }
   }
   const year = async ({ onProgress, ...asked }: SimulationOptions) => {
     const season = seasonsTogether(seasons, cooledWith(declarations, seasons)), besides = studies.map((_, i): BesideOthers =>

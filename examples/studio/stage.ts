@@ -1,6 +1,6 @@
 // The large picture: the chosen figure seen as a year, as three days or as one hour. The sum under it leads to the
 // figure, and the band of the year under both says when.
-import { buildingWords, holdsNoHomes, lacksCepHere, noCepOfUses, noYearHere } from './offices.ts'
+import { buildingWords, heldWithoutHomes, lacksCepHere, noCepOfUses, noYearHere } from './offices.ts'
 import { withoutHomes } from './use-words.ts'
 import { notCalculated, wholeOf } from './home-words.ts'
 import { columnsNow } from './comparison.ts'
@@ -158,7 +158,7 @@ function judgesHere() {
     L('Le ', ''),
     h('b', names()[key].short),
     ' ',
-    judges(holdsNoHomes(state.inputs))[key].join(''),
+    judges(heldWithoutHomes(state.inputs))[key].join(''),
     '.'
   )
 }

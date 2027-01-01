@@ -69,7 +69,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Doubt:** high: another passage in force says otherwise about the same thing, and at most one says what we follow.
 
-**Effect:** Cep +1.32 on 81; Cep with a heat pump for hot water +1.32 on 55; Cep of a cooled home +1.34 on 88; Cep of flats +0.78 on 89. No change in Cep with a stove and solar hot water, DH with a stove and solar hot water, DH of a cooled home, Cep with a tank for the heating, DH with a tank for the heating, DH of flats, DH of the second group of flats.
+**Effect:** Cep +1.32 on 81; Cep with a heat pump for hot water +1.32 on 55; Cep of a cooled home +1.34 on 88; Cep of flats +0.78 on 89. No change in Cep with a stove and solar hot water, DH with a stove and solar hot water, DH of a cooled home, Cep with a tank for the heating, DH with a tank for the heating, DH of flats, DH of the second group of flats. Measured with cooling-pipes-between-groups 0.1.0, pipes-between-groups 0.3.2, which has changed since.
 
 **Changes together** (`average-or-departure-temperature-of-a-network` in questions.yaml):
 
@@ -394,7 +394,7 @@ The effect is 1% of a yearly result or more in at least one building. The larges
 
 **Doubt:** medium: one passage in force says otherwise about the same thing, two or more say what we follow.
 
-**Effect:** Bbio of an office −0.19 on 91; DH of an office −24 on 420; Cep of an office −0.21 on 66. No change in Bbio, Cep, Cep with a heat pump for hot water, DH, Cep with a stove and solar hot water, DH with a stove and solar hot water.
+**Effect:** Bbio of an office −0.19 on 91; DH of an office −24 on 420; Cep of an office −0.21 on 66. No change in Bbio, Cep, Cep with a heat pump for hot water, DH, Cep with a stove and solar hot water, DH with a stove and solar hot water. Measured with occupancy-for-shutters 0.1.4, which has changed since.
 
 **Where:** [Whether an empty zone counts as empty by day or by night](../components/occupancy-for-shutters.yaml), `words-or-loops` = `words`.
 
