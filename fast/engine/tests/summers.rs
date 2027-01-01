@@ -2,7 +2,7 @@
 //! calculated with the program of the specification. Everything goes in as numbers, by the layout of `flat_building_dh.rs`.
 
 mod common;
-use common::{a_network_for_each, boilers_for_the_hot_water, air_unit_rooms, air_units, block_boiler, block_generation, home_with, home_with_a_boiler, home_with_a_heat_pump, hot_weather, joined, list, listed, near, num, one_machine_for_air_and_water, read, second_heaters, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
+use common::{a_network_for_each, boilers_for_the_hot_water, air_unit_rooms, air_units, block_boiler, block_generation, home_with, home_with_a_boiler, home_with_a_heat_pump, home_with_little_water, hot_weather, joined, list, listed, near, num, one_machine_for_air_and_water, read, second_heaters, room_kinds, small_tank_and_radiators, split_unit, two_kinds_of_water_heater, warm_floor_and_electric_heaters, warm_pipes, work_unit, Kinds, Numbers, OneHome, AIR_UNITS, CANTEEN_ROOMS, FLOOR, FLOOR_AIR, OFFICE_ROOMS, SCHOOL_ROOMS, SPORTS_ROOMS};
 use thbce::flat_dh::LOOK_DH;
 use thbce::{flat::Desk, flat_building_dh::VERSION, json::Json, pipes::{tap_correction, Bath}, schedule};
 
@@ -734,6 +734,72 @@ fn one_home_on_a_shared_generation() {
         assert_eq!(b[7..12], a[7..12]);
         assert!(b[0] > c[0] + 1.0 && c[0] > 100.0);
     }
+}
+
+/// The summer of `year/house-buffer.json`: a buffer tank inside, kept warm all year, makes the rooms warmer. Once with its heat pump, as equipment of the home and as a generation, and once with a heater that is not described.
+#[test]
+fn a_buffer_tank_in_summer() {
+    let mut s = site();
+    let emitter = [0.7, 0.5, 0.2, 1.8, 0.0, 1.0];
+    // The electric tank for the hot water of that year.
+    let water = [0.0, 774.2, 774.2, 53.0, 1163.0 * 7.5 * std::f64::consts::PI * 0.007 * 0.007 * 3.0, 0.0, 1.0, 1.0, 0.0, 0.0, 200.0, 1.4, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 2000.0];
+    let pipes = [2.0, 2.0, 2.0, 50.0, 42.0, 8.0, 20.0, 15.0, -9.5, 0.55, 0.05, 30.0, 40.0, 0.25, 0.0, 0.0, 1.0];
+    let machine = common::heat_pump(2).0;
+    let described = joined(&[&water, &[7.0, 1.0, 1.0], &pipes, &[1.0, 0.0], &machine, &[0.0, 1.0, 1.0, 0.0], &common::BUFFER]);
+    let only_the_tank = joined(&[&water, &[8.0, 1.0, 0.0], &common::BUFFER]);
+    let [a, b] = [&described, &only_the_tank].map(|own| s.run(&house_with(&s, &known_house(), &emitter, own, &[]))[0]);
+    println!("a buffer tank in summer: {a} and {b}");
+    near(a, 480.651, 1e-3);
+    near(b, a, 1e-9);
+
+    // The heat pump that also makes the hot water, for a floor and radiators on circuits of their own, in two ways.
+    let plain = home_with_a_heat_pump();
+    let circuits = common::floor_and_radiators(0.4);
+    let home = common::home_with_a_buffer(&plain, &circuits, Some(&common::BUFFER));
+    let v = house_with(&s, &known_house(), &emitter, &home.own, &[]);
+    let own = joined(&[&[1.0, 1.0], &home.own]);
+    let at = v.windows(own.len()).position(|x| x == own).unwrap();
+    let mut shared = v.clone();
+    shared.splice(at..at + own.len(), joined(&[&[4.0, 1.0, circuits[1].0 * emitter[5]], &circuits[1].1, &[0.0, 0.0], &home.taps, &[1.0], &circuits[0].1]));
+    shared.extend(joined(&[&[0.0], &home.generation]));
+    let [without, a, b] = [&house_with(&s, &known_house(), &emitter, &plain.own, &[]), &v, &shared].map(|v| s.run(v)[0]);
+    println!("beside a tank for hot water: {without}, and with a buffer tank {a} and {b}");
+    near(a, b, 1e-9);
+    assert!(a > without + 5.0);
+
+    // On probes in the ground, whose water also cools the floor: that cold goes past the buffer tank. Here the tank stands outside and rests in summer, so nothing of it reaches the rooms, and what the floor does is the same.
+    s.rules = s.desk.rules("specification,tank-thermostat.days-without-hot-water=switched-off").unwrap();
+    let probes = |own: &[f64], floor: bool| {
+        let cold: &[f64] = if floor { &[1.0, 18.0, 16.0, 300.0, 230.0, 0.9, 0.1, 800.0, 1.0, 26.0, 3.0, 2.0] } else { &[0.0] };
+        joined(&[&[1.0, 8.0, 14.0, 2.0, 0.1, 100.0, 5.0, 1.0, 50.0], cold, &own[1..]])
+    };
+    let at = home.own.len() - common::BUFFER.len() - 2;
+    let mut outside = home.own.clone();
+    outside[at..at + 2].copy_from_slice(&[0.0, 1.0]);
+    let [warm, cooled, buffered] = [probes(&plain.own, false), probes(&plain.own, true), probes(&outside, true)].map(|own| s.run(&house_with(&s, &known_house(), &emitter, &own, &[]))[0]);
+    println!("on probes {warm}, with a cooled floor {cooled}, and with a buffer tank too {buffered}");
+    assert!(warm > cooled + 50.0);
+    near(buffered, cooled, 0.01 * (warm - cooled));
+}
+
+/// Water above 100 °C as in `energy.rs`: the year goes on, and its last number counts these hours.
+#[test]
+fn heating_water_above_100_degrees() {
+    let mut s = site();
+    let emitter = [0.95, 0.5, 0.0, 0.4, 0.0, 1.0];
+    let home = home_with_little_water(0.02);
+    let v = house_with(&s, &known_house(), &emitter, &home.own, &[]);
+    let own = joined(&[&[1.0, 1.0], &home.own]);
+    let at = v.windows(own.len()).position(|x| x == own).unwrap();
+    let mut shared = v.clone();
+    shared.splice(at..at + own.len(), joined(&[&[0.0], &home.taps, &[1.0], &home.pipes]));
+    shared.extend(joined(&[&[0.0], &home.generation]));
+    let (a, b) = (s.run(&v), s.run(&shared));
+    println!("summer with water above 100 °C: {a:?} {b:?}");
+    near(b[0], a[0], 1e-9);
+    assert!(*a.last().unwrap() > 10.0 && a.last() == b.last());
+    // One number for the only group behind the two for the building, its seven and the three of its system.
+    assert_eq!(a.len(), 2 + 7 + 3 + 1);
 }
 
 /// Half of the home has a heat pump and the other half a gas boiler: as its own equipment, and as two generations, of which one heats a part of the group. Then the share of losses of `energy.rs`.

@@ -212,6 +212,15 @@ impl Tank {
         Ok(self)
     }
 
+    /// A second tank stands behind it.
+    pub fn in_two(&self) -> bool {
+        self.behind.is_some()
+    }
+    /// A second heater works in this tank itself.
+    pub fn has_element(&self) -> bool {
+        self.element.is_some()
+    }
+
     /// The tank from which the hot water leaves.
     pub fn last(&self) -> &Tank {
         self.behind.as_ref().map_or(self, |b| &b.0)
@@ -268,6 +277,57 @@ impl Tank {
             self.pass(v, z_in, z_p, theta_in);
         }
         q
+    }
+
+    /// The same with `tank-draw-with-a-separate-backup` (pp. 1106 to 1108), for a tank whose water a heater behind it warms further: lukewarm water leaves too, as much as would do at `theta_need`, and then the draw ends.
+    pub fn draw_before_a_heater(&mut self, mut q: f64, z_p: usize, z_in: usize, theta_need: f64, theta_in: f64) -> f64 {
+        let (passes, most) = self.passes();
+        for _ in 0..passes {
+            let top = self.last().now[z_p];
+            if q == 0.0 || top <= theta_in {
+                break;
+            }
+            let v = (q / (C_W * (top.max(theta_need) - theta_in))).min(most);
+            q -= C_W * v * (top - theta_in);
+            if q.abs() <= 1e-9 {
+                q = 0.0;
+            }
+            self.pass(v, z_in, z_p, theta_in);
+            if top < theta_need {
+                break;
+            }
+        }
+        q
+    }
+
+    /// Component `tank-warmed-through-pipes` (pp. 1097 to 1099): what each zone gets of `q` Wh if the heater takes water from the bottom and sends it into the top at the setpoint. For `end`, which takes the losses off.
+    pub fn through_pipes(&self, q: f64) -> [f64; 4] {
+        let sent = self.data.setpoint;
+        let cooled = [0, 1, 2, 3].map(|k| self.now[k] - self.lost[k] / self.c_z);
+        let (mut t, mut left) = (cooled, q);
+        for _ in 0..4 {
+            if !(left > 0.0 && t[0] < sent) {
+                break;
+            }
+            // The water that leaves gets warmer with each zone (reading volume-after-a-whole-zone).
+            let v = (left / (C_W * (sent - t[0]))).min(self.v_z);
+            left -= C_W * v * (sent - t[0]);
+            for k in 0..4 {
+                let above = if k == 3 { sent } else { t[k + 1] };
+                t[k] = (v * above + (self.v_z - v) * t[k]) / self.v_z;
+            }
+        }
+        [0, 1, 2, 3].map(|k| self.c_z * (t[k] - cooled[k]))
+    }
+
+    /// Its elements rest in this hour, whatever their thermostats say.
+    pub fn elements_rest(&mut self) {
+        if let Some((_, _, on)) = &mut self.element {
+            *on = false;
+        }
+        if let Some((second, _)) = &mut self.behind {
+            second.elements_rest();
+        }
     }
 
     /// The passes that follow find the same tank, but for the mixing.

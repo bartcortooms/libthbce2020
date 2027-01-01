@@ -79,6 +79,8 @@ pub struct CepAnswer {
     pub panels: [f64; 2],
     /// The tank stayed below 55 °C for more than a week (AMB-290).
     pub cold_tank: bool,
+    /// Hours with water in the pipes that `room::extreme` names.
+    pub hours_extreme: u32,
 }
 
 impl Place {
@@ -161,7 +163,8 @@ impl Place {
         if too_small && !goes_on {
             return Err("hot water: the tank stays below 55 °C for more than 168 hours".into());
         }
-        answer.cold_tank = too_small;
+        answer.cold_tank = too_small || plant.cold_buffer();
+        answer.hours_extreme = plant.counts.hours_extreme;
         Ok(answer)
     }
 }
@@ -181,6 +184,10 @@ impl Desk {
         })?;
         let mut v = [&a.used[..], &a.bought, &a.gas, &a.panels, &[a.cold_tank as u8 as f64]].concat();
         v.append(&mut hours);
+        // Only if it happens, as the last number.
+        if a.hours_extreme > 0 {
+            v.push(a.hours_extreme as f64);
+        }
         Ok(v)
     }
 }
