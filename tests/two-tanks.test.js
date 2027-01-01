@@ -1,6 +1,7 @@
 // AMB-282: gas boilers that warm a second tank behind that of shared heat pumps (Annexe III §9.14, type 2, Table 291, pp. 1155–1163). All values are invented.
 import { beforeAll, describe, expect, it } from 'vitest'
 import { compile, compileDeclaration, declaration, exampleHouse, simulate, simulateZones, siteOf, teachingClimate, withEnergyProfile } from 'libthbce2020'
+import { loadFast } from '../fast/index.js'
 import { addBoilerBehind, flatsOf, pumpIn, zonesOnOneHeatPump } from './flats-fixture.js'
 import { twoTanksByHand } from './tank-by-hand.js'
 
@@ -33,9 +34,10 @@ function flats (own) {
 }
 
 describe('a second tank with a gas boiler behind the tank of a heat pump, for four flats', () => {
+  const study = flats()
   let report, hours
   beforeAll(async () => {
-    report = await simulate(flats(), { hours: 'all' })
+    report = await simulate(study, { hours: 'all' })
     expect([report.dh.status, report.cep.status, report.cepNr.status]).toEqual(['computed', 'computed', 'computed'])
     hours = report.hours.energy
   }, 60000)
@@ -55,6 +57,13 @@ describe('a second tank with a gas boiler behind the tank of a heat pump, for fo
       if (first > 0 && last > 0) seen.both++
     }
     for (const [kind, count] of Object.entries(seen)) expect(count, kind).toBeGreaterThan(100)
+  })
+
+  // The fast calculation leaves out what the boiler uses at rest while the heating restarts (p. 670), and the library counts it (AMB-081).
+  it('has the same DH and nearly the same Cep in the fast calculation', async () => {
+    const fast = await loadFast()
+    near(fast.dh(study).dh, report.dh.value, 'DH', 1e-8)
+    near(fast.cep(study).cep, report.cep.value, 'Cep', 2e-3)
   })
 
   it('counts the gas once in Cep', () => {

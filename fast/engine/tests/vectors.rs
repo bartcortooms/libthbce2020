@@ -1172,8 +1172,8 @@ fn tank_hours(w: &str) -> TankHours {
 }
 
 fn thermostat(g: &G, r: &Rules) -> Out {
-    let inside = g.w("type_prod_stockage") == "backup-inside";
-    only(inside || g.w("type_prod_stockage") == "base-only", "a second tank, a separate heater or a night control")?;
+    let (inside, second) = (g.w("type_prod_stockage") == "backup-inside", g.w("type_prod_stockage") == "second-tank");
+    only(inside || second || g.w("type_prod_stockage") == "base-only", "a separate heater or a night control")?;
     let h = if g.w("Statut_dtheta") == "entered" { g.n("dtheta_base") } else { 2.0 };
     let z = g.n("z_reg_base") as usize;
     if !(g.n("V_z") > 0.0 && (1..=4).contains(&z) && (0.0..=20.0).contains(&h)) {
@@ -1183,6 +1183,9 @@ fn thermostat(g: &G, r: &Rules) -> Out {
     if inside {
         t = t.with_element(Element { hours: TankHours::Permanent, hysteresis: 0.0, sensor: 1, zone: 1, power: 1.0 })?;
     }
+    if second {
+        t = t.with_second(with_an_element(tank(100.0, Insulation::Certified(0.0), TankRow::Other, 100.0))?)?;
+    }
     t.data.hours = tank_hours(g.w("type_gest_base"));
     t.now = four(g, "theta_b", "_drawn");
     t.lost = four(g, "phi_pertes_", "");
@@ -1191,10 +1194,45 @@ fn thermostat(g: &G, r: &Rules) -> Out {
     Ok(vec![("Q_req_sto_base", v(t.asked(r, (g.n("hleg") as u8) % 24)))])
 }
 
+fn with_an_element(t: Tank) -> Result<Tank, String> {
+    t.with_element(Element { hours: TankHours::Permanent, hysteresis: 0.0, sensor: 1, zone: 1, power: 1.0 })
+}
+
+/// One pass through two tanks, with a first tank whose top is warmer than its rest, so that no zones mix.
+fn in_series(g: &G, r: &Rules) -> Out {
+    only(g.w("service") == "hot-water", "tanks for the heating")?;
+    let (least, litres, enters) = (g.n("V_z_min"), g.n("V_p"), g.n("theta_entrant"));
+    only(least > 0.0 && (0.0..=least).contains(&litres), "a pass that is too large")?;
+    let top = g.n("theta_b4_principal");
+    only(top >= enters, "a first tank that is colder than the water that enters")?;
+    let mut t = tank(4.0 * least, Insulation::Certified(0.0), TankRow::Other, 200.0).with_second(with_an_element(tank(4.0 * least, Insulation::Certified(0.0), TankRow::Other, 200.0))?)?;
+    t.now = [enters, enters, enters, top];
+    // The second tank keeps its 50 °C, so its zone 1 shows the water that came.
+    let q = C_W * litres * (50.0 - enters);
+    only(q > 0.0, "nothing drawn, or water of 50 °C")?;
+    t.draw(r, q, 3, 0, enters, enters);
+    let in_first = t.now.iter().sum::<f64>() - 3.0 * enters - top;
+    let came = 50.0 + (t.last().now.iter().sum::<f64>() - 200.0) * least / litres;
+    Ok(vec![("theta_entrant_secondaire", v(came)), ("Q_transfert", v(-in_first * C_W * least))])
+}
+
+fn passes(g: &G, _: &Rules) -> Out {
+    let kind = g.w("type_prod_stockage");
+    only(kind != "backup-inside" || g.n("f_aux") == 0.5, "zones of two sizes")?;
+    if !(g.n("V_tot") > 0.0 && (kind != "second-tank" || g.n("V_tot_secondaire") > 0.0)) {
+        return Err(Refused("no tank".into()));
+    }
+    let mut t = tank(g.n("V_tot"), Insulation::Certified(0.0), TankRow::Other, 100.0);
+    if kind == "second-tank" {
+        t = t.with_second(with_an_element(tank(g.n("V_tot_secondaire"), Insulation::Certified(0.0), TankRow::Other, 100.0))?)?;
+    }
+    Ok(vec![("V_z_min", v(t.passes().1)), ("Nb_iter_vp", v(t.passes().0 as f64))])
+}
+
 /// The heat of an element without a limit is what its thermostat asks. It had the temperature of `theta_reg_1` an hour before, so its
 /// first reading is made in an hour that only passes.
 fn element_thermostat(g: &G, r: &Rules) -> Out {
-    only(g.w("type_prod_stockage") == "backup-inside", "a second tank")?;
+    let second = g.w("type_prod_stockage") == "second-tank";
     let v4 = [1, 2, 3, 4].map(|k| g.n(&format!("V_{k}")));
     only(v4.iter().all(|x| *x == v4[0]), "zones of different size")?;
     let now = four(g, "theta_b", "_base");
@@ -1212,6 +1250,11 @@ fn element_thermostat(g: &G, r: &Rules) -> Out {
     t.drawn = drawn;
     t.asked(r, hour);
     t.now = now;
+    if second {
+        // The losses of a second tank count, and they leave with its heat.
+        t.lost = four(g, "phi_pertes_", "");
+        t = tank(4.0 * v4[0], Insulation::Certified(0.0), TankRow::Other, 1000.0).with_second(t)?;
+    }
     Ok(vec![("Q_req_sto_ap", v(t.end([0.0; 4])))])
 }
 
@@ -1236,23 +1279,26 @@ fn exchanger(g: &G, r: &Rules) -> Out {
 }
 
 fn boiler_data(g: &G, _: &Rules) -> Out {
-    let fuel = match g.w("type_combustible") { "natural-gas" => Fuel::NaturalGas, "lpg" => Fuel::Lpg, "oil" | "fuel-oil" => Fuel::Oil, w => return Err(Skip(format!("fuel {w}"))) };
+    let fuel = match g.w("type_combustible") { "natural-gas" => Fuel::NaturalGas, "lpg" => Fuel::Lpg, "oil" | "fuel-oil" => Fuel::Oil, "logs" => Fuel::Logs, "pellets" => Fuel::Pellets, "chips" => Fuel::Chips, "pellets-or-chips" => Fuel::Pellets, w => return Err(Skip(format!("fuel {w}"))) };
+    let loading = match g.w("alim_bois") { "manual-natural-draught" => Loading::ByHand, "manual-fan" => Loading::ByHandWithFan, "automatic-natural-draught" => Loading::ByItself, _ => Loading::ByItselfWithFan };
     let e = |k: &str| match g.w(&format!("statut_{k}")) { "default" => Ok(Efficiency::Default), "certified" => Ok(Efficiency::Certified(g.n(&format!("{k}_saisi")))), "justified" | "tested" => Ok(Efficiency::Tested(g.n(&format!("{k}_saisi")))), "declared" => Ok(Efficiency::Declared(g.n(&format!("{k}_saisi")))), w => Err(Skip(format!("proof {w}"))) };
     let o = |k: &str| (g.w(&format!("statut_{k}")) != "default").then(|| g.n(&format!("{k}_saisi")));
-    let b = boiler(&BoilerData { kind: BoilerKind::Condensing, fuel, p_nom: g.n("P_ngen"), p_int: g.n("P_int"), r_nom: e("R_pn")?, r_int: e("R_pint")?, q_po_30: o("Q_po_30"), w_rest: o("Wveille"), w_nom: o("Waux_nom"), w_int: o("Waux_int"), flue: Flue::Fan })?;
+    let b = boiler(&BoilerData { kind: if fuel.is_wood() { BoilerKind::Wood } else { BoilerKind::Condensing }, fuel, loading, p_nom: g.n("P_ngen"), p_int: g.n("P_int"), r_nom: e("R_pn")?, r_int: e("R_pint")?, q_po_30: o("Q_po_30"), w_rest: o("Wveille"), w_nom: o("Waux_nom"), w_int: o("Waux_int"), flue: Flue::Fan })?;
     Ok(vec![("PCSI", v(b.pcsi)), ("R_pn", v(b.r_nom)), ("R_pint", v(b.r_int)), ("Q_po_30", v(b.q_po_30)), ("Wveille", v(b.w_rest)), ("Waux_nom", v(b.w_nom)), ("Waux_int", v(b.w_int))])
 }
 
 fn boiler_hour(g: &G, _: &Rules) -> Out {
-    let kind = match g.w("type_chaudiere") { "condensing" => BoilerKind::Condensing, "classic" | "standard" | "ordinary" => BoilerKind::Classic, w => return Err(Skip(format!("boiler {w}"))) };
+    let kind = match g.w("type_chaudiere") { "condensing" => BoilerKind::Condensing, "classic" | "standard" | "ordinary" => BoilerKind::Classic, "wood" => BoilerKind::Wood, w => return Err(Skip(format!("boiler {w}"))) };
     only(g.n("R_dim") == 1.0, "several boilers")?;
     only(g.b("id_encl") || g.w("id_fougen") == "hot-water" || g.w("id_fougen") == "heating", "a boiler that is not called")?;
     only(g.n("id_encl") == 1.0, "a boiler that is not called")?;
-    let fuel = match g.n("PCSI") { 1.11 => Fuel::NaturalGas, 1.09 => Fuel::Lpg, 1.07 => Fuel::Oil, _ => return Err(Skip("fuel".into())) };
+    // The vectors also have a wood boiler with the heating value of gas, and the reverse: the component takes any.
+    let fuel = if kind == BoilerKind::Wood { Fuel::Pellets } else { Fuel::NaturalGas };
     let flue = match g.w("id_pertes_parois") { "no-fan" => Flue::NoFan, "fan" => Flue::Fan, _ => Flue::Damper };
-    let b = boiler(&BoilerData { kind, fuel, p_nom: g.n("P_ngen"), p_int: g.n("P_int"), r_nom: Efficiency::Certified(g.n("R_pn")), r_int: Efficiency::Certified(g.n("R_pint")), q_po_30: Some(g.n("Q_po_30")), w_rest: Some(g.n("Wveille")), w_nom: Some(g.n("Waux_nom")), w_int: Some(g.n("Waux_int")), flue })?;
+    let mut b = boiler(&BoilerData { kind, fuel, loading: Loading::ByHand, p_nom: g.n("P_ngen"), p_int: g.n("P_int"), r_nom: Efficiency::Certified(g.n("R_pn")), r_int: Efficiency::Certified(g.n("R_pint")), q_po_30: Some(g.n("Q_po_30")), w_rest: Some(g.n("Wveille")), w_nom: Some(g.n("Waux_nom")), w_int: Some(g.n("Waux_int")), flue })?;
+    b.pcsi = g.n("PCSI");
     let both = g.w("id_fougen");
-    let i = BoilerInput { heats: both != "hot-water", makes_water: both != "heating", q_req_ecs: g.n("Q_req_ecs"), q_req_ch: g.n("Q_req_ch"), theta_ecs: g.n("theta_aval_ecs"), theta_ch: g.n("theta_aval_ch"), theta_amb: g.n("theta_amb"), aut_ch: g.b("Aut_ch"), inside: g.b("id_pos_gen"), full_load: false, one_line: false };
+    let i = BoilerInput { heats: both != "hot-water", makes_water: both != "heating", q_req_ecs: g.n("Q_req_ecs"), q_req_ch: g.n("Q_req_ch"), theta_ecs: g.n("theta_aval_ecs"), theta_ch: g.n("theta_aval_ch"), theta_amb: g.n("theta_amb"), aut_ch: g.b("Aut_ch"), inside: g.b("id_pos_gen"), full_load: false, one_line: false, loss_at_70: false };
     if i.q_req_ecs < 0.0 || i.q_req_ch < 0.0 {
         return Err(Refused("the engine never asks this".into()));
     }
@@ -1692,6 +1738,34 @@ fn cold_demand(g: &G, _: &Rules) -> Out {
     Ok(vec![("Q_req_tot_sr_fr", v(q)), ("Q_req_tot_ar_fr", v(q + rest)), ("theta_dist_fr", v(coldest)), ("theta_aval_fr", v(theta))])
 }
 
+/// The group of the case is one building, and all others are another. Each network gives them its part and the rest.
+fn demand_shares(g: &G, _: &Rules) -> Out {
+    let sign = if g.w("id_fonction") == "cooling" { -1.0 } else { 1.0 };
+    let (q, area, part) = (g.l("Q_sys"), g.l("A_dess"), g.l("Rat_bes_dp_gr"));
+    if q.iter().any(|q| sign * q < 0.0) || area.iter().any(|a| *a < 0.0) || !(area.iter().sum::<f64>() > 0.0) || part.iter().any(|p| !(0.0..=1.000000001).contains(p)) {
+        return Err(Refused("a demand, an area or a share".into()));
+    }
+    let mut s = thbce::buildings::Shares::new(2);
+    for (k, part) in part.iter().enumerate() {
+        s.add(0, sign * q[k], area[k], *part);
+        s.add(1, sign * q[k], area[k], 1.0 - part);
+    }
+    let all: f64 = q.iter().map(|q| sign * q).sum();
+    Ok(vec![("Rat_bes", v(s.of(0))), ("Q_req_gr", v(all * s.of(0)))])
+}
+/// The panels of a building and those on the plot. Electricity made together with heat is not in the engine.
+fn own_of_a_building(g: &G, _: &Rules) -> Out {
+    let sum = |k: &str| g.l(k).iter().sum::<f64>();
+    only(sum("Q_ef_prelec") == 0.0, "electricity made together with heat")?;
+    if ["W_elec_cons", "P_ond", "P_ond_projet", "W_elec_tous_usages_autre"].iter().any(|k| g.l(k).iter().any(|x| *x < 0.0)) {
+        return Err(Refused("electricity below 0".into()));
+    }
+    let used = sum("W_elec_cons");
+    let [made, own] = thbce::buildings::own_electricity(used, sum("P_ond"), sum("P_ond_projet"), used + sum("W_elec_tous_usages_autre"));
+    let share = if used > 0.0 { own / used } else { 0.0 };
+    Ok(vec![("E_elec_prod_PV", v(made)), ("E_elec_prod_AC", v(own)), ("W_elec_IMP", g.l("W_elec_cons").iter().map(|w| w * (1.0 - share)).collect())])
+}
+
 #[test]
 fn vectors() {
     type A = fn(&G, &Rules) -> Out;
@@ -1704,12 +1778,12 @@ fn vectors() {
         ("equivalent-emitter-of-a-group", emitter), ("hot-water-taps", taps), ("hot-water-needs", water), ("hot-water-pipes-of-a-group", tap_pipes), ("restart-of-heating", again),
         ("temperatures-of-the-heating-pipes", heating_water), ("losses-of-the-heating-pipes", heating_losses), ("pipes-between-groups", shared), ("temperature-of-a-generation", gen_temperature),
         ("heat-pump-performance-table", table), ("cooling-machine-performance-table", cold_table), ("heat-pump-part-load-data", part), ("heat-pump-in-an-hour", hour_of_pump), ("heat-pump-hot-water-before-heating", water_first),
-        ("tank-losses", losses), ("tank-draw", draw), ("tank-zones", zones), ("tank-thermostat", thermostat), ("tank-thermostat-of-a-backup", element_thermostat), ("tank-temperature-at-the-exchanger", at_exchanger), ("exchanger-of-a-tank-heater", exchanger),
+        ("tank-losses", losses), ("tank-draw", draw), ("tank-zones", zones), ("tank-thermostat", thermostat), ("tank-thermostat-of-a-backup", element_thermostat), ("two-tanks-in-series", in_series), ("passes-of-a-tank", passes), ("tank-temperature-at-the-exchanger", at_exchanger), ("exchanger-of-a-tank-heater", exchanger),
         ("boiler-performance", boiler_data), ("combustion-boiler", boiler_hour), ("district-network-substation", substation), ("air-around-the-generation", around), ("cooling-lump-sum", lump), ("comfort-gaps", gaps), ("heat-moved-between-rooms", between_rooms), ("fans-of-the-emitters", local_fans), ("cooling-pipes-between-groups", shared_cold), ("cooling-pipes-between-groups", shared_cold_water), ("losses-of-the-shared-cooling-pipes", shared_cold_losses), ("losses-of-the-cooling-pipes", cold_losses), ("demand-on-a-machine-that-cools", cold_machine),
         ("heat-pump-ground-water-exchanger", ground_water_exchanger), ("heat-pump-water-source", water_source), ("heat-pump-source-pumps", source_pumps), ("source-electricity-by-use", source_by_use), ("demand-and-temperature-for-cooling", gen_cold_air), ("winter-treatment-of-an-air-unit", winter_coil), ("precooling-coil-of-an-air-unit", summer_coil), ("fresh-air-of-an-air-handling-unit", unit_fresh_air), ("active-supply-air-of-an-air-handling-unit", active_air), ("active-coils-of-an-air-handling-unit", active_coils), ("temperatures-of-the-cooling-pipes", cooling_water), ("demand-and-temperature-for-cooling", cold_demand), ("ceiling-fans", ceiling_fans), ("ventilation-flows-outside-homes", flows_of_other_uses), ("balanced-ventilation-flows", flows_of_homes), ("ducts-for-extra-ventilation", extra_ducts),
         ("evaporative-cooler-of-an-air-unit", evaporative_cooler), ("cooling-season-of-an-air-unit", unit_season), ("flows-of-an-air-handling-unit", steered_flows), ("fans-of-an-air-handling-unit", steered_fans),
         ("extra-ventilation", extra), ("airing-flow-outside-homes", airing_by_hand), ("ventilation-by-opening-windows", aired_by_hand), ("flows-of-a-balanced-ventilation-unit", unit_flows), ("stale-air-of-an-air-unit", unit_stale), ("exchanger-of-an-air-unit", unit_exchanger),
-        ("supply-fan-of-an-air-unit", unit_fan), ("supply-ducts-of-an-air-unit", unit_ducts), ("losses-of-the-shared-heating-pipes", shared_losses), ("hot-water-pipes-between-groups", shared_taps), ("light-of-common-parts", mobility_light), ("lifts", a_lift), ("car-park-light", park_light), ("car-park-fans", park_fans), ("outdoor-climate", outdoor), ("running-mean-outdoor-temperature", running), ("adaptive-comfort-period", period),
+        ("supply-fan-of-an-air-unit", unit_fan), ("supply-ducts-of-an-air-unit", unit_ducts), ("losses-of-the-shared-heating-pipes", shared_losses), ("hot-water-pipes-between-groups", shared_taps), ("demand-shares-of-a-generation", demand_shares), ("own-electricity-of-a-building", own_of_a_building), ("light-of-common-parts", mobility_light), ("lifts", a_lift), ("car-park-light", park_light), ("car-park-fans", park_fans), ("outdoor-climate", outdoor), ("running-mean-outdoor-temperature", running), ("adaptive-comfort-period", period),
     ];
     let only_one = std::env::var("ONLY").ok();
     let (mut right, mut wrong, mut values, mut lax, mut left) = (0, 0, 0, 0, 0);

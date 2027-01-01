@@ -83,12 +83,12 @@ export const supportedCep = {
   ROOM_DAYLIGHT_DIVIDED_TWICE: 'bridge',
   MEETING_ROOM_AT_500_LUX: 'bridge',
   NO_HALL_LIGHT: 'engine',
-  TANK_REFILLED_COLD: 'changes nothing: hot water that runs round is refused (EQUIPMENT)',
+  TANK_REFILLED_COLD: 'changes nothing: hot water that runs round behind a heat pump is refused (RULE), and in a home of its own always (EQUIPMENT)',
   HOT_WATER_TIME_PER_MACHINE: 'bridge',
   CAR_PARK_DETECTED_ALL_DAY: 'bridge',
   GAS_HEATER_WITHOUT_DEFAULT_LOSS: 'bridge',
-  WOOD_BOILER_LOSS_OF_2012: 'changes nothing: a wood boiler is refused (EQUIPMENT)',
-  DRAW_BY_THE_SECOND_TANK: 'changes nothing: a second tank is refused (EQUIPMENT)'
+  WOOD_BOILER_LOSS_OF_2012: 'changes nothing: a wood boiler with the default loss is refused (RULE)',
+  DRAW_BY_THE_SECOND_TANK: 'changes nothing: a second tank for which it matters is refused (RULE)'
 }
 const dh = 'only in DH'
 const cep = 'only in Cep', year = 'only in DH and Cep'

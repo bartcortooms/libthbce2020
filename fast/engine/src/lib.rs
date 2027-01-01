@@ -11,6 +11,7 @@ pub mod balanced;
 pub mod bbio;
 pub mod beside;
 pub mod boiler;
+pub mod buildings;
 pub mod calendar;
 pub mod climate;
 pub mod common_parts;

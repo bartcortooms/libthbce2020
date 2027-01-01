@@ -1,6 +1,7 @@
 // AMB-227: a gas boiler as the second heater behind a shared heat pump, in its tank and for the rooms (Annexe III §§8.17, 8.19 and 9.14). All values are invented.
 import { beforeAll, describe, expect, it } from 'vitest'
 import { compile, compileDeclaration, declaration, exampleGroundSource, exampleHouse, simulate, simulateZones, siteOf, teachingClimate, withEnergyProfile } from 'libthbce2020'
+import { loadFast } from '../fast/index.js'
 import { calculateSharedAirWaterHeatPumpHour, prepareSharedAirWaterHeatPump, sampleSharedEcsFullLoadPoint } from '../dist/method/core/generation/shared-air-water-heat-pump.js'
 import { residentialThCScenario } from '../dist/method/simulation/thc-hourly-controls.js'
 import { addBoilerBehind, flatsOf, pumpIn, zonesOnOneHeatPump } from './flats-fixture.js'
@@ -66,9 +67,10 @@ function boilerByHand ({ season, restarts, airC, tankWh, tankC, roomsWh, roomsC,
 }
 
 describe('a gas boiler behind two heat pumps and two tanks, for four flats', () => {
-  let report, hours, product
+  let report, hours, product, study
   beforeAll(async () => {
-    report = await simulate(flats(pump => { small(pump, { machines: 2, tanks: 2 }); product = pump.system.heatPump }), { hours: 'all' })
+    study = flats(pump => { small(pump, { machines: 2, tanks: 2 }); product = pump.system.heatPump })
+    report = await simulate(study, { hours: 'all' })
     expect([report.dh.status, report.cep.status]).toEqual(['computed', 'computed'])
     hours = report.hours.energy
   }, 60000)
@@ -138,6 +140,13 @@ describe('a gas boiler behind two heat pumps and two tanks, for four flats', () 
     for (const [kind, count] of Object.entries(seen)) expect(count, kind).toBeGreaterThan(50)
     expect(compared.dh.value).toBe(report.dh.value)
   }, 60000)
+
+  // The fast calculation leaves out what the boiler uses at rest while the heating restarts (p. 670), and the library counts it (AMB-081).
+  it('has the same DH and nearly the same Cep in the fast calculation', async () => {
+    const fast = await loadFast()
+    near(fast.dh(study).dh, report.dh.value, 'DH', 1e-8)
+    near(fast.cep(study).cep, report.cep.value, 'Cep', 2e-3)
+  })
 
   it('has its gas and its electricity in Cep and Cep,nr, each with its own factor', () => {
     const { electricityKWh, gasKWh, importedKWh } = report.finalEnergy.detail, sum = of => hours.reduce((total, hour) => total + of(hour), 0) / 1000

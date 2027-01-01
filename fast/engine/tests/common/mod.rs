@@ -103,6 +103,15 @@ pub fn space(faces: &[[f64; 9]], more: [f64; 7], groups: &[(usize, &Json)]) -> V
     joined(&[&[0.0], &listed(&faces), &more, &listed(&sides)])
 }
 
+/// A glazed space with blinds before walls of groups that it takes nothing from: of each its number and W/K. Each side has 2 m² of a dark wall in the south that takes the sun. `size`: 1 for 12 m² of glass and 15 m² of floor.
+pub fn space_beside(size: f64, sides: &[(usize, f64)]) -> Vec<f64> {
+    let glass = [[9.0 * size, 0.0, 90.0, 1.8, 0.55, 0.2, 0.65, 0.2, 0.4], [3.0 * size, 90.0, 90.0, 1.8, 0.55, 0.2, 0.65, 0.2, 0.0]];
+    let mut v = space(&glass, [15.0 * size, 0.5, 15.0 * size, 2.0, 1.0, 15.0, 0.3], &[]);
+    v.pop();
+    v.extend(listed(&sides.iter().map(|(k, h)| vec![*k as f64, *h, 1.0, 1.2, 1.2, 0.0, 90.0, 0.0, 0.0, 0.0, 0.0]).collect::<Vec<_>>()));
+    v
+}
+
 /// The list of one group for `Flat::part`, from the walls, bridges and windows of a building of `year/buildings`.
 pub fn part(house: &Json, g: &Json, moisture: f64, n: &Numbers) -> Vec<f64> {
     let (a_mq, c_mq) = daily_inertia("medium").unwrap();
@@ -399,7 +408,7 @@ pub fn heat_pump(heaviness: u8) -> (Vec<f64>, Vec<f64>) {
 
 /// Its gas boiler as a heater of a generation: the nominal power, the kind, and the boiler.
 pub fn block_boiler() -> Vec<f64> {
-    let b = boiler(&BoilerData { kind: BoilerKind::Condensing, fuel: Fuel::NaturalGas, p_nom: 40.0, p_int: 12.0, r_nom: Efficiency::Certified(87.5), r_int: Efficiency::Certified(97.0), q_po_30: None, w_rest: None, w_nom: None, w_int: None, flue: Flue::Fan }).unwrap();
+    let b = boiler(&BoilerData { kind: BoilerKind::Condensing, fuel: Fuel::NaturalGas, loading: Loading::ByHand, p_nom: 40.0, p_int: 12.0, r_nom: Efficiency::Certified(87.5), r_int: Efficiency::Certified(97.0), q_po_30: None, w_rest: None, w_nom: None, w_int: None, flue: Flue::Fan }).unwrap();
     vec![40000.0, 1.0, 40.0, 12.0, b.r_nom, b.r_int, b.q_po_30, b.w_rest, b.w_nom, b.w_int, 1.0]
 }
 /// The generation of `block-of-flats-with-a-shared-boiler`, with its pipes and its tank, that stands at `place`: the flag inside, and `b`.
@@ -454,4 +463,33 @@ pub fn home_with_a_boiler() -> OneHome {
     let own = joined(&[&[0.0, 900.0], &HOME_TAPS, &[1.0, 0.0, 3.0, 53.0, 2.0], &HOME_PIPES, &[1.0, 0.0], &boiler[2..], &[1.0, 0.0]]);
     let generation = joined(&[&[1.0, 1.0, 0.0, 1.0, 1.0, 0.0], &[0.0; 7], &[0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0], &[0.0; 7], &[4.0, 53.0, 0.0, 1.0], &boiler]);
     OneHome { own, pipes: HOME_PIPES.to_vec(), taps: HOME_TAPS, generation }
+}
+
+/// The home with a heat pump, whose tank and rooms get another second heater. `tank`: what `flat_plant::tank` reads after the first tank, and `backup`: what stands behind the heat pump. `change` gets the list up to there. As the equipment of the home, and as a generation.
+pub fn home_with(tank: &[f64], backup: &[Vec<f64>; 2], change: impl Fn(&mut [f64])) -> OneHome {
+    let mut home = home_with_a_heat_pump();
+    for (list, backup) in [&mut home.own, &mut home.generation].into_iter().zip(backup) {
+        let known = [200.0, 1.4, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0];
+        let at = list.windows(9).position(|x| x == known).unwrap() + 8;
+        list.splice(at..at + 1, tank.iter().copied());
+        list.truncate(list.len() - if list.last() == Some(&1000.0) && list[list.len() - 2] == 1.0 { 2 } else { 3 });
+        change(list);
+        list.extend_from_slice(backup);
+    }
+    home
+}
+/// The boiler of the block as what stands behind the heat pump, in both layouts.
+pub fn boiler_behind() -> [Vec<f64>; 2] {
+    let b = block_boiler();
+    [joined(&[&[2.0], &b[2..], &[1.0, 0.0]]), b]
+}
+/// Second heaters for that home, each with what stands behind the heat pump: an element or a boiler in the tank, and the same in a second tank of 100 L.
+pub fn second_heaters() -> [(&'static [f64], [Vec<f64>; 2]); 4] {
+    let electric = || [vec![1.0, 1000.0], vec![1000.0, 0.0, 1000.0]];
+    [
+        (&[1.0, 0.0, 2.0, 3.0, 3.0, 1500.0], electric()),
+        (&[2.0, 0.0, 2.0, 3.0, 3.0, 0.25, 1200.0], boiler_behind()),
+        (&[3.0, 100.0, 1.0, 90.0, 55.0, 0.0, 2.0, 1.0, 1.0, 1500.0], electric()),
+        (&[4.0, 100.0, 1.0, 90.0, 55.0, 0.0, 2.0, 1.0, 1.0, 0.25, 600.0], boiler_behind()),
+    ]
 }

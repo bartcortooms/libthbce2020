@@ -68,15 +68,26 @@ export function waterOf({ emitter, secondary, location, servesOutlets }, context
 }
 
 const hysteresisOf = value => value.status === 'SOURCE_DEFAULT_2K' ? 2 : value.kelvin
-/** An electric element in the tank beside its heater, or nothing. The upper half of the tank is its own. */
-function elementOf(backup) {
+const halfOf = ({ heatedFraction: { status, fraction } }) => refuse(status !== 'SOURCE_DEFAULT_HALF' && fraction !== 0.5, 'EQUIPMENT', 'a second heater that warms more or less than half of the tank')
+/** The second heater of a tank, or nothing: an element or a boiler in its upper half, or a boiler in a second tank. All of it grows with the number of tanks, `size`. */
+function secondHeaterOf(backup, volume, size) {
   if (backup === 'NONE') return [0]
-  refuse(backup.kind !== 'INTEGRATED_TANK_JOULE_BACKUP' || backup.identicalGenerators !== 1, 'EQUIPMENT', 'a tank with a boiler or a second tank')
-  refuse(backup.heatedFraction.status !== 'SOURCE_DEFAULT_HALF' && backup.heatedFraction.fraction !== 0.5, 'EQUIPMENT', 'an electric element that heats more or less than half of the tank')
-  return [1, PROGRAMMING.indexOf(backup.programming), hysteresisOf(backup.hysteresis), backup.sensorZone, backup.zone, backup.nominalPowerW]
+  const control = () => [PROGRAMMING.indexOf(backup.programming), hysteresisOf(backup.hysteresis), backup.sensorZone, backup.zone]
+  if (backup.kind === 'INTEGRATED_TANK_JOULE_BACKUP') {
+    refuse(backup.identicalGenerators !== 1, 'EQUIPMENT', 'a tank with more than one electric element')
+    halfOf(backup)
+    return [1, ...control(), size * backup.nominalPowerW]
+  }
+  const apart = backup.kind === 'SECOND_TANK_WITH_BOILER'
+  refuse(!apart && backup.kind !== 'TANK_BACKUP_BY_BOILER', 'EQUIPMENT', 'a tank with ' + backup.kind)
+  if (!apart) halfOf(backup)
+  const { relativeHeight, effectiveUa } = lib.resolveSharedChargeExchanger(backup.chargeExchanger, apart ? backup.volume : volume)
+  const second = () => [size * backup.volume, size * lib.resolveIndirectHpStandingLoss(backup, 'second tank').effectiveUa, backup.maximumTemperature - KELVIN, 55]
+  return [...(apart ? [4, ...second()] : [2]), ...control(), relativeHeight, size * effectiveUa]
 }
-const tankOf = ({ volume, maximumTemperature, backup = 'NONE' }, loss, { programming, hysteresis }, sensor, departure) =>
-  [volume, loss, PROGRAMMING.indexOf(programming), hysteresisOf(hysteresis), sensor, maximumTemperature - KELVIN, 55, departure, ...elementOf(backup)]
+/** `size` equal tanks as one: everything in them grows with their number, so `size` need not be whole, as with seven tanks for eight homes. */
+const tankOf = ({ volume, maximumTemperature, backup = 'NONE' }, loss, { programming, hysteresis }, sensor, departure, size = 1) =>
+  [size * volume, size * loss, PROGRAMMING.indexOf(programming), hysteresisOf(hysteresis), sensor, maximumTemperature - KELVIN, 55, departure, ...secondHeaterOf(backup, volume, size)]
 
 /** A solar water heater that was tested as a whole. Its collectors turn to the west with a rising angle, as walls do. */
 function solarTank(system, context) {
@@ -116,8 +127,6 @@ const sortsOf = system => lib.eachWaterHeater(system).map((heater, i) => {
   const { tanksPerHome: tanks = 1, servesOutlets } = i === 0 ? system : system.others[i - 1]
   return { ...heater, tanks, servesOutlets }
 })
-/** `size` tanks as one: everything in them grows with their number, so `size` need not be whole, as with seven tanks for eight homes. */
-const timesTank = (size, [volume, loss, ...rest]) => [size * volume, size * loss, ...rest.slice(0, -1), ...(rest.length > 7 ? [size * rest.at(-1)] : rest.slice(-1))]
 /** Whether the machine that heats the air of the rooms also heats this tank (AMB-300). */
 export const onRoomMachine = system => system?.generator?.idleRatio?.status === 'THAT_OF_THE_ROOM_MACHINE'
 /** A tank with a heat pump of its own, on the outdoor air or on that of the ventilation, or with an electric element alone. */
@@ -128,13 +137,13 @@ function heatPumpTank(system, context) {
     // In the DH the library also has this rule for an element alone among heat pumps. The engine has it there for heat pumps only.
     refuse(context.coolTankRoom && system.location === 'HEATED_VOLUME', 'RULE', 'TANK_ROOM_20C for a tank that an electric element alone heats')
     const { standingLoss } = lib.prepareThermodynamicWaterHeaterStorage(tank)
-    return [...waterOf(system, context), 0, ...timesTank(size, tankOf(tank, raw(standingLoss.effectiveUa), tank.controller, tank.controller.baseSensorZone, system.secondary.distributionTemperature)), size * raw(generator.nominalPower)]
+    return [...waterOf(system, context), 0, ...tankOf(tank, raw(standingLoss.effectiveUa), tank.controller, tank.controller.baseSensorZone, system.secondary.distributionTemperature, size), size * raw(generator.nominalPower)]
   }
   refuse(!['EXTERIOR_AIR', 'EXTRACT_AIR'].includes(generator.upstreamSource) || generator.ducting !== 'NON_DUCTED', 'EQUIPMENT', 'a heat pump water heater with ducts or on the air of a room')
   const { matrix, idlePowerPerMachine, lowestLoad: least } = lib.prepareThermodynamicWaterHeaterGenerator(generator)
   const { standingLoss } = lib.prepareThermodynamicWaterHeaterStorage(tank)
   const { transferCoefficient } = lib.resolveThermodynamicWaterHeaterCondenser(system)
-  const warmed = [...timesTank(size, tankOf(tank, raw(standingLoss.effectiveUa), tank.controller, tank.controller.baseSensorZone, system.secondary.distributionTemperature)),
+  const warmed = [...tankOf(tank, raw(standingLoss.effectiveUa), tank.controller, tank.controller.baseSensorZone, system.secondary.distributionTemperature, size),
     1, tank.condenser.relativeHeight, size * raw(transferCoefficient)]
   if (onRoomMachine(system)) {
     refuse(generator.upstreamSource !== 'EXTERIOR_AIR' || size !== 1, 'EQUIPMENT', 'one machine for the rooms and more or fewer tanks than homes')
@@ -163,12 +172,20 @@ function gasWater({ generator, operatingWaterC, generationAmbient: { unheatedBuf
     raw(of.standbyAuxiliary), Math.max(operatingWaterC, of.minimumWaterTemperatureC), generator.connection === 'PERMANENT' ? 1 : 0, generator.wallLossCategory - 1]
 }
 
-/** Hot water from the boiler of the rooms, warmed while it is drawn. */
-function boilerWater({ generator, tank, homes = 1, unlikeHomes, ecsOperatingWaterC }, secondary, emitter, context) {
-  refuse(generator.kind !== 'NATURAL_GAS_CONDENSING_BOILER' || generator.count !== 1 || homes !== 1 || unlikeHomes !== undefined, 'EQUIPMENT', 'a boiler of another kind, or for several homes')
-  refuse(tank !== undefined, 'EQUIPMENT', 'a tank behind a boiler')
+/** Hot water from the boiler of the rooms: warmed while it is drawn, or in a tank. */
+function boilerWater(boiler, secondary, emitter, context) {
+  const { generator, tank, homes = 1, unlikeHomes, ecsOperatingWaterC, unheatedBufferFactor } = boiler
+  refuse(!['NATURAL_GAS_CONDENSING_BOILER', 'WOOD_BOILER'].includes(generator.kind) || homes !== 1 || unlikeHomes !== undefined, 'EQUIPMENT', 'a boiler of another kind, or for several homes')
   refuse(secondary.outsidePipe !== 'NONE', 'EQUIPMENT', 'a pipe outside behind a boiler')
-  return [...waterOf({ emitter, secondary, location: 'HEATED_VOLUME' }, context), 3, ecsOperatingWaterC]
+  if (tank === undefined) return [...waterOf({ emitter, secondary, location: 'HEATED_VOLUME' }, context), 3, ecsOperatingWaterC]
+  // The tank stands where the boiler does.
+  const place = generator.location === 'HEATED_VOLUME' ? 'HEATED_VOLUME' : { bufferThermalCoefficient: unheatedBufferFactor }
+  return [...waterOf({ emitter, secondary, location: place }, context), 7, ...tankBehind(boiler, secondary)]
+}
+/** The tank that a boiler or a substation warms. */
+export function tankBehind({ tank, generator, unheatedBufferFactor, homes }, { distributionTemperature }) {
+  for (const name of ['heatPump', 'exchangerForHotWater']) refuse(tank[name] !== undefined, 'EQUIPMENT', `a tank behind a boiler or a substation with ${name}`)
+  return tankWithExchanger(tank, lib.prepareSharedBoilerTank(tank, generator, unheatedBufferFactor, generator.nominalPower * generator.count, homes).storage, distributionTemperature, tank.count)
 }
 
 /** A tank, its exchanger and what the heat pump of the rooms gives it: a table and its limits. */
@@ -176,7 +193,7 @@ export const warmedTank = (tank, storage, { ecs, usefulEcsCop, heating: { identi
   [...tankWithExchanger(tank, storage, departure, size), ...usefulEcsCop.flat(), ...kilowatts(ecs.absorbedPowerW, machines), ...limitsOf(ecs.limits)]
 /** `size` equal tanks as one, and the exchanger through which a generator warms it. */
 export function tankWithExchanger(tank, { standingLoss, chargeExchanger }, departure, size = 1) {
-  return [...timesTank(size, tankOf(tank, raw(standingLoss.effectiveUa), tank.controller, tank.controller.baseSensorZone, departure)), 1, chargeExchanger.relativeHeight, size * raw(chargeExchanger.effectiveUa)]
+  return [...tankOf(tank, raw(standingLoss.effectiveUa), tank.controller, tank.controller.baseSensorZone, departure, size), 1, chargeExchanger.relativeHeight, size * raw(chargeExchanger.effectiveUa)]
 }
 /** The kinds of heat network in the order of the engine. */
 const NETWORKS = ['LOW_TEMPERATURE_WATER', 'HIGH_TEMPERATURE_WATER', 'LOW_PRESSURE_STEAM', 'HIGH_PRESSURE_STEAM']
@@ -214,11 +231,12 @@ export function networkOf(circuit, unheatedBufferFactor) {
     pipes.heatedLengthM, pipes.heatedLinearUWattsPerMK, pipes.unheatedLengthM, pipes.unheatedLinearUWattsPerMK, unheatedBufferFactor]
 }
 
-const SHARED = new Set(['kind', 'emitter', 'secondary', 'storage', 'heatPump', 'heatingBackup'])
+const SHARED = new Set(['kind', 'emitter', 'secondary', 'storage', 'heatPump', 'heatingBackup', 'boilerBackup'])
 /** With these it is the heat pump of several homes, `common-plant.js`. */
 const OF_SEVERAL = new Set(['homes', 'tanks'])
-/** The electric heater that gives the rooms what their heat pump could not. */
-function backupOf(backup) {
+/** What gives the rooms what their heat pump could not: an electric heater, or the boiler that also warms the tank. */
+function backupOf(backup, boiler, unheatedBufferFactor) {
+  if (boiler !== undefined) return [2, ...boilerOf({ generator: boiler.generator, unheatedBufferFactor }, true)]
   if (backup === undefined) return [0]
   refuse(backup.kind !== 'DIRECT_JOULE_HEATING_BACKUP' || backup.identicalGenerators !== 1 || backup.generationManagement !== 'CASCADE', 'EQUIPMENT', 'a second heater for the rooms')
   return [1, backup.nominalPowerW]
@@ -251,9 +269,11 @@ function groundOf({ kind, groundSource: source, groundCooling }, hydraulic) {
   return [1, ...pipes, source.coolingOfWater.status === 'SOURCE_DEFAULT' ? 5 : source.coolingOfWater.kelvin, GROUND_PUMPS.indexOf(source.pump.control), source.pump.powerW, ...cooledFloorOf(groundCooling, hydraulic)]
 }
 const ON_WATER = new Set(['SINGLE_HYDRONIC_RADIATOR', 'SINGLE_HYDRONIC_UNDERFLOOR'])
-export function sharedHeatPump(system, context, frost, several = false) {
+export function sharedHeatPump(system, context, { frost, smallestZone }, several = false) {
   refuse(!ON_WATER.has(context.emitter?.kind), 'EQUIPMENT', context.emitter?.kind)
   refuse(system.kind !== 'SINGLE_GROUP_SHARED_HP_WITH_INDIRECT_ECS_STORAGE' || Object.keys(system).some(key => system[key] !== undefined && !SHARED.has(key) && !(several && OF_SEVERAL.has(key))), 'EQUIPMENT', 'a heat pump for several homes or with another heater')
+  const { storage: { volume, backup } } = system
+  refuse(smallestZone && backup?.kind === 'SECOND_TANK_WITH_BOILER' && backup.volume > volume && backup.volume <= 2 * volume, 'RULE', 'DRAW_BY_THE_SECOND_TANK for a second tank that is larger than the first')
   return lib.prepareSharedHeatPump(system.heatPump, context, frost).machine
 }
 
@@ -264,12 +284,28 @@ export function ownHeatPump(installation, { location, siteAltitude, group, frost
   return lib.prepareHeatingOnlyAirWaterInstallation(found, group.id, frost)
 }
 
+const FUELS = ['LOGS', 'PELLETS', 'CHIPS'], LOADINGS = ['MANUAL_NATURAL_DRAUGHT', 'MANUAL_FAN', 'AUTOMATIC_NATURAL_DRAUGHT', 'AUTOMATIC_FAN']
+/** A wood boiler up to its flue. Where a value is a default the engine calculates it, but not for equal boilers together: the defaults of one large boiler are others. */
+export function woodBoilerOf({ generator }, { lossOf2012 }) {
+  refuse(lossOf2012 && generator.standbyLoss.status === 'SOURCE_DEFAULT', 'RULE', 'WOOD_BOILER_LOSS_OF_2012')
+  const { fuel = 'PELLETS', loading: declared, wallLossCategory: wall, count } = generator, { machine } = lib.prepareWoodBoiler(generator), hasFan = wall === 2
+  const loading = declared ?? (hasFan ? 'AUTOMATIC_FAN' : 'AUTOMATIC_NATURAL_DRAUGHT')
+  refuse(LOADINGS.indexOf(loading) % 2 !== (hasFan ? 1 : 0), 'EQUIPMENT', 'a wood boiler with a fan by its loading alone, or by its losses alone')
+  const value = (name, settled, times = 1) => count === 1 && generator[name].status === 'SOURCE_DEFAULT' ? -1 : times * settled
+  return [FUELS.indexOf(fuel), LOADINGS.indexOf(loading), count * generator.nominalPower / 1000, count * generator.intermediatePower / 1000,
+    value('nominalEfficiency', machine.nominalEfficiencyPercentPCS), value('intermediateEfficiency', machine.intermediateEfficiencyPercentPCS),
+    ...['standbyLoss', 'standbyAuxiliary', 'nominalAuxiliary', 'intermediateAuxiliary'].map(name => value(name, machine[name], count)), wall - 1].map(raw)
+}
 /** A gas boiler for the rooms, and also for the hot water if it `makesWater`. */
 export function boilerOf({ generator, unheatedBufferFactor }, makesWater) {
   const of = makesWater ? lib.prepareSharedNaturalGasCondensingBoiler(generator) : lib.prepareNaturalGasCondensingBoiler(generator)
-  return [generator.nominalPower / 1000, generator.intermediatePower / 1000, of.nominalEfficiencyPercentPCS, of.intermediateEfficiencyPercentPCS, of.standbyLoss,
-    of.standbyAuxiliary, of.nominalAuxiliary, of.intermediateAuxiliary, generator.wallLossCategory - 1, ...(generator.location === 'HEATED_VOLUME' ? [1, 0] : [0, unheatedBufferFactor])].map(raw)
+  // Equal boilers divide the work, so they are one boiler with the powers and the losses of all.
+  const { count = 1 } = generator, all = values => values.map(value => count * value)
+  return [...all([generator.nominalPower / 1000, generator.intermediatePower / 1000]), of.nominalEfficiencyPercentPCS, of.intermediateEfficiencyPercentPCS,
+    ...all([of.standbyLoss, of.standbyAuxiliary, of.nominalAuxiliary, of.intermediateAuxiliary]), generator.wallLossCategory - 1, ...placeOfBoiler({ generator, unheatedBufferFactor })].map(raw)
 }
+const placeOfBoiler = ({ generator, unheatedBufferFactor }) => generator.location === 'HEATED_VOLUME' ? [1, 0] : [0, raw(unheatedBufferFactor)]
+export const burnsWood = ({ generator } = {}) => generator?.kind === 'WOOD_BOILER'
 
 const REVERSIBLE = 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE'
 /** An air conditioner that also heats, as one machine for the whole house. */
@@ -343,6 +379,11 @@ function unitAndHeaters(emitter, unit) {
 /** Everything that `equipment` in the engine reads: the air and then `heatersOf`. */
 export const equipmentOf = (declarations, given) => [...airOf(declarations.system, given.blownDensity), ...heatersOf(declarations, given)]
 
+/** A boiler on the pipes of the rooms: the number of its kind, the pipes and the boiler. */
+function boilerForRooms(boiler, makesWater, context) {
+  const pipes = pipesOf(boiler.hydraulic, boiler.generationControl, boiler.unheatedBufferFactor, context)
+  return burnsWood(boiler) ? [6, ...pipes, ...woodBoilerOf(boiler, context), ...placeOfBoiler(boiler)] : [2, ...pipes, ...boilerOf(boiler, makesWater)]
+}
 /**
  * What heats the rooms and the water, from the ground on. `context` is the group, the use of its zone and the site. For the Cep it is `forTheCep` and also has the `heater`
  * of rooms without water, `frost` for the rule SMALL_HEAT_PUMP_IN_FROST
@@ -357,15 +398,15 @@ export function heatersOf(declarations, given) {
   refuse(heatingBackup !== undefined && !own, 'EQUIPMENT', 'a second heater without its heat pump')
   if (own) requireOwnMachine(own)
   if (sharedHp) {
-    const machine = sharedHeatPump(sharedHp, { groupId: context.group.id, generationId: hydraulic.generationId, emitter: besideWater(emitter) ? lib.hydronicMember(emitter) : emitter, hydraulic }, context.frost)
-    return [...groundOf(sharedHp.heatPump, hydraulic), ...sharedTank(sharedHp, sharedHp, machine, unheatedBufferFactor, context), 1, ...pipesOf(hydraulic, generationControl, unheatedBufferFactor, context), ...heatingPumpOf(machine), ...backupOf(sharedHp.heatingBackup)]
+    const machine = sharedHeatPump(sharedHp, { groupId: context.group.id, generationId: hydraulic.generationId, emitter: besideWater(emitter) ? lib.hydronicMember(emitter) : emitter, hydraulic }, context)
+    return [...groundOf(sharedHp.heatPump, hydraulic), ...sharedTank(sharedHp, sharedHp, machine, unheatedBufferFactor, context), 1, ...pipesOf(hydraulic, generationControl, unheatedBufferFactor, context), ...heatingPumpOf(machine), ...backupOf(sharedHp.heatingBackup, sharedHp.boilerBackup, sharedHp.storage.position.bufferThermalCoefficient)]
   }
   const water = both ? boilerWater(both, domesticHotWater, declarations.ecsEmitter, context)
     : gasHeater ? gasWater(gasHeater, domesticHotWater, declarations.ecsEmitter, context)
     : instant ? instantWater(domesticHotWater, declarations.ecsEmitter, context.waterHeater, context)
     : directJouleTank ? electricTank(directJouleTank, context) : heatPumpTank(sortsOf(thermodynamicWaterHeater)[0], context), boiler = gas ?? both
   return [0, ...water, ...(own ? [1, ...pipesOf(own.hydraulic, own.generationControl, own.unheatedBufferFactor, context), ...heatingPumpOf({ heating: ownHeatPump(own, context) }), ...backupOf(heatingBackup)]
-    : boiler ? [2, ...pipesOf(boiler.hydraulic, boiler.generationControl, boiler.unheatedBufferFactor, context), ...boilerOf(boiler, both !== undefined)] : stove ? stoveOf(stove, context.forTheCep) : context.heater && lib.isAirUnitWithHeaters(emitter) ? unitAndHeaters(emitter, context.heater) : dryHeaterOf(context.heater))]
+    : boiler ? boilerForRooms(boiler, both !== undefined, context) : stove ? stoveOf(stove, context.forTheCep) : context.heater && lib.isAirUnitWithHeaters(emitter) ? unitAndHeaters(emitter, context.heater) : dryHeaterOf(context.heater))]
 }
 
 /** A heat pump that only heats and cools rooms, for several homes, or for one whose floor it also cools: the engine cools rooms through pipes from a generation of the building alone. */
