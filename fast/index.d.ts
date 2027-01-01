@@ -81,6 +81,8 @@ export interface FastCep {
     readonly hotWaterGas: number
     /** Pellets of a stove. */
     readonly heatingWood: number
+    /** Only with a wood boiler. */
+    readonly hotWaterWood?: number
     /** Heat that a network brings to the rooms and to the air of the ventilation. Absent without one. */
     readonly heatingNetwork?: number
   }
@@ -123,6 +125,16 @@ export interface FastCepZones {
   readonly zones: readonly { readonly groups: readonly { readonly dh: number, readonly coldTank?: true }[] }[]
 }
 
+/** The same for each of several buildings on one plant or on common electric heaters, in the order in which they were given: `report.buildings` of `simulateBuildings`. They have no result together. */
+export interface FastDhBuildings {
+  readonly refused?: undefined
+  readonly buildings: readonly Pick<FastDhZones, 'zones'>[]
+}
+export interface FastCepBuildings {
+  readonly refused?: undefined
+  readonly buildings: readonly Omit<FastCepZones, 'refused'>[]
+}
+
 export interface FastRefusal {
   readonly refused: FastRefusalCode
   /** The same in words, with the part of the building where there is one. */
@@ -151,6 +163,10 @@ export interface FastCalculator {
   dhZones(zones: readonly FastZone[]): FastDhZones | FastRefusal
   /** Their Cep together. The zones have equipment of their own, or share a plant, electric heaters, lifts and solar panels. */
   cepZones(zones: readonly FastZone[]): FastCepZones | FastRefusal
+  /** The DH in several buildings that share a plant or electric heaters, from the studies of the one or two zones of each, as `simulateBuildings` takes them. */
+  dhBuildings(buildings: readonly (readonly Study[])[]): FastDhBuildings | FastRefusal
+  /** The Cep and the Cep,nr of each of them. */
+  cepBuildings(buildings: readonly (readonly Study[])[]): FastCepBuildings | FastRefusal
 }
 
 /**

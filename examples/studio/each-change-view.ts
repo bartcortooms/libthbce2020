@@ -1,6 +1,6 @@
 // The table that takes the place of the picture: each change by itself, with what it does to the three figures, and those
 // that are ticked together. This file comes when the table is first asked for: each-change-door.ts.
-import { asOne, digits, mains, names, tightest } from './figures.ts'
+import { asOne, digits, incomparable, mains, names, tightest, tooLowWords } from './figures.ts'
 import {
   everyOption,
   isKnown,
@@ -192,6 +192,8 @@ const amount = (move: Move, key: Judged) =>
 function saidOf(to: Inputs, fig: Figure): Child {
   const move = moveOf(state, to, fig)
   if (!move) return h('span.nil', '…')
+  if (incomparable(fig, chosenFigures(to, state.files, fig)))
+    return h('span.nil', L('compté trop bas', 'counted too low'))
   // With wood the two values of Cep part ways, and both have a ceiling.
   const nr = fig === 'cep' && !together(to) ? moveOf(state, to, 'cepNr') : undefined
   return [amount(move, fig), nr ? h('small', names().cepNr.short + ' ', number(nr.most, 'cepNr')) : null]
@@ -426,6 +428,15 @@ const plainly = (words: string) => h('p.eachNone', words)
 export function renderTable(root: Element) {
   const now = tableNow(),
     head = h('h2#each-change', { tabindex: -1 }, L('Effet de chaque changement', 'Effect of each change'))
+  if (incomparable('cep', chosenFigures(state.inputs, state.files, 'cep')))
+    return show(
+      root,
+      head,
+      plainly(
+        tooLowWords() +
+          L(' L’effet des réglages ne s’y compare pas.', ' The effect of the settings cannot be measured against it.')
+      )
+    )
   if (!now && isTooSlow())
     return show(
       root,

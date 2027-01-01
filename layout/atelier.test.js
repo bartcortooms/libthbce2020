@@ -2718,6 +2718,14 @@ describe('The visitor’s own house', () => {
       expect(await assumed(page, 'recharge')).toBe(false)
       expect(await page.locator('.honest').innerText()).not.toMatch(/heures de chauffe|tank heating hours/)
       await page.locator('[data-key="more-inside"]').click()
+      // The fast calculation has no buffer tank, so the library gives this year.
+      const cep = () => page.locator('#value-cep').innerText(),
+        without = await cep()
+      await page.locator('#own-buffer').selectOption('inside')
+      await calculated(page)
+      expect(await cep()).not.toBe(without)
+      expect(await assumed(page, 'buffer')).toBe(false)
+      expect(await assumed(page, 'bufferC')).toBe(true)
       await sound(page, 'every question')
       const wide = await page.evaluate(() => {
         const room = document.querySelector('#stage').getBoundingClientRect().right
@@ -4047,7 +4055,7 @@ describe('On a low screen', () => {
       await page.locator('[data-key="undo-wall"]').click()
       await calculated(page)
       expect(await page.locator('.changes li').count()).toBe(1)
-      const start = '46,7'
+      const start = '46,9'
       await page.locator('[data-key="undo-glass"]').click()
       await calculated(page)
       expect(await page.locator('.changes').count()).toBe(0)
@@ -5622,7 +5630,7 @@ describe('The year adding up', () => {
           .locator('.sumParts [data-tone="cooling"]')
           .evaluate(node => node.getBoundingClientRect().width)
         expect(cold).toBe(0)
-        expect(await page.locator('.sum > p').innerText()).toMatch(/^Du 1er janvier au .+ sur 46,7/)
+        expect(await page.locator('.sum > p').innerText()).toMatch(/^Du 1er janvier au .+ sur 46,9/)
         expect(await page.locator('#tab-bbio .standing').innerText()).toMatch(/^au \d+/)
         await page.waitForTimeout(900)
         const { picture, strip, bottom } = await page.evaluate(() => ({

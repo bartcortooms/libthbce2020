@@ -226,6 +226,17 @@ const groundCooling = target => {
   // The pipes are in the slab.
   delete target.envelope.slab.physicalElection
 }
+/** Heated floors upstairs on the same circuit: 52 of the 106 m² are over heated rooms. */
+const floorsUpstairs = target => {
+  const { floorEmitter } = target.installation
+  delete floorEmitter.storeyPlacement
+  floorEmitter.otherFloors = [{ servedAreaRatio: 52 / 106, backLoss: { boundary: 'HEATED_ADJACENT' } }]
+}
+/** A buffer tank between the ground-source heat pump and the floors. The cold from the ground goes past it. */
+const bufferTank = ({ installation }) => {
+  installation.bufferTank = { volume: 200, setpointC: 40, maximumTemperature: 368.15, standingLossStatus: 'SOURCE_DEFAULT_OTHER_TANK', source: 'Invented teaching value', basis: 'REFERENCE_EQUIPMENT',
+    controller: { baseSensorZone: 2, programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' } } }
+}
 /** The east bedroom is open up to the slopes, with a roof window to the north. The other rooms keep their attic. A variant: these bedrooms are under an attic. */
 const openBedroom = ({ shape, envelope }) => {
   const source = 'Invented teaching value', { junctions, windowTypes } = envelope, { clear } = windowTypes
@@ -250,6 +261,8 @@ const variants = [
   { name: 'a floor over a crawl space, with a sunspace and an air unit', edits: [crawlSpace, sunspace, airUnit] },
   { name: 'a floor over a crawl space, heated and cooled with the ground', edits: [groundCooling, crawlSpace] },
   { name: 'a floor heated and cooled with the ground', edits: [groundCooling] },
+  { name: 'floors on both storeys, heated and cooled with the ground', edits: [groundCooling, floorsUpstairs] },
+  { name: 'floors on both storeys with a buffer tank, heated and cooled with the ground', edits: [groundCooling, floorsUpstairs, bufferTank] },
   { name: 'a floor heated and cooled with the ground, behind a sunspace', edits: [sunspace, groundCooling] },
   { name: 'a bedroom that is open up to the slopes', edits: [openBedroom] },
   { name: 'a bedroom that is open up to the slopes, with a sunspace below and automatic shutters', edits: [sunspace, openBedroom, automaticShutters] },

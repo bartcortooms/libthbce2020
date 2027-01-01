@@ -185,7 +185,7 @@ Hot water and cooling can use the ground in the same hour. Both get the same wat
 
 ## What is left out
 
-- **A buffer tank for heating.** The method can calculate one, as a second tank of the generation with layers, losses and a thermostat of its own (§9.14). The library cannot. The report says so among its assumptions. If a house has one, its losses are missing. (AMB-137)
+- **A buffer tank that is not declared.** The report says that its losses are missing. [Declare it](buffer-tank.md) if the house has one. (AMB-137)
 - **Cooling with the compressor of the ground-source machine**, and cooling with the ground through radiators, cooled ceilings or cold air.
 - **Ground water that is pumped up**, water loops and cooling towers. The library refuses them.
 - **Heating without hot water, or hot water without heating**, from one ground-source machine.

@@ -8,7 +8,7 @@ import type { EnergyRun, HeatRun } from './types.ts'
 
 const kwh = (wh: number) => [[n(wh / 1000, 0), unit('kWh')], '.res'],
   degrees = (value: number) => [[n(value, 1), unit('°C')], '.res']
-export function groundSource({ curves: { energy } }: EnergyRun, f: Flows) {
+export function groundSource({ report, curves: { energy } }: EnergyRun, f: Flows) {
   const { ground, groundWater: water, groundPump: pump } = energy
   if (!ground || !water || !pump) return null
   const coldest = water.reduce((low, value) => Math.min(low, value), Infinity),
@@ -63,10 +63,12 @@ export function groundSource({ curves: { energy } }: EnergyRun, f: Flows) {
           'La méthode ne distingue pas une sonde verticale d’un capteur horizontal. Elle demande la température du sol l’hiver et l’été, la longueur des tubes et leur résistance. Près de la surface, le sol est plus froid l’hiver et plus chaud l’été.',
           'The method does not tell a vertical probe from a horizontal collector. It asks for the temperature of the ground in winter and in summer, the length of the pipes and their resistance. Near the surface the ground is colder in winter and warmer in summer.'
         ),
-      p(
-        'Un ballon tampon pour le chauffage n’est pas calculé. S’il y en a un, ses pertes manquent ici.',
-        'A buffer tank for heating is not calculated. If there is one, its losses are missing here.'
-      )
+      report.finalEnergy.detail.annual.bufferTank
+        ? null
+        : p(
+            'Aucun ballon tampon n’est compté sur le chauffage. S’il y en a un, ses pertes manquent ici.',
+            'No buffer tank is counted on the heating. If there is one, its losses are missing here.'
+          )
     ]
   )
 }

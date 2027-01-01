@@ -1,7 +1,7 @@
 // A described house is an estimate: some of its settings are assumed, and the form knows less of a house than its study.
 // What can be said of its ceilings follows from the years calculated for it and from how far such figures were seen to be.
 import { L } from './i18n.ts'
-import { handMargin, nearCeiling, verdict } from './figures.ts'
+import { handMargin, nearCeiling, staysLow, verdict } from './figures.ts'
 import { compared } from './own.ts'
 import type { Figures, Judged } from './types.ts'
 
@@ -22,9 +22,10 @@ export function gapWords(key: 'bbio' | 'dh' | 'cepNr') {
 
 /**
  * What an estimate can say of one ceiling. `near`: the study could be on the other side of it. `open`: what is not
- * decided yet already puts the house on both sides, or its years are not all calculated.
+ * decided yet already puts the house on both sides, or its years are not all calculated. `low`: it is under it, but the
+ * method counts the figure too low.
  */
-export type Stand = 'under' | 'over' | 'near' | 'open'
+export type Stand = 'under' | 'over' | 'near' | 'open' | 'low'
 /**
  * `years` are those of the house as it stands, first, and of all it can still be, or nothing while some are missing.
  * `undecided`: an answer can still change them. A house far from its ceiling is then not near it because one that it
@@ -32,6 +33,7 @@ export type Stand = 'under' | 'over' | 'near' | 'open'
  */
 export function standOf(key: Judged, years: readonly Figures[] | undefined, undecided = false): Stand {
   if (!years?.length) return 'open'
+  if (years.some(year => staysLow(year, key))) return undecided && !staysLow(years[0]!, key) ? 'open' : 'low'
   const { low, high } = gapOf(key),
     over = years.map(year => Boolean(year.over[key]))
   if (over.includes(true) && over.includes(false)) return 'open'

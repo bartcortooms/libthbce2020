@@ -9,7 +9,7 @@ import type { Row } from './comparison-rows.ts'
 import type { Column, Conclusion } from './comparison.ts'
 import { cross } from './controls.ts'
 import type { Child } from './dom.ts'
-import { digits, names } from './figures.ts'
+import { digits, names, tooLowWords } from './figures.ts'
 import { fixed, L } from './i18n.ts'
 import { h, part, show } from './live.ts'
 import { portrait } from './portrait.ts'
@@ -42,6 +42,7 @@ const titles = (): Record<Judged, string> => ({
 function lead({ kind, one }: Conclusion): Child {
   if (kind === 'same')
     return L('Toutes donnent à peu près les mêmes résultats.', 'They all give about the same results.')
+  if (kind === 'part') return L('L’énergie ne se compare pas ici.', 'The energy cannot be compared here.')
   if (kind === 'house')
     return L('Aucune variante ne fait mieux que la maison elle-même.', 'No variant does better than the house itself.')
   if (kind === 'one')
@@ -75,6 +76,16 @@ const words = (conclusion: Conclusion) => [
             near.includes(house) ? null : h('small', ' · ' + fromTo(fig, from, to))
           )
         })
+      )
+    : null,
+  conclusion.tooLow.length
+    ? h(
+        'p.price',
+        { key: 'low' },
+        tooLowWords().replace(/\.$/, ''),
+        ' (',
+        listed(conclusion.tooLow.map(column => nameOf({ column }))),
+        ').'
       )
     : null,
   conclusion.prices.map(({ column, fig, from, to }) =>

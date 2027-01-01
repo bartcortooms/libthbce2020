@@ -101,7 +101,11 @@ describe('homes on one machine', () => {
   }, 180000)
 
   it('share the machine by what each zone asks in two zones that differ', async () => {
-    const { compiled, cep, zones: both } = await buildingOf(ownGroups(zones(piped, { sizes: [1, 1.5] }))), [first, second] = both.map(({ hours }) => hours.energy)
+    const studies = ownGroups(zones(piped, { sizes: [1, 1.5] }))
+    for (const { installation } of studies) installation.house.thc.seasonalNetworkConnections.connection = 'PERMANENT'
+    const { compiled, cep, zones: both } = await buildingOf(studies), [first, second] = both.map(({ hours }) => hours.energy)
+    // Eqs. 839 and 840: a machine that is always connected gives both zones one season of heating and one of cooling.
+    for (const use of ['heatingAuthorized', 'coolingAuthorized']) expect(first.map(hour => hour[use]), use).toEqual(second.map(hour => hour[use]))
     let ran = 0, unequal = 0
     first.forEach((one, i) => {
       const pair = [one, second[i]], sum = of => pair.reduce((total, hour, zone) => total + counts[zone] * of(hour), 0)

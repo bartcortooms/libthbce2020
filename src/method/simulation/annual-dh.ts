@@ -39,7 +39,7 @@ import { SeasonAuthorizationThD } from '../core/seasonal/season-authorization-th
 import { blowsAirIn, calculateBlowingHour, isInstalledVentilation, previousSupply, type DhBlowingHourResult, type DhBlowingSystem, type DhInstalledVentilation } from '../core/ventilation/dh-supply-flow.js';
 import { hasNoAirInlets, type DhDoubleFlowHourResult } from '../core/ventilation/dh-double-flow.js';
 import { calculateDhSingleFlowExtractionHour, type DhSingleFlowExtractionSystem, type DhResidentialExtractionSystem, type DhSingleFlowExtractionHourResult } from '../core/ventilation/dh-single-flow.js';
-import { createBbioInternalAirState, createWeatherExternalAirState, type HumidityAwareAirState } from '../core/ventilation/air-state.js';
+import { createBbioInternalAirState, createWeatherExternalAirState, type HumidityAwareAirState, densityWithVapour } from '../core/ventilation/air-state.js';
 import { indoorDensityDryApproximation, prepareInfiltrationGeometry, type InfiltrationScreeningDeclaration } from '../core/ventilation/infiltration-calculator.js';
 import type { DhComparisonMassFlows, ZoneAirflowInput } from '../core/ventilation/zone-airflow.js';
 import { airOfHour, balanceAlone, groupsAroundSpaces, yearAlone, type AirBalanceRequest, type AirOfHour, type GroupYear } from './shared-zone-dh.js';
@@ -63,6 +63,7 @@ import { resolveSiteHeatingCircuit, type SharedHpGroupHydraulicCircuitDeclaratio
 import { type HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
 import { indirectHpStorageAmbient } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import { tankOfHome } from './homes-on-heat-pump.js';
+import { recoveredFromBufferTank } from '../core/thermal-model/heating-buffer-tank.js';
 import { emittersOfPumps, prepareHeatPumpsOfGroup, recoveredFromOtherPumps } from './unlike-heat-pumps.js';
 import { recoveredFromColdPipes,
   type ResidentialSharedHpStorageSystem, type ResidentialSharedHpStorageCheckpoint } from './residential-shared-hp-storage-hour.js';
@@ -952,6 +953,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   const oneHome = isOneHome(actualZone);
   const airOfUnit = takesAirOfUnit(comfortProfile);
   // AMB-402: also for a thermostat. A fully automatic control has a temperature of its own and does not read this limit.
+  const density = usesDhRule(comfortProfile, 'AIR_DENSITY_WITHOUT_HUMIDITY') ? 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY' : undefined;
   const fansAtSetpoint = usesDhRule(comfortProfile, 'FANS_AT_SETPOINT');
   if (isForOneHouse(comfortProfile)) {
     if (actualZone.usage !== UsageType.SINGLE_FAMILY_HOUSE || system.usage !== 'INDIVIDUAL_HOUSE') {
@@ -1413,8 +1415,8 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   /** The first half of an hour: the air that the ventilation moves, and what the balance of the zone needs to know. */
   const ventilate = (forcing: Forcing, previous: S) => {
     const hour = forcing.iteration + 1;
-    const externalAir = createWeatherExternalAirState(forcing.climate);
-    const previousAir = createBbioInternalAirState(kelvinToCelsius(previous.air), bbioCalculatedWater(previous.groupHumidity));
+    const externalAir = createWeatherExternalAirState(forcing.climate, density);
+    const previousAir = createBbioInternalAirState(kelvinToCelsius(previous.air), bbioCalculatedWater(previous.groupHumidity), density);
     const ventilation = ventilationDriver.calculate({ hour, groupId: group.id, externalAir,
       previousGroup: { endHour: hour - 1, air: previousAir },
       heatingAuthorized: forcing.heatingAuthorized }, previous);
@@ -1562,7 +1564,7 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
     });
     const moisture = calculateDhMoistureHour({ groupId: group.id, endHour: hour,
       previous: { groupId: group.id, endHour: hour - 1, humidity: previous.groupHumidity },
-      volume: group.volume, previousAirDensity: previousAir.density,
+      volume: group.volume, previousAirDensity: densityWithVapour(previousAir),
       inlets: inlets.map(inlet => ({ id: inlet.id, massFlowKgPerS: inlet.massFlowKgPerS,
         humidityKgPerKg: inlet.air.humidityRatio })), internalProductionKgPerS: forcing.moistureKgPerS,
       // AMB-064: Th-D runs the §13.5.3.1 uncooled context (A 51560); no dehumidification in DH.
@@ -1748,8 +1750,8 @@ function* residentialDhYear<S extends DhExtractionStartupState, V extends { pres
   // The indirect-tank branch instead consumes its declared hour0 stored state;
   // both branches freeze these recovery predecessors across startup trials.
   const initialRecovery = (state: S): DhRecoveredWaterHeat => shared ? (() => {
-    const { storage } = initialSharedCheckpoint!, parts = [tankOfHome(storage).recoveredForNextHour, storage.secondaryRecoveredForNextHour, recoveredFromOtherPumps(storage)];
-    return { convective: watts(parts[0]!.convective + parts[1]!.convective + parts[2]!.convective), radiative: watts(parts[0]!.radiative + parts[1]!.radiative + parts[2]!.radiative) };
+    const { storage } = initialSharedCheckpoint!, parts = [tankOfHome(storage).recoveredForNextHour, storage.secondaryRecoveredForNextHour, recoveredFromOtherPumps(storage), recoveredFromBufferTank(storage)];
+    return { convective: watts(parts.reduce((sum, part) => sum + part.convective, 0)), radiative: watts(parts.reduce((sum, part) => sum + part.radiative, 0)) };
   })() : directTank ? (() => {
     const secondary = calculateDhStorageSecondaryDistributionHour(directAssembly!.preparedSecondary, {
       hour: 1, groupId: group.id, meanAirTemperature: state.air,

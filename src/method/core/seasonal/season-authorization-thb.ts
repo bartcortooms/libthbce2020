@@ -72,6 +72,9 @@ const HYPOTHESIS_COOLING_START_OCCUPIED_HOURS = 152;
 /** The same hypothesis: Eq. 84 as printed also takes off the day that Eq. 82 has just left out, so 27 days remain. */
 const HOURS_27D = 27 * 24;
 export type CoolingStartRule = 'OWN_HYPOTHESIS:COOLING_START';
+/** Our hypothesis HEATING_START_SUM (AMB-625): 28 days are added to the first, and then Eq. 70 takes away the day that it prints. So the first two days stay in the sum, beside the last 27. */
+const HEATING_START_DAYS_THAT_STAY = 2;
+export type HeatingStartRule = 'OWN_HYPOTHESIS:HEATING_START';
 /** Our hypothesis SEASON_AT_8_UTC (AMB-542): the season changes at 8 h UTC the whole year, so at 10 h by the clock in summer time. */
 export type SeasonHourRule = 'OWN_HYPOTHESIS:SEASON_AT_8_UTC';
 /** Seuil_fin (ch and fr): 2 Wh/m² ✅ §4.6.2 Tableau 8 */
@@ -127,6 +130,7 @@ export class SeasonAuthorizationThB {
   private readonly nbHOccRef: number;
   private readonly runningMeanC: readonly number[];
   private readonly coolingStart: CoolingStartRule | undefined;
+  private readonly heatingStart: HeatingStartRule | undefined;
   private readonly seasonHour: SeasonHourRule | undefined;
 
   // Hourly history (index = UTC iteration 0 … 8759)
@@ -176,6 +180,8 @@ export class SeasonAuthorizationThB {
     runningMeanC: readonly number[];
     /** Another rule than Eqs. 82–84 and 88 for the first day of cooling. */
     coolingStart?: CoolingStartRule | undefined;
+    /** Another sum than Eqs. 68–70 for the days on which heating starts in autumn and again in spring. */
+    heatingStart?: HeatingStartRule | undefined;
     /** Another hour than 9 h legal time for the decision and for the ends of the sums. */
     seasonHour?: SeasonHourRule | undefined;
   }) {
@@ -196,6 +202,7 @@ export class SeasonAuthorizationThB {
     if (!Array.isArray(cfg.runningMeanC)) throw new Error('SeasonAuthorizationThB: runningMeanC must give θrm for each UTC day.');
     this.runningMeanC = cfg.runningMeanC;
     this.coolingStart = cfg.coolingStart;
+    this.heatingStart = cfg.heatingStart;
     this.seasonHour = cfg.seasonHour;
   }
 
@@ -322,9 +329,9 @@ export class SeasonAuthorizationThB {
     const occ = input.occupied ? 1 : 0;
     const setpoints = this.getHourSetpoints(absHour);
     this.iocc[absHour] = occ;
-    this.dhCh[absHour] =
-      occ * Math.max(0, setpoints.heating - input.thetaOpZeroPowerC); // Eq. 60
-    // Under our hypothesis an hour with somebody home takes the temperature of the hour before, and its own limit.
+    // Under our hypotheses an hour with somebody home takes the temperature of the hour before, and its own limit.
+    const coldness = this.heatingStart ? this.lastZeroPowerC : input.thetaOpZeroPowerC;
+    this.dhCh[absHour] = coldness === undefined ? 0 : occ * Math.max(0, setpoints.heating - coldness); // Eq. 60
     const warmth = this.coolingStart ? this.lastZeroPowerC : input.thetaOpZeroPowerC;
     this.dhFr[absHour] = warmth === undefined ? 0 : occ * Math.max(0, warmth - this.hotLimit(absHour, setpoints.cooling));
     this.lastZeroPowerC = input.thetaOpZeroPowerC;
@@ -450,11 +457,25 @@ export class SeasonAuthorizationThB {
       this.nbHOccSommeCh = 0;
       return;
     }
+    if (this.heatingStart) {
+      this.sumAsPrinted(this.nineAm(contextStart - 1), this.nineAm(j));
+      return;
+    }
     // AMB-037: clean half-open 672-timestep window [9h(j) − 672 h, 9h(j)) (Eq. 70).
     const windowFrom = Math.max(this.nineAm(contextStart - 1), this.nineAm(j) - HOURS_28D);
     const windowTo = this.nineAm(j);
     this.mgDhCh = this.sum(this.dhCh, windowFrom, windowTo);
     this.nbHOccSommeCh = this.sum(this.iocc, windowFrom, windowTo);
+  }
+
+  /**
+   * Our hypothesis HEATING_START_SUM (AMB-625). Eqs. 68 to 70 from `first` on, with the day that Eq. 70 prints: the day after the oldest leaves,
+   * so the days before it stay. The cold ends an hour before the decision, the hours with somebody home do not.
+   */
+  private sumAsPrinted(first: number, to: number): void {
+    const kept = Math.min(first + HEATING_START_DAYS_THAT_STAY * HOURS_PER_DAY, to), from = Math.max(kept, to - HOURS_27D);
+    this.mgDhCh = this.sum(this.dhCh, first - 1, kept - 1) + this.sum(this.dhCh, from - 1, to - 1);
+    this.nbHOccSommeCh = this.sum(this.iocc, first, kept) + this.sum(this.iocc, from, to);
   }
 
   /**

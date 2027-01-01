@@ -28,7 +28,8 @@ interface Origin {
   /** Its place across the picture. */
   c: number
 }
-type Outcome = 'others' | 'rooms' | 'pipes' | 'taps' | 'tank' | 'spent' | 'cooling' | 'light' | 'fans' | 'away'
+type Outcome =
+  'others' | 'rooms' | 'pipes' | 'buffer' | 'taps' | 'tank' | 'spent' | 'cooling' | 'light' | 'fans' | 'away'
 interface EnergyView {
   W: number
   run: EnergyRun
@@ -163,9 +164,17 @@ function heightFor(run: EnergyRun) {
   const year = annual(run),
     others = year.others ? sizeOf(year.others) : 0,
     { light, fans, cooling } = year.used,
-    own = [year.given, year.water - year.tank, year.tank, year.spent, light, fans, cooling, surplus(year)].filter(
-      value => value >= 500
-    )
+    own = [
+      year.given - year.buffer,
+      year.buffer,
+      year.water - year.tank,
+      year.tank,
+      year.spent,
+      light,
+      fans,
+      cooling,
+      surplus(year)
+    ].filter(value => value >= 500)
   let H = 326
   const high = () => {
     const wide = (value: number) => (value * H * thickest) / sizeOf(year) + 7
@@ -466,7 +475,7 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
 
   // Right: useful heat and what is lost, then light, fans and active cooling.
   // Within one hour the tank and the pipes may keep heat for later, so an hour only shows where the heat is sent.
-  const rooms = f.given - f.pipes,
+  const rooms = f.given - f.pipes - f.buffer,
     taps = f.water - f.tank
   const outs = (
     [
@@ -480,6 +489,13 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
         'made-heating'
       ],
       ['pipes', L('perdus en route', 'lost on the way'), '', f.pipes, 'made-pipes'],
+      [
+        'buffer',
+        L('Perdu par le ballon tampon', 'Lost by the buffer tank'),
+        L('Tampon', 'Buffer'),
+        f.buffer,
+        'made-lost'
+      ],
       [
         'taps',
         f.hourly
@@ -633,8 +649,9 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     )
   }
   const wasOut = before && {
-    rooms: before.given - before.pipes,
+    rooms: before.given - before.pipes - before.buffer,
     pipes: before.pipes,
+    buffer: before.buffer,
     taps: before.water - before.tank,
     tank: before.tank,
     spent: before.spent,
@@ -750,7 +767,16 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
   // The picture in numbers, for the checks that compare it with the figure beside it.
   svg.dataset.in = String(sources.reduce((acc, item) => acc + item.value - item.more, 0))
   svg.dataset.out = String(
-    rooms + f.pipes + taps + f.tank + f.spent + f.used.cooling + f.used.light + f.used.fans + (f.pv ? surplus(f) : 0)
+    rooms +
+      f.pipes +
+      f.buffer +
+      taps +
+      f.tank +
+      f.spent +
+      f.used.cooling +
+      f.used.light +
+      f.used.fans +
+      (f.pv ? surplus(f) : 0)
   )
   return svg
 }
