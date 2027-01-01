@@ -493,3 +493,22 @@ pub fn second_heaters() -> [(&'static [f64], [Vec<f64>; 2]); 4] {
         (&[4.0, 100.0, 1.0, 90.0, 55.0, 0.0, 2.0, 1.0, 1.0, 0.25, 600.0], boiler_behind()),
     ]
 }
+
+/// That home with a boiler that makes the hot water. In the first it warms the tank alone, behind a heat pump for the rooms. In the second it is the second heater of the tank, behind a heat pump for hot water alone, and heats the rooms.
+pub fn boilers_for_the_hot_water() -> [OneHome; 2] {
+    let of = home_with_a_heat_pump();
+    let (machine, water) = heat_pump(2);
+    let [own_boiler, boiler] = boiler_behind();
+    let (tank, exchanger, upper) = ([200.0, 1.4, 1.0, 2.0, 2.0, 90.0, 55.0, 53.0], [1.0, 0.3, 1200.0], [2.0, 0.0, 2.0, 3.0, 3.0, 0.25, 1200.0]);
+    let heater = joined(&[&water[..70], &[8.0, 3.0, 0.4, 1.0], &water[70..73]]);
+    let home = |own: &[f64], heating: &[f64], shared: &[f64], heaters: &[f64]| OneHome {
+        own: joined(&[&of.own[..9], own, &heating[..1], &of.pipes, &[1.0, 0.0], &heating[1..]]),
+        pipes: of.pipes.clone(),
+        taps: of.taps,
+        generation: joined(&[&[1.0, 1.0, 0.0, 1.0, 1.0, 0.0], &[0.0; 7], &[0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 0.0], &[0.0; 8], shared, &[1.0], heaters]),
+    };
+    [
+        home(&joined(&[&[7.0], &tank, &[0.0], &exchanger]), &joined(&[&[1.0], &machine, &own_boiler]), &joined(&[&[1.0], &tank, &[0.0], &exchanger]), &joined(&[&[2.0, 6900.0, 2.0], &machine, &boiler])),
+        home(&joined(&[&[1.0], &tank, &upper, &exchanger, &[0.0], &heater]), &joined(&[&[2.0], &own_boiler[1..]]), &joined(&[&[3.0], &tank, &upper, &exchanger, &heater]), &joined(&[&[1.0], &boiler])),
+    ]
+}

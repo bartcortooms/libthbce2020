@@ -100,13 +100,17 @@
 //!      flag `Type_gest_circ_e`: the pumps stop in the holidays of a school, and flag `Is_rechauf_bcl_e`: an electric heater in the loop makes up for its losses;
 //!    - what makes the hot water. 0 an electric element in a tank: the tank as `flat_plant::tank` reads it, and W. 1 a tank that the first heater of the list below warms, a boiler or a heat network: the tank and its exchanger
 //!      (lowest zone from 1 to 4, height as a part of the tank, W/K; 6 W/K for each litre is the default). 2 the same with a heat pump as the first heater: the tank, the exchanger, the table for hot water as `flat_plant::table` reads it for outdoor air,
-//!      and the limits of use (0 none, 1 either, 2 both; the two temperatures). 3 a heat pump for hot water alone: the tank, the exchanger, and the machine as `flat_plant::pump_use` reads it. 4 the only heater of the list, a boiler or a heat network, warms the water while it is drawn, with
+//!      and the limits of use (0 none, 1 either, 2 both; the two temperatures). 3 a heat pump for hot water alone: the tank, the exchanger, and the machine as `flat_plant::pump_use` reads it. 4 the only heater of the list, a boiler or a heat network, or the second behind a heat pump, warms the water while it is drawn, with
 //!      water of this mean temperature. 5 an electric heater without a tank, W. 6 as 2 for a first heater of kind 4: behind the 6 the same number for what it stands on. 7 as 3 with a source: behind the 7 the three numbers of kind 4 below
 //!      with its nominal power in W behind them.
 //!
-//!    A tank may have a second heater: an element, or a boiler, in it or in a second tank behind it, as `flat_plant::tank` reads them. With the boiler of 2 and 4 there the second heater of the list below must be a boiler, 1 or 5, 4 must be 1,
+//!    A tank may have a second heater: an element, or a boiler, in it or in a second tank behind it, as `flat_plant::tank` reads them. With the kinds 2 and 6 and the boiler of 2 and 4 there the second heater of the list below must be a boiler, 1 or 5, 4 must be 1,
 //!    and the generation heats rooms: the first heater warms the tank from below, the boiler adds what is missing in it, and then both heat the rooms one after the other (pp. 678 to 681 and 1160 to 1163).
-//!    A generation that heats rooms cannot have the kinds 0, 3, 5 and 7: they are a generation of their own.
+//!    The kinds 1 and 4 may also have a heat pump as the first heater of the list, and the boiler or the heat network as the second, one after the other: the second then makes the hot water alone, first in the hour, and heats the rooms with what
+//!    is left of it behind the heat pump. That is a hybrid of the kinds 1 and 2 on p. 1431.
+//!    The kinds 3 and 7, a heat pump for hot water alone, may have a tank with a boiler as its second heater too, and 4 must be 1. Either the list below has that boiler alone and the generation heats no rooms; or the generation heats rooms
+//!    with that boiler, which is then the first boiler of the list, alone or behind a heat pump for the rooms.
+//!    A generation that heats rooms cannot have the kinds 0 and 5, nor 3 and 7 without such a boiler: they are a generation of their own.
 //! 4. Flag: the heaters start one after the other (`cascade`). 0 all together, each with its part of the nominal power, or one heater alone. It must be 1 with a tank that a heater of the list warms, and with a backup.
 //! 5. The list of its heaters, the first one first. Give equal heaters one by one. Each has `P_ngen`, its nominal power in W, which only counts if they start together or stand on a source of 11, and its kind:
 //!    - 0 electric: W;
@@ -463,18 +467,22 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
     let first = g.heaters.first().map(|h| &h.0);
     let fits = match g.water.as_ref().map(|w| &w.1) {
         None => g.heat.is_some(),
+        // A heat pump in front of it only warms the rooms, as in a hybrid (kinds 1 and 2, p. 1431).
+        Some(WaterBy::FirstBoiler(..) | WaterBy::Direct(_)) if matches!(first, Some(Heater::Pump(..))) => g.in_turn && g.heat.is_some() && matches!(g.heaters.get(1), Some((Heater::Boiler(_) | Heater::Network(_), _))),
         Some(WaterBy::FirstBoiler(..)) => g.in_turn && matches!(first, Some(Heater::Boiler(_) | Heater::Network(_))),
         Some(WaterBy::FirstPump(..)) => g.in_turn && g.heat.is_some() && matches!(first, Some(Heater::Pump(..))) && first_from == Some(water_from),
         Some(WaterBy::Direct(_)) => g.heaters.len() == 1 && matches!(first, Some(Heater::Boiler(_) | Heater::Network(_))),
+        // Its tank may have a boiler as the second heater, alone or as one of those of the rooms.
+        Some(WaterBy::OwnPump(tank, ..)) if tank.backup_asks().is_some() => g.in_turn && matches!(g.heaters.get(g.helps_the_tank()), Some((Heater::Boiler(_), _))),
         Some(_) => g.heat.is_none() && g.heaters.is_empty(),
     };
     if !fits {
         return heaters_error("the hot water and the heaters of a generation do not go together, or it serves nobody");
     }
-    if g.heat.is_some() == g.heaters.is_empty() && !matches!(g.water, Some((_, WaterBy::FirstBoiler(..) | WaterBy::Direct(_)))) {
+    if g.heat.is_some() == g.heaters.is_empty() && !matches!(g.water, Some((_, WaterBy::FirstBoiler(..) | WaterBy::Direct(_) | WaterBy::OwnPump(..)))) {
         return heaters_error("a generation that heats rooms needs heaters, and only that one");
     }
-    if g.water.as_ref().and_then(|w| w.1.tank()).is_some_and(|t| t.backup_asks().is_some()) && !(g.in_turn && g.heat.is_some() && matches!(g.heaters.get(1), Some((Heater::Boiler(_), _)))) {
+    if g.water.as_ref().and_then(|w| w.1.tank()).is_some_and(|t| t.backup_asks().is_some()) && !matches!(g.water, Some((_, WaterBy::OwnPump(..)))) && !(g.in_turn && g.heat.is_some() && matches!(g.heaters.get(1), Some((Heater::Boiler(_), _)))) {
         return heaters_error("a tank whose second heater is a boiler needs that boiler as the second heater of the generation, after the one that warms the tank, and rooms that they heat");
     }
     if g.heat.is_none() && g.heaters.len() > 1 {
