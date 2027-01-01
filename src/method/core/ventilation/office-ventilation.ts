@@ -606,7 +606,9 @@ function prepareUnit(machine: OfficeBalancedUnit, { evaporation, staysOnWithoutB
     if (blownTotal === 0) throw new Error('Office ventilation: a unit that heats or cools the rooms needs a flowInUse of its outlets.');
     const past = !evaporates && bypassOpen(unitNow.outdoor, meanOf(groups.map(({ now }) => now.previousAir.temperature as number), drawnKgPerS), unitNow.heatingSeason);
     const freshTotal = evaporates ? blownTotal : freshAirOf(recirculation, { blownKgPerS: blownTotal, leastKgPerS: sumOf(blownKgPerS.map((flow, i) => groups[i].supply.leastFresh(unitNow.occupied) * flow)), outdoorC: unitNow.outdoor, indoorC: meanOf(roomsC, drawnKgPerS), occupied: unitNow.occupied });
-    const again = throughUnit({ groups, unitNow, flows, blownKgPerS, drawnKgPerS, freshTotal, roomsC, humidities: needs.map(need => need.meanHumidity), arounds, evaporates, past });
+    // Eqs. 577 and 578: the ducts leak in air with the density of the end of the hour before, and the fan moves air with that of this hour.
+    const drawn = flows.drawn.map(({ fan, group }, i) => ({ fan: drawnKgPerS[i], group: Math.max(0, drawnKgPerS[i] - densityOf(groups[i].now.previousAir.temperature as number) * (fan - group) / 3600) }));
+    const again = throughUnit({ groups, unitNow, flows: { ...flows, drawn }, blownKgPerS, drawnKgPerS, freshTotal, roomsC, humidities: needs.map(need => need.meanHumidity), arounds, evaporates, past });
     const rooms: WorkOfUnitInput['rooms'] = groups.map(({ supply, supplyDensity: before }, i) => ({ meanC: roomsC[i], first: { kgPerS: before * blown[i].group / 3600, suppliedC: supplies[i], humidity }, throughFanKgPerS: blownKgPerS[i],
       intoRoomsKgPerS: Math.max(0, blownKgPerS[i] - before * (flows.blown[i].fan - flows.blown[i].group) / 3600), conductance: supply.conductance, aroundC: arounds[i] })); // Eqs. 429 and 574
     return { rooms, blownKgPerS, drawnKgPerS, air: { temperatureC: again.supplied, humidity: again.humidity }, frostW: again.frost, electricityW: flows.supplyW + flows.extractW + again.pumpW };

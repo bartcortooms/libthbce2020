@@ -194,6 +194,15 @@ describe('an air handling unit that blows air from the rooms in again (AMB-587)'
     expect(machine.work(first, now, { ...rooms, heatWh: 0, coldWh: 0 }, none)).toBeUndefined()
     expect(machine.work(first, now, { ...rooms, heatWh: 0, coldWh: 0 }, { heat: heats, cold: !heats })).toMatchObject({ timeShare: 1, heatW: 0, coldW: 0 })
   })
+  // From the same script. The extract ducts, 50 m² outside, lose 10 W/K and leak in 21.5 m³/h, which has the density of the end of the hour before (Eq. 578): the rooms were at 16 °C and are at 23 °C.
+  it('draws air in through its ducts at the density of the hour before while it works (AMB-658)', () => {
+    const side = ducts => ({ terminals: [{ ...terminal(1000, 100), freshFlowInUse: 400 }], ducts }), fans = { supply: { ...fan(500, 20), freshInUseW: 100 }, extract: { ...fan(300, 20), freshInUseW: 60 } }
+    const machine = again('STANDARD', { supply: side({ leakageClass: 'C', areaM2: 0.2, shareInHeatedVolume: 0, resistanceM2KPerW: 0 }), extract: side({ leakageClass: 'C', areaM2: 50, shareInHeatedVolume: 0, resistanceM2KPerW: 4.98 }), fans,
+      recirculation: { ...recirculation, follows: 'FLOW', coils: { heating: { supplyC: 35 } } }, ductAmbientReductionFactor: 0.5 })
+    const now = hour(1, { heatingSeason: true, coolingSeason: false, externalAir: air(5), previousAir: air(16, 1.2, 0.01) })
+    const done = machine.work(machine.advance(now), now, { heatWh: 2000, coldWh: 0, meanC: 23, meanHumidity: 0.011 }, { heat: false, cold: false })
+    for (const [key, value] of Object.entries({ timeShare: 0.36959001097019767, heatW: 1628.3715411766711, fansW: 416.5376070209265 })) expect(done[key]).toBeCloseTo(value, 8)
+  })
   it('is a unit with fresh air alone when all of its air must be fresh', () => {
     const all = { terminals: [{ ...terminal(1000, 1000), freshFlowInUse: 1000 }], ducts: tight }, plain = { terminals: [terminal(1000, 1000)], ducts: tight }
     const [one, other] = [again('STANDARD', { supply: all, extract: plain }), ventilation(unitOf({ supply: plain, extract: plain }))].map(machine => machine.advance(at(5)))

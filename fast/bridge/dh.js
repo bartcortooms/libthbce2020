@@ -121,7 +121,7 @@ export function tanksOf(hotWater, area, zoneArea) {
 }
 /** What a group has for its water, and the common tanks behind it. */
 function waterOfOffices({ hotWater }, warm, without, { area, usage, zoneArea, place }) {
-  const { pipes, warmParts = [], taps: ofMachine, electric = [] } = warm ?? {}, heat = pipes ? [1, ...pipes] : [0], parts = warmParts.length ? [4, ...list(warmParts)] : [], beside = electric.map(([asked, watts]) => [place, asked, 1, 0, ...NO_WATER, 3, watts])
+  const { pipes, byUnit, warmParts = [], taps: ofMachine, electric = [] } = warm ?? {}, heat = byUnit ? [2] : pipes ? [1, ...pipes] : [0], parts = warmParts.length ? [4, ...list(warmParts)] : [], beside = electric.map(([asked, watts]) => [place, asked, 1, 0, ...NO_WATER, 3, watts])
   const behind = taps => [...parts, 0, ...taps, ...heat], nothing = [0, 53, 0, 0, 0]
   if (ofMachine) return { own: behind(ofMachine), common: [], beside }
   if (without || hotWater === undefined) return { own: behind(nothing), common: [], beside }

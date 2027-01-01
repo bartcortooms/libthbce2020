@@ -133,11 +133,9 @@ function afterRooms(ventilation: ReturnType<typeof prepareOfficeVentilation>, su
   const meanHumidity = (water.previous.humidity + calculateDhMoistureHour(water).endpoint.humidity) / 2;
   const heatWh = bySuppliedAir.heat * rooms.heatWh, coldWh = bySuppliedAir.cold * rooms.coldWh, done = ventilation.work(supplied, now, { heatWh, coldWh, meanC: rooms.meanC, meanHumidity }, owed);
   if (done === undefined) return asked;
-  const inlets = water.inlets.map(inlet => {
-    if (inlet.id !== 'supply') return inlet;
-    const massFlowKgPerS = inlet.massFlowKgPerS + done.moreAirKgPerS;
-    return { ...inlet, massFlowKgPerS, humidityKgPerKg: (inlet.massFlowKgPerS * inlet.humidityKgPerKg + done.moreWaterKgPerS) / massFlowKgPerS };
-  });
+  // A unit that stood still in the first calculation, as in an empty hour without any flow, has no inlet yet.
+  const first = water.inlets.find(({ id }) => id === 'supply') ?? { id: 'supply', massFlowKgPerS: 0, humidityKgPerKg: 0 }, massFlowKgPerS = first.massFlowKgPerS + done.moreAirKgPerS;
+  const inlets = [...water.inlets.filter(({ id }) => id !== 'supply'), ...(massFlowKgPerS > 0 ? [{ ...first, massFlowKgPerS, humidityKgPerKg: (first.massFlowKgPerS * first.humidityKgPerKg + done.moreWaterKgPerS) / massFlowKgPerS }] : [])];
   const { timeShare, warm, cold } = done, roomsByUnit = { timeShare, heatWh, coldWh, ...(warm && { warmAirC: warm.behindCoilC }), ...(cold && { coldAirC: cold.behindCoilC }) };
   return { airUnitWh: done.heatW + done.frostW, airUnitColdWh: done.coldW, fansW: done.fansW, water: { ...water, inlets }, byUnit: { roomsByUnit } };
 }

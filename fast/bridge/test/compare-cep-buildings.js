@@ -8,6 +8,7 @@
 //   node fast/bridge/test/compare-cep-buildings.js machines [first] [number]            with one machine that warms a floor and a tank, and may cool the floor
 //   node fast/bridge/test/compare-cep-buildings.js network [first] [number]             on a heat network that warms radiators, and the fresh air of a ventilation unit
 //   node fast/bridge/test/compare-cep-buildings.js handling [first] [number]            with an air handling unit that blows air of the rooms in again
+//   node fast/bridge/test/compare-cep-buildings.js supplied [first] [number]            with one that heats the rooms by the temperature or the flow of its air
 //   node fast/bridge/test/compare-cep-buildings.js flats [first seed] [number] [more]   random houses as flats; `more` as in compare-cep.js
 //   node fast/bridge/test/compare-cep-buildings.js <weather directory> <study file>...  imported studies of flats, as in compare-dh-buildings.js
 //
@@ -199,6 +200,17 @@ export function withParts(seed) {
     { kind: 'ELECTRIC', servedAreaRatio: 0.05, nominalPowerW: 900, convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: 'TOTAL_SHUTOFF' }]
   return declaration
 }
+/** An air handling unit whose air heats the rooms, by its temperature for an odd number and by its flow for an even one (types 3 and 4, AMB-658). Its machines do not cool: the engine has no place for one machine behind both coils. */
+export function withSuppliedAir(seed) {
+  const declaration = withCircuits(4 * seed), { heating, ventilation: { unit } } = declaration.officeEquipment, [{ ceilingBand, heating: { servedAreaRatio, spatialClass, temporalControl, circuit } }] = heating.emitters, { one } = dice(seed + 22e6), follows = seed % 2 ? 'TEMPERATURE' : 'FLOW'
+  for (const name of ['preheating', 'precooling', 'frostProtection']) delete unit[name]
+  Object.assign(unit.recirculation, { follows, coils: { heating: follows === 'FLOW' ? { supplyC: one([30, 35]) } : {} } })
+  for (const name of ['cooling', 'commonPipes']) delete heating[name]
+  Object.assign(heating, { emitters: [{ kind: 'SUPPLIED_AIR', ceilingBand, heating: { servedAreaRatio, spatialClass, temporalControl } }], airUnit: { warm: circuit } })
+  declaration.building.zones[0].isCooled = false
+  return declaration
+}
+export const supplied = (from, number) => rooms(from, number, withSuppliedAir)
 export const parts = (from, number) => rooms(from, number, withParts)
 export const circuits = (from, number) => rooms(from, number, withCircuits)
 export const units = (from, number) => rooms(from, number, withUnits)
@@ -216,7 +228,7 @@ export async function* flats(from = 0, number = 5, more = '') {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [kind, ...rest] = process.argv.slice(2), from = { rooms, canteens, halls, units, circuits, parts, machines, network, blinds, handling, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
+  const [kind, ...rest] = process.argv.slice(2), from = { rooms, canteens, halls, units, circuits, parts, machines, network, blinds, handling, supplied, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
   for await (const [name, studyBy] of from(...rest)) for (const profile of ['published', 'closest']) {
     let line
     try { line = await compareCepBuilding(studyBy(profile)) } catch (error) { line = { library: String(error.stack ?? error).slice(0, 300) } }

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
 import { nameInEngine, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../fast/bridge/index.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
-import { compareCepBuilding, machines, network, parts } from '../fast/bridge/test/compare-cep-buildings.js'
+import { compareCepBuilding, machines, network, parts, supplied } from '../fast/bridge/test/compare-cep-buildings.js'
 import { compareDhBuilding } from '../fast/bridge/test/compare-dh-buildings.js'
 import { withPlants } from '../fast/bridge/test/plants.js'
 import { withScreens } from '../fast/bridge/test/random-blinds.js'
@@ -141,6 +141,15 @@ describe('offices whose machines warm and cool water agree with the library', ()
     expect(found.first).toBeUndefined()
   })
 })
+
+// The coil of an air handling unit heats the rooms, by the flow of its air in 2 and by its temperature in 3 (AMB-658). Neither blows any air in an empty hour until the rooms ask for heat.
+it.each([[2, 'published'], [3, 'closest']])('offices that a ventilation unit heats with its air agree with the library, %i, %s', async (seed, profile) => {
+  const [[, by]] = await Array.fromAsync(supplied(seed, 1)), found = await compareCepBuilding(by(profile), 1e-6)
+  expect(found.library ?? found.reason).toBeUndefined()
+  expect(found.result).toBeLessThan(1e-6)
+  expect(found.first).toBeUndefined()
+  if (seed === 3) expect((await compareDhBuilding(by(profile))).result).toBeLessThan(1e-7)
+}, 60_000)
 
 // The machine makes the hot water first, then cold, then heat, and rests with another power while it cools.
 it('offices with one machine for the floor, the tank and the cooling agree with the library', async () => {
