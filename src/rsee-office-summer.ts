@@ -102,7 +102,7 @@ const wording = {
   // No DH.
   OFFICE_GROUPS: 'Offices in several groups that share their air. This reads one group. importRseeOfficeGroups reads several.',
   OFFICE_LAMP_VALUES: 'Lamps whose power is missing or whose control has a code that Annexe III Tableaux 78 and 79 do not know.',
-  OFFICE_VENTILATION_SYSTEM: 'Ventilation other than balanced units, air handling units, systems that only draw air out and airing by hand: natural or hybrid ventilation, a ground heat exchanger, a humidifier in the fresh air or a cooler of outdoor air.',
+  OFFICE_VENTILATION_SYSTEM: 'Ventilation other than balanced units, air handling units, systems that only draw air out and airing by hand: a ground heat exchanger, a humidifier in the fresh air for summer or a cooler of outdoor air. Or natural or hybrid ventilation through ducts, which Annexe III has for homes only (pp. 411 and 417).',
   OFFICE_UNIT_CODE: 'An air handling unit of another type than 1 with the code Type_CTA_DAC. The published format does not explain this code. Its effect is not known, so the unit is not calculated (AMB-601).',
   OFFICE_VENTILATION_VALUES: 'Airflows, ducts, fans, an exchanger or settings of the ventilation which are missing or contradict each other.',
   OFFICE_WINDOW_SETTINGS: 'Windows that open automatically whose settings cannot be used: the file does not say whether they are its own or the default ones, a season is missing or the temperatures are out of order (AMB-584).',
