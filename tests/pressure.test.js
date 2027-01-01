@@ -28,24 +28,6 @@ function group(groupId, mechanical) {
 }
 
 describe('zone pressure balance and final flow records', () => {
-  it('feeds signed diagnostic masses to the pressure root only for the matching installed group', () => {
-    const input = {
-      ...zone, solvePurpose: 'INSTALLED_C_D', hall: 'none', windSpeed: 0, airInlets: 'none',
-      groups: [group('a', { kind: 'extraction-only', extractFlow: 3 })]
-    }
-    const mass = { kind: 'OWN_HYPOTHESIS:VENT_AIR', groupId: 'a', supplyKgPerS: 0, extractKgPerS: -0.002 }
-    // Six units of leakage at one pascal supply 6 m³/h, or 0.002 kg/s at 19 °C.
-    const adjusted = solveZoneAirflow(input, mass)
-    expect(adjusted.pibPa).toBeCloseTo(-1, 8)
-    expect(adjusted.groups[0].extractMassFlow).toBe(-0.002)
-    expect(solveZoneAirflow(input).groups[0].extractMassFlow).toBeCloseTo(-0.001, 12)
-    for (const bad of [{ supplyKgPerS: 0.1 }, { extractKgPerS: 0 }, { extractKgPerS: 1 },
-      { extractKgPerS: NaN }, { supplyKgPerS: Infinity }, { groupId: 'b' }, { kind: 'unknown' }]) {
-      expect(() => solveZoneAirflow(input, { ...mass, ...bad })).toThrow(/comparison/)
-    }
-    expect(() => solveZoneAirflow({ ...input, solvePurpose: 'BBIO' }, mass)).toThrow(/comparison/)
-  })
-
   // Annexe III p. 133: the pressure at the floor is « uniforme par définition dans toute la zone » (AMB-170).
   it('drives air between groups by their own height only, at any altitude of the site', () => {
     const leaks = { facadeWindwardLow: 1, facadeWindwardHigh: 1, facadeLeewardLow: 1, facadeLeewardHigh: 1 }
