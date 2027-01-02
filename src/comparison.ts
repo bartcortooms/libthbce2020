@@ -1,6 +1,7 @@
 import { BBIO_DH_PRECISION_POLICY, compareIndicator, project, type ExactRegulatoryValue } from './method/core/regulatory/bbio-dh-precision.js'
 import { wattHours } from './method/utils/units.js'
-import { indicators, type EarlyReport, type Indicator, type Report } from './report.js'
+import { indicators, type EarlyReport, type Indicator, type Measure, type Report } from './report.js'
+import type { ResidentialCepValue } from './method/authoring/residential-evaluation-types.js'
 import type { MonthlyResults } from './recording.js'
 import type { BbioProfile } from './method/simulation/bbio-comparison.js'
 import type { EnergyProfile } from './method/simulation/energy-comparison.js'
@@ -14,11 +15,26 @@ export interface Change {
   readonly unit: string
 }
 
+/** What lies behind a Cep as far as a comparison reads it. Each can be absent: the Cep of offices and other uses without beds has no edition, and that of a building in parts no DH of its own. */
+type ComparedCep = Measure<{
+  readonly edition?: Pick<ResidentialCepValue['edition'], 'id'>
+  readonly referenceSurface?: { readonly value: number, readonly basis?: string }
+  readonly rawDh?: Pick<ResidentialCepValue['rawDh'], 'calculationBasis'>
+  readonly comparison?: ResidentialCepValue['comparison']
+}, 'kWhep/m²/year'>
+
+/** What `compare` reads of a report. Every `Report` has it. */
+export interface ComparedReport extends Omit<Report, 'hours' | 'cep' | 'cepNr'> {
+  readonly cep?: ComparedCep
+  readonly cepNr?: ComparedCep
+}
+
 export interface Comparison {
   readonly reference: string
   readonly variant: string
-  /** Absent when a measure was omitted or refused on either side. */
+  /** Absent when a measure was omitted or refused on either side. Of offices and other uses without beds the energy and the Cep are those of `office` in the report. */
   readonly changes: Partial<Record<Indicator, Change>>
+  /** Bbio, DH and the energy of homes. The months of the energy of offices are in `office.finalEnergy` of each report. */
   readonly months: readonly MonthlyResults[]
   readonly notes: readonly string[]
 }
@@ -108,37 +124,48 @@ function monthlyDifference(before: MonthlyResults, after: MonthlyResults): Month
 }
 
 /** The rules of Bbio that a report used, or undefined when it has none. */
-export function bbioProfileOf(report: Report): BbioProfile | undefined {
+export function bbioProfileOf(report: Pick<Report, 'bbio'>): BbioProfile | undefined {
   if (report.bbio?.status === 'computed') return report.bbio.detail.comparison?.profile ?? 'published'
 }
 
 /** The rules of the year of the equipment that a report used, or undefined when it has no such year. */
-export function energyProfileOf(report: Report): EnergyProfile | undefined {
+export function energyProfileOf(report: Pick<ComparedReport, 'finalEnergy' | 'cep' | 'cepNr' | 'office'>): EnergyProfile | undefined {
   for (const measure of [report.finalEnergy, report.cep, report.cepNr, report.office?.finalEnergy, report.office?.cep, report.office?.cepNr]) {
     if (measure?.status === 'computed') return measure.detail.comparison?.profile ?? 'published'
   }
 }
 
 /** The effective Th-D profile, even when only primary energy was requested. */
-export function comfortProfileOf(report: Report) {
+export function comfortProfileOf(report: Pick<ComparedReport, 'dh' | 'cep' | 'cepNr' | 'office'>) {
   if (report.dh?.status === 'computed') return report.dh.detail.calculationBasis.profile
-  if (report.cep?.status === 'computed') return report.cep.detail.rawDh.calculationBasis.profile
-  if (report.cepNr?.status === 'computed') return report.cepNr.detail.rawDh.calculationBasis.profile
+  for (const measure of [report.cep, report.cepNr]) if (measure?.status === 'computed' && measure.detail.rawDh) return measure.detail.rawDh.calculationBasis.profile
   for (const measure of [report.office?.cep, report.office?.cepNr]) if (measure?.status === 'computed') return measure.detail.dhCalculationBasis.profile
 }
 
-function area(report: Report) {
+function area(report: ComparedReport): { readonly value: number, readonly basis?: string } | undefined {
   if (report.bbio?.status === 'computed') return report.bbio.detail.referenceSurface
-  if (report.cep?.status === 'computed') return report.cep.detail.referenceSurface
-  if (report.cepNr?.status === 'computed') return report.cepNr.detail.referenceSurface
+  for (const measure of [report.cep, report.cepNr]) if (measure?.status === 'computed' && measure.detail.referenceSurface) return measure.detail.referenceSurface
+  for (const measure of [report.office?.cep, report.office?.cepNr]) if (measure?.status === 'computed') return { value: measure.detail.usefulAreaM2 }
+}
+
+function editionOf({ cep, cepNr }: ComparedReport) {
+  for (const measure of [cep, cepNr]) if (measure?.status === 'computed' && measure.detail.edition) return measure.detail.edition.id
+}
+
+/** The report says of offices that `cep` is for homes, and has theirs in `office`. */
+function measureOf(report: ComparedReport, key: Indicator): Measure<unknown, string> | undefined {
+  return (key === 'bbio' || key === 'dh' ? undefined : report.office?.[key]) ?? report[key]
 }
 
 /** Variant minus reference. Matching file contents do not authenticate the weather source. */
-export function compare(reference: Report, variant: Report): Comparison {
+export function compare(reference: ComparedReport, variant: ComparedReport): Comparison {
   const changes: Comparison['changes'] = {}, notes: string[] = []
   for (const key of indicators) {
-    const before = reference[key], after = variant[key]
-    if (before?.status === 'computed' && after?.status === 'computed') {
+    const before = measureOf(reference, key), after = measureOf(variant, key)
+    if (key === 'finalEnergy' && before && after && (reference.office?.finalEnergy === undefined) !== (variant.office?.finalEnergy === undefined)) {
+      // That of a home is what it buys, and that of offices what their uses take.
+      notes.push('finalEnergy does not count the same in a home and in offices.')
+    } else if (before?.status === 'computed' && after?.status === 'computed') {
       if (before.unit !== after.unit) throw new RangeError('Incompatible units for ' + key)
       changes[key] = difference(before.value, after.value, after.unit)
     } else if (before || after) notes.push(key + ' was not computed in both runs.')
@@ -162,7 +189,7 @@ export function compare(reference: Report, variant: Report): Comparison {
     notes.push('Sites differ. Check the weather, altitude and local schedule.')
   }
   const oldArea = area(reference), newArea = area(variant)
-  if (oldArea && newArea && (oldArea.value !== newArea.value || oldArea.basis !== newArea.basis)) {
+  if (oldArea && newArea && (oldArea.value !== newArea.value || (oldArea.basis && newArea.basis && oldArea.basis !== newArea.basis))) {
     notes.push('Reference surfaces differ. Compare total kWh alongside values per m².')
   }
   const oldBbio = bbioProfileOf(reference), newBbio = bbioProfileOf(variant)
@@ -171,14 +198,8 @@ export function compare(reference: Report, variant: Report): Comparison {
   if (oldDh && newDh && oldDh !== newDh) notes.push('DH profiles differ (' + oldDh + ' and ' + newDh + '). This may also change primary energy.')
   const oldYear = energyProfileOf(reference), newYear = energyProfileOf(variant)
   if (oldYear && newYear && oldYear !== newYear) notes.push('Energy profiles differ (' + oldYear + ' and ' + newYear + ').')
-  for (const key of ['cep', 'cepNr'] as const) {
-    const oldMeasure = reference[key], newMeasure = variant[key]
-    if (oldMeasure?.status === 'computed' && newMeasure?.status === 'computed' &&
-        oldMeasure.detail.edition.id !== newMeasure.detail.edition.id) {
-      notes.push('Primary energy editions differ.')
-      break
-    }
-  }
+  const oldEdition = editionOf(reference), newEdition = editionOf(variant)
+  if (oldEdition && newEdition && oldEdition !== newEdition) notes.push('Primary energy editions differ.')
   if (reference.months.length !== 12 || variant.months.length !== 12) throw new RangeError('Two annual reports are required.')
   const months = reference.months.map((month, index) => monthlyDifference(month, variant.months[index]!))
   return { reference: reference.id, variant: variant.id, changes, months, notes }

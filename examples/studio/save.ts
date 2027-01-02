@@ -17,7 +17,7 @@ import { fileNameOf, nameOf, natureOf } from './houses.ts'
 import { touch } from './screen.ts'
 import { fileText, linkOf, shareable } from './studies.ts'
 import type { Child } from './dom.ts'
-import type { HeatBudget, Report } from '../../dist/index.js'
+import type { HeatBudget } from '../../dist/index.js'
 import type { Run } from './types.ts'
 
 /** The results without the daily sums of the heat budget, which only the choice of days needs and which weigh the most. */
@@ -268,7 +268,7 @@ export function saveSheet() {
               ...(before
                 ? {
                     reference: { house: before.house, report: withoutDays(before.report) },
-                    changes: compare(before.report as Report, run.report as Report)
+                    changes: compare(before.report, run.report)
                   }
                 : {})
             })
