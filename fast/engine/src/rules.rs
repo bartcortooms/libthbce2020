@@ -154,6 +154,10 @@ rules! {
     windows_on_return: WindowsOnReturn = "WINDOWS_ON_RETURN" { Published = "published", Closest = "closest" }
     bridge_sun: BridgeSun = "BRIDGE_HORIZONTAL_SUN" { Published = "published", Closest = "closest" }
     air_between_storeys: AirBetweenStoreys = "AIR_BETWEEN_STOREYS" { Published = "published", Closest = "closest" }
+    /// The height of the leak in the roof of a zone of more than 15 m in which air passes between storeys (`delta_permea_verticale` 1), for the uses 3 to 28 without beds, in the Bbio, the DH and the Cep. The text has both: the floor and min(h_zone, 15) in the list on p. 152,
+    /// which is `published`, and h_zone without that limit in Tables 28 and 29 there, which is `closest`. The leaks in the façades and the inlets stay within 15 m. Homes have AIR_BETWEEN_STOREYS.
+    /// Not the option `tables` of `zone-air-balance.altitude-of-the-roof-leak`, which also leaves out the altitude of the floor and holds for every zone. With `origin-of-the-altitudes` `from-the-floor` the two are the same in these zones.
+    roof_leak: RoofLeak = "ROOF_LEAK_AT_ZONE_HEIGHT" { Published = "published", Closest = "closest" }
     roof_by_slope: RoofBySlope = "ROOF_BY_SLOPE" { Published = "published", Closest = "closest" }
     assumed_limits: AssumedLimits = "ASSUMED_SHUTTER_LIMITS" { Published = "published", Closest = "closest" }
     /// `closest`: `seasons::StartOfCooling`, for homes in the Bbio and the Cep.

@@ -112,6 +112,22 @@ fn rules_for_an_office() {
     assert_eq!(supply, text);
 }
 
+/// The rule for the leak in the roof of a tall zone, with one group and with three that share their air. Up to 15 m it changes nothing.
+#[test]
+fn the_roof_leak_of_a_tall_office() {
+    let mut s = site();
+    let j = read(&format!("{BUILDINGS}/office-heated-and-cooled-by-its-air-units-house.json"));
+    let three: Vec<_> = list(&j, "groups").iter().map(|g| group(&s, j.get("house").unwrap(), g.get("house").unwrap(), g, 1.0, &[("office", 1.0, 0.8)])).collect();
+    let rule = s.desk.rules("specification,ROOF_LEAK_AT_ZONE_HEIGHT").unwrap();
+    for (name, old, groups) in [("one group", 6.0, vec![office(&s, OFFICE_ROOMS)]), ("three groups", 3.0, three)] {
+        let v = building(&[zone(3, s.offices, &groups)]);
+        let mut year = |height: f64| [s.rules, rule].map(|r| s.desk.building(s.place, r, &common::of_height(&v, old, height), &[], false).unwrap());
+        let ([low, same], [list, tables]) = (year(12.0), year(24.0));
+        println!("office of {name}, 24 m: heating {} and {}", list[1], tables[1]);
+        assert!(low == same && list[1] != tables[1] && (tables[1] / list[1] - 1.0).abs() < 0.2);
+    }
+}
+
 /// Rooms on the east and the west side and meeting rooms, which share their air through a hall.
 #[test]
 fn the_office_of_three_groups() {

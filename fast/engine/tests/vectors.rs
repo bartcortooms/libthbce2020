@@ -2063,7 +2063,13 @@ fn vectors() {
             let id = c.get("id").unwrap().text();
             let mut rules = Rules::default();
             if let Some(r) = c.get("readings").and_then(|r| r.obj()) {
+                let from_the_floor = r.iter().any(|(k, o)| k == "origin-of-the-altitudes" && o.str() == Some("from-the-floor"));
                 for (k, o) in r {
+                    if name == &"zone-air-balance" && k == "altitude-of-the-roof-leak" && from_the_floor && c.get("given").and_then(|g| g.get("delta_permea_verticale")).and_then(Json::num) == Some(1.0) {
+                        // The rule of the engine is the same then.
+                        rules.set("ROOF_LEAK_AT_ZONE_HEIGHT", if o.str() == Some("tables") { "closest" } else { "published" }).unwrap();
+                        continue;
+                    }
                     if rules.set(&format!("{name}.{k}"), o.str().unwrap()).is_err() {
                         *skips.entry("an option that Rules does not offer".into()).or_default() += 1;
                         continue 'case;

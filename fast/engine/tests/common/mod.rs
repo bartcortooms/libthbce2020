@@ -225,6 +225,19 @@ pub fn listed(parts: &[Vec<f64>]) -> Vec<f64> {
 }
 
 /// Kinds of rooms: name, share of the group and of daylight, and the seven numbers of its lamps.
+/// Rooms with the height of this zone in place of `old`, m, and its row of Table 23 behind it. Every group of a building has both.
+#[allow(dead_code)]
+pub fn of_height(v: &[f64], old: f64, height: f64) -> Vec<f64> {
+    let (mut v, mut found) = (v.to_vec(), 0);
+    for i in 0..v.len() - 3 {
+        if v[i..i + 4] == [old, 0.0, 1.5, 1.5] {
+            v[i..i + 2].copy_from_slice(&[height, wind_band(height, 0.3) as f64]);
+            found += 1;
+        }
+    }
+    assert!(found > 0);
+    v
+}
 pub type Kinds<'a> = &'a [(&'a str, f64, f64, [f64; 7])];
 pub const OFFICE_ROOMS: Kinds = &[
     ("office", 0.62, 0.8, [5.0, 0.1, 1.0, 2.0, 2.0, 500.0, 0.012]),

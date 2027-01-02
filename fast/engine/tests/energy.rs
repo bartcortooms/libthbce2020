@@ -2296,6 +2296,19 @@ fn the_office() {
     compare(&a, year("Th-C").get("year").unwrap(), year("Th-C").get("checks").unwrap());
 }
 
+/// The rule for the leak in the roof of a tall zone, as in `uses.rs`.
+#[test]
+fn the_roof_leak_of_a_tall_office() {
+    let mut s = site();
+    let v = work(&mut s, &read(&format!("{BUILDINGS}/{OFFICE}-house.json")), &office());
+    let [low, same, list, tables] = [(12.0, ""), (12.0, ",ROOF_LEAK_AT_ZONE_HEIGHT"), (24.0, ""), (24.0, ",ROOF_LEAK_AT_ZONE_HEIGHT")].map(|(height, rule)| {
+        s.rules = s.desk.rules(&format!("specification{rule}")).unwrap();
+        s.run(&common::of_height(&v, 6.0, height))
+    });
+    println!("office of 24 m: heating {} and {}", list[3], tables[3]);
+    assert!(low == same && list[3] != tables[3] && (tables[3] / list[3] - 1.0).abs() < 0.2);
+}
+
 /// Fixed lamps of 5 W/m² that need nothing for a lux, the least of Table 77 (p. 477), are enough: people add no lamps, as with those that give exactly the 500 lx asked for (p. 481).
 #[test]
 fn an_office_whose_lamps_are_enough() {
