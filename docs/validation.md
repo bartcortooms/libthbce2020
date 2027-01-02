@@ -278,7 +278,7 @@ The rules `boiler-heat` and `boiler-efficiency` ([AMB-638 and AMB-639](interpret
 - **Boilers in the homes** are the first four. The mean size of the difference of their Cep goes from 0.23 to 0.04 %. Their gas for heating was 0.3 kWh/m² too high in `rset-k` and `rset-r`, and is now right to the rounding of the file.
 - **One boiler for the building**, outside the heated rooms, is in the other six. Only the efficiency counts there. `rset-ae` comes closer, and the others move away by at most 0.13 %. Something else is in them.
 - **Where we were wrong.** We expected the efficiency to lower the Cep of `rset-k` and `rset-r`. It raises it by 0.1 %. We also expected a larger rise of the DH of `rset-r`: it is 2.3 %, and we had written 3 to 10 %.
-- **`rset-j`** has a small DH, 74.9 °C·h, that falls with more heat from the boilers. A tiny change [moves it between two values](#homes-with-different-equipment-in-one-group-predicted-first), so it says little.
+- **`rset-j`** has a small DH that falls with more heat from the boilers. A tiny change [moves it between two values](#homes-with-different-equipment-in-one-group-predicted-first), so it says little.
 
 ### The trips of lifts
 
@@ -355,7 +355,7 @@ Version 0.15.0 opens three studies that were refused before, in whole or in part
 
 - **The table has what came out first.** With the rules of version 0.17.0 Cep is 0.1 % below the file.
 - **By use of energy.** Gas for heating is 2 % above the file and gas for hot water 0.4 % below it. The electricity for hot water is about 3 % below it, where the rounding of the file is 0.8 %. The others agree within the rounding of 0.1 kWh/m².
-- **The 8 % is within what rounding can do here.** When one U-value changes by one part in a billion, DH with the closest rules of that day lies between 74 and 88 °C·h, with the study for DH and Cep as well as with that for DH alone ([AMB-076](interpretations/openings.md)). The file has 74.9.
+- **The 8 % is within what rounding can do here.** When the U-values change by one part in 100 million, DH with the closest rules falls in one of two heaps: 0.4 % below to 9 % above the file, or 15 to 25 % above it. One day in August decides which, and the file looks like the low one ([One study with two answers](small-changes.md#one-study-with-two-answers)).
 - **What is left.** We do not know why the panels make more here, nor why the electricity for hot water is lower.
 
 ### Heat pumps on extracted air in seven groups, DH predicted first
@@ -829,7 +829,7 @@ On 2 January 2027 every study that opens was calculated with version 0.27.0 and 
 | | | As published | 1.9 % | 27 | 69 | 77 |
 
 - **This is not a blind test.** Most of these studies helped to find the closest rules, so a new study can be further away. The [studies kept aside](#studies-kept-aside) and the predictions above say more about that.
-- **Farthest with the closest rules:** the Cep of the two offices of `rset-g`, 10 % too low, and the DH of `rset-j`, 18 % too high. That DH is small, 74.9 °C·h, and [says little](#the-trips-of-lifts).
+- **Farthest with the closest rules:** the Cep of the two offices of `rset-g`, 10 % too low, and the DH of `rset-j`, 18 % too high. That DH is small and has [two answers](small-changes.md#one-study-with-two-answers): a tiny change brings it to within a few percent of the file.
 - **Not counted:** the Cep of `rset-e`, whose file leaves out hot water, and a DH below 50 °C·h, where a small difference is a large percentage. The automatic shutters have the settings that were found for a study where its file gives none.
 - **The row of the Cep is from before the [rule for small heat pumps in frost](#heating-in-the-cold-months)** of version 0.28.0. With it 72 of these buildings were calculated again. `rset-n` and `rset-ao` come within 1 % of their files, and no building leaves that range. The difference in the middle of these 72 goes from 0.39 to 0.28 %.
 - **Mostly homes.** Seven studies have offices or a building for higher education.

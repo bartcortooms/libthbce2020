@@ -161,7 +161,7 @@ We compared 107 values of 75 buildings in 27 studies on 30 December 2026. A buil
 
 **The season changes at 8 h UTC all year**, also since version 0.21.0 ([AMB-542](interpretations/seasons.md)). It fits all 247 changes in summer time that we compared, in Bbio, DH and Cep. Of the 107 values 44 come closer and 23 move away, and the mean difference goes from 0.77 to 0.72 %. Two thirds of that come from the value of `rset-u` that the rule for the sun had moved: it goes from 4.8 to 0.9 % too high, because its shutters now close after that day in June. A value so close to a limit can move back as easily. The largest move away is in `rset-q`, from 0.0 to 0.8 % too high.
 
-**One small value moved far too**, that of `rset-j`, which is left out of the counts: from 74 to 88 °C·h, and to 78 with the rule for the lamps, where the file has 75. Rounding alone [moved it between the same two values](validation.md#homes-with-different-equipment-in-one-group-predicted-first) before.
+**One small value moved far too**, that of `rset-j`, which is left out of the counts: from 1 % below the file to 17 % above it, and to 4 % with the rule for the lamps. Rounding alone [moves it between the same two values](small-changes.md#one-study-with-two-answers).
 
 **The rule for the limit of two wind sectors moves two values**, since version 0.21.0. One, in `rset-ad`, goes from 0.2 to 1.5 % below its file, although the air through its windows then fits in 95 % of the hours that we could compare. It was close for another reason, which we do not know. The other, in `rset-u`, stays within 1 % ([AMB-520](interpretations/openings.md#how-far-a-window-can-open)).
 
