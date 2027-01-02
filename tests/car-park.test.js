@@ -98,7 +98,9 @@ describe('the car park of a study file', () => {
     expect(codes(result.mapped)).toContain('CAR_PARK')
     expect(codes(result.approximated)).toContain('CAR_PARK_VENTILATION')
     expect(carParksOf(result)).toEqual({ projectReferenceAreaM2: 500, parks: [{ id: 'car-park-1', position: 'INTERIOR', use: 'DWELLINGS', places: 20, levels: 1,
-      lighting: { installedPowerW: 200, presenceDetection: 'NONE', whenClosed: 'ON' }, ventilation: { kind: 'PER_PLACE', powerPerPlaceW: 'DEFAULT', regulated: true } }] })
+      lighting: { installedPowerW: 200, presenceDetection: 'NONE', whenClosed: 'OFF' }, ventilation: { kind: 'PER_PLACE', powerPerPlaceW: 'DEFAULT', regulated: true } }] })
+    // That of homes never closes, so what happens then is not assumed.
+    expect(codes(result.approximated)).not.toContain('CAR_PARK_CLOSED')
     const open = project({ Type_Parking: 1, IsParamEclHdDefaut: 0, PlagDse: '6 9 17 22', PlagDwe: '0 0', IsParamEclPuisDefaut: 1 }, whole)
     expect(codes(open.approximated)).not.toContain('CAR_PARK_VENTILATION')
     expect(codes(open.approximated)).toContain('CAR_PARK_DETECTION')
@@ -118,6 +120,18 @@ describe('the car park of a study file', () => {
       expect(codes(result.approximated).includes('CAR_PARK_DETECTION'), written).toBe(expected[0]?.[1] !== 24)
     }
     expect(codes(project({}, whole).approximated)).not.toContain('CAR_PARK_DETECTION')
+  })
+
+  it('reads 1 as light that goes off while it is closed (AMB-091)', () => {
+    // Six places outdoors for offices, 8 W each (Eq. 2350). Open from 9 h to 19 h on 261 weekdays, and then light is needed for
+    // 0.03 + 0.2 + 0.36 of an hour a day (Tableau 323). In the 8760 − 2610 other hours light that stays on burns in full.
+    const yearOf = Ex => {
+      const result = project({ Type_Usage: 0, Type_Parking: 1, Npl: 6, IsParamEclPuisDefaut: 1, Vent: 0, Ex }, whole), { parks } = carParksOf(result)
+      expect(codes(result.approximated)).toContain('CAR_PARK_CLOSED')
+      return Array.from({ length: 8760 }, (_, hour) => carParksHour(parks, hour).lightingWh).reduce((sum, value) => sum + value)
+    }
+    expect(yearOf(1)).toBeCloseTo(48 * 0.59 * 261, 6)
+    expect(yearOf(0)).toBeCloseTo(48 * (0.59 * 261 + 8760 - 2610), 6)
   })
 
   it('gives no study when an area or a value is missing', () => {

@@ -44,13 +44,13 @@ function flag(records: Records, park: XmlNode, name: string) {
 }
 
 function lightingOf(records: Records, park: XmlNode): CarPark['lighting'] | undefined {
-  const standard = flag(records, park, 'IsParamEclPuisDefaut'), undetected = flag(records, park, 'IsParamEclHdDefaut'), stays = flag(records, park, 'Ex')
+  const standard = flag(records, park, 'IsParamEclPuisDefaut'), undetected = flag(records, park, 'IsParamEclHdDefaut'), goesOff = flag(records, park, 'Ex')
   const power = records.number(park, 'Pec_ins')
-  if (standard === undefined || undetected === undefined || stays === undefined || !(standard || positive(power))) return undefined
+  if (standard === undefined || undetected === undefined || goesOff === undefined || !(standard || positive(power))) return undefined
   const weekdays = undetected ? [] : rangesOf(records, park, 'PlagDse'), weekend = undetected ? [] : rangesOf(records, park, 'PlagDwe')
   if (!weekdays || !weekend) return undefined
-  // The file writes the power in kW.
-  return { installedPowerW: standard ? 'DEFAULT' : 1000 * power!, presenceDetection: undetected ? 'NONE' : { weekdays, weekend }, whenClosed: stays ? 'ON' : 'OFF' }
+  // The file writes the power in kW, and 1 for light that goes off: the codes of Tableau 322 are the other way round (AMB-091).
+  return { installedPowerW: standard ? 'DEFAULT' : 1000 * power!, presenceDetection: undetected ? 'NONE' : { weekdays, weekend }, whenClosed: goesOff ? 'OFF' : 'ON' }
 }
 
 function ventilationOf(records: Records, park: XmlNode, use: CarPark['use']): CarPark['ventilation'] | undefined {
@@ -86,4 +86,23 @@ export function carParksOf(records: Records): CarParkInstallation | 'NONE' | 'CA
   if (!parks.every(park => park !== undefined)) return 'CAR_PARK_VALUES'
   const projectReferenceAreaM2 = projectArea(records)
   return projectReferenceAreaM2 === undefined ? 'PROJECT_AREAS' : { projectReferenceAreaM2, parks }
+}
+
+/** The whole day is the one entry which every reading of the hours gives the same meaning. */
+const detectedForPartOfTheDay = ({ lighting: { presenceDetection: hours } }: CarPark) =>
+  hours !== 'NONE' && [hours.weekdays, hours.weekend].some(ranges => !ranges.some(([start, end]) => start === 0 && end === 24))
+export const isVentilated = ({ parks }: CarParkInstallation) => parks.some(park => park.ventilation !== 'NONE')
+
+/** What the report on an import says about them. */
+export const carParkNotes = {
+  CAR_PARK_DETECTION: 'Hours of presence detection in a car park. They are assumed to be pairs of a first and a last hour, as the text writes such hours (Annexe III p. 1331, AMB-091). The file does not say so, and results printed in such files look like those of detection at every hour. The light of the car park, and so Cep, can be higher here.',
+  CAR_PARK_CLOSED: 'The light of a car park of offices or shops while it is closed. The file has a code for it, and 1 is read as light that goes off. Annexe III Tableau 322 has the codes the other way round, but the results printed in two studies fit only this reading (AMB-091).',
+  CAR_PARK_VENTILATION: 'A ventilated car park. Its fans follow Annexe III §10.3 as printed, but no real study with one has been set beside the result.'
+} as const
+
+/** What is assumed about them, as codes of the report. The car park of homes never closes. */
+export function assumedOfCarParks(found: CarParkInstallation): readonly (keyof typeof carParkNotes)[] {
+  return [...(found.parks.some(detectedForPartOfTheDay) ? ['CAR_PARK_DETECTION' as const] : []),
+    ...(found.parks.some(({ use }) => use !== 'DWELLINGS') ? ['CAR_PARK_CLOSED' as const] : []),
+    ...(isVentilated(found) ? ['CAR_PARK_VENTILATION' as const] : [])]
 }

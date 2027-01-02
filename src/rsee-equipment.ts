@@ -1,4 +1,5 @@
 // What the readers of the heating and hot water of a study file share: the codes of the report, and the parts that every installation has.
+import { carParkNotes } from './rsee-car-park.js'
 import { laterPermit } from './rsee.js'
 import { NoteLines, Records } from './rsee-records.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -87,8 +88,7 @@ export const wording = {
   SOLAR_PANEL_READING: 'The file gives the kind of cells, the status of the values and the space behind solar panels as codes. The kind of cells is read in the order of the text. The other two have the codes that the text gives for the panels of a water heater (AMB-225).',
   HEAT_NETWORK_READING: 'The file writes the kind of heat network and the insulation class of the substation as numbers that the published format does not explain. 0 to 3 are read as the rows of Annexe III Tableau 247, from low-temperature water, and 1 to 4 as its columns, from class 4 to class 1. They only change the losses of the substation (AMB-252).',
   OUTDOOR_PLANT: 'The shared boilers, a tank, or pipes outside the heated volume, for which the file names no unheated space. They are taken to stand outdoors (AMB-223, AMB-330).',
-  CAR_PARK_DETECTION: 'Hours of presence detection in a car park. They are assumed to be pairs of a first and a last hour, as the text writes such hours (Annexe III p. 1331, AMB-091). The file does not say so, and results printed in such files look like those of detection at every hour. The light of the car park, and so Cep, can be higher here.',
-  CAR_PARK_VENTILATION: 'A ventilated car park. Its fans follow Annexe III §10.3 as printed, but no real study with one has been set beside the result.',
+  ...carParkNotes,
   LATER_PERMIT: laterPermit,
   LIGHTING_POWER: 'The file writes a lighting power which is not the 1 W/m² that this library uses for a dwelling in every mode (Annexe III §7.1.3). The lighting is that of the method.',
   HEAT_PUMPS_OF_HOMES: 'Homes of one group with heat pumps of several sorts, each with its own tank. The group has one temperature. The radiators of each sort give their part of the heat by the floor area that they serve (Annexe III Eqs. 797 and 810), and each heat pump works for its own radiators and taps (AMB-431).',

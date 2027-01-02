@@ -22,6 +22,7 @@ import { officeFansOf } from './rsee-fans.js'
 import { isHumidity } from './method/core/ventilation/winter-humidifier.js'
 import { NoteLines, Records } from './rsee-records.js'
 import { roomsOf, saidOf } from './rsee-office.js'
+import { assumedOfCarParks, carParkNotes } from './rsee-car-park.js'
 import { roomsOfUnits } from './rsee-office-circuits.js'
 import { humidifiesInWinter, isElectricCoil, readPlant, type WarmService } from './rsee-coils.js'
 import { servesOthers } from './rsee-office-network.js'
@@ -62,6 +63,7 @@ const wording = {
   OFFICE_UNIT_CODE_UNUSED: 'A balanced unit with fresh air alone (type 1) and the code Type_CTA_DAC 1. Annexe III speaks of a CTA DAC for a unit that blows air from the rooms in again, and has nothing more to calculate for a unit of type 1. So the code is left out (AMB-601).',
   OFFICE_AIR_INLETS: 'Air inlets with their total module and what they let out again (Annexe III Eqs. 141 to 149, AMB-585). No study without homes that has them has been compared.',
   // Carried with a stated simplification.
+  ...carParkNotes,
   CONTROL_CONTRADICTED: 'Outlets have the code of a control by presence or by the number of people, and beside it the factor 1 of outlets without control. The code counts, so their airflow is 0.9 or 0.8 of the design. With the factor 1 there would be more fresh air in every hour with people (Annexe III Tableau 57, AMB-488).',
   RUN_OPTION: 'The file asks its program for an option (Simu/Option_Sensibilite) that neither the published format nor Annexe III explains. It is not used (AMB-488).',
   TEACHING_DH_ONE_STUDY: 'The DH of only one building for higher education has been compared with this calculation (AMB-485).',
@@ -481,7 +483,10 @@ function heatingOf({ records, mapped, approximated, withoutCep, inGroups }: Read
   if ([...records.list(records.group, 'Emetteur_Collection', 'Emetteur'), ...roomsOfUnits(records)].reduce((sum, item) => sum + (records.number(item, 'Rat_s_ch') ?? 0), 0) < 0.999) approximated.add('ROOMS_WITHOUT_EMITTER')
   if (Array.isArray(found.lifts)) mapped.add('OFFICE_LIFTS_COUNTED', found.lifts.length)
   if (found.photovoltaic) mapped.add('OFFICE_PANELS')
-  if (found.carParks) mapped.add('OFFICE_CAR_PARKS', found.carParks.parks.length)
+  if (found.carParks) {
+    mapped.add('OFFICE_CAR_PARKS', found.carParks.parks.length)
+    for (const code of assumedOfCarParks(found.carParks)) approximated.add(code)
+  }
   return found
 }
 

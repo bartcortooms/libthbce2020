@@ -315,7 +315,7 @@ describe('the energy', () => {
     const { heating, heatingEmitter, carParks } = declaration.officeEquipment
     expect(heating).toEqual({ kind: 'ELECTRIC', restart: 'CLOCK_WITH_ROOM_CONTROL', nominalPowerW: 6000 })
     expect(heatingEmitter).toEqual({ convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: { status: 'SOURCE_DEFAULT', shutoff: 'TOTAL_SHUTOFF' } })
-    expect(carParks.parks[0]).toMatchObject({ places: 6, lighting: { installedPowerW: 50, whenClosed: 'ON', presenceDetection: { weekdays: [[0, 24]] } }, ventilation: 'NONE' })
+    expect(carParks.parks[0]).toMatchObject({ places: 6, lighting: { installedPowerW: 50, whenClosed: 'OFF', presenceDetection: { weekdays: [[0, 24]] } }, ventilation: 'NONE' })
     const { dh, office } = await simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), { indicators: ['dh', 'cep'] })
     expect(dh.status).toBe('computed')
     expect(office.cep.status).toBe('computed')

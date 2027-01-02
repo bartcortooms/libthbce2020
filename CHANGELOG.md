@@ -9,12 +9,14 @@ Offices, higher education and some study files give other results than in 0.26.0
 ### Calculated results
 
 - **The first day of cooling of offices and higher education, closest to official results,** in Bbio and Cep. Cooling starts at about 50 °C·h of excess heat in 27 days, as in homes, where the text has 40 in four weeks. With that the cooling of the month in which it starts is that of the file in the four offices and the building of higher education that have a difference. The Bbio of these five falls by 0.4 to 0.7 %. The Cep of the three with cooling falls by 0.2 to 1.1 %. Schools, shops and other uses keep the text, and so does DH. (`COOLING_START_THRESHOLD`, AMB-590)
+- **The light of the car park of offices or shops while it is closed, in a study file.** The code `Ex` is read the other way round: 1 is light that goes off. It changes two of our studies. The Cep of a small office with six places outdoors rises by 2 %, and that of a building of homes with one car park for offices falls by 2 % with the closest rules, towards its file. The results in both files fit only this. A declaration and the car park of homes do not change. (AMB-091)
 
 ### Declarations and interface
 
 - **Electric heaters behind a heat pump in offices and other uses without beds.** `backup`, with its power, stands beside a heat pump that only heats. A study file with such heaters is read, also where the heat pump has the record of a machine with one use. (AMB-680)
 - **Electric heaters without a tank for the hot water of offices and other uses without beds,** `ELECTRIC_WITHOUT_TANK` in a declaration, and in a study file. (AMB-681)
 - **Solar panels that stand with the project, in a study file with one building,** are read, for homes too. The import refused them. The basis of the result names them `PROJECT_OF_ONE_BUILDING`. (AMB-682)
+- **The report on the import of offices names what is assumed about a car park,** as that of homes does: `CAR_PARK_DETECTION`, `CAR_PARK_VENTILATION`, and the new `CAR_PARK_CLOSED` for both.
 
 ## 0.26.0
 

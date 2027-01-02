@@ -29,7 +29,7 @@ describe('homes and offices in one building of a study file', () => {
     expect(work.summer.declaration).toEqual(asPart({ ...office.declaration, officeEquipment }, 'offices'))
     for (const kind of ['mapped', 'approximated', 'blockers']) {
       expect(homes.zones[0].groups[0][kind]).toEqual(alone.summer[kind])
-      expect(work.summer[kind]).toEqual(office[kind].filter(({ code }) => code !== 'OFFICE_CAR_PARKS'))
+      expect(work.summer[kind]).toEqual(office[kind].filter(({ code }) => !code.includes('CAR_PARK')))
     }
     expect(bbio).toMatchObject({ buildingId: 'rsee-building-1', zoneIds: [homes.envelope, work.envelope].map(({ declaration }) => declaration.building.zones[0].id) })
     expect(bbio.parts.map(({ declaration }) => declaration.building)).toEqual([asPart(homes.envelope.declaration, 'homes').building, asPart(work.envelope.declaration, 'offices').building])
