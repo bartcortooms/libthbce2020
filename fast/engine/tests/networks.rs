@@ -180,3 +180,42 @@ fn a_machine_that_cools_two_uses() {
 fn hour_of_heat(q: f64) -> Vec<Water> {
     hour().into_iter().rev().map(|w| if w.runs { Water { runs: q > 0.0, q, ..w } } else { w }).collect()
 }
+
+/// A second heater behind a heat pump that is asked for cold (pp. 667, 674, 677 and 680, `demand-on-one-of-several-heaters`). The loop of p. 680 passes over the machine alone, so one after the other the second heater finds the whole demand.
+/// Without an order Eq. 1026 divides it by the power of those that do not cool. The heat pump gives 9 kW with a COP of 3 and the heater 3 kW.
+#[test]
+fn a_second_heater_while_the_first_one_cools() {
+    let plain = PartLoad { w_aux: 0.0, d_fou0: 1e12, lr: 0.3, ccp: 1.0 };
+    let pump = |table| PumpUse { table, part: plain, limits: UseLimits { kind: LimitKind::None, cools: false, amont: 0.0, aval: 0.0 }, duct_fan: 0.0 };
+    let rules = Rules::default();
+    let shared = SharedCold { pipes: SharedPipes { inside: 0.0, ..net(&[0, 1]).pipes }, pump: Pump::None, pump_power: 0.0, always_connected: false };
+    let cooler = Cooler { rooms: vec![shared], with: Some(0), coils: vec![], constant: Some(9.5), by: ColdBy::Machine(pump(Table::of(Machine::CoolingWater, &[4.0; 25], &[2.5; 25]).unwrap()), None, 0.0) };
+    let circuit = CoolingPipes { departure: 7.0, ret: 12.0, rise: 5.0, flow: FlowMode::Continuous, by_return: false, pump: Pump::None, pump_power: 0.0, q_nom: 0.5, q_resid: 0.0, inside: 0.0, u_inside: 0.0, outside: 0.0, u_outside: 0.0, b: 1.0 };
+    for in_turn in [true, false] {
+        let mut g = generation(vec![SharedNet { pipes: SharedPipes { inside: 0.0, ..net(&[0, 1]).pipes }, ..net(&[]) }], 3000.0);
+        g.in_turn = in_turn;
+        g.heaters.insert(0, (Heater::Pump(pump(Table::of(Machine::HeatingWater, &[3.0; 25], &[3.0; 25]).unwrap()), None), 9000.0));
+        let mut r = Running::new(&rules, Calc::ThC, &g, &[pipes(), pipes()], &[]);
+        let mut c = Cooling::new(&rules, &cooler, &[circuit, circuit]);
+        let mut given = 0.0;
+        // Wh of heat and of cold that are asked, a restart, and by hand what the heat pump and the heater give with an order, and without.
+        for (heat, cold, restart, ordered, together) in [
+            (2000.0, 2000.0, false, [0.0, 2000.0], [0.0, 2000.0]),
+            (4000.0, 2000.0, false, [0.0, 3000.0], [0.0, 3000.0]), // 1000 are missing
+            (0.0, 0.0, false, [1000.0, 0.0], [750.0, 250.0]),
+            // The last of several that take turns also rests in a restart (p. 670), so nobody gives heat.
+            (2000.0, 2000.0, true, [0.0, 0.0], [0.0, 2000.0]),
+            (1000.0, 0.0, false, [3000.0, 0.0], [750.0, 250.0]),
+        ] {
+            let now = if cold > 0.0 { Water { runs: true, q_eff: 0.3, departure: 7.0, ret: 12.0, mod_losses: 1.0, q: cold, ..Default::default() } } else { Water { departure: 26.0, ret: 26.0, ..Default::default() } };
+            let rest = Water { departure: 26.0, ret: 26.0, ..Default::default() };
+            c.asks = ColdAsked { nets: vec![cooler.rooms[0].hour(&[(circuit, now), (circuit, rest)], 30.0).water], season: true, restart: false };
+            let y = r.hour(&Asking { nets: hour_of_heat(heat), season: true, restart, ..Default::default() }, &OUTSIDE, Some(&mut c), &mut []).unwrap();
+            let [by_pump, by_heater] = if in_turn { ordered } else { together };
+            given += by_pump + by_heater;
+            near(y.electricity[0], by_pump / 3.0 + by_heater, 1e-6);
+            near(c.used[0], cold / 4.0, 1e-6);
+            near(r.year.heat_given, given, 1e-6);
+        }
+    }
+}
