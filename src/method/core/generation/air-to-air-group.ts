@@ -4,7 +4,7 @@
  */
 import { type Watts, type WattHours, wattHours, watts } from '../../utils/units.js';
 import {
-  type AirToAirReversibleGenerator, type AirToAirReversibleHourRequest, type AirToAirReversibleHourResult, type PreparedAirToAirReversible, type StandbyOfCoolingMode,
+  type AirToAirReversibleGenerator, type AirToAirReversibleHourRequest, type AirToAirReversibleHourResult, type PreparedAirToAirReversible, type HeatPumpRules,
   calculateAirToAirReversibleHour, otherMachine, prepareAirToAirReversible,
 } from './air-to-air-cooling.js';
 import { AIR_AIR_HEATING_MATRIX } from './air-to-air-heat-pump.js';
@@ -28,9 +28,9 @@ function nominalHeatingW({ declaration, heating }: PreparedAirToAirReversible): 
   return pivotCell(AIR_AIR_HEATING_MATRIX, heating.cop) * pivotCell(AIR_AIR_HEATING_MATRIX, heating.absorbedPowerW);
 }
 
-export function prepareAirToAirGroup(product: AirToAirReversibleGenerator, standby?: StandbyOfCoolingMode): PreparedAirToAirGroup {
+export function prepareAirToAirGroup(product: AirToAirReversibleGenerator, rules?: HeatPumpRules): PreparedAirToAirGroup {
   const { generatorId, generationId, groupId, others = [] } = product;
-  const machines = [product, ...others.map(other => otherMachine(product, other))].map(machine => prepareAirToAirReversible(machine, standby));
+  const machines = [product, ...others.map(other => otherMachine(product, other))].map(machine => prepareAirToAirReversible(machine, rules));
   const powers = machines.map(machine => ({ heating: nominalHeatingW(machine) * machine.identicalMachines,
     cooling: machine.cooling.nominalCoolingPowerW * machine.identicalMachines }));
   const total = (use: 'heating' | 'cooling') => powers.reduce((sum, power) => sum + power[use], 0);

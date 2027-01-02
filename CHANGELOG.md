@@ -4,14 +4,14 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ## 0.28.0
 
-Three cases change for a declaration that 0.27.2 accepts. The rest gives a result for the first time.
+Five things change for declarations and study files that 0.27.2 accepts. The rest gives a result for the first time.
 
 ### Calculated results
 
+- **Small heat pumps on outdoor air at −7 °C, closest to official results,** in the Cep. A machine below 100 kW without a measured value there has 0.60 of its COP at 7 °C, where the text has 0.50. Homes with a machine on water and no measured value at all had this already. Now it also holds for machines on air, for machines measured at other temperatures only, and in offices and other uses. The Cep of the offices and the building of higher education that we have with such a machine falls by up to 1.2 %. In two of them the electricity for heating was 3 and 6 % too high, and comes within 2 % of the file. The homes that we have with such a machine fall by up to 0.5 %. (`SMALL_HEAT_PUMP_IN_FROST`, AMB-720) The Cep of the house that the Atelier opens with goes from 38.0 to 37.7.
 - **Offices and other uses without beds whose ventilation unit heats the rooms by their need, on a heat pump that also serves another use.** In an hour after one in which the heat pump could not give all heat, to these rooms or to another use, the unit now works for the whole hour, as it does with a heat pump of its own (Tableau 61, Figure 72 and Eq. 588). In six invented buildings the Cep of a school with such a unit rises by 0.3 to 4.0 %, nearly all of it for the fans. DH does not change, and none of our studies has such a unit. (AMB-683)
-
+- **Overhangs and side fins on the walls of a study file** now shade those walls, as Annexe III §3.2.3.11 says. The import left them out and said so. Of the studies that we searched, one has them: its DH falls by 1.1 %, and its Bbio and Cep change by less than 0.1 %. Those of roofs and thermal bridges are still left out. (AMB-721)
 - **Offices and other uses without beds whose radiators serve less than the whole floor, on a heat pump that also serves another use.** In hours in which nobody asks for heat, each use pays for the heat pump by the floor of its networks. The part of the radiators is now divided by the sum of the parts of all emitters, as Eq. 797 says. In three invented buildings with radiators for 70 % of a school, the Cep of the school rises by 0.3 to 1.9 % and that of the flats above it falls by 0.4 to 1.1 %. Where the parts add up to 1, and in DH, nothing changes. (AMB-683)
-
 - **Offices and other uses without beds with fan coils that only heat or only cool, beside other emitters, on heat pumps that heat and cool.** The fan of such a fan coil now goes by what the fan coil gives itself, as Eq. 812 says, and no longer by the cold or the heat that the other emitters give. It can only use less, and only in hours with both seasons open and a need above 20 Wh/m². In an invented school with a heat pump of its own the Cep does not change, and in one below flats it falls by 0.01 %. (AMB-424)
 
 ### Declarations and interface

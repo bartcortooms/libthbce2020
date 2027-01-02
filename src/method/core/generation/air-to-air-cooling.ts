@@ -13,11 +13,11 @@ import { type Celsius, type Watts, type WattHours, hours, wattHours, watts } fro
 import {
   type CoolingMatrixSpec, type CoolingIdleRatioInput, type IdleRatioInput, type CompressorControl, type MeasuredPerformanceStatus,
   type PerformanceCellProvenance, type ConventionalCoolingPerformance, type ConventionalHeatingPerformance,
-  type MeasuredCoolingCells, type MeasuredHeatingCells,
+  type MeasuredCoolingCells, type MeasuredHeatingCells, type SmallHeatPumpInFrost,
   type CoolingLimitView, type HeatingLimitView, prepareCoolingMatrix, prepareHeatingMatrix, prepareCoolingIdlePower, prepareIdlePower,
   prepareContinuousControl, validateOperatingLimits, calculateThermodynamicHourCore, pivotCell,
 } from './heating-thermodynamic-matrix.js';
-import { AIR_AIR_HEATING_MATRIX, AIR_AIR_EMITTER_TYPOLOGY, type AirToAirHeatingLimits } from './air-to-air-heat-pump.js';
+import { AIR_AIR_HEATING_MATRIX, AIR_AIR_EMITTER_TYPOLOGY, airAirHeatingMatrix, type AirToAirHeatingLimits } from './air-to-air-heat-pump.js';
 
 /**
  * @source 🔧 Engineering diagnostic label for the admitted outdoor-air/recycled-air cooling family.
@@ -284,6 +284,8 @@ export type AirToAirCoolingDeclaration = AirToAirCoolingGenerator | AirToAirReve
 
 /** AMB-318: in cooling, a reversible machine takes the power at rest of its cooling mode in place of that of its heating mode. */
 export type StandbyOfCoolingMode = 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE';
+/** Our rules for machines on outdoor air that a calculation takes. None for the published one. */
+export interface HeatPumpRules { readonly standby?: StandbyOfCoolingMode | undefined; readonly frost?: SmallHeatPumpInFrost | undefined }
 
 interface PreparedCoolingMode {
   /** Waux,0 in cooling, W. That of the heating mode in a reversible machine, but for the rule STANDBY_OF_COOLING_MODE. */
@@ -728,7 +730,7 @@ function prepareCoolingMode(path: string, block: AirToAirCoolingBase | Reversibl
 }
 
 /** Value-level preparation of a structurally admitted declaration; throws plain errors. */
-function prepareAdmitted(product: AirToAirCoolingDeclaration, standby?: StandbyOfCoolingMode): PreparedAirToAirCooling | PreparedAirToAirReversible {
+function prepareAdmitted(product: AirToAirCoolingDeclaration, { standby, frost }: HeatPumpRules = {}): PreparedAirToAirCooling | PreparedAirToAirReversible {
   for (const key of ['generatorId', 'generationId', 'groupId'] as const) {
     if (typeof product[key] !== 'string' || !product[key].trim()) throw new Error(`${LABEL} requires nonempty ${key}.`);
   }
@@ -745,7 +747,7 @@ function prepareAdmitted(product: AirToAirCoolingDeclaration, standby?: StandbyO
   }
   // ✅ Reversible: « W_aux,0 est un paramètre commun … au point pivot … du mode chauffage. La valeur
   // par défaut de Taux est celle du mode chauffage » (A 29516–29518): heating Pabs(4,4), Taux 0,02.
-  const heatingMatrix = prepareHeatingMatrix(AIR_AIR_HEATING_MATRIX, product.heating);
+  const heatingMatrix = prepareHeatingMatrix(airAirHeatingMatrix(frost), product.heating);
   const idle = prepareIdlePower(LABEL, 'HEATING', product.idleRatio, pivotCell(AIR_AIR_HEATING_MATRIX, heatingMatrix.absorbedPowerW));
   const heatingLimits = product.heating.limits;
   validateOperatingLimits(LABEL, heatingLimits, heatingLimits?.selector === 'EITHER' || heatingLimits?.selector === 'BOTH' ? [
@@ -779,11 +781,11 @@ export function prepareAirToAirCooling(product: AirToAirCoolingGenerator): Prepa
 }
 
 /** REQ-088: validate an admitted reversible machine and preprocess both matrices once. */
-export function prepareAirToAirReversible(product: AirToAirReversibleGenerator, standby?: StandbyOfCoolingMode, emitters?: ClassOfEmitters): PreparedAirToAirReversible {
+export function prepareAirToAirReversible(product: AirToAirReversibleGenerator, rules?: HeatPumpRules, emitters?: ClassOfEmitters): PreparedAirToAirReversible {
   const refused = structuralIssues(product, emitters);
   if (refused.length > 0) throw refused[0];
   if (product.kind !== 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE') throw new Error(`${LABEL} reversible preparation requires the reversible kind.`);
-  return prepareAdmitted(product, standby) as PreparedAirToAirReversible;
+  return prepareAdmitted(product, rules) as PreparedAirToAirReversible;
 }
 
 interface HourOwnership {

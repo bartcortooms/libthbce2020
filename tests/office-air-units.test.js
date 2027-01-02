@@ -16,7 +16,7 @@ const units = (share, more = {}) => ({ ceilingBand: 'BELOW_4', heating: { served
 const heater = { servedAreaRatio: 0.1, nominalPowerW: 1000, convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: 'TOTAL_SHUTOFF' }
 const heating = { kind: 'REVERSIBLE_AIR_TO_AIR', restart: 'FIXED_CLOCK', machine, cooling: { restart: 'FIXED_CLOCK' }, units: [units(0.5), units(0.3)], heaters: [heater] }
 const rule = 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE'
-const prepare = (changes = {}, among, standby) => prepareReversibleAirMachine({ ...heating, ...changes }, { id: 'offices', area: 200 }, among, standby)
+const prepare = (changes = {}, among, standby) => prepareReversibleAirMachine({ ...heating, ...changes }, { id: 'offices', area: 200 }, among, standby && { standby })
 const winter = { endHour: 1, askedWh: 3600, airUnitWh: 0, airUnitColdWh: 0, authorized: true, restarting: false, arriving: false, airDensity: 1.2, outdoorC: 5, indoorC: 20, hotWaterTime: 0, cooling: { askedWh: 0, authorized: false } }
 const summer = { ...winter, askedWh: 0, authorized: false, outdoorC: 30, indoorC: 26, cooling: { askedWh: 4500, authorized: true } }
 
