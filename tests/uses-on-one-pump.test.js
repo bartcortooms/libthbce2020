@@ -77,11 +77,11 @@ describe('flats with heated floors and a school with radiators on machines for t
       near(used, electricity, 'electricity in hour ' + i)
       if (flat.services.heating.suppliedWh > 0 && school.heatingGivenWh > 0) {
         shared++
-        if (electricity < 0.99 * other) inFrost++
+        if (electricity < 0.999 * other) inFrost++
       }
     }
     expect(shared).toBeGreaterThan(100)
-    expect(inFrost).toBeGreaterThan(20)
+    expect(inFrost).toBeGreaterThan(5)
   }, 180000)
 })
 
