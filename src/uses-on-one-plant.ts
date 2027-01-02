@@ -85,8 +85,16 @@ function boilersOfRooms(heating: Exclude<CommonHeating, OfficeAirWaterCircuits>,
 }
 const said = (study: Declared): Said | undefined => 'installation' in study ? ofHomes(study) : ofRooms((study.officeEquipment ?? {}) as unknown as OfficeEquipment)
 
-/** The part of the floor that an emitter warms with water of its own circuit. Supplied air gets its water at the coil of its unit, and an electric heater gets none. */
-const warmPartOf = (emitter: OfficeAirWaterCircuits['emitters'][number]) => emitter.kind === 'FAN_COIL' ? emitter.heating?.servedAreaRatio ?? 0 : emitter.kind === 'RADIATORS' || emitter.kind === 'HEATED_FLOOR' ? emitter.servedAreaRatio : 0
+/** The part of the floor that an emitter warms or cools, as it is declared (`Rat`). */
+const servedBy = (emitter: OfficeAirWaterCircuits['emitters'][number], service: 'heating' | 'cooling') => 'servedAreaRatio' in emitter ? service === 'heating' ? emitter.servedAreaRatio : 0 : emitter[service]?.servedAreaRatio ?? 0
+/**
+ * ✅ The part of the floor that the emitters with water of their own circuit have, among all that warm or cool the group (`Rat_eff`, Annexe III Eqs. 797 and 890, pp. 520 and 593).
+ * Supplied air gets its water at the coil of its unit, and an electric heater gets none.
+ */
+function partOnWater(emitters: OfficeAirWaterCircuits['emitters'], service: 'heating' | 'cooling') {
+  const sum = (some: OfficeAirWaterCircuits['emitters']) => some.reduce((m2, emitter) => m2 + servedBy(emitter, service), 0), all = sum(emitters)
+  return all > 0 ? sum(emitters.filter(({ kind }) => kind !== 'SUPPLIED_AIR' && kind !== 'ELECTRIC')) / all : 0
+}
 /**
  * ✅ The m² that the networks of a study serve on a plant of several uses. That of the radiators and that of each unit for fresh air both count with the floor of the group
  * (Annexe III Eq. 943, p. 616, and Eq. 990, p. 666), so a group with both counts twice. Cold counts in the same way (Eq. 991, p. 667), and hot water where it comes from the plant (Eq. 992).
@@ -96,8 +104,8 @@ export function networksIn(study: Declared, areaM2: number): FloorOfNetworks {
   const { heating, hotWater } = (study.officeEquipment ?? {}) as unknown as OfficeEquipment
   const units = canBeCommon(heating) ? [...(heating.airUnit ? [heating.airUnit] : []), ...heating.otherAirUnits ?? []] : [], onPumps = heating?.kind === 'AIR_TO_WATER_CIRCUITS'
   // A heat pump may leave a part of the floor to the supplied air, and a unit may have a cold coil alone.
-  const coils = units.filter(unit => !onPumps || 'warm' in unit).length, emitters = onPumps ? heating.emitters : [], ofRooms = onPumps ? emitters.reduce((sum, emitter) => sum + warmPartOf(emitter), 0) : 1
-  const coolingM2 = onPumps && heating.cooling ? areaM2 * (emitters.reduce((sum, emitter) => sum + ('cooling' in emitter && emitter.kind === 'FAN_COIL' ? emitter.cooling?.servedAreaRatio ?? 0 : 0), 0) + units.filter(unit => 'cold' in unit).length) : 0
+  const coils = units.filter(unit => !onPumps || 'warm' in unit).length, emitters = onPumps ? heating.emitters : [], ofRooms = onPumps ? partOnWater(emitters, 'heating') : 1
+  const coolingM2 = onPumps && heating.cooling ? areaM2 * (partOnWater(emitters, 'cooling') + units.filter(unit => 'cold' in unit).length) : 0
   return { heatingM2: areaM2 * (ofRooms + coils), hotWaterM2: isOfBoiler(hotWater) || hotWater?.kind === 'TANK_OF_THE_MACHINE' ? areaM2 : 0, ...(coolingM2 > 0 && { coolingM2 }) }
 }
 

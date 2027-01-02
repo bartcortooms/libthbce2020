@@ -48,15 +48,8 @@ function coldOf({ emitters, commonPipes = {}, bufferFactor = 1, cooling, connect
     roomsCooled: networks.length ? networks.map(network => [at.coolers, ...groupsOf(network), ...commonOf(network.pipes, bufferFactor), connection === 'PERMANENT' ? 1 : 0, 1, at.generations]) : [[at.coolers, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, at.generations]] }
 }
 
-/** The library counts the floor of the networks as it is declared, and Eq. 797 (p. 520) divides it by the sum of all emitters. That is the same where every room has one. */
-function requireWholeFloor(parts) {
-  refuse(parts.length > 0 && Math.abs(parts.reduce((sum, { servedAreaRatio }) => sum + servedAreaRatio, 0) - 1) > 1e-9, 'EQUIPMENT', 'emitters for a part of the floor only, on a heat pump of several uses')
-}
-
 /** The parts of the floor that the water of each circuit heats. Behind a plant of several uses they say who pays for it at rest (Eqs. 797 and 890), and not the heat that they get. */
-function floorsOnPlant(circuits, heaters, coolers) {
-  requireWholeFloor(heaters)
-  requireWholeFloor(coolers.map(({ cooling }) => cooling))
+function floorsOnPlant(circuits, heaters) {
   const ofFloor = heaters.reduce((sum, { servedAreaRatio }) => sum + servedAreaRatio, 0)
   return circuits.map(({ number, servedAreaRatio }) => [number, servedAreaRatio / ofFloor])
 }
@@ -68,7 +61,7 @@ export function circuitsOf({ heating, hotWater }, size, { location, standby, fan
   const circuitOf = ({ pipes = lib.NO_PIPES, ...water }, name) => networkOf(lib.waterCircuitOf(water, 'g', name, pipes, undefined, location), bufferFactor)
   const heaters = warming.map((one, k) => ({ ...(isPartly(one) ? one.heating : one), kind: one.kind, asked: asked * ofRequest[k], name: 'emitter-' + (k + 1) }))
   const circuits = numbered(heaters.filter(({ kind }) => kind !== 'ELECTRIC' && kind !== 'SUPPLIED_AIR').map(({ circuit, commonPipes: link, asked: part, servedAreaRatio, name }) => ({ asked: part, link, servedAreaRatio, pipes: circuitOf(circuit, name) })), { place: at.place, next: at.warmParts, byUnit }), [first, ...others] = byUnit ? [undefined, ...circuits] : circuits
-  const floors = sharedAs === undefined ? [] : floorsOnPlant(circuits, heaters, cooling ? emitters.filter(cools) : [])
+  const floors = sharedAs === undefined ? [] : floorsOnPlant(circuits, heaters)
   // For each unit one circuit for the coil that warms the fresh air and the one against frost, and one for the coil that cools the air.
   const toWarm = toUnits.flatMap(({ warm, unit }) => warm ? [[at.onWater[unit], ...circuitOf(warm, 'air-unit')]] : [])
   const { taps, water, pump } = machine.hotWater ? tankOfMachine(hotWater, heating, size) : { pump: { heating: lib.prepareAirWaterHeatPump({ kind: 'AIR_OUTDOOR_WATER_HEATING', ...IDS, service: 'HEATING', ...machine }) } }

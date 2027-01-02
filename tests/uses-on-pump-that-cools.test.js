@@ -10,7 +10,7 @@ import { officeDhYear } from '../dist/method/simulation/office-dh.js'
 import { officeEnergyYear } from '../dist/method/simulation/office-thc.js'
 import { tankOfMachine } from '../dist/method/simulation/office-one-machine.js'
 import { runZonesOfGroups } from '../dist/method/simulation/shared-zone-dh.js'
-import { usesTogether } from '../dist/uses-on-one-plant.js'
+import { networksIn, usesTogether } from '../dist/uses-on-one-plant.js'
 import { loadFast } from '../fast/index.js'
 import { coolsToo } from './flats-fixture.js'
 import { climate, coolingMode, coolsSchool, electricOfPart, fanCoil, floorOfPart, heatsWithAir, homesWithFloors, homesWithTank, machineIn, rooms, together, warmCoil } from './uses-on-pump-fixture.js'
@@ -46,6 +46,14 @@ describe('the cold that several uses ask of one machine', () => {
     const still = one => ({ ...one, askedWh: 0, on: false })
     expect(asked(still(own), still(chilled))).toMatchObject({ waterC: 11, requestedWh: 800, part: 0.25 })
     expect(asked(undefined, chilled, 0)).toMatchObject({ waterC: 14, requestedWh: 3600, part: 0 })
+  })
+  it('goes by the part of each emitter in the sum of all, where they leave rooms out (Eqs. 797 and 890)', () => {
+    const air = { kind: 'SUPPLIED_AIR', heating: { servedAreaRatio: 0.1 }, cooling: { servedAreaRatio: 0.2 } }, coil = { ...fanCoil, cooling: { ...fanCoil.cooling, servedAreaRatio: 0.6 } }
+    const networks = emitters => networksIn(coolsSchool(rooms(homesWithFloors()), { emitters }), 480)
+    // Heat: 0.5 + 0.2 on water of 0.5 + 0.2 + 0.1 + 0.1. Cold: 0.6 of 0.6 + 0.2.
+    expect(networks([coil, { ...floorOfPart, servedAreaRatio: 0.2 }, { ...electricOfPart, servedAreaRatio: 0.1 }, air])).toEqual({ heatingM2: expect.closeTo(480 * 7 / 9, 9), hotWaterM2: 0, coolingM2: expect.closeTo(480 * 3 / 4, 9) })
+    // One emitter gives all heat and all cold, whatever it leaves out.
+    expect(networks([coil])).toMatchObject({ heatingM2: 480, coolingM2: 480 })
   })
   it('leaves what the machine could not give to each by what it asked', () => {
     expect(coldLeftOver(asked(own, chilled), 800)).toEqual({ ownWh: 200, state: { waterC: 14, othersCarryWh: 600 } })
@@ -83,7 +91,7 @@ describe('a school with fan coils, a floor, electric heaters and a unit that fol
 describe('a school that is cooled by the machine of homes', () => {
   it('has with flats that it cools too what the machine gives and uses for both', async () => {
     // With one cooling season for all: with a season of their own the open windows of these flats already part the two calculations without a school (AMB-217).
-    const of = coolsToo(homesWithFloors({ connection: 'PERMANENT' }), (_cooling, pump) => { pump.installation.cooling.machine = coolingMode }), flats = 3, rows = await yearOf(of, coolsSchool(rooms(of)), 1e-6)
+    const of = coolsToo(homesWithFloors({ connection: 'PERMANENT' }), (_cooling, pump) => { pump.installation.cooling.machine = coolingMode }), flats = 3, rows = await yearOf(of, coolsSchool(rooms(of), { emitters: [fanCoil, { ...floorOfPart, servedAreaRatio: 0.2 }] }), 1e-6)
     const { generator } = machineIn(of), mode = { ...generator, compressor: { ...generator.compressor, emitterTypology: 1 } }, machine = prepareReversibleWaterMachine(prepareAirWaterHeatPump(mode), coolingMode)
     let shared = 0
     for (const [i, [flat, school]] of rows.entries()) {
@@ -113,9 +121,8 @@ describe('a school that is cooled by the machine of homes', () => {
     const of = coolsToo(homesWithFloors()), school = coolsSchool(rooms(of))
     await expect(simulateUses(together(of, school), { indicators: ['dh'] })).rejects.toThrow(/describe their cooling in the same words/)
   }, 60000)
-  it('is refused in the fast calculation with emitters for a part of the floor, and with a unit alone on networks that are always connected', async () => {
-    const fast = await loadFast(), refusedFor = (of, edit, reason) => expect(fast.cepUses(together(of, rooms(of, { edit })))).toMatchObject({ refused: 'EQUIPMENT', reason: expect.stringContaining(reason) })
-    refusedFor(homesWithTank(), declared => coolsSchool(declared, { emitters: [fanCoil, { ...floorOfPart, servedAreaRatio: 0.2 }] }), 'for a part of the floor only')
-    refusedFor(homesWithFloors({ connection: 'PERMANENT' }), declared => { declared.officeEquipment.heating.emitters = []; heatsWithAir(declared, 1) }, 'only a ventilation unit')
+  it('is refused in the fast calculation with a unit alone on networks that are always connected', async () => {
+    const of = homesWithFloors({ connection: 'PERMANENT' }), school = rooms(of, { edit: declared => { declared.officeEquipment.heating.emitters = []; heatsWithAir(declared, 1) } })
+    expect((await loadFast()).cepUses(together(of, school))).toMatchObject({ refused: 'EQUIPMENT', reason: expect.stringContaining('only a ventilation unit') })
   }, 60000)
 })
