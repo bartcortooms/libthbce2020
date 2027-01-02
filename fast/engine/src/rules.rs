@@ -182,6 +182,7 @@ rules! {
     /// `closest`: the summer comfort takes an automatic venetian blind as the Bbio does. Its slats are those of `Slats::heights` and not vertical (`flat::summer_factors`), and Table 34 does not count where people overrule it.
     /// A blind that people work by hand stays as it is.
     blind_as_in_bbio: BlindAsInBbio = "BLIND_AS_IN_BBIO" { Published = "published", Closest = "closest" }
+    /// `closest`: in the DH walls and roofs keep the solar factors `_c` all year, those with plants also that with leaves in its season: `Facet::in_adaptive_comfort`. Thermal bridges keep the text.
     opaque_winter: OpaqueWinter = "OPAQUE_WINTER_FACTOR" { Published = "published", Closest = "closest" }
     shutter_day: ShutterDay = "SHUTTER_DAY_ENDS_AT_21_UTC" { Published = "published", Closest = "closest" }
     windows_setpoint: WindowsSetpoint = "WINDOWS_AT_SETPOINT" { Published = "published", Closest = "closest" }

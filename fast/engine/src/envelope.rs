@@ -322,6 +322,10 @@ impl Facet {
     pub fn in_summer(&self, sun: f64) -> Facet {
         Facet { sun, planted: self.planted.map(|p| Planted { sun: p.summer, ..p }), ..self.clone() }
     }
+    /// The same in the adaptive comfort period under these rules. With `OPAQUE_WINTER_FACTOR` a wall or a roof keeps its factors `_c`, with and without leaves, and only a thermal bridge has the factor of the text.
+    pub fn in_adaptive_comfort(&self, rules: &Rules, sun: f64) -> Facet {
+        if self.bridge || rules.opaque_winter == OpaqueWinter::Published { self.in_summer(sun) } else { self.clone() }
+    }
 }
 
 /// phi_sh of every hour in W, for facets.
