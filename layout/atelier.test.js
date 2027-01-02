@@ -247,6 +247,18 @@ const namesOnBands = page =>
       .map(text => text.textContent)
   )
 
+/** The controls of the top line that something lies over, or that stick out of the column. */
+const outOfReach = page =>
+  page.evaluate(() => {
+    const column = document.querySelector('#rail').getBoundingClientRect().right
+    return [...document.querySelectorAll('#top :is(button, a, summary)')]
+      .filter(control => {
+        const { left, right, top, bottom } = control.getBoundingClientRect()
+        return right > column || !control.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2))
+      })
+      .map(control => control.title || control.textContent)
+  })
+
 describe('The page draws everything', () => {
   for (const language of ['fr', 'en'])
     it(`names beside the bands of the heat, ${language}`, { timeout: 120000 }, async () => {
@@ -256,6 +268,11 @@ describe('The page draws everything', () => {
         await calculated(page)
         expect(await page.locator('g.name text').count()).toBeGreaterThan(10)
         await expect.poll(() => namesOnBands(page), { message: width + ' px' }).toEqual([])
+      }
+      for (const width of [960, 1180, 1280, 1440]) {
+        await page.setViewportSize({ width, height: 800 })
+        expect(await page.locator('#top :is(button, a, summary)').count()).toBe(7)
+        expect(await outOfReach(page), width + ' px').toEqual([])
       }
       await close()
     })
