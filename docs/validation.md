@@ -477,6 +477,8 @@ Trees stand before all windows of `rset-g`. Its files give them leaves all year.
 
 The needs come much closer. The Bbio itself moves away, because its errors no longer hide each other: the light is still too high. No other study that we have has such trees.
 
+On 2 January 2027 someone who did not know this difference read the pages about trees again and worked out an hour of January and one of July by hand. That reading, the engine of the fast calculation and the library agree: a tree stops the direct sun while it has leaves, and never the diffuse light. So the trees, as the text has them, do not explain the cooling that is still 19 % too high.
+
 #### A fifth office, and light where daylight hardly reaches
 
 `rset-ao` holds new offices with laboratories, in one zone with one group. Its Bbio was predicted on 30 December 2026, with a range for each need, before its results were read. The library had not been changed for it. The table has ours against the file.
