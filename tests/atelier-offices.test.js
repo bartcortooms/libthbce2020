@@ -9,9 +9,12 @@ import {
   teachingClimate
 } from '../dist/index.js'
 import { cepAccount } from '../examples/studio/accounts.ts'
+import { caveats } from '../examples/studio/changes.ts'
 import { annual, maker } from '../examples/studio/energy.ts'
 import { available } from '../examples/studio/figures.ts'
 import { partsOf } from '../examples/studio/sum.ts'
+import { openYears } from '../examples/studio/weather.ts'
+import { packYears } from '../examples/weather/pack.js'
 import { backedOffice, change, electricOffice, floorOffice, machineOffice, networkOffice, officeFile } from './rsee-office-file.js'
 
 const said = []
@@ -115,6 +118,28 @@ it('gives the first two figures before the energy, and one progress that never g
   expect(at).toEqual(at.toSorted((a, b) => a - b))
   expect(at.at(-1)).toBe(3)
   expect(kinds.lastIndexOf('early')).toBeLessThan(kinds.lastIndexOf('progress'))
+}, 60000)
+it('stands beside its year in another climate, though the Cep of offices has no edition', async () => {
+  const house = declared(electricOffice),
+    { zone } = siteOf(house),
+    runs = []
+  for (const future of ['now', '2c']) {
+    const key = zone + '.' + future
+    vi.stubGlobal('document', {
+      getElementById: () => ({ textContent: JSON.stringify({ [key]: packYears(future === 'now' ? zone : key) }) })
+    })
+    const weather = await openYears(zone, future, 'closest')
+    runs.push({
+      inputs: { climate: 'open', future },
+      house,
+      ...(await ask({ type: 'run', house, rules: 'closest', ...weather }))
+    })
+  }
+  vi.stubGlobal('document', undefined)
+  const [now, warmer] = runs
+  expect(warmer.report.cep.value).not.toBe(now.report.cep.value)
+  // The picture says nothing more: the climate is the change itself.
+  expect(caveats(now, warmer)).toEqual([])
 }, 60000)
 it('gives offices whose heating is not calculated a Bbio and a DH', async () => {
   const house = declared(change(officeFile, ['<Is_Climatise>0<', '<Is_Climatise>1<'])),
