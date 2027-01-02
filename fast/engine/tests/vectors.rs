@@ -945,9 +945,9 @@ fn shared_cold_water(g: &G, _: &Rules) -> Out {
         (pipes, Water { runs: l("delta_fonct_ds", i) == 1.0, q_eff: l("q_eff_ds", i), departure: l("theta_dep_ds", i), ret: l("theta_ret_ds", i), mod_losses: l("delta_fonct_ds", i), q: -l("Q_sys_fr_ds", i), ..Water::default() })
     }).collect();
     only(nets.iter().all(|(p, _)| (p.departure + p.rise - p.ret).abs() < 1e-9), "design temperatures that do not fit each other")?;
-    let rooms = SharedCold { pipes: no_length(), pump: Pump::None, pump_power: 0.0, always_connected: true };
+    let rooms = SharedCold { pipes: no_length(), pump: Pump::None, pump_power: 0.0 };
     let w = rooms.hour(&nets, 30.0).water;
-    let coldest = Cooler { rooms: vec![rooms], with: None, coils: vec![], constant: None, by: ColdBy::Network { power: 0.0, renewable: 0.0 } }.coldest(&nets.iter().map(|n| n.0).collect::<Vec<_>>());
+    let coldest = Cooler { rooms: vec![rooms], with: None, always_connected: true, coils: vec![], constant: None, by: ColdBy::Network { power: 0.0, renewable: 0.0 } }.coldest(&nets.iter().map(|n| n.0).collect::<Vec<_>>());
     Ok(vec![("Q_sys_ds_req_fr", v(-w.q)), ("theta_min_fr", v(coldest)), ("delta_fonct", v(f(w.runs))), ("theta_dep", v(w.departure)), ("theta_ret", v(w.ret)), ("q_eff", v(w.q_eff)), ("theta_moy", v((w.departure + w.ret) / 2.0))])
 }
 fn shared_cold_losses(g: &G, _: &Rules) -> Out {
@@ -962,7 +962,7 @@ fn shared_cold_losses(g: &G, _: &Rules) -> Out {
         (pipes, Water { runs, q_eff: if i == 0 { g.n("q_eff") } else { 0.0 }, departure: g.n("theta_moy"), ret: g.n("theta_moy"), mod_losses: g.l("Mod_pertes_ds")[i], q: -g.l("Q_sys_fr_ds")[i], ..Water::default() })
     }).collect();
     only(!runs || g.n("q_eff") > 0.0, "water that runs without a flow")?;
-    let h = SharedCold { pipes: p, pump: cold_pump(g.w("id_circ_fr")), pump_power: g.n("P_aux_fr"), always_connected: true }.hour(&nets, g.n("theta_ext"));
+    let h = SharedCold { pipes: p, pump: cold_pump(g.w("id_circ_fr")), pump_power: g.n("P_aux_fr") }.hour(&nets, g.n("theta_ext"));
     Ok(vec![("Mod_pertes", v(h.water.mod_losses)), ("Mod_circ", v(h.water.mod_pump)), ("phi_pertes_vc_dp", v(-h.water.lost_inside)), ("phi_pertes_hvc_dp", v(-h.water.lost_outside)), ("W_aux", v(h.pump)), ("Q_sys_fr", v(-h.water.q))])
 }
 fn cold_losses(g: &G, _: &Rules) -> Out {

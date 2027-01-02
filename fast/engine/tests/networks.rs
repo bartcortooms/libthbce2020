@@ -149,10 +149,10 @@ fn a_machine_that_cools_two_uses() {
     let mut g = generation(vec![SharedNet { pipes: SharedPipes { inside: 0.0, ..net(&[0, 1]).pipes }, ..net(&[]) }], 1.0);
     g.heaters = vec![(Heater::Pump(pump(Table::of(Machine::HeatingWater, &[3.0; 25], &[3.0; 25]).unwrap()), None), 9000.0)];
     let circuit = |departure: f64| CoolingPipes { departure, ret: departure + 5.0, rise: 5.0, flow: FlowMode::Continuous, by_return: false, pump: Pump::None, pump_power: 0.0, q_nom: 0.5, q_resid: 0.0, inside: 0.0, u_inside: 0.0, outside: 0.0, u_outside: 0.0, b: 1.0 };
-    let shared = |k: usize| SharedCold { pipes: SharedPipes { inside: 0.0, ..net(&[k]).pipes }, pump: Pump::None, pump_power: 0.0, always_connected: false };
+    let shared = |k: usize| SharedCold { pipes: SharedPipes { inside: 0.0, ..net(&[k]).pipes }, pump: Pump::None, pump_power: 0.0 };
     let rules = Rules::default();
     for constant in [None, Some(9.5)] {
-        let cooler = Cooler { rooms: vec![shared(0), shared(1)], with: Some(0), coils: vec![], constant, by: ColdBy::Machine(pump(Table::of(Machine::CoolingWater, &eer, &[2.5; 25]).unwrap()), None, 0.0) };
+        let cooler = Cooler { rooms: vec![shared(0), shared(1)], with: Some(0), always_connected: false, coils: vec![], constant, by: ColdBy::Machine(pump(Table::of(Machine::CoolingWater, &eer, &[2.5; 25]).unwrap()), None, 0.0) };
         let mut r = Running::new(&rules, Calc::ThC, &g, &[pipes(), pipes()], &[]);
         let mut c = Cooling::new(&rules, &cooler, &[circuit(7.0), circuit(12.0)]);
         // Wh of cold that each asks, a restart, by hand the water, and the cold that is given. At 14.5 °C that is at most 3.3 · 2500 = 8250 Wh, at 9.5 °C 7500 Wh.

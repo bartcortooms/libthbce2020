@@ -42,13 +42,15 @@
 //!    - the list of the groups that it cools, each with 3 or 5 in its item 9. Every such group is in exactly one list, and every other part of one with 5 and every part of one with 6 too: the parts have numbers of their own behind those of all groups, in the order in which they are read, apart from the
 //!      numbers that the parts for the heating have in 3. Parts of one group may stand in the same list, where their circuits join in the shared pipes, in several lists or on several generations;
 //!    - the shared pipes, `losses-of-the-shared-cooling-pipes` (p. 609): `L_vc`, `U_moyen_vc_fr`, `L_hvc`, `U_moyen_hvc_fr`, `b_therm`, their pump (0 none, 1 constant speed, 2 constant pressure, 3 reduced pressure) and its W. All 0 without such pipes;
-//!    - flag `id_raccord_reseau` (Table 90, p. 552): the groups cannot be shut off alone, so each may be cooled while the generation runs;
+//!    - flag `id_raccord_reseau` (Table 90, p. 552): the groups cannot be shut off alone, so each may be cooled while the generation runs, also one that is cooled only by a coil of its list behind 3, but not one without cooling;
 //!    - flag: its machine is the first heater of a generation of 3, a heat pump on the same source. The number of that generation follows, or 0 without the flag. The machine makes hot water first, then cold, and heats only in an hour in which
 //!      no cold is asked of it (pp. 674 to 681). It needs the same W at rest in both places, that of the heating (p. 808). Only with the rule OWN_REST_WHILE_COOLING its place among the generations that only cool may have that of its table for cooling:
 //!      `Taux` of the cooling, 0.01 by default, times the W that it absorbs there at the pivot.
 //!
-//!    A machine that heats and whose cold goes only to the coils of ventilation units stands here too, once: its number, an empty list of groups, 0 for the pipes, the pump, its W and the first flag, and then the second flag with the number of the generation that heats. Its coils are
+//!    A machine that heats and whose cold goes only to the coils of ventilation units stands here too, once: its number, an empty list of groups, 0 for the pipes, the pump, its W, the first flag, and then the second flag with the number of the generation that heats. Its coils are
 //!    those in its own list, behind 3. Then it is one machine, with one power at rest, by the same pages. Its seasons are those of the groups of these units. What the generation heats makes no difference: rooms through pipes, warm coils, or both.
+//!
+//!    One that only cools ventilation units and whose groups cannot be shut off alone stands here in the same way, with 1 as the first flag, and with 0 and 0 behind it if its machine does not heat. Without a place here each of its groups keeps its own season.
 //! 11. May be left out: the list of what stands under the heat pumps of 3 that do not use outdoor air, as `Source::read` in `source.rs` reads each. Machines on one source share its heat and its pumps. One kind is the air that the ventilation draws out of groups, of one zone or of several.
 //! 12. May be left out: the list of ventilation units with water in their air, 6 of `flat_building_dh.rs`. A humidifier with steam needs pipes like a warm coil, an electric one with lengths and a pump of 0.
 //! 13. May be left out, after 12: the list of sunspaces, 3 of a building in `flat_building.rs`.
@@ -128,7 +130,7 @@
 //!      A generation may have several such networks beside each other, each with groups of its own, such as one for each building (pp. 588, 603 and 626). Then the list of groups and the five numbers are those of the first. In the place of its pump stands 4, then the list of the others,
 //!      each with its list of groups, its five numbers, its pump and its W, and behind that list the pump and the W of the first. What a network loses and its pump uses counts for its own groups. The warmest one decides about the water of the generation (Eq. 1010, p. 672).
 //!      The text has no pipes that feed other networks between groups: give metres that all share to one of them, or divide them;
-//!    - flag `id_raccord_reseau` (Table 90, p. 552): the groups cannot be shut off alone, so each may be heated while the generation runs. With 0 each keeps its own season;
+//!    - flag `id_raccord_reseau` (Table 90, p. 552): the groups cannot be shut off alone, so each may be heated while the generation runs, also one that it reaches only through the coil of a ventilation unit (Eqs. 839 and 840, pp. 553 and 554). With 0 each keeps its own season;
 //!    - flag: the temperature in the heaters follows the pipes. With 0 it is constant, the number behind the flag. That number has no effect with 1;
 //!    - the list of its pipes to ventilation units, for a warm coil, one against frost and one that warms the fresh air, `pipes-to-an-air-handling-unit` and `losses-of-the-pipes-to-an-air-handling-unit` (pp. 610 to 620). Each has the number of its unit, counted through the systems of the whole
 //!      building, and the numbers of `flat_plant::network`. A unit with such a coil needs exactly one. For an electric coil make a generation with an electric heater, and pipes with lengths and a pump of 0.
@@ -808,22 +810,23 @@ fn cools_rooms(rules: &Rules, r: &mut Reader, piped: &[Option<CoolingPipes>], co
     };
     if list.is_empty() {
         // One machine whose cold goes only to ventilation units.
-        if c.coils.is_empty() || !reversible || !c.rooms.is_empty() || c.with.is_some() || inside + outside + pump_power > 0.0 || pump != Pump::None || always_connected {
-            return heaters_error("a place without groups among the generations that cool rooms is for one that only cools ventilation units, with the machine of a generation that heats, without shared pipes and given once");
+        if c.coils.is_empty() || !(reversible || always_connected) || !c.rooms.is_empty() || c.with.is_some() || c.always_connected || inside + outside + pump_power > 0.0 || pump != Pump::None {
+            return heaters_error("a place without groups among the generations that cool rooms is for one that only cools ventilation units, with the machine of a generation that heats or with groups that cannot be shut off, without shared pipes and given once");
         }
-    } else if c.rooms.is_empty() && c.with.is_some() {
+    } else if c.rooms.is_empty() && (c.with.is_some() || c.always_connected) {
         return heaters_error("a generation that cools rooms and ventilation units stands once without groups and once with them");
     }
     let another = match c.rooms.first() {
-        Some(first) if first.always_connected != always_connected || c.with != reversible.then_some(with) => return heaters_error("the networks of a generation that cools do not say the same of it"),
+        Some(_) if c.always_connected != always_connected || c.with != reversible.then_some(with) => return heaters_error("the networks of a generation that cools do not say the same of it"),
         first => first.is_some(),
     };
     if list.iter().any(|k| piped[*k].is_none()) {
         return heaters_error("a generation cools a group through pipes that it does not have");
     }
     if !list.is_empty() {
-        c.rooms.push(SharedCold { pipes: SharedPipes { groups: list, inside, u_inside, outside, u_outside, b }, pump, pump_power, always_connected });
+        c.rooms.push(SharedCold { pipes: SharedPipes { groups: list, inside, u_inside, outside, u_outside, b }, pump, pump_power });
     }
+    c.always_connected = always_connected;
     if reversible && !another {
         let first = generations.get(with).and_then(|g| g.heaters.first());
         let same = matches!((&c.by, first), (ColdBy::Machine(m, a, _), Some((Heater::Pump(p, b), _))) if a == b && (m.part.w_aux == p.part.w_aux || rules.rest_while_cooling == RestWhileCooling::Closest));
@@ -894,7 +897,7 @@ fn cooler(r: &mut Reader, units: &mut [(bool, bool)], on: &mut Vec<(usize, usize
         };
         ColdBy::Machine(pump_use(r, machine)?, source, nominal)
     };
-    Ok(Cooler { coils, rooms: Vec::new(), with: None, constant: (!follows).then_some(constant), by })
+    Ok(Cooler { coils, rooms: Vec::new(), with: None, always_connected: false, constant: (!follows).then_some(constant), by })
 }
 
 /// `taken`: whether a machine heats and cools each group already.
@@ -1497,6 +1500,8 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
     }
     // Whether each group is in its own heating season, and in its cooling season, by what its equipment follows.
     let mut held = vec![[false; 2]; n];
+    // The seasons of the generations from which it cannot be shut off, if there are any.
+    let mut tied = vec![[None::<bool>; 2]; n];
 
     for (i, h) in x.hours.iter().enumerate() {
         let air = &x.climate.air[i];
@@ -1510,33 +1515,38 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
         for (g, held) in gs.iter().zip(&mut held).filter(|x| x.0.equipment_follows(i)) {
             (follow, *held) = (true, [g.own_heating_season(), g.own_cooling_season()]);
         }
-        for (g, a) in b.generations.iter().zip(&mut asking) {
-            if let Some(heat) = &g.heat {
-                if follow {
-                    a.season = heat.groups().any(|k| held[host[*k]][0]) || heat.coils.iter().any(|c| behind_unit(c.system).any(|k| held[k][0]));
+        if follow {
+            // Eq. 839 (p. 554): a generation is in season with any group that it serves, through emitters or through the coil of a ventilation unit. Eq. 840: a group that cannot be shut off has the longest season of such generations.
+            tied.fill([None; 2]);
+            let mut ties = |k: usize, service: usize, season: bool| tied[k][service] = Some(tied[k][service].unwrap_or(false) || season);
+            for (g, a) in b.generations.iter().zip(&mut asking) {
+                if let Some(heat) = &g.heat {
+                    let groups = || heat.groups().map(|k| host[*k]).chain(heat.coils.iter().flat_map(|c| behind_unit(c.system)));
+                    a.season = groups().any(|k| held[k][0]);
                     if heat.always_connected {
-                        for k in heat.groups() {
-                            gs[host[*k]].heats_with(i, a.season);
-                        }
+                        groups().for_each(|k| ties(k, 0, a.season));
                     }
                 }
             }
-        }
-        for m in &mut machines {
-            if follow {
+            for m in &mut machines {
                 m.season = [m.m.groups[0].iter().any(|k| held[*k][0]), m.m.groups[1].iter().any(|k| held[*k][1])];
                 if m.m.always_connected {
-                    m.m.groups[0].iter().for_each(|k| gs[*k].heats_with(i, m.season[0]));
-                    m.m.groups[1].iter().for_each(|k| gs[*k].cools_with(m.season[1]));
+                    (0..2).for_each(|service| m.m.groups[service].iter().for_each(|k| ties(*k, service, m.season[service])));
                 }
             }
-        }
-        for m in &mut coolers {
-            if let Some(rooms) = m.c.rooms.first().filter(|_| follow) {
-                let groups = || m.c.rooms.iter().flat_map(|s| &s.pipes.groups);
-                m.season = groups().any(|k| held[host[*k]][1]) || m.c.coils.iter().any(|c| behind_unit(c.system).any(|k| held[k][1]));
-                if rooms.always_connected {
-                    groups().for_each(|k| gs[host[*k]].cools_with(m.season));
+            for m in &mut coolers {
+                let groups = || m.c.rooms.iter().flat_map(|s| &s.pipes.groups).map(|k| host[*k]).chain(m.c.coils.iter().flat_map(|c| behind_unit(c.system)));
+                m.season = groups().any(|k| held[k][1]);
+                if m.c.always_connected {
+                    groups().for_each(|k| ties(k, 1, m.season));
+                }
+            }
+            for (g, [warm, cold]) in gs.iter_mut().zip(&tied) {
+                if let Some(season) = warm {
+                    g.heats_with(i, *season);
+                }
+                if let Some(season) = cold {
+                    g.cools_with(*season);
                 }
             }
         }
@@ -1625,7 +1635,7 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
                 }
                 for (g, size, flow) in shares_of_a_unit(s) {
                     let k = first + g;
-                    (m.asks.season, m.asks.restart) = (m.asks.season || gs[k].may_cool(), m.asks.restart || plants[k].restarts());
+                    m.asks.restart |= plants[k].restarts();
                     let g = &mut given[k];
                     g.extreme |= too_far;
                     g.q_req_gen_fr += w.q * if w.runs { flow } else { size };

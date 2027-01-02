@@ -808,8 +808,6 @@ pub struct SharedCold {
     pub pipes: SharedPipes,
     pub pump: Pump,
     pub pump_power: f64,
-    /// `id_raccord_reseau`: the groups cannot be shut off alone.
-    pub always_connected: bool,
 }
 
 /// An hour of the shared pipes: the water at their start, Wh with their losses, the cold that they lose inside and the electricity of their pump.
@@ -850,6 +848,8 @@ pub struct Cooler {
     pub rooms: Vec<SharedCold>,
     /// The generation whose first heat pump it is.
     pub with: Option<usize>,
+    /// `id_raccord_reseau`: the groups cannot be shut off alone, nor those of the ventilation units.
+    pub always_connected: bool,
     pub coils: Vec<ColdCoil>,
     /// Constant mean temperature of the water. `None` follows the pipes.
     pub constant: Option<f64>,

@@ -3076,10 +3076,10 @@ fn one_machine_for_both_coils_of_air_units() {
     // An hour with cold, and then one with the heat that it owed.
     assert!(year.windows(2).any(|w| w[0][1] > 100.0 && w[0][2] == 1.0 && w[1][0] > 100.0 && w[1][1] == 0.0));
 
-    // Pipes without groups, a machine that is not that of the heating, groups that cannot be shut off, and the same twice.
+    // Pipes without groups, a machine that is not that of the heating with groups that can be shut off, and the same twice.
     let ends = |v: &[f64], more: &[f64]| joined(&[&v[..v.len() - beside.len()], more]);
     let twice = joined(&[&[0.0, 0.0, 2.0], &beside[3..], &beside[3..]]);
-    for more in [place(5.0, [0.0, 1.0]), place(0.0, [0.0; 2]), place(0.0, [1.0, 1.0]), twice] {
+    for more in [place(5.0, [0.0, 1.0]), place(0.0, [0.0; 2]), twice] {
         s.refused(&ends(&one, &more), "a place without groups");
     }
 }
@@ -3370,6 +3370,44 @@ fn a_unit_for_a_part_of_the_cold() {
     let [x, y] = [&beside, &alone].map(|h| h.iter().sum::<f64>() / 1000.0);
     println!("kWh to dry the air, beside a unit and alone: {x} {y}, in an hour up to {most} W apart");
     assert!(y > 20.0 && (x - y).abs() < 0.01 * y);
+}
+
+/// An office whose three groups get their heat and their cold only through the coils of two ventilation units. A generation is in season with any of them (Eq. 839, p. 554), and if they cannot be shut off alone they all follow it (Eq. 840). With that flag all three have one season in every hour,
+/// and on the first day on which their own seasons differ it is that of the group that still needs the generation, or needs it already. For the heat of a boiler, for the cold of a machine that serves only the two units, and of one that also has pipes to the meeting rooms.
+#[test]
+fn groups_behind_the_coils_of_units_follow_their_generation() {
+    let mut s = site();
+    let machine = joined(&[&[1.0, 0.0, 0.0], &[4.0; 25], &[50.0; 25], &[0.0, 1e9, 1.0, 1.0], &[1.0, 46.0, 5.0]]);
+    let emitter = [0.95, 0.5, 0.0, -1.8, 0.0, 1.0, 2.0];
+    // The unit has 0.6 of the cold of the meeting rooms, and pipes the rest.
+    let both = joined(&[&[6.0], &emitter, &[1.0, 0.4, 0.4, 0.0], &[2.0, 0.0, 0.0, 7.0, 12.0, 5.0, 0.8, 0.05, 0.0, 0.0, 0.2, 0.0, 0.2, 1.0]]);
+    // The list of 10: the machine, its groups with pipes, no shared pipes, and the flag.
+    let place = |groups: &[f64], tied: f64| joined(&[&[0.0, 0.0, 1.0, 0.0], groups, &[0.0; 7], &[tied, 0.0, 0.0]]);
+    let seasons = |s: &mut Site, v: &[f64], service: usize| {
+        let a = s.desk.building_cep(s.place, s.rules, v, &[], true).unwrap();
+        let hours = &a[a.len() - 8760 * 3 * LOOK_GROUP..];
+        (0..8760).map(|i| [0, 1, 2].map(|g| hours[LOOK_GROUP * (8760 * g + i) + service] == 1.0)).collect::<Vec<_>>()
+    };
+    let compare = |what: &str, own: &[[bool; 3]], tied: &[[bool; 3]]| {
+        let count = |h: &[[bool; 3]]| [0, 1, 2].map(|g| h.iter().filter(|x| x[g]).count());
+        println!("{what}: hours in season {:?}, and together {:?}", count(own), count(tied));
+        assert!(tied.iter().all(|x| x[0] == x[1] && x[0] == x[2]), "{what}");
+        let first = own.iter().position(|x| x.contains(&true) && x.contains(&false)).unwrap();
+        assert!(own[..first] == tied[..first] && tied[first][0], "{what}");
+    };
+    let office = |s: &mut Site, cold: Option<&[f64]>, more: &[f64]| air_unit_office(s, &AirOffice { cooler: Some(&machine), cold, simple_unit: true, more, ..Default::default() });
+    let plain = office(&mut s, None, &[]);
+    // The boiler outside, for units alone: behind the pipes and the pump, which it has not, stands the flag.
+    let boiler = [1.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0];
+    let at = plain.windows(boiler.len()).position(|w| w == boiler).unwrap();
+    let mut tied = plain.clone();
+    tied[at + 12] = 1.0;
+    let units = office(&mut s, None, &place(&[0.0], 1.0));
+    let [own, all] = [0.0, 1.0].map(|flag| office(&mut s, Some(&both), &place(&[1.0, 3.0], flag)));
+    for (what, service, own, tied) in [("heat", 4, &plain, &tied), ("cold for units", 5, &plain, &units), ("cold for units and rooms", 5, &own, &all)] {
+        let [own, tied] = [own, tied].map(|v| seasons(&mut s, v, service));
+        compare(what, &own, &tied);
+    }
 }
 
 /// The office whose air comes through several sets of ducts in a group, in a unit whose flow follows the need and in one with a constant flow. Two alike are one, also for the heat and the cold that their group needs. With one all outdoors and one nearly all inside less is lost than with one duct that has the mean of both.
