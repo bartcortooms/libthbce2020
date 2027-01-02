@@ -25,7 +25,8 @@ import { advanceElectricGeneration, electricGenerationStart } from './electric-e
 import type { OfficeHeatedFloor, OfficeHeatingEmitter } from './office-dh.js';
 import { NO_PIPES, waterCircuitOf, waterControlOf, type OfficePipes, type OfficeWaterCircuit, type SharedWithUses } from './office-heat-network.js';
 import { emitterOf, NO_COLD, type OfficeHeatingHour, type OfficeHeatingNeed, type PreparedOfficeHeating, type WarmWaterNeed } from './office-heating.js';
-import type { HotWaterOfMachine } from './office-one-machine.js';
+import type { OfficeGasBoiler } from './office-boiler.js';
+import { BOILER_FOR_ONE_USE, type HotWaterOfMachine } from './office-one-machine.js';
 import { thcEffectiveSeasonType } from './residential-thc-hour.js';
 import { fanSpeedByHand, indoorFanSpeed, type IndoorFanSpeed } from './thc-indoor-fans.js';
 import type { ThCCoolingProgramming, ThCHeatingProgramming } from './thc-hourly-controls.js';
@@ -73,8 +74,9 @@ export interface OfficeAirWaterCircuits extends SharedWithUses {
   readonly restart: ThCHeatingProgramming['kind'];
   /** One machine, and the number of the same. */
   readonly machine: Pick<HeatingMode, 'identicalMachines' | 'idleRatio' | 'compressor' | 'limits' | 'performance'> & { /** Omit when something else makes the hot water. */ readonly hotWater?: HotWaterOfMachine };
-  /** Electric heaters in the same generation that give the circuits what the machines cannot (AMB-680), or all uses on them with `sharedAs` (AMB-690). They rest while the heating restarts (AMB-081). Omit for none. */
-  readonly backup?: { /** W, of all of them. */ readonly nominalPowerW: number };
+  /** Heaters in the same generation that give what the machines cannot, and rest for the rooms while the heating restarts (AMB-081). Omit for none. Electric ones serve the circuits (AMB-680), or all uses on the machines with `sharedAs` (AMB-690).
+   * Gas boilers are calculated with `sharedAs` alone, and also warm the tank: `boiler` in `hotWater` then says where (AMB-691). */
+  readonly backup?: { /** W, of all electric heaters. */ readonly nominalPowerW: number } | { /** One of the equal boilers of the whole plant. */ readonly boiler: OfficeGasBoiler };
   /** How the same machines cool. The offices are then cooled (`isCooled`). */
   readonly cooling?: { readonly machine: WaterCoolingMode; /** Tableau 93. */ readonly restart: ThCCoolingProgramming['kind'] };
   /** Where the machines stand with their tank. Omit for outside the heated rooms. */
@@ -112,7 +114,7 @@ const warms = (emitter: OfficeRoomEmitter): emitter is WarmEmitter => !isBlown(e
 const cools = (emitter: OfficeRoomEmitter): emitter is ColdFanCoil | ColdSuppliedAir => isBlown(emitter) && emitter.cooling !== undefined;
 
 /** The electric heaters behind the machines, in the words of those of homes. */
-export const backupOf = ({ nominalPowerW }: NonNullable<OfficeAirWaterCircuits['backup']>, groupId: string, heatPump: { readonly generatorId: string; readonly generationId: string } = { generatorId, generationId }) => prepareSharedHpJouleHeatingBackup({ kind: 'DIRECT_JOULE_HEATING_BACKUP', generatorId: 'backup', generationId: heatPump.generationId, groupId, service: 'HEATING', nominalPowerW,
+export const backupOf = ({ nominalPowerW }: { readonly nominalPowerW: number }, groupId: string, heatPump: { readonly generatorId: string; readonly generationId: string } = { generatorId, generationId }) => prepareSharedHpJouleHeatingBackup({ kind: 'DIRECT_JOULE_HEATING_BACKUP', generatorId: 'backup', generationId: heatPump.generationId, groupId, service: 'HEATING', nominalPowerW,
   identicalGenerators: 1, generationManagement: 'CASCADE', heatingPriority: { heatPump: 1, backup: 2 }, source: 'officeEquipment.heating.backup', basis: 'ACTUAL_DECLARATION' }, { ...heatPump, groupId });
 /** The machines as they heat the rooms. */
 const roomsOf = ({ hotWater: _hotWater, ...machine }: OfficeAirWaterCircuits['machine']) => machine;
@@ -163,7 +165,7 @@ function requireSuppliedAir(emitters: readonly OfficeRoomEmitter[], { warm, cold
 }
 function requireCircuits({ emitters, location = 'UNHEATED', bufferFactor = 1, commonPipes = {}, cooling, airUnit = {}, backup }: OfficeAirWaterCircuits) {
   if (!emitters.length) refuse('emitters', 'describe at least one emitter.');
-  if (backup !== undefined && cooling !== undefined) refuse('backup', 'electric heaters behind machines that also cool are not calculated yet.');
+  if (backup !== undefined && cooling !== undefined) refuse('backup', 'a second heater behind machines that also cool is not calculated yet.');
   if (location !== 'HEATED_VOLUME' && location !== 'UNHEATED') refuse('location', "the machines stand in the 'HEATED_VOLUME' or they are 'UNHEATED'.");
   if (!(bufferFactor >= 0 && bufferFactor <= 1)) refuse('bufferFactor', 'give b of the space around the machines, from 0 to 1.');
   if (cooling === undefined && emitters.some(cools)) refuse('cooling', 'fan coils and supplied air that cool need the cooling of the machines.');
@@ -274,9 +276,17 @@ export function prepareFans(units: readonly UnitWithFans[], areaM2: number) {
 
 const total = (all: readonly OnMachines[], of: (one: OnMachines) => number) => all.reduce((sum, one) => sum + of(one), 0);
 
+/** The electric heaters behind machines of one use. */
+function electricOf({ backup, sharedAs }: OfficeAirWaterCircuits, groupId: string) {
+  if (backup && 'boiler' in backup) {
+    if (sharedAs === undefined) throw new Error(BOILER_FOR_ONE_USE);
+    return undefined; // The uses on the machines calculate it together.
+  }
+  return backup && backupOf(backup, groupId);
+}
 export function prepareCircuitsForRooms(declared: OfficeAirWaterCircuits, { id: groupId, area }: { readonly id: string; readonly area: number }, site: ExteriorBaseTemperatureSite, standby?: StandbyOfCoolingMode): PreparedOfficeHeating {
   const rooms = prepareRoomsOnWater(declared, { id: groupId, area }, site), { coldSide, warmSide } = rooms, { cooling } = declared;
-  const heating = prepareAirWaterHeatPump({ kind: 'AIR_OUTDOOR_WATER_HEATING', generatorId, generationId, groupId, service: 'HEATING', ...roomsOf(declared.machine) } as HeatingMode), reversible = cooling && prepareReversibleWaterMachine(heating, cooling.machine, standby), backup = declared.backup && backupOf(declared.backup, groupId);
+  const heating = prepareAirWaterHeatPump({ kind: 'AIR_OUTDOOR_WATER_HEATING', generatorId, generationId, groupId, service: 'HEATING', ...roomsOf(declared.machine) } as HeatingMode), reversible = cooling && prepareReversibleWaterMachine(heating, cooling.machine, standby), backup = electricOf(declared, groupId);
   let left = { heat: wattHours(0), cold: wattHours(0) }, warmWater = { generationId, endHour: 0, operatingWaterC: AROUND_WARM_C }, coldWaterC = AROUND_COLD_C;
   const control = waterControlOf(declared.constantWaterC, warmSide.highestC);
 

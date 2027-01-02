@@ -1,6 +1,6 @@
 // Homes with a school on one heat pump (AMB-677), for the tests. All values are invented.
 import { compile, compileBioclimatic, compileDeclaration, declaration, exampleFloorCet, exampleHouse, siteOf, teachingClimate } from '../dist/index.js'
-import { flatsOf, heatingPumpIn, pumpIn } from './flats-fixture.js'
+import { addBoilerBehind, flatsOf, heatingPumpIn, pumpIn } from './flats-fixture.js'
 import { part } from './part-of-offices.js'
 import { tank, use } from './uses-on-plant-fixture.js'
 
@@ -47,6 +47,24 @@ function onMachinesForRooms(house, { count = 3, edit = () => {}, ...how } = {}) 
 export function addHeaters(study, nominalPowerW) {
   const pump = pumpIn(study) ?? heatingPumpIn(study), { heating: { generationId, groupId } } = pump.system?.heatPump ?? { heating: pump.installation.generator }
   Object.assign(pump.system ?? pump, { heatingBackup: { kind: 'DIRECT_JOULE_HEATING_BACKUP', generatorId: 'heaters', generationId, groupId, service: 'HEATING', nominalPowerW, identicalGenerators: 1, generationManagement: 'CASCADE', heatingPriority: { heatPump: 1, backup: 2 }, source: 'test', basis: 'REFERENCE_EQUIPMENT' } })
+}
+const around = { kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: 0.8 }, ownTank = { volumeL: 300, maximumTemperatureC: 90, loss: { status: 'CERTIFIED', wattsPerKelvin: 1.8 } }
+/** Two gas boilers behind the machines of homes for everybody on them (AMB-691), which warm the same tanks or, with `apart`, tanks of their own. `outside`: all of it stands in an unheated room. */
+export function addBoilers(study, { apart = false, outside = false } = {}) {
+  const pump = pumpIn(study)
+  if (outside) pump.system.storage.position = around
+  addBoilerBehind(pump, 2)
+  const { storage } = pump.system, { loss: { status: standingLossStatus, wattsPerKelvin: standingLossCoefficient } } = ownTank
+  if (apart) Object.assign(storage, { kind: 'INDIRECT_SHARED_HP_ECS_TANK_WITH_SECOND_TANK', productionType: 2,
+    backup: { ...without(storage.backup, 'heatedFraction'), kind: 'SECOND_TANK_WITH_BOILER', volume: ownTank.volumeL, maximumTemperature: ownTank.maximumTemperatureC + 273.15, standingLossStatus, standingLossCoefficient } })
+}
+/** The same in the words of a school on those machines. */
+export function sayBoilers(of, { apart = false, outside = false } = {}) {
+  return ({ officeEquipment: { heating, hotWater } }) => {
+    heating.backup = { boiler: without(pumpIn(of).system.boilerBackup.generator, 'service', 'generatorId', 'generationId', 'groupId', 'productId', 'source', 'basis') }
+    if (outside) Object.assign(heating, { location: 'UNHEATED', bufferFactor: around.bufferThermalCoefficient })
+    hotWater.boiler = { zone: 3, sensorZone: 4, exchangerHeight: 0, programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' }, ...(apart ? { ownTank } : { heatedFraction: 0.5 }) }
+  }
 }
 /** A machine that is too small for the coldest hours. */
 export function weaken(study, factor = 0.3) {

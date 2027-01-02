@@ -1,7 +1,7 @@
 // Offices with fan coils, heated floors, radiators and electric heaters on several circuits in a study file, behind machines on outdoor air that may also warm a tank, with the coils of the ventilation unit (AMB-422 to AMB-425 and AMB-676).
 import type { CircuitsOfUnit, OfficeAirWaterCircuits, OfficeCommonPipes, OfficeElectricOfPart, OfficeFanCoil, OfficeFloorOfPart, OfficeRadiatorsOfPart, OfficeRoomEmitter, OfficeSuppliedAir, OfficeWarmCircuit } from './method/simulation/office-circuits.js'
 import type { CoolingCircuit } from './method/core/thermal-model/cooling-pipes.js'
-import type { OfficeMachineTank } from './method/simulation/office-one-machine.js'
+import type { BoilerAtTank, OfficeMachineTank } from './method/simulation/office-one-machine.js'
 import { coolingProgrammeOf, modeOf, modes } from './rsee-air-units.js'
 import { coldWaterOf, commonPipesOf } from './rsee-cooled-floor.js'
 import { constantWaterOf } from './rsee-constant-water.js'
@@ -11,7 +11,7 @@ import { heatingPerformance } from './rsee-heat-pump.js'
 import { kindOf, powerOf } from './rsee-heaters.js'
 import { named } from './rsee-heating-pump.js'
 import { branchOf } from './rsee-loop.js'
-import { machineOf as machineWithTankOf, plantWithTank, tankOf, withFilledCells } from './rsee-office-machine.js'
+import { boilersBehind, machineOf as machineWithTankOf, plantWithTank, tankOf, withFilledCells, type PlantWithTank } from './rsee-office-machine.js'
 import { names, readingOfPlant, servesOthers, waterOf, type NoteOfPlant } from './rsee-office-network.js'
 import { factorOf, sharedPipesOf } from './rsee-shared-plant.js'
 import { networksOnWater, warmedByWater } from './rsee-coils.js'
@@ -222,7 +222,13 @@ function machinesOf(plant: Plant, cooled: boolean): Pick<OfficeAirWaterCircuits,
   return { machine: { identicalMachines: count, idleRatio, compressor, limits, ...heating } as unknown as OfficeAirWaterCircuits['machine'], ...(backup && { backup }), ...(cooling && { cooling }) }
 }
 
-/** AMB-690: the electric heaters of the rooms behind machines that warm a tank, or nothing. Undefined when something else stands there. */
+/** What stands behind machines that warm a tank: electric heaters for the rooms (AMB-690), gas boilers for the rooms and the tank (AMB-691), or nothing. Undefined when it is not calculated. */
+function behindTank(plant: Plant, found: PlantWithTank, cooled: boolean): { readonly backup: Pick<OfficeAirWaterCircuits, 'backup'>, readonly atTank?: BoilerAtTank } | undefined {
+  const boilers = boilersBehind(plant.reading, found), backup = heatersBehind(plant, found.machine, cooled)
+  if (boilers === 'NONE') return backup && { backup }
+  return boilers && !cooled ? { backup: { backup: { boiler: boilers.boiler } }, atTank: boilers.atTank } : undefined
+}
+/** AMB-690: the electric heaters of the rooms behind such machines, or nothing. Undefined when something else stands there. */
 function heatersBehind(plant: Plant, machine: XmlNode, cooled: boolean): Pick<OfficeAirWaterCircuits, 'backup'> | undefined {
   const [heater, ...others] = plant.reading.records.child(plant.generation, 'Generateur_Collection')?.children ?? []
   if (!heater) return {}
@@ -232,16 +238,16 @@ function heatersBehind(plant: Plant, machine: XmlNode, cooled: boolean): Pick<Of
 type Made = Pick<OfficeAirWaterCircuits, 'machine' | 'cooling' | 'backup'> & { readonly hotWater?: OfficeMachineTank }
 /** The same for machines that warm a tank, with that tank. The taps of no other group are behind it. */
 function machinesWithTank(plant: Plant, cooled: boolean, note: NoteOfPlant): Made | undefined {
-  const { reading, generation } = plant, { records } = reading, found = plantWithTank(records, generation, cooled, true), behind = found && heatersBehind(plant, found.machine, cooled)
+  const { reading, generation } = plant, { records } = reading, found = plantWithTank(records, generation, cooled, true), behind = found && behindTank(plant, found, cooled)
   if (!found || !behind || records.others().some(other => generationsBehindTaps({ records: other }).includes(records.number(generation, 'Index')))) return undefined
   // The tank of a common plant may have the taps of another use alone.
   const isForOthers = records.onCommonPlant && !generationsBehindTaps({ records }).includes(records.number(generation, 'Index'))
-  const machine = machineWithTankOf(reading, found.machine), hotWater = isForOthers ? undefined : tankOf(reading, found), cooling = cooled ? coolingOf(plant, withFilledCells(records, found.machine, note), modes.coolingWaterBesideTank) : undefined
+  const machine = machineWithTankOf(reading, found.machine), hotWater = isForOthers ? undefined : tankOf(reading, found, behind.atTank), cooling = cooled ? coolingOf(plant, withFilledCells(records, found.machine, note), modes.coolingWaterBesideTank) : undefined
   if (!machine || (!hotWater && !isForOthers) || (cooled && !cooling)) return undefined
   // Each of the equal tanks has its own machines.
   const identicalMachines = records.number(found.machine, 'Rdim')! * records.number(found.tank, 'nb_assembl')!
   const { hotWater: ofTank, ...ofRooms } = machine as typeof machine & { readonly hotWater?: unknown }
-  return { machine: { identicalMachines, ...ofRooms, ...(hotWater && { hotWater: ofTank }) } as unknown as OfficeAirWaterCircuits['machine'], ...(hotWater && { hotWater }), ...behind, ...(cooling && { cooling }) }
+  return { machine: { identicalMachines, ...ofRooms, ...(hotWater && { hotWater: ofTank }) } as unknown as OfficeAirWaterCircuits['machine'], ...(hotWater && { hotWater }), ...behind.backup, ...(cooling && { cooling }) }
 }
 
 /** The water of the machines follows what the circuits need, or has one temperature. Below what they need the text does not allow that (Eq. 983). */

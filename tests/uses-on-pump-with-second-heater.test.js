@@ -1,14 +1,19 @@
-// What stands behind a heat pump of several uses for the heat that it cannot give (AMB-690). Everything is invented: no study with such a plant has been compared.
+// What stands behind a heat pump of several uses for the heat that it cannot give (AMB-690 and AMB-691). Everything is invented: no study with such a plant has been compared.
 import { describe, expect, it } from 'vitest'
 import { closestToOfficialResults, compileBioclimatic, compileDeclaration, importRseeOffice, importRseeUses, simulate, simulateUses, siteOf, teachingClimate } from '../dist/index.js'
 import { loadFast } from '../fast/index.js'
 import { sharedPump } from './rsee-homes.js'
 import { onOnePlant } from './rsee-mixed-file.js'
 import { radiatorsAndTank } from './rsee-office-file.js'
-import { addHeaters, homesWithRadiators, homesWithTank, rooms, together, weaken } from './uses-on-pump-fixture.js'
+import { addBoilers, addHeaters, homesWithRadiators, homesWithTank, rooms, sayBoilers, together, weaken } from './uses-on-pump-fixture.js'
 
 const near = (found, wanted, name, precision = 1e-8) => expect(Math.abs(found - wanted), name).toBeLessThanOrEqual(precision * Math.max(1, Math.abs(wanted)))
 const groupsOf = ({ uses }) => uses.map(({ zones: [{ groups: [group] }] }) => group)
+/** The studies of a file, ready for a year. */
+function compiledOf(studies) {
+  const offices = studies[1].zones[0].groups[0], climateOfFile = teachingClimate(siteOf(offices))
+  return studies.map(({ id, zones }) => ({ id, zones: zones.map(({ groups, ...more }) => ({ ...more, groups: groups.map(own => closestToOfficialResults((own.installation ? compileDeclaration : compileBioclimatic)(own, climateOfFile))) })) }))
+}
 /** The calculation in Rust was written from the specification alone. */
 async function expectSameInFast(uses, report, ofHomes = 1e-8) {
   const fast = await loadFast(), cep = fast.cepUses(uses), dh = fast.dhUses(uses)
@@ -40,7 +45,51 @@ describe('electric heaters behind a heat pump of flats and a school', () => {
     const uses = usesWith({ nominalPowerW: powerW }), report = await simulateUses(uses)
     // The electric tanks of these flats differ by 0.0001 kWh/m² in the fast calculation, also without the school and the heaters.
     await expectSameInFast(uses, report, 2e-6)
-    await expect(simulateUses(usesWith({ nominalPowerW: 2000 }), { indicators: ['dh'] })).rejects.toThrow(/the electric heaters behind them/)
+    await expect(simulateUses(usesWith({ nominalPowerW: 2000 }), { indicators: ['dh'] })).rejects.toThrow(/the electric heaters.* behind them/)
+  }, 120000)
+})
+
+describe('gas boilers behind a heat pump of flats and a school', () => {
+  const buildingWith = how => { const of = homesWithTank({ count: 3, edit: study => { weaken(study); addBoilers(study, how) } }); return { of, uses: together(of, rooms(of, { edit: sayBoilers(of, how) })) } }
+  it('give both what the machines leave of the rooms and of the tank, and each has the gas for its part', async () => {
+    const { of, uses } = buildingWith({ outside: true }), report = await simulateUses(uses, { hours: 'all' }), [flats, school] = groupsOf(report)
+    await expectSameInFast(uses, report)
+    let burning = 0, both = 0, rested = 0
+    school.hours.office.forEach((hour, i) => {
+      const { gasWh, services: { heating } } = flats.hours.energy[i], ofRooms = 3 * gasWh.heating + hour.gasWh.heating, all = ofRooms + 3 * gasWh.ecs + hour.gasWh.hotWater
+      // Two boilers of 20 kW at 87 % on the higher heating value, and at most 3.1 points less in hotter water: no hour burns more.
+      expect(all, 'Wh of gas in hour ' + i).toBeLessThan(2 * 20000 / 0.8)
+      if (all > 0) burning++
+      if (heating.suppliedWh === 0 || hour.heatingGivenWh === 0) return
+      // While one of them restarts the boilers do nothing for the rooms (p. 670, AMB-081).
+      if (ofRooms === 0) { rested++; return }
+      // Eq. 988: the gas for the rooms goes by what each asks, as all heat of the plant does.
+      near(hour.gasWh.heating / ofRooms, hour.heatingGivenWh / (3 * heating.suppliedWh + hour.heatingGivenWh), 'the part of the school in hour ' + i, 1e-6)
+      both++
+    })
+    expect([burning > 500, both > 50, rested > 0]).toEqual([true, true, true])
+    const other = rooms(of, { edit: declared => { sayBoilers(of, { outside: true })(declared); declared.officeEquipment.heating.backup.boiler.nominalPower = 25000 } })
+    await expect(simulateUses(together(of, other), { indicators: ['dh'] })).rejects.toThrow(/the electric heaters.* behind them/)
+  }, 180000)
+  it('may have a tank of their own, from which the water leaves', async () => {
+    const { uses } = buildingWith({ apart: true, outside: true })
+    await expectSameInFast(uses, await simulateUses(uses))
+  }, 120000)
+  it('are refused behind the machines of one school alone', async () => {
+    const { of } = buildingWith({}), alone = rooms(of, { sharedAs: false, edit: declared => { sayBoilers(of)(declared); delete declared.officeEquipment.hotWater.count } })
+    expect(() => compileBioclimatic(alone, teachingClimate(siteOf(alone)))).toThrow(/several uses share/)
+  })
+})
+
+describe('gas boilers behind the heat pump of a study file', () => {
+  it.each([['the tank of the machines', {}, { heatedFraction: 0.5 }], ['a tank of their own', { Type_prod_stockage: 2, V_tot_appoint: 400, Valeur_Certifiee_Justifiee_Defaut_Appoint: 1, UA_S_appoint: 2.5, Theta_Max_appoint: 90 },
+    { ownTank: { volumeL: 400, maximumTemperatureC: 90, loss: { status: 'JUSTIFIED', wattsPerKelvin: 2.5 } } }]])('are read for the flats and for offices, with %s, and have a DH', async (_name, tank, where) => {
+    const { uses, studies, withoutCep } = importRseeUses(onOnePlant(sharedPump(4, { backup: 'boiler', tank }), radiatorsAndTank()))
+    expect([withoutCep, uses.map(({ onCommonPlant, blockers }) => [onCommonPlant, blockers])]).toEqual([[], [[true, []], [true, []]]])
+    const { heating, hotWater } = studies[1].zones[0].groups[0].officeEquipment
+    expect(heating.backup.boiler).toMatchObject({ kind: 'NATURAL_GAS_CONDENSING_BOILER', count: 2, nominalPower: 30000 })
+    expect(hotWater.boiler).toMatchObject({ zone: 1, sensorZone: 1, exchangerHeight: 0.3, ...where })
+    expect(groupsOf(await simulateUses(compiledOf(studies), { indicators: ['dh'] })).map(({ dh }) => dh.status)).toEqual(['computed', 'computed'])
   }, 120000)
 })
 
@@ -48,10 +97,8 @@ describe('electric heaters behind the heat pump of a study file', () => {
   it('are read for the flats and for the offices, and have a DH', async () => {
     const { uses, studies, withoutCep } = importRseeUses(onOnePlant(sharedPump(4, { heaters: true }), radiatorsAndTank()))
     expect([withoutCep, uses.map(({ onCommonPlant, blockers }) => [onCommonPlant, blockers])]).toEqual([[], [[true, []], [true, []]]])
-    const offices = studies[1].zones[0].groups[0], climateOfFile = teachingClimate(siteOf(offices))
-    expect(offices.officeEquipment.heating.backup).toEqual({ nominalPowerW: 10000 })
-    const compiled = studies.map(({ id, zones }) => ({ id, zones: zones.map(({ groups, ...more }) => ({ ...more, groups: groups.map(own => closestToOfficialResults((own.installation ? compileDeclaration : compileBioclimatic)(own, climateOfFile))) })) }))
-    expect(groupsOf(await simulateUses(compiled, { indicators: ['dh'] })).map(({ dh }) => dh.status)).toEqual(['computed', 'computed'])
+    expect(studies[1].zones[0].groups[0].officeEquipment.heating.backup).toEqual({ nominalPowerW: 10000 })
+    expect(groupsOf(await simulateUses(compiledOf(studies), { indicators: ['dh'] })).map(({ dh }) => dh.status)).toEqual(['computed', 'computed'])
   }, 120000)
   it('are read behind machines of the offices alone that warm a tank too', async () => {
     const heaters = '<Generateur_Collection><Generateur_Effet_Joule><Rdim>1</Rdim><Pmax>4</Pmax><Id_Fou_Gen>1</Id_Fou_Gen><Idpriorite_Ch>2</Idpriorite_Ch></Generateur_Effet_Joule></Generateur_Collection>', tanks = '<Production_Stockage_ECS_Collection>'
