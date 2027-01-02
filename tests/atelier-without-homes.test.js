@@ -390,6 +390,15 @@ const closestRow = name =>
     .map(line => line.split('|').slice(1, -1))
 const numbersOf = cell => cell.match(/\d+/g)
 const percent = cell => parseFloat(cell.trim().replace('−', '-'))
+/** The parts of today: light, heating, cooling and Bbio, then heating, cooling and Cep. */
+const today = name =>
+  readFileSync(new URL('../docs/validation.md', import.meta.url), 'utf8')
+    .split('### Offices and higher education with version 0.27.0')[1]
+    .split('\n')
+    .find(line => line.startsWith(`| \`${name}\``))
+    .split('|')
+    .slice(2, -1)
+    .map(percent)
 it('has the differences that the comparison of the DH of higher education gave', () => {
   const [[, text, , , closest]] = closestRow('rset-am'),
     { few, far } = inBoth(() => comparedOf(opened(roomsFile(7)).last.declaration, 'dh'))[1]
@@ -399,43 +408,36 @@ it('has the differences that the comparison of the DH of higher education gave',
   expect(far.match(/\d+/g)).toEqual(numbersOf(text))
 })
 it('has the differences that the comparison of the Cep of higher education gave', () => {
-  const [, row, [, , now]] = closestRow('rset-am'),
-    [light, heating, cooling] = row.slice(1).map(cell => Number(numbersOf(cell).at(-1))),
+  const [light, , , , heating, cooling, now] = today('rset-am'),
     { few, far } = inBoth(() => comparedOf(opened(roomsFile(7)).last.declaration, 'cep') ?? {})[1]
-  expect(few).toMatch(new RegExp(`ours is ${Math.round(percent(now))}% higher`))
+  expect(few).toMatch(new RegExp(`ours is ${Math.round(now)}% higher`))
   expect(far).toMatch(/heating, hot water and light are within about 2%/)
-  expect(Math.max(light, heating)).toBeLessThanOrEqual(2)
+  expect(Math.max(Math.abs(light), Math.abs(heating))).toBeLessThanOrEqual(2)
   expect(far.match(/cooling is (\d+)% higher/)[1]).toBe(String(cooling))
 })
-it('has the differences that the comparison of the DH and the Cep of offices gave', () => {
+it('has the differences that the comparison of offices gave', () => {
   const names = ['rset-n', 'rset-aa', 'rset-an', 'rset-ao'],
     offices = { building: { zones: [{ usage: 3, groups: [{}] }] }, officeEquipment: {} },
-    [dh, cep] = ['dh', 'cep'].map(fig => inBoth(() => comparedOf(offices, fig))[1]),
-    last = at => names.map(name => Number(numbersOf(closestRow(name)[at].at(-1)).at(-1))),
-    now = names.map(name => Math.abs(percent(closestRow(name)[2].at(-1)))),
-    [, uses, [, , network]] = closestRow('rset-g')
-  expect(Math.max(...last(0))).toBe(0)
+    [bbio, dh, cep] = ['bbio', 'dh', 'cep'].map(fig => inBoth(() => comparedOf(offices, fig))[1]),
+    five = [...names, 'rset-ap'].map(today),
+    far = today('rset-g'),
+    largest = at => Math.ceil(Math.max(...five.map(row => Math.abs(row[at]))))
+  expect(Math.max(...names.map(name => Number(numbersOf(closestRow(name)[0].at(-1)).at(-1))))).toBe(0)
   expect(dh.few).toMatch(/within 1% of theirs/)
-  expect(cep.far).toMatch(new RegExp(`within about ${Math.round(Math.max(...now))}% of that of four`))
-  expect(cep.few).toMatch(new RegExp(`still ${Math.round(Math.abs(percent(network)))}% too low`))
-  expect(cep.far).toMatch(new RegExp(`count ${numbersOf(uses[2])[1]}% less heat from the network`))
+  expect(bbio.far).toMatch(`cooling is within ${largest(2)}% of theirs in five studies, and ${far[2]}% higher in the sixth`)
+  expect(bbio.far).toMatch(`heating is up to ${-far[1]}% lower`)
+  expect(Math.max(...[...five, far].map(row => Math.abs(row[3])))).toBeLessThan(2)
+  expect(cep.far).toMatch(`within ${largest(6)}% of that of five of the six`)
+  expect(cep.far).toMatch(`count up to ${Math.max(...five.map(row => row[5] || 0))}% more of it`)
+  expect(cep.few).toMatch(`still ${Math.round(-far[6])}% too low`)
+  expect(cep.far).toMatch(`count ${-far[4]}% less heat from the network`)
 })
 it('has the figures that the comparison of one study of higher education gave', () => {
-  // The row of the table: light, heating, cooling and Bbio, each before and with the rule for daylight.
-  const row = readFileSync(new URL('../docs/validation.md', import.meta.url), 'utf8').match(
-      /\| `rset-am`, higher education \|.*/
-    )[0],
-    [light, heating, cooling, bbio] = [...row.matchAll(/→ ([−+])(\d+(?:\.\d+)?) %/g)].map(([, sign, value]) => [
-      sign,
-      value
-    ]),
+  const [light, heating, cooling, bbio] = today('rset-am'),
     [, words] = inBoth(() => comparedOf(opened(roomsFile(7)).last.declaration, 'bbio').far)
   expect(words).toMatch(/Bbio and our light are within about 1%/)
-  for (const [, value] of [light, bbio]) expect(Number(value)).toBeLessThanOrEqual(1)
-  expect([heating, cooling]).toEqual([
-    ['−', words.match(/heating is (\d+)% lower/)[1]],
-    ['+', words.match(/cooling (\d+)% higher/)[1]]
-  ])
+  for (const value of [light, bbio]) expect(Math.abs(value)).toBeLessThanOrEqual(1)
+  expect(words).toMatch(`heating is ${-heating}% lower there and our cooling ${cooling}% higher`)
 })
 it('does not show a DH or a Cep of 0 without a ceiling as a result', () => {
   const study = opened(roomsFile(4)),

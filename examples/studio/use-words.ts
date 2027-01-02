@@ -158,6 +158,7 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
     rooms: L('bureaux, salles de réunion, circulations, sanitaires', 'offices, meeting rooms, circulation, toilets'),
     // The studies and their differences stand in docs/validation.md, "Offices, Bbio predicted first", "Offices, DH
     // predicted first", "An office, Cep predicted first", "More offices, Cep predicted first" and "An office with one machine, Cep predicted first".
+    // Those of today stand in "Offices and higher education with version 0.27.0".
     compared: {
       bbio: {
         few: L(
@@ -271,8 +272,8 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
           'We have compared our Cep with only one study of higher education. With the official weather and the rules close to official, ours is 2% higher.'
         ),
         far: L(
-          'Avec la météo officielle et les règles proches de l’officiel, notre chauffage, notre eau chaude et notre éclairage sont à environ 2 % de ceux de la seule étude d’enseignement supérieur que nous avons comparée, et notre froid est 8 % plus haut. Elle n’a qu’un bâtiment et une seule machine : elle ne dit rien des autres équipements.',
-          'With the official weather and the rules close to official, our heating, hot water and light are within about 2% of those of the only study of higher education that we have compared, and our cooling is 8% higher. It has only one building and one machine: it says nothing about other equipment.'
+          'Avec la météo officielle et les règles proches de l’officiel, notre chauffage, notre eau chaude et notre éclairage sont à environ 2 % de ceux de la seule étude d’enseignement supérieur que nous avons comparée, et notre froid est 6 % plus haut. Elle n’a qu’un bâtiment et une seule machine : elle ne dit rien des autres équipements.',
+          'With the official weather and the rules close to official, our heating, hot water and light are within about 2% of those of the only study of higher education that we have compared, and our cooling is 6% higher. It has only one building and one machine: it says nothing about other equipment.'
         )
       }
     }

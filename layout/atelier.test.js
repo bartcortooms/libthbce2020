@@ -481,7 +481,7 @@ describe('The files', () => {
         await page.locator('#sheet [data-key="go-on"]').click()
         await calculated(page)
         expect(await page.locator('.homes').innerText()).toMatch(
-          { fr: /cinq études de bureaux/, en: /five studies of offices/ }[language]
+          { fr: /six études de bureaux/, en: /six studies of offices/ }[language]
         )
         await sound(page, 'bbio of offices')
         // Ours is above 100 here. The figures end with the bars, inside the margin.
@@ -503,8 +503,8 @@ describe('The files', () => {
         expect(await page.locator('.twoBar > b').allInnerTexts()).toEqual([expect.stringMatching(/^[\d,]+$/)])
         expect(await page.locator('.homes').innerText()).toMatch(
           {
-            fr: /heures où il y a du monde\..*cinq études de bureaux/,
-            en: /hours with people.*five studies of offices/
+            fr: /heures où il y a du monde\..*six études de bureaux/,
+            en: /hours with people.*six studies of offices/
           }[language]
         )
         // At night the limit of homes is 26 °C, and 350 is a threshold of homes.
@@ -527,8 +527,8 @@ describe('The files', () => {
         expect(await page.locator('.twoBar').count()).toBe(file === electricOffice ? 1 : 4)
         expect(await page.locator('.homes').innerText()).toMatch(
           {
-            fr: /cinq études de bureaux/,
-            en: /five studies of offices/
+            fr: /six études de bureaux/,
+            en: /six studies of offices/
           }[language]
         )
         for (const zoom of zooms[language]) {

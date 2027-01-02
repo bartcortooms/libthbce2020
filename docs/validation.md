@@ -788,6 +788,20 @@ On 2 January 2027 the [rule for the first day of cooling in homes](interpretatio
 - **The Cep has three buildings with cooling.** In `rset-an` its cooling goes from 15 to 3 % too high, and in `rset-ao` from 4 to 2 %. The whole Cep of `rset-ao` and `rset-am` comes closer, from 1.9 to 1.6 and from 2.2 to 1.9 % too high. That of `rset-an` moves away, from 1.3 to 2.4 % too low: the excess of cooling hid a part of the heating that is missing there.
 - **`rset-ao` and `rset-am` move away in the Bbio,** by half a percent, and stay within 1 %. Their heating is a little too low, and the excess of cooling hid that.
 
+### Offices and higher education with version 0.27.0
+
+These are the same studies, part by part, with the closest rules and the official weather on 2 January 2027. Each figure is ours against the file. The Atelier says these differences beside an office that it opens.
+
+| Study | Light, Bbio | Heating, Bbio | Cooling, Bbio | Bbio | Heating, Cep | Cooling, Cep | Cep |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `rset-n` | 0 % | 0 % | +2 % | −0.1 % | +3 % | −1 %, a small lump sum | +1.2 % |
+| `rset-aa` | 0 % | 0 % | +1 % | +0.1 % | 0 % | none | −0.8 % |
+| `rset-an` | 0 % | 0 % | 0 % | −0.1 % | −5 % | +3 % | −2.4 % |
+| `rset-ao` | 0 % | −1 % | +3 % | −0.6 % | +6 % | +2 % | +1.6 % |
+| `rset-ap` | 0 % | 0 % | −1 % | 0.0 % | 0 % | none | +0.3 % |
+| `rset-g`, two files | −2 % | −4 % | +19 % | −1.2 % | −17 %, heat of the network | none | −9.9, −10.2 % |
+| `rset-am`, higher education | −1 % | −2 % | +6 % | −0.7 % | 0 % | +6 % | +1.9 % |
+
 ### How close all of them are
 
 On 2 January 2027 every study that opens was calculated with version 0.27.0 and the official weather, and set beside the result in its own file. The four studies that stay aside and two that wait for a prediction are left out. The difference in the middle is the median of the differences without their sign.
