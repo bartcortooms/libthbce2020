@@ -1,5 +1,6 @@
 // Bbio of a study over the year or a part of it, on a building that is drawn from the surfaces of its file.
 import { withoutHomes } from './use-words.ts'
+import { isOffices } from './house-kind.ts'
 import { wholeOf } from './home-words.ts'
 import { h } from './dom.ts'
 import { L, upper } from './i18n.ts'
@@ -26,6 +27,11 @@ export const leaveStudy = () => (kept = undefined)
 
 /** What of the drawing is assumed, in plain words. */
 function assumedIn({ shape, roofIsAssumed }: Drawing, run: NeedRun) {
+  if (isOffices(run.inputs))
+    return L(
+      'Un bâtiment simple, sur la surface et les étages choisis. Sa forme et la place des fenêtres sont supposées.',
+      'A simple building with the chosen area and storeys. Its shape and the place of the windows are assumed.'
+    )
   return (
     L(
       `Dessin d’après les surfaces et les hauteurs du fichier. Il n’a pas de plan : la forme ${wholeOf(run.house).of}, ses étages et la place des fenêtres sont supposés.`,

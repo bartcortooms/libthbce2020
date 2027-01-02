@@ -7,6 +7,7 @@ import { L, fixed, rich, upper } from './i18n.ts'
 import { canVary, forFigure, go, stale, state, yearBefore } from './store.ts'
 import { canStandAlone, correct, houseItself, setApart } from './variant-acts.ts'
 import { changesBetween } from './changes.ts'
+import { isOffices } from './house-kind.ts'
 import { isExample } from './example-house.ts'
 import { causeOf } from './causes.ts'
 import { fold, popover } from './controls.ts'
@@ -193,7 +194,7 @@ function where() {
       h('button.link', { type: 'button', 'data-key': id, onclick: act }, words)
   if (!named) return null
   const mine =
-    isExample(house) || !canStandAlone(key)
+    isExample(house) || isOffices(house) || !canStandAlone(key)
       ? null
       : link('already-so', L('C’est déjà ainsi chez moi', 'My house already has this'), () =>
           correct(

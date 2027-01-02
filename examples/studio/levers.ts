@@ -13,6 +13,7 @@ import { endLine } from './ends.ts'
 import { asOne, digits, incomparable, mains, names, tightest, tooLowWords } from './figures.ts'
 import { choices, placeOf, possible, settingsOf, titles, wordsFor } from './options.ts'
 import { touch } from './screen.ts'
+import { isOfficeKey, officeWords } from './office-house.ts'
 import { totalWords } from './junctions.ts'
 import { panesOf } from './pane-words.ts'
 import { askedInForm, decisions, describedBy } from './own.ts'
@@ -20,7 +21,7 @@ import type { Child } from './dom.ts'
 import type { Decision } from './own.ts'
 import type { Effect, Home, Order, Point } from './effects.ts'
 import type { Offered } from './options.ts'
-import { isDescribed } from './house-kind.ts'
+import { isDescribed, isOffices } from './house-kind.ts'
 import type { Figure, Inputs } from './types.ts'
 
 /** The settings that are set in the panel of another one. */
@@ -32,6 +33,7 @@ const within: Partial<Record<Change['key'], Offered>> = {
 function valueBeside(key: Offered, inputs: Inputs) {
   if (key === 'inertia') return L(`classe ${inputs.inertia} sur 5`, `class ${inputs.inertia} of 5`)
   if (key === 'joint') return totalWords(inputs)
+  if (isOfficeKey(key)) return officeWords(key, inputs)[2] ?? ''
   if (!['wall', 'roof', 'glass', 'q4', 'slab'].includes(key)) return ''
   const [, name, value] = /^(Uw?|Q4|R)\S* [=≈] ([\d.,]+)/.exec(wordsFor(key, inputs)[1]) ?? []
   return value ? name + (key === 'wall' || key === 'roof' ? ' ≈ ' : ' = ') + value : ''
@@ -290,8 +292,8 @@ export function leverList(root: HTMLElement) {
       ),
       h('div.leverRows', all.map(quiet))
     ]
-  // While a house is described every setting is a question to answer, so none is put away.
-  const top = state.describing ? order.better : order.better.slice(0, inSight),
+  // While a house is described every setting is a question to answer, and offices have only nine: none is put away.
+  const top = state.describing || isOffices(inputs) ? order.better : order.better.slice(0, inSight),
     more = order.better.slice(top.length),
     loose = all.filter(key => onlyExact(key, inputs))
   return [

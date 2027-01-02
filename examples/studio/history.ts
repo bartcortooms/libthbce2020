@@ -1,6 +1,7 @@
 // One way back for everything that is done to the houses: a setting, an answer, a variant, a name, or a house that was taken
 // off the list. Nobody tells this file what they do. Before each drawing it sees what became different and keeps the houses
 // as they were. What is only looked at is no step: another house, figure or moment, or a file that is opened.
+import { isOffices } from './house-kind.ts'
 import { changesBetween } from './changes.ts'
 import type { Change } from './changes.ts'
 import { L } from './i18n.ts'
@@ -161,7 +162,12 @@ function ofVariants(before: House, after: House): string[] {
 }
 /** What was done to one house, in the fewest words. */
 function saidOf({ before, after }: Turned): string[] {
-  if (!before) return [L('une nouvelle maison', 'a new house')]
+  if (!before)
+    return [
+      isOffices(itself(after!).inputs)
+        ? L('de nouveaux bureaux', 'new offices')
+        : L('une nouvelle maison', 'a new house')
+    ]
   if (!after) return [L('retirer une maison de la liste', 'remove a house from the list')]
   if (before.given !== after.given) return [L('le nom de la maison', 'the name of the house')]
   const [first, second] = [itself(before), itself(after)],
@@ -169,7 +175,12 @@ function saidOf({ before, after }: Turned): string[] {
     [a, b] = [loose(before, first), loose(after, second)],
     tried = before.variant === undefined && after.variant === undefined ? changesBetween(a.inputs, b.inputs) : [],
     variants = ofVariants(before, after)
-  if (facts.length && (variants.length || !tried.length)) return [L('mettre à jour la maison', 'update the house')]
+  if (facts.length && (variants.length || !tried.length))
+    return [
+      isOffices(second.inputs)
+        ? L('mettre à jour les bureaux', 'update the offices')
+        : L('mettre à jour la maison', 'update the house')
+    ]
   if (tried.length) return labels(tried)
   if (variants.length) return variants
   if (a.files !== b.files || first.files !== second.files) return [L('la météo', 'the weather')]

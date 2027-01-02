@@ -96,6 +96,19 @@ export const tooLowWords = () =>
 export const incomparable = (fig: Judged, ...all: (Figures | undefined)[]) =>
   (fig === 'cep' || fig === 'cepNr') && all.some(item => item?.tooLow)
 
+type Distances = { [Key in Judged]?: NonNullable<Maxima[Key]> }
+/** How far each figure is from its ceiling, also from one that the library does not put in the report. */
+export function distancesOf(report: AnnualReport | EarlyReport): Distances {
+  const own = 'ceilings' in report ? report.ceilings : undefined,
+    measures: { [Key in Judged]?: AnnualReport[Key] | EarlyReport['bbio' | 'dh'] } = report,
+    found: Distances = { ...distancesToMaxima(report as Report) }
+  for (const [key, maximum] of Object.entries(own ?? {}) as [Judged, number][]) {
+    const measure = measures[key]
+    if (computed(measure))
+      found[key] = { maximum, value: measure.value, headroom: maximum - measure.value, above: measure.value > maximum }
+  }
+  return found
+}
 /** Values and ceilings of a report, unrounded. A figure or a ceiling that does not exist is left out. */
 export function figuresOf(report: AnnualReport | EarlyReport): Figures {
   const values: Figures['values'] = {},
@@ -107,7 +120,7 @@ export function figuresOf(report: AnnualReport | EarlyReport): Figures {
     if (computed(measure)) values[key] = measure.value
   }
   // The library applies the rounding rule of each ceiling, so `over` is its verdict and not a comparison made here.
-  for (const [key, item] of Object.entries(distancesToMaxima(report as Report)) as Entry<Maxima>[])
+  for (const [key, item] of Object.entries(distancesOf(report)) as Entry<Maxima>[])
     if (item && values[key] !== undefined) {
       limits[key] = item.maximum
       over[key] = item.above

@@ -7,8 +7,8 @@ import { isExample } from './example-house.ts'
 import { changesFoot, changesProbes } from './each-change-door.ts'
 import { el } from './dom.ts'
 import { h, show } from './live.ts'
-import { cross } from './controls.ts'
-import { L, upper } from './i18n.ts'
+import { cross, fold } from './controls.ts'
+import { L, fixed, n, upper } from './i18n.ts'
 import { state, go, change, startOf } from './store.ts'
 import { settingsOf, titles } from './options.ts'
 import { look } from './effects.ts'
@@ -30,7 +30,8 @@ import { sideProbes } from './side-reason.ts'
 import { addressOf } from './pieces.ts'
 import { useNames, useOf } from './uses.ts'
 import type { Offered } from './options.ts'
-import { isDeclaration, isDescribed } from './house-kind.ts'
+import { building, tank } from './office-values.ts'
+import { isDeclaration, isDescribed, isOffices } from './house-kind.ts'
 import type { Inputs } from './types.ts'
 
 const toDeclaration = (kind: string, words: string) =>
@@ -59,6 +60,24 @@ const weatherNote = (inputs: Inputs) =>
         )
       )
     : null
+/** What no setting of described offices asks. */
+const assumedOfOffices = () =>
+  fold('office-assumed', L('Ce qui est supposé', 'What is assumed'), () => [
+    h(
+      'p',
+      L(
+        `Une étanchéité à l’air mesurée de ${fixed(building.q4PaSurf, 1)} m³/(h·m²) ; sans mesure, la méthode prend ${n(building.q4Unmeasured, 1)}. Les parts de la méthode pour les bureaux, les salles de réunion, les circulations et les sanitaires. Une construction d’inertie moyenne, et l’eau chaude d’un petit ballon électrique pour ${tank.forM2} m².`,
+        `An airtightness of ${fixed(building.q4PaSurf, 1)} m³/(h·m²), measured; without a measurement the method takes ${n(building.q4Unmeasured, 1)}. The shares of the method for offices, meeting rooms, corridors and toilets. A construction of medium weight, and hot water from one small electric tank for ${tank.forM2} m².`
+      )
+    ),
+    h(
+      'p',
+      L(
+        'Les choix sont des valeurs courantes de bureaux neufs, pas ceux d’un vrai bâtiment.',
+        'The choices are usual values of new offices, not those of a real building.'
+      )
+    )
+  ])
 /** The house: what it stands in, then its settings. A house from a file has none, and says what can be asked of it. */
 function house(root: HTMLElement) {
   const { inputs } = state,
@@ -113,10 +132,11 @@ function house(root: HTMLElement) {
         )
       : null,
     // A study says it beside its figures.
-    custom && holdsNoHomes(inputs) ? h('p', comparedOf(heldWithoutHomes(inputs), 'bbio')?.few) : null,
+    holdsNoHomes(inputs) ? h('p', comparedOf(heldWithoutHomes(inputs), 'bbio')?.few) : null,
     weatherNote(inputs),
     custom ? toDeclaration('second', L('Voir et modifier la déclaration', 'See and edit the declaration')) : null,
-    list
+    list,
+    isOffices(inputs) ? assumedOfOffices() : null
   )
 }
 

@@ -3,6 +3,7 @@
 import { resistanceOf } from './insulation.ts'
 import type { Insulated } from './insulation.ts'
 import { colourWords, hasColour } from './colours.ts'
+import { isOfficeKey, officeTitles, officeWords } from './office-house.ts'
 import { closedBehind } from './glazing.ts'
 import { L, inFull, lower, n } from './i18n.ts'
 import { defaults, houses, isDrawn, isSection, largestBay } from './model.ts'
@@ -155,7 +156,11 @@ const machineWords = (key: EquipmentKey, inputs: Inputs) =>
     ? L('pompe à chaleur air/eau, plancher chauffant', 'air-to-water heat pump, heated floor')
     : equipmentWords(key, inputs)[0]
 const reading = (key: Setting, inputs: Inputs): Reading =>
-  isMachine(key) ? plain(machineWords(key, inputs)) : (readings[key]?.(inputs) ?? plain(L('modifiée', 'edited')))
+  isOfficeKey(key)
+    ? plain(officeWords(key, inputs)[0])
+    : isMachine(key)
+      ? plain(machineWords(key, inputs))
+      : (readings[key]?.(inputs) ?? plain(L('modifiée', 'edited')))
 
 /** What a setting is, in the fewest words. */
 export function inWords(key: Change['key'], inputs: Inputs) {
@@ -218,7 +223,8 @@ export const labels = (): Record<Setting, string> => ({
   filing: L('Date du permis', 'Permit date'),
   climate: L('Météo', 'Weather'),
   json: L('Déclaration JSON', 'JSON declaration'),
-  own: L('Description', 'Description')
+  own: L('Description', 'Description'),
+  ...officeTitles()
 })
 
 /** Of the settings that only a described house has, those that this one uses. */
@@ -226,8 +232,12 @@ function inMine(key: Setting, inputs: Inputs) {
   if (key === 'joint') return hasJoint(inputs)
   return key !== 'wallSide' || !isLight(inputs) || inputs.wallSide === 'outside'
 }
-/** Which settings a given house actually uses: a change to one it ignores is not a change to the house. */
+/** Which settings a given building actually uses: a change to one it ignores is not a change to the building. */
 export function relevant(key: Setting, inputs: Inputs) {
+  if (inputs.example !== 'offices') return !isOfficeKey(key) && inHouse(key, inputs)
+  return isOfficeKey(key) || ['example', 'climate', 'zone', 'future'].includes(key)
+}
+function inHouse(key: Setting, inputs: Inputs) {
   const type = inputs.example
   // What the visitor said of their house. What was decided moves nothing.
   if (key === 'own') return type === 'mine'
