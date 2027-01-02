@@ -116,6 +116,7 @@ const lampNumbers = lamps => [lamps.powerWPerM2, lamps.controlPowerWPerM2, lamps
 export const hasNoWater = (ids, hotWater) => hotWater?.kind === 'NONE_IN_THE_PROJECT' && ids.includes('NO_ASSUMED_HOT_WATER')
 /** The tanks of one group, or of several with `sharedAs`. Those that the text assumes serve the whole zone, of `zoneArea` m². */
 export function tanksOf(hotWater, area, zoneArea) {
+  refuse(hotWater.kind === 'ELECTRIC_WITHOUT_TANK', 'EQUIPMENT', 'electric heaters without a tank for the hot water of offices')
   const assumed = hotWater.kind === 'NONE_IN_THE_PROJECT'
   const tanks = assumed ? { ...lib.assumedOfficeTanks(zoneArea, hotWater.storeyAreasM2), ...(zoneArea > area && { sharedAs: 'assumed' }) } : hotWater
   refuse(tanks.sharedAs !== undefined && zoneArea === area, 'EQUIPMENT', 'a tank for several groups of offices, in a study of one')

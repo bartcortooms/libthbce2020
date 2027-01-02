@@ -50,6 +50,7 @@ function coldOf({ emitters, commonPipes = {}, bufferFactor = 1, cooling }, pump,
 
 /** What a group on such machines adds to the building, with its tank if they warm one. `size`: as in `oneMachineOf`. `toUnits`: as in `networkOfOffices`. `fanOf`: the fans of an emitter as numbers. `at`: the place of the group, and the places of its ventilation units, also as the pipes with warm water name them (`onWater`), and how many generations, cooling machines and parts of groups stand before its own. */
 export function circuitsOf({ heating, hotWater }, size, { location, standby, fanOf, toUnits, at }) {
+  refuse(heating.backup !== undefined, 'EQUIPMENT', 'electric heaters behind the machines of offices')
   const warming = heating.emitters.filter(warms), byUnit = warming.some(ofUnit)
   const { emitters, commonPipes = {}, bufferFactor = 1, machine, cooling, sharedAs, connection } = heating, emission = lib.emittersOfCircuits(heating), { ofRequest } = lib.resolveEmittersOfParts(emission), emitter = emitterOf({ emitter: emission }), asked = emitter.at(-1)
   const circuitOf = ({ pipes = lib.NO_PIPES, ...water }, name) => networkOf(lib.waterCircuitOf(water, 'g', name, pipes, undefined, location), bufferFactor)

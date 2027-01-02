@@ -1,7 +1,8 @@
 // AMB-421 to AMB-425: a study file of offices with fan coils, a floor and an electric heater, two machines for their water, a unit with coils and a lift. The offices and the machines are invented.
 import { describe, expect, it } from 'vitest'
 import { compileBioclimatic, importRseeOffice, simulate, siteOf, teachingClimate } from '../dist/index.js'
-import { circuitsOffice, radiatorOffice, radiatorsAndTank } from './rsee-office-file.js'
+import { loadFast } from '../fast/index.js'
+import { backedOffice, circuitsOffice, radiatorOffice, radiatorsAndTank } from './rsee-office-file.js'
 import { recirculating } from './rsee-office-groups-file.js'
 
 const read = (...pairs) => importRseeOffice(circuitsOffice(...pairs)), codes = notes => notes.map(note => note.code)
@@ -133,4 +134,37 @@ describe('radiators behind machines on outdoor air in the file of an office (AMB
     ['a source that is not outdoor air', ['<Id_Fl_Amont>2<', '<Id_Fl_Amont>3<']], ['warm air without its fan', ['<Typologie_Emetteur_Chaud>2<', '<Typologie_Emetteur_Chaud>1<']]
   ])('has no Cep with %s', (_, pair) => expect(codes(importRseeOffice(radiatorOffice(pair)).withoutCep)).toContain('OFFICE_HEATING'))
   it('has no Cep with two tanks', () => expect(codes(importRseeOffice(radiatorsAndTank(['<nb_assembl>1<', '<nb_assembl>2<'])).withoutCep)).toEqual(['OFFICE_HEATING', 'OFFICE_WATER']))
+})
+
+describe('a machine that only heats, with electric heaters behind it and for the taps, and the panels of the project (AMB-680 to AMB-682)', () => {
+  const gapsOf = (...pairs) => codes(importRseeOffice(backedOffice(...pairs)).withoutCep)
+  it('has each of them, and a year of all', async () => {
+    const { blockers, withoutCep, mapped, approximated, declaration } = importRseeOffice(backedOffice()), { heating, hotWater, photovoltaic } = declaration.officeEquipment
+    expect([blockers, withoutCep]).toEqual([[], []])
+    expect(codes(mapped)).toEqual(expect.arrayContaining(['OFFICE_CIRCUITS', 'OFFICE_WATER_HEATERS', 'OFFICE_PANELS']))
+    expect(codes(approximated)).not.toContain('HOT_WATER_ASSUMED')
+    expect(heating).toMatchObject({ kind: 'AIR_TO_WATER_CIRCUITS', backup: { nominalPowerW: 4000 }, machine: { identicalMachines: 1, performance: { cop: [[3.9]], absorbedPowerW: [[2000]] }, compressor: { kind: 'ON_OFF' } } })
+    expect(hotWater).toMatchObject({ kind: 'ELECTRIC_WITHOUT_TANK', nominalPowerW: 4000, needAreaM2: 90 })
+    expect(photovoltaic).toMatchObject({ attribution: 'PROJECT_OF_ONE_BUILDING', fields: [{ moduleCount: 20, peakPower: { status: 'SOURCE_DEFAULT', valueW: 300 }, temperatureCoefficient: { status: 'SOURCE_DEFAULT' }, noct: { status: 'SOURCE_DEFAULT' }, inverter: { acNominalPower: { kind: 'SOURCE_DEFAULT' } } }] })
+    const { office, dh } = await yearOf(declaration), { finalKWhPerM2: used } = office.cep.detail
+    expect([dh.status, office.cep.status]).toEqual(['computed', 'computed'])
+    for (const use of ['heating', 'hotWater']) expect(used[use], use).toBeGreaterThan(0)
+  }, 90_000)
+  it('is refused by the fast calculation, which has neither sort of these heaters yet', async () => {
+    const fast = await loadFast(), { declaration } = importRseeOffice(backedOffice()), { officeEquipment } = declaration, alone = { ...officeEquipment.heating }, climate = teachingClimate(siteOf(declaration))
+    delete alone.backup
+    const reasonOf = changes => fast.cep(compileBioclimatic({ ...declaration, officeEquipment: { ...officeEquipment, ...changes } }, climate))
+    expect(reasonOf({})).toMatchObject({ refused: 'EQUIPMENT' })
+    expect(reasonOf({ hotWater: { kind: 'NONE_IN_THE_PROJECT' } })).toMatchObject({ refused: 'EQUIPMENT', reason: expect.stringMatching(/behind the machines/) })
+    expect(reasonOf({ heating: alone })).toMatchObject({ refused: 'EQUIPMENT', reason: expect.stringMatching(/without a tank/) })
+  })
+  it('has the same machine in either record', () => {
+    const [one, other] = [backedOffice(), radiatorOffice()].map(text => importRseeOffice(text).declaration.officeEquipment.heating)
+    expect({ ...one.machine, identicalMachines: 2 }).toEqual(other.machine)
+  })
+  it.each([
+    ['heaters without priority', 'OFFICE_HEATING', ['<Type_Priorite>2<', '<Type_Priorite>1<']], ['a heater before the machine', 'OFFICE_HEATING', ['<Idpriorite_Ch>2<', '<Idpriorite_Ch>1<']],
+    ['another sort of machine with one use', 'OFFICE_HEATING', ['<Sys_Thermo_Ch>1<', '<Sys_Thermo_Ch>4<']], ['a machine that only cools', 'OFFICE_HEATING', ['<Id_FouGen_Mod>1<', '<Id_FouGen_Mod>2<']]
+  ])('has no Cep with %s', (_, gap, pair) => expect(gapsOf(pair)).toContain(gap))
+  it('has no Cep with heaters for the taps that take turns', () => expect(gapsOf(['<Type_Priorite>1<', '<Type_Priorite>3<'])).toContain('OFFICE_WATER'))
 })

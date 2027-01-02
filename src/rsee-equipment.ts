@@ -33,7 +33,7 @@ export const wording = {
   HEATING_BACKUP: 'Electric backup of the heating, after the heat pump (Annexe III §8.18).',
   TANK: 'Hot-water storage with its thermostat, its hours of operation and its electric element when it has one (Annexe III §9.14).',
   CAR_PARK: 'The car parks of the project: their light, and their fans when they have any. The house carries its part by floor area (Annexe III §§10.3 and 10.4, AMB-091 and AMB-092).',
-  SOLAR_PANELS: 'The solar panels on the building with their inverters: number, power, temperature values, tilt and direction. Their electricity goes to all homes of the building (Annexe III chapter 12, AMB-224 and AMB-225).',
+  SOLAR_PANELS: 'The solar panels on the building, or of a project with this building alone, with their inverters: number, power, temperature values, tilt and direction. Their electricity goes to all homes of the building (Annexe III chapter 12, AMB-224, AMB-225 and AMB-682).',
   SHARED_HEAT_PUMP: 'Heat pumps on outdoor air for the radiators of a whole building and a tank for its hot water: their number, performance, operating limits, compressor and auxiliaries (Annexe III §§8.23 and 9.14, AMB-226 and AMB-228).',
   BOILER_BEHIND_PUMP: 'Gas condensing boilers behind the heat pumps, for the tank or a second one and for the radiators: their number, power, efficiencies, loss at rest and auxiliaries (Annexe III §§8.19 and 9.14, AMB-227, AMB-228 and AMB-283).',
   LIFTS: 'The lifts of the building: kind, load, speed, height, floors, balance and standby. The building carries their electricity (Annexe III §10.1, AMB-202 to AMB-204).',

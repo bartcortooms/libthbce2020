@@ -28,7 +28,7 @@ const postsOf = (uses: OfficeUses, times = 1) => ({
   ...(uses.lifts > 0 && { occupantMobility: times * uses.lifts })
 })
 
-/** What makes the heat of offices. The hot water comes from electric tanks of its own, or from the machine of the rooms. */
+/** What makes the heat of offices. The hot water comes from electric heaters of its own, with or without tanks, or from the machine of the rooms. */
 export interface OfficeMachines extends Machines {
   /** How many machines warm the rooms, where they can be counted, and how many tanks there are. */
   offices: { heaters?: number; tanks: number; beyond?: BeyondLimits }
@@ -43,6 +43,8 @@ function waterOf({ officeEquipment: { hotWater }, uses }: OfficeEnergyDetail) {
       return { from: 'BOILER', tanks: 0 }
     case 'TANK_OF_THE_BOILER':
       return { from: 'BOILER', tanks: hotWater.count }
+    case 'ELECTRIC_WITHOUT_TANK':
+      return { from: 'ELECTRIC_WITHOUT_TANK', tanks: 0 }
     case 'ELECTRIC_TANKS':
       return { from: 'ELECTRIC_TANKS', tanks: hotWater.count }
     default:
@@ -60,7 +62,7 @@ function machinesOf(detail: OfficeEnergyDetail): OfficeMachines {
     heating: [/AIR_TO_/.test(kind) ? 'HEAT_PUMP' : kind],
     water: [from],
     heaters: false,
-    stored: detail.officeEquipment.hotWater?.kind !== 'FROM_THE_BOILER',
+    stored: !['FROM_THE_BOILER', 'ELECTRIC_WITHOUT_TANK'].includes(detail.officeEquipment.hotWater?.kind ?? ''),
     offices: { ...(several ? { heaters: several } : {}), tanks, ...(beyond && { beyond }) }
   }
 }

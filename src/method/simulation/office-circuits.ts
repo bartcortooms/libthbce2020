@@ -8,6 +8,7 @@ import type { ExteriorBaseTemperatureSite } from '../core/climate/site-base-temp
 import type { StandbyOfCoolingMode } from '../core/generation/air-to-air-cooling.js';
 import { prepareAirWaterHeatPump, type AirWaterHeatPumpConventionalProduct, type AirWaterHeatPumpSparseMeasuredProduct } from '../core/generation/air-water-heat-pump.js';
 import type { DirectJouleGenerator } from '../core/generation/direct-joule.js';
+import { calculateSharedHpJouleHeatingBackupHour, prepareSharedHpJouleHeatingBackup } from '../core/generation/shared-hp-joule-heating-backup.js';
 import { selectHydraulicHeatingTemperature } from '../core/generation/hydraulic-heating-temperature.js';
 import { coolingWaterTemperature, prepareReversibleWaterMachine, reversibleWaterHour, type WaterCoolingMode } from '../core/generation/reversible-water-machine.js';
 import { calculateAllocatedAirWaterHeating } from '../core/generation/shared-air-water-heat-pump.js';
@@ -72,6 +73,8 @@ export interface OfficeAirWaterCircuits extends SharedWithUses {
   readonly restart: ThCHeatingProgramming['kind'];
   /** One machine, and the number of the same. */
   readonly machine: Pick<HeatingMode, 'identicalMachines' | 'idleRatio' | 'compressor' | 'limits' | 'performance'> & { /** Omit when something else makes the hot water. */ readonly hotWater?: HotWaterOfMachine };
+  /** Electric heaters in the same generation that give the circuits what the machines cannot (AMB-680). They rest while the heating restarts (AMB-081). Omit for none. */
+  readonly backup?: { /** W, of all of them. */ readonly nominalPowerW: number };
   /** How the same machines cool. The offices are then cooled (`isCooled`). */
   readonly cooling?: { readonly machine: WaterCoolingMode; /** Tableau 93. */ readonly restart: ThCCoolingProgramming['kind'] };
   /** Where the machines stand with their tank. Omit for outside the heated rooms. */
@@ -106,6 +109,9 @@ const isBlown = (emitter: OfficeRoomEmitter): emitter is OfficeFanCoil | OfficeS
 const warms = (emitter: OfficeRoomEmitter): emitter is WarmEmitter => !isBlown(emitter) || emitter.heating !== undefined;
 const cools = (emitter: OfficeRoomEmitter): emitter is ColdFanCoil | ColdSuppliedAir => isBlown(emitter) && emitter.cooling !== undefined;
 
+/** The electric heaters behind the machines, in the words of those of homes. */
+const backupOf = ({ nominalPowerW }: NonNullable<OfficeAirWaterCircuits['backup']>, groupId: string) => prepareSharedHpJouleHeatingBackup({ kind: 'DIRECT_JOULE_HEATING_BACKUP', generatorId: 'backup', generationId, groupId, service: 'HEATING', nominalPowerW,
+  identicalGenerators: 1, generationManagement: 'CASCADE', heatingPriority: { heatPump: 1, backup: 2 }, source: 'officeEquipment.heating.backup', basis: 'ACTUAL_DECLARATION' }, { generatorId, generationId, groupId });
 /** The machines as they heat the rooms. */
 const roomsOf = ({ hotWater: _hotWater, ...machine }: OfficeAirWaterCircuits['machine']) => machine;
 /** What does not depend on the class or the number of units (p. 531). */
@@ -153,8 +159,9 @@ function requireSuppliedAir(emitters: readonly OfficeRoomEmitter[], { warm, cold
     if (emitter.cooling && !(emitter.cooling.servedAreaRatio > 0)) refuse('emitters.cooling', 'supplied air cools a part of the floor area above 0.');
   });
 }
-function requireCircuits({ emitters, location = 'UNHEATED', bufferFactor = 1, commonPipes = {}, cooling, airUnit = {} }: OfficeAirWaterCircuits) {
+function requireCircuits({ emitters, location = 'UNHEATED', bufferFactor = 1, commonPipes = {}, cooling, airUnit = {}, backup }: OfficeAirWaterCircuits) {
   if (!emitters.length) refuse('emitters', 'describe at least one emitter.');
+  if (backup !== undefined && cooling !== undefined) refuse('backup', 'electric heaters behind machines that also cool are not calculated yet.');
   if (location !== 'HEATED_VOLUME' && location !== 'UNHEATED') refuse('location', "the machines stand in the 'HEATED_VOLUME' or they are 'UNHEATED'.");
   if (!(bufferFactor >= 0 && bufferFactor <= 1)) refuse('bufferFactor', 'give b of the space around the machines, from 0 to 1.');
   if (cooling === undefined && emitters.some(cools)) refuse('cooling', 'fan coils and supplied air that cool need the cooling of the machines.');
@@ -266,9 +273,10 @@ export function prepareFans(units: readonly UnitWithFans[], areaM2: number) {
 const total = (all: readonly OnMachines[], of: (one: OnMachines) => number) => all.reduce((sum, one) => sum + of(one), 0);
 
 /** Refuses what is not calculated for machines that also serve other uses. Each of these may come later without another way to write the rest. */
-export function requireSharedCircuits({ sharedAs, cooling, emitters }: OfficeAirWaterCircuits) {
+export function requireSharedCircuits({ sharedAs, cooling, emitters, backup }: OfficeAirWaterCircuits) {
   if (sharedAs === undefined) return;
   if (cooling !== undefined) refuse('cooling', 'machines that several uses share are calculated for heating and hot water. Cooling with them is not calculated yet.');
+  if (backup !== undefined) refuse('backup', 'electric heaters behind machines that several uses share are not calculated yet.');
   const names = { FAN_COIL: 'fan coils', HEATED_FLOOR: 'a heated floor', ELECTRIC: 'electric heaters' } as const;
   for (const { kind } of emitters) if (kind in names) refuse('emitters', `${names[kind as keyof typeof names]} beside machines that several uses share are not calculated yet. Radiators and supplied air are.`);
 }
@@ -285,7 +293,7 @@ export function prepareCircuitsForRooms(declared: OfficeAirWaterCircuits, { id: 
   requireCircuits(declared);
   requireSharedCircuits(declared);
   const { emitters, cooling } = declared, emission = emittersOfCircuits(declared), { ofRequest, equivalent } = resolveEmittersOfParts(emission), units = emitters.filter(isFanCoil), coldUnits = emitters.filter(cools);
-  const heating = prepareAirWaterHeatPump({ kind: 'AIR_OUTDOOR_WATER_HEATING', generatorId, generationId, groupId, service: 'HEATING', ...roomsOf(declared.machine) } as HeatingMode), reversible = cooling && prepareReversibleWaterMachine(heating, cooling.machine, standby);
+  const heating = prepareAirWaterHeatPump({ kind: 'AIR_OUTDOOR_WATER_HEATING', generatorId, generationId, groupId, service: 'HEATING', ...roomsOf(declared.machine) } as HeatingMode), reversible = cooling && prepareReversibleWaterMachine(heating, cooling.machine, standby), backup = declared.backup && backupOf(declared.backup, groupId);
   const warmSide = prepareWarmSide(declared, ofRequest, groupId, site), coldSide = prepareColdSide(declared), fansOf = prepareFans(units, area);
   const coldArea = coldUnits.reduce((sum, { cooling: { servedAreaRatio } }) => sum + servedAreaRatio, 0), coldShares = coldUnits.map(({ cooling: { servedAreaRatio } }) => servedAreaRatio / coldArea);
   const electric = emitters.filter(warms).flatMap((emitter, i) => emitter.kind === 'ELECTRIC' ? [{ part: ofRequest[i]!, generator: { kind: 'DIRECT_JOULE', generatorId: 'heaters-' + (i + 1), generationId: 'electric', groupId, service: 'HEATING', nominalPower: watts(emitter.nominalPowerW) } as DirectJouleGenerator }] : []);
@@ -313,8 +321,10 @@ export function prepareCircuitsForRooms(declared: OfficeAirWaterCircuits, { id: 
     const heatingWh = wattHours(freshHeat + left.heat), heatingWaterC = warmWater.operatingWaterC;
     if (!reversible) {
       const heat = calculateAllocatedAirWaterHeating(heating, { generatorId, generationId, groupId, service: 'HEATING', endHour, requestedEnergyIncludingCarry: heatingWh, outdoorAirC: outdoorC, operatingWaterC: heatingWaterC, availableFraction: 1 - need.hotWaterTime, authorized });
-      left = { ...left, heat: heat.remainingEnergy };
-      return { heat, freshHeat, cold: NO_COLD, owed: { heat: isStillMissing(heatingWh, heatingWh - left.heat), cold: false } };
+      // §8.17.3.7.2.2: what the machines leave goes to the next heater, and only what the last one leaves is asked again (Eq. 1034).
+      const more = backup && calculateSharedHpJouleHeatingBackupHour(backup, { endHour, heatPumpRemainder: heat.remainingEnergy, heatingAuthorized: authorized, restarting });
+      left = { ...left, heat: more?.remainingEnergy ?? heat.remainingEnergy };
+      return { heat: more ? { suppliedEnergy: heat.suppliedEnergy + more.suppliedEnergy, consumedEnergy: heat.consumedEnergy + more.consumedEnergy } : heat, freshHeat, cold: NO_COLD, owed: { heat: isStillMissing(heatingWh, heatingWh - left.heat), cold: false } };
     }
     // ✅ Eq. 1011 (p. 672) prints the warmest of the networks that run, as for heating (AMB-423).
     const running = cold.filter(one => one.on), networkC = running.length ? Math.max(...running.map(one => one.waterC)) : AROUND_COLD_C;

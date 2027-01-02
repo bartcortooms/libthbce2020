@@ -43,12 +43,13 @@ const wording = {
   OFFICE_AIR_MACHINES: 'Air-to-air machines that only heat, with the fans of their indoor units (Annexe III §8.23.3 and §8.1.3.8, AMB-411). The status of the auxiliary power is read as in homes (AMB-090).',
   OFFICE_AIR_UNITS: 'A reversible machine on outdoor air with the fans and coils of its indoor units, and electric heaters in the rooms without a unit (Annexe III §8.1.3, §8.3.3 and §8.23.3, AMB-494).',
   OFFICE_HEAT_NETWORK: 'A heat network: the substation, the pipes and pumps of the radiators, and the coil that warms the supplied air (Annexe III §8.7 to §8.12 and §8.28, AMB-251 and AMB-412).',
-  OFFICE_CIRCUITS: 'Machines on outdoor air that warm the water of radiators, fan coils, floors and the ventilation unit, and cool that of fan coils and the unit, each with its pipes and pumps. They may also warm the tank for the taps, and electric heaters may stand beside them (Annexe III §8.1.3, §8.7 to §8.12, §8.23 and §9.14, AMB-422 to AMB-425 and AMB-676).',
+  OFFICE_WATER_HEATERS: 'Hot water from electric heaters without a tank, which warm it at the moment of use. Its pipes warm the rooms (Annexe III §8.18 and §9.7, AMB-681).',
+  OFFICE_CIRCUITS: 'Machines on outdoor air that warm the water of radiators, fan coils, floors and the ventilation unit, and cool that of fan coils and the unit, each with its pipes and pumps. They may also warm the tank for the taps, and electric heaters may stand beside them, or behind them for the same water (Annexe III §8.1.3, §8.7 to §8.12, §8.23 and §9.14, AMB-422 to AMB-425, AMB-676 and AMB-680).',
   OFFICE_LIFTS_COUNTED: 'The lifts of the building, with the trips of the people who work there (Annexe III §10.1, AMB-421).',
   FROST_COIL: 'The coil that warms the fresh air before the heat exchanger, so that this does not freeze (Annexe III §6.3.3.4.6.4, AMB-425).',
   OFFICE_BOILER: 'Gas or wood boilers: the pipes and pumps of the radiators, the coil that warms the supplied air, and the hot water with its tank if they make it. No study of such a building with a boiler was compared (Annexe III §8.7 to §8.12, §8.19 and §9.14, AMB-650).',
   OFFICE_MACHINE: 'One machine on outdoor air that warms the water of a floor and that of the taps, and cools the floor in summer if the offices are cooled (Annexe III §8.7 to §8.10, §8.23.3 and §9.14, AMB-415 to AMB-419).',
-  OFFICE_PANELS: 'Solar panels on the building. They cover a part of every use of electricity in the hour in which they make it (Annexe III §13.4.3, AMB-413).',
+  OFFICE_PANELS: 'Solar panels on the building, or those of a project with this building alone. They cover a part of every use of electricity in the hour in which they make it (Annexe III §13.4.3, AMB-413 and AMB-682).',
   OFFICE_ELECTRIC_COIL: 'Electricity warms the fresh air in a coil of the ventilation unit. It counts as heating. No study with such a coil was compared (Annexe III §8.11 and §8.18, AMB-660).',
   OFFICE_HUMIDIFIER: 'A humidifier that moistens the supplied air in the heating season. The heat of its steam counts as heating. Water that evaporates cools the air, and its pump counts with the fans. No study with such a humidifier was compared (Annexe III §6.3.3.4.9.2, AMB-661).',
   PREHEATING_COIL: 'The coil that warms the supplied air in the heating season (Annexe III §6.3.3.4.9.1).',
@@ -95,12 +96,12 @@ const wording = {
   // No Cep.
   OFFICE_HEATING: 'Heating by something else than one sort of electric heaters, of air-to-air machines, of radiators on a heat network or behind gas or wood boilers, of one machine that warms a floor and the taps, or of machines on outdoor air behind radiators, fan coils and floors, or with values that are missing.',
   OFFICE_PREHEATING: 'A coil that warms the supplied air, without electricity, or the circuit of a heat network, of boilers or of machines on outdoor air, behind it, or without its temperatures. A coil in a ventilation unit for several groups has this code too (AMB-573).',
-  OFFICE_WATER: 'Hot water from something else than electric tanks in the heated rooms or the machine of the heating, or with values that are missing. Or offices of more than 750 m² without hot water, for which the text needs the area of each storey. Or a use for which the text assumes no heaters, such as a school canteen, a crèche or a sports hall, in a project without hot water (§9.24.2, p. 1294).',
+  OFFICE_WATER: 'Hot water from something else than electric tanks, electric heaters without a tank or the machine of the heating, or with values that are missing. Or offices of more than 750 m² without hot water, for which the text needs the area of each storey. Or a use for which the text assumes no heaters, such as a school canteen, a crèche or a sports hall, in a project without hot water (§9.24.2, p. 1294).',
   OFFICE_COOLING: 'Cooling of the supplied air, or of the rooms, by something else than machines on outdoor air that also heat them.',
   OFFICE_AIR_TREATMENT: 'A ventilation unit that moistens the air in winter without saying how much, or that does so with steam, or protects its exchanger from frost, without a circuit of warm water that can be calculated.',
   OFFICE_UNIT_COILS: 'An air handling unit that heats or cools the rooms by their need, with coils that are not calculated: without water from machines on outdoor air, without the rooms that they serve or a temperature, in a second such unit, or in a unit for several groups (Annexe III §6.3.3.5, AMB-658).',
   OFFICE_LIFTS: 'Escalators, or a lift whose values are missing.',
-  OFFICE_SOLAR_VALUES: 'Solar panels with values that are missing or not recognised.',
+  OFFICE_SOLAR_VALUES: 'Solar panels with values that are missing or not recognised, or that several buildings of a project share (Annexe III Eq. 2525, AMB-682).',
   OFFICE_CAR_PARK_VALUES: 'Car parks with values that are missing or not recognised.',
   OFFICE_OTHER_PLANT: 'A plant of another kind (PCAD in the file).',
   // No DH.
@@ -445,7 +446,7 @@ function ventilationOf(reading: Reading, common: Lines): OfficeVentilation | und
 function hotWaterOf(reading: Reading, usage: number, areaM2: number, zoneAreaM2: number): Pick<OfficeEquipment, 'hotWater'> {
   const { approximated, inGroups } = reading, hotWater = officeHotWaterOf(reading, areaM2, assumesHeaters(usage) ? zoneAreaM2 : 'NOT_ASSUMED', code => approximated.add(code))
   if (hotWater === 'UNKNOWN') return {}
-  const own = hotWater.kind === 'ELECTRIC_TANKS' && hotWater.sharedAs === undefined
+  const own = hotWater.kind === 'ELECTRIC_WITHOUT_TANK' || (hotWater.kind === 'ELECTRIC_TANKS' && hotWater.sharedAs === undefined)
   return own || inGroups?.tanks !== false ? { hotWater } : {}
 }
 function noteHotWater({ mapped, approximated }: Reading, hotWater: OfficeEquipment['hotWater']) {
@@ -455,7 +456,8 @@ function noteHotWater({ mapped, approximated }: Reading, hotWater: OfficeEquipme
   else if (hotWater.kind === 'ELECTRIC_TANKS') {
     mapped.add('OFFICE_HOT_WATER', hotWater.count)
     if (hotWater.sharedAs) mapped.add('SHARED_PLANT')
-  } else approximated.add('HOT_WATER_ASSUMED')
+  } else if (hotWater.kind === 'ELECTRIC_WITHOUT_TANK') mapped.add('OFFICE_WATER_HEATERS')
+  else approximated.add('HOT_WATER_ASSUMED')
 }
 
 const notes = { ELECTRIC: 'OFFICE_HEATERS', AIR_TO_AIR: 'OFFICE_AIR_MACHINES', HEAT_NETWORK: 'OFFICE_HEAT_NETWORK', BOILER: 'OFFICE_BOILER', AIR_TO_WATER: 'OFFICE_MACHINE', AIR_TO_WATER_CIRCUITS: 'OFFICE_CIRCUITS', REVERSIBLE_AIR_TO_AIR: 'OFFICE_AIR_UNITS' } as const

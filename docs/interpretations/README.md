@@ -530,3 +530,6 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-677 | Heat pumps for several uses | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-678 | Highest Bbio, Cep and Cep,nr of offices | [Offices](offices.md#bbio-of-offices) |
 | AMB-679 | Leak of the roof in a zone above 15 m where nobody sleeps | [Opening the windows, and air through the envelope](openings.md#air-inlets-and-leaks) |
+| AMB-680 | Electric heaters behind the machines of offices | [Offices](offices.md#cep-of-offices) |
+| AMB-681 | Electric heaters without a tank for the hot water of offices | [Offices](offices.md#cep-of-offices) |
+| AMB-682 | Panels of a project with one building | [Solar panels](solar-panels.md#panels-of-a-building-and-of-a-study-file) |

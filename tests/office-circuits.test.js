@@ -144,6 +144,29 @@ describe('radiators on these machines (AMB-676)', () => {
   })
 })
 
+describe('electric heaters behind the machines (AMB-680)', () => {
+  const heats = { cooling: undefined, emitters: [{ ...fanCoil, cooling: undefined }] }, cold = { ...winter, outdoorC: -5, askedWh: 30000 }
+  it('give what the machines cannot, and leave the rest for the next hour (Eq. 1034)', () => {
+    const [alone, behind, strong] = [undefined, { nominalPowerW: 3000 }, { nominalPowerW: 50000 }].map(backup => prepare({ ...heats, backup })), one = alone.advance(cold), both = behind.advance(cold)
+    expect(one.suppliedWh).toBeLessThan(27000)
+    expect(both.suppliedWh - one.suppliedWh).toBeCloseTo(3000, 6)
+    expect(both.consumedWh - one.consumedWh).toBeCloseTo(3000, 6)
+    expect([one.owed.heat, both.owed.heat]).toEqual([true, true])
+    const full = strong.advance(cold)
+    expect([full.suppliedWh, full.owed.heat]).toEqual([expect.closeTo(30000, 6), false])
+    expect(full.consumedWh - one.consumedWh).toBeCloseTo(30000 - one.suppliedWh, 6)
+    // A mild hour asks what is left: the heaters still have the 3000 Wh less to give.
+    const next = { ...winter, endHour: 2, outdoorC: 12, askedWh: 0 }
+    expect(alone.advance(next).suppliedWh - behind.advance(next).suppliedWh).toBeCloseTo(3000, 6)
+  })
+  it('rest while the heating restarts and outside its season', () => {
+    for (const hour of [{ ...cold, restarting: true }, { ...cold, authorized: false }]) {
+      const [alone, behind] = [undefined, { nominalPowerW: 3000 }].map(backup => prepare({ ...heats, backup }).advance(hour))
+      expect([behind.suppliedWh, behind.consumedWh]).toEqual([alone.suppliedWh, alone.consumedWh])
+    }
+  })
+})
+
 describe('what these offices cannot have', () => {
   const [first] = heating.emitters
   it.each([
@@ -153,6 +176,8 @@ describe('what these offices cannot have', () => {
     ['fan coils that cool in another way', { emitters: [first, { ...first, cooling: { ...first.cooling, temporalControl: { status: 'CERTIFIED', variationK: -1 } } }] }, /another control/],
     ['common pipes that are not there', { emitters: [{ ...first, heating: { ...first.heating, commonPipes: 'x' } }] }, /common/i],
     ['a fan without its air', { emitters: [{ ...first, fans: { ...fans, lowSpeedM3PerHour: undefined } }] }, /m³\/h/],
+    ['electric heaters behind machines that cool', { backup: { nominalPowerW: 3000 } }, /backup/],
+    ['electric heaters without a power', { cooling: undefined, emitters: [floor], backup: { nominalPowerW: 0 } }, /nominalPowerW/],
     ['b above 1', { bufferFactor: 2 }, /bufferFactor/],
     ['machines in another place', { location: 'ROOF' }, /HEATED_VOLUME/]
   ])('are %s', (_, changes, message) => expect(() => prepare(changes)).toThrow(message))
