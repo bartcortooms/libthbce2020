@@ -19,10 +19,10 @@ These checks establish internal consistency and protect known examples against u
 
 ## Public tenders
 
-The [case list](../tests/tenders.json) identifies 35 public procurement studies by anonymous ID. Unit tests and teaching examples use constructed inputs only. The tender documents contain project identities and must stay private. Keep working files, extracted values and derived reports under the ignored `.local/` directory.
+The [case list](../tests/tenders.json) identifies 36 public procurement studies by anonymous ID. Unit tests and teaching examples use constructed inputs only. The tender documents contain project identities and must stay private. Keep working files, extracted values and derived reports under the ignored `.local/` directory.
 
 - Three studies have PDF reports only. Review their displayed results manually and record missing declarations before attempting a simulation.
-- The other 32 have 47 distinct RE2020 XML files with 132 detailed group records. Some dossiers contain several editions or repeated exports of a project. File and group counts do not measure independent buildings. Each list item records the engine version followed by the number of detailed groups.
+- The other 33 have 48 distinct RE2020 XML files with 133 detailed group records. Some dossiers contain several editions or repeated exports of a project. File and group counts do not measure independent buildings. Each list item records the engine version followed by the number of detailed groups.
 - Studies under the older rules (RT2012) are not in the list. They use another method, and the import refuses them.
 - The optional check reads only the installed files. It checks input and output edition, group count, finite nonnegative DH, ordered hour counts and agreement with any repeated project summary. A summary can list only some groups. A PDF check verifies its header only.
 
@@ -703,6 +703,22 @@ The Cep of `rset-n`, with air-to-air machines, and of the two files of `rset-g`,
 - **A part of the cause was an input that we had overlooked.** The unit names an unheated space for its ducts outside the heated rooms, and the import took them as outdoors. We found it in the code, not by looking for the difference. With the space, heating is within 2 % of the file, cooling is 20 % higher instead of 14 %, and Cep is 8 % higher instead of 11 %. The table keeps the figures of the prediction. The cooling was mostly the power at rest of the machines, [found later](#offices-and-higher-education-dh-and-cep-with-the-closest-rules).
 - **Light is the largest part**, 3.8 of the 8.2 points of the prediction. It is too high in the Bbio as well, [where daylight hardly reaches](#a-fifth-office-and-light-where-daylight-hardly-reaches).
 - No rule was added.
+
+### A small office with electric heaters behind its heat pump, predicted first
+
+`rset-ap` is a small office in one group. A heat pump on outdoor air warms fan coils, with electric heaters behind it. Other electric heaters without a tank make the hot water, and there are solar panels and a car park of six places outdoors. Version 0.26.0 could not calculate its Cep. That was added on 2 January 2027, and the three figures were written down before any result of the study was read. The file has no settings for its automatic shutters, so they have those of other studies. The table has ours against the file, with the closest rules unless it says otherwise.
+
+| Figure | As published, predicted | Predicted | In 0.27.0 |
+| --- | ---: | ---: | ---: |
+| Bbio | +6 % | +0.6 % | 0.0 % |
+| DH | +41 % | −0.3 % | −0.3 % |
+| Cep | −0.8 % | +0.2 % | +0.3 % |
+
+- **That the Cep fitted was partly luck.** Two errors nearly cancelled. The heating was 3 % too high, and the light of the car park, 2 % of the Cep, was almost missing. We found both by comparing the parts, after the results were read. So the last column is no test.
+- **The car park.** We had read a code of the file the wrong way round ([AMB-091](interpretations/flats.md)). With that alone the Cep was 2.2 % too high.
+- **The heating.** The heat pump, the heaters behind it and the pipes agreed with the file in power, efficiency and hours, and the rooms asked for 2.5 % too much heat. One outlet of each side has its ducts outside the heated volume, and the others have nearly all of theirs inside. We had taken the ducts of a side as one, with a mean share. The text gives each outlet its own loss ([AMB-420](interpretations/offices.md#cep-of-offices)). With that the heat is within 0.2 % of the file, and each month within 0.05 kWh/m². `rset-ao` has such ducts too, but they change its heating by less than 0.1 %, so it does not test this.
+- **The Bbio** was too high by the cooling of June, for which offices then got [the rule of homes](#the-first-day-of-cooling-in-offices).
+- **Light, fans and pumps** are within the rounding of the file.
 
 ### Offices and higher education, DH and Cep with the closest rules
 

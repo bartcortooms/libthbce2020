@@ -180,11 +180,10 @@ function controlOf({ records, approximated }: Reading, mouth: XmlNode) {
   return code === 0 && written <= 1 ? written : undefined
 }
 
-/** Ratfuitevc of the ducts as one. Leaks and losses of a duct go with its area (Eqs. 428, 429 and 651), so the mean by area gives the same sums (AMB-420). */
-function shareInside(records: Records, mouths: readonly XmlNode[], areas: readonly number[]) {
-  const shares = mouths.map(mouth => records.amount(mouth, 'Ratfuitevc') ?? NaN), total = areas.reduce((sum, area) => sum + area, 0)
-  if (shares.every(share => share === shares[0])) return shares[0]! <= 1 ? shares[0] : undefined
-  return total > 0 && shares.every(share => share <= 1) ? shares.reduce((sum, share, i) => sum + share * areas[i]!, 0) / total : undefined
+/** Ratfuitevc of each outlet. Those with another share than the first have ducts of their own, as each loses heat by itself (Eqs. 469 and 562, AMB-420). Undefined where one is missing, or where they differ and a file without areas does not say how much duct each has. */
+function sharesInside(records: Records, mouths: readonly XmlNode[], areas: readonly number[]): { readonly first: number; readonly of: readonly number[] } | undefined {
+  const of = mouths.map(mouth => records.amount(mouth, 'Ratfuitevc') ?? NaN), [first] = of;
+  return of.every(share => share <= 1) && (of.every(share => share === first) || areas.some(area => area > 0)) ? { first: first!, of } : undefined;
 }
 
 /** The fresh air of an outlet of a unit that blows air from the rooms in again: at least that of empty hours, and no more than all. Undefined when the flows are missing or contradict each other. */
@@ -195,7 +194,7 @@ function freshFlowOf(records: Records, mouth: XmlNode, direction: Direction, all
   return freshFlowInUse === undefined || Math.max(freshFlowInUse, records.amount(mouth, `Qv_${direction}_ZN_inocc`) ?? 0) > all ? undefined : { freshFlowInUse }
 }
 
-/** The outlets of one direction of a system, with their ducts as one. Undefined when a value is missing. */
+/** The outlets of one direction of a system, with the ducts of equal shares in the heated volume as one. Undefined when a value is missing. */
 function sideOf(reading: Reading, mouths: readonly XmlNode[], direction: Direction, recirculation?: OfficeBalancedUnit['recirculation']): OfficeAirSide | undefined {
   const [first] = mouths, { records, approximated } = reading
   if (!first) return undefined
@@ -208,8 +207,8 @@ function sideOf(reading: Reading, mouths: readonly XmlNode[], direction: Directi
     return DEFAULT_DUCT_M2_PER_M3H * (records.amount(mouth, `Qv_${direction}_${recirculation === undefined ? 'occ' : 'CH'}`) ?? 0);
   };
   const areas = mouths.map(areaOf), withArea = areas.filter(area => area > 0).length
-  const share = shareInside(records, mouths, areas)
-  if (!leakageClass || share === undefined || resistance === undefined || (withArea > 0 && withArea < areas.length)) return undefined
+  const shares = sharesInside(records, mouths, areas)
+  if (!leakageClass || shares === undefined || resistance === undefined || (withArea > 0 && withArea < areas.length)) return undefined
   const terminals = mouths.map((mouth, i) => {
     const recirculates = recirculation !== undefined, [use, empty] = recirculates ? ['CH', 'ZN_inocc'] : ['occ', 'inocc'], flowInUse = records.amount(mouth, `Qv_${direction}_${use}`), flowWhenEmpty = records.amount(mouth, `Qv_${direction}_${empty}`)
     // p. 337: people do not control the flow of a unit that blows air from the rooms in again.
@@ -217,12 +216,12 @@ function sideOf(reading: Reading, mouths: readonly XmlNode[], direction: Directi
     const plain = records.off(mouth, `Qv_${direction}_pointe`, `Qv_${direction}_base`, 'Id_Et')
     if (!plain || flowInUse === undefined || flowWhenEmpty === undefined || !excess || control === undefined || !fresh) return undefined
     const extraFlow = records.amount(mouth, `Qspec_${direction}_rafnoc`) ?? 0
-    return { id: direction + '-' + (i + 1), flowInUse, flowWhenEmpty, control, excess: excess.factor, extraFlow, ...fresh }
+    return { id: direction + '-' + (i + 1), flowInUse, flowWhenEmpty, control, excess: excess.factor, extraFlow, ...(shares.of[i] === shares.first ? {} : { ownDucts: { areaM2: areas[i]!, shareInHeatedVolume: shares.of[i]! } }), ...fresh }
   })
   if (terminals.includes(undefined)) return undefined
   if (withArea === 0) approximated.add('DUCT_AREA_DEFAULT')
   return { terminals: terminals.map(terminal => terminal!),
-    ducts: { leakageClass, areaM2: withArea ? areas.reduce((sum, area) => sum + area, 0) : 'DEFAULT', shareInHeatedVolume: share, resistanceM2KPerW: resistance } }
+    ducts: { leakageClass, areaM2: withArea ? areas.reduce((sum, area, i) => shares.of[i] === shares.first ? sum + area : sum, 0) : 'DEFAULT', shareInHeatedVolume: shares.first, resistanceM2KPerW: resistance } }
 }
 
 const withoutExtra = (side: OfficeAirSide): OfficeAirSide => ({ ...side, terminals: side.terminals.map(terminal => ({ ...terminal, extraFlow: 0 })) })

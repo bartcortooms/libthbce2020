@@ -49,6 +49,21 @@ describe('the balanced unit', () => {
     expect(coil(b) / coil(a)).toBeCloseTo(3, 10)
     expect(b.fansW / a.fansW).toBeLessThan(2.99)
   })
+  it('lets each set of ducts lose its own heat, and a set like the others changes nothing (Eqs. 469, 470 and 562)', () => {
+    // 600 m³/h through 60 m² indoors, and 400 through 20 m² outside, with 0.48 m²K/W and the surface. Without leaks to speak of, so that e^−x is all that is left of a difference.
+    const split = { terminals: [terminal(600, 0), { ...terminal(400, 0), ownDucts: { areaM2: 20, shareInHeatedVolume: 0 } }], ducts: { leakageClass: 'C', areaM2: 60, shareInHeatedVolume: 1, resistanceM2KPerW: 0.48 } }
+    const exchanger = 'NONE', found = ventilation(unitOf({ supply: split, extract: split, exchanger })).advance(hour(1, { externalAir: air(0), previousAir: air(20) })).unit, leak = side => 3600 * 0.003e-3 * side * 250 ** 0.667
+    // The fresh air is already as cold as the space around the ducts. So only the stale air loses heat: 40 W/K on the air of the second set.
+    const [inside, outside] = [600 + leak(60), 400 + leak(20)], left = Math.exp(-40 / (1006 * 1.2 * outside / 3600)), stale = (inside * 20 + 400 * 20 * left) / (inside + outside)
+    expect(found.supplied).toBeCloseTo(0, 10)
+    expect(found.stale).toBeCloseTo(stale, 6)
+    expect(found.drawn.fan).toBeCloseTo(inside + outside, 8)
+    expect(found.drawn.group).toBeCloseTo(inside + 400, 8)
+    // The same ducts under two names.
+    const ducts = { ...split.ducts, areaM2: 50, shareInHeatedVolume: 0.3 }, halves = { terminals: [terminal(500, 0), { ...terminal(500, 0), ownDucts: { areaM2: 25, shareInHeatedVolume: 0.3 } }], ducts: { ...ducts, areaM2: 25 } }, one = { terminals: [terminal(1000, 0)], ducts }
+    const at = side => ventilation(unitOf({ supply: side, extract: side })).advance(hour(1, { externalAir: air(0), previousAir: air(20) })).unit
+    for (const name of ['supplied', 'stale']) expect(at(halves)[name]).toBeCloseTo(at(one)[name], 9)
+  })
   it('exchanges no heat while it blows no fresh air in, although it draws air out (AMB-386)', () => {
     // 20 °C as outdoors, and not 20 + 0.8 × (25 − 20) = 24.
     const { unit } = ventilation(unitOf({ extract: { terminals: [terminal(1000, 200)], ducts: tight } })).advance(hour(1, { inUse: false }))
