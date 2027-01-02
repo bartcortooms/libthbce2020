@@ -109,6 +109,15 @@ describe('an hour of the machines behind several circuits', () => {
   })
 })
 
+describe('fan coils that only heat, beside others that only cool', () => {
+  const automatic = { ...fans, control: 'STOPS_WITHOUT_NEED' }, warm = { ...fanCoil, fans: automatic, heating: { ...fanCoil.heating, servedAreaRatio: 1 }, cooling: undefined }, cold = { ...fanCoil, fans: { ...automatic, middleSpeedW: 41, lowSpeedW: 11 }, heating: undefined, cooling: { ...fanCoil.cooling, servedAreaRatio: 1 } }
+  it('run at the speed for what they give themselves, and not at rest while the others work (Eqs. 810 and 812)', () => {
+    // 200 m²: more than 4000 Wh is middle speed. Both seasons are open, so the emitter without a need runs at low speed: 10 or 11 W beside 41 or 40 W.
+    const at = (heat, asked) => prepare({ emitters: [warm, cold] }).advance({ ...winter, askedWh: heat, cooling: { askedWh: asked, authorized: true } }).fansWh
+    expect([at(0, 4001), at(0, 4000), at(4001, 0), at(0, 0)]).toEqual([10 + 41, 10 + 11, 40 + 11, 0])
+  })
+})
+
 describe('radiators on these machines (AMB-676)', () => {
   const pipes = { heatedLengthM: 20, heatedLinearUWattsPerMK: 0.3, unheatedLengthM: 10, unheatedLinearUWattsPerMK: 0.4 }, shared = { ...pipes, pumpControl: 'CONSTANT_SPEED', pumpPowerW: 100 }
   const radiators = { ...electric, nominalPowerW: undefined, kind: 'RADIATORS', servedAreaRatio: 1, circuit: { ...warmWater, pipes }, commonPipes: 'a' }

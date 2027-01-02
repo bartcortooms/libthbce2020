@@ -77,6 +77,8 @@
 //!    first in the list of 3. The factor is on what its heaters and its tank lose in the heated volume, and not on its pipes. A generation that serves several groups, also through ventilation units or with cold, is refused: it shares by floor already. Without effect for one that stands outside.
 //!
 //! 19. May be left out, after 18: flag: the answer has each zone too, 15 there.
+//! 20. May be left out, after 19: the list of the parts of the floor that heating pipes serve (Eq. 890, p. 593), for a group whose emitters do not all lose the same part of their heat behind them: `beside::floors`. Each has the number of the group, or of a part of one as in the lists of
+//!    the generations, and `Rat_eff_ch` of the emitters on these pipes, or on a machine of 8. It decides who warms up by the losses of common pipes and who pays for a generation while nobody asks for heat. To reach it without the zones give 0 for 19.
 //!
 //! Zones of different uses may stand on the same generations, such as homes above offices on one boiler: every zone has its own timetables, seasons, emitters, ventilation and hot water, and a generation has one state in each hour for all of them.
 //! A zone may follow a set of rules of its own. Its first number is then its use and 100 for the first set that `flat_rules` gave (number 0), 200 for the second and so on: 302 is a zone of flats with the set 2. Without that it follows the set of the call.
@@ -374,6 +376,8 @@ pub struct CepBuilding {
     pub buildings: Buildings,
     /// Each zone has its own results too.
     pub by_zone: bool,
+    /// As in `flat_building_dh.rs`: the parts of the floors, `Rat_eff_ch`.
+    pub floors: Vec<f64>,
 }
 
 fn heaters_error<T>(text: &str) -> R<T> {
@@ -1069,6 +1073,9 @@ pub fn read(rules: &Rules, sets: &[&Rules], v: &[f64]) -> R<CepBuilding> {
     }).collect();
     beside::shares_of_losses(r, zones.iter_mut().flat_map(|z| &mut z.behind).map(|b| b.own.is_some().then_some(&mut b.warms)).collect(), &mut beside, &mut generations, &alone)?;
     let by_zone = r.at < r.v.len() && r.flag()?;
+    let heats: Vec<&Behind> = zones.iter().flat_map(|z| &z.behind).collect();
+    let asked: Vec<f64> = heats.iter().map(|b| b.asked / b.heat.asked).chain(heats.iter().flat_map(|b| b.links.iter().map(|l| l.asked / b.heat.asked))).collect();
+    let floors = beside::floors(r, &host[..asked.len()], asked)?;
     for b in zones.iter_mut().flat_map(|z| &mut z.behind) {
         if b.cold_pipes.is_some_and(|p| p.1.is_some_and(|c| c.modulated)) && b.local.iter().all(|f| f.coil_of != Some(0)) {
             // All fans that no other cooler has.
@@ -1083,7 +1090,7 @@ pub fn read(rules: &Rules, sets: &[&Rules], v: &[f64]) -> R<CepBuilding> {
     if lifts.iter().any(|(_, served)| served.iter().any(|z| buildings.of_zone[z.zone] != buildings.of_zone[served[0].zone])) {
         return Err("BUILDINGS: a lift serves zones of several buildings".into());
     }
-    Ok(CepBuilding { by_zone, buildings, sunspaces, beside, zones, generations, coolers, machines, sources, lifts, parks, panels, climate_zone, summer })
+    Ok(CepBuilding { floors, by_zone, buildings, sunspaces, beside, zones, generations, coolers, machines, sources, lifts, parks, panels, climate_zone, summer })
 }
 
 /// What stands behind a group during the year. Its answer in `Given` is for the group alone, without a generation that it shares.
@@ -1403,9 +1410,8 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
             Running::new(rules, Calc::ThC, g, &nets, &taps)
         })
         .collect();
-    // Eq. 890 (p. 593): the floor area that the pipes to a group serve, without the part of what stands beside them. For heating the parts are those of the heat that is asked for,
-    // `Rat_eff_ch / (1 - P_per)`, which are those of `Rat_eff_ch` if the emitters of a group lose the same part behind them.
-    let warmed_area = |k: usize| area(&k) * parts[k].asked / parts[k].heat.asked;
+    // Eq. 890 (p. 593): the floor area that the pipes to a group serve, without the part of what stands beside them.
+    let warmed_area = |k: usize| area(&k) * b.floors[k];
     let cooled_area = |k: usize| area(&k) * parts[k].first_cools()[0];
     // The groups that each serves with either service, one network after the other, with their part of that network: for heating by the floor that it serves, for hot water by the whole floor. Then all of them by their floor (Eqs. 988 and 989).
     let shares = |l: &[usize]| beside::shares_of_floor(l, host, |k| area(&k));
@@ -1593,13 +1599,14 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
                 let y = shared.hour(&nets, air.t_e);
                 parts_now.clear();
                 let all: f64 = nets.iter().map(|n| n.1.q).sum();
+                let served_area = floors.iter().map(|f| cooled_area(f.0)).sum();
                 for ((k, floor), (_, w)) in floors.iter().zip(&nets) {
                     m.asks.restart |= plants[host[*k]].restarts();
                     let g = &mut given[*k];
                     let part = if all > 0.0 { w.q / all } else { *floor };
                     g.q_req_gen_fr += y.water.q * part;
-                    parts_now.add(at[*k], y.water.q, cooled_area(*k), part);
-                    parts_of_it.add(at[*k], y.water.q, floors.iter().map(|f| cooled_area(f.0)).sum(), part);
+                    parts_now.add(at[*k], y.water.q, served_area, part);
+                    parts_of_it.add(at[*k], y.water.q, served_area, part);
                     if y.lost_inside != 0.0 {
                         warm_up(g, recovered(-0.6 * floor * y.lost_inside));
                     }

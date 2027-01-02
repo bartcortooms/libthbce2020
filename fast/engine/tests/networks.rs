@@ -137,3 +137,46 @@ fn electric_heaters_without_a_tank() {
         near(r.year.water_given, 2400.0 + 3.0 * 305.0, 1e-9);
     }
 }
+
+/// A heat pump that cools two uses, each through its own network, and heats (pp. 664 to 681). Its EER is 3 with water of 9.5 °C and 2 % of that more for each kelvin, and it absorbs 2500 W; for heating its COP is 3.
+/// The first network has water of 8 and 12 °C now and of 7 and 12 °C at design, the second of 12 and 17 °C. So the water has 14.5 °C if the second runs, 10 °C if only the first does (Eq. 1011, p. 672), 9.5 °C in a restart (Eq. 981, p. 665), and what it had if only the rest of the hour before is asked (Eq. 1013).
+/// The second asks for heat in an hour in which only the first asks for cold. It waits until no use asks for cold and none is left over (p. 677).
+#[test]
+fn a_machine_that_cools_two_uses() {
+    let plain = PartLoad { w_aux: 0.0, d_fou0: 1e12, lr: 0.3, ccp: 1.0 };
+    let pump = |table| PumpUse { table, part: plain, limits: UseLimits { kind: LimitKind::None, cools: false, amont: 0.0, aval: 0.0 }, duct_fan: 0.0 };
+    let eer: Vec<f64> = [4.0, 9.5, 15.0, 20.5, 26.0].iter().flat_map(|t| [3.0 * (1.0 + 0.02 * (t - 9.5)); 5]).collect();
+    let mut g = generation(vec![SharedNet { pipes: SharedPipes { inside: 0.0, ..net(&[0, 1]).pipes }, ..net(&[]) }], 1.0);
+    g.heaters = vec![(Heater::Pump(pump(Table::of(Machine::HeatingWater, &[3.0; 25], &[3.0; 25]).unwrap()), None), 9000.0)];
+    let circuit = |departure: f64| CoolingPipes { departure, ret: departure + 5.0, rise: 5.0, flow: FlowMode::Continuous, by_return: false, pump: Pump::None, pump_power: 0.0, q_nom: 0.5, q_resid: 0.0, inside: 0.0, u_inside: 0.0, outside: 0.0, u_outside: 0.0, b: 1.0 };
+    let shared = |k: usize| SharedCold { pipes: SharedPipes { inside: 0.0, ..net(&[k]).pipes }, pump: Pump::None, pump_power: 0.0, always_connected: false };
+    let rules = Rules::default();
+    for constant in [None, Some(9.5)] {
+        let cooler = Cooler { rooms: vec![shared(0), shared(1)], with: Some(0), coils: vec![], constant, by: ColdBy::Machine(pump(Table::of(Machine::CoolingWater, &eer, &[2.5; 25]).unwrap()), None, 0.0) };
+        let mut r = Running::new(&rules, Calc::ThC, &g, &[pipes(), pipes()], &[]);
+        let mut c = Cooling::new(&rules, &cooler, &[circuit(7.0), circuit(12.0)]);
+        // Wh of cold that each asks, a restart, by hand the water, and the cold that is given. At 14.5 °C that is at most 3.3 · 2500 = 8250 Wh, at 9.5 °C 7500 Wh.
+        for (hour, (cold, restart, water, given)) in [
+            ([2000.0, 1000.0], false, 14.5, [3000.0, 3000.0]),
+            ([2000.0, 0.0], false, 10.0, [2000.0, 2000.0]),
+            ([0.0, 1000.0], true, 9.5, [1000.0, 1000.0]),
+            ([0.0, 9000.0], false, 14.5, [8250.0, 7500.0]),
+            ([0.0, 0.0], false, 14.5, [750.0, 1500.0]),
+            ([0.0, 0.0], false, 26.0, [0.0, 0.0]),
+        ].into_iter().enumerate() {
+            let now = |k: usize, departure: f64, ret: f64| (circuit([7.0, 12.0][k]), if cold[k] > 0.0 { Water { runs: true, q_eff: 0.3, departure, ret, mod_losses: 1.0, q: cold[k], ..Default::default() } } else { Water { departure: 26.0, ret: 26.0, ..Default::default() } });
+            let nets = [now(0, 8.0, 12.0), now(1, 12.0, 17.0)].iter().zip(&cooler.rooms).map(|(n, s)| s.hour(&[*n], 30.0).water).collect();
+            c.asks = ColdAsked { nets, season: true, restart };
+            let heat = hour_of_heat(if hour == 1 { 4000.0 } else { 0.0 });
+            let y = r.hour(&Asking { nets: heat, season: true, ..Default::default() }, &OUTSIDE, Some(&mut c), &mut []).unwrap();
+            let (water, given) = (constant.unwrap_or(water), given[constant.is_some() as usize]);
+            near(c.used[0], given / (3.0 * (1.0 + 0.02 * (water - 9.5))), 1e-6);
+            // The heat comes in the last hour.
+            near(y.electricity[0], if hour == 5 { 4000.0 / 3.0 } else { 0.0 }, 1e-6);
+        }
+    }
+}
+/// Heat that the second group asks, while the first stands still.
+fn hour_of_heat(q: f64) -> Vec<Water> {
+    hour().into_iter().rev().map(|w| if w.runs { Water { runs: q > 0.0, q, ..w } } else { w }).collect()
+}

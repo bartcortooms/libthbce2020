@@ -41,6 +41,7 @@
 //! 11. May be left out, after 10: several buildings on one plant: the list of the building of each zone, from 0, and for each generation of 9 the building in which it stands, as the first two parts of 15 in `flat_building_cep.rs`.
 //!     Its losses then only warm its groups in that building (Eqs. 988 and 989, p. 666).
 //! 12. May be left out, after 11: the list of shares of the losses of tanks, 18 in `flat_building_cep.rs`, also for a generation of 9 that serves one group alone.
+//! 13. May be left out, after 12: the list of the parts of the floor that heating pipes serve, 20 in `flat_building_cep.rs`: `beside::floors`.
 //!
 //! A generation outside the heated volume may be left out, with its pipes in 3, 4 and 5: none of its own heat reaches the rooms, and the season only looks at the heat that is asked of it. In 9 it gives the same. One that stands inside must be in 9: 60 % of what its
 //! heaters and its tank lose warms its groups in the next hour, by their floor areas (`recovered-losses`, Eq. 2362, p. 1339, `floor-area-shares-of-a-generation`, p. 666), in every hour of the year. The text does not say that this holds in the summer comfort: the reading
@@ -249,6 +250,8 @@ pub struct DhBuilding {
     pub generations: Vec<Generation>,
     pub sources: Vec<Source>,
     pub buildings: Buildings,
+    /// For each group and then for each part of one on another generation the part of its floor that its heating pipes serve, `Rat_eff_ch`: `beside::floors`.
+    pub floors: Vec<f64>,
 }
 
 /// Water pipes to the coils of a ventilation unit: its place among all systems, the pipes, and the outdoor temperature of the coldest day for their water.
@@ -741,8 +744,11 @@ pub fn read(rules: &Rules, sets: &[&Rules], v: &[f64]) -> R<DhBuilding> {
     let units = groups_of_units(zones.iter().map(|z| (z.summer.len(), z.systems.iter().collect())));
     let alone: Vec<Option<usize>> = generations.iter().map(|g| g.only_group(&host, g.heat.iter().flat_map(|h| &h.coils).flat_map(|c| units[c.system].iter().copied()))).collect();
     beside::shares_of_losses(r, zones.iter_mut().flat_map(|z| &mut z.summer).map(|s| matches!(s.heaters, Heaters::Own { .. }).then_some(&mut s.warms)).collect(), &mut beside, &mut generations, &alone)?;
+    let heats: Vec<&Summer> = zones.iter().flat_map(|z| &z.summer).collect();
+    let asked = heats.iter().map(|s| s.asked / s.heat.asked).chain(heats.iter().flat_map(|s| s.links.iter().map(|l| l.asked / s.heat.asked))).collect();
+    let floors = beside::floors(r, &host, asked)?;
     r.end()?;
-    Ok(DhBuilding { buildings, zones, pipes, taps, coils, sunspaces, beside, generations, sources })
+    Ok(DhBuilding { floors, buildings, zones, pipes, taps, coils, sunspaces, beside, generations, sources })
 }
 
 /// The groups behind each ventilation unit, both counted through the building. For each zone: how many groups, and its systems.
@@ -956,9 +962,8 @@ fn year<'a>(x: &Ground<'a>, building: &DhBuilding, warm: &[Option<Vec<bool>>], r
     }
     let (host, waters_of) = (&host, &waters_of);
     let area_of = |k: usize| x.rooms[host[k]].room.a_gr;
-    // Eq. 890 (p. 593), by the parts of the heat that is asked for, as in the energy use.
-    let links: Vec<&Link> = parts.iter().flat_map(|s| &s.links).collect();
-    let warmed_area = |k: usize| area_of(k) * if k < n { parts[k].asked } else { links[k - n].asked } / parts[host[k]].heat.asked;
+    // Eq. 890 (p. 593).
+    let warmed_area = |k: usize| area_of(k) * building.floors[k];
     let recovered = |k: usize, heat: f64| recovered(x.rooms[host[k]].rules, heat);
     let mut systems: Vec<Vec<AirSystem>> = building.zones.iter().map(|z| z.systems.clone()).collect();
     // What the coils of each system ask, and the groups with pipes to one.

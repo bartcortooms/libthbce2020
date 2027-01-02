@@ -4,11 +4,15 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ## 0.28.0
 
-One case changes for a declaration that 0.27.2 accepts. The rest gives a result for the first time.
+Three cases change for a declaration that 0.27.2 accepts. The rest gives a result for the first time.
 
 ### Calculated results
 
 - **Offices and other uses without beds whose ventilation unit heats the rooms by their need, on a heat pump that also serves another use.** In an hour after one in which the heat pump could not give all heat, to these rooms or to another use, the unit now works for the whole hour, as it does with a heat pump of its own (Tableau 61, Figure 72 and Eq. 588). In six invented buildings the Cep of a school with such a unit rises by 0.3 to 4.0 %, nearly all of it for the fans. DH does not change, and none of our studies has such a unit. (AMB-683)
+
+- **Offices and other uses without beds whose radiators serve less than the whole floor, on a heat pump that also serves another use.** In hours in which nobody asks for heat, each use pays for the heat pump by the floor of its networks. The part of the radiators is now divided by the sum of the parts of all emitters, as Eq. 797 says. In three invented buildings with radiators for 70 % of a school, the Cep of the school rises by 0.3 to 1.9 % and that of the flats above it falls by 0.4 to 1.1 %. Where the parts add up to 1, and in DH, nothing changes. (AMB-683)
+
+- **Offices and other uses without beds with fan coils that only heat or only cool, beside other emitters, on heat pumps that heat and cool.** The fan of such a fan coil now goes by what the fan coil gives itself, as Eq. 812 says, and no longer by the cold or the heat that the other emitters give. It can only use less, and only in hours with both seasons open and a need above 20 Wh/m². In an invented school with a heat pump of its own the Cep does not change, and in one below flats it falls by 0.01 %. (AMB-424)
 
 ### Declarations and interface
 
@@ -19,7 +23,7 @@ One case changes for a declaration that 0.27.2 accepts. The rest gives a result 
 - **A buffer tank for heating behind a heat pump of several uses,** in DH and Cep, in a declaration. It takes the water of all their networks. (AMB-692)
 - **Homes whose heat pump has the record of one that can also cool, with a tank,** are read from a study file when the homes are not cooled. (AMB-683)
 - **Offices without taps on a heat pump whose tank serves the homes above them, in a study file,** have a Cep. The import gave the offices a tank mode without a tank, and the calculation refused it.
-- **The fast calculation has the fan coils, floors and electric heaters on a heat pump of several uses,** and refuses the cooling by name.
+- **The fast calculation has the fan coils, floors and electric heaters on a heat pump of several uses, and its cooling.** It refuses by name some uses with only a ventilation unit for their heat or cold. (AMB-683)
 
 ## 0.27.2
 
