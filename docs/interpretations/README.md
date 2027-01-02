@@ -536,3 +536,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-683 | A heat pump that heats and cools several uses | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-690 | Electric heaters behind a heat pump of several uses | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-691 | Gas boilers behind a heat pump of several uses | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
+| AMB-692 | A buffer tank behind a heat pump of several uses | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |

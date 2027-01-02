@@ -1,11 +1,12 @@
-// What stands behind a heat pump of several uses for the heat that it cannot give (AMB-690 and AMB-691). Everything is invented: no study with such a plant has been compared.
+// What stands behind a heat pump of several uses for the heat that it cannot give (AMB-690 to AMB-692). Everything is invented: no study with such a plant has been compared.
 import { describe, expect, it } from 'vitest'
 import { closestToOfficialResults, compileBioclimatic, compileDeclaration, importRseeOffice, importRseeUses, simulate, simulateUses, siteOf, teachingClimate } from '../dist/index.js'
+import { waterTogether } from '../dist/method/core/thermal-model/zones-on-one-plant.js'
 import { loadFast } from '../fast/index.js'
 import { sharedPump } from './rsee-homes.js'
 import { onOnePlant } from './rsee-mixed-file.js'
 import { radiatorsAndTank } from './rsee-office-file.js'
-import { addBoilers, addHeaters, homesWithRadiators, homesWithTank, rooms, sayBoilers, together, weaken } from './uses-on-pump-fixture.js'
+import { addBoilers, addBufferTank, addHeaters, homesWithRadiators, homesWithTank, rooms, sayBoilers, sayBufferTank, together, weaken } from './uses-on-pump-fixture.js'
 
 const near = (found, wanted, name, precision = 1e-8) => expect(Math.abs(found - wanted), name).toBeLessThanOrEqual(precision * Math.max(1, Math.abs(wanted)))
 const groupsOf = ({ uses }) => uses.map(({ zones: [{ groups: [group] }] }) => group)
@@ -79,6 +80,45 @@ describe('gas boilers behind a heat pump of flats and a school', () => {
     const { of } = buildingWith({}), alone = rooms(of, { sharedAs: false, edit: declared => { sayBoilers(of)(declared); delete declared.officeEquipment.hotWater.count } })
     expect(() => compileBioclimatic(alone, teachingClimate(siteOf(alone)))).toThrow(/several uses share/)
   })
+})
+
+describe('a buffer tank for heating behind a heat pump of flats and a school', () => {
+  const flatsWith = (how, more = () => {}) => homesWithTank({ count: 3, edit: study => { weaken(study, 3); addBufferTank(study, how); more(study) } })
+  it('warms the water of both all year, and each pays by what it asks', async () => {
+    const volumeL = 800, lossWPerK = 3, of = flatsWith(), uses = together(of, rooms(of, { edit: sayBufferTank() })), [flats, school] = groupsOf(await simulateUses(uses, { hours: 'all' }))
+    let made = 0, given = 0, both = 0, outOfSeason = 0
+    school.hours.office.forEach((hour, i) => {
+      const { airWater, services: { heating }, bufferTank, heatingAuthorized } = flats.hours.energy[i], all = 3 * heating.suppliedWh + hour.heatingGivenWh
+      // P. 1157, Eq. 1950: at most the content of the tank in an hour, from 60 °C to the coldest water that comes back.
+      expect(all, 'Wh to all rooms in hour ' + i).toBeLessThan(volumeL * 1.163 * (60 - 15))
+      given += all
+      if (airWater.suppliedWh > 0) made += airWater.suppliedWh * (3 + hour.uses.heating / airWater.consumedWh)
+      if (!heatingAuthorized && hour.heatingGivenWh === 0 && bufferTank.suppliedWh > 0) outOfSeason++
+      if (heating.suppliedWh === 0 || hour.heatingGivenWh === 0 || airWater.consumedWh === 0) return
+      near(hour.uses.heating / airWater.consumedWh, hour.heatingGivenWh / heating.suppliedWh, 'the parts in hour ' + i, 1e-6)
+      both++
+    })
+    expect([both > 50, outOfSeason > 50]).toEqual([true, true])
+    // What the machines make beyond that is what the tank loses, at 60 °C or some degrees less, to air of 20 °C or more.
+    const lostK = (made - given) / 8760 / lossWPerK
+    expect(lostK).toBeGreaterThan(25)
+    expect(lostK).toBeLessThan(40)
+    const fast = await loadFast()
+    expect([fast.cepUses(uses).reason, fast.dhUses(uses).reason]).toEqual([expect.stringMatching(/a buffer tank/), expect.stringMatching(/a buffer tank/)])
+  }, 180000)
+  it('takes the warmest departure, and the return mixed by the flows of the circuits that run', () => {
+    // By hand, Eq. 906: (2 × 35 + 1 × 50) / 3 = 40 °C. The third circuit stands still.
+    expect(waterTogether([{ flowM3PerHour: 2, departureC: 45, returnC: 35 }, { flowM3PerHour: 1, departureC: 55, returnC: 50 }, { flowM3PerHour: 0, departureC: 70, returnC: 20 }])).toEqual({ flowM3PerHour: 3, departureC: 55, returnC: 40 })
+  })
+  it('is refused where the uses say different things, beside a second heater and where the water is not warm enough', async () => {
+    const run = (of, edit) => simulateUses(together(of, rooms(of, { edit })), { indicators: ['dh'] })
+    await expect(run(flatsWith(), sayBufferTank({ setpointC: 65 }))).rejects.toThrow(/or buffer tank behind them/)
+    const [, school] = groupsOf(await run(flatsWith({ setpointC: 44 }), sayBufferTank({ setpointC: 44 })))
+    expect(school.dh.error.message).toMatch(/below the 45 °C/)
+    const of = flatsWith(), alone = rooms(of, { sharedAs: false, edit: declared => { sayBufferTank()(declared); delete declared.officeEquipment.hotWater.count } })
+    const withHeaters = rooms(of, { edit: declared => { sayBufferTank()(declared); declared.officeEquipment.heating.backup = { nominalPowerW: 1000 } } })
+    for (const study of [alone, withHeaters]) expect(() => compileBioclimatic(study, teachingClimate(siteOf(study)))).toThrow(/several uses share.* only heater of the rooms/)
+  }, 60000)
 })
 
 describe('gas boilers behind the heat pump of a study file', () => {

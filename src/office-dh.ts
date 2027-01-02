@@ -194,7 +194,8 @@ function circuitsToUnits<T>({ airUnit, otherAirUnits = [] }: { readonly airUnit?
 }
 
 function requireCircuitKeys(heating: OfficeAirWaterCircuits, path: string) {
-  requireKeys(heating, ['kind', 'sharedAs', 'connection', 'restart', 'machine', 'backup', 'cooling', 'location', 'bufferFactor', 'constantWaterC', 'emitters', 'commonPipes', 'airUnit', 'otherAirUnits'], path)
+  requireKeys(heating, ['kind', 'sharedAs', 'connection', 'restart', 'machine', 'backup', 'bufferTank', 'cooling', 'location', 'bufferFactor', 'constantWaterC', 'emitters', 'commonPipes', 'airUnit', 'otherAirUnits'], path)
+  if (heating.bufferTank !== undefined) requireKeys(heating.bufferTank, ['volumeL', 'loss', 'setpointC', 'maximumTemperatureC', 'controller'], path + '.bufferTank')
   requireKeys(heating.machine, ['identicalMachines', 'idleRatio', 'compressor', 'limits', 'performance', 'hotWater'], path + '.machine')
   if (heating.backup !== undefined) requireKeys(heating.backup, ['nominalPowerW' in heating.backup ? 'nominalPowerW' : 'boiler'], path + '.backup')
   if (heating.cooling !== undefined) requireKeys(heating.cooling, ['machine', 'restart'], path + '.cooling')

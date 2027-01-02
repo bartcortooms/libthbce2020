@@ -66,6 +66,15 @@ export function sayBoilers(of, { apart = false, outside = false } = {}) {
     hotWater.boiler = { zone: 3, sensorZone: 4, exchangerHeight: 0, programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' }, ...(apart ? { ownTank } : { heatedFraction: 0.5 }) }
   }
 }
+const thermostat = { programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' } }
+/** A buffer tank between the machines and the circuits of everybody on them (AMB-692), and the same in the words of a school. */
+export function addBufferTank(study, { volumeL = 800, setpointC = 60 } = {}) {
+  const { system } = pumpIn(study)
+  system.bufferTank = { kind: 'HEATING_BUFFER_TANK_ON_PIPES', volume: volumeL, setpointC, maximumTemperature: 363.15, controller: { baseSensorZone: 2, ...thermostat }, standingLossStatus: 'CERTIFIED', standingLossCoefficient: 3, position: system.storage.position, source: 'test' }
+}
+export const sayBufferTank = ({ volumeL = 800, setpointC = 60 } = {}) => ({ officeEquipment: { heating } }) => {
+  heating.bufferTank = { volumeL, setpointC, maximumTemperatureC: 90, loss: { status: 'CERTIFIED', wattsPerKelvin: 3 }, controller: { sensorZone: 2, ...thermostat } }
+}
 /** A machine that is too small for the coldest hours. */
 export function weaken(study, factor = 0.3) {
   const pump = pumpIn(study) ?? heatingPumpIn(study), { heating } = pump.system?.heatPump ?? { heating: pump.installation.generator }, { absorbedPowerPivotW, nominalHeatingPowerAt7W } = heating.performance

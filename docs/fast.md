@@ -122,7 +122,7 @@ For the DH and the Cep it knows this equipment:
 
 Floors cooled in another way than by the ground or by the heat pump that heats them, solar collectors behind a wall at a distance (`verticalPlanes`), and heat pumps of several homes that mix extracted and outdoor air are refused.
 
-**A buffer tank for the heating** may stand behind the heat pump of one house that also makes the hot water, on outdoor air, the ground or extracted air (AMB-632). **Radiators on a circuit of their own** may stand beside a heated floor in one house (AMB-635), with that tank or without.
+**A buffer tank for the heating** may stand behind the heat pump of one house that also makes the hot water, on outdoor air, the ground or extracted air (AMB-632). **Radiators on a circuit of their own** may stand beside a heated floor in one house (AMB-635), with that tank or without. The tank behind a heat pump of several uses (AMB-692) is refused.
 
 A tank that stays below 55 °C for more than a week gives a result with `coldTank`, as the library gives a message (AMB-290). `extremeWaterHours` counts the hours in which the water in the pipes was warmer than 100 °C or colder than -50 (AMB-419). The library goes on in the same way, without a count.
 
