@@ -48,6 +48,8 @@ const kilowatts = (table, machines = 1) => table.flat().map(watts => machines * 
 
 /** Hot water of offices or teaching: one of several tanks that are the same, with its part of the taps and pipes. */
 export function tankOfOffices(tanks, { usage, area }) {
+  // Heaters without a tank lose nothing, so it does not matter where they stand.
+  if (tanks.kind === 'ELECTRIC_WITHOUT_TANK') return [...tapsOfOffices(tanks, { usage, area }), 1, 0, 5, tanks.nominalPowerW]
   const { outsideBufferFactor: b, controller, pipes } = tanks
   const storage = lib.prepareDhDirectJouleStorage(lib.storageOfOffices(tanks, { groupId: 'g', generationId: 'g', tankId: 't' }))
   return [...tapsOfOffices(tanks, { usage, area }), ...(b === undefined ? [1, 0] : [0, b]), 0,

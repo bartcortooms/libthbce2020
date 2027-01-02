@@ -191,7 +191,7 @@ function officeOf({ building, equipment }, { climate, standby, lossOf2012, zoneA
   checkOffices(equipment)
   checkUnits(equipment)
   // A group without hot water has the numbers of none, as one whose water comes from common tanks.
-  const ofPlant = hotWater.kind === 'TANK_OF_THE_MACHINE' || lib.isOfBoiler(hotWater), tanks = ofPlant || hasNoWater(namesOf('cep', profileOf({ equipment })), hotWater) ? undefined : tanksOf(hotWater, area, zoneArea), water = tanks && tankOfOffices(tanks, { usage, area })
+  const ofPlant = hotWater.kind === 'TANK_OF_THE_MACHINE' || lib.isOfBoiler(hotWater), tanks = ofPlant || hasNoWater(namesOf('cep', profileOf({ equipment })), hotWater) ? undefined : tanksOf(hotWater, area, zoneArea, at.place), water = tanks && tankOfOffices(tanks, { usage, area })
   const common = tanks?.sharedAs !== undefined, own = common ? undefined : water, parts = own ? tanks.count : 1
   const { emitter, heater, cooling, unitFans, byNeed = [], onWater: { pipes, byUnit, warmParts = [], cooledBy, taps = common ? tapsBehind(water, tanks.count) : [], ...onWater } = {} } = heatingOfOffices(equipment, { area, usage }, parts, { standby, lossOf2012, location, at }), { humidityKgPerKg } = climate.hour('Th-BC', 0)
   // The library begins with 19 °C in the air, 18 °C in the mass and the moisture of the outdoor air (AMB-391).

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
 import { nameInEngine, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../fast/bridge/index.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
-import { besides, boilers, compareCepBuilding, electricCoils, fanned, humidified, machines, network, parts, randomOffices, supplied, tanksOfParts, twoSources, twoUnits, withUnits } from '../fast/bridge/test/compare-cep-buildings.js'
+import { besides, boilers, compareCepBuilding, ducts, electricCoils, fanned, humidified, machines, network, parts, randomOffices, small, supplied, tanksOfParts, twoSources, twoUnits, withUnits } from '../fast/bridge/test/compare-cep-buildings.js'
 import { compareBuilding } from '../fast/bridge/test/compare-buildings.js'
 import { compareDhBuilding } from '../fast/bridge/test/compare-dh-buildings.js'
 import { officeGroups } from '../fast/bridge/test/compare-office-groups.js'
@@ -173,6 +173,38 @@ it('offices with coils on water in two ventilation units agree with the library'
   expect(found.result).toBeLessThan(1e-6)
   expect(found.first).toBeUndefined()
   expect((await compareDhBuilding(study)).result).toBeLessThan(1e-7)
+}, 60_000)
+
+// Electric heaters behind the machines of both (AMB-680). In 0 the machines also warm a tank. In 1 electric heaters without a tank make the hot water, and are too small in some hours (AMB-681).
+it.each([[0, 'closest'], [1, 'published']])('small offices with electric heaters behind their machines agree with the library, %i, %s', async (seed, profile) => {
+  const [[, by]] = await Array.fromAsync(small(seed, 1)), study = by(profile), found = await compareCepBuilding(study, 1e-6)
+  expect(found.library ?? found.reason).toBeUndefined()
+  expect(found.result).toBeLessThan(1e-6)
+  expect(found.first).toBeUndefined()
+  expect((await compareDhBuilding(study)).result).toBeLessThan(1e-7)
+}, 60_000)
+
+// The air of two or three sets of ducts on each side of a unit cools off in each by itself, and has its own density at their end (AMB-420, Eqs. 562 to 564). In 2 one duct with the mean share would be 0.13 kWh/m² and 16 °C·h off. The unit of 13 blows air of the rooms in again, and each set has its own least fresh air (Eq. 433).
+it.each([[2, 'published'], [13, 'closest']])('offices with several sets of ducts in their ventilation unit agree with the library, %i, %s', async (seed, profile) => {
+  const [[, by]] = await Array.fromAsync(ducts(seed, 1)), study = by(profile), found = await compareCepBuilding(study, 1e-6)
+  expect(found.library ?? found.reason).toBeUndefined()
+  expect(found.result).toBeLessThan(1e-6)
+  expect(found.first).toBeUndefined()
+  expect((await compareDhBuilding(study)).result).toBeLessThan(1e-7)
+}, 60_000)
+
+// Offices and higher education have the first day of cooling of `closest` under a name of its own in the engine, and primary schools have the text (AMB-590).
+it.each([[1, '_IN_OFFICES_AND_UNIVERSITIES'], [2, undefined], [4, '_IN_OFFICES_AND_UNIVERSITIES']])('the first day of cooling of cooled offices and teaching agrees with the library, %i', async (seed, name) => {
+  const offices = withUnits(seed), climate = await yearsAt(offices), rule = 'hypotheses:cooling-start'
+  const [text, study] = ['published', rule].map(energyProfile => compileBioclimatic({ ...offices, officeEquipment: { ...offices.officeEquipment, energyProfile } }, climate)), found = await compareCepBuilding(study, 1e-4)
+  expect(rulesOfCep(preparedCep(study)).filter(id => id.startsWith('COOLING_START'))).toEqual(name ? ['COOLING_START_THRESHOLD' + name] : [])
+  expect(found.library ?? found.reason).toBeUndefined()
+  expect(found.result).toBeLessThan(1e-6)
+  expect(found.first).toBeUndefined()
+  // A later start, so less cold.
+  if (name) expect(fast.cep(study).bought.cooling).toBeLessThan(fast.cep(text).bought.cooling - 0.5)
+  else expect(found.fast).toBe(fast.cep(text).cep)
+  expect((await compareBuilding(withBbioProfile(study, rule))).points).toBeLessThan(1e-9)
 }, 60_000)
 
 // Electricity warms the fresh air, beside machines that warm the rooms with water (AMB-660).

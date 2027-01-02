@@ -149,15 +149,10 @@ describe('a machine that only heats, with electric heaters behind it and for the
     const { office, dh } = await yearOf(declaration), { finalKWhPerM2: used } = office.cep.detail
     expect([dh.status, office.cep.status]).toEqual(['computed', 'computed'])
     for (const use of ['heating', 'hotWater']) expect(used[use], use).toBeGreaterThan(0)
+    const fast = await loadFast(), study = compileBioclimatic(declaration, teachingClimate(siteOf(declaration)))
+    expect(fast.cep(study).cep).toBeCloseTo(office.cep.value, 6)
+    expect(fast.dh(study).dh).toBeCloseTo(dh.value, 5)
   }, 90_000)
-  it('is refused by the fast calculation, which has neither sort of these heaters yet', async () => {
-    const fast = await loadFast(), { declaration } = importRseeOffice(backedOffice()), { officeEquipment } = declaration, alone = { ...officeEquipment.heating }, climate = teachingClimate(siteOf(declaration))
-    delete alone.backup
-    const reasonOf = changes => fast.cep(compileBioclimatic({ ...declaration, officeEquipment: { ...officeEquipment, ...changes } }, climate))
-    expect(reasonOf({})).toMatchObject({ refused: 'EQUIPMENT' })
-    expect(reasonOf({ hotWater: { kind: 'NONE_IN_THE_PROJECT' } })).toMatchObject({ refused: 'EQUIPMENT', reason: expect.stringMatching(/behind the machines/) })
-    expect(reasonOf({ heating: alone })).toMatchObject({ refused: 'EQUIPMENT', reason: expect.stringMatching(/without a tank/) })
-  })
   it('has the same machine in either record', () => {
     const [one, other] = [backedOffice(), radiatorOffice()].map(text => importRseeOffice(text).declaration.officeEquipment.heating)
     expect({ ...one.machine, identicalMachines: 2 }).toEqual(other.machine)

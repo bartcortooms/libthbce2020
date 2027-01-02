@@ -115,8 +115,9 @@ const lampNumbers = lamps => [lamps.powerWPerM2, lamps.controlPowerWPerM2, lamps
 /** Whether the project has no hot water and the rules leave out the tanks that the text assumes (AMB-397). */
 export const hasNoWater = (ids, hotWater) => hotWater?.kind === 'NONE_IN_THE_PROJECT' && ids.includes('NO_ASSUMED_HOT_WATER')
 /** The tanks of one group, or of several with `sharedAs`. Those that the text assumes serve the whole zone, of `zoneArea` m². */
-export function tanksOf(hotWater, area, zoneArea) {
-  refuse(hotWater.kind === 'ELECTRIC_WITHOUT_TANK', 'EQUIPMENT', 'electric heaters without a tank for the hot water of offices')
+export function tanksOf(hotWater, area, zoneArea, place) {
+  // A generation beside the group has them, as it has common tanks, and the place of the group is its name (AMB-681).
+  if (hotWater.kind === 'ELECTRIC_WITHOUT_TANK') return { ...hotWater, count: 1, sharedAs: place }
   const assumed = hotWater.kind === 'NONE_IN_THE_PROJECT'
   const tanks = assumed ? { ...lib.assumedOfficeTanks(zoneArea, hotWater.storeyAreasM2), ...(zoneArea > area && { sharedAs: 'assumed' }) } : hotWater
   refuse(tanks.sharedAs !== undefined && zoneArea === area, 'EQUIPMENT', 'a tank for several groups of offices, in a study of one')
@@ -128,7 +129,7 @@ function waterOfOffices({ hotWater }, warm, without, { area, usage, zoneArea, pl
   const behind = taps => [...parts, 0, ...taps, ...heat], nothing = [0, 53, 0, 0, 0]
   if (ofMachine) return { own: behind(ofMachine), common: [], beside }
   if (without || hotWater === undefined) return { own: behind(nothing), common: [], beside }
-  const tanks = tanksOf(hotWater, area, zoneArea), numbers = tankOfOffices(tanks, { usage, area })
+  const tanks = tanksOf(hotWater, area, zoneArea, place), numbers = tankOfOffices(tanks, { usage, area })
   if (tanks.sharedAs !== undefined) return { own: behind(tapsBehind(numbers, tanks.count)), common: [{ name: tanks.sharedAs, place, numbers, count: tanks.count }], beside }
   // Tanks of a group that a generation heats stand beside it.
   return pipes ? { own: behind(nothing), common: [], beside: [...beside, [place, 0, tanks.count, 0, ...numbers, 0]] } : { own: [1, tanks.count, 0, ...numbers, 0], common: [], beside }

@@ -50,9 +50,8 @@ function coldOf({ emitters, commonPipes = {}, bufferFactor = 1, cooling }, pump,
 
 /** What a group on such machines adds to the building, with its tank if they warm one. `size`: as in `oneMachineOf`. `toUnits`: as in `networkOfOffices`. `fanOf`: the fans of an emitter as numbers. `at`: the place of the group, and the places of its ventilation units, also as the pipes with warm water name them (`onWater`), and how many generations, cooling machines and parts of groups stand before its own. */
 export function circuitsOf({ heating, hotWater }, size, { location, standby, fanOf, toUnits, at }) {
-  refuse(heating.backup !== undefined, 'EQUIPMENT', 'electric heaters behind the machines of offices')
   const warming = heating.emitters.filter(warms), byUnit = warming.some(ofUnit)
-  const { emitters, commonPipes = {}, bufferFactor = 1, machine, cooling, sharedAs, connection } = heating, emission = lib.emittersOfCircuits(heating), { ofRequest } = lib.resolveEmittersOfParts(emission), emitter = emitterOf({ emitter: emission }), asked = emitter.at(-1)
+  const { emitters, commonPipes = {}, bufferFactor = 1, machine, cooling, sharedAs, connection, backup } = heating, emission = lib.emittersOfCircuits(heating), { ofRequest } = lib.resolveEmittersOfParts(emission), emitter = emitterOf({ emitter: emission }), asked = emitter.at(-1)
   const circuitOf = ({ pipes = lib.NO_PIPES, ...water }, name) => networkOf(lib.waterCircuitOf(water, 'g', name, pipes, undefined, location), bufferFactor)
   const heaters = warming.map((one, k) => ({ ...(isPartly(one) ? one.heating : one), kind: one.kind, asked: asked * ofRequest[k], name: 'emitter-' + (k + 1) }))
   const circuits = numbered(heaters.filter(({ kind }) => kind !== 'ELECTRIC' && kind !== 'SUPPLIED_AIR').map(({ circuit, commonPipes: link, asked: part, name }) => ({ asked: part, link, pipes: circuitOf(circuit, name) })), { place: at.place, next: at.warmParts, byUnit }), [first, ...others] = byUnit ? [undefined, ...circuits] : circuits
@@ -61,9 +60,9 @@ export function circuitsOf({ heating, hotWater }, size, { location, standby, fan
   const { taps, water, pump } = machine.hotWater ? tankOfMachine(hotWater, heating, size) : { pump: { heating: lib.prepareAirWaterHeatPump({ kind: 'AIR_OUTDOOR_WATER_HEATING', ...IDS, service: 'HEATING', ...machine }) } }
   // The numbers of machines and of tanks count only closest to official results (HOT_WATER_TIME_PER_MACHINE).
   const makes = water && [9, machine.identicalMachines, hotWater.count ?? 1, ...water]
-  // It stands in the space of its pipes or among the rooms, and the temperature of its water follows them or is always the same. All its machines are one heater here, so its part of the nominal power is 1 of 1 W.
+  // It stands in the space of its pipes or among the rooms, and the temperature of its water follows them or is always the same. All its machines are one heater here, so its part of the nominal power is 1 of 1 W. Electric heaters behind it give what it cannot (AMB-680).
   const generation = { isCommon: sharedAs !== undefined, place: [heating.location === 'HEATED_VOLUME' ? 1 : 0, bufferFactor], networks: networksInGeneration(networksOf(circuits, commonPipes.warm), bufferFactor), isPermanent: connection === 'PERMANENT',
-    control: heating.constantWaterC === undefined ? [1, 0] : [0, heating.constantWaterC], units: toWarm, loops: water ? [{ places: [at.place], metres: [], rest: NO_LOOP }] : [], source: makes, heaters: [water ? 1 : 0, 1, 1, 2, ...heatingPumpOf(pump)] }
+    control: heating.constantWaterC === undefined ? [1, 0] : [0, heating.constantWaterC], units: toWarm, loops: water ? [{ places: [at.place], metres: [], rest: NO_LOOP }] : [], source: makes, heaters: [water || backup ? 1 : 0, backup ? 2 : 1, 1, 2, ...heatingPumpOf(pump), ...(backup ? [backup.nominalPowerW, 0, backup.nominalPowerW] : [])] }
   const coldArea = emitters.filter(cools).reduce((sum, one) => sum + one.cooling.servedAreaRatio, 0)
   const base = { emitter, pipes: first?.pipes ?? [], ...(taps && { taps: tapsBehind(taps, 1) }), byUnit, warmParts: others.map(({ asked: part, pipes }) => [part, ...pipes, 0]), generations: [generation], electric: heaters.filter(({ kind }) => kind === 'ELECTRIC').map(({ asked: part, nominalPowerW }) => [part, nominalPowerW]),
     unitFans: emitters.filter(({ kind }) => kind === 'FAN_COIL').map(one => fanOf(one.fans, cools(one) ? one.cooling.servedAreaRatio / coldArea : 0, warms(one))) }
@@ -131,8 +130,8 @@ export function electricHeaters({ places, watts }) {
 }
 /** No loop and no heating wire between the groups. */
 const NO_LOOP = [0, 0, 0, 0, 1, 0, 0, 0]
-/** One electric tank for several groups, or `count` equal ones. `numbers` are those of `tankOfOffices`: the taps, where the tank stands, and the tank. */
-export const commonTank = ({ places, numbers, count }) => [...numbers.slice(6, 8), 0, 1, ...list(places.map(place => [place])), ...NO_LOOP, ...(count > 1 ? [8, count] : []), 0, ...numbers.slice(9), 0, 0]
+/** One electric tank for several groups, or `count` equal ones, or electric heaters without a tank. `numbers` are those of `tankOfOffices`: the taps, where the tank stands, and the tank. */
+export const commonTank = ({ places, numbers, count }) => [...numbers.slice(6, 8), 0, 1, ...list(places.map(place => [place])), ...NO_LOOP, ...(count > 1 ? [8, count] : []), ...numbers.slice(8), 0, 0]
 /** What one group has behind them: litres a week, the temperature of the water, and what its pipes lose. `numbers` has the part of one tank. */
 export const tapsBehind = ([litres, , temperature, inside, outside, buffer], count) => [count * litres, temperature, count * inside, count * outside, buffer]
 /** The same common equipment from each of its groups, by name. */

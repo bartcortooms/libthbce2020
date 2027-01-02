@@ -19,6 +19,7 @@ Offices, higher education and some study files give other results than in 0.26.0
 - **Electric heaters without a tank for the hot water of offices and other uses without beds,** `ELECTRIC_WITHOUT_TANK` in a declaration, and in a study file. (AMB-681)
 - **Solar panels that stand with the project, in a study file with one building,** are read, for homes too. The import refused them. The basis of the result names them `PROJECT_OF_ONE_BUILDING`. (AMB-682)
 - **The report on the import of offices names what is assumed about a car park,** as that of homes does: `CAR_PARK_DETECTION`, `CAR_PARK_VENTILATION`, and the new `CAR_PARK_CLOSED` for both.
+- **The fast calculation has the new parts of offices:** electric heaters behind a heat pump and without a tank, several sets of ducts, and the first day of cooling.
 
 ## 0.26.0
 

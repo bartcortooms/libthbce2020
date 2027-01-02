@@ -790,21 +790,22 @@ On 2 January 2027 the [rule for the first day of cooling in homes](interpretatio
 
 ### How close all of them are
 
-On 1 January 2027 every study that opens was calculated with version 0.26.0 and the official weather, and set beside the result in its own file. The four studies that stay aside and two that wait for a prediction are left out. The difference in the middle is the median of the differences without their sign.
+On 2 January 2027 every study that opens was calculated with version 0.27.0 and the official weather, and set beside the result in its own file. The four studies that stay aside and two that wait for a prediction are left out. The difference in the middle is the median of the differences without their sign.
 
 | Figure | Compared | Rules | In the middle | Within 1 % | Within 5 % | Within 10 % |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| Bbio | 81 buildings, 31 studies | Closest | 0.06 % | 78 | 81 | 81 |
-| | | As published | 1.8 % | 32 | 57 | 72 |
-| DH | 113 groups or zones, 30 studies | Closest | 0.65 % | 75 | 111 | 112 |
+| Bbio | 83 buildings, 33 studies | Closest | 0.06 % | 80 | 83 | 83 |
+| | | As published | 1.8 % | 32 | 58 | 74 |
+| DH | 114 groups or zones, 31 studies | Closest | 0.64 % | 76 | 112 | 113 |
 | | | As published | 9.6 % | 6 | 32 | 60 |
-| Cep | 79 buildings, 31 studies | Closest | 0.34 % | 65 | 76 | 78 |
-| | | As published | 1.9 % | 26 | 66 | 73 |
+| Cep | 82 buildings, 32 studies | Closest | 0.30 % | 68 | 80 | 81 |
+| | | As published | 1.9 % | 27 | 69 | 77 |
 
 - **This is not a blind test.** Most of these studies helped to find the closest rules, so a new study can be further away. The [studies kept aside](#studies-kept-aside) and the predictions above say more about that.
 - **Farthest with the closest rules:** the Cep of the two offices of `rset-g`, 10 % too low, and the DH of `rset-j`, 18 % too high. That DH is small, 74.9 °C·h, and [says little](#the-trips-of-lifts).
 - **Not counted:** the Cep of `rset-e`, whose file leaves out hot water, and a DH below 50 °C·h, where a small difference is a large percentage. The automatic shutters have the settings that were found for a study where its file gives none.
-- **Mostly homes.** Six studies have offices or a building for higher education.
+- **Mostly homes.** Seven studies have offices or a building for higher education.
+- **What version 0.27.0 changed.** In the same count version 0.26.0 has 83, 114 and 81 results. The new one is the Cep of `rset-ap`. One other result moves over a line: the Cep of the building of `rset-aa` whose car park was read the wrong way round comes within 5 % with the closest rules, and within 10 % as published.
 
 ## The legal limits, against the national database
 
