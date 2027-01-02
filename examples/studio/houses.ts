@@ -459,10 +459,10 @@ export const buildingSwitch = () =>
     ? null
     : h(
         'div.ofUse',
-        h('span', { id: 'of-use' }, L('Bâtiment', 'Building')),
+        phone() ? null : h('span', L('Bâtiment', 'Building')),
         h(
           'div.seg',
-          { role: 'group', 'aria-labelledby': 'of-use' },
+          { role: 'group', 'aria-label': L('Bâtiment', 'Building') },
           [L('Maison', 'House'), L('Bureaux', 'Offices')].map((name, i) =>
             h(
               'button',

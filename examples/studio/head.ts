@@ -171,6 +171,8 @@ export function renderTop() {
         L('non officiel', 'unofficial')
       )
     ),
+    // Here it takes no height from the picture under it.
+    phone() ? buildingSwitch() : null,
     phone() ? smallNav() : wideNav()
   )
 }
@@ -534,7 +536,7 @@ export function renderVerdict() {
       'div.verdictLine',
       { class: isEstimate(subject()) ? 'ofMine' : '' },
       // Which house, then what is said of it.
-      buildingSwitch(),
+      phone() ? null : buildingSwitch(),
       houseSwitch(),
       headline(),
       words ? h('p', words) : null,

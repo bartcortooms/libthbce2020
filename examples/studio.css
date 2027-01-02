@@ -1088,6 +1088,14 @@ p.account { font-size: var(--t-small); color: var(--soft); margin-bottom: 10px; 
 }
 @media (max-width: 700px) { .sameRow { grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 7px 0; } .sameBlock { flex-wrap: wrap; gap: 2px 10px; } }
 @media (max-width: 480px) { .half figcaption { gap: 8px; } .half figcaption b { font-size: var(--t-head); } .verdictLine h1 { font-size: var(--t-head); } .widths { font-size: var(--t-small); } .widths button { padding-inline: 5px; } }
+@media (max-width: 959px) {
+  #top .ofUse { margin: 0 auto 0 4px; } #top .ofUse .seg { padding: 2px; background: var(--track); } #top .ofUse .seg button { position: relative; min-height: 30px; padding: 2px 8px; color: var(--soft); font-weight: 400; }
+  #top .ofUse .seg button[aria-pressed="true"] { background: var(--paper); color: var(--ink); font-weight: 500; box-shadow: var(--shadow-up); } #top .ofUse .seg button::after { content: ""; position: absolute; inset: -7px 0; }
+}
+@media (max-width: 480px) { #top:has(.ofUse) nav { gap: 10px; } #top .ofUse { margin-left: 0; } #top .ofUse .seg button { padding-inline: 6px; } }
+@media (max-width: 380px) { #top:has(.ofUse) nav { gap: 7px; } #top .ofUse .seg button { padding-inline: 4px; } }
+/* No room for it beside the name of the page. */
+@media (max-width: 350px) { #top:has(.ofUse) { height: auto; flex-wrap: wrap; justify-content: space-between; } #top .ofUse { order: 1; flex: 1 1 100%; } #top .ofUse .seg button { padding-inline: 12px; } }
 @media (max-width: 380px) { .tab { --side: 6px; padding-inline: 6px; } .tabName { font-size: var(--t-mark); letter-spacing: -.2px; } .tabName small { font-size: var(--t-mark); margin: 0; } #foot button { font-size: var(--t-small); } #top nav { gap: 7px; } #top .link { font-size: var(--t-small); } #top .seg button { padding-inline: 5px; } .widths { font-size: var(--t-mark); } .widths button { padding-inline: 3px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 @media (min-width: 700px) and (max-width: 959px) {

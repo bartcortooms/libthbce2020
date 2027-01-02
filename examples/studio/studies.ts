@@ -17,7 +17,7 @@ import { partHere, state } from './store.ts'
 import { isInParts } from './parts.ts'
 import { isDrawn } from './time.ts'
 import { isRange, lengthOf } from './tools.ts'
-import { isOfficeKey, officeKeys, officeValues } from './office-house.ts'
+import { isOfficeKey, officeKeys, officeValues, usualOffices } from './office-house.ts'
 import { isDeclaration, isDescribed, isOffices } from './house-kind.ts'
 import { applied, differenceOf, firstOf, fitted, settled } from './variants.ts'
 import { isKind, psiRange, readPsi, writePsi } from './psi.ts'
@@ -195,7 +195,7 @@ function readControls(saved: unknown, fromLink: boolean): Inputs {
     input.own = write(own.example ? { ...own, decided: [...decisions] } : own)
   }
   // An old custom editor buffer must never follow a generated example.
-  const inputs = { json: '', own: '', ...input }
+  const inputs = { ...usualOffices, json: '', own: '', ...input }
   declare(inputs)
   return inputs
 }
