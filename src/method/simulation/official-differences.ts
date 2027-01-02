@@ -176,6 +176,17 @@ export const officialDifferences = {
     evidence: 'It explains nearly all of the difference in the heating of the Bbio. In a building with two zones of 10.9 m, half of the hours that we compared are within 0.9 and 1.8 % in the Bbio and within 0.5 % in DH. By the text that is 9 and 29 %, and 8 and 6 %. Above 15 m the text gives two heights for the leak of the roof (p. 152). The real one fits, in the three buildings that tall. Somebody else calculated the air flows from hourly results for six groups in three blocks of flats with zones of 14 to 34 m ([issue 452](https://github.com/bartcortooms/libthbce2020/issues/452)). With the rule the air of the year is within 0.5 % in the Bbio and 0.2 % in Cep and DH, and by the text 10 to 65 % and 4 to 26 % too low. All three heights fit. That does not test houses, nor that it starts at 3 m. In our studies heating in Cep comes closer in most and moves away in a few, so the cause there is probably another. DH takes the rule for those hourly flows, and our studies with zones of 10 m or more support it. The counts are not the reason: they hardly change. Lower zones come no closer in DH, and nobody has compared their hours (AMB-366).',
     effect: 'None: it has one storey. The house that the Atelier opens with has two, and its DH goes from 215 to 217 °C·h. In 47 real buildings our heating was 1 to 19 % too low'
   },
+  ROOF_LEAK_AT_ZONE_HEIGHT: {
+    subject: 'Leak of the roof in a tall zone where nobody sleeps',
+    status: 'OWN_HYPOTHESIS',
+    changes: 'The leak of the roof stands at the full height of the zone, also above 15 m. The leaks of the walls stay at a quarter and three quarters of at most 15 m.',
+    published: 'The text gives two heights. The list on p. 152 stops at 15 m, and tables 28 and 29 print the height of the zone. We follow the list.',
+    source: 'Annexe III §5.6.3.3.1, p. 152, tables 28 and 29',
+    appliesTo: 'Zones above 15 m of uses where nobody sleeps, such as offices and teaching. Homes have AIR_BETWEEN_STOREYS',
+    words: { bbio: 'roof-leak', dh: 'roof-leak', cep: 'roof-leak' }, closest: ['bbio', 'dh', 'cep'], offices: ['dh', 'cep'], confidence: 'HIGH',
+    evidence: 'For six offices with zones of 20 to 34 m somebody else compared our Bbio with the files ([issue 644](https://github.com/bartcortooms/libthbce2020/issues/644)). With the leak at 15 m it is 1.7 to 3.2 % too low, and with the leak at the top within 1.1 %. Two offices just above 15 m were already 1.3 and 2.3 % too high and move 0.3 and 0.5 points further away. In DH and Cep it fits every hour that we compared, in one office of 24 m. Teaching and the other uses are not compared (AMB-679).',
+    effect: 'None: it is a house'
+  },
   CROSSING_AS_ENTERED: {
     subject: 'Flats that a study file says air crosses in winter and not in summer',
     status: 'OWN_HYPOTHESIS',

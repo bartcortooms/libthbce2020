@@ -184,7 +184,7 @@ export function* officeDhYear({ building: actual, weather, equipment, among }: O
   const windows = openingWindows(building.envelope.windows, groupId);
   const openings = prepareDhBayOpenings(building, windows === 'NONE' ? 'NONE' : { ...windows, initialTemperatureOnlyRatios: windows.bayIds.map(bayId => ({ bayId, ratio: 0 })) },
     { ...windowHypotheses(takes('WINDOWS_AT_SETPOINT'), takes), ...openingHypotheses(takes) }, equipment.automaticWindows);
-  const rooms = prepareOfficeRooms(building, resolved, equipment);
+  const rooms = prepareOfficeRooms(building, resolved, equipment, takes('ROOF_LEAK_AT_ZONE_HEIGHT'));
   const ventilation = prepareOfficeVentilation(equipment.ventilation, unitRules(takes)), use = useScenario(zone.usage);
   const emitter = emitterOfOffices(equipment), warmth = prepareWarmth(equipment, group, building.location, zone.usage, among, takes, weather.getHour(0));
   const fansOfHour = officeFans(equipment.ceilingFans, zone, group, resolved.dailyCapacityPerArea);

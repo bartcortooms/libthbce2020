@@ -76,10 +76,12 @@ function airInletsOf(zone: Zone, groupId: string, declared: OfficeAirInlets | un
   return { ...declared, usage: 'WITHOUT_HOMES', groupId, zoneHeight };
 }
 
-/** What stays the same all year: the walls, the leaks and the ways of the heat. */
+/** What stays the same all year: the walls, the leaks and the ways of the heat. `roofAtTheTop`: our hypothesis ROOF_LEAK_AT_ZONE_HEIGHT (AMB-679). */
 export function prepareOfficeRooms(building: Building, inertia: { readonly Hgis: WattsPerKelvin; readonly Hgmqs: WattsPerKelvin },
-  equipment: { readonly windExposure: InfiltrationScreeningDeclaration; readonly floorAboveGround: Length; readonly ventilation: Pick<OfficeVentilation, 'airInlets'> }) {
-  const zone = building.zones[0], groupId = zone.groups[0].id, geometry = prepareInfiltrationGeometry(building, equipment.windExposure).get(groupId)!;
+  equipment: { readonly windExposure: InfiltrationScreeningDeclaration; readonly floorAboveGround: Length; readonly ventilation: Pick<OfficeVentilation, 'airInlets'> },
+  roofAtTheTop: boolean) {
+  const zone = building.zones[0], groupId = zone.groups[0].id, 
+    geometry = prepareInfiltrationGeometry(building, equipment.windExposure, undefined, undefined, undefined, roofAtTheTop ? 'OWN_HYPOTHESIS:ROOF_LEAK_AT_ZONE_HEIGHT' : undefined).get(groupId)!;
   const transmission = HeatTransferCalculator.calculateExternalHeatTransfer(buildGroupEnvelopeTransmission(building.envelope, groupId, new Set([groupId]), building.id));
   const massSource = HeatTransferCalculator.calculateExteriorMassSource(wattsPerKelvin(transmission.HTH_k + transmission.HTH_pt), inertia.Hgmqs);
 

@@ -168,6 +168,8 @@ impl AirBalance {
     /// A group that shares the pressure of its zone. It may be without leaks, but not the whole zone.
     pub fn of_a_group(rules: &Rules, leaks: Leaks, inlets: Inlets, z: f64, h_plancher: f64, h_zone: f64) -> Result<Self, String> {
         let h = h_zone.min(if leaks.vertical { 15.0 } else { 3.0 });
+        // Tables 28 and 29 have the whole zone, and the list below them at most 15 m (p. 152).
+        let roof = if leaks.vertical && rules.roof_leak == RoofLeak::Closest { h_zone } else { h };
         let split = leaks.vertical && leaks.roof_at.is_none();
         let h_in = if split { h } else { h_zone.min(3.0) };
         let z0 = match rules.altitudes {
@@ -199,7 +201,7 @@ impl AirBalance {
         Ok(AirBalance {
             leaks,
             inlets,
-            z: [z0 + leak[0] * h, z0 + leak[1] * h, z0 + leaks.roof_at.unwrap_or(h), z0 + inlet[0] * h_in, z0 + inlet[1] * h_in],
+            z: [z0 + leak[0] * h, z0 + leak[1] * h, z0 + leaks.roof_at.unwrap_or(roof), z0 + inlet[0] * h_in, z0 + inlet[1] * h_in],
             k_facade: leaks.c_def_facade / 4.0 / 3600.0,
             k_roof: leaks.c_def_toit / 3600.0,
             k_in: m / 4.0,
@@ -484,6 +486,53 @@ fn cube_roots() {
     while a < 1e6 {
         assert!((cube_root(a) / a.cbrt() - 1.0).abs() < 3e-14, "{a} {}", cube_root(a) / a.cbrt() - 1.0);
         a *= 1.0137;
+    }
+}
+
+#[cfg(test)]
+mod roof_leak {
+    use super::*;
+
+    const NO_INLETS: Inlets = Inlets { self_regulating: false, m: 0.0, m_prime: 0.0, dp_1: 0.0, dp_2: 0.0, r: 1.0 };
+    fn zone(rule: &str, height: f64, vertical: bool, roof_at: Option<f64>) -> AirBalance {
+        let mut rules = Rules::default();
+        rules.set("ROOF_LEAK_AT_ZONE_HEIGHT", rule).unwrap();
+        let leaks = Leaks { cp_v: 0.25, cp_s: -0.5, cp_t: -0.6, c_def_facade: 400.0, c_def_toit: 90.0, vertical, roof_at };
+        AirBalance::new(&rules, leaks, NO_INLETS, 0.0, 0.5, height).unwrap().with_dry_air(true)
+    }
+
+    /// The list on p. 152 against Tables 28 and 29 there, with a floor of 0.5 m. The façades and the inlets have 0.25 and 0.75 of 15 m at most in both.
+    #[test]
+    fn heights() {
+        assert_eq!(zone("published", 24.0, true, None).z, [4.25, 11.75, 15.5, 4.25, 11.75]);
+        assert_eq!(zone("closest", 24.0, true, None).z, [4.25, 11.75, 24.5, 4.25, 11.75]);
+        for rule in ["published", "closest"] {
+            assert_eq!(zone(rule, 12.0, true, None).z, [3.5, 9.5, 12.5, 3.5, 9.5]);
+            // Without air between the storeys 3 m count, and a home has the height of its own rule.
+            assert_eq!(zone(rule, 24.0, false, None).z[..3], [1.25, 2.75, 3.5]);
+            assert_eq!(zone(rule, 24.0, true, Some(20.0)).z[2], 20.5);
+        }
+    }
+
+    /// A zone of 24 m without wind, at 19 °C with -1 °C outdoors: 1.2 and 350.4 / 272 kg/m³. Each metre weighs 9.81 times the difference, `g` Pa. The pressure is chosen halfway between the façade leaks, 7.5 m above the floor, which are 3.75 m from it:
+    /// half of the 400 m³/h lets air in below and half lets it out above. The roof lets air out at 90 m³/h for 1 Pa to the 2/3 (Eq. 151, p. 153), over 7.5 m by the list and over 16.5 m by the tables. Fans blow in what leaves more than enters, so that this pressure holds.
+    #[test]
+    fn flow_through_the_roof() {
+        let outdoors = 350.4 / 272.0;
+        let g = 9.81 * (outdoors - 1.2);
+        let flow = |c: f64, metres: f64| c / 3600.0 * (g * metres).powf(2.0 / 3.0);
+        let facades = (outdoors - 1.2) * flow(200.0, 3.75);
+        let mut through = [0.0; 2];
+        for (i, (rule, metres)) in [("published", 7.5), ("closest", 16.5)].into_iter().enumerate() {
+            let roof = -1.2 * flow(90.0, metres);
+            let x = zone(rule, 24.0, true, None).solve(-1.0, 0.0, 0.0, 19.0, 0.0, -(facades + roof), 1.0);
+            // 0.5 m of floor and 7.5 m.
+            assert!((x.p_ib + g * 8.0).abs() < 1e-6, "{rule}: {}", x.p_ib);
+            through[i] = x.q_m_def - facades;
+            assert!((through[i] - roof).abs() < 1e-9, "{rule}: {} and not {roof}", through[i]);
+            assert!((x.q_m_neuf_def - outdoors * flow(200.0, 3.75)).abs() < 1e-9);
+        }
+        assert!((through[1] / through[0] - 2.2f64.powf(2.0 / 3.0)).abs() < 1e-6);
     }
 }
 

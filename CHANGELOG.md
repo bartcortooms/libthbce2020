@@ -4,7 +4,11 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ## 0.26.0
 
-No result changes for a declaration that 0.25.0 accepts.
+One case changes for a declaration that 0.25.0 accepts, only closest to official results.
+
+### Calculated results
+
+- **Offices, teaching, shops and other uses without beds in a zone of more than 15 m, closest to official results,** in Bbio, DH and Cep. The leak of the roof stands at the top of the zone. Page 152 of Annexe III gives two heights for it, and by the text we keep the one that stops at 15 m. The Bbio had this until version 0.24.0, and 0.25.0 took it away because no study showed it. Somebody has now compared six offices of 20 to 34 m: their Bbio was 1.7 to 3.2 % too low, and comes within 1.1 % of the files ([issue 644](https://github.com/bartcortooms/libthbce2020/issues/644)). DH and Cep did not have it, and it fits every hour that we compared, in one office of 24 m. In an invented office of that height the DH goes from 2,008 to 1,853 °C·h and the Cep from 86.9 to 95.5 kWh/m². The Bbio of three invented groups goes from 109.6 to 114.0. Homes, hotels, care homes and hospitals do not change, nor does any zone up to 15 m. The fast calculation has the rule too. (`ROOF_LEAK_AT_ZONE_HEIGHT`, AMB-679)
 
 ### Declarations and interface
 

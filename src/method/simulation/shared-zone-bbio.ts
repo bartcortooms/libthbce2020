@@ -16,7 +16,7 @@ import { scenarioTime } from '../core/calendar/conventional-calendar.js';
 import { bufferWindowsOf, type OpeningHypotheses } from '../core/ventilation/opening-hypotheses.js';
 import { resolveOpeningStackHeight } from '../core/ventilation/opening-stack-height.js';
 import { requireBayOpeningFraction } from '../core/ventilation/bay-opening-fraction.js';
-import { prepareInfiltrationGeometry, type CrossingAsEntered, type GroupInfiltrationGeometry } from '../core/ventilation/infiltration-calculator.js';
+import { prepareInfiltrationGeometry, type CrossingAsEntered, type GroupInfiltrationGeometry, type RoofLeakAtZoneHeight } from '../core/ventilation/infiltration-calculator.js';
 import { validateGroupedFixedExteriorAirInlets, type GroupedFixedExteriorAirInlets } from '../core/ventilation/fixed-exterior-inlet.js';
 import { validateExteriorAirInlets, validateGroupedPressureRegulatingExteriorAirInlets,
   type ExteriorAirInlets, type ExteriorAirInletsDeclaration,
@@ -200,7 +200,7 @@ export class SharedZoneBbioRuntime {
   private absoluteMixingResidualWh = 0;
 
   constructor(whole: Building, input: SharedZoneBbioInput, airBetweenStoreys = false, roofBySlope = false, openingRules?: OpeningHypotheses, densityIn: (zone: Zone) => AirDensityRule | undefined = () => undefined,
-    crossing?: CrossingAsEntered) {
+    crossing?: CrossingAsEntered, roofLeak?: RoofLeakAtZoneHeight) {
     requireSharedInput(input !== null && typeof input === 'object' && (input.hall === 'FICTITIOUS' || input.hall === 'NONE' || input.hall === 'REAL'),
       'requires explicit FICTITIOUS, NONE or REAL Hall.');
     requireSharedInput(Object.keys(input).every(key => ['zoneId', 'hall', 'hallGroupId', 'hallVentilationSystems', 'airInlets', 'floorAboveGround', 'initialHumidity'].includes(key)),
@@ -431,7 +431,7 @@ export class SharedZoneBbioRuntime {
     // area definition: retain unreduced inner areas once, never buffer outer
     // planes or b-scaled areas. Eqs135–137/161/171 keep outdoor defect donors;
     // neither buffer temperature nor Eq122 buffer airflow is a group stream.
-    this.geometry = prepareInfiltrationGeometry(building, 'average', airBetweenStoreys ? 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS' : undefined, roofBySlope ? 'OWN_HYPOTHESIS:ROOF_BY_SLOPE' : undefined, crossing);
+    this.geometry = prepareInfiltrationGeometry(building, 'average', airBetweenStoreys ? 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS' : undefined, roofBySlope ? 'OWN_HYPOTHESIS:ROOF_BY_SLOPE' : undefined, crossing, roofLeak);
   }
 
   beginHour(iteration: number, weather: WeatherData, temperatures: ReadonlyMap<string, NodeTemperatures>, collectControlTrace: boolean,

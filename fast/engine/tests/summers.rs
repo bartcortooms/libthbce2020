@@ -209,6 +209,20 @@ fn the_office() {
     assert_eq!([a[7], a[9], a[10]], ["hours with a window open", "hours of the unit", "hours with the bypass open"].map(|k| num(checks, k)));
 }
 
+/// The rule for the leak in the roof of a tall zone, as in `uses.rs`.
+#[test]
+fn the_roof_leak_of_a_tall_office() {
+    let mut s = site();
+    let t = s.timetables(OFFICE);
+    let v = office(&s, t);
+    let [low, same, list, tables] = [(12.0, ""), (12.0, ",ROOF_LEAK_AT_ZONE_HEIGHT"), (24.0, ""), (24.0, ",ROOF_LEAK_AT_ZONE_HEIGHT")].map(|(height, rule)| {
+        s.rules = s.desk.rules(&format!("specification{rule}")).unwrap();
+        s.run(&common::of_height(&v, 6.0, height))
+    });
+    println!("DH of an office of 24 m: {} and {}", list[0], tables[0]);
+    assert!(low == same && list[0] != tables[0] && (tables[0] / list[0] - 1.0).abs() < 0.2);
+}
+
 /// The rules about the density of the air in the office with its balanced unit. That about the start of the heating is not for the summer comfort.
 #[test]
 fn rules_for_an_office() {

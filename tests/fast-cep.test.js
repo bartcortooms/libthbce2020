@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { loadFast } from '../fast/index.js'
 import { nameInEngine, numbersOfCep, preparedCep, rulesOfCep, supportedCep } from '../fast/bridge/index.js'
 import { compareCep, randomEnergy } from '../fast/bridge/test/compare-cep.js'
-import { besides, boilers, compareCepBuilding, electricCoils, fanned, humidified, machines, network, parts, supplied, tanksOfParts, twoSources, twoUnits, withUnits } from '../fast/bridge/test/compare-cep-buildings.js'
+import { besides, boilers, compareCepBuilding, electricCoils, fanned, humidified, machines, network, parts, randomOffices, supplied, tanksOfParts, twoSources, twoUnits, withUnits } from '../fast/bridge/test/compare-cep-buildings.js'
+import { compareBuilding } from '../fast/bridge/test/compare-buildings.js'
 import { compareDhBuilding } from '../fast/bridge/test/compare-dh-buildings.js'
+import { officeGroups } from '../fast/bridge/test/compare-office-groups.js'
 import { withPlants } from '../fast/bridge/test/plants.js'
 import { withScreens } from '../fast/bridge/test/random-blinds.js'
 import { instantHouse } from '../fast/bridge/test/random-instant.js'
@@ -16,7 +18,7 @@ import { addBoilerBehind, flatsOf, pumpIn } from './flats-fixture.js'
 import { climateOfGroups, groupDeclaration } from './groups-fixture.js'
 import { turnWindows } from './turned-windows.js'
 import { component } from './rsee-homes.js'
-import { compile, compileDeclaration, declaration, exampleFloorCooling, exampleFloorPv, exampleHouse, officialDifferences, simulate, siteOf, teachingClimate, withEnergyProfile } from '../dist/index.js'
+import { compile, compileBioclimatic, compileDeclaration, declaration, exampleFloorCooling, exampleFloorPv, exampleHouse, officialDifferences, simulate, simulateGroups, siteOf, teachingClimate, withBbioProfile, withEnergyProfile } from '../dist/index.js'
 
 const both = ['published', 'closest']
 /** Each item with one of the two, in turn: every rule also has a test by itself below. */
@@ -243,6 +245,33 @@ it.each([0, 1])('machines that warm several circuits and a tank agree with the l
   expect((await compareDhBuilding(by('closest'))).result).toBeLessThan(1e-7)
 })
 
+// Closest to official results the leak of its roof stands at the top of a zone above 15 m (AMB-679). `tests/fast.test.js` has the Bbio of three groups.
+describe('offices of 24 m agree with the library, with the leak of their roof at 15 m and at the top', () => {
+  const tall = async declared => {
+    for (const { building } of declared) Object.assign(building.zones[0].infiltrationGeometry, { hZone: 24, pressureHeightBand: 'FROM_15_TO_50_M' })
+    const climate = await yearsAt(declared[0])
+    return profile => declared.map(one => compileBioclimatic({ ...one, officeEquipment: { ...one.officeEquipment, comfortProfile: profile, energyProfile: profile } }, climate))
+  }
+  const rule = 'hypotheses:roof-leak'
+  it('one group, in Bbio, DH and Cep', async () => {
+    const by = await tall([randomOffices(0)]), [study] = by(rule), { dh, cep } = fast.cep(by('published')[0])
+    const found = [await compareBuilding(withBbioProfile(study, rule)), await compareDhBuilding(study), await compareCepBuilding(study, 1e-6)]
+    expect(found[0].points).toBeLessThan(1e-9)
+    for (const { result } of found.slice(1)) expect(result).toBeLessThan(1e-7)
+    // More air enters low and leaves at the top: cooler in summer, and more heating.
+    expect(found[0].value).toBeGreaterThan(fast.bbio(study).bbio)
+    expect(found[1].value).toBeLessThan(dh)
+    expect(found[2].value).toBeGreaterThan(cep)
+  })
+  it('two groups that share their air, in DH and Cep', async () => {
+    const { declared, options } = officeGroups(1), by = await tall(declared), studies = by(rule)
+    const library = await simulateGroups(studies, { ...options, indicators: ['dh', 'cep'] }), own = fast.cepGroups(studies, options)
+    expect(own.cep).toBeCloseTo(library.cep.value, 7)
+    fast.dhGroups(studies, options).groups.forEach(({ dh }, i) => expect(dh).toBeCloseTo(library.groups[i].dh.value, 7))
+    expect(own.cep).toBeGreaterThan(fast.cepGroups(by('published'), options).cep)
+  })
+})
+
 // The network also warms the fresh air of the ventilation unit. In 14 that decides when the heating season ends, in the DH too (Eq. 2499, AMB-412). In 17 the unit has a heat exchanger and stands still at night.
 describe('offices and schools on a heat network agree with the library', () => {
   it.each([[14, 'published'], [17, 'closest']])('invented building %i, %s', async (seed, profile) => {
@@ -269,8 +298,8 @@ describe('a rule of the Cep by itself', () => {
   // Houses in which the rule makes a difference. 24 has panels and a heat pump water heater, and 17 a boiler that makes the hot water, which stands among the rooms in 47. In 134 the summer season begins while the heating runs, and in 5 the cooling season.
   const houses = { WINDOWS_ON_RETURN: 23, WINDOWS_IN_HEATING_SEASON: 23, ROOF_BY_SLOPE: 25, SMALL_HEAT_PUMP_IN_FROST: 25, HOUSE_HEIGHT_AS_ENTERED: 5, WINDOWS_TO_UNHEATED_SPACES: 5, ASSUMED_SHUTTER_LIMITS: 41, HOT_WATER_AT_FULL_LOAD: 17, BOILER_HEAT_BY_SERVICE: 47, BOILER_EFFICIENCY_IN_USE: 17, BOILER_ELECTRICITY_ON_ONE_LINE: 17, GAS_HEATER_WITHOUT_DEFAULT_LOSS: 2, HOT_WATER_TIME_PER_MACHINE: 25, WIND_SECTOR_LIMIT: 7, ROOF_WINDOWS_IN_WIND_SECTORS: 50, SEASON_AT_8_UTC: 35, SUMMER_SEASON_WITHOUT_COOLING: 134, WINDOWS_WITH_BOTH_SEASONS: 5, HEATING_START_SUM: 15, DOUBLE_FLOW_AIR_MASS: 3, EXCHANGER_RUNS_IN_FROST: 3 }
   const kinds = { 'cooling-standby': 'cooled', 'cooling-start': 'cooled', 'windows-both-seasons': 'cooled', 'hot-water-at-full-load': 'pumps', 'boiler-heat': 'pumps', 'boiler-efficiency': 'pumps', 'boiler-electricity': 'pumps', 'no-gas-default-loss': 'heater', 'hot-water-time-per-machine': 'several' }
-  // These change nothing in a house. `npm run fast:compare-cep-buildings` has the first nine, in flats and offices. The others are about the common plant of flats.
-  const ofBuildings = ['NO_ASSUMED_HOT_WATER', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'NO_HALL_LIGHT', 'CAR_PARK_DETECTED_ALL_DAY', 'LIFT_TRIPS', 'EVAPORATION_AS_PRINTED', 'EXCHANGER_WITHOUT_BYPASS_STAYS_ON', 'DUCTS_LEAK_IN_EXTRA_VENTILATION',
+  // These change nothing in a house. `npm run fast:compare-cep-buildings` has the first nine, in flats and offices. The tenth has the test of tall offices above. The others are about the common plant of flats.
+  const ofBuildings = ['NO_ASSUMED_HOT_WATER', 'ROOM_DAYLIGHT_DIVIDED_TWICE', 'MEETING_ROOM_AT_500_LUX', 'NO_HALL_LIGHT', 'CAR_PARK_DETECTED_ALL_DAY', 'LIFT_TRIPS', 'EVAPORATION_AS_PRINTED', 'EXCHANGER_WITHOUT_BYPASS_STAYS_ON', 'DUCTS_LEAK_IN_EXTRA_VENTILATION', 'ROOF_LEAK_AT_ZONE_HEIGHT',
     'TANK_REFILLED_COLD', 'WOOD_BOILER_LOSS_OF_2012', 'WOOD_BOILER_IN_USE_OF_2012', 'DRAW_BY_THE_SECOND_TANK', 'TANK_EXCHANGER_BY_WHAT_IS_OWED']
   // An exchanger with a low efficiency hardly ever stops.
   const changes = { 'wind-sector-limit': turnWindows, frost: full => Object.assign(component(full, 'ventilation').system.exchanger, { efficiencyStatus: 'CERTIFIED', efficiency: 0.9 }) }

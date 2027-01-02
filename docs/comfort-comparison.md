@@ -55,6 +55,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Bbio | `bridge-sun` | `BRIDGE_HORIZONTAL_SUN` | Yes |
 | Bbio | `air-density` | `AIR_DENSITY_WITHOUT_HUMIDITY` | Yes |
 | Bbio | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
+| Bbio | `roof-leak` | `ROOF_LEAK_AT_ZONE_HEIGHT` | Yes |
 | Bbio | `crossing` | `CROSSING_AS_ENTERED` | Yes |
 | Bbio | `roof-by-slope` | `ROOF_BY_SLOPE` | Yes |
 | Bbio | `room-daylight` | `ROOM_DAYLIGHT_DIVIDED_TWICE` | Yes |
@@ -80,6 +81,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | DH | `air-density` | `AIR_DENSITY_WITHOUT_HUMIDITY` | Yes |
 | DH | `tank-room` | `TANK_ROOM_20C` | No |
 | DH | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
+| DH | `roof-leak` | `ROOF_LEAK_AT_ZONE_HEIGHT` | Yes |
 | DH | `crossing` | `CROSSING_AS_ENTERED` | Yes |
 | DH | `roof-by-slope` | `ROOF_BY_SLOPE` | No |
 | DH | `room-daylight` | `ROOM_DAYLIGHT_DIVIDED_TWICE` | Yes |
@@ -114,6 +116,7 @@ A profile is `published`, `closest`, or `hypotheses:` with one or more words and
 | Cep | `air-density` | `AIR_DENSITY_WITHOUT_HUMIDITY` | Yes |
 | Cep | `tank-room` | `TANK_ROOM_20C` | Yes |
 | Cep | `air-between-storeys` | `AIR_BETWEEN_STOREYS` | Yes |
+| Cep | `roof-leak` | `ROOF_LEAK_AT_ZONE_HEIGHT` | Yes |
 | Cep | `crossing` | `CROSSING_AS_ENTERED` | No |
 | Cep | `roof-by-slope` | `ROOF_BY_SLOPE` | No |
 | Cep | `room-daylight` | `ROOM_DAYLIGHT_DIVIDED_TWICE` | Yes |
@@ -177,6 +180,7 @@ Every rule below is our own hypothesis. A rule changes nothing in a building wit
 | `AIR_DENSITY_WITHOUT_HUMIDITY` | The density of the air outdoors, in the rooms and of the air that a ventilation unit blows in depends on its temperature alone, as for the air through open windows (equation 255). | Moist air is a little lighter, by the factor (1 + ω) / (1 + ω × 28.976 / 18). §5.6.3.1.1, equations 131 to 133 (p. 142) | Every building |
 | `TANK_ROOM_20C` | The room around the tank of a heat pump water heater, or of a tank in the heated volume that only an electric element heats, is at 20 °C for the heat that the tank loses (equation 1770). This holds from the first hour on. | The room is at 20 °C in the heating season and at 26 °C in the cooling season, otherwise at 23 °C. Equipment that heats water only has no season, so 23 °C (AMB-062). §8.17.3.5.8 | A separate heat pump water heater. In the Cep also a tank in the heated volume with only an electric element, in every use of a building. Not a solar tank. A machine that also heats the rooms follows the seasons (AMB-300) |
 | `AIR_BETWEEN_STOREYS` | Air can move between the storeys of a home from 3 m of zone height, so the leaks of the walls stand at a quarter and three quarters of the zone height, counted up to 15 m, and the leak of the roof at its top. Air inlets keep one height of at most 2.76 m. | In homes no air moves between storeys. The heights are counted within the lowest 3 m of the zone. §5.6.3.1.4, equation 138, and §5.6.3.3.1 | Heated zones of 3 m or more |
+| `ROOF_LEAK_AT_ZONE_HEIGHT` | The leak of the roof stands at the full height of the zone, also above 15 m. The leaks of the walls stay at a quarter and three quarters of at most 15 m. | The text gives two heights. The list on p. 152 stops at 15 m, and tables 28 and 29 print the height of the zone. We follow the list. §5.6.3.3.1, p. 152, tables 28 and 29 | Zones above 15 m of uses where nobody sleeps, such as offices and teaching. Homes have AIR_BETWEEN_STOREYS |
 | `CROSSING_AS_ENTERED` | Wind blows through these flats as the file says for winter. For the windows that are opened in summer, air does not cross them. | Air crosses flats in winter only when it can also cross them in summer. Where the file contradicts that, it does not cross them in either season. §5.6.3.1.3 (p. 143) | Flats in a study file with Zone/Is_Traversant 1 beside Groupe/Delta_trav_surv 0 |
 | `ROOF_BY_SLOPE` | The pressure on the roof follows its slope: the mean slope of all roof surfaces of the zone, by area. It changes above 10° from the horizontal, and again from 30°. | Every roof counts as a flat one, whatever its slope. §5.6.3.1.3, table 23 and the note under it | Homes that air crosses under a roof with a mean slope above 10° |
 | `ROOM_DAYLIGHT_DIVIDED_TWICE` | The daylight is divided a second time by the share of the floor that it reaches, and multiplied by the share of the room itself. The steps for rooms with little daylight follow as published. | The light of the windows is divided once by the floor that daylight reaches. A sentence on p. 484 prints a second division, but its units do not close and the formula after it has one. Nothing multiplies by the share of the room. §7.1.3.4, equation 784, pp. 483 and 484, and §7.1.3.6.6, p. 495 | Offices, teaching and canteens with rooms that daylight does not reach altogether |

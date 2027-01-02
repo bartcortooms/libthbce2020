@@ -428,6 +428,8 @@ export type AirBetweenStoreys = 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS';
 export type RoofBySlope = 'OWN_HYPOTHESIS:ROOF_BY_SLOPE';
 /** Our own hypothesis (AMB-627): air crosses flats in winter where the study file says so, also where it does not in summer. */
 export type CrossingAsEntered = 'OWN_HYPOTHESIS:CROSSING_AS_ENTERED';
+/** Our own hypothesis (AMB-679): in a use where nobody sleeps the leak of the roof stands at the top of the zone, as Tables 28 and 29 print it. */
+export type RoofLeakAtZoneHeight = 'OWN_HYPOTHESIS:ROOF_LEAK_AT_ZONE_HEIGHT';
 /** Table 23, « Normal », roof columns 60°–80° and 30°–60° from the vertical. They are the same in both height rows. */
 const ROOF_60_TO_80_DEG = -0.5, ROOF_30_TO_60_DEG = -0.2;
 
@@ -469,10 +471,10 @@ export function resolveVerticalPermeabilityIndicator(usage: UsageType, zoneHeigh
  * (AMB-170). For a single group the offset would only move P_ib.
  *
  * Tables 28 and 29 of the same pages print the roof at h_zone, without the cap
- * of the list. Our hypothesis takes that reading, in homes alone (AMB-366). It only differs above 15 m.
- * It moves the leaks alone: the air inlets keep the one height of p. 149.
+ * of the list. Our hypotheses take that reading: `hypothesis` in homes (AMB-366), and `roofLeak` where
+ * nobody sleeps (AMB-679). It only differs above 15 m. They move the leaks alone: the air inlets keep the heights of p. 149.
  */
-export function resolveDefectHeights(usage: UsageType, zoneHeightM: number, hypothesis?: AirBetweenStoreys): DefectHeights {
+export function resolveDefectHeights(usage: UsageType, zoneHeightM: number, hypothesis?: AirBetweenStoreys, roofLeak?: RoofLeakAtZoneHeight): DefectHeights {
   if (!Number.isFinite(zoneHeightM) || zoneHeightM <= 0) {
     throw new Error(
       `Defect heights (§5.6.3.3.1) require a finite positive h_zone; received ${zoneHeightM}.`
@@ -484,11 +486,14 @@ export function resolveDefectHeights(usage: UsageType, zoneHeightM: number, hypo
       ? DEFECT_HEIGHT_CAP_VERTICAL_TRANSFER_M
       : DEFECT_HEIGHT_CAP_NO_VERTICAL_TRANSFER_M;
   const h = Math.min(zoneHeightM, cap);
+  const airOfHome = hypothesis !== undefined && isHome(usage) && deltaPermeaVerticale === 1;
+  const atTheTop = airOfHome || (roofLeak !== undefined && !isHome(usage) && deltaPermeaVerticale === 1);
   return {
     deltaPermeaVerticale,
     low: DEFECT_LOW_HEIGHT_FRACTION * h,
     high: DEFECT_HIGH_HEIGHT_FRACTION * h,
-    ...(hypothesis !== undefined && isHome(usage) && deltaPermeaVerticale === 1 ? { roof: zoneHeightM, inletsBelow3M: true as const } : { roof: h }),
+    roof: atTheTop ? zoneHeightM : h,
+    ...(airOfHome ? { inletsBelow3M: true as const } : {}),
   };
 }
 
@@ -603,7 +608,8 @@ export function prepareInfiltrationGeometry(
   declaration: InfiltrationScreeningDeclaration,
   hypothesis?: AirBetweenStoreys,
   roofRule?: RoofBySlope,
-  crossingRule?: CrossingAsEntered
+  crossingRule?: CrossingAsEntered,
+  roofLeak?: RoofLeakAtZoneHeight
 ): Map<string, GroupInfiltrationGeometry> {
   const screening = resolveRegulatoryInfiltrationScreening(declaration);
   const exposure = screening.exposure;
@@ -666,7 +672,7 @@ export function prepareInfiltrationGeometry(
         facadeRatio,
         roofRatio,
         coefficients,
-        heights: resolveDefectHeights(zone.usage, zoneHeightM, hypothesis),
+        heights: resolveDefectHeights(zone.usage, zoneHeightM, hypothesis, roofLeak),
         pressureCoefficients,
       });
     }

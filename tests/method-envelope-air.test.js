@@ -71,6 +71,14 @@ describe('infiltration (AIII §5.6, pp. 143–154)', () => {
     expect(air.resolveDefectHeights(16, 24)).toMatchObject({ low: 3.75, high: 11.25, roof: 15 })
   })
 
+  it('puts the leak of the roof at the top of a zone above 15 m where nobody sleeps, only under our own hypothesis (p. 152, tables 28 and 29)', () => {
+    const heights = (usage, zone) => air.resolveDefectHeights(usage, zone, undefined, 'OWN_HYPOTHESIS:ROOF_LEAK_AT_ZONE_HEIGHT')
+    expect(heights(16, 24)).toEqual({ deltaPermeaVerticale: 1, low: 3.75, high: 11.25, roof: 24 })
+    expect(heights(16, 12)).toEqual(air.resolveDefectHeights(16, 12))
+    // Homes have their own hypothesis, and where people sleep no air passes between storeys.
+    for (const usage of [2, 19, 20]) expect(heights(usage, 24)).toEqual(air.resolveDefectHeights(usage, 24))
+  })
+
   it('reads the roof column of Table 23 at the mean slope by area, only under our own hypothesis (p. 145)', () => {
     const surface = (id, inclination, area) => ({ id, groupId: 'g', inclination, area })
     const roofOf = (roofs, winterTraversant = true, rule = 'OWN_HYPOTHESIS:ROOF_BY_SLOPE') => air.prepareInfiltrationGeometry({
