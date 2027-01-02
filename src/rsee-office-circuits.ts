@@ -233,7 +233,8 @@ function machinesWithTank(plant: Plant, cooled: boolean, note: NoteOfPlant): Mad
   if (!machine || (!hotWater && !isForOthers) || (cooled && !cooling)) return undefined
   // Each of the equal tanks has its own machines.
   const identicalMachines = records.number(found.machine, 'Rdim')! * records.number(found.tank, 'nb_assembl')!
-  return { machine: { identicalMachines, ...machine } as unknown as OfficeAirWaterCircuits['machine'], ...(hotWater && { hotWater }), ...(cooling && { cooling }) }
+  const { hotWater: ofTank, ...ofRooms } = machine as typeof machine & { readonly hotWater?: unknown }
+  return { machine: { identicalMachines, ...ofRooms, ...(hotWater && { hotWater: ofTank }) } as unknown as OfficeAirWaterCircuits['machine'], ...(hotWater && { hotWater }), ...(cooling && { cooling }) }
 }
 
 /** The water of the machines follows what the circuits need, or has one temperature. Below what they need the text does not allow that (Eq. 983). */

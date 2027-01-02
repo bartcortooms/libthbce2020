@@ -3,9 +3,10 @@ import { joined, replaced, sharedGas, tied } from './rsee-homes.js'
 import { boilerOffice, electricOffice } from './rsee-office-file.js'
 import { cutOf } from './rsee-office-groups-file.js'
 
-const dated = replaced(electricOffice, '</Simu>', '<Date_depot_PC>2025-02-01</Date_depot_PC></Simu>'), [parking] = dated.match(/<Parking_Collection>.*<\/Parking_Collection>/s)
-const withoutTaps = text => replaced(text, '<Distribution_Intergroupe_Chaud_Collection>', '<Distribution_Intergroupe_ECS_Collection></Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_Chaud_Collection>')
-export const offices = withoutTaps(dated)
+export const dated = text => replaced(text, '</Simu>', '<Date_depot_PC>2025-02-01</Date_depot_PC></Simu>')
+const electric = dated(electricOffice), [parking] = electric.match(/<Parking_Collection>.*<\/Parking_Collection>/s)
+export const withoutTaps = text => replaced(text, '<Distribution_Intergroupe_Chaud_Collection>', '<Distribution_Intergroupe_ECS_Collection></Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_Chaud_Collection>')
+export const offices = withoutTaps(electric)
 export const flats = tied(2)
 /** The same offices in two groups. */
 export const officesInGroups = cutOf(offices, offices.match(/<Groupe>.*?<\/Groupe>/s)[0], [0.25, 0.75])

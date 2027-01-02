@@ -11,7 +11,7 @@ import { runZonesOfGroups } from '../dist/method/simulation/shared-zone-dh.js'
 import { loadFast } from '../fast/index.js'
 import { tankByHand } from './tank-by-hand.js'
 import { tank } from './uses-on-plant-fixture.js'
-import { circuit, climate, homesWithFloors, homesWithTank, machineIn, radiators, rooms, together } from './uses-on-pump-fixture.js'
+import { climate, homesWithFloors, homesWithTank, machineIn, rooms, together } from './uses-on-pump-fixture.js'
 
 const near = (found, wanted, name, precision = 1e-8) => expect(Math.abs(found - wanted), name).toBeLessThanOrEqual(precision * Math.max(1, Math.abs(wanted)))
 const groupsOf = ({ uses }) => uses.map(({ zones: [{ groups: [group] }] }) => group)
@@ -99,7 +99,7 @@ describe('a heat pump that is not described alike, or does more', () => {
     const of = homesWithTank({ count: 3 }), change = edit => rooms(of, { edit: ({ officeEquipment: own }) => edit(own) })
     await refused(of, change(({ heating }) => { heating.machine.identicalMachines = 1 })).toThrow(/common heat pumps in the same words/)
     await refused(of, change(({ hotWater }) => { hotWater.count = 1 })).toThrow(/describe the same tank/)
-    await refused(of, change(({ heating }) => { heating.emitters = [{ ...radiators, servedAreaRatio: 0.5 }, { kind: 'HEATED_FLOOR', servedAreaRatio: 0.5, ceilingBand: 'BELOW_4', temporalControl: radiators.temporalControl, backLossFraction: 0, circuit }] })).toThrow(/a heated floor beside machines that several uses share/)
+    await refused(of, change(({ heating }) => { heating.backup = { nominalPowerW: 2000 } })).toThrow(/electric heaters behind machines that several uses share/)
     const marked = edit => homesWithTank({ count: 3, edit })
     await refused(marked(study => { delete machineIn(study).servesOtherUses }), rooms(of)).toThrow(/Give servesOtherUses: true/)
     const floors = homesWithFloors()
