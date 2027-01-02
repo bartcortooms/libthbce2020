@@ -218,6 +218,10 @@ impl Table {
 
 /// Component `heat-pump-performance-table`.
 pub fn performance_table(m: Machine, known: &Known) -> Result<Table, String> {
+    performance_table_by(SmallPumpInFrost::Published, m, known)
+}
+/// The same with the COP at -7 °C of a machine of 100 kW or less by the rule SMALL_HEAT_PUMP_IN_FROST.
+pub fn performance_table_by(frost: SmallPumpInFrost, m: Machine, known: &Known) -> Result<Table, String> {
     if completed_elsewhere(m).is_some() {
         return Err("heat pump: the table of this source has to be complete".into());
     }
@@ -285,7 +289,7 @@ pub fn performance_table(m: Machine, known: &Known) -> Result<Table, String> {
         }
     };
     let mut c = p.cop_amont;
-    if large {
+    if large || heats_rooms && frost == SmallPumpInFrost::Closest {
         c[1] = 0.6;
     }
     fill(&mut cop, cop_pivot, p.cop_aval, c);

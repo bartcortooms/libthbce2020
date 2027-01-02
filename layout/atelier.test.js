@@ -247,6 +247,18 @@ const namesOnBands = page =>
       .map(text => text.textContent)
   )
 
+/** The controls of the top line that something lies over, or that stick out of the column. */
+const outOfReach = page =>
+  page.evaluate(() => {
+    const column = document.querySelector('#rail').getBoundingClientRect().right
+    return [...document.querySelectorAll('#top :is(button, a, summary)')]
+      .filter(control => {
+        const { left, right, top, bottom } = control.getBoundingClientRect()
+        return right > column || !control.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2))
+      })
+      .map(control => control.title || control.textContent)
+  })
+
 describe('The page draws everything', () => {
   for (const language of ['fr', 'en'])
     it(`names beside the bands of the heat, ${language}`, { timeout: 120000 }, async () => {
@@ -256,6 +268,11 @@ describe('The page draws everything', () => {
         await calculated(page)
         expect(await page.locator('g.name text').count()).toBeGreaterThan(10)
         await expect.poll(() => namesOnBands(page), { message: width + ' px' }).toEqual([])
+      }
+      for (const width of [960, 1180, 1280, 1440]) {
+        await page.setViewportSize({ width, height: 800 })
+        expect(await page.locator('#top :is(button, a, summary)').count()).toBe(7)
+        expect(await outOfReach(page), width + ' px').toEqual([])
       }
       await close()
     })
@@ -302,6 +319,22 @@ describe('The page draws everything', () => {
           await page.locator('#tab-' + figure).click()
           await sound(page, 'offices, ' + figure)
           expect(await page.locator('#image').innerText()).not.toMatch(/maison|logement|house|home/i)
+          await page.locator('[data-key="view-week"]:visible, .toWeek:visible').first().click()
+          await sound(page, 'a week of offices, ' + figure)
+          expect(await page.locator('.week').count()).toBe(figure === 'dh' ? 1 : 2)
+          await view(page, 'image')
+        }
+        if (!isPhone(size[0])) {
+          // The longest name of a variant gives way to the switch of the picture.
+          await page.locator('#tab-bbio').click()
+          await choose(page, 'blinds', 2)
+          const [tabs, switches] = await page.evaluate(() =>
+            ['.variants > .another', '.stageSwitches'].map(selector => {
+              const { right, bottom, left, top } = document.querySelector(selector).getBoundingClientRect()
+              return { right, bottom, left, top }
+            })
+          )
+          expect(tabs.right <= switches.left || tabs.bottom <= switches.top).toBe(true)
         }
         const offices = await figures()
         await page.reload()

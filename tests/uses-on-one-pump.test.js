@@ -11,7 +11,7 @@ import { runZonesOfGroups } from '../dist/method/simulation/shared-zone-dh.js'
 import { loadFast } from '../fast/index.js'
 import { tankByHand } from './tank-by-hand.js'
 import { tank } from './uses-on-plant-fixture.js'
-import { circuit, climate, homesWithFloors, homesWithTank, machineIn, radiators, rooms, together } from './uses-on-pump-fixture.js'
+import { climate, homesWithFloors, homesWithTank, machineIn, rooms, together } from './uses-on-pump-fixture.js'
 
 const near = (found, wanted, name, precision = 1e-8) => expect(Math.abs(found - wanted), name).toBeLessThanOrEqual(precision * Math.max(1, Math.abs(wanted)))
 const groupsOf = ({ uses }) => uses.map(({ zones: [{ groups: [group] }] }) => group)
@@ -63,18 +63,25 @@ describe('one house and a school on one heat pump with one tank, always connecte
 
 describe('flats with heated floors and a school with radiators on machines for the rooms alone', () => {
   // By the text the water heaters of these flats differ a little in the fast calculation, also without the school (docs/fast.md).
-  it('have together what the machines give and use for both', async () => {
-    const of = homesWithFloors(), flats = 3, rows = await yearOf(of, rooms(of), 2e-5), { generator } = machineIn(of)
-    const pump = prepareAirWaterHeatPump({ ...generator, compressor: { ...generator.compressor, emitterTypology: typeof generator.compressor.emitterTypology === 'number' ? generator.compressor.emitterTypology : 1 } }), { generatorId, generationId, groupId } = pump
-    let shared = 0
+  it('have together what the machines give and use for both, with the rule for small heat pumps in frost (AMB-720)', async () => {
+    const rule = 'hypotheses:heat-pump-in-frost', of = homesWithFloors({ edit: ({ installation: { house } }) => { house.thc.comparisonProfile = rule } })
+    const flats = 3, rows = await yearOf(of, rooms(of, { edit: ({ officeEquipment: own }) => { own.energyProfile = rule } }), 2e-5), { generator } = machineIn(of)
+    const product = { ...generator, compressor: { ...generator.compressor, emitterTypology: typeof generator.compressor.emitterTypology === 'number' ? generator.compressor.emitterTypology : 1 } }
+    const [byRule, byText] = ['OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST', undefined].map(frost => prepareAirWaterHeatPump(product, frost)), { generatorId, generationId, groupId } = byRule
+    let shared = 0, inFrost = 0
     for (const [i, [flat, school]] of rows.entries()) {
       const given = flats * flat.services.heating.suppliedWh + school.heatingGivenWh, used = flats * flat.electricityWh.heating + school.uses.heating
       if (given === 0) continue
       const { operatingWaterC } = flat.airWater
-      near(used, calculateAirWaterHeatPumpHour(pump, { generatorId, generationId, groupId, service: 'HEATING', endHour: i + 1, requestedEnergyIncludingCarry: given, outdoorAirC: flat.outdoorC, operatingWaterC, availableFraction: 1, authorized: true }).consumedEnergy, 'electricity in hour ' + i)
-      if (flat.services.heating.suppliedWh > 0 && school.heatingGivenWh > 0) shared++
+      const [electricity, other] = [byRule, byText].map(pump => calculateAirWaterHeatPumpHour(pump, { generatorId, generationId, groupId, service: 'HEATING', endHour: i + 1, requestedEnergyIncludingCarry: given, outdoorAirC: flat.outdoorC, operatingWaterC, availableFraction: 1, authorized: true }).consumedEnergy)
+      near(used, electricity, 'electricity in hour ' + i)
+      if (flat.services.heating.suppliedWh > 0 && school.heatingGivenWh > 0) {
+        shared++
+        if (electricity < 0.999 * other) inFrost++
+      }
     }
     expect(shared).toBeGreaterThan(100)
+    expect(inFrost).toBeGreaterThan(5)
   }, 180000)
 })
 
@@ -99,7 +106,7 @@ describe('a heat pump that is not described alike, or does more', () => {
     const of = homesWithTank({ count: 3 }), change = edit => rooms(of, { edit: ({ officeEquipment: own }) => edit(own) })
     await refused(of, change(({ heating }) => { heating.machine.identicalMachines = 1 })).toThrow(/common heat pumps in the same words/)
     await refused(of, change(({ hotWater }) => { hotWater.count = 1 })).toThrow(/describe the same tank/)
-    await refused(of, change(({ heating }) => { heating.emitters = [{ ...radiators, servedAreaRatio: 0.5 }, { kind: 'HEATED_FLOOR', servedAreaRatio: 0.5, ceilingBand: 'BELOW_4', temporalControl: radiators.temporalControl, backLossFraction: 0, circuit }] })).toThrow(/a heated floor beside machines that several uses share/)
+    await refused(of, change(({ heating }) => { heating.backup = { nominalPowerW: 2000 } })).toThrow(/the electric heaters.* behind them/)
     const marked = edit => homesWithTank({ count: 3, edit })
     await refused(marked(study => { delete machineIn(study).servesOtherUses }), rooms(of)).toThrow(/Give servesOtherUses: true/)
     const floors = homesWithFloors()

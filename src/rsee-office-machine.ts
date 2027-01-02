@@ -1,14 +1,17 @@
 // Offices with one machine on outdoor air in a study file: it warms the water of a floor and that of the taps, and cools the floor if the offices are cooled (AMB-415 to AMB-419).
 import type { OfficeHeatedFloor } from './method/simulation/office-dh.js'
-import type { OfficeAirWaterMachine, OfficeFloorCooling, OfficeMachineTank } from './method/simulation/office-one-machine.js'
+import type { OfficeGasBoiler } from './method/simulation/office-boiler.js'
+import type { BoilerAtTank, OfficeAirWaterMachine, OfficeFloorCooling, OfficeMachineTank } from './method/simulation/office-one-machine.js'
 import { coolingProgrammeOf, modeOf, modes } from './rsee-air-units.js'
+import { boilerValues } from './rsee-boiler.js'
 import { circuitOf as coolingCircuitOf, commonPipesOf } from './rsee-cooled-floor.js'
 import { circuitOf } from './rsee-energy.js'
-import { auxiliariesOf, auxiliariesOfCooling, compressorIn, limitsOf, positive, tables, tankControlOf, tanksOf, temporalControlOf, type Reading } from './rsee-equipment.js'
-import { heatingPerformance, sharedPump, waterPerformance } from './rsee-heat-pump.js'
+import { auxiliariesOf, auxiliariesOfCooling, backupControlOf, compressorIn, limitsOf, positive, tables, tankControlOf, tanksOf, temporalControlOf, type Reading } from './rsee-equipment.js'
+import { coolingPump, heatingPerformance, sharedPump, waterPerformance } from './rsee-heat-pump.js'
 import { names, readingOfPlant, waterOf, type NoteOfPlant } from './rsee-office-network.js'
 import { tapsOf } from './rsee-office-water.js'
 import type { Records } from './rsee-records.js'
+import { orderOf, secondOf, secondTankOf } from './rsee-shared-pump.js'
 import { factorOf, sharedPipesOf } from './rsee-shared-plant.js'
 import { generationsBehindTaps, tankValues } from './rsee-tanks.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -17,11 +20,10 @@ export interface OfficeMachine { readonly heating: OfficeAirWaterMachine, readon
 /** A generation with its one tank and the machine that warms it. */
 export interface PlantWithTank { readonly generation: XmlNode, readonly machine: XmlNode, readonly tank: XmlNode }
 interface Plant extends PlantWithTank { readonly floor: XmlNode, readonly cooled: boolean }
-const reversible = 'Source_Ballon_Base_Thermodynamique_Elec_TripleService'
 
 /** Whether it heats rooms and a tank, and can cool if it has to. `Rdim` counts the same machines. */
 function isTheMachine(records: Records, machine: XmlNode, cooled: boolean) {
-  const cools = machine.name === reversible && records.number(machine, 'Sys_Thermo_ts') === 1, heats = machine.name === sharedPump && records.number(machine, 'Sys_Thermo_ds') === 1
+  const cools = machine.name === coolingPump && records.number(machine, 'Sys_Thermo_ts') === 1, heats = machine.name === sharedPump && records.number(machine, 'Sys_Thermo_ds') === 1
   return (cools || (heats && !cooled)) && positive(records.number(machine, 'Rdim')) && Number.isInteger(records.number(machine, 'Rdim'))
 }
 /** How many equal tanks. Machines of one use alone are calculated with one tank (AMB-677). */
@@ -34,10 +36,10 @@ function isOnOutdoorAir(records: Records, generation: XmlNode, machine: XmlNode)
   return !others.length && link !== undefined && records.number(air, 'Index') === link && records.number(air, 'Id_Fl_Amont') === 2 && records.number(air, 'Source_Amont_Air') === 1 && records.off(air, 'Pvent_Gaine')
 }
 
-/** The tank and the machine of a generation that has nothing else but the electric element of the tank. */
-export function plantWithTank(records: Records, generation: XmlNode, cooled: boolean): PlantWithTank | undefined {
+/** The tank and the machine of a generation that has nothing else but the electric element of the tank. With `mayHaveHeaters` the caller reads what stands behind the machine for the rooms. */
+export function plantWithTank(records: Records, generation: XmlNode, cooled: boolean, mayHaveHeaters = false): PlantWithTank | undefined {
   const [tank, ...tanks] = tanksOf(records, generation), sources = records.child(tank, 'Source_Ballon_Base_Collection')?.children ?? [], [machine] = sources
-  if (!tank || tanks.length || sources.length !== 1 || !machine || records.any(generation, 'Generateur_Collection')) return undefined
+  if (!tank || tanks.length || sources.length !== 1 || !machine || (!mayHaveHeaters && records.any(generation, 'Generateur_Collection'))) return undefined
   return isTheMachine(records, machine, cooled) && isPlain(records, tank) && isOnOutdoorAir(records, generation, machine) && records.number(generation, 'Type_Gestion_Chaud_Gen') === 2 ? { generation, machine, tank } : undefined
 }
 
@@ -90,15 +92,32 @@ export function machineOf(reading: Reading, machine: XmlNode): OfficeAirWaterMac
   return { idleRatio, compressor, limits, ...heating, hotWater: { limits: waterLimits, performance } } as unknown as OfficeAirWaterMachine['machine']
 }
 
-/** AMB-417: the tank with its element, and the taps behind it. */
-export function tankOf(reading: Reading, { generation, tank }: PlantWithTank): OfficeMachineTank | undefined {
+/**
+ * AMB-691: the gas boilers behind machines that several uses share, and where they warm the water, in the tank of the machines or in one of their own. Read as for homes (AMB-228 and AMB-283).
+ * 'NONE' without boilers, and undefined when they are not calculated.
+ */
+export function boilersBehind(reading: Reading, { generation, machine, tank }: PlantWithTank): 'NONE' | { readonly boiler: OfficeGasBoiler, readonly atTank: BoilerAtTank } | undefined {
+  const { records } = reading, record = secondOf(records, tank)
+  if (typeof record !== 'object') return 'NONE'
+  const values = boilerValues(records, { generation, record }), control = backupControlOf(reading, tank), apart = records.number(tank, 'Type_prod_stockage') === 2, second = apart ? secondTankOf(records, tank) : undefined
+  if (!records.onCommonPlant || records.any(generation, 'Generateur_Collection') || !values || !control || !orderOf(reading, machine, record) || (apart && !second?.standingLossCoefficient)) return undefined
+  const { zone, sensorZone, relativeHeight: exchangerHeight, programming, hysteresis, heatedFraction } = control
+  return {
+    boiler: { kind: 'NATURAL_GAS_CONDENSING_BOILER', fuel: 'NATURAL_GAS', technology: 'CONDENSING', count: records.number(tank, 'nb_assembl')! * records.number(record, 'Rdim')!, location: records.number(generation, 'Pos_Gen') === 1 ? 'HEATED_VOLUME' : 'UNHEATED', ...values.generator } as unknown as OfficeGasBoiler,
+    atTank: { zone, sensorZone, exchangerHeight, programming, hysteresis, ...(second ? { ownTank: { volumeL: second.volume, loss: lossOf(second), maximumTemperatureC: records.number(tank, 'Theta_Max_appoint') } } : { heatedFraction: heatedFraction.fraction ?? 0.5 }) } as unknown as BoilerAtTank
+  }
+}
+const lossOf = ({ standingLossStatus, standingLossCoefficient }: NonNullable<ReturnType<typeof tankValues>>) => ({ status: standingLossStatus === 'JUSTIFIED' ? 'JUSTIFIED' : 'CERTIFIED', wattsPerKelvin: standingLossCoefficient })
+
+/** AMB-417: the tank with its second heater, and the taps behind it. `boiler`: where boilers warm it. */
+export function tankOf(reading: Reading, { generation, tank }: PlantWithTank, boiler?: BoilerAtTank): OfficeMachineTank | undefined {
   const { records } = reading, [emitter, ...others] = records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS'), [behind] = generationsBehindTaps({ records }), walls = tankValues({ records }, tank)
-  const taps = emitter && !others.length && behind !== undefined && behind === records.number(generation, 'Index') ? tapsOf(records, emitter) : undefined, control = tankControlOf(reading, tank, 'office')
-  if (!taps || !control || !walls?.standingLossCoefficient || ![0, 1].includes(records.number(tank, 'Type_prod_stockage') ?? -1)) return undefined
+  const taps = emitter && !others.length && behind !== undefined && behind === records.number(generation, 'Index') ? tapsOf(records, emitter) : undefined, control = tankControlOf(reading, tank, 'office', boiler !== undefined)
+  if (!taps || !control || !walls?.standingLossCoefficient || !(boiler ? [1, 2] : [0, 1]).includes(records.number(tank, 'Type_prod_stockage') ?? -1)) return undefined
   const { element, relativeHeight: exchangerHeight, controller: { baseSensorZone, ...controller } } = control
   const { zone, sensorZone, relativeHeight, programming, hysteresis, nominalPowerW, heatedFraction } = element ?? {} as NonNullable<typeof element>
   const count = records.number(tank, 'nb_assembl')!
-  return { kind: 'TANK_OF_THE_MACHINE', ...(count > 1 && { count }), volumeL: walls.volume, loss: { status: walls.standingLossStatus === 'JUSTIFIED' ? 'JUSTIFIED' : 'CERTIFIED', wattsPerKelvin: walls.standingLossCoefficient },
+  return { kind: 'TANK_OF_THE_MACHINE', ...(count > 1 && { count }), volumeL: walls.volume, loss: lossOf(walls), ...(boiler && { boiler }),
     maximumTemperatureC: records.amount(tank, 'Theta_Max'), exchangerHeight, controller: { sensorZone: baseSensorZone, ...controller },
     ...(element ? { element: { nominalPowerW, zone, sensorZone, relativeHeight, programming, hysteresis, heatedFraction: heatedFraction.fraction ?? 0.5 } } : {}), ...taps } as unknown as OfficeMachineTank
 }

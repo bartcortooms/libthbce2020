@@ -132,6 +132,33 @@ pub(crate) fn shares_of_pipes(l: &[usize], host: &[usize], area: impl Fn(usize) 
     if all > 0.0 { l.iter().map(|k| (*k, served(*k) / all)).collect() } else { shares_of_floor(l, host, area) }
 }
 
+/// The parts `Rat_eff_ch` of the heating that the pipes to a group, or to a part of one, give it (Eq. 797, p. 520). Eq. 890 (p. 593) counts the floor of the group by them, for the losses of common pipes, and for what a generation uses while nobody asks for heat (Eqs. 990 to 1001, pp. 666 to 669).
+/// The list may be left out: 20 of `flat_building_cep.rs` and 13 of `flat_building_dh.rs`. Each has the number of the group, or of a part of one, as in the lists of the generations (`links`); and `Rat_eff_ch` of its emitters, above 0 and up to 1, the sum if it has several.
+/// A group or a part that is not here has its part of the heat that is asked for, `Rat_eff_ch / (1 - P_per)` in that of all emitters. That is the same if all emitters of the group lose the same part behind them, so only a group with others needs to be here, such as electric heaters
+/// beside a floor that loses heat downwards. The shares of a group are those of all its heating, and add up to 1 with those of what stands beside it, also if some rooms have no emitter (reading rooms-without-heating of `equivalent-emitter-of-a-group`).
+/// Without effect for what a ventilation unit heats. `asked`: the part of the heat asked for of each group and then of each part. It answers the part of the floor of each.
+pub(crate) fn floors(r: &mut Reader, host: &[usize], asked: Vec<f64>) -> R<Vec<f64>> {
+    let mut of = asked.clone();
+    if r.at < r.v.len() {
+        let mut given = vec![false; of.len()];
+        r.many(of.len(), |r| {
+            let (k, part) = (r.index(asked.len() - 1)?, r.num()?);
+            if given[k] || !(part > 0.0 && part <= 1.0 + 1e-9) || asked[k] == 0.0 {
+                return Err("BESIDE: a part of the floor that is not above 0 and up to 1, given twice, or for what gets no heat".into());
+            }
+            (given[k], of[k]) = (true, part);
+            Ok(())
+        })?;
+        for g in 0..host.len() {
+            let parts = || (0..host.len()).filter(|k| host[*k] == g && given[*k]);
+            if parts().map(|k| of[k]).sum::<f64>() > 1.0 + 1e-9 {
+                return Err("BESIDE: the parts of the floor of a group are more than all of it".into());
+            }
+        }
+    }
+    Ok(of)
+}
+
 /// What the losses of a tank and its heaters in the heated volume count for in their group, item 18 of `flat_building_cep.rs` and 12 of `flat_building_dh.rs`. `of`: the place for it in the first equipment of each group, if it has any.
 /// `alone`: for each generation the group that it serves, if that is the only one.
 pub(crate) fn shares_of_losses(r: &mut Reader, mut of: Vec<Option<&mut f64>>, beside: &mut [Beside], generations: &mut [Generation], alone: &[Option<usize>]) -> R<()> {
@@ -359,6 +386,18 @@ mod tests {
         let shares = super::shares_of_pipes(&[0, 1, 2], &host, area, |k| [20.0, 50.0, 30.0][k]);
         for ((k, share), (group, by_hand)) in shares.iter().zip([(0, 0.2), (1, 0.5), (2, 0.3)]) {
             assert!(*k == group && (share - by_hand).abs() < 1e-15);
+        }
+    }
+
+    /// Of two groups the first has half of its heat from a part on another generation, which loses heat behind it: it is asked for 0.625 of 1.125, and serves half of the floor. What is not given stays as it is asked.
+    #[test]
+    fn a_part_of_the_floor_is_not_that_of_the_heat() {
+        let host = [0, 1, 0];
+        let read = |v: &[f64]| super::floors(&mut crate::flat::Reader { v, at: 0 }, &host, vec![0.5 / 1.125, 1.0, 0.625 / 1.125]);
+        assert_eq!(read(&[]).unwrap(), [0.5 / 1.125, 1.0, 0.625 / 1.125]);
+        assert_eq!(read(&[2.0, 0.0, 0.5, 2.0, 0.5]).unwrap(), [0.5, 1.0, 0.5]);
+        for wrong in [&[2.0, 0.0, 0.6, 2.0, 0.5][..], &[1.0, 1.0, 0.0], &[1.0, 1.0, 1.2], &[2.0, 1.0, 0.5, 1.0, 0.5]] {
+            assert!(read(wrong).is_err());
         }
     }
 

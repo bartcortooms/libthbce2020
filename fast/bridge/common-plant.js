@@ -141,16 +141,17 @@ function bufferIn({ bufferTank }, homes) {
   return bufferTank && bufferOf(bufferTank)
 }
 /** A heat pump on outdoor air with a tank, and an electric heater or a boiler for what it cannot give. */
-function pumpParts({ pump, hydraulic }, { thc, group, timePerMachine, ...rules }) {
+function pumpParts({ pump, hydraulic }, { thc, group, timePerMachine, withUses, ...rules }) {
   const { heatPump, storage, heatingBackup: backup, boilerBackup: boiler, tanks = 1 } = pump
-  refuse(pump.bufferTank !== undefined, 'EQUIPMENT', 'a buffer tank for heating in several homes')
   refuse(heatPump.kind !== 'SHARED_AIR_OUTDOOR_WATER', 'EQUIPMENT', 'a heat pump of several homes that does not use outdoor air')
   refuse(storage.position.lossShare !== undefined, 'EQUIPMENT', 'a tank whose loss other homes share')
   const machine = sharedHeatPump(pump, { groupId: group.id, generationId: hydraulic.generationId, emitter: besideWater(thc.emitter) ? lib.hydronicMember(thc.emitter) : thc.emitter, hydraulic }, rules, true)
   // Each of the equal tanks has machines of its own, and only those count together.
   const perTank = timePerMachine ? [9, machine.heating.identicalMachines, tanks] : []
   const heaters = [[1, 2, ...heatingPumpOf(machine)], ...(boiler ? [boilerIn(boiler, rules)] : backupOf(backup))]
-  return { b: storage.position.bufferThermalCoefficient, water: [...perTank, 2, ...warmedTank(storage, lib.prepareIndirectHpStorage(storage), machine, pump.secondary.distributionTemperature, tanks)], heaters: [1, heaters.length, ...heaters.flat()] }
+  return { b: storage.position.bufferThermalCoefficient, water: [...perTank, 2, ...warmedTank(storage, lib.prepareIndirectHpStorage(storage), machine, pump.secondary.distributionTemperature, tanks)], heaters: [1, heaters.length, ...heaters.flat()],
+    // For the water of all uses it is one tank (AMB-692). Several homes alone have none in the library.
+    buffer: bufferIn(pump, withUses ? 1 : 2) }
 }
 /**
  * The numbers of a generation, which is a list of them already or what `generationOf` gives: `networks` with the heating pipes, each with its groups, or none; how its water is controlled; the pipes to ventilation units;
@@ -164,8 +165,10 @@ export function numbersOfGeneration(generation) {
 /** The generations of several uses, with the one that they have in common (`isCommon`) once: each use says the same of its machines, and adds its own pipes (AMB-462). That of homes comes first, and the plant follows their rules. */
 export function onOnePlant(generations) {
   const common = generations.filter(({ isCommon }) => isCommon), [first] = common, of = name => common.flatMap(own => own[name] ?? [])
+  // One whose water only warms the air of a unit has a network without a group, which stands for nobody beside those of other uses.
+  const ofRooms = of('networks').filter(({ places }) => places.length > 0)
   // Without homes a use may have its hot water from it, and the one before not.
-  const { source, heaters } = common.find(({ loops }) => loops.length) ?? first, merged = { ...first, source, heaters, networks: of('networks'), units: of('units'), loops: of('loops') }
+  const { source, heaters } = common.find(({ loops }) => loops.length) ?? first, merged = { ...first, source, heaters, networks: ofRooms.length ? ofRooms : first.networks, units: of('units'), loops: of('loops') }
   return generations.flatMap(own => own === first ? [merged] : own.isCommon ? [] : [own])
 }
 /** The generation, or two when hot water has a substation of its own. `given`: the group that declares it, and the rules for its machine. `withUses`: it serves other uses too. The DH has no connection of the homes, because their seasons stay their own there. */
@@ -206,8 +209,20 @@ export function cooledBy({ heatingInstallation: { cooling: { emitter, programmin
 /** The heat pump as a generation that cools, and its rooms. `place`: its number among those that heat, and `at` among those that cool. */
 export function coolerOf(declared, groups, given, { place, at }) {
   const { heatingInstallation: installation, seasonalNetworkConnections: { connection } } = declared, { cooling } = installation, pump = ownHeatPump(installation, given), both = lib.prepareReversibleWaterMachine(pump, cooling.machine, given.standby)
-  return { machine: [0, ...(cooling.constantWaterC === undefined ? [1, 0] : [0, cooling.constantWaterC]), 0, ...waterCoolingOf(both)],
+  return { machine: { units: [], machine: [...(cooling.constantWaterC === undefined ? [1, 0] : [0, cooling.constantWaterC]), 0, ...waterCoolingOf(both)] },
     rooms: [at, groups.length, ...groups, ...commonOf(cooling.commonPipes, cooling.commonPipes?.bufferFactor ?? 1), connection === 'PERMANENT' ? 1 : 0, 1, place] }
+}
+
+/** The numbers of a generation that only cools: its pipes to ventilation units, and its water and machine. */
+export const numbersOfCooler = ({ units, machine }) => [...list(units), ...machine]
+/**
+ * The same of several uses, whose common heat pump stands in `generations`: the machine once, with the coils and the networks of all (AMB-683). `roomsCooled`: as in `numbersOfBuilding`.
+ * A machine without rooms stands there without a group, so not beside networks.
+ */
+export function coldOnOnePlant(coolers, roomsCooled, generations) {
+  if (coolers.length === 0) return {}
+  const common = generations.findIndex(({ isCommon }) => isCommon), networks = roomsCooled.map(([, ...numbers]) => [0, ...numbers.slice(0, -1), common]), ofRooms = networks.filter(([, groups]) => groups > 0)
+  return { coolers: [{ ...coolers[0], units: coolers.flatMap(({ units }) => units) }], roomsCooled: ofRooms.length ? ofRooms : networks.slice(0, 1) }
 }
 
 /** Electric heaters have no pipes, but behind a generation the engine wants them: without length or pump they lose nothing. The flow is large enough for any heaters. */

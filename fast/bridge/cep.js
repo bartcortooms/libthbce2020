@@ -40,12 +40,13 @@ function officesOf({ input, prepared, office }) {
 /** The library has one rule for the air around a tank in the Cep. The engine has a second one for a tank that only an electric element heats. */
 export const rulesOfCep = prepared => [...withCoolingStart(rulesOfProfile('cep', profileOf(prepared), supportedCep), prepared.building).flatMap(id => id === 'TANK_ROOM_20C' ? [id, 'ELECTRIC_TANK_ROOM_20C'] : [id]), ...readingsOf(prepared),
   ...(rulesHere(prepared).has('STANDBY_OF_COOLING_MODE') ? ['OWN_REST_WHILE_COOLING=closest'] : [])]
-/** AMB-163: with both seasons, a machine that is asked for cold and gives none rests for the heating. */
 /** AMB-300 and AMB-415: the power at rest of a machine that also heats and cools the rooms is that of the hot water only outside both seasons. */
+export const REST_OF_THREE_SERVICES = 'heat-pump-hot-water-before-heating.season-for-hot-water-only=neither-season'
+/** AMB-163: with both seasons, a machine that is asked for cold and gives none rests for the heating. */
 /** AMB-271: the air at a machine for several groups is their mean by what each asks for. */
 const readingsOf = ({ thc, equipment }) => ['heat-pump-in-an-hour.rest-of-a-reversible-machine=heating-unless-it-gives-cold',
   'temperature-of-a-generation.one-shared-network-or-several=one-each', 'demand-and-temperature-for-cooling.one-shared-network-or-several=one-each',
-  ...(onRoomMachine(thc?.thermodynamicWaterHeater) || equipment?.hotWater?.kind === 'TANK_OF_THE_MACHINE' ? ['heat-pump-hot-water-before-heating.season-for-hot-water-only=neither-season'] : [])]
+  ...(onRoomMachine(thc?.thermodynamicWaterHeater) || equipment?.hotWater?.kind === 'TANK_OF_THE_MACHINE' ? [REST_OF_THREE_SERVICES] : [])]
 export const profileOf = ({ thc, equipment }) => thc ? thc.comparisonProfile : lib.officeProfile('cep', equipment.energyProfile)
 /** Those of them that change a product before the year begins. */
 export const rulesHere = prepared => new Set(namesOf('cep', profileOf(prepared)))
@@ -130,10 +131,12 @@ export function contextOf({ building, thc }, rules, group) {
     blownDensity: thc.initialCheckpoint.state.previousSupply?.density,
     heater: sharedSystem || heatingInstallation || gasHeatingInstallation || sharedGasHeatingInstallation ? undefined : generators.heating,
     waterHeater: generators?.ecs, timePerMachine: rules.has('HOT_WATER_TIME_PER_MACHINE'), lossOf2012: rules.has('WOOD_BOILER_LOSS_OF_2012'),
-    ...(rules.has('SMALL_HEAT_PUMP_IN_FROST') ? { frost: 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' } : {}),
+    frost: machineRulesOf(rules).frost,
     ...(rules.has('GAS_HEATER_WITHOUT_DEFAULT_LOSS') ? { defaultLoss: 'OWN_HYPOTHESIS:GAS_HEATER_WITHOUT_DEFAULT_LOSS' } : {}) }
 }
-export const standbyOf = rules => rules.has('STANDBY_OF_COOLING_MODE') ? 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE' : undefined
+/** Our rules for machines on outdoor air: `standby` for the power at rest in cooling, `frost` for small machines at −7 °C. */
+export const machineRulesOf = rules => ({ ...(rules.has('STANDBY_OF_COOLING_MODE') ? { standby: 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE' } : {}),
+  ...(rules.has('SMALL_HEAT_PUMP_IN_FROST') ? { frost: 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' } : {}) })
 
 /** Every number of a house for the Cep, or a refusal. */
 export function numbersOfCep(prepared, climate) {
@@ -146,7 +149,7 @@ export function numbersOfCep(prepared, climate) {
   const context = contextOf(prepared, rules, group)
   const equipment = equipmentOf({ ...thc, sharedHp: thc.sharedSystem }, context), start = startOf(thc.initialCheckpoint)
   return complete([...numbers([0, 0], start.rooms), ...inletsOf(thc.airInlets, group.id), ...emitterOf(thc), ...equipment,
-    ...programmerOf(thc, building.location), ...start.heat, ...coolingOf(thc, standbyOf(rules)), ...panelsOf(thc.photovoltaic, climate, rules),
+    ...programmerOf(thc, building.location), ...start.heat, ...coolingOf(thc, machineRulesOf(rules)), ...panelsOf(thc.photovoltaic, climate, rules),
     // In the year of the energy, only the fans of a group without cooling run (p. 993).
     ...fansOf(thc.cooling === undefined ? thc.ceilingFan : 'NONE')])
 }

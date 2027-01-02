@@ -74,7 +74,7 @@ describe('the power at rest in cooling, with the rule for official results (AMB-
   const rule = 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE', own = { idleRatio: { status: 'CERTIFIED', ratio: 0.03 } }
   const product = (entered = {}, id = 'a', part = 1) => { const { cooling, ...rest } = machine(id, 4000 * part, 6000 * part); return { ...rest, cooling: { ...cooling, ...entered } } }
   const at = { endHour: 1, outdoorAirC: 35, heatingIndoorAirC: 27, coolingIndoorAirC: 27, heatingRequestIncludingCarry: 0, coolingRequestIncludingCarry: 0 }
-  const hour = (declared, hypothesis, seasonType, coolingRequestIncludingCarry = 0) => calculateAirToAirGroupHour(prepareAirToAirGroup(declared, hypothesis), { ...at, seasonType, coolingRequestIncludingCarry })
+  const hour = (declared, hypothesis, seasonType, coolingRequestIncludingCarry = 0) => calculateAirToAirGroupHour(prepareAirToAirGroup(declared, { standby: hypothesis }), { ...at, seasonType, coolingRequestIncludingCarry })
 
   it.each([['as published', {}, undefined, 10], ['as published beside an entered share', own, undefined, 10], ['by default', {}, rule, 20], ['with an entered share', own, rule, 60]])('is that of its mode, %s', (_, entered, hypothesis, watts) => {
     const used = (...request) => { const { heating, cooling } = hour(generator(product(entered)), hypothesis, ...request); return [heating.consumedEnergy, cooling.consumedEnergy] }
@@ -90,7 +90,7 @@ describe('the power at rest in cooling, with the rule for official results (AMB-
     const both = generator(product(own, 'a', 0.25), product({}, 'b', 0.75))
     expect(hour(both, rule, 'COOLING').cooling.consumedEnergy).toBeCloseTo(0.25 * 60 + 0.75 * 20, 9)
     const apart = prepareAirGenerations({ ...generator(product(own, 'a', 0.25)), share: { heating: 0.25, cooling: 0.25 },
-      otherGenerations: [{ ...product({}, 'b', 0.75), generationId: 'second', share: { heating: 0.75, cooling: 0.75 } }] }, rule)
+      otherGenerations: [{ ...product({}, 'b', 0.75), generationId: 'second', share: { heating: 0.75, cooling: 0.75 } }] }, { standby: rule })
     expect(apart.generations.map(({ machines }) => machines.machines[0].machine.cooling.idlePowerPerMachine)).toEqual([expect.closeTo(15, 9), expect.closeTo(15, 9)])
   })
 

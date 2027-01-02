@@ -5,6 +5,7 @@ import { recall } from './worker.ts'
 import { firstOf, gathered, itself, newId, settled } from './variants.ts'
 import type { Study } from './studies.ts'
 import type { House } from './types.ts'
+import { isOffices } from './house-kind.ts'
 
 export const onScreen = () => state.houses.find(house => house.id === state.house)!
 /** The houses as they stand now. A change counts from the moment it is made. */
@@ -173,7 +174,10 @@ export function removeHouse(id: number) {
 function leaveOut(house: House) {
   state.houses = park().filter(({ id }) => id !== house.id)
   state.removed = [{ house: { ...house, run: undefined }, when: Date.now() }, ...state.removed]
-  if (house.id === state.house) put(state.houses.find(({ id }) => !id)!)
+  if (house.id !== state.house) return
+  // To the example, or to the offices where the visitor came from them.
+  const last = state.houses.reduce((last, item) => ((item.used ?? 0) > (last.used ?? 0) ? item : last))
+  put(isOffices(last.inputs) ? last : state.houses.find(({ id }) => !id)!)
 }
 /** Puts a house back that was removed some time ago, and shows it. */
 export function putBack(id: number) {

@@ -224,6 +224,9 @@ rules! {
     /// Equal heat pumps of a generation that heat rooms and warm tanks: Eq. 1293 (p. 813) gives the heating what hot water leaves of the hour of each. `closest`: that time counts as many times as there are machines for each tank, `Generation::machines_for_a_tank`.
     /// A machine of one home has that number in its own input, `counted`, without this rule.
     water_time: WaterTime = "HOT_WATER_TIME_PER_MACHINE" { Published = "published", Closest = "closest" }
+    /// Tables 151 and 154 (pp. 763 and 766), a heat pump on outdoor air that heats rooms: without a measured COP at -7 °C outdoors it has 0.50 of that at 7 °C, or 0.60 above 100 kW. `closest`: 0.60 for every size, in the energy use alone. Hot water keeps its 0.50.
+    /// Only the calculation of a house (`house.rs`) fills such a table. The flat lists and those of buildings have every cell of it, for the rooms and for the coils of ventilation units: whoever writes them fills it by this rule for the energy use and without it for the summer comfort. There the rule has no effect.
+    small_pump_in_frost: SmallPumpInFrost = "SMALL_HEAT_PUMP_IN_FROST" { Published = "published", Closest = "closest" }
     /// `closest`: `Tank::in_steps_of_the_second`, for two tanks one behind the other.
     draw_steps: DrawSteps = "DRAW_BY_THE_SECOND_TANK" { Published = "published", Closest = "closest" }
     /// `closest`: `Plate::hour_by_what_is_owed`, for a tank with an exchanger beside it. For the water of the heat pump of such a tank before a second heater, the heat of its table in the hour before counts, without its limits of use.

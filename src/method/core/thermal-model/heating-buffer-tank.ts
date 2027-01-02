@@ -7,6 +7,7 @@ import { celsius, celsiusToKelvin, kelvinToCelsius, kelvin, watts, wattHours, ty
 import { scenarioTime } from '../calendar/conventional-calendar.js';
 import { recordDiagnostic } from '../../validation/invariants/invariant-violation-log.js';
 import type { SharedHpGroupHydraulicCircuit } from './underfloor-hydraulic-hour.js';
+import type { WaterAtTank } from './zones-on-one-plant.js';
 import { hotWaterLitres, type DhStorageTemperatures, type HotWaterLitres } from './dh-joule-storage.js';
 import { countUndersizedHours } from '../generation/undersized-hours.js';
 import { programmingAllows, resolveIndirectHpStandingLoss, type IndirectHpStorageSystem, type StandingLossDeclaration } from './dh-indirect-hp-storage.js';
@@ -168,7 +169,7 @@ export const recoveredFromBufferTank = (checkpoint: { readonly buffer?: HeatingB
 interface PlantWithBufferTank {
   readonly bufferTank?: HeatingBufferTank;
   readonly storage: Pick<IndirectHpStorageSystem, 'position'>;
-  readonly heatingBackup?: unknown; readonly boilerBackup?: unknown; readonly unlikeHomes?: unknown; readonly homes?: number; readonly tanks?: number;
+  readonly heatingBackup?: unknown; readonly boilerBackup?: unknown; readonly unlikeHomes?: unknown; readonly homes?: number; readonly tanks?: number; readonly servesOtherUses?: true;
 }
 /** What a buffer tank cannot stand beside, with the field that says so. */
 export function bufferTankIssue(plant: PlantWithBufferTank): { readonly at: string; readonly message: string } | undefined {
@@ -176,7 +177,7 @@ export function bufferTankIssue(plant: PlantWithBufferTank): { readonly at: stri
   if (tank === undefined) return undefined;
   const refused = (['heatingBackup', 'boilerBackup', 'unlikeHomes'] as const).find(key => plant[key] !== undefined);
   if (refused !== undefined) return { at: refused, message: 'A buffer tank for heating is calculated behind a heat pump that is the only heater of the rooms. Leave out the second heater or the buffer tank.' };
-  if ((plant.homes ?? 1) !== 1 || (plant.tanks ?? 1) !== 1) return { at: 'bufferTank', message: 'A buffer tank for heating is calculated for the heat pump of one house.' };
+  if (!plant.servesOtherUses && ((plant.homes ?? 1) !== 1 || (plant.tanks ?? 1) !== 1)) return { at: 'bufferTank', message: 'A buffer tank for heating is calculated for the heat pump of one house, or for one that also serves other uses (AMB-692).' };
   const b = ({ position }: { position?: { kind: string; bufferThermalCoefficient?: number } }) => position?.kind === 'OUTSIDE_HEATED_VOLUME' ? position.bufferThermalCoefficient : 'inside';
   if (b(tank) !== b(storage)) return { at: 'bufferTank.position', message: 'The buffer tank and the hot water tank stand where the heat pump stands (Annexe III p. 1156), so their position is the same.' };
   return undefined;
@@ -193,6 +194,25 @@ export function prepareBufferTankOf(plant: PlantWithBufferTank, circuit: SharedH
   if (plant.bufferTank === undefined) return undefined;
   if (circuit === undefined) throw new Error(`${LABEL} requires the heating circuit behind it.`);
   return prepareHeatingBufferTank(plant.bufferTank, highestDepartureOf(circuit));
+}
+
+/** AMB-692: a buffer tank for several uses, with its state from hour to hour. All of them draw from it together. */
+export function prepareCommonBufferTank(tank: HeatingBufferTank, highestDepartureC: number) {
+  const prepared = prepareHeatingBufferTank(tank, highestDepartureC);
+  let previous: HeatingBufferState | undefined;
+  return {
+    start(ambient: Kelvin) { previous = prepared.initialState(ambient); return previous.recoveredForNextHour; },
+    ask(hour: Omit<HeatingBufferHourInput, 'previous' | 'water'> & { readonly water: WaterAtTank }) {
+      const plan = prepared.plan({ ...hour, previous: previous!, water: hour.water.flowM3PerHour > 0 ? hour.water : undefined });
+      return { chargeRequestWh: plan.chargeRequestWh, operatingWaterC: plan.operatingWaterC,
+        finish(suppliedWh: number, restarting: boolean) { const { state, hour: done } = prepared.finish(plan, suppliedWh, restarting); previous = state; return { ...done, recovered: state.recoveredForNextHour }; } };
+    }
+  };
+}
+/** What one home or one use has of the hour of that tank: what it asks decides on the heat, and its floor area on what the tank loses among the rooms (Eqs. 996, 998 and 2362). */
+export function partOfBufferTank({ state, hour }: { readonly state: HeatingBufferState; readonly hour: HeatingBufferHour }, parts: { readonly heating: number; readonly area: number }) {
+  const { convective, radiative } = state.recoveredForNextHour, scaled = Object.fromEntries(Object.entries(hour).map(([key, value]) => [key, /Wh$|Litres$/.test(key) ? value * parts.heating : value])) as unknown as HeatingBufferHour;
+  return { state: Object.freeze({ ...state, recoveredForNextHour: Object.freeze({ convective: watts(convective * parts.area), radiative: watts(radiative * parts.area) }) }), hour: Object.freeze(scaled) };
 }
 
 /** What the method says when a tank keeps the rooms waiting, and what it means here. It comes once for each such period. */

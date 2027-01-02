@@ -7,6 +7,7 @@ import { prepareIntegratedTankJouleBackup, type IntegratedTankJouleBackup } from
 import { prepareTankBoilerBackup, type TankBackupHeat, type TankBoilerBackup } from './tank-boiler-backup.js';
 import { INDIRECT_HP_ECS_SETPOINT_C, INITIAL_WATER_C, SHARED_LABEL, WATER_HEAT_CAPACITY, ZONES, recoveredLossShare, storageChecks, withoutRounding } from './tank-checks.js';
 import { askedOfHeatingWater, loopAfterDraws, passThroughExchanger, plateExchangerHour, type LastDraw, type PreparedPlateExchanger, type TankExchangerByWhatIsOwed } from './heating-water-tank.js';
+import { airAroundGenerationC } from './tank-place.js';
 import { prepareTwoTanks, type DrawByTheSecondTank, type SecondTank } from './two-tanks.js';
 import { scenarioTime } from '../calendar/conventional-calendar.js';
 import { type Celsius, type Kelvin, type WattHours, type Watts, type WattsPerKelvin,
@@ -232,14 +233,14 @@ const { finite, nonnegative } = storageChecks(SHARED_LABEL);
 
 /** ✅ §8.17.3.5.8 and §9.14.3.1.3. Th-D heating flag comes from AMB-060's scoped effective-hour bridge. */
 export function indirectHpStorageAmbient(system: IndirectHpStorageSystem, flags: {
-  readonly heatingAuthorized: boolean; readonly coolingAuthorized: false; readonly outdoorAirC: Celsius;
+  readonly heatingAuthorized: boolean; readonly coolingAuthorized: boolean; readonly outdoorAirC: Celsius;
 }): Kelvin {
-  if (!system || !system.position || typeof flags?.heatingAuthorized !== 'boolean' || flags.coolingAuthorized !== false) {
+  if (!system || !system.position || typeof flags?.heatingAuthorized !== 'boolean' || typeof flags.coolingAuthorized !== 'boolean') {
     throw new Error('Indirect HP storage ambient requires actual generation position and heating/cooling flags.');
   }
   celsius(flags.outdoorAirC);
   finite(flags.outdoorAirC, 'outdoor air');
-  const seasonalIndoor = flags.heatingAuthorized ? 20 : 23;
+  const seasonalIndoor = airAroundGenerationC({ heating: flags.heatingAuthorized, cooling: flags.coolingAuthorized });
   if (system.position.kind === 'HEATED_VOLUME') return celsiusToKelvin(celsius(seasonalIndoor));
   if (system.position.kind !== 'OUTSIDE_HEATED_VOLUME') throw new Error('Indirect HP storage requires actual generation position.');
   const b = system.position.bufferThermalCoefficient;

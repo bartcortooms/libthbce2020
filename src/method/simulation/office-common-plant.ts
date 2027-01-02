@@ -14,7 +14,7 @@ import { askTogether, AT_REST, type PlantRequest, type ZoneOnPlant } from '../co
 import type { ThermalGroup } from '../core/types.js';
 import { celsius, celsiusToKelvin, wattHours, watts, type Kelvin } from '../utils/units.js';
 import { fuelOf, isOfBoiler, prepareDrawsFromBoiler, type OfficeBoilerHeating } from './office-boiler.js';
-import type { OfficeAirWaterCircuits } from './office-circuits.js';
+import type { NeedOfRooms, OfficeAirWaterCircuits } from './office-circuits.js';
 import type { CommonPumps } from './office-common-pumps.js';
 import type { OfficeHeatedFloor, OfficeHeatingEmitter } from './office-dh.js';
 import { prepareWarmCircuits, type OfficeNetworkHeating } from './office-heat-network.js';
@@ -51,7 +51,8 @@ export interface HourOnPlant {
   readonly climate: WeatherData;
   /** The air of the rooms, in the mean of the hour and at its end. */
   readonly air: { readonly mean: Kelvin; readonly end: Kelvin };
-  readonly need: WarmWaterNeed & { readonly authorized: boolean };
+  /** With all of `OfficeHeatingNeed` in the year of the energy. In that of DH nothing cools and no fan counts, and `arriving` is absent. */
+  readonly need: WarmWaterNeed & { readonly authorized: boolean; readonly arriving?: never } | NeedOfRooms;
   readonly water: OfficeHotWaterState | undefined;
 }
 export interface ServedByPlant { readonly heat: OfficeHeatingHour; /** Absent when something else makes the hot water. */ readonly drawn?: OfficeHotWaterHour }

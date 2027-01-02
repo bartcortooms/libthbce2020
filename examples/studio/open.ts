@@ -1,5 +1,6 @@
 // « Ouvrir »: a file becomes one more open house. It is chosen in the sheet or dropped anywhere on the page. What it
 // holds is recognised, and when it cannot be opened the sheet says why and what to do.
+import { isOffices } from './house-kind.ts'
 import { el } from './dom.ts'
 import { useLayoutEffect } from 'preact/hooks'
 import { h, show, named } from './live.ts'
@@ -450,7 +451,10 @@ export function restoreFromLink() {
     if (!study) return false
     // The sender chose the language of a link.
     setLanguage(study.language)
-    enter({ made: savedHouse(L('La maison du lien', 'The house of the link'), 'link', study), view: viewOf(study) })
+    const name = isOffices(study.current)
+      ? L('Les bureaux du lien', 'The offices of the link')
+      : L('La maison du lien', 'The house of the link')
+    enter({ made: savedHouse(name, 'link', study), view: viewOf(study) })
     emit('language')
     return true
   } catch (error) {

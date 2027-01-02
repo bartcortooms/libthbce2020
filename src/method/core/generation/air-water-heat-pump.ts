@@ -2,7 +2,7 @@ import { type Celsius, type Watts, type WattHours, hours, wattHours, watts } fro
 import {
   type HeatingMatrixSpec, type IdleRatioInput, type CompressorControl, type MeasuredPerformanceStatus,
   type PerformanceCellProvenance, type SourceCompleteMeasuredHeatingPerformance, type HeatingPerformanceCompletion, prepareAirWaterHeatingMatrix, prepareHeatingControl, validateOperatingLimits,
-  calculateHeatingHourCore, pivotCell, type PreparedAirWaterHeatingMatrix,
+  calculateHeatingHourCore, matrixInFrost, pivotCell, type PreparedAirWaterHeatingMatrix, type SmallHeatPumpInFrost,
 } from './heating-thermodynamic-matrix.js';
 
 export type { MeasuredPerformanceStatus, PerformanceCellProvenance, IdleRatioInput, CompressorControl }
@@ -48,10 +48,7 @@ export const AIR_WATER_HEATING_MATRIX: HeatingMatrixSpec = Object.freeze({
   }),
 });
 
-/** Our own hypothesis, for a comparison only: the share of Table 151 for machines of 100 kW and more also holds for smaller ones. */
-export type SmallHeatPumpInFrost = 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST';
-const FROST_MATRIX: HeatingMatrixSpec = Object.freeze({ ...AIR_WATER_HEATING_MATRIX,
-  defaults: Object.freeze({ ...AIR_WATER_HEATING_MATRIX.defaults, copUpstream: [.60 * .80, .60, .80, 1, 1.25] }) });
+const FROST_MATRIX = matrixInFrost(AIR_WATER_HEATING_MATRIX);
 
 export type HeatingOperatingLimits =
   | { readonly selector: 'NONE';
@@ -98,7 +95,7 @@ export interface AirWaterHeatPumpSparseMeasuredProduct extends Pick<AirWaterHeat
   readonly performance: SourceCompleteMeasuredHeatingPerformance;
 }
 export type AirWaterHeatPumpInput = AirWaterHeatPumpProduct | AirWaterHeatPumpConventionalProduct | AirWaterHeatPumpSparseMeasuredProduct;
-export type { SourceCompleteMeasuredHeatingPerformance, HeatingPerformanceCompletion } from './heating-thermodynamic-matrix.js';
+export type { SourceCompleteMeasuredHeatingPerformance, HeatingPerformanceCompletion, SmallHeatPumpInFrost } from './heating-thermodynamic-matrix.js';
 
 export interface PreparedAirWaterHeatPump extends Omit<AirWaterHeatPumpProduct, 'performanceStatus' | 'kind'> {
   readonly [preparedBrand]: true;

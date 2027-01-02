@@ -54,6 +54,12 @@ function called(house: House): Record<'name' | 'short' | 'back', string> {
       L('Les bureaux', 'The offices'),
       L('Revenir aux bureaux', 'Back to the offices')
     )
+  if (origin === 'link' && isOffices(house.inputs))
+    return as(
+      house.name,
+      L('Bureaux du lien', 'Offices of the link'),
+      L('Revenir aux bureaux du lien', 'Back to the offices of the link')
+    )
   if (origin === 'link')
     return as(
       house.name,
@@ -101,7 +107,7 @@ export function natureOf(house: House) {
         : isDescribed(inputs)
           ? measureOf(inputs) + (isEstimate(inputs) ? ' · ' + assumedWords(inputs) : '')
           : isOffices(inputs)
-            ? L('Bureaux, ', 'Offices, ') + officesIn(inputs)
+            ? (house.origin === 'offices' && !house.given ? '' : L('Bureaux, ', 'Offices, ')) + officesIn(inputs)
             : houses().find(([id]) => id === inputs.example)![1] + L(' à ', ' in ') + cityOf(inputs.zone)
   return (
     what +

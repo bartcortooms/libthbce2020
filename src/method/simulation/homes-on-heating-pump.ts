@@ -6,7 +6,7 @@ import { calculateAirWaterHeatPumpHour, type AirWaterHeatPumpHourRequest, type P
 import { reversibleWaterHour, type PreparedReversibleWaterMachine } from '../core/generation/reversible-water-machine.js';
 import { calculateSharedHpJouleHeatingBackupHour, type prepareSharedHpJouleHeatingBackup } from '../core/generation/shared-hp-joule-heating-backup.js';
 import { demandShare, idleOf, type OthersCarry, type PlantBeside } from '../core/thermal-model/zones-on-one-plant.js';
-import type { ThermodynamicSeasonType } from '../core/generation/air-to-air-cooling.js';
+import { seasonTypeOf } from './common-pump-that-cools.js';
 import type { CoolingAsked } from './cooling-with-water.js';
 import { askedOfHeatPump, energies } from './homes-on-heat-pump.js';
 
@@ -23,14 +23,12 @@ interface HeatingPlant {
   readonly homes: number;
 }
 /** AMB-351: the same machine as it cools, with what all homes ask of it in this hour. */
-export interface PumpThatCools { readonly machine: PreparedReversibleWaterMachine; readonly asked: CoolingAsked }
-const seasonOf = (heating: boolean, cooling: boolean): ThermodynamicSeasonType => heating ? cooling ? 'MIXED' : 'HEATING' : cooling ? 'COOLING' : 'MID';
-
+export interface PumpThatCools { readonly machine: PreparedReversibleWaterMachine; readonly asked: Pick<CoolingAsked, 'requestedWh' | 'waterC' | 'authorized'> }
 
 export function heatingPumpOfHomesHour({ pump, backup, homes }: HeatingPlant, { freshWh, restarting, ...request }: HeatingPumpRequest, beside?: PlantBeside, cools?: PumpThatCools) {
   const equal = homes === 1 ? undefined : { heating: 1 / homes, ecs: 1 / homes, area: 1 / homes };
   const asked = askedOfHeatPump({ heatingFreshWh: freshWh, heatingWh: request.requestedEnergyIncludingCarry, hotWaterWh: 0 }, homes, equal, beside);
-  const both = cools === undefined ? undefined : reversibleWaterHour(cools.machine, { endHour: request.endHour, seasonType: seasonOf(request.authorized, cools.asked.authorized),
+  const both = cools === undefined ? undefined : reversibleWaterHour(cools.machine, { endHour: request.endHour, seasonType: seasonTypeOf(request.authorized, cools.asked.authorized),
     outdoorAirC: request.outdoorAirC, heatingWh: asked.heatingWh, heatingWaterC: request.operatingWaterC, coolingWh: cools.asked.requestedWh, coolingWaterC: cools.asked.waterC });
   const whole = both?.heating ?? calculateAirWaterHeatPumpHour(pump, { ...request, requestedEnergyIncludingCarry: asked.heatingWh });
   const second = backup === undefined ? undefined

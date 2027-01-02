@@ -72,10 +72,10 @@ function besideWater(plant: Plant): number {
   if (isHeatingPump(plant)) return plant.installation.electricEmitter?.servedAreaRatio ?? 0
   return isPump(plant) && 'electric' in plant.emitter ? plant.emitter.electric.servedAreaRatio : 0
 }
-/** What the networks of homes serve: the rooms that are not left to electric heaters (Annexe III Eq. 890, p. 593), and the taps. */
+/** What the networks of homes serve: the rooms that are not left to electric heaters (Annexe III Eq. 890, p. 593), the taps, and the rooms that the plant cools. */
 export function networksOfHomes(study: StudyDeclaration, areaM2: number): FloorOfNetworks {
   const plant = study.installation.components.find(isPlant)
-  return { heatingM2: areaM2 * (1 - (plant ? besideWater(plant) : 0)), hotWaterM2: areaM2 }
+  return { heatingM2: areaM2 * (1 - (plant ? besideWater(plant) : 0)), hotWaterM2: areaM2, ...(plant?.kind === COOLING_PUMP && coolingGenerationsOf(study).length > 0 && { coolingM2: areaM2 }) }
 }
 const generationOf = (plant: Plant) => isPump(plant) ? plant.system.heatPump.generationId : plant.installation.generator.generationId
 
@@ -149,7 +149,7 @@ export function homesOnPlant({ installation }: StudyDeclaration): number | undef
 export function checkPlant(declarations: readonly StudyDeclaration[], homes: number, { pathOf, all, together, buildings }: Sharers): void {
   const at = declarations.map(plantOf), plants = declarations.map(({ installation }, i) => installation.components[at[i]!] as Plant), name = NAMES[plants[0]!.kind]
   const [first, ...others] = plants.map(sharedPartsOf) as [ReturnType<typeof sharedPartsOf>], where = (i: number) => `${pathOf(i)}.installation.components[${at[i]}]`
-  plants.forEach((plant, i) => check(!isPump(plant) || plant.system.bufferTank === undefined, `${where(i)}.system.bufferTank`, 'A buffer tank for heating is calculated for the heat pump of one house, not for a common one.'))
+  plants.forEach((plant, i) => check(!isPump(plant) || plant.system.bufferTank === undefined || plants.length === 1, `${where(i)}.system.bufferTank`, 'A buffer tank for heating is calculated for the heat pump of one house, not for a common one.'))
   check(first.homes[1] === homes, `${where(0)}.${first.homes[0]}`, `${together} have ${homes} flats. Give this number for their common ${name}.`)
   others.forEach((other: ReturnType<typeof sharedPartsOf>, k) => {
     const words: Record<string, unknown> = other.words

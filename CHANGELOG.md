@@ -2,6 +2,29 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.28.0
+
+Five things change for declarations and study files that 0.27.2 accepts. The rest gives a result for the first time.
+
+### Calculated results
+
+- **Small heat pumps on outdoor air at −7 °C, closest to official results,** in the Cep. A machine below 100 kW without a measured value there has 0.60 of its COP at 7 °C, where the text has 0.50. Homes with a machine on water and no measured value at all had this already. Now it also holds for machines on air, for machines measured at other temperatures only, and in offices and other uses. The Cep of the offices and the building of higher education that we have with such a machine falls by up to 1.2 %. In two of them the electricity for heating was 3 and 6 % too high, and comes within 2 % of the file. The homes that we have with such a machine fall by up to 0.5 %. (`SMALL_HEAT_PUMP_IN_FROST`, AMB-720) The Cep of the house that the Atelier opens with goes from 38.0 to 37.7, and that of its offices from 68.6 to 68.3.
+- **Offices and other uses without beds whose ventilation unit heats the rooms by their need, on a heat pump that also serves another use.** In an hour after one in which the heat pump could not give all heat, to these rooms or to another use, the unit now works for the whole hour, as it does with a heat pump of its own (Tableau 61, Figure 72 and Eq. 588). In six invented buildings the Cep of a school with such a unit rises by 0.3 to 4.0 %, nearly all of it for the fans. DH does not change, and none of our studies has such a unit. (AMB-683)
+- **Overhangs and side fins on the walls of a study file** now shade those walls, as Annexe III §3.2.3.11 says. The import left them out and said so. Of the studies that we searched, one has them: its DH falls by 1.1 %, and its Bbio and Cep change by less than 0.1 %. Those of roofs and thermal bridges are still left out. (AMB-721)
+- **Offices and other uses without beds whose radiators serve less than the whole floor, on a heat pump that also serves another use.** In hours in which nobody asks for heat, each use pays for the heat pump by the floor of its networks. The part of the radiators is now divided by the sum of the parts of all emitters, as Eq. 797 says. In three invented buildings with radiators for 70 % of a school, the Cep of the school rises by 0.3 to 1.9 % and that of the flats above it falls by 0.4 to 1.1 %. Where the parts add up to 1, and in DH, nothing changes. (AMB-683)
+- **Offices and other uses without beds with fan coils that only heat or only cool, beside other emitters, on heat pumps that heat and cool.** The fan of such a fan coil now goes by what the fan coil gives itself, as Eq. 812 says, and no longer by the cold or the heat that the other emitters give. It can only use less, and only in hours with both seasons open and a need above 20 Wh/m². In an invented school with a heat pump of its own the Cep does not change, and in one below flats it falls by 0.01 %. (AMB-424)
+
+### Declarations and interface
+
+- **A heat pump for several uses may also cool,** such as one that heats flats and heats and cools the offices below them, in DH and Cep. In each hour it makes hot water first, then cold, and heats only when nobody asks for cold. Each use pays by what it asks. In a declaration the cooled uses have `cooling` beside `sharedAs`, and homes with floors a `REVERSIBLE_AIR_WATER_HEAT_PUMP` with `servesOtherUses`. A study file with such a machine is read. No study with one has been compared. (AMB-683)
+- **Fan coils, heated floors and electric heaters in offices and other uses without beds on a heat pump of several uses.** They were refused beside such a heat pump. (AMB-683)
+- **Electric heaters behind a heat pump of several uses,** in DH and Cep, in a declaration and from a study file. They give all uses what the heat pump leaves, and rest while one of them restarts. In a study file of offices they are now also read behind heat pumps that warm a tank. (AMB-690)
+- **Gas boilers behind a heat pump of several uses,** in DH and Cep, in a declaration and from a study file. They warm what the heat pump leaves of the common tank, or a second tank, and then the rooms of all uses. Each use has the gas for its part. Behind heat pumps that also cool, both kinds heat while the heat pumps cool. (AMB-691)
+- **A buffer tank for heating behind a heat pump of several uses,** in DH and Cep, in a declaration. It takes the water of all their networks. (AMB-692)
+- **Homes whose heat pump has the record of one that can also cool, with a tank,** are read from a study file when the homes are not cooled. (AMB-683)
+- **Offices without taps on a heat pump whose tank serves the homes above them, in a study file,** have a Cep. The import gave the offices a tank mode without a tank, and the calculation refused it.
+- **The fast calculation has the fan coils, floors and electric heaters on a heat pump of several uses, and its cooling.** Second heaters may stand beside the cooling, the uses may share a buffer tank, and uses without homes may have gas boilers. (AMB-683, AMB-690 to AMB-692)
+
 ## 0.27.2
 
 No result of the library changes.
