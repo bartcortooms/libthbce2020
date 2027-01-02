@@ -10,6 +10,7 @@ import { byUse, uses } from './curves.ts'
 import { annual, sourceOf, useNames } from './energy.ts'
 import { hasLift } from './home-words.ts'
 import { allowanceFrom, asOne, digits, figuresOf, incomparable, names, tooLowWords } from './figures.ts'
+import { hasWeek } from './week.ts'
 import { hasChanges } from './each-change-door.ts'
 import { isNarrow, phone } from './screen.ts'
 import { toView } from './view.ts'
@@ -278,6 +279,13 @@ const toNumbers = () =>
           L('Voir le calcul', 'See the calculation')
         ),
         // A phone has no room for the switch over its picture.
+        phone() && hasWeek()
+          ? h(
+              'button.link.toWeek',
+              { type: 'button', onclick: () => toView('week') },
+              L('Voir la semaine', 'See the week')
+            )
+          : null,
         phone() && hasChanges()
           ? h(
               'button.link.toChanges',

@@ -6,11 +6,13 @@ import { hasChanges } from './each-change-door.ts'
 import { L } from './i18n.ts'
 import { phone } from './screen.ts'
 import { go, state } from './store.ts'
+import { hasWeek } from './week.ts'
 import { hasTabs } from './variant-bar.ts'
 import type { View } from './types.ts'
 
 export function toView(view: View['view']) {
-  go({ view, comparing: false, sheet: '' })
+  // A week stands for the year, and not for the days or the hour on screen.
+  go({ view, comparing: false, sheet: '', ...(view === 'week' ? { near: 0 as const } : {}) })
   // From under a picture, or from far down a table, to the start of the other.
   queueMicrotask(() => {
     const { top } = el('stage').getBoundingClientRect()
@@ -36,11 +38,12 @@ export const viewSwitch = () =>
     (
       [
         ['image', L('L’image', 'Picture')],
+        ['week', L('La semaine', 'The week')],
         ['calc', L('Le calcul', 'Calculation')],
         ['changes', L('Les changements', 'Changes')]
       ] as const
     )
-      .filter(([view]) => view !== 'changes' || hasChanges())
+      .filter(([view]) => (view !== 'changes' || hasChanges()) && (view !== 'week' || hasWeek()))
       .map(([view, words]) =>
         h(
           'button',

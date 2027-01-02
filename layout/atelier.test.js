@@ -302,6 +302,22 @@ describe('The page draws everything', () => {
           await page.locator('#tab-' + figure).click()
           await sound(page, 'offices, ' + figure)
           expect(await page.locator('#image').innerText()).not.toMatch(/maison|logement|house|home/i)
+          await page.locator('[data-key="view-week"]:visible, .toWeek:visible').first().click()
+          await sound(page, 'a week of offices, ' + figure)
+          expect(await page.locator('.week').count()).toBe(figure === 'dh' ? 1 : 2)
+          await view(page, 'image')
+        }
+        if (!isPhone(size[0])) {
+          // The longest name of a variant gives way to the switch of the picture.
+          await page.locator('#tab-bbio').click()
+          await choose(page, 'blinds', 2)
+          const [tabs, switches] = await page.evaluate(() =>
+            ['.variants > .another', '.stageSwitches'].map(selector => {
+              const { right, bottom, left, top } = document.querySelector(selector).getBoundingClientRect()
+              return { right, bottom, left, top }
+            })
+          )
+          expect(tabs.right <= switches.left || tabs.bottom <= switches.top).toBe(true)
         }
         const offices = await figures()
         await page.reload()

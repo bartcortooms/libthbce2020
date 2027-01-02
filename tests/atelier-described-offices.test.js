@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs'
 import { beforeAll, expect, it, vi } from 'vitest'
 import { declare, defaults, firstOffices } from '../examples/studio/model.ts'
 import { choices, settingsOf } from '../examples/studio/options.ts'
-import { adopt, show } from '../examples/studio/house-list.ts'
+import { adopt, removeHouse, show } from '../examples/studio/house-list.ts'
+import { nameOf } from '../examples/studio/houses.ts'
 import { begin } from '../examples/studio/history.ts'
 import { attempt, firstHouse, state } from '../examples/studio/store.ts'
 import { listen } from '../examples/studio/worker.ts'
@@ -79,6 +80,11 @@ it('keeps the offices and their variants beside the house, in a file and in a li
   expect(JSON.parse(fileText()).current).not.toHaveProperty('blinds')
   show(offices)
   expect(state.inputs.blinds).toBe('auto')
+  // A link brings them under a name of their own, and without it the page goes back to what was on screen before.
+  adopt({ origin: 'link', name: 'Les bureaux du lien', content: 'link', inputs: firstOffices, files: {} })
+  expect(nameOf(state.houses.find(({ id }) => id === state.house))).toBe('Les bureaux du lien')
+  removeHouse(state.house)
+  expect(state.house).toBe(offices)
   const file = JSON.parse(fileText())
   expect(() => readStudy({ ...file, current: { ...file.current, blinds: 'curtain' } }, false)).toThrow(/Stores/)
 })

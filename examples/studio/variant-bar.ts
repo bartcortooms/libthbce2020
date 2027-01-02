@@ -134,6 +134,8 @@ export function fitTabs() {
     items = [...rest.querySelectorAll<HTMLElement>('.item')],
     away = new Set<number>()
   const over = () => row.scrollWidth > row.clientWidth + 1
+  row.classList.remove('tight')
+  row.parentElement!.classList.remove('apart')
   const show = () => {
     tabs.forEach((tab, i) => (tab.hidden = away.has(i)))
     items.forEach((item, i) => (item.hidden = !away.has(i)))
@@ -141,12 +143,24 @@ export function fitTabs() {
     rest.querySelector('summary span')!.textContent =
       away.size > 1 ? L(`${away.size} autres`, `${away.size} others`) : L('1 autre', '1 other')
   }
-  show()
-  for (let i = tabs.length - 1; i > 0 && over(); i--) {
-    if (tabs[i].classList.contains('here')) continue
-    away.add(i)
+  const putAway = () => {
+    away.clear()
     show()
+    for (let i = tabs.length - 1; i > 0 && over(); i--) {
+      if (tabs[i].classList.contains('here')) continue
+      away.add(i)
+      show()
+    }
   }
+  putAway()
+  // The one on screen stays, with less of its name. Where that is not enough, the switch of the picture goes under the row.
+  row.classList.toggle('tight', over())
+  if (over()) {
+    row.classList.remove('tight')
+    row.parentElement!.classList.add('apart')
+    putAway()
+  }
+  if (row.classList.contains('tight')) return
   // Behind a long name there can be a short one that still has room.
   for (const i of [...away].toSorted((a, b) => a - b)) {
     away.delete(i)

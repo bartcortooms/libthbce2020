@@ -1,5 +1,7 @@
 // The table that takes the place of the picture: a column for the house and one for each variant. First what comes of it,
 // against the ceilings, then what differs between them, then where the difference comes from.
+import { isOffices } from './house-kind.ts'
+import { state } from './store.ts'
 import { useState } from 'preact/hooks'
 import { Naming } from './variant-name.ts'
 import { changesBetween } from './changes.ts'
@@ -44,7 +46,13 @@ function lead({ kind, one }: Conclusion): Child {
     return L('Toutes donnent à peu près les mêmes résultats.', 'They all give about the same results.')
   if (kind === 'part') return L('L’énergie ne se compare pas ici.', 'The energy cannot be compared here.')
   if (kind === 'house')
-    return L('Aucune variante ne fait mieux que la maison elle-même.', 'No variant does better than the house itself.')
+    return either(
+      L('Aucune variante ne fait mieux que la maison elle-même.', 'No variant does better than the house itself.'),
+      L(
+        'Aucune variante ne fait mieux que les bureaux eux-mêmes.',
+        'No variant does better than the offices themselves.'
+      )
+    )
   if (kind === 'one')
     return [
       h('b', one!.name),
@@ -179,6 +187,8 @@ const Head = ({ column, drawings }: { column: Column; drawings: boolean }) => {
 }
 const button = (kind: string, key: string, text: string, act: () => void) =>
   h('button.' + kind, { type: 'button', 'data-key': key, onclick: act }, text)
+/** What is said of a house, or of offices. */
+const either = (house: string, offices: string) => (isOffices(state.inputs) ? offices : house)
 /** The end of a comparison: one of them is chosen. */
 function choose(column: Column) {
   if (!column.changes.length || column.why) return null
@@ -186,12 +196,21 @@ function choose(column: Column) {
   return [
     isOfExample()
       ? button('second', 'mine-' + column.place, L('En faire ma maison', 'Make it my house'), () => makeItMine(id))
-      : button('second', 'adopt-' + column.place, L('Appliquer à la maison', 'Apply to the house'), () =>
-          makeItTheHouse(chosenWords(column.name), id)
+      : button(
+          'second',
+          'adopt-' + column.place,
+          either(L('Appliquer à la maison', 'Apply to the house'), L('Appliquer aux bureaux', 'Apply to the offices')),
+          () => makeItTheHouse(chosenWords(column.name), id)
         )
   ]
 }
-const chosenWords = (name: string) => L(`La maison a maintenant : ${name}.`, `The house now has: ${name}.`)
+const chosenWords = (name: string) =>
+  either(
+    L('La maison a maintenant : ', 'The house now has: '),
+    L('Les bureaux ont maintenant : ', 'The offices now have: ')
+  ) +
+  name +
+  '.'
 
 // ---- Two in one
 const Together = ({ columns }: { columns: Column[] }) => {
@@ -319,7 +338,14 @@ export function renderComparison(root: HTMLElement, top: HTMLElement) {
     table,
     h(
       'header',
-      h('h2#comparison', { tabindex: -1 }, L('La maison et ses variantes', 'The house and its variants')),
+      h(
+        'h2#comparison',
+        { tabindex: -1 },
+        either(
+          L('La maison et ses variantes', 'The house and its variants'),
+          L('Les bureaux et leurs variantes', 'The offices and their variants')
+        )
+      ),
       h(
         'div.conclusion',
         { role: 'status' },
@@ -328,9 +354,15 @@ export function renderComparison(root: HTMLElement, top: HTMLElement) {
           : comparable(columns).length < 2
             ? h(
                 'p',
-                L(
-                  'Essayez un changement : il se comparera ici à la maison.',
-                  'Try a change: it will be compared with the house here.'
+                either(
+                  L(
+                    'Essayez un changement : il se comparera ici à la maison.',
+                    'Try a change: it will be compared with the house here.'
+                  ),
+                  L(
+                    'Essayez un changement : il se comparera ici aux bureaux.',
+                    'Try a change: it will be compared with the offices here.'
+                  )
                 )
               )
             : h('p', L('Les années se calculent…', 'The years are being calculated…'))
@@ -418,7 +450,16 @@ export function renderComparison(root: HTMLElement, top: HTMLElement) {
           button('second', 'compare-new', L('Ajouter une variante', 'Add a variant'), newVariant),
           h(
             'small',
-            L('à partir de la maison, puis réglez-la dans la liste', 'starting from the house, then set it in the list')
+            either(
+              L(
+                'à partir de la maison, puis réglez-la dans la liste',
+                'starting from the house, then set it in the list'
+              ),
+              L(
+                'à partir des bureaux, puis réglez-la dans la liste',
+                'starting from the offices, then set it in the list'
+              )
+            )
           )
         )
   )
