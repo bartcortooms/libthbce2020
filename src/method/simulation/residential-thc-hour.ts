@@ -78,7 +78,7 @@ import { SeasonType, type SeasonalAuthorization } from '../core/seasonal/types.j
 import { prepareDirectJouleTankHour, type DhDirectJouleTankSystem,
   type DhDirectJouleTankCheckpoint } from './dh-direct-joule-tank-hour.js';
 import { type ThermodynamicWaterHeaterSystem } from './thermodynamic-water-heater-tank-hour.js';
-import { boilerRulesOf, usesEnergyRule, type EnergyComparisonProfile } from './energy-comparison.js';
+import { boilerRulesOf, heatPumpRulesOf, usesEnergyRule, type EnergyComparisonProfile } from './energy-comparison.js';
 import { prepareAirOfTankPump } from './heat-pump-before-substation.js';
 import { prepareExtractedAirOf, prepareWaterHeatersHour } from './water-heaters-hour.js';
 import type { TankHeater } from '../core/generation/tank-element.js';
@@ -1380,9 +1380,10 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   }
   if ((standaloneGasPrepared !== undefined) !== (input.domesticHotWater.kind === 'SINGLE_DWELLING_INSTANTANEOUS_STANDALONE_GAS')) throw new Error('Standalone gas secondary distribution requires its actual dedicated generator.');
   const radiatorInstallation = sharedGasPrepared !== undefined ? sharedGasPrepared.installation : gasPrepared?.installation;
+  const machineRules = heatPumpRulesOf(id => usesEnergyRule(input.comparisonProfile, id));
   const waterHeatPump = hydraulicInput === undefined ? undefined
     : prepareHeatingOnlyAirWaterInstallation(installationResolution!.installation, group.id,
-      usesEnergyRule(input.comparisonProfile, 'SMALL_HEAT_PUMP_IN_FROST') ? 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' : undefined);
+      machineRules.frost);
   if (hydraulicInput !== undefined) {
     const floor = hydraulicInput.emitter.kind === 'SINGLE_HYDRONIC_UNDERFLOOR';
     const radiatorStorage = hydraulicInput.domesticHotWater.kind === 'DIRECT_JOULE_STORAGE';
@@ -1425,19 +1426,18 @@ function prepareDirectResidentialThCSequence(input: DirectFamilyThCConfiguration
   const waterEmitters = hydraulicInput === undefined ? undefined : emittersOfInstallation(hydraulicInput.heatingInstallation, group.id);
   const besideWater = hydraulicInput?.heatingInstallation.electricEmitter?.generator;
   if (unitHeaters === undefined && checkpoint?.state?.electricHeaters !== undefined) throw new Error('A Th-C checkpoint cannot carry electric heaters that are not installed.');
-  const heatPump = airToAir && !reversibleHeating ? prepareAirToAirHeatPump(generators.heating as AirToAirHeatPumpGenerator) : undefined;
+  const heatPump = airToAir && !reversibleHeating ? prepareAirToAirHeatPump(generators.heating as AirToAirHeatPumpGenerator, machineRules.frost) : undefined;
   const bothSeasons = usesEnergyRule(input.comparisonProfile, 'WINDOWS_WITH_BOTH_SEASONS');
   const density = usesEnergyRule(input.comparisonProfile, 'AIR_DENSITY_WITHOUT_HUMIDITY') ? 'OWN_HYPOTHESIS:AIR_DENSITY_WITHOUT_HUMIDITY' : undefined;
   const takesUnitMass = usesEnergyRule(input.comparisonProfile, 'DOUBLE_FLOW_AIR_MASS');
   const runsInFrost = usesEnergyRule(input.comparisonProfile, 'EXCHANGER_RUNS_IN_FROST');
   // REQ-089: the cooled group's machine, prepared once: one reversible generator for both services, or a mono-service cooler.
-  const standby = usesEnergyRule(input.comparisonProfile, 'STANDBY_OF_COOLING_MODE') ? 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE' : undefined;
-  const reversible = reversibleHeating ? prepareAirToAirGroup(generators.heating as AirToAirReversibleGenerator, standby) : undefined;
+  const reversible = reversibleHeating ? prepareAirToAirGroup(generators.heating as AirToAirReversibleGenerator, machineRules) : undefined;
   // AMB-300: the power at rest of the machine of the rooms, when it heats the tank too.
   const sharedIdleW = oneMachineForRoomsAndWater(input.thermodynamicWaterHeater, generators.heating) ? (heatPump ?? reversible!.machines[0]!.machine).idlePowerPerMachine : undefined;
   const machineThatCools = coolsWater?.machine ?? (waterHeatPump && plant?.cools?.machine); // AMB-683: also where it cools only others.
-  const waterCooler = machineThatCools === undefined ? undefined : prepareReversibleWaterMachine(waterHeatPump!, machineThatCools, standby);
-  const airGenerations = reversibleHeating ? prepareAirGenerations(generators.heating as AirToAirReversibleGenerator, standby) : undefined;
+  const waterCooler = machineThatCools === undefined ? undefined : prepareReversibleWaterMachine(waterHeatPump!, machineThatCools, machineRules.standby);
+  const airGenerations = reversibleHeating ? prepareAirGenerations(generators.heating as AirToAirReversibleGenerator, machineRules) : undefined;
   if (airMachines === undefined && airGenerations?.generations.some(({ homes }) => homes !== undefined)) throw new Error('A generation of indoor units that also serves another group is calculated with that group, in simulateGroups.');
   const indoorFans = reversibleHeating ? (generators.heating as AirToAirReversibleGenerator).indoorFans : undefined;
   const cooler = cooledInput !== undefined && !reversibleHeating

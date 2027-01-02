@@ -11,10 +11,10 @@ const generatorOf = ({ generators } = {}) => generators?.heating
 export const hasAirMachines = declarations => MORE.some(name => generatorOf(declarations)?.[name] !== undefined)
 
 /** Each sort of machine behind the indoor units, with its part of their heat and of their cold. `homes`: those of all groups on it, where there are several. */
-function sortsOf(generator, standby) {
+function sortsOf(generator, rules) {
   const { otherGenerations = [], share = { heating: 1, cooling: 1 }, homes } = generator
   const generations = [{ share, homes, product: generator }, ...otherGenerations.map(other => ({ share: other.share, homes: other.homes, product: lib.otherGeneration(generator, other) }))]
-  return generations.flatMap(({ share: part, homes: served, product }, at) => lib.prepareAirToAirGroup(product, standby).machines.map(({ machine, shares }) =>
+  return generations.flatMap(({ share: part, homes: served, product }, at) => lib.prepareAirToAirGroup(product, rules).machines.map(({ machine, shares }) =>
     ({ at, generationId: product.generationId, served, heat: part.heating * shares.heating, cold: part.cooling * shares.cooling, machine })))
 }
 
@@ -36,12 +36,12 @@ const coilsOf = (coils, coolers) => coolers.map(({ generationId, number }, k) =>
  * `heater` and `cooling`: what stands in the group itself; `cooledBy` its item 9; `beside` and `coolersBeside` items 14 and 16 of the building, the second with places in the first;
  * `fans` and `coils` items 9 and 17; and `shared`, its part of a machine for several groups.
  */
-export function airMachinesOf(declarations, standby, { place, homes }) {
+export function airMachinesOf(declarations, rules, { place, homes }) {
   const { emitter, cooling, coolingGenerator, generators } = declarations, generator = generatorOf(declarations)
   refuse(cooling === undefined || (coolingGenerator ?? generators.cooling)?.generatorId !== generator.generatorId, 'COOLING', 'several machines for the air that do not all cool')
   refuse(cooling.distribution !== 'FICTITIOUS_LOSSLESS_ID_TYPE_0', 'COOLING', 'pipes with cold water')
   const mixed = lib.isAirUnitWithHeaters(emitter), ofUnits = mixed ? lib.resolveAirUnitWithHeaters(emitter).shares.unit : 1
-  const sorts = sortsOf(generator, standby), common = sorts.filter(({ served }) => served !== undefined)
+  const sorts = sortsOf(generator, rules), common = sorts.filter(({ served }) => served !== undefined)
   refuse(common.length > 1, 'EQUIPMENT', 'a group with indoor units on several machines that each serve other groups too')
   // The machine for several groups comes first in a group, and without one the first of its own.
   const [first, ...others] = [...common, ...sorts.filter(sort => !common.includes(sort))]

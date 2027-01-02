@@ -158,7 +158,7 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
     rooms: L('bureaux, salles de réunion, circulations, sanitaires', 'offices, meeting rooms, circulation, toilets'),
     // The studies and their differences stand in docs/validation.md, "Offices, Bbio predicted first", "Offices, DH
     // predicted first", "An office, Cep predicted first", "More offices, Cep predicted first" and "An office with one machine, Cep predicted first".
-    // Those of today stand in "Offices and higher education with version 0.27.0".
+    // Those of today stand in "Offices and higher education with version 0.28.0".
     compared: {
       bbio: {
         few: L(

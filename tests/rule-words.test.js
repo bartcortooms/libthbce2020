@@ -133,6 +133,18 @@ describe('the rules of the equipment', () => {
     expect([electricOffice, circuitsOffice(), floorOffice(), floorOffice(['<Statut_Taux_Ch>0<', '<Statut_Taux_Ch>3<'])].map(inOffices)).toEqual([[], ['STANDBY_OF_COOLING_MODE'], [], ['STANDBY_OF_COOLING_MODE']])
   })
 
+  it('names the share at −7 °C of a heat pump that was not measured there, on water or on air, and in offices (AMB-720)', () => {
+    const named = study => namedIn('cep', ruled(study)).includes('SMALL_HEAT_PUMP_IN_FROST')
+    const onAir = (...outdoorAirTemperaturesC) => {
+      const study = library.importRseeEnergy(cooled()).declaration, { heating } = study.installation.components.find(({ generator }) => generator?.kind === 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE').generator
+      heating.performance = { kind: 'MEASURED_CELLS', outdoorAirTemperaturesC }
+      return study
+    }
+    expect([built(exampleHouse('electric')), built(exampleHouse('air-water')), onAir(7), onAir(-7, 7)].map(named)).toEqual([false, true, true, false])
+    const inOffices = text => { const { building, officeEquipment } = library.importRseeOffice(text).declaration; return namedIn('cep', { building, installations: [], offices: [officeEquipment] }).includes('SMALL_HEAT_PUMP_IN_FROST') }
+    expect([electricOffice, circuitsOffice()].map(inOffices)).toEqual([false, true])
+  })
+
   it('names the time of hot water for several machines on one tank in such a building too (AMB-676)', () => {
     const inOffices = text => { const { building, officeEquipment } = library.importRseeOffice(text).declaration; return namedIn('cep', { building, installations: [], offices: [officeEquipment] }).includes('HOT_WATER_TIME_PER_MACHINE') }
     expect([radiatorOffice(), radiatorsAndTank(), radiatorsAndTank(['<Rdim>2</Rdim><Id_Source_Amont>', '<Rdim>1</Rdim><Id_Source_Amont>'])].map(inOffices)).toEqual([false, true, false])

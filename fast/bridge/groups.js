@@ -3,7 +3,7 @@
 // The library calculates the mean home of each group. The engine needs whole groups here, because the air of a zone is shared out by their size. So
 // everything that grows with the number of homes is multiplied again, and the equipment is that of one home, with their number.
 import * as lib from './library.js'
-import { contextOf, fields, panelsOf, preparedCep, programmerOf, rulesHere, rulesOfCep, standbyOf, startOf } from './cep.js'
+import { contextOf, fields, machineRulesOf, panelsOf, preparedCep, programmerOf, rulesHere, rulesOfCep, startOf } from './cep.js'
 import { checkDeclarations, groupOf, numbersInSummer, preparedDh, rulesOfDh, rulesOfDhBuilding, slowOf, zoneBefore } from './dh.js'
 import { electricityOfFlats, endOfAnswer, numbersOfBuilding, parksOf, rulesOfCepBuilding, sharedUsesOf, withElectricity } from './cep-building.js'
 import { airMachinesOf, commonAirMachines, hasAirMachines } from './air-machines.js'
@@ -163,8 +163,8 @@ function commonOfBuildings(all, every, { of = all.map(() => 0), rules, climate }
 }
 
 /** The machines for the air of one group, after adding what the lists of the building have of them. */
-function airMachinesIn(thc, standby, at, { air, beside }) {
-  const machines = airMachinesOf(thc, standby, at), before = beside.length
+function airMachinesIn(thc, machineRules, at, { air, beside }) {
+  const machines = airMachinesOf(thc, machineRules, at), before = beside.length
   air.groups.push({ ...at, shared: machines.shared })
   air.coolersBeside.push(...machines.coolersBeside.map(([k, ...numbers]) => [before + k, ...numbers]))
   air.fans.push(...machines.fans)
@@ -192,10 +192,10 @@ export function cepPartsOfHomes(shared, timetables, climate, prepare = preparedC
       const plant = plantIn(thc) && behindPlant(thc, { ...context, siteAltitude: thc.siteAltitude }, own.homes)
       refuse(plant && thc.cooling !== undefined, 'COOLING', 'beside a boiler of several homes')
       const wired = shared.electric.some(places => places.includes(at.place))
-      const machines = hasAirMachines(thc) ? airMachinesIn(thc, standbyOf(rules), at, { air, beside }) : undefined
+      const machines = hasAirMachines(thc) ? airMachinesIn(thc, machineRulesOf(rules), at, { air, beside }) : undefined
       refuse(machines && (plant || wired), 'EQUIPMENT', 'several machines for the air beside a common plant')
       const equipped = () => machines ? [own.homes, ...heatersOf(equipment, { ...context, roomHeater: machines.heater }), ...machines.cooling]
-        : [own.homes, ...(plant || wired ? waterHeaterOf : heatersOf)(equipment, context), ...coolingOf(thc, standbyOf(rules))]
+        : [own.homes, ...(plant || wired ? waterHeaterOf : heatersOf)(equipment, context), ...coolingOf(thc, machineRulesOf(rules))]
       const behind = () => thc.heatingInstallation ? [0, 1, ...equipped(), ...plant.pipes] : [...plant.links, 0, 0, ...plant.pipes, ...plant.taps]
       return [...rooms, ...emitterOf(thc), ...programmerOf(thc, building.location), ...(plant ? behind() : wired ? [0, 1, ...equipped(), ...WIRES] : [machines?.shared ? 3 : 1, 1, ...equipped()]), ...fansOf(thc.cooling === undefined && !coolsFloors(thc) ? thc.ceilingFan : 'NONE', own.homes), ...(coolsFloors(thc) ? cooledBy(thc, own.homes) : machines?.cooledBy ?? [0])]
     })
@@ -204,7 +204,7 @@ export function cepPartsOfHomes(shared, timetables, climate, prepare = preparedC
   })
   const generations = [], coolers = [], nextLink = linksBehind(shared), sources = sourcesOf(every.map(({ thc, own: { homes } }) => ({ systems: ventilationOf(thc), homes })))
   plantsOf(every, shared, ({ thc }) => thc, (members, part) => {
-    const context = { ...contextOf(part, rules, part.meanGroup), standby: standbyOf(rules), sources, nextLink, withUses: shared.withUses, ...placeAlone(members) }
+    const context = { ...contextOf(part, rules, part.meanGroup), standby: machineRulesOf(rules).standby, sources, nextLink, withUses: shared.withUses, ...placeAlone(members) }
     const [{ declared }] = members
     if (coolsFloors(declared)) coolers.push(coolerOf(declared, members.map(({ place }) => place), context, { place: generations.length, at: coolers.length }))
     shares.push(...lossSharesOfGenerations(members, generations.length))

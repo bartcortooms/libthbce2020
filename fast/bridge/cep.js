@@ -131,10 +131,12 @@ export function contextOf({ building, thc }, rules, group) {
     blownDensity: thc.initialCheckpoint.state.previousSupply?.density,
     heater: sharedSystem || heatingInstallation || gasHeatingInstallation || sharedGasHeatingInstallation ? undefined : generators.heating,
     waterHeater: generators?.ecs, timePerMachine: rules.has('HOT_WATER_TIME_PER_MACHINE'), lossOf2012: rules.has('WOOD_BOILER_LOSS_OF_2012'),
-    ...(rules.has('SMALL_HEAT_PUMP_IN_FROST') ? { frost: 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' } : {}),
+    frost: machineRulesOf(rules).frost,
     ...(rules.has('GAS_HEATER_WITHOUT_DEFAULT_LOSS') ? { defaultLoss: 'OWN_HYPOTHESIS:GAS_HEATER_WITHOUT_DEFAULT_LOSS' } : {}) }
 }
-export const standbyOf = rules => rules.has('STANDBY_OF_COOLING_MODE') ? 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE' : undefined
+/** Our rules for machines on outdoor air: `standby` for the power at rest in cooling, `frost` for small machines at −7 °C. */
+export const machineRulesOf = rules => ({ ...(rules.has('STANDBY_OF_COOLING_MODE') ? { standby: 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE' } : {}),
+  ...(rules.has('SMALL_HEAT_PUMP_IN_FROST') ? { frost: 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' } : {}) })
 
 /** Every number of a house for the Cep, or a refusal. */
 export function numbersOfCep(prepared, climate) {
@@ -147,7 +149,7 @@ export function numbersOfCep(prepared, climate) {
   const context = contextOf(prepared, rules, group)
   const equipment = equipmentOf({ ...thc, sharedHp: thc.sharedSystem }, context), start = startOf(thc.initialCheckpoint)
   return complete([...numbers([0, 0], start.rooms), ...inletsOf(thc.airInlets, group.id), ...emitterOf(thc), ...equipment,
-    ...programmerOf(thc, building.location), ...start.heat, ...coolingOf(thc, standbyOf(rules)), ...panelsOf(thc.photovoltaic, climate, rules),
+    ...programmerOf(thc, building.location), ...start.heat, ...coolingOf(thc, machineRulesOf(rules)), ...panelsOf(thc.photovoltaic, climate, rules),
     // In the year of the energy, only the fans of a group without cooling run (p. 993).
     ...fansOf(thc.cooling === undefined ? thc.ceilingFan : 'NONE')])
 }

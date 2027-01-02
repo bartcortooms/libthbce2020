@@ -115,17 +115,6 @@ const hasUnknownLoss = (study: Ruled) =>
       component.kind === 'STANDALONE_GAS_WATER_HEATER' &&
       component.installation.generator.standbyLossAt30.status === 'SOURCE_DEFAULT'
   )
-/** A heat pump on outdoor air that warms water for heating, without the measured value at −7 °C. */
-const hasUnknownFrost = (study: Ruled) =>
-  componentsOf(study).some(component => {
-    const { system, installation } = component as {
-        system?: { heatPump?: { heating?: Machine } }
-        installation?: { generator?: Machine }
-      },
-      machine = system?.heatPump?.heating ?? installation?.generator
-    return machine?.kind === 'AIR_OUTDOOR_WATER_HEATING' && machine.performance !== undefined
-  })
-type Machine = { kind?: string; performance?: object }
 const hasPanels = (study: Ruled) =>
   componentsOf(study).some(({ kind }) => kind === 'BUILDING_PHOTOVOLTAIC') ||
   (study.offices ?? []).some(({ photovoltaic }) => photovoltaic)
@@ -137,6 +126,32 @@ const anywhere = (value: unknown, fits: (part: Record<string, unknown>) => boole
     Object.values(value).some(each => anywhere(each, fits)))
 const hasPart = (study: Ruled, fits: (part: Record<string, unknown>) => boolean) =>
   anywhere([...componentsOf(study), ...boilersOfOffices(study)], fits)
+/** What is known of the heating of a machine on outdoor air, without the measured value at −7 °C. */
+const lacksFrost = (performance: unknown) => {
+  const { kind, airTemperaturesC, outdoorAirTemperaturesC } = (performance ?? {}) as Record<string, unknown>
+  const measured = (airTemperaturesC ?? outdoorAirTemperaturesC) as readonly number[] | undefined
+  return kind !== undefined && !measured?.includes(-7)
+}
+const ON_AIR: readonly unknown[] = [
+  'AIR_OUTDOOR_WATER_HEATING',
+  'AIR_OUTDOOR_RECYCLED_AIR_HEATING',
+  'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE'
+]
+/** A heat pump on outdoor air that warms the rooms, without the measured value at −7 °C. */
+const hasUnknownFrost = (study: Ruled) =>
+  hasPart(
+    study,
+    ({ kind, performance, heating }) =>
+      ON_AIR.includes(kind) &&
+      lacksFrost(performance ?? (heating as { performance?: unknown } | undefined)?.performance)
+  ) ||
+  (study.offices ?? []).some(({ heating }) => {
+    const machine = heating && 'machine' in heating ? (heating.machine as Record<string, unknown>) : undefined
+    return (
+      machine !== undefined &&
+      lacksFrost(machine.performance ?? (machine.heating as { performance?: unknown } | undefined)?.performance)
+    )
+  })
 /** One entered share for all modes, so that the power at rest is the same with the rule. */
 const hasOneShare = (part: unknown) => anywhere(part, ({ status }) => status === 'THAT_OF_THE_MACHINE')
 /** A machine that heats and cools, with a power at rest of its own in cooling. */
@@ -871,8 +886,8 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
       rule(
         hasUnknownFrost(study),
         L(
-          'À −7 °C, une pompe à chaleur aux performances inconnues garde 60 % de son COP à 7 °C. Dans le texte, elle en garde 50 %.',
-          'At −7 °C a heat pump of unknown performance keeps 60 % of its COP at 7 °C. In the text it keeps 50 %.'
+          'À −7 °C, une pompe à chaleur dont la performance n’y est pas mesurée garde 60 % de son COP à 7 °C. Dans le texte, elle en garde 50 %.',
+          'At −7 °C a heat pump that was not measured there keeps 60 % of its COP at 7 °C. In the text it keeps 50 %.'
         )
       ),
     STANDBY_OF_COOLING_MODE: study =>
