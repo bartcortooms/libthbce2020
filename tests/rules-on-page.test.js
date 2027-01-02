@@ -54,7 +54,8 @@ describe.each([3, 4])('the rules that the page names for a building of use %i', 
     const moving = []
     for (const rule of named) if (moving.length < atLeast && await moves(rule)) moving.push(rule[0])
     expect(moving.length).toBe(atLeast)
-    // Rules of homes alone.
-    expect(sentences.filter(line => /\b50 °C·h|logement|\bhome/.test(line))).toEqual([])
+    // Rules of homes alone. The start of cooling is also one of offices, and not of a school (AMB-590).
+    expect(sentences.filter(line => /logement|\bhome/.test(line))).toEqual([])
+    expect(sentences.some(line => /\b50 °C·h/.test(line))).toBe(usage === 3 && figure !== 'dh')
   }, 120000)
 })

@@ -749,9 +749,28 @@ The table of uses was made before version 0.23.0. Since then the motor of the he
 - **`rset-an` had windows towards an unheated space.** With the rule for them its DH falls by a tenth. This is the second study that supports it.
 - **Slow heat storage did not seem to fit offices, and does.** In `rset-aa`, the only office here with such storage, the rule by itself would have brought the DH from 1 to 30 % above the file. With the rules of version 0.25.0 together it is within 1 %.
 - **Some rules are taken without support from these studies.** The sun on thermal bridges raises the DH of three of them by 0.3 to 3 %, a little away from the file in `rset-am`. Equipment that follows the season at once raises Cep by at most 0.5 %. Both are certain in homes and work in the same way here.
-- **Cooling was 15 % too high in two offices, for two reasons.** In `rset-ao` the rooms ask for nearly the same cold as in the file, in the same season and in about as many hours. The machines give it with the same power, but used too much at rest. With the [rule for homes](interpretations/air-to-air.md) they take the power at rest of their cooling mode, and the electricity is 2 % too high instead of 15. In `rset-an` only June differs: our season of cooling starts three weeks earlier. The other months agree, in cold and in electricity. Its file has one entered share of power at rest for all modes, and the machine keeps it (AMB-560), so the rule changes nothing there. It changes nothing in `rset-am` either, where both ways give the same power. We knew all these results, so this is no test.
+- **Cooling was 15 % too high in two offices, for two reasons.** In `rset-ao` the rooms ask for nearly the same cold as in the file, in the same season and in about as many hours. The machines give it with the same power, but used too much at rest. With the [rule for homes](interpretations/air-to-air.md) they take the power at rest of their cooling mode, and the electricity is 2 % too high instead of 15. In `rset-an` only June differed: our season of cooling started three weeks earlier, until [the rule of homes](#the-first-day-of-cooling-in-offices) came to offices. The other months agree, in cold and in electricity. Its file has one entered share of power at rest for all modes, and the machine keeps it (AMB-560), so the rule changes nothing there. It changes nothing in `rset-am` either, where both ways give the same power. We knew all these results, so this is no test.
 - <a id="the-planted-roofs-of-rset-am"></a>**`rset-am` is the only study with plants on a roof, and it cannot test them.** It gives them a season from hour 0 to hour 0, which is none, so they count as bare and our results are what they were before plants could be read ([AMB-657](interpretations/walls.md)). With leaves, from April to September or all year, the DH of the large group by the text would go from 16 to 15 % above the file, and with the closest rules from 5 to 6 %, where we had expected it to come closer. Bbio and Cep move by less than 0.1 %. The other differences in this study are larger, so it does not say which is right.
-- **What stays unexplained:** the start of cooling in `rset-an` and the DH of one group of higher education.
+- **What stays unexplained:** the DH of one group of higher education.
+
+### The first day of cooling in offices
+
+On 2 January 2027 the [rule for the first day of cooling in homes](interpretations/seasons.md#heating-and-cooling-seasons) came to offices and higher education, closest to official results. A home adds 152 occupied hours to its sum, and another use the same share of its own week. We knew the results of these studies, so this shows how well the rule describes them, and is no test. The table has the cooling of the month in which it starts and the Bbio, ours against the file, with the other closest rules.
+
+| Study | Cooling of that month, before → with the rule | Bbio |
+| --- | ---: | ---: |
+| `rset-an` | May, too much → none, as in the file | +0.6 → −0.1 % |
+| `rset-ap` | June, too much → none, as in the file | +0.6 → 0.0 % |
+| `rset-ao` | June, a quarter too much → as in the file | −0.1 → −0.6 % |
+| `rset-n` | June, a third too much → as in the file | +0.5 → −0.1 % |
+| `rset-am`, small group | May, too much → none, as in the file | |
+| `rset-am`, large group | May, two thirds too much → as in the file | −0.2 → −0.7 %, both groups |
+| `rset-aa`, `rset-g` | no difference | no change |
+
+- **The files round each month to 0.1 kWh/m².** “As in the file” means that ours rounds to the same figure, or to none.
+- **In one office we compared the start itself,** and the rule gives the day. With 152 hours as such it is a day late.
+- **The Cep has three buildings with cooling.** In `rset-an` its cooling goes from 15 to 3 % too high, and in `rset-ao` from 4 to 2 %. The whole Cep of `rset-ao` and `rset-am` comes closer, from 1.9 to 1.6 and from 2.2 to 1.9 % too high. That of `rset-an` moves away, from 1.3 to 2.4 % too low: the excess of cooling hid a part of the heating that is missing there.
+- **`rset-ao` and `rset-am` move away in the Bbio,** by half a percent, and stay within 1 %. Their heating is a little too low, and the excess of cooling hid that.
 
 ### How close all of them are
 

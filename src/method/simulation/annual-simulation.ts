@@ -18,7 +18,7 @@ import {
   SimulationError, SIMULATION_CONSTANTS,
 } from './types.js';
 import type { ThermalGroup } from '../core/types.js';
-import { peopleSleepIn, UsageType, type Zone } from '../core/building/types.js';
+import { peopleSleepIn, type Zone } from '../core/building/types.js';
 import { RegulatoryReferenceSurfaceError, resolveBuildingRegulatoryUsage } from '../core/building/regulatory-reference-surface.js';
 import { BuildingPartsBbioInputError, preflightBuildingPartsBbio } from './building-parts-bbio-preflight.js';
 import type { BbioBuildingPart, BuildingPartsBbioInput } from './building-parts-bbio.js';
@@ -51,7 +51,7 @@ import {
 import { saisonGpmFromSeasonType } from '../core/solar/gpm-control.js';
 import { ModuleIntegrator, type SolarGainResult } from './module-integrator.js';
 import { asDeclared, SharedZoneBbioInputError, SharedZoneBbioRuntime, sharedZonesOf, type SharedZoneBbioHour } from './shared-zone-bbio.js';
-import { bbioAirDensity, bbioHeatingStart, usesBbioRule } from './bbio-comparison.js';
+import { bbioAirDensity, bbioCoolingStart, bbioHeatingStart, usesBbioRule } from './bbio-comparison.js';
 import { OrdinaryBbioMoistureRuntime, OrdinaryBbioHumidityInputError } from './ordinary-bbio-moisture.js';
 import { IndicativeAirflowAccumulator, captureGroupIndicativeAirflow,
   type GroupIndicativeAirflowObservation } from './indicative-airflow.js';
@@ -273,8 +273,7 @@ class BbioRun {
           },
           nbHOccRef: referenceWeekOccupiedHours(usage),
           runningMeanC,
-          coolingStart: usesBbioRule(this.config.comparisonProfile, 'COOLING_START_THRESHOLD') &&
-            (usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING) ? 'OWN_HYPOTHESIS:COOLING_START' : undefined,
+          coolingStart: bbioCoolingStart(this.config.comparisonProfile, usage),
           heatingStart: bbioHeatingStart(this.config.comparisonProfile, usage),
           seasonHour: usesBbioRule(this.config.comparisonProfile, 'SEASON_AT_8_UTC') ? 'OWN_HYPOTHESIS:SEASON_AT_8_UTC' : undefined,
         }));

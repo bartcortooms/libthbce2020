@@ -14,8 +14,8 @@ const comfortable = () => 21
 const none = () => 0
 
 /** Run a year. Temperature is the operative temperature without heating or cooling, needs are in Wh/m². */
-function year ({ temperature = comfortable, heating = none, cooling = none, occupied = () => true, area = 100, runningMean = () => 0, coolingStart, heatingStart }) {
-  const seasons = new SeasonAuthorizationThB({ areaM2: area, heatingSetpointC: 19, coolingSetpointC: 26, nbHOccRef: 168,
+function year ({ temperature = comfortable, heating = none, cooling = none, occupied = () => true, area = 100, runningMean = () => 0, coolingStart, heatingStart, week = 168 }) {
+  const seasons = new SeasonAuthorizationThB({ areaM2: area, heatingSetpointC: 19, coolingSetpointC: 26, nbHOccRef: week,
     runningMeanC: Array.from({ length: 365 }, (_, i) => runningMean(i + 1)), coolingStart, heatingStart })
   const types = Array.from({ length: HOURS }, (_, iteration) => seasons.pushHour({
     iteration, occupied: occupied(iteration), thetaOpZeroPowerC: temperature(iteration), qSysChWh: heating(iteration) * area, qSysFrWh: cooling(iteration) * area
@@ -141,18 +141,25 @@ describe('cooling season (§4.6.3, eqs. 87 to 90)', () => {
     expect(year({ temperature: iteration => iteration % 24 < 12 ? 21 : 40, occupied }).coolingStartDay).toBe(183)
   })
 
-  // Our hypothesis COOLING_START_THRESHOLD (AMB-590): 27 days instead of 28, 40 × max(0.5; (occupied hours + 152)/672), the
-  // temperature of the hour before. The hours count from 9h on day 7, iteration 152. With somebody always home the limit is 40 × 800/672 = 47.62.
+  // Our hypothesis COOLING_START_THRESHOLD (AMB-590): 27 days instead of 28, 40 × max(0.5; (occupied hours + 152 × 168/132)/672), the
+  // temperature of the hour before. The hours count from 9h on day 7, iteration 152. With somebody always home the limit is 40 × 841.45/672 = 50.09.
   // Summer time: 9h is the 8th hour of the day on the clock of the weather, and 7 hours of the day come before it.
   describe('by the hypothesis for its first day', () => {
     const coolingStart = 'OWN_HYPOTHESIS:COOLING_START', both = given => [year(given), year({ ...given, coolingStart })].map(({ coolingStartDay }) => coolingStartDay)
-    it('adds 152 hours to the occupied ones', () => {
+    it('adds 152 hours to the occupied ones, for the 132 of a home', () => {
       // 0.6 °C too warm from day 101. At 9h on day 101 + n, 24 n + 7 hours count, and 24 n + 6 with the hour before:
-      // 0.6 × 79 = 47.4 on day 104 passes 40. 0.6 × 78 = 46.8 does not pass 47.62, and 0.6 × 102 = 61.2 on day 105 does.
+      // 0.6 × 79 = 47.4 on day 104 passes 40. 0.6 × 78 = 46.8 does not pass 50.09, and 0.6 × 102 = 61.2 on day 105 does.
       expect(both({ temperature: iteration => day(iteration) >= 101 ? 26.6 : 21 })).toEqual([104, 105])
-      // The same excess all year: 648 × 0.0735 = 47.628 is enough and 648 × 0.07345 = 47.596 is not. With 151 hours it
+      // The same excess all year: 648 × 0.0773 = 50.090 is enough and 648 × 0.07725 = 50.058 is not. With 151 hours it
       // would be, and with 153 neither. The 27 days are complete on day 34.
-      expect([26.0735, 26.07345].map(t => year({ temperature: () => t, coolingStart }).coolingStartDay)).toEqual([34, 183])
+      expect([26.0773, 26.07725].map(t => year({ temperature: () => t, coolingStart }).coolingStartDay)).toEqual([34, 183])
+    })
+    it('adds the same share of the week of an office', () => {
+      // 10 hours on five days of seven, and 1 °C too warm from day 101: 10 °C·h more after each day of work, 101, 102 and 105 to 109.
+      // By the text 200 hours give 40, which is there on day 107. By the rule 27 days have 190 hours on day 108, so 40 × (190 + 152 × 50/132)/200 = 49.5,
+      // and 50 is enough. With all 152 hours it would be 68.4 that day, and day 113.
+      const occupied = iteration => day(iteration) % 7 < 5 && iteration % 24 >= 9 && iteration % 24 < 19
+      expect(both({ temperature: iteration => day(iteration) >= 101 ? 27 : 21, occupied, week: 50 })).toEqual([107, 108])
     })
     it('counts 27 days', () => {
       // Two warm days, 101 and 128, with 24 × 1.5 = 36 °C·h each. The text still has all of the first and 7 h of the second
@@ -160,22 +167,22 @@ describe('cooling season (§4.6.3, eqs. 87 to 90)', () => {
       // that would be 27 + 36 = 63.
       expect(both({ temperature: iteration => [101, 128].includes(day(iteration)) ? 27.5 : 21 })).toEqual([128, 183])
     })
-    // At home from 0h to 12h, half of the hours, so the limits are 20 and 40 × (324 + 152)/672 = 28.3. One hour a day is 10 °C too warm.
-    const occupied = iteration => iteration % 24 < 12, warmAt = hour => iteration => day(iteration) >= 101 && iteration % 24 === hour ? 36 : 21
+    // At home from 0h to 12h, half of the hours, so the limits are 20 and 40 × (324 + 193.45)/672 = 30.8. One hour a day is 11 °C too warm.
+    const occupied = iteration => iteration % 24 < 12, warmAt = hour => iteration => day(iteration) >= 101 && iteration % 24 === hour ? 37 : 21
     it('takes the temperature of the hour before the one in which somebody is home', () => {
-      // The last hour of the day: nobody is home, but somebody is in the next one. 10, 20 and 30 on days 102, 103 and 104.
+      // The last hour of the day: nobody is home, but somebody is in the next one. 11, 22 and 33 on days 102, 103 and 104.
       expect(both({ temperature: warmAt(23), occupied })).toEqual([183, 104])
-      // The last hour with somebody home: 10 and 20 on days 102 and 103. Nobody is home in the next one.
+      // The last hour with somebody home: 11 and 22 on days 102 and 103. Nobody is home in the next one.
       expect(both({ temperature: warmAt(11), occupied })).toEqual([103, 183])
     })
     it('compares it with the limit of the hour in which somebody is home', () => {
       // The limit is 53.8 °C on odd days and 26 on even ones. The last hour of day 101 counts on day 102 with the limit of
-      // that day: 10, 20 and 30 on days 102, 104 and 106. With its own limit it would be 103, 105 and 107.
+      // that day: 11, 22 and 33 on days 102, 104 and 106. With its own limit it would be 103, 105 and 107.
       expect(year({ temperature: warmAt(23), occupied, runningMean: d => d % 2 ? 100 : 0, coolingStart }).coolingStartDay).toBe(106)
     })
     it('counts from day 7 on, as the text does', () => {
-      // 0.2 °C too warm: 4.8 (j − 7) ≥ 20 on day 12. The 120 hours since 9h on day 7 and 152 more are less than half of 672, so
-      // the limit is 20 too. With all 272 hours of the year it would be 40 × 424/672 = 25.2, and with their warmth the start would be day 8.
+      // 0.2 °C too warm: 4.8 (j − 7) ≥ 20 on day 12. The 120 hours since 9h on day 7 and 193.45 more are less than half of 672, so
+      // the limit is 20 too. With all 272 hours of the year it would be 40 × 465.45/672 = 27.7, and with their warmth the start would be day 8.
       expect(both({ temperature: () => 26.2 })).toEqual([12, 12])
     })
     it('leaves the later dates alone', () => {

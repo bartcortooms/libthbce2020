@@ -20,6 +20,7 @@ import { controlSeasonOf, prepareThCBayOpenings } from '../core/ventilation/dh-b
 import { hasCoil, isWarmed, prepareOfficeVentilation, roomCoilsOf, unitsOf, type OfficeBalancedUnit, unitRules } from '../core/ventilation/office-ventilation.js';
 import { CalculationMode } from '../utils/constants.js';
 import { celsius, celsiusToKelvin, kelvinToCelsius, kilogramsPerKilogram, metersPerSecond, squareMeters, watts, wattsPerKelvin, type Celsius, type Kelvin } from '../utils/units.js';
+import { isCoolingStartCompared } from './bbio-comparison.js';
 import { generatorRulesOf, usesEnergyRule, type EnergyComparisonProfile } from './energy-comparison.js';
 import { officeProfile, type DifferenceOf } from './official-differences.js';
 import { openingHypotheses, windowHypotheses } from '../core/ventilation/opening-hypotheses.js';
@@ -146,10 +147,10 @@ function usageOf({ zones: [{ usage }] }: Building): UseWithSummer {
   return usage;
 }
 
-const seasonOf = (area: number, { data }: AnnualWeatherData, cooled: boolean, profile: ReturnType<typeof officeProfile>, timetable: ThCTimetable, shared: SharedGenerationSeason | undefined) =>
+const seasonOf = (area: number, { data }: AnnualWeatherData, cooled: boolean, profile: ReturnType<typeof officeProfile>, timetable: ThCTimetable, shared: SharedGenerationSeason | undefined, usage: UseWithSummer) =>
   new ResidentialThCSeason(area, [], 0, cooled ? 'COOLED' : 'UNCOOLED', data.map<number>(row => row.temperature), shared,
     usesEnergyRule(profile, 'EQUIPMENT_FOLLOWS_AT_ONCE') ? 'OWN_HYPOTHESIS:EQUIPMENT_FOLLOWS_AT_ONCE' : undefined, timetable,
-    usesEnergyRule(profile, 'SEASON_AT_8_UTC') ? 'OWN_HYPOTHESIS:SEASON_AT_8_UTC' : undefined, undefined, undefined, usesEnergyRule(profile, 'HEATING_START_SUM') ? 'OWN_HYPOTHESIS:HEATING_START' : undefined);
+    usesEnergyRule(profile, 'SEASON_AT_8_UTC') ? 'OWN_HYPOTHESIS:SEASON_AT_8_UTC' : undefined, usesEnergyRule(profile, 'COOLING_START_THRESHOLD') && isCoolingStartCompared(usage) ? 'OWN_HYPOTHESIS:COOLING_START' : undefined, undefined, usesEnergyRule(profile, 'HEATING_START_SUM') ? 'OWN_HYPOTHESIS:HEATING_START' : undefined);
 
 /** The hour of the rooms for what serves them, before it is known how long a machine makes hot water. */
 type NeedOfRooms = Omit<OfficeHeatingNeed, 'hotWaterTime' | 'all'>;
@@ -185,7 +186,7 @@ export function* officeEnergyYear({ building: actual, weather, equipment, editio
   const inertia = { id: groupId, area: squareMeters(group.area), inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) };
   const { programming } = resolveThCHeatingProgramming({ kind: declared.restart, exteriorBaseTemperature: { kind: 'SOURCE_DEPARTMENT_ALTITUDE' } }, building.location);
   const services = prepareServices(equipment, group, building.location, usage, profile, among), { heaters, sharedSeason } = services;
-  const season = seasonOf(group.area, weather, heaters.cooling !== undefined, profile, timetable, sharedSeason), coolingOf = coolingControl(heaters.cooling, season, officeTimetable(usage, 'coolingState'));
+  const season = seasonOf(group.area, weather, heaters.cooling !== undefined, profile, timetable, sharedSeason, usage), coolingOf = coolingControl(heaters.cooling, season, officeTimetable(usage, 'coolingState'));
   const integrator = new ModuleIntegrator(building, weather, undefined, CalculationMode.TH_C, undefined, undefined, undefined, profile), rooms = prepareOfficeRooms(building, resolveThCDailyInertia(inertia), equipment, takes('ROOF_LEAK_AT_ZONE_HEIGHT'));
   const windows = openingWindows(building.envelope.windows, groupId);
   const openings = prepareThCBayOpenings(building, windows, { endHour: 0, states: windows === 'NONE' ? [] : windows.bayIds.map(bayId => ({ groupId, bayId, endHour: 0, interval: { lower: 0, upper: 0 } })) }, { ...windowHypotheses(false, takes), ...openingHypotheses(takes) }, equipment.automaticWindows);
