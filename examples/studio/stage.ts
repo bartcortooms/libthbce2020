@@ -35,6 +35,7 @@ import { breadth, footOfScreen, isNarrow, phone, touch, within } from './screen.
 import { fold } from './controls.ts'
 import { detailsUnder, uncounted } from './head.ts'
 import { isOurs, lacksPart, partPicture, studyLead, studyOnScreen, studyPicture, whosePicture } from './study.ts'
+import { hasWeek, renderWeek, showsWeek } from './week.ts'
 import { partSwitch, useSwitch } from './study-parts.ts'
 import { hasCommonPlant, listOf, useNames, useOf, usesOf } from './uses.ts'
 import { adds } from './sum.ts'
@@ -272,7 +273,8 @@ function drawStage() {
     run = shown(),
     before = reference()
   // Another house can have no such list: its picture is there.
-  if (state.view === 'changes' && !hasChanges()) state.view = 'image'
+  if ((state.view === 'changes' && !hasChanges()) || (state.view === 'week' && (state.near || !hasWeek())))
+    state.view = 'image'
   endReplay()
   forgetWords()
   tooltip()
@@ -334,6 +336,13 @@ function drawStage() {
     leave()
     root.style.minHeight = ''
     renderChanges(root, topRow())
+    fitTabs()
+    return renderYear()
+  }
+  if (showsWeek() && available(run, state.fig)) {
+    leave()
+    root.style.minHeight = ''
+    renderWeek(root, [topRow(), ...drawn(answerOver())])
     fitTabs()
     return renderYear()
   }

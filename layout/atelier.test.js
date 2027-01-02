@@ -302,6 +302,10 @@ describe('The page draws everything', () => {
           await page.locator('#tab-' + figure).click()
           await sound(page, 'offices, ' + figure)
           expect(await page.locator('#image').innerText()).not.toMatch(/maison|logement|house|home/i)
+          await page.locator('[data-key="view-week"]:visible, .toWeek:visible').first().click()
+          await sound(page, 'a week of offices, ' + figure)
+          expect(await page.locator('.week').count()).toBe(figure === 'dh' ? 1 : 2)
+          await view(page, 'image')
         }
         const offices = await figures()
         await page.reload()

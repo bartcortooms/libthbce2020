@@ -86,6 +86,8 @@ Until version 0.8.0 the page opened with a plain box of 76 m² with a flat roof,
 
 **Building: House | Offices**, over the name, shows small offices instead. Nine settings describe them: the floor area, the storeys, the windows, the glazing, the blinds, the insulation, the ventilation, the heating and cooling, and the light. They stand on usual values, and **What is assumed** under the list says the rest. [The values of the example offices](../usual-offices.md) has the source of each. The house and the offices each keep their own changes and variants, and the choice returns to the one that was last on screen.
 
+**The week**, beside the picture and the calculation, shows each figure hour by hour. The hours with people are light. Bbio has what the building needs, and Cep the electricity it buys, as the mean week of January and February and that of July and August. DH has the week with the most heat above the limit of comfort: only what is over it while people are there counts.
+
 A file that is opened says itself what it is: the choice is not shown then. The offices are a simple box on the page, because nothing says what shape they have.
 
 ## Two forms of the page
