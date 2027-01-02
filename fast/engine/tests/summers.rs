@@ -1351,6 +1351,22 @@ fn an_office_with_several_circuits_and_a_tank_on_one_heat_pump() {
     let [weak, constant, by_hand] = [year(1.0, 0.0, None, false), year(1.0, 0.02, Some(47.0), false), year(0.91, 0.0, None, false)];
     assert!(same(&constant.0, &by_hand.0) && same(&constant.1, &by_hand.1) && same(&constant.2, &by_hand.2));
     assert!(!same(&constant.1, &weak.1));
+
+    // A heat pump of 1 kW for the rooms alone, without and with an electric heater of 1 MW behind it, and electric heaters without a tank for the hot water, which ask for no more than what is drawn with its pipes.
+    let mut behind = |heater: f64| {
+        let plant = PlainPump { kw: 1.0, cop: 3.0, falls: [0.0; 2], constant: None, rooms: &[0.0, 1.0], units: &[0.0], water: &[0.0] }.with_a_heater_behind(heater, 500.0);
+        s.desk.building_dh(s.place, s.rules, &joined(&[&[VERSION, 1.0], &zone, &[0.0; 6], &plant]), &[], false).unwrap()
+    };
+    let [alone, with] = [0.0, 1e6].map(&mut behind);
+    println!("DH with a heater behind a heat pump: {:?} {:?}", &alone[..32], &with[..32]);
+    // Heat asked and given, and the hours in which it is missing. The heater is never at rest, since this calculation has no restart of the heating.
+    let (alone, with) = (&alone[12..32], &with[12..32]);
+    assert!(alone[1] < alone[0] && alone[4] > 1000.0);
+    near(with[1], with[0], 1e-9);
+    assert_eq!((with[4], with[6], with[5]), (0.0, 0.0, 0.0));
+    near(with[13], with[12], 1e-6);
+    near(with[12], alone[12], 1e-6);
+    near(with[12], one.1[2], 1e-6);
 }
 
 #[test]

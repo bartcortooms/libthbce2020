@@ -180,16 +180,31 @@ impl Past {
     }
 }
 
-/// Rule `COOLING_START_THRESHOLD`: when the cooling of homes starts in the Bbio and in the Cep. The published text is that of `season-of-the-day` (pp. 91 to 93, Eqs. 82 to 84 and 88).
+/// Rules `COOLING_START_THRESHOLD` and `COOLING_START_THRESHOLD_IN_OFFICES`: when the cooling of homes, or of offices, starts in the Bbio and in the Cep. The published text is that of `season-of-the-day` (pp. 91 to 93, Eqs. 82 to 84 and 88).
 /// The sum begins on day 7 as in the text, runs over 27 days and not 28, and an hour compares its own limit with the temperature of the hour before.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 pub struct StartOfCooling {
+    /// Occupied hours that are added to those of the 27 days, and the occupied hours of four weeks to which the text compares the sum.
+    more: f64,
+    usual: f64,
     /// K above the limit in every hour of the year so far, and whether people were there.
     over: Vec<(f64, bool)>,
     before: Option<f64>,
 }
 
+impl Default for StartOfCooling {
+    /// For homes.
+    fn default() -> Self {
+        StartOfCooling { more: Self::MORE, usual: Self::USUAL, over: Vec::new(), before: None }
+    }
+}
+
 impl StartOfCooling {
+    /// For a use with so many occupied hours in its reference week (`Nb_h_occ_ref` of Eq. 88, p. 93). The added hours are those of homes, in proportion to this week and the 132 hours of a home.
+    pub fn of_a_week(hours: f64) -> Self {
+        StartOfCooling { more: Self::MORE * hours / (Self::USUAL / 4.0), usual: 4.0 * hours, ..Self::default() }
+    }
+
     /// 27 days.
     const HOURS: usize = 648;
     /// 9 h legal time on day 7, where the sum of Eq. 82 begins.
@@ -212,7 +227,7 @@ impl StartOfCooling {
     pub fn sums(&self) -> (f64, f64) {
         let last = &self.over[self.over.len().saturating_sub(Self::HOURS).max(Self::FIRST).min(self.over.len())..];
         let people = last.iter().filter(|x| x.1).count() as f64;
-        (last.iter().map(|x| x.0).sum(), 40.0 * f64::max(0.5, (people + Self::MORE) / Self::USUAL))
+        (last.iter().map(|x| x.0).sum(), 40.0 * if self.usual > 0.0 { f64::max(0.5, (people + self.more) / self.usual) } else { 0.5 })
     }
 
     pub fn warm_enough(&self) -> bool {

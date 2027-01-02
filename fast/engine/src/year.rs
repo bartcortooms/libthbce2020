@@ -500,13 +500,19 @@ impl<'a> Group<'a> {
             s.push(mq);
         }
         let by_hours = rules.season_windows == SeasonWindows::Hours;
+        let start_of_cooling = match calc {
+            Calc::ThD => None,
+            _ if r.usage.homes && rules.cooling_start == CoolingStart::Closest => Some(StartOfCooling::default()),
+            _ if r.usage.office && rules.cooling_start_in_offices == CoolingStartInOffices::Closest => Some(StartOfCooling::of_a_week(r.usage.schedule.nb_h_occ_ref)),
+            _ => None,
+        };
         let at_once = calc != Calc::ThC || rules.season_at_once == SeasonAtOnce::Closest;
         Group {
             r, out: RoomsResult::default(), kinds, kind_of, shutters, parts, inner, opening, rouv, branch, bays,
             theta_i, theta_rm_fin, mq, op1: r.op_start, op2: r.op_start, two_before: None, three_before: None, omega, given,
             topj: 0.0, topj_1: 0.0, storage, fans: AllFans::new(r.fans, r.room.a_gr, r.volume, r.usage.fan_shares, r.usage.sleeps), fan_heat: 0.0, speeds: vec![Speed::Stopped; r.local.len()], occupied: false, lamps_before: 0.0, latents: vec![0.0; r.coolers.len()], passive_season: false,
             season: Season::FIRST, eff: [true; 367], aut_ch_eff: true, aut_fr_eff: false, sums: Sums::default(), past: Vec::with_capacity(400),
-            hourly: if by_hours { Past::new() } else { Past::default() }, by_hours, at_once, start_of_cooling: (calc != Calc::ThD && r.usage.homes && rules.cooling_start == CoolingStart::Closest).then(StartOfCooling::default),
+            hourly: if by_hours { Past::new() } else { Past::default() }, by_hours, at_once, start_of_cooling,
             start_of_heating: (calc != Calc::ThD && rules.heating_start == HeatingStart::Closest).then(StartOfHeating::default), today: Day::default(), opened: false, behind: None, theta_an: None, b: Begun::default(), w: Warmed::default(),
         }
     }
