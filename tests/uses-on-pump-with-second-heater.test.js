@@ -152,10 +152,9 @@ describe('a school and an annex without homes on one heat pump', () => {
   }
   // Without homes the fast calculation reads the plant from the words of an office, and its rules from the profile of one.
   it('have the same results in the fast calculation with gas boilers and with a buffer tank', async () => {
-    const boilers = { outside: true }, of = homesWithTank({ count: 3, edit: study => { weaken(study); addBoilers(study, boilers) } }), strong = homesWithTank({ count: 3, edit: study => weaken(study, 3) })
-    for (const uses of [usesOn(of, sayBoilers(of, boilers), 'closest'), usesOn(strong, sayBufferTank())]) await expectSameInFast(uses, await simulateUses(uses))
-    const among = homesWithTank({ count: 3, edit: study => { weaken(study); addBoilers(study) } }), inRooms = usesOn(among, sayBoilers(among), 'closest'), fast = await loadFast()
-    for (const { reason } of [fast.cepUses(inRooms), fast.dhUses(inRooms)]) expect(reason).toMatch(/gas boilers in the heated rooms/)
+    // The boilers stand among the rooms, where our rules for them would change the DH. As for homes, they do not behind a heat pump.
+    const of = homesWithTank({ count: 3, edit: study => { weaken(study); addBoilers(study) } }), strong = homesWithTank({ count: 3, edit: study => weaken(study, 3) })
+    for (const uses of [usesOn(of, sayBoilers(of), 'closest'), usesOn(strong, sayBufferTank())]) await expectSameInFast(uses, await simulateUses(uses))
   }, 180000)
 })
 
