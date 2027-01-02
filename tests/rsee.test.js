@@ -223,6 +223,23 @@ describe('reading an RE2020 study file', () => {
     expect(codes(report.defaults)).toEqual({ COORDINATES: true, INITIAL_STATE: true })
   })
 
+  it('shades a wall with its own overhang and fins, and says which it leaves out (AMB-721)', () => {
+    const overhang = '<Masque_Horizontal><Index>1</Index><Dhm>1</Dhm><Dhp>0.5</Dhp><hp_b>3</hp_b></Masque_Horizontal>'
+    const fin = '<Masque_Vert_Gauche><Index>2</Index><Dvg>0.4</Dvg><Dpg>0.2</Dpg><lp_b>6</lp_b></Masque_Vert_Gauche>'
+    /** The masks in the first surface of a kind: 1 a wall, 2 a roof. */
+    const read = (kind, masks) => {
+      const xml = syntheticRsee({ buildings: [{ exact: true }] })
+        .replace(new RegExp(`(<Type_Paroi_Inclk>${kind}</Type_Paroi_Inclk>(?:(?!</Paroi_Opaque>).)*?<Masque_Collection>)`, 's'), '$1' + masks)
+      const { declaration, report } = importRsee(xml), { walls, roofs } = declaration.building.envelope
+      return { near: [walls, roofs][kind - 1][0].declaredEffectiveBoundary.nearMasks, left: report.dropped.find(({ code }) => code === 'OPAQUE_NEAR_MASK')?.count }
+    }
+    expect(read(1, overhang)).toEqual({ near: [{ kind: 'horizontal-head', depth: 1, clearance: 0.5, height: 3, width: 'not-authored', engineeringAssumption: 'AMB-043' }], left: undefined })
+    expect(read(1, overhang + fin).near).toEqual([{ kind: 'horizontal-head', depth: 1, clearance: 0.5, height: 3, width: 6, engineeringAssumption: 'AMB-043' },
+      { kind: 'vertical-left', depth: 0.4, clearance: 0.2, width: 6 }])
+    expect(read(1, overhang + overhang)).toEqual({ near: [], left: 2 })
+    expect(read(2, overhang)).toEqual({ near: [], left: 1 })
+  })
+
   it('imports flats written as one zone and one group, with what the method leaves to the project', async () => {
     const flats = (winter = 1, airing = 1) => importRsee(syntheticRsee({ buildings: [{ exact: true, usage: 2, dwellings: 2 }] })
       .replace('<Is_Traversant>1<', `<Is_Traversant>${winter}<`).replace('<Delta_trav_surv>1<', `<Delta_trav_surv>${airing}<`))

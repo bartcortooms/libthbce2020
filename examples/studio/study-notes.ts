@@ -642,7 +642,7 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('son ombre n’est pas comptée', 'its shade is not counted')
   ],
   OPAQUE_NEAR_MASK: () => [
-    L('Débords au-dessus des murs', 'Overhangs over the walls'),
+    L('Débords hors des baies', 'Overhangs away from the windows'),
     L('leur ombre n’est pas comptée', 'their shade is not counted')
   ],
   VENETIAN_BLIND: () => [

@@ -919,7 +919,7 @@ function leavesOf(ledger: Ledger, mask: XmlNode, [start, end] = ['Debut_Vegetati
 /**
  * The masks of a surface. `sunlit` is false for a surface which receives no sun in the method (it
  * faces an unheated space, or it is a thermal bridge without geometry, Annexe III §5.18.3): its
- * masks have no role. `bay` is true for a bay, whose overhang and fins the caller reads.
+ * masks have no role. `bay` is true for a bay or a wall, whose overhang and fins the caller reads.
  */
 function farMasksOf({ ledger, mapped, dropped }: Pick<ZoneContext, 'ledger' | 'mapped' | 'dropped'>, item: XmlNode, what: string, sunlit: boolean, bay: boolean): AzimuthalMask[] {
   const result: AzimuthalMask[] = []
@@ -950,7 +950,7 @@ function farMasksOf({ ledger, mapped, dropped }: Pick<ZoneContext, 'ledger' | 'm
   if (!bay) {
     const near = ['Masque_Horizontal', 'Masque_Vert_Gauche', 'Masque_Vert_Droite'].flatMap(name => ledger.children(collection, name))
     for (const mask of near) ledger.cover(mask)
-    if (near.length) dropped.add('OPAQUE_NEAR_MASK', 'Overhangs and side fins attached to a wall, a roof or a thermal bridge. More sun reaches these surfaces.', near.length)
+    if (near.length) dropped.add('OPAQUE_NEAR_MASK', 'Overhangs and side fins attached to a roof, a floor or a thermal bridge, or several of one kind on a wall. More sun reaches these surfaces.', near.length)
   }
   return result
 }
@@ -1005,7 +1005,7 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
 
   // Opaque surfaces: declared U, declared solar factors, orientation and tilt as written.
   const surfaces = childrenOf(child(group, 'Paroi_opaque_Collection'), 'Paroi_Opaque')
-  let buffered = 0, opaque = 0
+  let buffered = 0, opaque = 0, nearCount = 0
   /** AMB-657: the solar factors of plants and their season. Without hours that make a season the ordinary factors stay. */
   const plantsOn = (item: XmlNode, where: string) => {
     if (choice(item, 'Is_Vegetalise', [0, 1]) !== 1) return { factorSource: 'DECLARED' }
@@ -1022,7 +1022,11 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
     const buffer = bufferOf(item, where)
     const plants = plantsOn(item, where)
     const sfC = number(item, 'Sf_ck', where), sfE = number(item, 'Sf_ek', where)
-    const behindGlass = buffer?.sunlit, masks = farMasks(item, 'wall, roof or floor', !buffer || behindGlass !== undefined)
+    // AMB-721: an overhang and side fins shade a wall as they shade a window (Annexe III §3.2.3.11). Several of one kind are left out, with the line of `farMasks`.
+    const shade = child(item, 'Masque_Collection'), single = ['Masque_Horizontal', 'Masque_Vert_Gauche', 'Masque_Vert_Droite'].every(name => childrenOf(shade, name).length <= 1), shaded = kind === 1 && single
+    const behindGlass = buffer?.sunlit, sunlit = !buffer || behindGlass !== undefined, masks = farMasks(item, 'wall, roof or floor', sunlit, shaded)
+    const nearMasks = shaded && sunlit ? nearMasksOf(ledger, shade, where) : []
+    nearCount += nearMasks.length
     behindGlass?.face(id + '-opaque-' + (i + 1), groupId)
     let boundary
     if (buffer && !behindGlass) {
@@ -1030,7 +1034,7 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
       boundary = { kind: 'DECLARED_EFFECTIVE', azimuthalMasks: [], nearMasks: [], factorSource: 'DECLARED',
         bTherm: buffer.b, bSolar: 0, bVoute: 0, sfC: 0, sfE: 0 }
     } else {
-      boundary = { kind: 'DECLARED_EFFECTIVE', azimuthalMasks: masks, nearMasks: [],
+      boundary = { kind: 'DECLARED_EFFECTIVE', azimuthalMasks: masks, nearMasks,
         ...plants, bTherm: 1, bSolar: 1, bVoute: behindGlass ? 0 : 1, sfC, sfE }
     }
     const common = { id: id + '-opaque-' + (i + 1), name: 'Opaque surface ' + (i + 1), groupId, area: number(item, 'Ak', where),
@@ -1046,7 +1050,7 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
 
   // Bays.
   const bays = childrenOf(child(group, 'Baie_Collection'), 'Baie')
-  let protectedBays = 0, automaticBays = 0, venetianBays = 0, automaticVenetianBays = 0, nearCount = 0, windows = 0
+  let protectedBays = 0, automaticBays = 0, venetianBays = 0, automaticVenetianBays = 0, windows = 0
   const settingsSupplied = () => approximated.add('AUTOMATIC_SETTINGS_SUPPLIED', 'Automatically managed shutters or blinds: the file holds no controller settings. Those supplied to the importer are used: ' +
     supplied!.eclimAutoLux + ' lux, ' + supplied!.tophLimHighC + ' °C and ' + supplied!.tophLimLowC + ' °C' + (supplied!.vventlimAutoMs === undefined ? '' : ', and ' + supplied!.vventlimAutoMs + ' m/s of wind for blinds outside') +
     '. A Venetian blind does not use the temperatures.' + (supplied!.temperaturesAssumed ? ' They are marked as assumed: the calculation closest to official results takes ' +
@@ -1210,7 +1214,7 @@ function importSurfaces(group: XmlNode, groupId: string, context: ZoneContext) {
   if (automaticBays) mapped.add('AUTOMATIC_PROTECTIONS', 'Automatic management of shutters and roller blinds: clock type, presence detector of the manual override and controller settings, with the conventional closure matrix of Annexe III Figure 44.', automaticBays)
   if (automaticVenetianBays) mapped.add('AUTOMATIC_VENETIAN_BLINDS', 'Automatic Venetian blinds: closed U-value, air-passage class, clock and limits for light and wind with the closure matrix of Annexe III Figure 46, and the solar and light factors of slats that follow the sun or stand at 45° for Bbio and Cep, and of closed slats for DH (§5.9.3.4.3.1 and §5.10.3.6.2).', automaticVenetianBays)
   if (venetianBays) mapped.add('VENETIAN_BLINDS', 'Venetian blinds worked by hand: closed U-value, air-passage class, and the solar and light factors of slats at 45° for Bbio and Cep and of closed slats for DH (Annexe III §5.10.3.6.2).', venetianBays)
-  if (nearCount) mapped.add('NEAR_MASKS', 'Overhangs and side fins of the bays.', nearCount)
+  if (nearCount) mapped.add('NEAR_MASKS', 'Overhangs and side fins of bays and walls.', nearCount)
 
   // Linear thermal bridges.
   const bridges = childrenOf(child(group, 'Lineaire_Collection'), 'Lineaire')

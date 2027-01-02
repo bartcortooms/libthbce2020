@@ -57,11 +57,13 @@ describe('writing a study file', () => {
     }
   })
 
-  it('writes the shade of an L-shaped house on its own walls, which the importer says it does not read', () => {
+  it('writes the shade of an L-shaped house on its own walls, which the importer reads for walls and leaves out for bridges', () => {
     const input = declared(exampleDrawing()), { xml, report } = exportRsee(input)
     expect(report.written.find(line => line.code === 'MASKS').count).toBeGreaterThan(0)
     expect(xml).toContain('<Masque_Vert_Gauche>')
-    expect(reopen(xml, input).report.verdict.differences.map(line => line.code)).toEqual(['OPAQUE_NEAR_MASK'])
+    const { declaration, report: reading } = reopen(xml, input)
+    expect(reading.verdict.differences.map(line => line.code)).toEqual(['OPAQUE_NEAR_MASK'])
+    expect(declaration.building.envelope.walls.some(wall => wall.declaredEffectiveBoundary.nearMasks.some(mask => mask.kind === 'vertical-left'))).toBe(true)
   })
 
   it('writes a colour as the solar factors of Annexe IV Formulas 259 and 260', () => {

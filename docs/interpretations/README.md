@@ -535,3 +535,4 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-682 | Panels of a project with one building | [Solar panels](solar-panels.md#panels-of-a-building-and-of-a-study-file) |
 | AMB-683 | A heat pump that heats and cools several uses | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-720 | A small heat pump at −7 °C, closest to official results | [Air-to-air heat pumps and cooling](air-to-air.md#cooling) |
+| AMB-721 | Overhangs and side fins on a wall of a study file | [Windows, daylight and what shades them](windows.md#obstacles-and-overhangs) |
