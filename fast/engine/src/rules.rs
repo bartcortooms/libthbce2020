@@ -162,6 +162,8 @@ rules! {
     assumed_limits: AssumedLimits = "ASSUMED_SHUTTER_LIMITS" { Published = "published", Closest = "closest" }
     /// `closest`: `seasons::StartOfCooling`, for homes in the Bbio and the Cep.
     cooling_start: CoolingStart = "COOLING_START_THRESHOLD" { Published = "published", Closest = "closest" }
+    /// `closest`: the same for offices and universities, the uses 3 and 7, with its hours scaled by the reference week of each: `StartOfCooling::of_a_week`. The other uses keep the text. Neither of the two rules brings the other.
+    cooling_start_by_week: CoolingStartByWeek = "COOLING_START_THRESHOLD_IN_OFFICES_AND_UNIVERSITIES" { Published = "published", Closest = "closest" }
     /// `closest`: `seasons::StartOfHeating`, for every use in the Bbio and the Cep.
     heating_start: HeatingStart = "HEATING_START_SUM" { Published = "published", Closest = "closest" }
     /// `closest`: `air::density` leaves the moisture out for every use, in every calculation whose rules name it.
@@ -180,6 +182,7 @@ rules! {
     /// `closest`: the summer comfort takes an automatic venetian blind as the Bbio does. Its slats are those of `Slats::heights` and not vertical (`flat::summer_factors`), and Table 34 does not count where people overrule it.
     /// A blind that people work by hand stays as it is.
     blind_as_in_bbio: BlindAsInBbio = "BLIND_AS_IN_BBIO" { Published = "published", Closest = "closest" }
+    /// `closest`: in the DH walls and roofs keep the solar factors `_c` all year, those with plants also that with leaves in its season: `Facet::in_adaptive_comfort`. Thermal bridges keep the text.
     opaque_winter: OpaqueWinter = "OPAQUE_WINTER_FACTOR" { Published = "published", Closest = "closest" }
     shutter_day: ShutterDay = "SHUTTER_DAY_ENDS_AT_21_UTC" { Published = "published", Closest = "closest" }
     windows_setpoint: WindowsSetpoint = "WINDOWS_AT_SETPOINT" { Published = "published", Closest = "closest" }

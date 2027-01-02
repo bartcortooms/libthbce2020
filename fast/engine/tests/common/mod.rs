@@ -507,21 +507,33 @@ pub struct PlainPump<'a> {
 /// For hot water it absorbs 4 kW and gives 12 kW.
 #[allow(dead_code)]
 impl PlainPump<'_> {
+    /// Outdoors: what the generation heats, with its pipes; the groups of the hot water, without pipes between them; and the machine in its list of heaters.
+    fn parts(&self) -> [Vec<f64>; 3] {
+        let rooms = lines(&[23.5, 32.5, 42.5, 51.0, 60.0], &[-15.0, -7.0, 2.0, 7.0, 20.0], (7.0, 42.5), [self.cop, 0.0, -self.falls[0]], [self.kw, 0.0, -self.falls[1]]);
+        [
+            joined(&[&[0.0, 1.0, 1.0, self.rooms.len() as f64], self.rooms, &[0.0; 7], &[0.0, self.constant.is_none() as u8 as f64, self.constant.unwrap_or(0.0)], self.units]),
+            joined(&[&[1.0, self.water.len() as f64], self.water, &[0.0; 8]]),
+            joined(&[&[30000.0, 2.0], &rooms, &[0.0, 1e12, 0.3, 1.0], &[0.0; 3]]),
+        ]
+    }
     /// The list of generations, outdoors. `apart`: a second machine with the same table for hot water warms the tank. `times`: in front of the kind of the hot water.
     pub fn plant(&self, apart: bool, times: &[f64]) -> Vec<f64> {
         let plain = [0.0, 1e12, 0.3, 1.0];
         let no_limit = [0.0, 0.0, 0.0];
-        let rooms = lines(&[23.5, 32.5, 42.5, 51.0, 60.0], &[-15.0, -7.0, 2.0, 7.0, 20.0], (7.0, 42.5), [self.cop, 0.0, -self.falls[0]], [self.kw, 0.0, -self.falls[1]]);
+        let [heats, taps, machine] = self.parts();
         let water = lines(&[5.0, 15.0, 25.0, 35.0, 45.0, 55.0, 65.0], &[-7.0, 2.0, 7.0, 20.0, 35.0], (7.0, 45.0), [3.0, 0.0, 0.0], [4.0, 0.0, 0.0]);
         let tank = [500.0, 2.0, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 1.0, 0.3, 3000.0];
-        let heats = joined(&[&[0.0, 1.0, 1.0, self.rooms.len() as f64], self.rooms, &[0.0; 7], &[0.0, self.constant.is_none() as u8 as f64, self.constant.unwrap_or(0.0)], self.units]);
-        let taps = joined(&[&[1.0, self.water.len() as f64], self.water, &[0.0; 8]]);
-        let machine = joined(&[&[30000.0, 2.0], &rooms, &plain, &no_limit]);
         if apart {
             joined(&[&[2.0], &heats, &[0.0, 0.0, 1.0], &machine, &[0.0, 1.0, 0.0], &taps, &[3.0], &tank, &water, &plain, &no_limit, &[0.0, 0.0]])
         } else {
             joined(&[&[1.0], &heats, &taps, times, &[2.0], &tank, &water, &no_limit, &[1.0, 1.0], &machine])
         }
+    }
+    /// The same machine for the rooms alone, with an electric heater of `heater` W behind it if that is above 0, and a second generation: electric heaters without a tank, of `taps` W together, for the hot water.
+    pub fn with_a_heater_behind(&self, heater: f64, taps: f64) -> Vec<f64> {
+        let [heats, waters, machine] = self.parts();
+        let heaters = if heater > 0.0 { joined(&[&[1.0, 2.0], &machine, &[heater, 0.0, heater]]) } else { joined(&[&[0.0, 1.0], &machine]) };
+        joined(&[&[2.0], &heats, &[0.0], &heaters, &[0.0, 1.0, 0.0], &waters, &[5.0, taps], &[0.0, 0.0]])
     }
 }
 
@@ -736,4 +748,30 @@ pub fn a_network_for_each(v: &[f64], heating: f64, water: f64) -> Vec<f64> {
         &of_taps(water),
         &v[at + 27..],
     ])
+}
+
+/// A building with `air_units` whose ducts the project gives, 5 % of the highest flow in m². The groups 0 and 1 have two sets of ducts in the first unit, each with an outlet of 900 m³/h and half of the inlet, and the meeting rooms have two inlets in the second, of 500 and 400 m³/h.
+/// `shares`: the parts of the first and the second duct of each side in the heated volume. `apart`: each set by itself, or else all as one with the mean of the shares by flow.
+pub fn sets_of_ducts(v: &[f64], shares: [f64; 2], apart: bool) -> Vec<f64> {
+    let side = |known: Option<f64>, terminals: &[[f64; 3]]| {
+        let of = |[all, fresh, extra]: &[f64; 3]| vec![*all, *fresh, 0.0, 1.0, 1.15, *extra, if known.is_some() { 0.05 * all } else { 0.0 }];
+        joined(&[&[1.0, known.is_some() as u8 as f64, known.unwrap_or(0.0)], &listed(&terminals.iter().map(of).collect::<Vec<_>>())])
+    };
+    let set = |place: f64, known: [Option<f64>; 2], out: &[[f64; 3]], into: &[[f64; 3]]| joined(&[&[place], &side(known[0], out), &side(known[1], into), &[0.6, 0.6]]);
+    let (first, mean) = ([900.0, 170.0, 900.0], (shares[0] + shares[1]) / 2.0);
+    let sets = |place: f64| {
+        if apart {
+            shares.iter().flat_map(|x| set(place, [Some(*x); 2], &[first], &[[950.0, 200.0, 950.0]])).collect()
+        } else {
+            set(place, [Some(mean); 2], &[first; 2], &[[950.0, 200.0, 950.0]; 2])
+        }
+    };
+    let (out, into) = ([[850.0, 330.0, 0.0]], [[500.0, 200.0, 0.0], [400.0, 150.0, 0.0]]);
+    let meetings = if apart { joined(&[&set(2.0, [Some(0.5), Some(shares[0])], &out, &into[..1]), &set(2.0, [Some(0.0), Some(shares[1])], &[], &into[1..])]) } else { set(2.0, [Some(0.5), Some((5.0 * shares[0] + 4.0 * shares[1]) / 9.0)], &out, &into) };
+    let old = set(2.0, [None; 2], &out, &into);
+    let at = v.windows(old.len()).position(|x| x == old).unwrap();
+    let begins = v.windows(5).position(|x| x == [12.0, 2.0, 0.0, 1.0, 0.0]).unwrap();
+    let ends = begins + v[begins..].windows(4).position(|x| x == [0.6, 0.6, 1300.0, 1500.0]).unwrap() + 2;
+    let n = if apart { 2.0 } else { 1.0 };
+    joined(&[&v[..=begins], &[2.0 * n], &sets(0.0), &sets(1.0), &v[ends..at - 1], &[n], &meetings, &v[at + old.len()..]])
 }

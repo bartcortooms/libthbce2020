@@ -70,12 +70,14 @@ pub struct Use<'a> {
     pub sleeps: bool,
     /// The uses 1 and 2.
     pub homes: bool,
+    /// Offices and universities, the uses 3 and 7: the rule `COOLING_START_THRESHOLD_IN_OFFICES_AND_UNIVERSITIES` is for them.
+    pub cools_by_week: bool,
 }
 
 impl<'a> Use<'a> {
     /// Use 1: houses.
     pub fn house(t: &Timetables, schedule: &'a Schedule) -> Use<'a> {
-        Use { schedule, theta_iifr_plus: t.theta_iifr[0], q_occ: t.q_max_occ, w_occ: t.w_max_occ, q_proc: t.q_max_proc, w_proc: t.w_max_proc, family: 0, p_occ: 0.5, p_derog: 0.25, share: t.share, fan_shares: fan_shares(1), sleeps: true, homes: true }
+        Use { schedule, theta_iifr_plus: t.theta_iifr[0], q_occ: t.q_max_occ, w_occ: t.w_max_occ, q_proc: t.q_max_proc, w_proc: t.w_max_proc, family: 0, p_occ: 0.5, p_derog: 0.25, share: t.share, fan_shares: fan_shares(1), sleeps: true, homes: true, cools_by_week: false }
     }
 
     /// Use 2: collective housing. What people do with shutters and windows differs from a house only in how many of them they reach, and their ceiling fans in how much of the floor is occupied.
@@ -86,7 +88,7 @@ impl<'a> Use<'a> {
     /// Uses 3 to 28: also those where people sleep. What the rooms give off is in `schedule.other_rooms`, people too. The lamps are in `year::Rooms`.
     pub fn other(usage: u8, t: &Timetables, schedule: &'a Schedule) -> Use<'a> {
         let u = usage as usize - 1;
-        Use { schedule, theta_iifr_plus: t.theta_iifr[0], q_occ: 0.0, w_occ: 0.0, q_proc: 0.0, w_proc: 0.0, family: FAMILY[u], p_occ: POCC[u], p_derog: PDEROG[u], share: 0.0, fan_shares: fan_shares(usage), sleeps: sleeps(usage), homes: false }
+        Use { schedule, theta_iifr_plus: t.theta_iifr[0], q_occ: 0.0, w_occ: 0.0, q_proc: 0.0, w_proc: 0.0, family: FAMILY[u], p_occ: POCC[u], p_derog: PDEROG[u], share: 0.0, fan_shares: fan_shares(usage), sleeps: sleeps(usage), homes: false, cools_by_week: matches!(usage, 3 | 7) }
     }
 
     /// Heat of people and appliances in hour `i` that goes to the air, W, and as much is radiant. `people` are the adult equivalents in the group, its
