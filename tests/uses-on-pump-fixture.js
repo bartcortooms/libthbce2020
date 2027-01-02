@@ -24,12 +24,34 @@ export function homesWithTank({ count = 1, edit = () => {}, ...how } = {}) {
   return connect(study, how)
 }
 /** Flats with water heaters of their own, and heated floors on a machine for the rooms. */
-export function homesWithFloors({ count = 3, edit = () => {}, ...how } = {}) {
-  const study = flatsOf(declaration(compile(exampleFloorCet(), climate)), count), { installation } = heatingPumpIn(study)
+export const homesWithFloors = how => onMachinesForRooms(exampleFloorCet(), how)
+/** The same with radiators, and an electric tank in each flat. */
+export const homesWithRadiators = how => onMachinesForRooms(radiatorsBesideTank(), how)
+function radiatorsBesideTank() {
+  const house = exampleHouse('air-water'), { domesticHotWater } = exampleHouse('electric').installation, { operatingWaterC, ...start } = house.initial, recoveredHydraulicHeatWh = { convective: 0, radiative: 0 }, source = 'test'
+  const { hp, radiatorEmitter, hydraulic, generationControl, heatingProgramming, unheatedBufferFactor, ecsEmitter } = house.installation
+  Object.assign(house.scenario.actualEquipment, { heating: 'AIR_WATER_HEATING', domesticHotWater: 'DIRECT_JOULE_STORAGE' })
+  return { ...house, initial: { ...start, heating: { thC: { remainingEnergyWh: 0, undersizedHours: 0, operatingWaterC, recoveredHydraulicHeatWh, source }, thD: { recoveredHydraulicHeatWh, source } } },
+    installation: { kind: 'HEATING_ONLY_AIR_WATER_HP_RADIATORS_SEPARATE_ELECTRIC_STORAGE', basis: 'REFERENCE_EQUIPMENT', source, heatingGenerator: { ...hp.heating, source: hp.source, basis: 'REFERENCE_EQUIPMENT' }, radiatorEmitter, hydraulic, generationControl,
+      heatingProgramming, unheatedBufferFactor, ecsEmitter, domesticHotWater } }
+}
+function onMachinesForRooms(house, { count = 3, edit = () => {}, ...how } = {}) {
+  const study = flatsOf(declaration(compile(house, climate)), count), { installation } = heatingPumpIn(study)
   Object.assign(installation, { homes: count, servesOtherUses: true })
   installation.generator.identicalMachines = 3
   edit(study)
   return connect(study, how)
+}
+
+/** Electric heaters behind the machine of homes for everybody on it (AMB-690). Where a school says the same, it has `heating.backup`. */
+export function addHeaters(study, nominalPowerW) {
+  const pump = pumpIn(study) ?? heatingPumpIn(study), { heating: { generationId, groupId } } = pump.system?.heatPump ?? { heating: pump.installation.generator }
+  Object.assign(pump.system ?? pump, { heatingBackup: { kind: 'DIRECT_JOULE_HEATING_BACKUP', generatorId: 'heaters', generationId, groupId, service: 'HEATING', nominalPowerW, identicalGenerators: 1, generationManagement: 'CASCADE', heatingPriority: { heatPump: 1, backup: 2 }, source: 'test', basis: 'REFERENCE_EQUIPMENT' } })
+}
+/** A machine that is too small for the coldest hours. */
+export function weaken(study, factor = 0.3) {
+  const pump = pumpIn(study) ?? heatingPumpIn(study), { heating } = pump.system?.heatPump ?? { heating: pump.installation.generator }, { absorbedPowerPivotW, nominalHeatingPowerAt7W } = heating.performance
+  heating.performance = { ...heating.performance, absorbedPowerPivotW: factor * absorbedPowerPivotW, nominalHeatingPowerAt7W: factor * nominalHeatingPowerAt7W }
 }
 
 export const circuit = { flowControl: 'VARIABLE', temperatureControl: { kind: 'CONSTANT_DEPARTURE', designDepartureC: 45 }, pumpControl: 'VARIABLE_CONSTANT_PRESSURE', designDropK: 5, nominalFlowM3PerHour: 2, residualFlowM3PerHour: 0, pumpPowerW: 40 }

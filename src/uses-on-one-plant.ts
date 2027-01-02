@@ -43,10 +43,10 @@ function pumpOf({ identicalMachines = 1, idleRatio, compressor, limits, performa
 }
 /** Equipment of homes on a heat pump that other uses cannot have too yet. */
 function refusedOf(pump: PumpOfHomes): Said['refused'] {
-  const only = 'Heat pumps on outdoor air that heat, cool and warm tanks are calculated for several uses (AMB-677 and AMB-683).', no = (at: string, what: string) => ({ at, message: `${what} is calculated for homes alone. ${only}` })
-  if (pump.kind !== 'SHARED_AIR_WATER_HEAT_PUMP') return 'heatingBackup' in pump && pump.heatingBackup ? no('heatingBackup', 'An electric heater behind a common heat pump') : pump.installation.homes === undefined ? { at: 'installation.homes', message: 'Give the number of homes that the heat pump heats, also when it is 1.' } : undefined
-  const { heatPump, heatingBackup, boilerBackup, bufferTank, unlikeHomes } = pump.system
-  return heatPump.kind !== 'SHARED_AIR_OUTDOOR_WATER' ? no('system.heatPump.kind', 'A common heat pump on the ground or on the air of the ventilation') : heatingBackup ? no('system.heatingBackup', 'An electric heater behind a common heat pump')
+  const only = 'Heat pumps on outdoor air that heat, cool and warm tanks are calculated for several uses, and electric heaters behind them (AMB-677, AMB-683 and AMB-690).', no = (at: string, what: string) => ({ at, message: `${what} is calculated for homes alone. ${only}` })
+  if (pump.kind !== 'SHARED_AIR_WATER_HEAT_PUMP') return pump.installation.homes === undefined ? { at: 'installation.homes', message: 'Give the number of homes that the heat pump heats, also when it is 1.' } : undefined
+  const { heatPump, boilerBackup, bufferTank, unlikeHomes } = pump.system
+  return heatPump.kind !== 'SHARED_AIR_OUTDOOR_WATER' ? no('system.heatPump.kind', 'A common heat pump on the ground or on the air of the ventilation')
     : boilerBackup ? no('system.boilerBackup', 'A boiler behind a common heat pump') : bufferTank ? no('system.bufferTank', 'A buffer tank for heating') : unlikeHomes ? no('system.unlikeHomes', 'A group of homes with different heat pumps') : undefined
 }
 /** The tank of homes, in the words that the other uses have for it. */
@@ -54,6 +54,11 @@ function tankIn(storage: IndirectHpStorageSystem): IndirectHpStorageSystem {
   if (storage.kind !== 'INDIRECT_SHARED_HP_ECS_TANK_WITH_INTEGRATED_JOULE') return storage
   const { backup } = storage, { heatedFraction } = backup
   return { ...storage, backup: { ...backup, heatedFraction: heatedFraction.status === 'SOURCE_DEFAULT_HALF' ? { status: 'ENTERED', fraction: 0.5 } : heatedFraction } }
+}
+/** AMB-690: the electric heaters behind the heat pump of homes, in the words that the other uses have for them. */
+function heatersBehind(pump: PumpOfHomes): Pick<CommonPumps, 'backup'> {
+  const heaters = pump.kind === 'SHARED_AIR_WATER_HEAT_PUMP' ? pump.system.heatingBackup : 'heatingBackup' in pump ? pump.heatingBackup : undefined
+  return heaters ? { backup: { nominalPowerW: Number(heaters.nominalPowerW) } } : {}
 }
 /** The heat pump of homes, with or without their hot water. */
 function pumpOfHomes(study: StudyDeclaration): Said | undefined {
@@ -64,7 +69,7 @@ function pumpOfHomes(study: StudyDeclaration): Said | undefined {
   const mode = ('heating' in heating ? heating.heating : heating) as unknown as CommonPumps['pumps'], ecs = 'ecs' in heating ? heating.ecs as unknown as NonNullable<CommonPumps['hotWater']>['mode'] : undefined
   return { name: heating.generationId, path, mark: `${path}.${pump.kind === 'SHARED_AIR_WATER_HEAT_PUMP' ? 'system' : 'installation'}.servesOtherUses`, isMarked: owner.servesOtherUses === true, connection: usesOf(study)?.seasonalNetworkConnections?.connection,
     constantWaterC: generationControl.kind === 'CONSTANT' ? generationControl.constantWaterC : undefined, ...(refused && { refused }),
-    machines: { pumps: pumpOf(mode, emitter.kind === 'SINGLE_HYDRONIC_UNDERFLOOR' ? classOfFloor(emitter as unknown as Parameters<typeof classOfFloor>[0]) : RADIATORS), ...(pump.kind === 'REVERSIBLE_AIR_WATER_HEAT_PUMP' && { cooling: { machine: pump.installation.cooling.machine as unknown as CoolingOfPlant['machine'], ...(pump.installation.cooling.constantWaterC !== undefined && { constantWaterC: pump.installation.cooling.constantWaterC }) } }), ...(pump.kind === 'SHARED_AIR_WATER_HEAT_PUMP' && ecs && { hotWater: { mode: { limits: ecs.limits, performance: ecs.performance }, tank: tankIn(pump.system.storage as unknown as IndirectHpStorageSystem), tanks: pump.system.tanks ?? 1,
+    machines: { pumps: pumpOf(mode, emitter.kind === 'SINGLE_HYDRONIC_UNDERFLOOR' ? classOfFloor(emitter as unknown as Parameters<typeof classOfFloor>[0]) : RADIATORS), ...heatersBehind(pump), ...(pump.kind === 'REVERSIBLE_AIR_WATER_HEAT_PUMP' && { cooling: { machine: pump.installation.cooling.machine as unknown as CoolingOfPlant['machine'], ...(pump.installation.cooling.constantWaterC !== undefined && { constantWaterC: pump.installation.cooling.constantWaterC }) } }), ...(pump.kind === 'SHARED_AIR_WATER_HEAT_PUMP' && ecs && { hotWater: { mode: { limits: ecs.limits, performance: ecs.performance }, tank: tankIn(pump.system.storage as unknown as IndirectHpStorageSystem), tanks: pump.system.tanks ?? 1,
       departureC: pump.system.secondary.distributionTemperature } }) } }
 }
 const ofHomes = (study: StudyDeclaration) => boilersOfHomes(study) ?? pumpOfHomes(study)
@@ -76,8 +81,8 @@ function ofRooms({ heating, hotWater }: OfficeEquipment): Said | undefined {
     machines: heating.kind === 'AIR_TO_WATER_CIRCUITS' ? pumpsOfRooms(heating, hotWater) : boilersOfRooms(heating, heating.sharedAs, hotWater) }
 }
 function pumpsOfRooms(heating: OfficeAirWaterCircuits, water: OfficeEquipment['hotWater']): CommonPumps {
-  const { machine, cooling } = heating, { hotWater: mode } = machine
-  return { pumps: pumpOf(machine, RADIATORS), ...(cooling && { cooling: { machine: cooling.machine } }), ...(mode && water?.kind === 'TANK_OF_THE_MACHINE' && { hotWater: { mode, tank: tankOfMachine(water, heating, 'group'), tanks: water.count ?? 1, departureC: water.pipes.temperatureC } }) }
+  const { machine, cooling, backup } = heating, { hotWater: mode } = machine
+  return { pumps: pumpOf(machine, RADIATORS), ...(backup && { backup }), ...(cooling && { cooling: { machine: cooling.machine } }), ...(mode && water?.kind === 'TANK_OF_THE_MACHINE' && { hotWater: { mode, tank: tankOfMachine(water, heating, 'group'), tanks: water.count ?? 1, departureC: water.pipes.temperatureC } }) }
 }
 function boilersOfRooms(heating: Exclude<CommonHeating, OfficeAirWaterCircuits>, name: string, hotWater: OfficeEquipment['hotWater']): CommonBoilers {
   const owner = { generatorId: name, generationId: name }, groupId = 'group'
@@ -115,7 +120,7 @@ export interface PlantOfUses { readonly name: string, readonly uses: readonly nu
 const areBoilers = (machines: CommonMachines): machines is CommonBoilers => !('pumps' in machines)
 /** Whether two uses say the same of what heats them. The hot water is compared among those that have it. */
 function areSame(one: CommonMachines, other: CommonMachines): boolean {
-  if (!areBoilers(one)) return !areBoilers(other) && alike(one.pumps, other.pumps)
+  if (!areBoilers(one)) return !areBoilers(other) && alike(one.pumps, other.pumps) && alike(one.backup, other.backup)
   return areBoilers(other) && alike(one.generator, other.generator) && (one.generator.location === 'HEATED_VOLUME' || one.bufferFactor === other.bufferFactor)
 }
 /** How the heat pumps cool, for the uses that have to follow it. */
@@ -143,7 +148,7 @@ export function plantsOfUses(placed: readonly StudyOfUse[], profileOf: (study: D
     for (const one of on) {
       const { machines, connection, constantWaterC, refused } = one.said
       check(!refused, `${at(one)}.${refused?.at}`, refused?.message ?? '')
-      check(areSame(machines, first.said.machines), at(one), 'pumps' in machines ? 'All uses describe their common heat pumps in the same words: the number, the powers, the limits and the class of the emitters (Tableau 216).' : 'All uses describe their common boilers or substations, and the space around them, in the same words.')
+      check(areSame(machines, first.said.machines), at(one), 'pumps' in machines ? 'All uses describe their common heat pumps in the same words: the number, the powers, the limits, the class of the emitters (Tableau 216), and the electric heaters behind them.' : 'All uses describe their common boilers or substations, and the space around them, in the same words.')
       check(connection === first.said.connection && connection !== undefined, at(one), 'Say in every use whether the networks of the common generation can be closed off: PERMANENT or ISOLATABLE, the same in all (Annexe III Eqs. 839 and 840).')
       check(constantWaterC === first.said.constantWaterC, at(one), 'The common generation has one temperature of its water, or follows what all circuits need.')
       check(alike(profileOf(one.study), profileOf(first.study)), at(one), 'All uses on a common plant take the same rules, so that each sees the same plant.')
@@ -151,6 +156,7 @@ export function plantsOfUses(placed: readonly StudyOfUse[], profileOf: (study: D
     for (const { one, cools } of colds) check(alike(cools, cooling), at(one), 'The uses that the common heat pumps cool describe their cooling in the same words, with the temperature of the cold water if it is constant.')
     for (const { one, water: own } of waters) check(alike(own, water), one.path, 'The uses that have their hot water from the common generation describe the same tank, or the same water in the boilers, and it leaves for the taps equally warm.')
     check(!water || on.every(({ study }) => !('installation' in study) || [undefined, 'SHARED_AIR_WATER_HEAT_PUMP'].includes(pumpIn(study)?.pump.kind)), at(first), 'The heat pump of these homes heats rooms alone, and another use has a tank on it. Describe it in the homes as a machine that also makes hot water, or give the tank a heater of its own.')
+    check(!cooling || !('backup' in first.said.machines), at(first), 'Electric heaters behind heat pumps that also cool are not calculated for several uses (AMB-690).')
     checkMachines(first.said.machines, at(first))
     return { name, uses, isAlwaysConnected: first.said.connection === 'PERMANENT', machines: { ...first.said.machines, ...(water && { hotWater: water }), ...(cooling && { cooling }) } as CommonMachines }
   })

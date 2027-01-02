@@ -33,10 +33,10 @@ function isOnOutdoorAir(records: Records, generation: XmlNode, machine: XmlNode)
   return !others.length && link !== undefined && records.number(air, 'Index') === link && records.number(air, 'Id_Fl_Amont') === 2 && records.number(air, 'Source_Amont_Air') === 1 && records.off(air, 'Pvent_Gaine')
 }
 
-/** The tank and the machine of a generation that has nothing else but the electric element of the tank. */
-export function plantWithTank(records: Records, generation: XmlNode, cooled: boolean): PlantWithTank | undefined {
+/** The tank and the machine of a generation that has nothing else but the electric element of the tank. With `mayHaveHeaters` the caller reads what stands behind the machine for the rooms. */
+export function plantWithTank(records: Records, generation: XmlNode, cooled: boolean, mayHaveHeaters = false): PlantWithTank | undefined {
   const [tank, ...tanks] = tanksOf(records, generation), sources = records.child(tank, 'Source_Ballon_Base_Collection')?.children ?? [], [machine] = sources
-  if (!tank || tanks.length || sources.length !== 1 || !machine || records.any(generation, 'Generateur_Collection')) return undefined
+  if (!tank || tanks.length || sources.length !== 1 || !machine || (!mayHaveHeaters && records.any(generation, 'Generateur_Collection'))) return undefined
   return isTheMachine(records, machine, cooled) && isPlain(records, tank) && isOnOutdoorAir(records, generation, machine) && records.number(generation, 'Type_Gestion_Chaud_Gen') === 2 ? { generation, machine, tank } : undefined
 }
 

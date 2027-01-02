@@ -73,7 +73,7 @@ export interface OfficeAirWaterCircuits extends SharedWithUses {
   readonly restart: ThCHeatingProgramming['kind'];
   /** One machine, and the number of the same. */
   readonly machine: Pick<HeatingMode, 'identicalMachines' | 'idleRatio' | 'compressor' | 'limits' | 'performance'> & { /** Omit when something else makes the hot water. */ readonly hotWater?: HotWaterOfMachine };
-  /** Electric heaters in the same generation that give the circuits what the machines cannot (AMB-680). They rest while the heating restarts (AMB-081). Omit for none. */
+  /** Electric heaters in the same generation that give the circuits what the machines cannot (AMB-680), or all uses on them with `sharedAs` (AMB-690). They rest while the heating restarts (AMB-081). Omit for none. */
   readonly backup?: { /** W, of all of them. */ readonly nominalPowerW: number };
   /** How the same machines cool. The offices are then cooled (`isCooled`). */
   readonly cooling?: { readonly machine: WaterCoolingMode; /** Tableau 93. */ readonly restart: ThCCoolingProgramming['kind'] };
@@ -112,8 +112,8 @@ const warms = (emitter: OfficeRoomEmitter): emitter is WarmEmitter => !isBlown(e
 const cools = (emitter: OfficeRoomEmitter): emitter is ColdFanCoil | ColdSuppliedAir => isBlown(emitter) && emitter.cooling !== undefined;
 
 /** The electric heaters behind the machines, in the words of those of homes. */
-const backupOf = ({ nominalPowerW }: NonNullable<OfficeAirWaterCircuits['backup']>, groupId: string) => prepareSharedHpJouleHeatingBackup({ kind: 'DIRECT_JOULE_HEATING_BACKUP', generatorId: 'backup', generationId, groupId, service: 'HEATING', nominalPowerW,
-  identicalGenerators: 1, generationManagement: 'CASCADE', heatingPriority: { heatPump: 1, backup: 2 }, source: 'officeEquipment.heating.backup', basis: 'ACTUAL_DECLARATION' }, { generatorId, generationId, groupId });
+export const backupOf = ({ nominalPowerW }: NonNullable<OfficeAirWaterCircuits['backup']>, groupId: string, heatPump: { readonly generatorId: string; readonly generationId: string } = { generatorId, generationId }) => prepareSharedHpJouleHeatingBackup({ kind: 'DIRECT_JOULE_HEATING_BACKUP', generatorId: 'backup', generationId: heatPump.generationId, groupId, service: 'HEATING', nominalPowerW,
+  identicalGenerators: 1, generationManagement: 'CASCADE', heatingPriority: { heatPump: 1, backup: 2 }, source: 'officeEquipment.heating.backup', basis: 'ACTUAL_DECLARATION' }, { ...heatPump, groupId });
 /** The machines as they heat the rooms. */
 const roomsOf = ({ hotWater: _hotWater, ...machine }: OfficeAirWaterCircuits['machine']) => machine;
 /** What does not depend on the class or the number of units (p. 531). */
@@ -274,10 +274,6 @@ export function prepareFans(units: readonly UnitWithFans[], areaM2: number) {
 
 const total = (all: readonly OnMachines[], of: (one: OnMachines) => number) => all.reduce((sum, one) => sum + of(one), 0);
 
-/** Refuses what is not calculated for machines that also serve other uses. */
-export function requireSharedCircuits({ sharedAs, backup }: OfficeAirWaterCircuits) {
-  if (sharedAs !== undefined && backup !== undefined) refuse('backup', 'electric heaters behind machines that several uses share are not calculated yet.');
-}
 export function prepareCircuitsForRooms(declared: OfficeAirWaterCircuits, { id: groupId, area }: { readonly id: string; readonly area: number }, site: ExteriorBaseTemperatureSite, standby?: StandbyOfCoolingMode): PreparedOfficeHeating {
   const rooms = prepareRoomsOnWater(declared, { id: groupId, area }, site), { coldSide, warmSide } = rooms, { cooling } = declared;
   const heating = prepareAirWaterHeatPump({ kind: 'AIR_OUTDOOR_WATER_HEATING', generatorId, generationId, groupId, service: 'HEATING', ...roomsOf(declared.machine) } as HeatingMode), reversible = cooling && prepareReversibleWaterMachine(heating, cooling.machine, standby), backup = declared.backup && backupOf(declared.backup, groupId);
@@ -313,7 +309,6 @@ export type ByMachines = Pick<OfficeHeatingHour, 'cooling' | 'owed'> & { readonl
 /** The emitters of the rooms with their circuits, fans and electric heaters. The machines can be their own, or serve other uses too (AMB-677 and AMB-683). */
 export function prepareRoomsOnWater(declared: OfficeAirWaterCircuits, { id: groupId, area }: { readonly id: string; readonly area: number }, site: ExteriorBaseTemperatureSite) {
   requireCircuits(declared);
-  requireSharedCircuits(declared);
   const { emitters, cooling } = declared, emission = emittersOfCircuits(declared), { ofRequest, equivalent } = resolveEmittersOfParts(emission), units = emitters.filter(isFanCoil), coldUnits = emitters.filter(cools);
   const warmSide = prepareWarmSide(declared, ofRequest, groupId, site), coldSide = prepareColdSide(declared), fansOf = prepareFans(units, area);
   const coldArea = coldUnits.reduce((sum, { cooling: { servedAreaRatio } }) => sum + servedAreaRatio, 0), coldShares = coldUnits.map(({ cooling: { servedAreaRatio } }) => servedAreaRatio / coldArea);
