@@ -159,7 +159,6 @@ export function plantsOfUses(placed: readonly StudyOfUse[], profileOf: (study: D
     for (const { one, cools } of colds) check(alike(cools, cooling), at(one), 'The uses that the common heat pumps cool describe their cooling in the same words, with the temperature of the cold water if it is constant.')
     for (const { one, water: own } of waters) check(alike(own, water), one.path, 'The uses that have their hot water from the common generation describe the same tank, or the same water in the boilers, and it leaves for the taps equally warm.')
     check(!water || on.every(({ study }) => !('installation' in study) || [undefined, 'SHARED_AIR_WATER_HEAT_PUMP'].includes(pumpIn(study)?.pump.kind)), at(first), 'The heat pump of these homes heats rooms alone, and another use has a tank on it. Describe it in the homes as a machine that also makes hot water, or give the tank a heater of its own.')
-    check(!cooling || !('backup' in first.said.machines), at(first), 'A second heater behind heat pumps that also cool is not calculated for several uses (AMB-690 and AMB-691).')
     checkMachines(first.said.machines, at(first))
     return { name, uses, isAlwaysConnected: first.said.connection === 'PERMANENT', machines: { ...first.said.machines, ...(water && { hotWater: water }), ...(cooling && { cooling }) } as CommonMachines }
   })

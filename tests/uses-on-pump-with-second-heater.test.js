@@ -6,7 +6,7 @@ import { loadFast } from '../fast/index.js'
 import { sharedPump } from './rsee-homes.js'
 import { onOnePlant } from './rsee-mixed-file.js'
 import { radiatorsAndTank } from './rsee-office-file.js'
-import { addBoilers, addBufferTank, addHeaters, homesWithRadiators, homesWithTank, rooms, sayBoilers, sayBufferTank, together, weaken } from './uses-on-pump-fixture.js'
+import { addBoilers, addBufferTank, addHeaters, coolsSchool, homesWithRadiators, homesWithTank, rooms, sayBoilers, sayBufferTank, together, weaken } from './uses-on-pump-fixture.js'
 
 const near = (found, wanted, name, precision = 1e-8) => expect(Math.abs(found - wanted), name).toBeLessThanOrEqual(precision * Math.max(1, Math.abs(wanted)))
 const groupsOf = ({ uses }) => uses.map(({ zones: [{ groups: [group] }] }) => group)
@@ -48,6 +48,27 @@ describe('electric heaters behind a heat pump of flats and a school', () => {
     await expectSameInFast(uses, report, 2e-6)
     await expect(simulateUses(usesWith({ nominalPowerW: 2000 }), { indicators: ['dh'] })).rejects.toThrow(/the electric heaters.* behind them/)
   }, 120000)
+})
+
+describe('a second heater behind a heat pump that also cools the school', () => {
+  it.each([['electric heaters', 4000, study => addHeaters(study, 4000), () => declared => { declared.officeEquipment.heating.backup = { nominalPowerW: 4000 } }], ['gas boilers', Infinity, study => addBoilers(study), of => sayBoilers(of)]])('gives the heat of both while the machines cool: %s', async (_name, powerW, add, say) => {
+    const of = homesWithTank({ count: 3, edit: study => { weaken(study, 3); add(study) } }), uses = together(of, coolsSchool(rooms(of, { edit: say(of) }))), [flats, school] = groupsOf(await simulateUses(uses, { hours: 'all' }))
+    let heated = 0, full = 0
+    school.hours.office.forEach((hour, i) => {
+      const { services: { heating } } = flats.hours.energy[i], all = 3 * heating.suppliedWh + hour.heatingGivenWh
+      if (hour.coolingGivenWh === 0 || all === 0) return
+      heated++
+      // P. 680: the machine that cooled is skipped, so the second heater gives all that is asked, or its whole power.
+      if (heating.remainingWh === 0) expect(all).toBeLessThanOrEqual(powerW * (1 + 1e-12))
+      else { near(all, powerW, 'heat in hour ' + i); full++ }
+    })
+    expect([heated > 0, full > 0]).toEqual([true, powerW < Infinity])
+    expect((await loadFast()).cepUses(uses).reason).toMatch(/also cools/)
+  }, 180000)
+  it('is refused behind the machines of one school', () => {
+    const of = homesWithTank({ count: 3 }), alone = coolsSchool(rooms(of, { sharedAs: false, edit: declared => { declared.officeEquipment.heating.backup = { nominalPowerW: 4000 }; delete declared.officeEquipment.hotWater.count } }))
+    expect(() => compileBioclimatic(alone, teachingClimate(siteOf(alone)))).toThrow(/only for several uses/)
+  })
 })
 
 describe('gas boilers behind a heat pump of flats and a school', () => {

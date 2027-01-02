@@ -182,7 +182,7 @@ function requireSuppliedAir(emitters: readonly OfficeRoomEmitter[], { warm, cold
   });
 }
 function requireBehind({ backup, cooling, bufferTank, sharedAs }: OfficeAirWaterCircuits) {
-  if (backup !== undefined && cooling !== undefined) refuse('backup', 'a second heater behind machines that also cool is not calculated yet.');
+  if (backup !== undefined && cooling !== undefined && sharedAs === undefined) refuse('backup', 'a second heater behind machines that also cool is calculated only for several uses (sharedAs).');
   if (bufferTank !== undefined && (sharedAs === undefined || backup !== undefined || cooling !== undefined)) refuse('bufferTank', 'a buffer tank for heating is calculated behind machines that several uses share (sharedAs), which do not cool and are the only heater of the rooms.');
 }
 function requireCircuits({ emitters, location = 'UNHEATED', bufferFactor = 1, commonPipes = {}, cooling, airUnit = {} }: OfficeAirWaterCircuits) {

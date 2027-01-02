@@ -205,11 +205,13 @@ function onOutdoorAirAndWater(records: Reading['records'], machine: XmlNode | un
   const heats = machine?.name === oneWayName && !cooled && records.number(machine, 'Id_FouGen_Mod') === 1 && records.number(machine, 'Sys_Thermo_Ch') === 1
   return heats ? ofHeating(machine) : undefined
 }
+/** A second heater behind machines that also cool is calculated for several uses only (AMB-690 and AMB-691). */
+const mayHaveSecond = ({ reading: { records } }: Plant, cooled: boolean) => !cooled || records.onCommonPlant === true;
 /** The one record of machines in the generation, with the electric heaters behind it. */
 function machineIn(plant: Plant, cooled: boolean): { readonly machine: XmlNode, readonly backup?: { readonly nominalPowerW: number } } | undefined {
   const { reading: { records }, generation } = plant, [first, second, ...others] = records.child(generation, 'Generateur_Collection')?.children ?? [], machine = onOutdoorAirAndWater(records, first, cooled)
   if (!machine || others.length || tanksOf(records, generation).length || !isOnOutdoorAir(plant, machine, cooled ? ['_Ch', '_Fr'] : ['_Ch'])) return undefined
-  const nominalPowerW = second && !cooled ? backupOf(plant, machine, second) : undefined
+  const nominalPowerW = second && mayHaveSecond(plant, cooled) ? backupOf(plant, machine, second) : undefined
   return second ? nominalPowerW === undefined ? undefined : { machine, backup: { nominalPowerW } } : { machine }
 }
 /** The machines, which are all alike. */
@@ -226,13 +228,13 @@ function machinesOf(plant: Plant, cooled: boolean): Pick<OfficeAirWaterCircuits,
 function behindTank(plant: Plant, found: PlantWithTank, cooled: boolean): { readonly backup: Pick<OfficeAirWaterCircuits, 'backup'>, readonly atTank?: BoilerAtTank } | undefined {
   const boilers = boilersBehind(plant.reading, found), backup = heatersBehind(plant, found.machine, cooled)
   if (boilers === 'NONE') return backup && { backup }
-  return boilers && !cooled ? { backup: { backup: { boiler: boilers.boiler } }, atTank: boilers.atTank } : undefined
+  return boilers && mayHaveSecond(plant, cooled) ? { backup: { backup: { boiler: boilers.boiler } }, atTank: boilers.atTank } : undefined
 }
 /** AMB-690: the electric heaters of the rooms behind such machines, or nothing. Undefined when something else stands there. */
 function heatersBehind(plant: Plant, machine: XmlNode, cooled: boolean): Pick<OfficeAirWaterCircuits, 'backup'> | undefined {
   const [heater, ...others] = plant.reading.records.child(plant.generation, 'Generateur_Collection')?.children ?? []
   if (!heater) return {}
-  const nominalPowerW = others.length || cooled ? undefined : backupOf(plant, machine, heater)
+  const nominalPowerW = others.length || !mayHaveSecond(plant, cooled) ? undefined : backupOf(plant, machine, heater)
   return nominalPowerW === undefined ? undefined : { backup: { nominalPowerW } }
 }
 type Made = Pick<OfficeAirWaterCircuits, 'machine' | 'cooling' | 'backup'> & { readonly hotWater?: OfficeMachineTank }
