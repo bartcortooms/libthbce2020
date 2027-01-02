@@ -40,7 +40,7 @@ describe('an hour of the machines behind several circuits', () => {
   it('takes the power at rest of the cooling mode with the rule for official results (AMB-318)', () => {
     // Two machines at rest: 1 % of 4000 W in heating, or an entered 3 % of 4000 W in cooling.
     const own = { ...cooling, machine: { ...cooling.machine, idleRatio: { status: 'CERTIFIED', ratio: 0.03 } } }, still = { ...coldWater, pumpPowerW: 0, pumpControl: 'NO_PUMP' }
-    const emitters = [{ ...fanCoil, cooling: { ...fanCoil.cooling, circuit: still } }], at = standby => prepareCircuitsForRooms({ ...heating, cooling: own, emitters }, { id: 'offices', area: 200 }, { departmentCode: '75', altitude: 50 }, standby)
+    const emitters = [{ ...fanCoil, cooling: { ...fanCoil.cooling, circuit: still } }], at = standby => prepareCircuitsForRooms({ ...heating, cooling: own, emitters }, { id: 'offices', area: 200 }, { departmentCode: '75', altitude: 50 }, { standby })
     expect([undefined, 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE'].map(standby => at(standby).advance({ ...summer, cooling: { ...summer.cooling, askedWh: 0 } }).cooling.consumedWh)).toEqual([expect.closeTo(80, 9), expect.closeTo(240, 9)])
   })
   it('gives each emitter its heat, with pumps and without pipes', () => {
@@ -106,6 +106,15 @@ describe('an hour of the machines behind several circuits', () => {
     const plant = prepare(), at = (endHour, changes) => plant.advance({ ...winter, endHour, ...changes }).fansWh
     // Off at the start. High in a restart and after it, then by the need: 20 Wh/m² is still low, and more is middle.
     expect([at(1), at(2, { restarting: true }), at(3), at(4, { arriving: true, askedWh: 4000 }), at(5, { askedWh: 9000 }), at(6, { arriving: true, askedWh: 9000 }), at(7, { authorized: false })]).toEqual([0, 80, 80, 10, 10, 40, 0])
+  })
+})
+
+describe('fan coils that only heat, beside others that only cool', () => {
+  const automatic = { ...fans, control: 'STOPS_WITHOUT_NEED' }, warm = { ...fanCoil, fans: automatic, heating: { ...fanCoil.heating, servedAreaRatio: 1 }, cooling: undefined }, cold = { ...fanCoil, fans: { ...automatic, middleSpeedW: 41, lowSpeedW: 11 }, heating: undefined, cooling: { ...fanCoil.cooling, servedAreaRatio: 1 } }
+  it('run at the speed for what they give themselves, and not at rest while the others work (Eqs. 810 and 812)', () => {
+    // 200 m²: more than 4000 Wh is middle speed. Both seasons are open, so the emitter without a need runs at low speed: 10 or 11 W beside 41 or 40 W.
+    const at = (heat, asked) => prepare({ emitters: [warm, cold] }).advance({ ...winter, askedWh: heat, cooling: { askedWh: asked, authorized: true } }).fansWh
+    expect([at(0, 4001), at(0, 4000), at(4001, 0), at(0, 0)]).toEqual([10 + 41, 10 + 11, 40 + 11, 0])
   })
 })
 

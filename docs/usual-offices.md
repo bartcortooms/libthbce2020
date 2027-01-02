@@ -42,7 +42,7 @@ These are the page's figures with the usual values, beside the middle 90 % of th
 | --- | --- | --- | --- |
 | H1a, page | 96 | 385 | 69 |
 | H1a, OPEE | 73–114 | 265–840 | 49–89 |
-| H2b, page | 94 | 529 | 69 |
+| H2b, page | 94 | 529 | 68 |
 | H2b, OPEE | 72–109 | 348–1,016 | 46–86 |
 | H3, page | 113 | 2,050 | 77 |
 | H3, OPEE | 67–140 | 928–2,313 | 40–95 |

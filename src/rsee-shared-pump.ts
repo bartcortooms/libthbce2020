@@ -24,7 +24,7 @@ const numberOf = (records: Records, node: XmlNode | undefined, name: string) => 
 }
 
 /** The second heater of the tank, inside it or in a tank of its own: 'NONE' without one, 'ELEMENT' for an electric one, or the record of the gas boilers. Undefined for any other. */
-function secondOf(records: Records, tank: XmlNode): 'NONE' | 'ELEMENT' | XmlNode | undefined {
+export function secondOf(records: Records, tank: XmlNode): 'NONE' | 'ELEMENT' | XmlNode | undefined {
   const type = records.number(tank, 'Type_prod_stockage'), found = childrenOf(records, tank, 'Source_Ballon_Appoint_Collection'), [second] = found
   if (type === 0 && !second) return 'NONE'
   // Type 2 has a tank of its own for the second heater (AMB-283), and type 3 has it behind the tank (Annexe III Tableau 291).
@@ -66,7 +66,7 @@ export function sharedPumpOf(records: Records, homes: number, sharing: Sharing |
 }
 
 /** Both heaters of the rooms in their order. For equal numbers the heat pump, as the main heater of the tank, comes first (AMB-228). */
-function orderOf({ records, approximated }: Reading, machine: XmlNode, boiler: XmlNode) {
+export function orderOf({ records, approximated }: Reading, machine: XmlNode, boiler: XmlNode) {
   const heatPump = records.number(machine, 'Idpriorite_Ch'), backup = records.number(boiler, 'Idpriorite_Ch')
   if (!positive(heatPump) || !positive(backup) || backup < heatPump) return undefined
   if (backup > heatPump) return { heatPump, backup }
@@ -77,7 +77,7 @@ function orderOf({ records, approximated }: Reading, machine: XmlNode, boiler: X
 interface PlantIds { readonly groupId: string, readonly generationId: string, readonly plantId: string }
 
 /** The walls and the limit of the second tank, or undefined when a value is missing. */
-function secondTankOf(records: Records, tank: XmlNode) {
+export function secondTankOf(records: Records, tank: XmlNode) {
   const walls = tankValues({ records }, tank, { second: true }), maximum = records.number(tank, 'Theta_Max_appoint')
   return walls && positive(maximum) ? { ...walls, maximumTemperature: maximum + 273.15 } : undefined
 }

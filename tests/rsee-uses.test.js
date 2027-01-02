@@ -203,8 +203,8 @@ describe('the equipment of several uses in one building of a study file (AMB-649
     expect(why(['<Id_Dist_1re>103<', '<Id_Dist_1re>1<'])).toEqual({ homes: ['SHARED_PIPES'], offices: ['SHARED_PIPES'] })
     // Nothing tells how the water of the offices is controlled.
     expect(why(['<Delta_Theta_Em_Dim_Ch>10<', '<Delta_Theta_Em_Dim_Ch>0<'])).toEqual({ homes: ['SHARED_GENERATION'], offices: ['SHARED_GENERATION'] })
-    // Gas boilers behind heat pumps are calculated for homes alone.
-    expect(blocked(importRseeUses(onOnePlant(sharedPump(4, { backup: 'boiler' }), radiatorsAndTank())))).toEqual({ homes: ['SHARED_GENERATION'], offices: ['SHARED_GENERATION'] })
+    // Behind the heat pumps stand gas boilers and electric heaters.
+    expect(blocked(importRseeUses(onOnePlant(sharedPump(4, { backup: 'boiler', heaters: true }), radiatorsAndTank())))).toEqual({ homes: ['SHARED_GENERATION'], offices: ['SHARED_GENERATION'] })
     expect(importRseeUses(lift('1 2')(file).replace(/<TechMac>\d<\/TechMac>/, '')).uses.map(({ blockers }) => codes(blockers))).toEqual([['PLANT_WITHOUT_CEP'], ['PLANT_WITHOUT_CEP']])
   })
 

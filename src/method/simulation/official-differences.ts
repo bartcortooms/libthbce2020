@@ -522,10 +522,10 @@ export const officialDifferences = {
     status: 'OWN_HYPOTHESIS',
     changes: 'At −7 °C a machine below 100 kW has 0.60 of its COP at 7 °C, as the table gives for larger ones.',
     published: 'It has 0.50 of it.',
-    source: 'Annexe III §8.23.3.3.1.3, table 151',
-    appliesTo: 'Heat pumps on outdoor air that heat with water, without measured values',
-    words: { cep: 'heat-pump-in-frost' }, closest: ['cep'], confidence: 'MEDIUM',
-    evidence: 'It fits closely for one machine in two sizes, and a third size comes closer. The table for hot water keeps its 0.50, and other kinds of machines are not settled.',
+    source: 'Annexe III §8.23.3.3.1.3, table 151, and §8.23.3.3.2.3, table 154',
+    appliesTo: 'Heat pumps on outdoor air that heat with water or with air, without a measured value at −7 °C, also in offices',
+    words: { cep: 'heat-pump-in-frost' }, closest: ['cep'], offices: ['cep'], confidence: 'MEDIUM',
+    evidence: 'It fits closely for one machine on water in two sizes, and a third size comes closer. In two offices, `rset-n` with machines on air and `rset-ao` with machines on water, only the cold months used too much electricity for heating, and with the rule the year goes from 3 to 0 % and from 6 to 2 % above the file. What to expect in each month was written down first. Three studies with one or two small machines on air, two of homes and one of higher education, come closer too. The table for hot water keeps its 0.50.',
     effect: 'None: it is electric'
   },
   GAS_HEATER_WITHOUT_DEFAULT_LOSS: {

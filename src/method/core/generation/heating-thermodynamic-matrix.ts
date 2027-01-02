@@ -136,6 +136,14 @@ export interface HeatingMatrixSpec extends MatrixSpecBase {
   };
 }
 
+/** Our own hypothesis, for a comparison only: the share of Tables 151 and 154 for machines of 100 kW and more at −7 °C also holds for smaller ones (AMB-720). */
+export type SmallHeatPumpInFrost = 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST';
+/** @source ✅ Tables 151 and 154, the class above 100 kW: Cnnam_COP(−7, 7) = 0.60 and Cnnam_COP(−15, −7) = 0.80. The other numbers of both classes are equal. */
+export const matrixInFrost = (spec: HeatingMatrixSpec): HeatingMatrixSpec => {
+  const [, , cool, pivot, mild] = spec.defaults.copUpstream;
+  return Object.freeze({ ...spec, defaults: Object.freeze({ ...spec.defaults, copUpstream: Object.freeze([.60 * .80, .60, cool, pivot, mild]) }) });
+};
+
 /**
  * One technology's printed cooling matrix (§8.23.3.5): rows downstream (aval), columns
  * upstream (amont). The EER and Pabs default ratios carry no nominal-power class. The product
@@ -370,7 +378,7 @@ function prepareSourceMeasuredAirWater(spec: HeatingMatrixSpec, product: Record<
   fill(0, 3, 1, 3, 1.10, 1.09); fill(2, 3, 1, 3, 0.8, 0.90);
   fill(3, 3, 2, 3, 0.8, 0.915); fill(4, 3, 3, 3, 0.8, 0.91);
   for (let row = 0; row < 5; row++) {
-    fill(row, 1, row, 3, 0.50, 0.86); fill(row, 2, row, 3, 0.80, 0.95);
+    fill(row, 1, row, 3, spec.defaults.copUpstream[1], 0.86); fill(row, 2, row, 3, 0.80, 0.95);
     fill(row, 4, row, 3, 1.25, 1.13); fill(row, 0, row, 1, 0.80, 0.92);
   }
   const completedCop = effective.map((row, i) => row.map((value, j) => {

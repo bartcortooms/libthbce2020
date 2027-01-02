@@ -15,6 +15,8 @@ export interface IndoorFanNeeds {
   readonly heat: WattHours;
   /** The cold that lowers the temperature, without that which dries the air. */
   readonly cold: WattHours;
+  /** What the units can do. Omit for units that heat and cool. */
+  readonly serves?: { readonly heat: boolean; readonly cold: boolean };
 }
 export type IndoorFanSpeed = 'STOPPED' | 'VERY_LOW' | 'LOW' | 'MIDDLE' | 'HIGH';
 
@@ -28,8 +30,8 @@ export function indoorFanSpeed(fans: IndoorUnitFans, needs: IndoorFanNeeds): Ind
   }
   return speedForNeed(needs);
 }
-/** Eq. 812: at exactly 20 Wh/m² the speed is still low. */
-const speedForNeed = ({ heat, cold, areaM2 }: Pick<IndoorFanNeeds, 'heat' | 'cold' | 'areaM2'>): IndoorFanSpeed => Math.max(heat, cold) > areaM2 * MIDDLE_SPEED_WH_PER_M2 ? 'MIDDLE' : 'LOW';
+/** Eq. 812: at exactly 20 Wh/m² the speed is still low. The need is that of the emitter itself (`Qsys_ch` and `Qsys_fr`, Eq. 810), so units that only heat do not run faster for cold. */
+const speedForNeed = ({ heat, cold, areaM2, serves = { heat: true, cold: true } }: Pick<IndoorFanNeeds, 'heat' | 'cold' | 'areaM2' | 'serves'>): IndoorFanSpeed => Math.max(serves.heat ? heat : 0, serves.cold ? cold : 0) > areaM2 * MIDDLE_SPEED_WH_PER_M2 ? 'MIDDLE' : 'LOW';
 
 /**
  * Eqs. 811 and 812 for fans that people set by hand: they choose the speed for the need of the hour in which they arrive, and then leave it, also at night.

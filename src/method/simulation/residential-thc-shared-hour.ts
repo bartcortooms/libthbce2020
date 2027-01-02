@@ -379,7 +379,7 @@ export function prepareResidentialSharedThCSequence(input: ResidentialSharedThCC
   const prepared = prepareResidentialSharedHpConnectedHour(input.sharedSystem, { group, usage: zone.usage },
     { groupId: group.id, generationId: hydraulic.generationId, emitter: hydronicMember(input.emitter), hydraulic },
     { refilledCold: usesEnergyRule(input.comparisonProfile, 'TANK_REFILLED_COLD') ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined,
-      timePerMachine: usesEnergyRule(input.comparisonProfile, 'HOT_WATER_TIME_PER_MACHINE'),
+      timePerMachine: usesEnergyRule(input.comparisonProfile, 'HOT_WATER_TIME_PER_MACHINE'), standby: usesEnergyRule(input.comparisonProfile, 'STANDBY_OF_COOLING_MODE') ? 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE' : undefined,
       frost: usesEnergyRule(input.comparisonProfile, 'SMALL_HEAT_PUMP_IN_FROST') ? 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' : undefined,
       oneLine: usesEnergyRule(input.comparisonProfile, 'BOILER_ELECTRICITY_ON_ONE_LINE') ? 'OWN_HYPOTHESIS:BOILER_ELECTRICITY_ON_ONE_LINE' : undefined,
       fullLoad: usesEnergyRule(input.comparisonProfile, 'HOT_WATER_AT_FULL_LOAD') ? 'OWN_HYPOTHESIS:HOT_WATER_AT_FULL_LOAD' : undefined,

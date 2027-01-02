@@ -393,7 +393,7 @@ const percent = cell => parseFloat(cell.trim().replace('−', '-'))
 /** The parts of today: light, heating, cooling and Bbio, then heating, cooling and Cep. */
 const today = name =>
   readFileSync(new URL('../docs/validation.md', import.meta.url), 'utf8')
-    .split('### Offices and higher education with version 0.27.0')[1]
+    .split('### Offices and higher education with version 0.28.0')[1]
     .split('\n')
     .find(line => line.startsWith(`| \`${name}\``))
     .split('|')

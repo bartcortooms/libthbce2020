@@ -6,11 +6,16 @@ import type { XmlNode } from './rsee-xml.js'
 /** The record of a machine that is a source of the tank and also heats the rooms. */
 export const sharedPump = 'Source_Ballon_Base_Thermodynamique_Elec_DoubleService'
 
-/** Whether this source of a tank is an air/water machine on outdoor air. */
+/** The same of a machine that can also cool, with the field that numbers its kind. */
+export const coolingPump = 'Source_Ballon_Base_Thermodynamique_Elec_TripleService'
+const numberOf: Readonly<Record<string, string>> = { [sharedPump]: 'Sys_Thermo_ds', [coolingPump]: 'Sys_Thermo_ts' }
+
+/** Whether this source of a tank is an air/water machine on outdoor air. One that can also cool is read as it heats: it may cool other uses of the building (AMB-683). */
 export function onOutdoorAir(records: Records, generation: XmlNode, machine: XmlNode) {
   const upstream = records.number(machine, 'Id_Source_Amont')
   const air = records.list(generation, 'Source_Amont_Collection', 'Source_Amont').find(item => upstream !== undefined && records.number(item, 'Index') === upstream)
-  return machine.name === sharedPump && records.number(machine, 'Sys_Thermo_ds') === 1 && records.number(air, 'Id_Fl_Amont') === 2 && records.number(air, 'Source_Amont_Air') === 1
+  const kind = numberOf[machine.name]
+  return kind !== undefined && records.number(machine, kind) === 1 && records.number(air, 'Id_Fl_Amont') === 2 && records.number(air, 'Source_Amont_Air') === 1
 }
 
 // The rows and columns filled for each count of declared temperatures (Annexe III Tableau 150), in matrices

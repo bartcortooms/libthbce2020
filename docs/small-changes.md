@@ -66,6 +66,26 @@ So DH is steady in most buildings. A few jump, and the closest rules do not prev
 
 The spread is what these few changes showed. Others could show more. The figures are those of version 0.20.0. One cause had shown before: heat stored over two weeks followed a wrong mean ([AMB-047](interpretations/heat-balance.md#heat-storage)), and 47 values were then more than 1 % away.
 
+## One study with two answers
+
+`rset-j` is a block of 19 flats with a low DH. It seemed our largest difference of all homes: 18 % above its file with version 0.27.0. With 0.25.0 it was 4 %. On 2 January 2027 we calculated it 120 times with the closest rules, once as it is and 119 times with each U-value of the walls changed by at most one part in 100 million. We had written down first what we expected. The results fall in two heaps, with nothing between them. The library can also read this file as a study for [DH alone](rsee/dh-cep.md), which describes the same flats. Today one reading gives 4 % and the other 18 %, and copies of both fall in the same heaps. The hours in the table are those of 60 of the 120:
+
+| | The low heap | The high heap | The file |
+| --- | --- | --- | --- |
+| Results | 22 | 98 | |
+| DH against the file | 0.4 % below to 9 % above | 15 to 25 % above | |
+| Hours 2 °C or more above the comfort limit | 11 | 13 | 11 |
+| Hours 1 °C or more above it | 28 to 32 | 32 to 36 | 28 |
+| Hours at or above it | 72 to 78 | 81 to 86 | 67 |
+
+- **One day decides.** On 2 August the rooms reach 26.51 to 26.59 °C in the low heap, and 26.05 to 26.11 °C in the high one. A day is hot from 26.5 °C. So only in the low heap do people close their shutters well the day after: 80 % in the hours when nobody is home, and not 30 %. In the two years that we compared hour by hour, the rooms are then up to 2.4 °C cooler in the evening. DH is lower for three days, and that is nearly all of the distance between the heaps.
+- **Two days in June** do the same on a smaller scale, and spread each heap by some points.
+- **Where it starts.** The differences grow in the windows from spring on, as in the third kind. In the night before 2 August the windows are then shut in one result and a little open in another.
+- **The file looks like the low heap**, in its DH and in its hours 1 and 2 °C above the limit. We checked the site, the heat storage, the windows, their shutters and the ventilation against the file and found no wrong input. Its Bbio agrees. This does not prove that the official program closed the shutters that day.
+- **What is left** against the low heap is about 6 % of DH in the middle, and at least five hours just above the limit that the file does not have. We do not know why. Most studies show a few such hours too many.
+
+In which heap a version puts the study says nothing about that version. So do not count this value for or against a rule.
+
 ## What to do with it
 
 - **Comparing two houses.** A small difference in DH is real in most houses, and nothing but a jump in some. In four of five values above, tiny changes moved DH by 1 % at most. To know which house you have, do the check below. Or look at the hours: if the two houses differ on a few days only, a limit was crossed.

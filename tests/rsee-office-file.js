@@ -145,3 +145,5 @@ const heatsTwice = forAll.replace(/<(\w+_Fr)>[^<]*<\/\1>/g, '').replaceAll('Trip
 /** The same machines also warm a tank. */
 export const radiatorsAndTank = (...pairs) => radiatorOffice([`<Generateur_Collection>${heatsAlone}</Generateur_Collection>`, tankOfIt.replace(forAll, heatsTwice)], ['<Emetteur_Collection>', tapsOfIt + '<Emetteur_Collection>'],
   ['</Distribution_Intergroupe_Chaud_Collection>', '</Distribution_Intergroupe_Chaud_Collection><Distribution_Intergroupe_ECS_Collection><Distribution_Intergroupe_ECS><Index>7</Index><Type_Reseau_Intergroupe_ECS>0</Type_Reseau_Intergroupe_ECS><Id_Gen>5</Id_Gen></Distribution_Intergroupe_ECS></Distribution_Intergroupe_ECS_Collection>'], ...pairs)
+/** The cooling mode in the record of a machine that also warms a tank. */
+export const coolingBesideTank = leaves({ Statut_Donnee_Fr: 1, Theta_Aval_Air_Eau_Fr: 2, Theta_Amont_Air_Eau_Fr: 1 }) + running('_Fr') + table('_Fr', { '1,3': [3, 9], '3,3': [4.2, 7.5] })

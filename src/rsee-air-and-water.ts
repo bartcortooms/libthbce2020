@@ -3,13 +3,13 @@
 // It is the source of the tank, of type 5 (Tableaux 148 and 149, pp. 760 and 761). The file writes its heating under the names of « Air_Extrait_Air_Recycle ».
 // The source of the air says that it is outdoor air. One that never cools is read with its rooms by rsee-air-heating.ts, one that can cool by rsee-one-machine.ts.
 import { generationsOf, tankControlOf, tanksOf, type limitsOf, type HotWater, type Reading } from './rsee-equipment.js'
-import { sharedPump } from './rsee-heat-pump.js'
+import { coolingPump, sharedPump } from './rsee-heat-pump.js'
 import type { Records } from './rsee-records.js'
 import type { XmlNode } from './rsee-xml.js'
 import type { ThermodynamicWaterHeaterSystem } from './method/simulation/thermodynamic-water-heater-tank-hour.js'
 
 /** What the file calls the two sorts of machine, and the field with their type. */
-const sorts = { HEATS: { name: sharedPump, type: 'Sys_Thermo_ds' }, HEATS_AND_COOLS: { name: 'Source_Ballon_Base_Thermodynamique_Elec_TripleService', type: 'Sys_Thermo_ts' } } as const
+const sorts = { HEATS: { name: sharedPump, type: 'Sys_Thermo_ds' }, HEATS_AND_COOLS: { name: coolingPump, type: 'Sys_Thermo_ts' } } as const
 type Sort = keyof typeof sorts
 const sourcesOf = (records: Records, tank: XmlNode | undefined) => records.child(tank, 'Source_Ballon_Base_Collection')?.children ?? []
 

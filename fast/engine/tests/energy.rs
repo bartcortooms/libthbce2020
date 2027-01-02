@@ -1962,6 +1962,50 @@ fn common_pipes_warm_the_floor_that_they_serve() {
     near(less[1] / less[0], 2.0, 0.02);
 }
 
+/// The same homes with a floor that loses 20 % of its heat downwards: `1 / (1 - P_per)` is 1.25, and the electric heater of the first loses nothing. With half of the heat each (`Rat_eff_ch`, Eq. 797, p. 520) the first asks 0.625 of the floor and 0.5 of the heater, and the second 1.25 of its floor.
+/// The pipes then serve half of the first home (Eq. 890, p. 593), and not 0.625 / 1.125 of it. The second has what it asks of the machine (Eq. 996, p. 668), and two thirds in an hour without demand (Eqs. 990 and 999, pp. 666 and 669).
+#[test]
+fn a_machine_at_rest_is_shared_by_the_floor_that_it_serves() {
+    let mut s = site();
+    let home = |asks: f64| {
+        let mut v = cooled_home(&s, &[[0.95, 0.5, 0.0, 1.8, 0.0, asks], [0.95, 0.5, 0.0, -1.8, 0.0, 1.0]], [50.0, 42.0, 8.0, 0.55], 0.0, [7.0, 12.0, 5.0, 1.0], &[]);
+        // Without metres the pipes in the home lose nothing.
+        let at = v.windows(3).position(|w| w == [30.0, 40.0, 0.25]).unwrap();
+        v[at + 1] = 0.0;
+        v
+    };
+    let none = [0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 2000.0];
+    let behind = joined(&[
+        &[2.0, 0.0, 1.0, 1.0, 2.0, 0.0, 1.0], &NO_SHARED_PIPES, &[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 6900.0, 2.0], &heat_pump(3).0,
+        &[0.0, 1.0, 0.0, 1.0, 2.0, 0.0, 1.0], &NO_SHARED_PIPES, &[0.0, 0.0], &[400.0, 2.8, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 4000.0, 0.0, 0.0],
+        &[1.0, 0.0, 1.0, 0.0, 0.0], &that_cools(), &[0.0; 3], &[1.0, 469.15, 1250.0, 469.15, 1250.0], &[0.0; 2],
+        &[1.0, 0.0, 2.0, 0.0, 1.0], &NO_SHARED_PIPES, &[1.0, 0.0, 0.0], &[0.0; 3], &[1.0, 0.0, 0.5, 1.0], &none, &[3.0, 9000.0], &[0.0; 4], &[1.0],
+    ]);
+    let v = joined(&[&[VERSION, 2.0], &home(1.125)[2..], &home(1.25)[2..], &behind]);
+    let mut second = |floors: &[f64], of_the_first: f64| {
+        let all = s.desk.building_cep(s.place, s.rules, &joined(&[&v, floors]), &[], true).unwrap();
+        let (a, hours) = all.split_at(all.len() - 8760 * (LOOK_BUILDING + 2 * LOOK_GROUP));
+        let need = |k: usize, i: usize| hours[8760 * (LOOK_BUILDING + k * LOOK_GROUP) + LOOK_GROUP * i + 2];
+        let mut rest = 0.0;
+        let by_hand: f64 = (0..8760).map(|i| {
+            let (one, two) = (0.625 * need(0, i), 1.25 * need(1, i));
+            let machine = hours[LOOK_BUILDING * i] - 0.5 * need(0, i);
+            rest += if one + two > 0.0 { 0.0 } else { machine };
+            machine * if one + two > 0.0 { two / (one + two) } else { 1.0 / (1.0 + of_the_first) }
+        }).sum();
+        // The use heating of the second zone, for each of its 100 m².
+        let of_the_zone = a[a.len() - 29 + 4] * 100.0;
+        println!("a machine for two homes: {of_the_zone} kWh for the second, {} by hand, {} at rest", by_hand / 1000.0, rest / 1000.0);
+        assert!(rest > 1000.0);
+        near(of_the_zone, by_hand / 1000.0, 1e-9);
+    };
+    second(&[1.0, 0.0, 0.5], 0.5);
+    second(&[], 0.625 / 1.125);
+    for (list, why) in [([1.0, 0.0, 0.0], "a part of the floor"), ([1.0, 1.0, 1.1], "a part of the floor")] {
+        s.refused(&joined(&[&v, &list]), why);
+    }
+}
+
 /// The cold coils of several emitters whose water follows the need, each with its own fan and its own part of the rooms (Eqs. 814 to 820 and 835, pp. 526 to 549). `fans`: for each its share of the heating and the cooling, and m³/h at high speed.
 /// The cold asked of the generation is that for the rooms and for the water on the coils. Emitters with the same air for each part of the rooms are one large emitter, and with unequal air the sum lies between those with the air of each.
 #[test]
@@ -3032,10 +3076,10 @@ fn one_machine_for_both_coils_of_air_units() {
     // An hour with cold, and then one with the heat that it owed.
     assert!(year.windows(2).any(|w| w[0][1] > 100.0 && w[0][2] == 1.0 && w[1][0] > 100.0 && w[1][1] == 0.0));
 
-    // Pipes without groups, a machine that is not that of the heating, groups that cannot be shut off, and the same twice.
+    // Pipes without groups, a machine that is not that of the heating with groups that can be shut off, and the same twice.
     let ends = |v: &[f64], more: &[f64]| joined(&[&v[..v.len() - beside.len()], more]);
     let twice = joined(&[&[0.0, 0.0, 2.0], &beside[3..], &beside[3..]]);
-    for more in [place(5.0, [0.0, 1.0]), place(0.0, [0.0; 2]), place(0.0, [1.0, 1.0]), twice] {
+    for more in [place(5.0, [0.0, 1.0]), place(0.0, [0.0; 2]), twice] {
         s.refused(&ends(&one, &more), "a place without groups");
     }
 }
@@ -3328,6 +3372,44 @@ fn a_unit_for_a_part_of_the_cold() {
     assert!(y > 20.0 && (x - y).abs() < 0.01 * y);
 }
 
+/// An office whose three groups get their heat and their cold only through the coils of two ventilation units. A generation is in season with any of them (Eq. 839, p. 554), and if they cannot be shut off alone they all follow it (Eq. 840). With that flag all three have one season in every hour,
+/// and on the first day on which their own seasons differ it is that of the group that still needs the generation, or needs it already. For the heat of a boiler, for the cold of a machine that serves only the two units, and of one that also has pipes to the meeting rooms.
+#[test]
+fn groups_behind_the_coils_of_units_follow_their_generation() {
+    let mut s = site();
+    let machine = joined(&[&[1.0, 0.0, 0.0], &[4.0; 25], &[50.0; 25], &[0.0, 1e9, 1.0, 1.0], &[1.0, 46.0, 5.0]]);
+    let emitter = [0.95, 0.5, 0.0, -1.8, 0.0, 1.0, 2.0];
+    // The unit has 0.6 of the cold of the meeting rooms, and pipes the rest.
+    let both = joined(&[&[6.0], &emitter, &[1.0, 0.4, 0.4, 0.0], &[2.0, 0.0, 0.0, 7.0, 12.0, 5.0, 0.8, 0.05, 0.0, 0.0, 0.2, 0.0, 0.2, 1.0]]);
+    // The list of 10: the machine, its groups with pipes, no shared pipes, and the flag.
+    let place = |groups: &[f64], tied: f64| joined(&[&[0.0, 0.0, 1.0, 0.0], groups, &[0.0; 7], &[tied, 0.0, 0.0]]);
+    let seasons = |s: &mut Site, v: &[f64], service: usize| {
+        let a = s.desk.building_cep(s.place, s.rules, v, &[], true).unwrap();
+        let hours = &a[a.len() - 8760 * 3 * LOOK_GROUP..];
+        (0..8760).map(|i| [0, 1, 2].map(|g| hours[LOOK_GROUP * (8760 * g + i) + service] == 1.0)).collect::<Vec<_>>()
+    };
+    let compare = |what: &str, own: &[[bool; 3]], tied: &[[bool; 3]]| {
+        let count = |h: &[[bool; 3]]| [0, 1, 2].map(|g| h.iter().filter(|x| x[g]).count());
+        println!("{what}: hours in season {:?}, and together {:?}", count(own), count(tied));
+        assert!(tied.iter().all(|x| x[0] == x[1] && x[0] == x[2]), "{what}");
+        let first = own.iter().position(|x| x.contains(&true) && x.contains(&false)).unwrap();
+        assert!(own[..first] == tied[..first] && tied[first][0], "{what}");
+    };
+    let office = |s: &mut Site, cold: Option<&[f64]>, more: &[f64]| air_unit_office(s, &AirOffice { cooler: Some(&machine), cold, simple_unit: true, more, ..Default::default() });
+    let plain = office(&mut s, None, &[]);
+    // The boiler outside, for units alone: behind the pipes and the pump, which it has not, stands the flag.
+    let boiler = [1.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0];
+    let at = plain.windows(boiler.len()).position(|w| w == boiler).unwrap();
+    let mut tied = plain.clone();
+    tied[at + 12] = 1.0;
+    let units = office(&mut s, None, &place(&[0.0], 1.0));
+    let [own, all] = [0.0, 1.0].map(|flag| office(&mut s, Some(&both), &place(&[1.0, 3.0], flag)));
+    for (what, service, own, tied) in [("heat", 4, &plain, &tied), ("cold for units", 5, &plain, &units), ("cold for units and rooms", 5, &own, &all)] {
+        let [own, tied] = [own, tied].map(|v| seasons(&mut s, v, service));
+        compare(what, &own, &tied);
+    }
+}
+
 /// The office whose air comes through several sets of ducts in a group, in a unit whose flow follows the need and in one with a constant flow. Two alike are one, also for the heat and the cold that their group needs. With one all outdoors and one nearly all inside less is lost than with one duct that has the mean of both.
 #[test]
 fn an_office_with_two_sets_of_ducts() {
@@ -3425,6 +3507,201 @@ fn homes_and_desks(s: &mut Site) -> (Vec<f64>, Vec<f64>) {
     (homes, desks)
 }
 
+/// Those flats and that office, whose heating pipes have no length and lose nothing.
+fn homes_and_desks_without_losses(s: &mut Site) -> (Vec<f64>, Vec<f64>) {
+    let (mut homes, mut desks) = homes_and_desks(s);
+    for (zone, lengths) in [(&mut homes, &[100.0, 70.0][..]), (&mut desks, &[100.0])] {
+        for metres in lengths {
+            let at = zone.windows(6).position(|w| w == [0.0, *metres, 0.25, 0.0, 0.0, 1.0]).unwrap();
+            zone[at + 1] = 0.0;
+        }
+    }
+    (homes, desks)
+}
+/// A year of both on a plant, with every hour.
+struct YearOfTwo {
+    /// Of each zone: kWh of electricity for heating and for hot water, and of gas for both.
+    zones: [[f64; 4]; 2],
+    /// The ten numbers of the first generation.
+    plant: Vec<f64>,
+    hours: Vec<f64>,
+}
+impl YearOfTwo {
+    fn of(s: &mut Site, homes: &[f64], desks: &[f64], plant: &[f64]) -> YearOfTwo {
+        let v = joined(&[&[VERSION, 2.0], homes, desks, plant, &[0.0; 4], &[1.0], &[500.0, 1250.0].repeat(3), &EACH_ZONE]);
+        let mut a = s.desk.building_cep(s.place, s.rules, &v, &[], true).unwrap();
+        let hours = a.split_off(a.len() - 8760 * (LOOK_BUILDING + 3 * LOOK_GROUP));
+        let zone = |z: &[f64]| [4, 6, 20, 21].map(|k| z[k] * z[2]);
+        let zones = &a[a.len() - 2 * 29..];
+        YearOfTwo { zones: [zone(&zones[..29]), zone(&zones[29..])], plant: a[49..59].to_vec(), hours }
+    }
+    /// A column of the building, kWh in the hour.
+    fn now(&self, i: usize, column: usize) -> f64 {
+        self.hours[LOOK_BUILDING * i + column] / 1000.0
+    }
+    fn group(&self, k: usize, i: usize) -> &[f64] {
+        &self.hours[8760 * (LOOK_BUILDING + k * LOOK_GROUP) + LOOK_GROUP * i..][..LOOK_GROUP]
+    }
+    /// What the rooms of the flats and of the office need, kWh, and whether the heating of each may run.
+    fn rooms(&self, i: usize) -> ([f64; 2], [bool; 2]) {
+        let [a, b, c] = [0, 1, 2].map(|k| self.group(k, i));
+        ([(a[2] + b[2]) / 1000.0, c[2] / 1000.0], [a[4] + b[4] > 0.0, c[4] > 0.0])
+    }
+    /// What each zone pays of a column, by what each asks in the hour, and by halves if nobody does: each has 480 m² (Eqs. 996 to 1001, pp. 668 and 669).
+    fn divided(&self, column: usize, asks: impl Fn(usize) -> [f64; 2]) -> [f64; 2] {
+        (0..8760).fold([0.0; 2], |sum, i| {
+            let ([a, b], all) = (asks(i), self.now(i, column));
+            let part = if a + b > 0.0 { a / (a + b) } else { 0.5 };
+            [sum[0] + all * part, sum[1] + all * (1.0 - part)]
+        })
+    }
+}
+/// kWh of hot water that each zone asks in every hour: what electric heaters without a tank use for it if nobody draws in the other.
+fn draws_of_two(s: &mut Site, homes: &[f64], desks: &[f64]) -> [Vec<f64>; 2] {
+    let plant = PlainPump { kw: 20.0, cop: 3.0, falls: [0.0; 2], constant: None, rooms: &[0.0, 1.0, 2.0], units: &[0.0], water: &[0.0, 1.0, 2.0] }.with_a_heater_behind(0.0, 1e6);
+    let (dry_homes, dry_desks) = (common::without_draws(homes), common::without_draws(desks));
+    [(homes, &dry_desks[..]), (&dry_homes[..], desks)].map(|(a, b)| {
+        let y = YearOfTwo::of(s, a, b, &plant);
+        (0..8760).map(|i| y.now(i, 2)).collect()
+    })
+}
+
+/// A second heater behind the heat pump of flats and an office (pp. 677 to 681). The heat pump gives 9 kW, in the time that the hot water leaves, and the second heater, electric of 2 kW or a boiler of 100 kW, what is missing. In a restart only the heat pump works (p. 670).
+/// All of it is followed here by hand from the needs of the rooms, and each zone pays by what it asks in the hour.
+#[test]
+fn a_second_heater_behind_the_heat_pump_of_flats_and_an_office() {
+    let mut s = site();
+    let (homes, desks) = homes_and_desks_without_losses(&mut s);
+    let pump = PlainPump { kw: 3.0, cop: 3.0, falls: [0.0; 2], constant: None, rooms: &[0.0, 1.0, 2.0], units: &[0.0], water: &[0.0, 1.0, 2.0] }.plant(false, &[]);
+    let at = pump.windows(4).position(|w| w == [1.0, 1.0, 30000.0, 2.0]).unwrap();
+    // A boiler that uses no electricity, large enough for every hour.
+    let mut boiler = block_boiler();
+    (boiler[0], boiler[2]) = (100000.0, 100.0);
+    boiler[7..10].fill(0.0);
+    for (heater, kw) in [(vec![2000.0, 0.0, 2000.0], 2.0), (boiler, 100.0)] {
+        let y = YearOfTwo::of(&mut s, &homes, &desks, &joined(&[&pump[..at], &[1.0, 2.0], &pump[at + 2..], &heater]));
+        let asked: f64 = (0..8760).map(|i| y.rooms(i).0.iter().sum::<f64>()).sum();
+        // The emitters ask the same more in both.
+        let more = y.plant[0] / asked;
+        let (mut left, mut second, mut resting) = (0.0, 0.0, 0);
+        for i in 0..8760 {
+            let (needs, seasons) = y.rooms(i);
+            let open = more * (needs[0] + needs[1]) + left;
+            let season = seasons[0] || seasons[1];
+            let by_pump = if season { open.min(9.0 * (1.0 - y.now(i, 2) / 4.0)) } else { 0.0 };
+            let mut behind = if season { (open - by_pump).min(kw) } else { 0.0 };
+            let used = y.now(i, 0);
+            if heater.len() == 3 {
+                if behind > 0.0 && (used - by_pump / 3.0).abs() < 1e-9 {
+                    (behind, resting) = (0.0, resting + 1);
+                }
+                near(used, by_pump / 3.0 + behind, 1e-9);
+            } else {
+                near(used, by_pump / 3.0, 1e-9);
+                if behind > 0.0 && y.now(i, 8) == 0.0 {
+                    (behind, resting) = (0.0, resting + 1);
+                }
+            }
+            second += behind;
+            left = open - by_pump - behind;
+        }
+        let gas: f64 = (0..8760).map(|i| y.now(i, 8)).sum();
+        println!("behind the heat pump of two uses, {kw} kW: {second} kWh with {gas} of gas, {resting} of {} hours of a restart; {:?}", y.plant[6], y.zones);
+        assert!(second > 50.0 && resting > 0 && resting as f64 <= y.plant[6]);
+        if kw > 2.0 {
+            // The gas is on the lower heating value, so the boiler gives at most 1.11 kWh for each (p. 708), and less for what it loses at rest.
+            assert!(second / gas > 0.9 && second / gas < 1.11);
+        }
+        for (column, number) in [(0, 0), (8, 2)] {
+            let by_hand = y.divided(column, |i| y.rooms(i).0);
+            (0..2).for_each(|z| near(y.zones[z][number], by_hand[z], 1e-6));
+        }
+    }
+}
+
+/// The tank of 500 litres for the taps of flats and an office has a backup beside its heat pump: an element of 3 kW, or the boiler that also heats behind the heat pump. Each zone pays the electricity and the gas for hot water by what it asks in the hour, and by floor area if nobody draws:
+/// a tank that is warmed at night is paid by who draws at night (reading demand-of-which-hour of `demand-shares-of-a-generation`).
+#[test]
+fn a_backup_in_the_tank_of_flats_and_an_office() {
+    let mut s = site();
+    let (homes, desks) = homes_and_desks_without_losses(&mut s);
+    let draws = draws_of_two(&mut s, &homes, &desks);
+    let pump = PlainPump { kw: 20.0, cop: 3.0, falls: [0.0; 2], constant: None, rooms: &[0.0, 1.0, 2.0], units: &[0.0], water: &[0.0, 1.0, 2.0] }.plant(false, &[]);
+    let at = pump.windows(4).position(|w| w == [1.0, 1.0, 30000.0, 2.0]).unwrap();
+    let second = pump.windows(3).position(|w| w == [55.0, 53.0, 0.0]).unwrap() + 2;
+    let element = joined(&[&pump[..second], &[1.0, 0.0, 2.0, 3.0, 3.0, 3000.0], &pump[second + 1..]]);
+    let boiler = joined(&[&pump[..second], &[2.0, 0.0, 2.0, 3.0, 3.0, 0.25, 1200.0], &pump[second + 1..at], &[1.0, 2.0], &pump[at + 2..], &block_boiler()]);
+    for plant in [element, boiler] {
+        let y = YearOfTwo::of(&mut s, &homes, &desks, &plant);
+        println!("a backup in the tank of two uses: {:?}, plant {:?}", y.zones, y.plant);
+        near(y.plant[2], draws.iter().flatten().sum(), 1e-6);
+        for (column, number) in [(2, 1), (9, 3)] {
+            let by_hand = y.divided(column, |i| [draws[0][i], draws[1][i]]);
+            (0..2).for_each(|z| near(y.zones[z][number], by_hand[z], 1e-6));
+        }
+        // The heat pump gives 3 kWh for each kWh. What the backup gave is what then is missing in the heat of the year, but for what the tank holds more or less at its end.
+        let (used, gas) = (y.zones[0][1] + y.zones[1][1], y.zones[0][3] + y.zones[1][3]);
+        let heat = y.plant[3] + y.plant[8];
+        let backup = if gas > 0.0 { heat - 3.0 * used } else { (3.0 * used - heat) / 2.0 };
+        println!("the backup gives {backup} kWh of {heat}, with {gas} of gas");
+        assert!(backup > 20.0);
+    }
+}
+
+/// A buffer tank of 200 litres between the heat pump and the pipes of flats and an office (sheet 9.14, pp. 1142 to 1163). The heat pump makes the heat of the rooms and what the tank loses, all year. A zone that alone is in season pays all in the hours in which it asks, and both by floor area if none asks.
+/// The heat that the tank loses warms both by floor area too, whatever their seasons (Eq. 2362, p. 1339): as much as a tank of hot water there that loses the same. That one has air of 23 °C around it and the buffer tank in the heating season 20 °C (p. 670).
+#[test]
+fn a_buffer_tank_of_flats_and_an_office() {
+    let mut s = site();
+    let (homes, desks) = homes_and_desks_without_losses(&mut s);
+    let pump = PlainPump { kw: 20.0, cop: 3.0, falls: [0.0; 2], constant: None, rooms: &[0.0, 1.0, 2.0], units: &[0.0], water: &[0.0, 1.0, 2.0] }.with_a_heater_behind(0.0, 1e6);
+    // The flags of a generation outside that heats, and that its heaters take turns.
+    assert_eq!(pump[..4], [2.0, 0.0, 1.0, 1.0]);
+    let at = pump.windows(4).position(|w| w == [0.0, 1.0, 30000.0, 2.0]).unwrap();
+    let with = |inside: bool, buffer: &[f64], heater: &[f64]| {
+        let place = if inside { [1.0, 0.0] } else { [0.0, 1.0] };
+        let turns = [1.0, if heater.is_empty() { 1.0 } else { 2.0 }];
+        // Behind the machine, whose last numbers are its limits, stands the generation of the hot water.
+        let end = at + 2 + pump[at + 2..].windows(7).position(|w| w == [0.0, 1.0, 0.0, 1.0, 3.0, 0.0, 1.0]).unwrap();
+        joined(&[&[2.0], &place, &[2.0], buffer, &pump[4..at], &turns, &pump[at + 2..end], heater, &pump[end..]])
+    };
+    let mut buffer = common::BUFFER;
+    buffer[6] = 60.0;
+    let y = YearOfTwo::of(&mut s, &homes, &desks, &with(false, &buffer, &[]));
+    let (mut alone, mut rests) = ([0; 2], 0);
+    for i in 0..8760 {
+        let (needs, seasons) = y.rooms(i);
+        for z in 0..2 {
+            alone[z] += (seasons[z] && !seasons[1 - z] && needs[z] > 0.0 && y.now(i, 0) > 0.0) as u32;
+        }
+        rests += (!seasons[0] && !seasons[1] && y.now(i, 0) > 0.0) as u32;
+    }
+    let by_hand = y.divided(0, |i| y.rooms(i).0);
+    println!("a buffer tank of two uses: {:?} by hand {by_hand:?}, hours in which only one heats {alone:?}, warm out of season {rests}; {:?}", y.zones, y.plant);
+    (0..2).for_each(|z| near(y.zones[z][0], by_hand[z], 1e-6));
+    assert!(alone[0] + alone[1] > 50 && rests > 100);
+    // 200 litres hold 9.3 kWh between 20 and 60 °C.
+    near(3.0 * (by_hand[0] + by_hand[1]), y.plant[1] + y.plant[8], 9.3);
+
+    // A heater of 2 kW behind the tank is paid in the same way.
+    let y = YearOfTwo::of(&mut s, &homes, &desks, &with(false, &buffer, &[2000.0, 0.0, 2000.0]));
+    let by_hand = y.divided(0, |i| y.rooms(i).0);
+    (0..2).for_each(|z| near(y.zones[z][0], by_hand[z], 1e-6));
+
+    // So large that it stays at 60 °C it loses 8 W/K · 40 K = 320 W in the heating season, as the tank of `quiet_plant` in all hours.
+    (buffer[0], buffer[1]) = (1e6, 8.0);
+    let (dry_homes, dry_desks) = (common::without_draws(&homes), common::without_draws(&desks));
+    let [outside, inside, water] = [with(false, &buffer, &[]), with(true, &buffer, &[]), quiet_plant(&[0.0, 1.0, 2.0], true, 0.0)].map(|plant| {
+        let y = YearOfTwo::of(&mut s, &dry_homes, &dry_desks, &plant);
+        (0..8760).fold([0.0; 2], |sum, i| [sum[0] + y.rooms(i).0[0], sum[1] + y.rooms(i).0[1]])
+    });
+    println!("needs of two uses with the tank outside {outside:?}, inside {inside:?}, and with one of hot water {water:?}");
+    for z in 0..2 {
+        assert!(outside[z] - inside[z] > 100.0);
+        near((outside[z] - inside[z]) / (outside[z] - water[z]), 1.0, 0.02);
+    }
+}
+
 /// The lists of 8 to 18 without anything, and then the flag for the results of each zone.
 const EACH_ZONE: [f64; 12] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0];
 
@@ -3436,13 +3713,7 @@ const EACH_ZONE: [f64; 12] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 
 #[test]
 fn the_results_of_each_zone() {
     let mut s = site();
-    let (mut homes, mut desks) = homes_and_desks(&mut s);
-    for (zone, lengths) in [(&mut homes, &[100.0, 70.0][..]), (&mut desks, &[100.0])] {
-        for metres in lengths {
-            let at = zone.windows(6).position(|w| w == [0.0, *metres, 0.25, 0.0, 0.0, 1.0]).unwrap();
-            zone[at + 1] = 0.0;
-        }
-    }
+    let (homes, desks) = homes_and_desks_without_losses(&mut s);
     let mut plant = plant_of_several_uses(&[0.0, 1.0, 2.0], false);
     let boiler = plant.iter().position(|x| *x == 80000.0).unwrap();
     plant[boiler] = 15000.0;
@@ -3554,6 +3825,86 @@ fn zones_with_rules_of_their_own() {
     assert!(one[49 + 7] != two[49 + 7]);
     let v = joined(&[&[VERSION, 1.0, 9902.0], &homes[1..]]);
     assert!(s.desk.building_cep(s.place, call, &v, &[], false).is_err());
+}
+
+/// Two groups of flats and an office on one plain heat pump outdoors that makes their hot water, cools and heats, in that order (pp. 674 to 681), worked out hour by hour from what the rooms need, for pipes without losses. Only one group of the flats is cooled, and the office or not.
+/// - The cold asked is that of the cooled groups with what was left over (Eq. 1015, p. 673), and the machine gives at most its power in what the hot water leaves of the hour, less a quarter of an hour to change over (Eq. 1294, p. 814).
+/// - In an hour with cold no group gets heat (pp. 667 and 677). `networks.rs` has an hour in which one waits.
+/// - Each zone pays for the cold by what it asks in the hour, and by its cooled floor area when none asks (Eqs. 991, 997 and 1000, pp. 666 to 669). One that is not cooled pays nothing.
+/// - With `id_raccord_reseau` the cooled groups have one season, and the others none (Eqs. 839 to 841, pp. 554 and 555).
+#[test]
+fn flats_and_an_office_on_a_machine_that_also_cools() {
+    let mut s = site();
+    let (mut homes, desks) = homes_and_desks(&mut s);
+    for metres in [100.0, 70.0] {
+        let at = homes.windows(6).position(|w| w == [0.0, metres, 0.25, 0.0, 0.0, 1.0]).unwrap();
+        homes[at + 1] = 0.0;
+    }
+    let mut desks = desks;
+    let at = desks.windows(6).position(|w| w == [0.0, 100.0, 0.25, 0.0, 0.0, 1.0]).unwrap();
+    desks[at + 1] = 0.0;
+    // Item 9 of a group, behind its hot water, its fans and, in the office, its rooms with open windows.
+    let mut pipes = cold_circuit([7.0, 12.0, 5.0, 1.0], 1.0);
+    (pipes[8], pipes[9]) = (0.0, 0.0);
+    let cold = joined(&[&[3.0, 0.95, 0.5, 0.0, -1.8, 0.0, 1.0, 2.0, 0.0], &pipes]);
+    let fitted = |zone: &[f64], group: usize, lists: usize| {
+        let taps: Vec<usize> = (0..zone.len() - 4).filter(|k| zone[k + 1] == 53.0 && zone[k + 3..k + 5] == [0.0, 1.0]).collect();
+        let at = taps[group] + 5 + lists;
+        assert!(zone[taps[group] + 5..=at].iter().all(|x| *x == 0.0));
+        joined(&[&zone[..at], &cold, &zone[at + 1..]])
+    };
+    let (flats, cooled_desks) = (fitted(&homes, 1, 1), fitted(&desks, 0, 2));
+    const KW: f64 = 2.0;
+    const EER: f64 = 4.0;
+    // m² of the cooled flats. The office has 480.
+    const FLAT: f64 = 180.0;
+    let machine = lines(&[4.0, 9.5, 15.0, 20.5, 26.0], &[5.0, 15.0, 25.0, 35.0, 45.0], (35.0, 9.5), [EER, 0.0, 0.0], [KW, 0.0, 0.0]);
+    let plant = PlainPump { kw: 20.0, cop: 3.0, falls: [0.0; 2], constant: None, rooms: &[0.0, 1.0, 2.0], units: &[0.0], water: &[0.0, 1.0, 2.0] }.plant(false, &[]);
+    let mut run = |office: bool, connected: bool| {
+        let groups: &[f64] = if office { &[2.0, 1.0, 2.0] } else { &[1.0, 1.0] };
+        let v = joined(&[
+            &[VERSION, 2.0], &flats, if office { &cooled_desks } else { &desks }, &plant,
+            &[1.0, 0.0, 1.0, 0.0, 0.0], &machine, &[0.0, 1e12, 0.3, 1.0], &[0.0; 3],
+            &[0.0; 3], &[1.0], &[500.0, 1250.0].repeat(3), &[0.0, 0.0],
+            &[1.0, 0.0], groups, &[0.0; 7], &[connected as u8 as f64, 1.0, 0.0], &[0.0; 8], &[1.0],
+        ]);
+        let all = s.desk.building_cep(s.place, s.rules, &v, &[], true).unwrap();
+        let (a, hours) = all.split_at(all.len() - 8760 * (LOOK_BUILDING + 3 * LOOK_GROUP));
+        let of = |k: usize, i: usize| &hours[8760 * (LOOK_BUILDING + k * LOOK_GROUP) + LOOK_GROUP * i..][..LOOK_GROUP];
+        let (mut left, mut by_hand, mut full, mut rest) = (0.0, [0.0; 2], 0, 0);
+        for i in 0..8760 {
+            let now = &hours[LOOK_BUILDING * i..][..3];
+            let asks = [of(1, i)[3], if office { of(2, i)[3] } else { 0.0 }];
+            let season = of(1, i)[5] + of(2, i)[5] > 0.0;
+            let new = asks[0] + asks[1];
+            let (all, water) = (new + left, now[2] / 4000.0);
+            let time = if water > 0.0 { (0.75 - water).max(0.0) } else { 1.0 };
+            let given = if season { f64::min(all, EER * KW * 1000.0 * time) } else { 0.0 };
+            near(now[1], given / EER, 1e-6);
+            if season && all > 0.0 {
+                assert_eq!(now[0], 0.0);
+                full += (given < all && water > 0.0) as u32;
+            }
+            rest += (given > 0.0 && new == 0.0) as u32;
+            let part = if new > 0.0 { asks[0] / new } else if office { FLAT / (FLAT + 480.0) } else { 1.0 };
+            by_hand[0] += given / EER * part;
+            by_hand[1] += given / EER * (1.0 - part);
+            left = all - given;
+        }
+        let zones = a[a.len() - 2 * 29..].chunks(29).map(|z| z[4 + 1] * z[2] / 1000.0).collect::<Vec<_>>();
+        println!("a machine for flats and an office, {office} {connected}: {zones:?} MWh, {full} hours without enough cold beside hot water, {rest} with leftovers alone; seasons {:?}", [a[30], a[37], a[44]]);
+        for (z, hand) in zones.iter().zip(by_hand) {
+            near(*z, hand / 1e6, 1e-9);
+        }
+        assert!(full > 0 && rest > 0);
+        [a[30], a[37], a[44]]
+    };
+    let own = run(true, false);
+    let common = run(true, true);
+    let alone = run(false, true);
+    assert!(own[0] == 0.0 && own[1] != own[2]);
+    assert!(common[0] == 0.0 && common[1] == common[2] && common[1] >= own[1].max(own[2]));
+    assert!(alone[0] == 0.0 && alone[1] > 0.0 && alone[2] == 0.0);
 }
 
 /// The block of flats and the office on one boiler outside with one tank, each a zone with timetables of its own, and no pipes that they share.

@@ -25,6 +25,14 @@ describe('an air-to-air machine', () => {
     expect(plant.advance(need(2, 30000)).suppliedWh).toBeCloseTo(24000, 6)
     expect(plant.advance(need(3, 0)).suppliedWh).toBeCloseTo(6000, 6)
   })
+  it('has 0.50 of its COP at −7 °C by Table 154, and 0.60 with the rule for small machines, but for a value that is measured there', () => {
+    // 0.86 of 3000 W for each of two machines at full load (Table 155), with a COP of 4 at 7 °C.
+    const full = (rules, own) => prepareOfficeHeating({ ...heating, ...own }, units, { id: 'group-1', area: 250 }, site, undefined, rules).advance(need(1, 100000, { outdoorC: -7 }))
+    const frost = { frost: 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' }, measured = { machine: { ...machine, performance: { ...machine.performance, outdoorAirTemperaturesC: [-7, 7], cop: [[2.2, 4]], absorbedPowerW: [[2500, 3000]], performanceStatus: [['CERTIFIED', 'CERTIFIED']] } } }
+    expect(full()).toMatchObject({ suppliedWh: expect.closeTo(2 * 2580 * 2, 6), consumedWh: expect.closeTo(5160, 6) })
+    expect(full(frost)).toMatchObject({ suppliedWh: expect.closeTo(2 * 2580 * 2.4, 6), consumedWh: expect.closeTo(5160, 6) })
+    expect(full(frost, measured).suppliedWh).toBeCloseTo(2 * 2500 * 2.2, 6)
+  })
   it('stands by with 2 % of its power in the season, and is off outside it', () => {
     // 2 % of 3000 W for each of two machines.
     expect(prepare().advance(need(1, 0))).toMatchObject({ suppliedWh: 0, consumedWh: expect.closeTo(120, 9), fansWh: 0, ...dry })

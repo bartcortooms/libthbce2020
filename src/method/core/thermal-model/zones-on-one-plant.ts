@@ -6,6 +6,7 @@
  */
 import { celsius, wattHours, type Celsius, type WattHours } from '../../utils/units.js';
 import type { AirGenerationAsked } from '../generation/air-to-air-generations.js';
+import type { WaterCoolingMode } from '../generation/reversible-water-machine.js';
 import type { GroupOnCoolingPipes } from './cooling-pipes.js';
 import { sharedHeatingPipesHour, WATER_AT_REST_C, type SharedHeatingPipes, type SharedHeatingPipesHour } from './shared-heating-pipes.js';
 
@@ -28,6 +29,20 @@ export interface ZoneOnCoolingPipes {
   readonly restarting: boolean;
   readonly authorized: boolean;
 }
+/** AMB-683: what the networks of a use ask of a plant that cools several uses in an hour. Its pipes are its own, so the others need to know no more. */
+export interface ColdOnPlant {
+  /** With what all its pipes take up, 0 or more. Nothing left over from before is in it. */
+  readonly askedWh: number;
+  /** Whether water flows in one of its networks, and the mean temperature of the warmest that runs (Eq. 1011). */
+  readonly on: boolean;
+  readonly waterC: number;
+  /** The lowest mean temperature under design conditions (Eq. 910). */
+  readonly designC: number;
+  readonly restarting: boolean;
+  readonly authorized: boolean;
+}
+/** The machines of a plant as they cool, for uses that do not describe it themselves. */
+export interface CoolingOfPlant { readonly machine: WaterCoolingMode; /** The water of the machines keeps this mean temperature. Without it, it follows the pipes. */ readonly constantWaterC?: number }
 /** What the plant sees of one zone in one hour, for all its flats together. */
 export interface ZoneOnPlantHour {
   readonly circuit: ZoneCircuitHour;
@@ -44,16 +59,29 @@ export interface ZoneOnPlantHour {
   /** AMB-271: what the group asks of each generation of its indoor units. */
   readonly air?: readonly AirGenerationAsked[];
   readonly cold?: readonly ZoneOnCoolingPipes[];
+  readonly chilled?: ColdOnPlant;
+  /** AMB-692: the water of its networks together, where pipes of their own hide it from the others in `circuit`. */
+  readonly atTank?: WaterAtTank;
 }
-/** m² that the networks of a zone or group serve: those for the rooms and the fresh air, and those for hot water. */
-export interface FloorOfNetworks { readonly heatingM2: number; readonly hotWaterM2: number }
+/** The water that several circuits take from a buffer tank and give back (AMB-692). */
+export type WaterAtTank = Pick<ZoneCircuitHour, 'flowM3PerHour' | 'departureC' | 'returnC'>;
+/** The circuits that run mix: the water leaves as warm as the warmest needs, and comes back mixed by the flows (Eq. 906). Nothing flows when all stand still. */
+export function waterTogether(all: readonly WaterAtTank[]): WaterAtTank {
+  const running = all.filter(({ flowM3PerHour }) => flowM3PerHour > 0), flowM3PerHour = running.reduce((sum, one) => sum + one.flowM3PerHour, 0);
+  if (running.length === 0) return AT_REST.circuit;
+  return { flowM3PerHour, departureC: Math.max(...running.map(({ departureC }) => departureC)), returnC: running.reduce((sum, one) => sum + one.flowM3PerHour * one.returnC, 0) / flowM3PerHour };
+}
+/** m² that the networks of a zone or group serve: those for the rooms and the fresh air, those for hot water, and those for cold. */
+export interface FloorOfNetworks { readonly heatingM2: number; readonly hotWaterM2: number; /** Omit for none. */ readonly coolingM2?: number }
 /** The part of each service in the networks of all on the plant. */
-export interface IdleShares { readonly heating: number; readonly hotWater: number }
-export const floorTogether = (all: readonly FloorOfNetworks[]): FloorOfNetworks =>
-  ({ heatingM2: all.reduce((sum, { heatingM2 }) => sum + heatingM2, 0), hotWaterM2: all.reduce((sum, { hotWaterM2 }) => sum + hotWaterM2, 0) });
-/** ✅ Eqs. 990 and 992 (pp. 666 and 667): a network has its part of the floor area of all networks with this service. Who has none has no part. */
+export interface IdleShares { readonly heating: number; readonly hotWater: number; /** Absent when nothing is cooled. */ readonly cooling?: number }
+export function floorTogether(all: readonly FloorOfNetworks[]): FloorOfNetworks {
+  const coolingM2 = all.reduce((sum, { coolingM2: own = 0 }) => sum + own, 0);
+  return { heatingM2: all.reduce((sum, { heatingM2 }) => sum + heatingM2, 0), hotWaterM2: all.reduce((sum, { hotWaterM2 }) => sum + hotWaterM2, 0), ...(coolingM2 > 0 && { coolingM2 }) };
+}
+/** ✅ Eqs. 990 to 992 (pp. 666 and 667): a network has its part of the floor area of all networks with this service. Who has none has no part. */
 export const idleSharesOf = (own: FloorOfNetworks, all: FloorOfNetworks): IdleShares =>
-  ({ heating: own.heatingM2 > 0 ? own.heatingM2 / all.heatingM2 : 0, hotWater: own.hotWaterM2 > 0 ? own.hotWaterM2 / all.hotWaterM2 : 0 });
+  ({ heating: own.heatingM2 > 0 ? own.heatingM2 / all.heatingM2 : 0, hotWater: own.hotWaterM2 > 0 ? own.hotWaterM2 / all.hotWaterM2 : 0, ...(all.coolingM2 && { cooling: (own.coolingM2 ?? 0) / all.coolingM2 }) });
 
 /** A zone beside the other. */
 export interface ZoneOnPlant {
@@ -68,6 +96,8 @@ export interface ZoneOnPlant {
   readonly idle?: IdleShares;
   /** The plant also serves other uses, such as offices below flats. Each has pipes of its own, so `inBuilding` are the homes alone. */
   readonly withUses?: true;
+  /** AMB-683: the plant also cools one or more of these uses. */
+  readonly cools?: CoolingOfPlant;
 }
 /** What all others ask of the plant in one hour, and what the other zone of the same building does. */
 export interface OthersOnPlantHour { readonly all: ZoneOnPlantHour; readonly inBuilding: ZoneOnPlantHour }
@@ -91,13 +121,19 @@ export function besideOnPipes(homes: number, beside: PlantBeside): PlantBeside |
   return inBuilding !== undefined && homes === zone.inBuilding?.homes ? { ...beside, zone: { ...zone, areaShare: zone.inBuilding.areaShare, idle: zone.inBuilding.idle }, other: inBuilding } : undefined;
 }
 
+/** The cold of all in one hour: it adds up, the warmest network that runs gives the temperature (Eq. 1011), and the coldest design holds. At rest the water is at 26 °C (p. 592). */
+export function coldTogether(all: readonly ColdOnPlant[]): ColdOnPlant {
+  const running = all.filter(({ on }) => on);
+  return { askedWh: all.reduce((sum, { askedWh }) => sum + askedWh, 0), on: running.length > 0, waterC: running.length ? Math.max(...running.map(({ waterC }) => waterC)) : 26, designC: Math.min(...all.map(({ designC }) => designC)),
+    restarting: all.some(({ restarting }) => restarting), authorized: all.some(({ authorized }) => authorized) };
+}
 /** Several zones or groups in one hour, as the plant and the common pipes see them: their heat and water add up, and the warmest and the longest decide. */
 export function hourTogether(all: readonly ZoneOnPlantHour[]): ZoneOnPlantHour {
   const [first, ...more] = all;
   if (first === undefined) return AT_REST;
   if (more.length === 0) return first;
   const sum = (of: (one: ZoneOnPlantHour) => number) => all.reduce((total, one) => total + of(one), 0), most = (of: (one: ZoneOnPlantHour) => number) => Math.max(...all.map(of));
-  const air = all.flatMap(one => one.air ?? []), cold = all.flatMap(one => one.cold ?? []), flowM3PerHour = sum(({ circuit }) => circuit.flowM3PerHour), departureC = most(({ circuit }) => circuit.departureC);
+  const air = all.flatMap(one => one.air ?? []), cold = all.flatMap(one => one.cold ?? []), chilled = all.flatMap(one => one.chilled ?? []), flowM3PerHour = sum(({ circuit }) => circuit.flowM3PerHour), departureC = most(({ circuit }) => circuit.departureC);
   return {
     circuit: { askedWh: sum(({ circuit }) => circuit.askedWh), lossModulation: most(({ circuit }) => circuit.lossModulation), flowM3PerHour,
       nominalFlowM3PerHour: sum(({ circuit }) => circuit.nominalFlowM3PerHour), residualFlowM3PerHour: sum(({ circuit }) => circuit.residualFlowM3PerHour), departureC,
@@ -105,7 +141,8 @@ export function hourTogether(all: readonly ZoneOnPlantHour[]): ZoneOnPlantHour {
       returnC: flowM3PerHour === 0 ? most(({ circuit }) => circuit.returnC) : sum(({ circuit }) => circuit.flowM3PerHour * circuit.returnC) / flowM3PerHour },
     heatingWh: sum(({ heatingWh }) => heatingWh), networkMeanC: most(({ networkMeanC }) => networkMeanC), designMeanC: most(({ designMeanC }) => designMeanC),
     relaunch: all.some(({ relaunch }) => relaunch), heatingAuthorized: all.some(({ heatingAuthorized }) => heatingAuthorized),
-    drawnWh: sum(({ drawnWh }) => drawnWh), hotWaterWh: sum(({ hotWaterWh }) => hotWaterWh), ...(air.length ? { air } : {}), ...(cold.length ? { cold } : {})
+    drawnWh: sum(({ drawnWh }) => drawnWh), hotWaterWh: sum(({ hotWaterWh }) => hotWaterWh), ...(air.length ? { air } : {}), ...(cold.length ? { cold } : {}), ...(chilled.length ? { chilled: coldTogether(chilled) } : {}),
+    ...(all.some(({ atTank }) => atTank) ? { atTank: waterTogether(all.map(({ atTank, circuit }) => atTank ?? circuit)) } : {})
   };
 }
 
@@ -139,7 +176,7 @@ export function* askAirGenerations(air: readonly AirGenerationAsked[], airK: num
 }
 
 /** The idle shares of a zone on a plant (Eqs. 996 and 998, pp. 668 and 669). */
-export const idleOf = ({ idle, areaShare }: ZoneOnPlant): IdleShares => idle ?? { heating: areaShare, hotWater: areaShare };
+export const idleOf = ({ idle, areaShare }: ZoneOnPlant): IdleShares => idle ?? { heating: areaShare, hotWater: areaShare, cooling: areaShare };
 
 /** Eqs. 893, 996 and 1739: the part of this zone in the heat that both ask for. If neither asks, its part of the floor area. */
 export const demandShare = (ownWh: number, otherWh: number, areaShare: number): number => ownWh + otherWh > 0 ? ownWh / (ownWh + otherWh) : areaShare;

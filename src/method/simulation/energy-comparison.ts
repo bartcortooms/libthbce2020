@@ -1,3 +1,4 @@
+import type { HeatPumpRules } from '../core/generation/air-to-air-cooling.js';
 import type { BoilerRules } from '../core/generation/natural-gas-condensing-boiler.js';
 import type { GeneratorRules } from '../core/generation/shared-heat-generator.js';
 import { describeRules, rulesOfProfile, unknownProfile, type ComparisonProfile, type DifferenceOf, type Hypothesis } from './official-differences.js';
@@ -33,6 +34,10 @@ type OfBoiler = 'BOILER_HEAT_BY_SERVICE' | 'BOILER_EFFICIENCY_IN_USE' | 'HOT_WAT
 export const generatorRulesOf = (takes: (id: OfBoiler) => boolean): GeneratorRules => ({ boiler: boilerRules(takes), fullLoad: takes('HOT_WATER_AT_FULL_LOAD') ? 'OWN_HYPOTHESIS:HOT_WATER_AT_FULL_LOAD' : undefined,
   woodInUse: takes('WOOD_BOILER_IN_USE_OF_2012') ? 'OWN_HYPOTHESIS:WOOD_BOILER_IN_USE_OF_2012' : undefined,
   woodLoss: takes('WOOD_BOILER_LOSS_OF_2012') ? 'OWN_HYPOTHESIS:WOOD_BOILER_LOSS_OF_2012' : undefined, oneLine: takes('BOILER_ELECTRICITY_ON_ONE_LINE') ? 'OWN_HYPOTHESIS:BOILER_ELECTRICITY_ON_ONE_LINE' : undefined });
+
+/** The rules for machines on outdoor air that a profile takes. */
+export const heatPumpRulesOf = (takes: (id: 'STANDBY_OF_COOLING_MODE' | 'SMALL_HEAT_PUMP_IN_FROST') => boolean): HeatPumpRules => ({ standby: takes('STANDBY_OF_COOLING_MODE') ? 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE' : undefined,
+  frost: takes('SMALL_HEAT_PUMP_IN_FROST') ? 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' : undefined });
 
 export const energyComparisonBasis = (profile: EnergyComparisonProfile): EnergyComparisonBasis =>
   ({ profile, rules: describeRules(rulesOf(profile)!) });

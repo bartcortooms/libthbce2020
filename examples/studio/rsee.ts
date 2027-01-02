@@ -119,7 +119,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
     'Stores vénitiens automatiques : U fermé, classe de passage d’air, horloge et seuils de lumière et de vent, avec la matrice de fermeture de la figure 46 (annexe III), et facteurs solaires et lumineux des lames qui suivent le soleil ou restent à 45° pour le Bbio et le Cep, et fermées pour le DH (§ 5.9.3.4.3.1 et 5.10.3.6.2).',
   AUTOMATIC_PROTECTIONS: () =>
     'Gestion automatique des volets et stores enroulables : type d’horloge, détecteur de présence de la dérogation manuelle et réglages de l’automate, avec la matrice de fermeture conventionnelle (annexe III, figure 44).',
-  NEAR_MASKS: () => 'Débords et joues des baies.',
+  NEAR_MASKS: () => 'Débords et joues des baies et des murs.',
   GLARE_SCREENS: () =>
     'Écrans intérieurs contre l’éblouissement, derrière un volet ou un store : ils ne changent que la lumière (annexe III, § 5.9.3.5).',
   SUNLIT_SPACE: () =>
@@ -214,7 +214,7 @@ const french: Record<string, ((building: Building) => string) | undefined> = {
   SUNLESS_MASK: () =>
     'Masques attachés à un élément qui ne reçoit pas de soleil dans la méthode : il donne sur un local non chauffé, ou c’est un pont thermique sans orientation (annexe III, § 5.18.3).',
   OPAQUE_NEAR_MASK: () =>
-    'Débords et joues attachés à un mur, une toiture ou un pont thermique. Ces éléments reçoivent plus de soleil.',
+    'Débords et joues attachés à une toiture, un plancher ou un pont thermique, ou plusieurs du même genre sur un mur. Ces éléments reçoivent plus de soleil.',
   AIR_INLETS: () =>
     'Entrées d’air. Elles font partie de la ventilation du projet, et le Bbio se calcule avec une ventilation conventionnelle qui n’en a pas besoin (annexe II, p. 36, 93 et 94). Elles comptent dans le DH et le Cep. Le texte ne le dit pas en toutes lettres : un calcul qui les garde dans le Bbio trouve un besoin de chauffage plus élevé (AMB-165).',
   CEILING_FANS: () =>

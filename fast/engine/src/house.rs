@@ -10,7 +10,7 @@ use crate::openings::draught_height;
 use crate::pipes::*;
 use crate::plant::*;
 use crate::room::*;
-use crate::rules::{BbioInlets, LumpLimit, LumpTable, Rules};
+use crate::rules::{BbioInlets, LumpLimit, LumpTable, Rules, SmallPumpInFrost};
 use crate::schedule::{adult_equivalents, schedule, Schedule, Timetables};
 use crate::seasons::Calc;
 use crate::storage::{two_week_capacity, Storage};
@@ -303,7 +303,7 @@ impl Engine {
         let mut equipment = None;
         if calc != Calc::ThB {
             let s = systems.ok_or("the equipment of the house is not described")?;
-            let (e, eq) = prepare(rules, shell, s, &climate, t.theta_iich[0])?;
+            let (e, eq) = prepare(rules, calc, shell, s, &climate, t.theta_iich[0])?;
             heat = e;
             equipment = Some(eq);
             if calc == Calc::ThD {
@@ -444,18 +444,19 @@ pub fn bbio_points(y: &Year, area: f64) -> ([f64; 3], f64) {
     (b, 2.0 * b[0] + 2.0 * b[1] + 5.0 * b[2])
 }
 
-fn pump(p: &PumpProduct, m: Machine, heaviness: Option<u8>) -> Result<PumpUse, String> {
+fn pump(frost: SmallPumpInFrost, p: &PumpProduct, m: Machine, heaviness: Option<u8>) -> Result<PumpUse, String> {
     p.limits.check()?;
     if !(p.duct_fan >= 0.0) {
         return Err("heat pump: the power of its fans is negative".into());
     }
-    let table = performance_table(m, &p.known)?;
+    let table = performance_table_by(frost, m, &p.known)?;
     let part = part_load(table.pabs_pivot, p.rest, p.compressor, heaviness)?;
     Ok(PumpUse { table, part, limits: p.limits, duct_fan: p.duct_fan })
 }
 
 /// The equipment before the first hour.
-fn prepare(rules: &Rules, shell: &Shell, s: &Systems, climate: &Climate, theta_iich_plus: f64) -> Result<(Emitter, Equipment), String> {
+fn prepare(rules: &Rules, calc: Calc, shell: &Shell, s: &Systems, climate: &Climate, theta_iich_plus: f64) -> Result<(Emitter, Equipment), String> {
+    let frost = if calc == Calc::ThC { rules.small_pump_in_frost } else { SmallPumpInFrost::Published };
     let (emitter, shares) = equivalent_emitter(&s.emitters)?;
     let asked = shares.iter().zip(&s.emitters).map(|(r, e)| r / (1.0 - e.lost)).collect::<Vec<_>>();
     let mut served = vec![0; s.emitters.len()];
@@ -474,7 +475,7 @@ fn prepare(rules: &Rules, shell: &Shell, s: &Systems, climate: &Climate, theta_i
         let source = match &h.generator {
             Generator::Joule(p) if *p > 0.0 && !water => HeatSource::Joule(*p),
             Generator::Joule(_) => return Err("heating: electric heaters need a power above 0 W and have no water".into()),
-            Generator::Pump(p, weight) => HeatSource::Pump(pump(p, if water { Machine::HeatingWater } else { Machine::HeatingAir }, Some(*weight))?),
+            Generator::Pump(p, weight) => HeatSource::Pump(pump(frost, p, if water { Machine::HeatingWater } else { Machine::HeatingAir }, Some(*weight))?),
             Generator::Boiler if water => HeatSource::Boiler,
             Generator::Boiler => return Err("heating: a boiler needs a network of water".into()),
         };
@@ -501,7 +502,7 @@ fn prepare(rules: &Rules, shell: &Shell, s: &Systems, climate: &Climate, theta_i
         WaterHeater::Instant { power } if *power > 0.0 => WaterSource::Instant(*power),
         WaterHeater::Element { .. } | WaterHeater::Instant { .. } => return Err("hot water: the power of the electric heater must be above 0 W".into()),
         WaterHeater::Pump { tank: t, exchanger, machine } => {
-            WaterSource::Pump { tank: tank(t, Some(exchanger))?, exchanger: *exchanger, machine: pump(machine, Machine::HotWater, None)?, stale: None }
+            WaterSource::Pump { tank: tank(t, Some(exchanger))?, exchanger: *exchanger, machine: pump(frost, machine, Machine::HotWater, None)?, stale: None }
         }
         WaterHeater::HeatingPump { tank: t, exchanger, known, limits } => {
             limits.check()?;
