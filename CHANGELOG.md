@@ -23,7 +23,7 @@ Five things change for declarations and study files that 0.27.2 accepts. The res
 - **A buffer tank for heating behind a heat pump of several uses,** in DH and Cep, in a declaration. It takes the water of all their networks. (AMB-692)
 - **Homes whose heat pump has the record of one that can also cool, with a tank,** are read from a study file when the homes are not cooled. (AMB-683)
 - **Offices without taps on a heat pump whose tank serves the homes above them, in a study file,** have a Cep. The import gave the offices a tank mode without a tank, and the calculation refused it.
-- **The fast calculation has the fan coils, floors and electric heaters on a heat pump of several uses, and its cooling.** It refuses by name some uses with only a ventilation unit for their heat or cold. (AMB-683)
+- **The fast calculation has the fan coils, floors and electric heaters on a heat pump of several uses, and its cooling.** Second heaters may stand beside the cooling, the uses may share a buffer tank, and uses without homes may have gas boilers. It refuses by name some gas boilers among the rooms of uses without homes. (AMB-683, AMB-690 to AMB-692)
 
 ## 0.27.2
 

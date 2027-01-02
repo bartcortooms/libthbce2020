@@ -45,7 +45,7 @@ function coldOf({ emitters, commonPipes = {}, bufferFactor = 1, cooling, connect
     coldParts: others, byNeed: others.length ? circuits.map(({ emitter: own }, k) => [at.place, byUnit ? k + 1 : k, ...list([fanned.indexOf(own)])]) : [],
     coolers: [{ units: toCold, machine: [1, 0, 0, ...waterCoolingOf(lib.prepareReversibleWaterMachine(pump, cooling.machine, machineRules.standby))] }],
     // A machine whose cold goes to the coil of the unit alone stands here without a group, so that it is the machine that heats.
-    roomsCooled: networks.length ? networks.map(network => [at.coolers, ...groupsOf(network), ...commonOf(network.pipes, bufferFactor), connection === 'PERMANENT' ? 1 : 0, 1, at.generations]) : [[at.coolers, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, at.generations]] }
+    roomsCooled: networks.length ? networks.map(network => [at.coolers, ...groupsOf(network), ...commonOf(network.pipes, bufferFactor), connection === 'PERMANENT' ? 1 : 0, 1, at.generations]) : [[at.coolers, 0, 0, 0, 0, 0, 0, 0, 0, connection === 'PERMANENT' ? 1 : 0, 1, at.generations]] }
 }
 
 /** The parts of the floor that the water of each circuit heats. Behind a plant of several uses they say who pays for it at rest (Eqs. 797 and 890), and not the heat that they get. */

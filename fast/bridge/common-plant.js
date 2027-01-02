@@ -225,12 +225,6 @@ export function coldOnOnePlant(coolers, roomsCooled, generations) {
   return { coolers: [{ ...coolers[0], units: coolers.flatMap(({ units }) => units) }], roomsCooled: ofRooms.length ? ofRooms : networks.slice(0, 1) }
 }
 
-/** Uses whose networks cannot be closed off have one season. The engine gives it to the groups behind pipes, and Eqs. 839 and 840 (p. 554) also to those behind a ventilation unit alone. */
-export function requireOneSeason({ generations, roomsCooled = [] }) {
-  const common = generations.filter(({ isCommon }) => isCommon), byUnit = common.some(({ networks }) => networks.every(({ places }) => places.length === 0))
-  refuse(common.some(({ isPermanent }) => isPermanent) && (common.length > 1 && byUnit || roomsCooled.length > 1 && roomsCooled.some(([, groups]) => groups === 0)), 'EQUIPMENT', 'a use with only a ventilation unit for its heat or its cold, on a heat pump of several uses that is always connected')
-}
-
 /** Electric heaters have no pipes, but behind a generation the engine wants them: without length or pump they lose nothing. The flow is large enough for any heaters. */
 export const WIRES = [0, 0, 0, 40, 30, 10, 0, 1, 0, 1e5, 0, 0, 0, 0, 0, 0, 1]
 /** More W than any coil asks for. */

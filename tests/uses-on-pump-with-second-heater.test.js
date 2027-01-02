@@ -16,10 +16,10 @@ function compiledOf(studies) {
   return studies.map(({ id, zones }) => ({ id, zones: zones.map(({ groups, ...more }) => ({ ...more, groups: groups.map(own => closestToOfficialResults((own.installation ? compileDeclaration : compileBioclimatic)(own, climateOfFile))) })) }))
 }
 /** The calculation in Rust was written from the specification alone. */
-async function expectSameInFast(uses, report, ofHomes = 1e-8) {
+async function expectSameInFast(uses, report, ofHomes = 1e-8, ofOthers = 1e-8) {
   const fast = await loadFast(), cep = fast.cepUses(uses), dh = fast.dhUses(uses)
   expect([cep.reason, dh.reason]).toEqual([undefined, undefined])
-  report.uses.forEach((use, i) => near(cep.uses[i].cep, use.cep.value, 'the fast Cep of use ' + i, i === 0 ? ofHomes : 1e-8))
+  report.uses.forEach((use, i) => near(cep.uses[i].cep, use.cep.value, 'the fast Cep of use ' + i, i === 0 ? ofHomes : ofOthers))
   groupsOf(dh).forEach((group, i) => near(group.dh, groupsOf(report)[i].dh.value, 'the fast DH of use ' + i))
 }
 
@@ -51,8 +51,8 @@ describe('electric heaters behind a heat pump of flats and a school', () => {
 })
 
 describe('a second heater behind a heat pump that also cools the school', () => {
-  it.each([['electric heaters', 4000, study => addHeaters(study, 4000), () => declared => { declared.officeEquipment.heating.backup = { nominalPowerW: 4000 } }], ['gas boilers', Infinity, study => addBoilers(study), of => sayBoilers(of)]])('gives the heat of both while the machines cool: %s', async (_name, powerW, add, say) => {
-    const of = homesWithTank({ count: 3, edit: study => { weaken(study, 3); add(study) } }), uses = together(of, coolsSchool(rooms(of, { edit: say(of) }))), [flats, school] = groupsOf(await simulateUses(uses, { hours: 'all' }))
+  it.each([['electric heaters', 4000, study => addHeaters(study, 4000), () => declared => { declared.officeEquipment.heating.backup = { nominalPowerW: 4000 } }], ['gas boilers', Infinity, study => addBoilers(study, { outside: true }), of => sayBoilers(of, { outside: true })]])('gives the heat of both while the machines cool: %s', async (_name, powerW, add, say) => {
+    const of = homesWithTank({ count: 3, edit: study => { weaken(study, 3); add(study) } }), uses = together(of, coolsSchool(rooms(of, { edit: say(of) }))), report = await simulateUses(uses, { hours: 'all' }), [flats, school] = groupsOf(report)
     let heated = 0, full = 0
     school.hours.office.forEach((hour, i) => {
       const { services: { heating } } = flats.hours.energy[i], all = 3 * heating.suppliedWh + hour.heatingGivenWh
@@ -63,7 +63,7 @@ describe('a second heater behind a heat pump that also cools the school', () => 
       else { near(all, powerW, 'heat in hour ' + i); full++ }
     })
     expect([heated > 0, full > 0]).toEqual([true, powerW < Infinity])
-    expect((await loadFast()).cepUses(uses).reason).toMatch(/also cools/)
+    await expectSameInFast(uses, report)
   }, 180000)
   it('is refused behind the machines of one school', () => {
     const of = homesWithTank({ count: 3 }), alone = coolsSchool(rooms(of, { sharedAs: false, edit: declared => { declared.officeEquipment.heating.backup = { nominalPowerW: 4000 }; delete declared.officeEquipment.hotWater.count } }))
@@ -106,7 +106,7 @@ describe('gas boilers behind a heat pump of flats and a school', () => {
 describe('a buffer tank for heating behind a heat pump of flats and a school', () => {
   const flatsWith = (how, more = () => {}) => homesWithTank({ count: 3, edit: study => { weaken(study, 3); addBufferTank(study, how); more(study) } })
   it('warms the water of both all year, and each pays by what it asks', async () => {
-    const volumeL = 800, lossWPerK = 3, of = flatsWith(), uses = together(of, rooms(of, { edit: sayBufferTank() })), [flats, school] = groupsOf(await simulateUses(uses, { hours: 'all' }))
+    const volumeL = 800, lossWPerK = 3, of = flatsWith(), uses = together(of, rooms(of, { edit: sayBufferTank() })), report = await simulateUses(uses, { hours: 'all' }), [flats, school] = groupsOf(report)
     let made = 0, given = 0, both = 0, outOfSeason = 0
     school.hours.office.forEach((hour, i) => {
       const { airWater, services: { heating }, bufferTank, heatingAuthorized } = flats.hours.energy[i], all = 3 * heating.suppliedWh + hour.heatingGivenWh
@@ -124,8 +124,8 @@ describe('a buffer tank for heating behind a heat pump of flats and a school', (
     const lostK = (made - given) / 8760 / lossWPerK
     expect(lostK).toBeGreaterThan(25)
     expect(lostK).toBeLessThan(40)
-    const fast = await loadFast()
-    expect([fast.cepUses(uses).reason, fast.dhUses(uses).reason]).toEqual([expect.stringMatching(/a buffer tank/), expect.stringMatching(/a buffer tank/)])
+    // One part in 10¹⁰ in a wall of these flats moves the library by 0.05 of its 152 kWh/m² for the flats, and by 0.03 of 32 for the school (docs/fast.md). Without homes the two are equal, below.
+    await expectSameInFast(uses, report, 1e-3, 2e-3)
   }, 180000)
   it('takes the warmest departure, and the return mixed by the flows of the circuits that run', () => {
     // By hand, Eq. 906: (2 × 35 + 1 × 50) / 3 = 40 °C. The third circuit stands still.
@@ -140,6 +140,23 @@ describe('a buffer tank for heating behind a heat pump of flats and a school', (
     const withHeaters = rooms(of, { edit: declared => { sayBufferTank()(declared); declared.officeEquipment.heating.backup = { nominalPowerW: 1000 } } })
     for (const study of [alone, withHeaters]) expect(() => compileBioclimatic(study, teachingClimate(siteOf(study)))).toThrow(/several uses share.* only heater of the rooms/)
   }, 60000)
+})
+
+describe('a school and an annex without homes on one heat pump', () => {
+  const annexOf = school => { const study = JSON.parse(JSON.stringify(school).replaceAll('school', 'annex').replaceAll('"LIBRARY"', '"MEETING_ROOM"')); study.building.zones[0].usage = 4; return study }
+  /** Two uses with the same words for what stands behind the machines of `of`. */
+  function usesOn(of, edit, profile) {
+    const school = rooms(of, { edit })
+    Object.assign(school.officeEquipment, profile && { comfortProfile: profile, energyProfile: profile })
+    return together(homesWithTank(), school, annexOf(school)).slice(1)
+  }
+  // Without homes the fast calculation reads the plant from the words of an office, and its rules from the profile of one.
+  it('have the same results in the fast calculation with gas boilers and with a buffer tank', async () => {
+    const boilers = { outside: true }, of = homesWithTank({ count: 3, edit: study => { weaken(study); addBoilers(study, boilers) } }), strong = homesWithTank({ count: 3, edit: study => weaken(study, 3) })
+    for (const uses of [usesOn(of, sayBoilers(of, boilers), 'closest'), usesOn(strong, sayBufferTank())]) await expectSameInFast(uses, await simulateUses(uses))
+    const among = homesWithTank({ count: 3, edit: study => { weaken(study); addBoilers(study) } }), inRooms = usesOn(among, sayBoilers(among), 'closest'), fast = await loadFast()
+    for (const { reason } of [fast.cepUses(inRooms), fast.dhUses(inRooms)]) expect(reason).toMatch(/gas boilers in the heated rooms/)
+  }, 180000)
 })
 
 describe('gas boilers behind the heat pump of a study file', () => {

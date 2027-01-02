@@ -2,13 +2,13 @@
 import * as lib from './library.js'
 import { REST_OF_THREE_SERVICES, rulesOfCep } from './cep.js'
 import { endOfAnswer, numbersOfBuilding } from './cep-building.js'
-import { coldOnOnePlant, onOnePlant, requireOneSeason } from './common-plant.js'
+import { coldOnOnePlant, onOnePlant } from './common-plant.js'
 import { NOTHING_BEFORE, numbersInSummer, rulesOfDh } from './dh.js'
 import { cepPartsOfHomes, dhPartsOfHomes, oneZone, sharedZones, twoZones } from './groups.js'
 import { list } from './layout.js'
 import { cepPartsOfOffices, dhPartsOfOffices, officesOfZone } from './office-groups.js'
 import { burnsWood } from './plant.js'
-import { Refused } from './refusal.js'
+import { refuse, Refused } from './refusal.js'
 
 const total = values => values.reduce((sum, value) => sum + value, 0)
 /** Does `work` for one use, and says in which one something is refused. */
@@ -53,17 +53,24 @@ function joined(found, setOf) {
 /** The rules of the plant: those of the homes on it, or those that homes would have with the same profile. */
 const rulesOfPlant = ({ uses: [{ shared, zone }] }, [{ rules }], ofProfile) => shared ? rules : ofProfile(lib.planOf(zone.studies[0]).office.equipment)
 
+const OF_BOILERS = ['BOILER_HEAT_BY_SERVICE', 'BOILER_EFFICIENCY_IN_USE', 'HOT_WATER_AT_FULL_LOAD']
+/** The DH of homes does not take our rules for boilers that stand behind a heat pump. That of other uses without homes does in the library, which is an open question. */
+function requireBoilersByText({ uses: [{ shared, zone }] }, rules) {
+  const { machine, backup, location } = shared ? {} : lib.planOf(zone.studies[0]).office.equipment.heating
+  refuse(machine !== undefined && backup?.boiler && location === 'HEATED_VOLUME' && OF_BOILERS.some(id => rules.includes(id)), 'RULE', 'our rules for gas boilers in the heated rooms, behind a heat pump of several uses without homes')
+}
+
 /** Every number of the uses for the DH, and the rules of the plant. */
 export function dhOfUses(unit, timetables, setOf) {
   const found = partsOfUses(unit, shared => dhPartsOfHomes(shared, timetables), (zone, before) => dhPartsOfOffices(zone, timetables, before))
-  return { rules: rulesOfPlant(unit, found, ({ comfortProfile }) => rulesOfDh({ declarations: { comfortProfile } })), numbers: numbersInSummer(joined(found, setOf)) }
+  const rules = rulesOfPlant(unit, found, ({ comfortProfile }) => rulesOfDh({ declarations: { comfortProfile } }))
+  requireBoilersByText(unit, rules)
+  return { rules, numbers: numbersInSummer(joined(found, setOf)) }
 }
 /** The same for the Cep. `besides`: for each use in the order of `unit` what `besideUses` gives, which takes out what it shares with others. Gives a function, because the electricity of the panels may follow later: Wh of every hour. */
 export function cepOfUses(unit, timetables, setOf, dhs, besides) {
   const { climate, sizes } = unit, prepareIn = use => besides[unit.uses.indexOf(use)].prepare
   const found = partsOfUses(unit, (shared, use) => cepPartsOfHomes(shared, timetables, climate, prepareIn(use)), (zone, before, use) => cepPartsOfOffices(zone, timetables, climate, prepareIn(use), before))
-  const own = name => found.flatMap(({ parts: { [name]: rows = [] } }) => rows)
-  requireOneSeason({ generations: own('generations'), roomsCooled: own('roomsCooled') })
   const parts = joined(found, setOf), places = sizes.reduce((all, own) => [...all, own.map((_, z) => all.flat().length + z)], [])
   // Every use carries its own part of the car parks.
   const zonesOfParks = found.flatMap(({ parts: { parks = [] } }, k) => parks.map(() => places[k]))

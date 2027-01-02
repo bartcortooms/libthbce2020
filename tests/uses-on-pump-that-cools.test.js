@@ -121,8 +121,9 @@ describe('a school that is cooled by the machine of homes', () => {
     const of = coolsToo(homesWithFloors()), school = coolsSchool(rooms(of))
     await expect(simulateUses(together(of, school), { indicators: ['dh'] })).rejects.toThrow(/describe their cooling in the same words/)
   }, 60000)
-  it('is refused in the fast calculation with a unit alone on networks that are always connected', async () => {
-    const of = homesWithFloors({ connection: 'PERMANENT' }), school = rooms(of, { edit: declared => { declared.officeEquipment.heating.emitters = []; heatsWithAir(declared, 1) } })
-    expect((await loadFast()).cepUses(together(of, school))).toMatchObject({ refused: 'EQUIPMENT', reason: expect.stringContaining('only a ventilation unit') })
-  }, 60000)
+  // Closest to official results: by the text these flats follow the last digit of a wall (docs/fast.md).
+  it('gives its season to a use that it reaches only through a ventilation unit, when it is always connected (Eqs. 839 and 840)', async () => {
+    const of = homesWithFloors({ connection: 'PERMANENT', profile: 'closest' }), uses = together(of, rooms(of, { edit: declared => { declared.officeEquipment.heating.emitters = []; heatsWithAir(declared, 1) } }))
+    await sameInFast(uses, await simulateUses(uses))
+  }, 120000)
 })
