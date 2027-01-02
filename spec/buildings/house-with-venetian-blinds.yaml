@@ -1,0 +1,56 @@
+title: A house with venetian blinds
+about: 'The envelope of the two-storey house of house-with-floor-heating-and-radiators, with venetian blinds on the outside in place of its shutters. An automatic control moves those on the south and lets their slats follow the sun. People move the others by hand, and their slats are fixed at 45°. One window of each kind stands here for the others like it.'
+links_only: 'It holds only the windows with their blinds and what steers them. The walls, the equipment, the ventilation and their energy are those of house-with-floor-heating-and-radiators'
+
+things:
+  building:
+    is: 'the house as a whole, with the weather and the calendar'
+    words: [one-group]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, occupancy-for-shutters: all }
+  group:
+    is: 'the rooms of both storeys, one group'
+    part_of: building
+    words: []
+    runs: { heating-and-cooling-need: all, yesterdays-highest-temperature: all, group-windows: all }
+  sun-window:
+    is: 'the lower south window, whose blind an automatic control moves, with slats that follow the sun'
+    part_of: group
+    words: []
+    runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all, window-factors: all, shutter-automation: all, venetian-blinds: all, window-heat-and-light: all }
+  hand-window:
+    is: 'the west window, whose blind people move by hand, with slats at 45°'
+    part_of: group
+    words: []
+    runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all, window-factors: all, venetian-blinds: all, window-heat-and-light: all }
+
+expected:
+  - { input: window-factors@sun-window.gamma_p_b, from: sun-and-sky-on-a-surface@sun-window.gamma_p_b, page: '40, 234, 236', because: 'Eq. 212 reads the tables at the corrected height of the sun, which depends on the direction of this window' }
+  - { input: venetian-blinds@sun-window.Etp_ev, from: shading-by-masks@sun-window.Etp_ev, page: '180, 187', because: 'the light on this window from outside (Eq. 176)' }
+  - { input: venetian-blinds@sun-window.b_ecl_b, from: nothing, page: '180, 187', because: 'No space stands before this window, so its light is not reduced' }
+  - { input: venetian-blinds@sun-window.V_ventc, from: outdoor-climate@building.V_ventc, page: '180, 212, 213', because: 'the corrected wind speed, which raises a blind on the outside' }
+  - { input: venetian-blinds@sun-window.Saison_gr, from: season-of-the-day@building.Saison_gr, page: '180, 191' }
+  - { input: venetian-blinds@sun-window.i_occ_zone, from: zone-schedules@building.i_occ_zone, page: '62, 180, 188' }
+  - { input: venetian-blinds@sun-window.i_occ_gpm, from: occupancy-for-shutters@building.i_occ_gpm, page: '62, 193', because: 'Eq. 185 tells day from night by it for a blind that people move' }
+  - { input: venetian-blinds@sun-window.Jour_auto, from: shutter-automation@sun-window.Jour_auto, page: '192', because: 'the clock of this blind (Eq. 184, the same as Eq. 182)' }
+  - { input: window-heat-and-light@sun-window.partGPM, from: venetian-blinds@sun-window.partGPM, page: '188, 232', because: 'Eq. 211 splits the window into the part that people move and the rest' }
+  - { input: window-heat-and-light@sun-window.Rprot1_partGPM, from: venetian-blinds@sun-window.Rprot1_partGPM, page: '212 to 214, 232' }
+  - { input: window-heat-and-light@sun-window.Rprot1_1_partGPM, from: venetian-blinds@sun-window.Rprot1_1_partGPM, page: '212 to 214, 232' }
+  - { input: window-heat-and-light@sun-window.Sw1_ap_dir, from: window-factors@sun-window.Sw1_ap_dir, page: '236, 241', because: 'the factor of this hour: it changes with the sun' }
+  - { input: window-heat-and-light@sun-window.Sw1_ap_dif, from: window-factors@sun-window.Sw1_ap_dif, page: '236, 241', because: 'the factor of this hour: it changes with the sun' }
+  - { input: window-heat-and-light@sun-window.Sw1_ap_ref, from: window-factors@sun-window.Sw1_ap_ref, page: '236, 241', because: 'the factor of this hour: it changes with the sun' }
+  - { input: window-heat-and-light@sun-window.Tli_ap_dir, from: window-factors@sun-window.Tli_ap_dir, page: '236, 241', because: 'the factor of this hour: it changes with the sun' }
+  - { input: window-factors@hand-window.gamma_p_b, from: sun-and-sky-on-a-surface@hand-window.gamma_p_b, page: '40, 234, 236', because: 'Eq. 212 reads the tables at the corrected height of the sun, which depends on the direction of this window' }
+  - { input: venetian-blinds@hand-window.Etp_ev, from: shading-by-masks@hand-window.Etp_ev, page: '180, 187', because: 'the light on this window from outside (Eq. 176)' }
+  - { input: venetian-blinds@hand-window.b_ecl_b, from: nothing, page: '180, 187', because: 'No space stands before this window, so its light is not reduced' }
+  - { input: venetian-blinds@hand-window.V_ventc, from: outdoor-climate@building.V_ventc, page: '180, 212, 213', because: 'the corrected wind speed, which raises a blind on the outside' }
+  - { input: venetian-blinds@hand-window.Saison_gr, from: season-of-the-day@building.Saison_gr, page: '180, 191' }
+  - { input: venetian-blinds@hand-window.i_occ_zone, from: zone-schedules@building.i_occ_zone, page: '62, 180, 188' }
+  - { input: venetian-blinds@hand-window.i_occ_gpm, from: occupancy-for-shutters@building.i_occ_gpm, page: '62, 193', because: 'Eq. 185 tells day from night by it for a blind that people move' }
+  - { input: venetian-blinds@hand-window.Jour_auto, from: nothing, page: '192', because: 'people move this blind, so it has no clock' }
+  - { input: window-heat-and-light@hand-window.partGPM, from: venetian-blinds@hand-window.partGPM, page: '188, 232', because: 'Eq. 211 splits the window into the part that people move and the rest' }
+  - { input: window-heat-and-light@hand-window.Rprot1_partGPM, from: venetian-blinds@hand-window.Rprot1_partGPM, page: '212 to 214, 232' }
+  - { input: window-heat-and-light@hand-window.Rprot1_1_partGPM, from: venetian-blinds@hand-window.Rprot1_1_partGPM, page: '212 to 214, 232' }
+  - { input: window-heat-and-light@hand-window.Sw1_ap_dir, from: window-factors@hand-window.Sw1_ap_dir, page: '236, 241', because: 'the factor of this hour: it changes with the sun' }
+  - { input: window-heat-and-light@hand-window.Sw1_ap_dif, from: window-factors@hand-window.Sw1_ap_dif, page: '236, 241', because: 'the factor of this hour: it changes with the sun' }
+  - { input: window-heat-and-light@hand-window.Sw1_ap_ref, from: window-factors@hand-window.Sw1_ap_ref, page: '236, 241', because: 'the factor of this hour: it changes with the sun' }
+  - { input: window-heat-and-light@hand-window.Tli_ap_dir, from: window-factors@hand-window.Tli_ap_dir, page: '236, 241', because: 'the factor of this hour: it changes with the sun' }

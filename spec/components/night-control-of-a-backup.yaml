@@ -1,6 +1,6 @@
 id: night-control-of-a-backup
 title: Night control of the electric element of a heat pump water heater
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -14,6 +14,7 @@ how_to_use: >
   Use it in place of tank-thermostat-of-a-backup, and only if all of this holds (pp. 1110 and 1111): the tank holds less than 400 L and is fed with cold water directly; the main heater is a heat pump, for hot water alone or for the rooms too; the element is inside the tank, at most at 60 % of its height, and has at least 500 W for each 100 L; its programme lets it start by itself at night only; it is controlled in one of the two ways that p. 1111 describes; and the product was certified under NF EN 16147. This component checks the volume, and that the zone of the element begins at 60 % of the height or below. The rest is for the user to check.
   Run it once per hour, in the place that tank-thermostat-of-a-backup has: after the heat of the heat pump and the losses of the hour, and before the element. Give Q_req_sto_ap to joule-generator as Q_req, with hot-water as id_fougen and the power of the element. Keep i_active_ap, i_cons_atteinte and theta_moy for the next hour.
   The heat pump keeps its own thermostat, tank-thermostat, with backup-inside-night-control as type_prod_stockage: it then starts in the first hour of the night whatever the sensor says (Eq. 1819). Its programme is permanent or night (Eqs. 1817 and 1818), not day.
+  If the element warms another part than half of the tank, that thermostat is tank-thermostat-of-two-sizes, and the temperatures come from tank-zones-of-two-sizes. An element in zone 3 then has to warm at least 40 % of the tank, or it stands above 60 % of the height.
   The readings start-or-end-of-the-hour and hour-from-23-to-24 of tank-thermostat hold here too, the second only with the choice made there, and zone-of-the-backup of tank-thermostat-of-a-backup.
   In the night in which the clocks change, the hours are those of the clock, so one night has an hour less and the other one more.
 

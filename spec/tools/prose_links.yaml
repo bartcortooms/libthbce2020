@@ -41,6 +41,7 @@ goes-to:
   tank-draw-through-an-exchanger-with-a-separate-backup > flow-of-hot-water-draws: 'Only the order in the hour'
   tank-losses-of-two-sizes > tank-losses: 'It takes the place of a result of that component. The link at tank-totals is not made yet'
   tank-that-keeps-a-loop-warm > exchanger-for-hot-water-in-an-hour: 'It takes the place of a result of that component. The link is at tank-totals'
+  tank-thermostat-of-two-sizes > exchanger-of-a-tank-heater: 'It takes the place of a result of tank-thermostat. The link at the heater is not made yet'
   tank-thermostat > tank-totals: 'Only named in the reason. It goes to the heater'
   tank-totals > joule-generator: 'It takes the place of a result of that component. The link is at the taker'
   tank-totals-with-a-backup > tank-totals: 'Its results take the place of those of that component. The links are at the takers'
@@ -237,6 +238,7 @@ untaken:
       tank-thermostat: [f_p, i_active_base]
       night-control-of-a-backup: [f_p_ap]
       tank-thermostat-of-a-backup: [f_p, i_active_ap]
+      tank-thermostat-of-two-sizes: [f_p, i_active_base]
       tanks-in-homes-on-a-mixed-network: [Nb_charges, T_retLOGIX, T_depCHmoy, T_retCHmoy, L_hvc_equivalente]
       temperature-of-a-generation: [Rat_bes_ch]
       temperatures-of-the-cooling-pipes: [dtheta_em]
@@ -378,6 +380,9 @@ untaken:
       tank-draw-through-a-coil-with-a-separate-backup: [Q_rest_ECS]
       tank-draw-through-an-exchanger-with-a-separate-backup: [Q_rest_ECS]
       tank-draw-with-a-separate-backup: [Q_rest_ECS]
+  - reason: 'The heater of the tank takes it, in the place of the result of the same name of tank-thermostat. how_to_use says so. That link is not made yet'
+    results:
+      tank-thermostat-of-two-sizes: [Q_req_sto_base, en_service]
   - reason: 'tank-totals should take it, in the place of phi_pertes of tank-losses, for a tank whose backup does not warm half of it. how_to_use says so. That link is not made yet'
     results:
       tank-losses-of-two-sizes: [phi_pertes]

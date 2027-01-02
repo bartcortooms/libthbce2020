@@ -762,7 +762,23 @@ def tidy(x):
 
 def read(name):
     data = yaml.safe_load((FOLDER / f'{name}.yaml').read_text(encoding='utf8'))
-    return merged(read(data.pop('like')), data) if 'like' in data else data
+    return changed(merged(read(data.pop('like')), data)) if 'like' in data else data
+
+
+def changed(data):
+    """The rows of `changed` in the place of the values that the other building has there. A row of `data` cannot do that: two values for one input are a fault."""
+    rows = data.pop('changed', [])
+    for new in rows:
+        there = [row for row in data['data'] if row['at'] == new['at'] and row['component'] == new['component']]
+        for key in new['values']:
+            if not (found := [row for row in there if key in row['values']]):
+                raise SystemExit(f"changed: {new['at']}: {new['component']}.{key}: the other building has no such value")
+            for row in found:
+                row['values'] = {k: v for k, v in row['values'].items() if k != key}
+    for new in rows:          # `null` leaves the input to its link or to a rule
+        new['values'] = {k: v for k, v in new['values'].items() if v is not None}
+    data['data'] = [row for row in data['data'] + rows if row['values']]
+    return data
 
 
 def merged(first, more):

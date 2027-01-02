@@ -1,0 +1,79 @@
+# The home of `like`, with an attic without heating above its ceiling. The tank and its heat pump stand in the attic and take their heat from its air. Everything that is not here is as there.
+# buildings/home-with-a-water-heater-on-the-air-of-an-attic.yaml has the sources of the links between the attic, the ceiling and the water heater.
+like: home-with-split-units-and-a-water-heater-on-stale-air
+things:
+  attic: { is: 'the space under the roof, without heating and without glass', part_of: building, runs: { unheated-space-factor: all, buffer-space-heated-side: all, unglazed-buffer-space: all } }
+  water-heater:
+    is: 'the heat pump of the water heater, on the air of the attic, the only heater of the tank'
+    part_of: tank
+    with: [attic]
+    words: [makes-hot-water, main-heater, not-in-a-cascade]
+    # heat-pump-extract-air-limit runs as in the other home, but nothing uses its result: the machine is not limited by stale air
+    runs: { heat-pump-water-heater-data: all, heat-pump-performance-table: [hot-water], heat-pump-part-load-data: [hot-water], heat-pump-air-source: all, tank-temperature-at-the-exchanger: [base], heat-pump-at-full-load: [hot-water], heat-pump-extract-air-limit: all, exchanger-of-a-tank-heater: [base], heat-pump-in-an-hour: [hot-water], source-electricity-by-use: all, heat-pump-air-source-fans: all }
+calculations:
+  Th-D:
+    order: { once: [unheated-space-factor@attic], instead: &attic { opaque-walls: [opaque-walls@group, buffer-space-heated-side@attic, unglazed-buffer-space@attic, opaque-walls@group] } }       # the walls first without the attic, because it needs their conductance (Eq. 106, p. 123). Then the attic, and then the walls again with its factor
+    hours:
+      colder-than-outdoors: { after: 500, first_with: '[unglazed-buffer-space@attic.b_therm] > 1' }
+    checks: &checks
+      - { name: 'temperature of the attic, sum over the hours', rule: sum, of: [unglazed-buffer-space@attic.theta_et] }
+      - { name: 'factor of the attic, sum over the hours', rule: sum, of: [unglazed-buffer-space@attic.b_therm] }
+  Th-C:
+    order: { once: [unheated-space-factor@attic], instead: *attic }
+    hours:
+      colder-than-outdoors: { after: 500, first_with: '[unglazed-buffer-space@attic.b_therm] > 1' }
+    checks: *checks
+given:
+  # only the ceiling lies at the attic: the fifth wall of the file of the house (p. 118)
+  - { input: opaque-walls@group.b_therm_k, is: 'all_of(1, 1, 1, 1, [unglazed-buffer-space@attic.b_therm], 1)', first_pass: 1 }
+  - { input: opaque-walls@group.b_solaire_k, is: 'all_of(1, 1, 1, 1, [unglazed-buffer-space@attic.b_solaire], 1)', first_pass: 1 }
+  - { input: buffer-space-heated-side@attic.H_Th_set_op, is: '[opaque-walls@group.H_Th_set_k][4]' }
+  - { input: buffer-space-heated-side@attic.H_Th_set_pt, is: 0 }        # the bridges of this home are on the outdoors
+  # what lies at the outdoors and not at the attic
+  - { input: [window-heat-and-light@w0.b_therm_b, window-heat-and-light@w1.b_therm_b, window-heat-and-light@w2.b_therm_b, window-heat-and-light@w3.b_therm_b], not_from: unglazed-buffer-space.b_therm_b, because: 'p. 118: the windows are on the outdoors, and none is between the rooms and the attic' }
+  - { input: [window-heat-and-light@w0.b_solaire_b, window-heat-and-light@w1.b_solaire_b, window-heat-and-light@w2.b_solaire_b, window-heat-and-light@w3.b_solaire_b], not_from: unglazed-buffer-space.b_solaire_b, because: 'p. 118: the windows are on the outdoors, and none is between the rooms and the attic' }
+  - { input: [window-heat-and-light@w0.b_ecl_b, window-heat-and-light@w1.b_ecl_b, window-heat-and-light@w2.b_ecl_b, window-heat-and-light@w3.b_ecl_b], not_from: unglazed-buffer-space.b_ecl_b, because: 'p. 118: the windows are on the outdoors, and none is between the rooms and the attic' }
+  - { input: [shutter-closing@w0.b_ecl_b, shutter-closing@w1.b_ecl_b, shutter-closing@w2.b_ecl_b, shutter-closing@w3.b_ecl_b], not_from: unglazed-buffer-space.b_ecl_b, because: 'p. 118: the windows are on the outdoors, and none is between the rooms and the attic' }
+  - { input: [thermal-bridges@group.b_therm_l], not_from: unglazed-buffer-space.b_therm, because: 'the edges of the floor and of the ceiling are on the outdoors' }
+  - { input: [thermal-bridges@group.b_solaire_l], not_from: unglazed-buffer-space.b_solaire, because: 'the edges of the floor and of the ceiling are on the outdoors' }
+  - { input: zone-air-balance@group.T_AN, is: '[outdoor-climate@building.theta_ext]' }      # the inlets are in the outer walls (p. 142)
+  - { input: hot-water-pipes-of-a-group@group.b_therm, not_from: unglazed-buffer-space.b_therm, because: 'the pipe from the tank to the ceiling is short and left out, and all other pipes run in the rooms' }
+  - { input: air-around-the-generation@water-generation.b_therm, is: '[unglazed-buffer-space@attic.b_therm]' }      # the tank and its heat pump stand in the attic
+data:
+  - at: group
+    component: opaque-walls
+    source: "the ceiling leads to the attic, and the other walls to the outdoors"
+    values: { other_side: [outdoors, outdoors, outdoors, outdoors, buffer, outdoors] }
+  - at: attic
+    component: buffer-space-heated-side
+    source: "no window between the rooms and the attic"
+    values: { H_ges_set: [0] }
+  - at: attic
+    component: unheated-space-factor
+    source: "the ceiling: 100 m² with a U of 0.13 (Formula 4, p. 21 of the Th-Bat rules). Invented: 115 m² of roof and 15 m² of gables with a U of 1, and 300 m³/h of outdoor air. The last two have no effect with a known flow"
+    values: { H_ue: 130, H_iu: 13, air: flow, Q_ue: 300, Q_iu: 0, U_V_ue: 0, A_ue: 0 }
+changed:
+  - at: water-heater
+    component: heat-pump-water-heater-data
+    source: "tested on the air around it (p. 1288), with the same results as the machine of the other home"
+    values: { Type_source_chaleur: indoor }
+  - at: water-heater
+    component: heat-pump-air-source
+    source: "the attic gives it (Eq. 114, p. 124)"
+    values: { theta_et: null }
+  - at: water-heater
+    component: heat-pump-air-source-fans
+    source: "it stands in the air that it uses, without ducts (p. 926)"
+    values: { ducted: 'no' }
+  - at: water-heater/base
+    component: exchanger-of-a-tank-heater
+    source: "no flow of stale air limits it"
+    values: { source_limitee: unlimited }
+  - at: water-generation
+    component: air-around-the-generation
+    source: "in the attic, outside the heated volume (Table 110, p. 658)"
+    values: { position: outside, b_therm: null }
+  - at: tank
+    component: tank-totals
+    source: "the same place (Table 290, p. 1153)"
+    values: { Id_pos_gen: 0 }
