@@ -1,5 +1,6 @@
 // What each number among the settings can be. A file or a link can hold any value between the ends: the step belongs to
 // the slider, and moves no value that nobody touches.
+import { officeValues } from './office-house.ts'
 import { largestBay } from './model.ts'
 import type { Example, NumberSetting } from './types.ts'
 
@@ -34,7 +35,10 @@ const ranges: Record<NumberSetting, Range> = {
   inertia: { ...range(1, 5, 1), only: [1, 2, 3, 4, 5] },
   q4: range(0.1, 1.7, 0.05, 'm³/(h·m²)', 2),
   slab: range(0.1, 8, 0.01, 'm²·K/W', 2),
-  joint: range(0.1, 1, 0.01, 'W/(m·K)', 2)
+  joint: range(0.1, 1, 0.01, 'W/(m·K)', 2),
+  officeSize: { ...range(150, 1000, 1, 'm²'), only: officeValues.officeSize },
+  storeys: { ...range(1, 3, 1), only: officeValues.storeys },
+  bays: { ...range(20, 55, 1, '%'), only: officeValues.bays }
 }
 export const numberSettings = Object.keys(ranges) as NumberSetting[]
 /** The range of a setting. The large window is smaller in a house of two storeys. */

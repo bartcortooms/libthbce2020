@@ -12,6 +12,7 @@ import { shuttered } from './typical.ts'
 import { equipment, equipped, sized } from './equip.ts'
 import { inTheCold } from './air-living.ts'
 import { write, zoneFor, type Own } from './own.ts'
+import { declareOffices, usualOffices } from './office-house.ts'
 import { intoShape } from './own-house.ts'
 import type { Declared, Example, Inputs, Site } from './types.ts'
 import { stripsOf } from './soil.ts'
@@ -50,7 +51,8 @@ export const defaults: Readonly<Inputs> = Object.freeze({
   zone: 'H2b',
   future: 'now',
   json: '',
-  own: ''
+  own: '',
+  ...usualOffices
 })
 
 export const houses = (): [id: Example, name: string, note: string][] => [
@@ -76,6 +78,7 @@ export const houses = (): [id: Example, name: string, note: string][] => [
     L('2 niveaux, plafond isolé', '2 storeys, insulated ceiling')
   ],
   ['mine', L('Maison décrite', 'Described house'), L('la vôtre, d’après vos réponses', 'your own, from your answers')],
+  ['offices', L('Bureaux', 'Offices'), L('d’après neuf réglages', 'from nine settings')],
   ['custom', L('JSON personnalisé', 'Custom JSON'), L('Votre déclaration', 'Your own declaration')]
 ]
 
@@ -170,7 +173,8 @@ function painted(wall: unknown, top: unknown, { wallColour, roofColour, example 
   if (roofColour !== 'usual' && example !== 'attic') change(top, 'colorClass', roofColour, 'the colour of the roof')
 }
 /** Build the declaration for the current controls. Throws on invalid custom JSON. */
-export const declare = (inputs: Inputs): Declared => withFans(built(inputs), inputs)
+export const declare = (inputs: Inputs): Declared =>
+  inputs.example === 'offices' ? declareOffices(inputs) : withFans(built(inputs), inputs)
 function built(inputs: Inputs): Declared {
   const type = inputs.example
   if (type === 'custom') return ownDeclaration(inputs.json)
@@ -713,5 +717,7 @@ export function siteText(site: Site) {
   return zone + ' · ' + site.altitude + ' m · ' + site.latitude + '°, ' + site.longitude + '°'
 }
 
+/** The offices that the page opens with. */
+export const firstOffices: Readonly<Inputs> = Object.freeze({ ...defaults, example: 'offices' })
 /** The house of the example study. It is another one than the house of the opening, and stays under its ceilings. */
 export const exampleStudy: Inputs = { ...defaults, example: 'pitched', q4: 0.4 }

@@ -63,18 +63,25 @@ describe('one house and a school on one heat pump with one tank, always connecte
 
 describe('flats with heated floors and a school with radiators on machines for the rooms alone', () => {
   // By the text the water heaters of these flats differ a little in the fast calculation, also without the school (docs/fast.md).
-  it('have together what the machines give and use for both', async () => {
-    const of = homesWithFloors(), flats = 3, rows = await yearOf(of, rooms(of), 2e-5), { generator } = machineIn(of)
-    const pump = prepareAirWaterHeatPump({ ...generator, compressor: { ...generator.compressor, emitterTypology: typeof generator.compressor.emitterTypology === 'number' ? generator.compressor.emitterTypology : 1 } }), { generatorId, generationId, groupId } = pump
-    let shared = 0
+  it('have together what the machines give and use for both, with the rule for small heat pumps in frost (AMB-720)', async () => {
+    const rule = 'hypotheses:heat-pump-in-frost', of = homesWithFloors({ edit: ({ installation: { house } }) => { house.thc.comparisonProfile = rule } })
+    const flats = 3, rows = await yearOf(of, rooms(of, { edit: ({ officeEquipment: own }) => { own.energyProfile = rule } }), 2e-5), { generator } = machineIn(of)
+    const product = { ...generator, compressor: { ...generator.compressor, emitterTypology: typeof generator.compressor.emitterTypology === 'number' ? generator.compressor.emitterTypology : 1 } }
+    const [byRule, byText] = ['OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST', undefined].map(frost => prepareAirWaterHeatPump(product, frost)), { generatorId, generationId, groupId } = byRule
+    let shared = 0, inFrost = 0
     for (const [i, [flat, school]] of rows.entries()) {
       const given = flats * flat.services.heating.suppliedWh + school.heatingGivenWh, used = flats * flat.electricityWh.heating + school.uses.heating
       if (given === 0) continue
       const { operatingWaterC } = flat.airWater
-      near(used, calculateAirWaterHeatPumpHour(pump, { generatorId, generationId, groupId, service: 'HEATING', endHour: i + 1, requestedEnergyIncludingCarry: given, outdoorAirC: flat.outdoorC, operatingWaterC, availableFraction: 1, authorized: true }).consumedEnergy, 'electricity in hour ' + i)
-      if (flat.services.heating.suppliedWh > 0 && school.heatingGivenWh > 0) shared++
+      const [electricity, other] = [byRule, byText].map(pump => calculateAirWaterHeatPumpHour(pump, { generatorId, generationId, groupId, service: 'HEATING', endHour: i + 1, requestedEnergyIncludingCarry: given, outdoorAirC: flat.outdoorC, operatingWaterC, availableFraction: 1, authorized: true }).consumedEnergy)
+      near(used, electricity, 'electricity in hour ' + i)
+      if (flat.services.heating.suppliedWh > 0 && school.heatingGivenWh > 0) {
+        shared++
+        if (electricity < 0.999 * other) inFrost++
+      }
     }
     expect(shared).toBeGreaterThan(100)
+    expect(inFrost).toBeGreaterThan(5)
   }, 180000)
 })
 

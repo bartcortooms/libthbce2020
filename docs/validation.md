@@ -278,7 +278,7 @@ The rules `boiler-heat` and `boiler-efficiency` ([AMB-638 and AMB-639](interpret
 - **Boilers in the homes** are the first four. The mean size of the difference of their Cep goes from 0.23 to 0.04 %. Their gas for heating was 0.3 kWh/m² too high in `rset-k` and `rset-r`, and is now right to the rounding of the file.
 - **One boiler for the building**, outside the heated rooms, is in the other six. Only the efficiency counts there. `rset-ae` comes closer, and the others move away by at most 0.13 %. Something else is in them.
 - **Where we were wrong.** We expected the efficiency to lower the Cep of `rset-k` and `rset-r`. It raises it by 0.1 %. We also expected a larger rise of the DH of `rset-r`: it is 2.3 %, and we had written 3 to 10 %.
-- **`rset-j`** has a small DH, 74.9 °C·h, that falls with more heat from the boilers. A tiny change [moves it between two values](#homes-with-different-equipment-in-one-group-predicted-first), so it says little.
+- **`rset-j`** has a small DH that falls with more heat from the boilers. A tiny change [moves it between two values](#homes-with-different-equipment-in-one-group-predicted-first), so it says little.
 
 ### The trips of lifts
 
@@ -355,7 +355,7 @@ Version 0.15.0 opens three studies that were refused before, in whole or in part
 
 - **The table has what came out first.** With the rules of version 0.17.0 Cep is 0.1 % below the file.
 - **By use of energy.** Gas for heating is 2 % above the file and gas for hot water 0.4 % below it. The electricity for hot water is about 3 % below it, where the rounding of the file is 0.8 %. The others agree within the rounding of 0.1 kWh/m².
-- **The 8 % is within what rounding can do here.** When one U-value changes by one part in a billion, DH with the closest rules of that day lies between 74 and 88 °C·h, with the study for DH and Cep as well as with that for DH alone ([AMB-076](interpretations/openings.md)). The file has 74.9.
+- **The 8 % is within what rounding can do here.** When the U-values change by one part in 100 million, DH with the closest rules falls in one of two heaps: 0.4 % below to 9 % above the file, or 15 to 25 % above it. One day in August decides which, and the file looks like the low one ([One study with two answers](small-changes.md#one-study-with-two-answers)).
 - **What is left.** We do not know why the panels make more here, nor why the electricity for hot water is lower.
 
 ### Heat pumps on extracted air in seven groups, DH predicted first
@@ -561,7 +561,7 @@ The DH of both groups of `rset-am` was predicted on 30 December 2026, with a ran
 - **The hot water tank and its pipes warm the rooms too.** Both groups share one tank, which was not counted at first. With it ([AMB-492](interpretations/zones.md)) our DH as published is now 9 and 16 % too high, and 6 and 8 % with the winter solar factor. The DH of the file was known when this was added. The reason for it is the text, and it does not bring us closer.
 - **The winter solar factor helps here too.** This is weak support, because it is one building. Teaching [took the closest rules of offices](#offices-and-higher-education-dh-and-cep-with-the-closest-rules) later.
 - **The file contradicts itself about some outlets of the large group.** They have the code of a control by the number of people, and beside it the factor 1 of outlets without one. We chose the code before the DH was read ([AMB-488](interpretations/offices.md)). The factor 1 would lower our DH by about 2 % there. That was less than the other differences, so the result did not decide it, and we keep the code. With the rules of version 0.25.0 it is about half of what is left.
-- **What is left in the large group, with the rules of version 0.28.0, is 4 %.** The overhangs that the file puts over four walls were not read before, and the DH was then 5.4 % too high there and right in the small group. With them it is 4.2 % too high and 1.2 % too low ([AMB-721](interpretations/windows.md)). The factor 1 for the outlets, instead of the code, would leave 1.6 %. We found no cause for the rest. The windows that open, their share, the blinds and the noise class are read as the file has them.
+- **What is left in the large group, with the rules of version 0.28.0, is 4 %.** The overhangs that the file puts over four walls were not read before, and the DH was then 5.4 % too high there and right in the small group. With them it is 4.2 % too high and 1.2 % too low ([AMB-721](interpretations/windows.md)). The factor 1 for the outlets, instead of the code, would leave 1.6 %. If the program had used it, the heating and the cooling should fit better too. They do not: before the panels the electricity for heating goes from 3 % below the file to 4 % above it, its need from 2 % below to 5 % above, and cooling from 3 to 2 % above. So this does not decide it, and the code stays. Two smaller things do not explain the rest either: without the common tank the DH is 2.7 % too high, and without sun through the roof windows 1.6 %, but the file has both. We found no cause for the rest. The windows that open, their share, the blinds and the noise class are read as the file has them.
 - **The opening height is 8.75 m, as entered.** With 1.5 m the DH would be 34 and 47 % too high. In the Bbio the entered height came closer too ([AMB-442](interpretations/openings.md)).
 - **The result does not test the shared unit.** A unit for each group would change our DH by less than 1 % ([AMB-486](interpretations/zones.md)).
 - **It was not blind in every way.** The Bbio of this file was known. The one who opened the results had seen some needs calculated with equipment by accident, and told the one who made the prediction so, but not the values.
@@ -803,7 +803,7 @@ These are the same studies, part by part, with the closest rules and the officia
 | `rset-g`, two files | −2 % | −4 % | +19 % | −1.2 % | −17 %, heat of the network | none | −9.9, −10.2 % |
 | `rset-am`, higher education | −1 % | −2 % | +6 % | −0.7 % | −2 % | +6 % | +1.7 % |
 
-**The electricity for heating was too high in two of these offices and too low in one,** while the rooms asked for about the right heat. There are two causes.
+**The electricity for heating was too high in two of these offices and too low in one,** while the rooms asked for about the right heat. There are two causes. The third point below is about the needs of another office.
 
 - <a id="heating-in-the-cold-months"></a>**Small heat pumps below zero, in `rset-n` and `rset-ao`.** Only the cold months were too high. With the share of a large machine at −7 °C ([AMB-720](interpretations/air-to-air.md#cooling)), which homes with a machine on water already had, they fit. In kWh/m² per month:
 
@@ -814,6 +814,11 @@ These are the same studies, part by part, with the closest rules and the officia
 
   In `rset-ao` the year goes from 7.8 to 7.5, where the file has 7.4. In `rset-am` the electricity goes from 0 to 2 % below the file, as its rooms ask for 2 % too little heat.
 - <a id="the-heating-of-rset-an"></a>**An older version of the official program, in `rset-an`.** Its file was written by the version of 2022. Here the rooms ask for too little heat, in every cold month. If the heat exchanger stops when its stale air would leave it below 5 °C, each month of the need rounds to the file, and the year is 80.1 as in the file. The electricity is then 19.04 against 19.0. A limit of 0 °C or the −5 °C of the text for this exchanger (Tableau 62) changes nothing. This is what [`rset-g` and `rset-f`](#frost-in-the-exchanger-of-rset-g) show too, in files of 2024. Studies written by later versions do not show it, and the closest rules follow those, so nothing changes.
+- <a id="the-sun-in-rset-g"></a>**Too much sun, in the Bbio of `rset-g`.** The cooling is 19 % too high, which is 0.5 kWh/m², nearly all in July. The heating is 4 % too low and the light 2 %. We had expected that 5 to 10 % less sun through the windows would bring the heating right in each month, and it does: 10 % less gives 5.25, 3.06, 0.95, 1.66 and 5.70 kWh/m² from January to March and in November and December, where the file has 5.3, 3, 1, 1.6 and 5.7. The cooling then is 2.9 against 2.7, and the light does not move. So less sun is a part of it at most.
+  - *Ruled out.* None of the closest rules of the Bbio brings heating and cooling closer together. Nor does the order of the 36 sectors of the horizon. The windows open automatically, but Annexe III treats every window as opened by hand in Th-B (p. 262).
+  - *Overhangs and fins* shade 19 windows, and with a fifth to a third more effect all three needs would fit. But many other studies have them, among them offices, and agree.
+  - *Trees* stand before every window, and no other study has any. The text lets all diffuse light pass them (p. 50). With 10 % less behind them heating is 16.4, cooling 3.1 and light 5.3, and with 20 % less 16.8, 2.9 and 5.5, where the file has 16.6, 2.7 and 5.3. No share fits all three.
+  - One building is too little for a rule against the text, so nothing changes.
 
 ### How close all of them are
 
@@ -829,7 +834,7 @@ On 2 January 2027 every study that opens was calculated with version 0.27.0 and 
 | | | As published | 1.9 % | 27 | 69 | 77 |
 
 - **This is not a blind test.** Most of these studies helped to find the closest rules, so a new study can be further away. The [studies kept aside](#studies-kept-aside) and the predictions above say more about that.
-- **Farthest with the closest rules:** the Cep of the two offices of `rset-g`, 10 % too low, and the DH of `rset-j`, 18 % too high. That DH is small, 74.9 °C·h, and [says little](#the-trips-of-lifts).
+- **Farthest with the closest rules:** the Cep of the two offices of `rset-g`, 10 % too low, and the DH of `rset-j`, 18 % too high. That DH is small and has [two answers](small-changes.md#one-study-with-two-answers): a tiny change brings it to within a few percent of the file.
 - **Not counted:** the Cep of `rset-e`, whose file leaves out hot water, and a DH below 50 °C·h, where a small difference is a large percentage. The automatic shutters have the settings that were found for a study where its file gives none.
 - **The row of the Cep is from before the [rule for small heat pumps in frost](#heating-in-the-cold-months)** of version 0.28.0. With it 72 of these buildings were calculated again. `rset-n` and `rset-ao` come within 1 % of their files, and no building leaves that range. The difference in the middle of these 72 goes from 0.39 to 0.28 %.
 - **Mostly homes.** Seven studies have offices or a building for higher education.

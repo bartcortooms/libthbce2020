@@ -285,6 +285,35 @@ describe('The page draws everything', () => {
       expect(errors).toEqual([])
       await close()
     })
+  for (const [size, language] of [
+    [widths[0], 'fr'],
+    [[960, 800], 'en']
+  ])
+    it(
+      `offices at ${size[0]} px, ${language}: the three pictures, no word of homes, and the way back to the house`,
+      { timeout: 120000 },
+      async () => {
+        const { page, errors, close } = await visit(size, language),
+          figures = () => page.locator('.tabValue b').allInnerTexts(),
+          house = await figures()
+        await page.locator('[data-key="building-offices"]').click()
+        await calculated(page)
+        for (const figure of ['bbio', 'dh', 'cep']) {
+          await page.locator('#tab-' + figure).click()
+          await sound(page, 'offices, ' + figure)
+          expect(await page.locator('#image').innerText()).not.toMatch(/maison|logement|house|home/i)
+        }
+        const offices = await figures()
+        await page.reload()
+        await calculated(page)
+        expect(await figures()).toEqual(offices)
+        await page.locator('[data-key="building-house"]').click()
+        await calculated(page)
+        expect(await figures()).toEqual(house)
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
 })
 
 it(
