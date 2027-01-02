@@ -503,7 +503,7 @@ impl<'a> Group<'a> {
         let start_of_cooling = match calc {
             Calc::ThD => None,
             _ if r.usage.homes && rules.cooling_start == CoolingStart::Closest => Some(StartOfCooling::default()),
-            _ if r.usage.office && rules.cooling_start_in_offices == CoolingStartInOffices::Closest => Some(StartOfCooling::of_a_week(r.usage.schedule.nb_h_occ_ref)),
+            _ if r.usage.cools_by_week && rules.cooling_start_by_week == CoolingStartByWeek::Closest => Some(StartOfCooling::of_a_week(r.usage.schedule.nb_h_occ_ref)),
             _ => None,
         };
         let at_once = calc != Calc::ThC || rules.season_at_once == SeasonAtOnce::Closest;

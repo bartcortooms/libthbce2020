@@ -162,8 +162,8 @@ rules! {
     assumed_limits: AssumedLimits = "ASSUMED_SHUTTER_LIMITS" { Published = "published", Closest = "closest" }
     /// `closest`: `seasons::StartOfCooling`, for homes in the Bbio and the Cep.
     cooling_start: CoolingStart = "COOLING_START_THRESHOLD" { Published = "published", Closest = "closest" }
-    /// `closest`: the same for offices, use 3, with its hours scaled by their reference week: `StartOfCooling::of_a_week`. No other use than homes and offices has such a rule, and they keep the text. Neither of the two rules brings the other.
-    cooling_start_in_offices: CoolingStartInOffices = "COOLING_START_THRESHOLD_IN_OFFICES" { Published = "published", Closest = "closest" }
+    /// `closest`: the same for offices and universities, the uses 3 and 7, with its hours scaled by the reference week of each: `StartOfCooling::of_a_week`. The other uses keep the text. Neither of the two rules brings the other.
+    cooling_start_by_week: CoolingStartByWeek = "COOLING_START_THRESHOLD_IN_OFFICES_AND_UNIVERSITIES" { Published = "published", Closest = "closest" }
     /// `closest`: `seasons::StartOfHeating`, for every use in the Bbio and the Cep.
     heating_start: HeatingStart = "HEATING_START_SUM" { Published = "published", Closest = "closest" }
     /// `closest`: `air::density` leaves the moisture out for every use, in every calculation whose rules name it.

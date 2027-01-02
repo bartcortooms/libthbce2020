@@ -3117,9 +3117,9 @@ fn an_office_with_an_electric_heater_behind_its_heat_pump() {
     near(kwh(&with.1), with.3[3], 1e-9);
     near(with.3[3], alone.3[3], 1.0);
 
-    // The rule for the first day of cooling in offices moves it here too, and that for homes does not.
+    // The rule for the first day of cooling in offices and universities moves it here too, and that for homes does not.
     let v = office_on_a_plain_pump(&mut s, &plain.with_a_heater_behind(4000.0, 1000.0));
-    let [text, homes, offices] = ["", ",COOLING_START_THRESHOLD", ",COOLING_START_THRESHOLD_IN_OFFICES"].map(|more| {
+    let [text, homes, offices] = ["", ",COOLING_START_THRESHOLD", ",COOLING_START_THRESHOLD_IN_OFFICES_AND_UNIVERSITIES"].map(|more| {
         let rules = s.desk.rules(&format!("specification{more}")).unwrap();
         s.desk.building_cep(s.place, rules, &v, &[], false).unwrap()
     });

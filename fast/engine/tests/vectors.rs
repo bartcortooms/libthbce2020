@@ -478,7 +478,7 @@ fn people(g: &G, r: &Rules) -> Out {
     let slot = Slot { people: if g.b("i_occ_zone") { at("t_a_occ", home) * at("t_s_occ", home) } else { 0.0 }, appliances: at("t_a_ch", home) * at("t_s_ch", home), moisture: at("t_a_w", home) * at("t_s_w", home), ..Slot::default() };
     let other_rooms = (0..n).filter(|i| *i != home).map(|i| [at("Rat_loc", i) * at("Q_max_proc", i) * at("t_a_ch", i) * at("t_s_ch", i), at("Rat_loc", i) * at("w_max_proc", i) * at("t_a_w", i) * at("t_s_w", i)]).collect();
     let schedule = Schedule { slots: vec![slot], nb_h_occ_ref: 0.0, other_rooms, mobility: vec![] };
-    let usage = Use { schedule: &schedule, theta_iifr_plus: 0.0, q_occ: at("Q_max_occ", home), w_occ: at("w_max_occ", home), q_proc: at("Q_max_proc", home), w_proc: at("w_max_proc", home), family: 0, p_occ: 0.0, p_derog: 0.0, share, fan_shares: [1.0; 3], sleeps: true, homes: true, office: false };
+    let usage = Use { schedule: &schedule, theta_iifr_plus: 0.0, q_occ: at("Q_max_occ", home), w_occ: at("w_max_occ", home), q_proc: at("Q_max_proc", home), w_proc: at("w_max_proc", home), family: 0, p_occ: 0.0, p_derog: 0.0, share, fan_shares: [1.0; 3], sleeps: true, homes: true, cools_by_week: false };
     let people = adults * area / zone;
     Ok(vec![("N_adeq", v(adults)), ("heat", v(usage.heat(0, people, area))), ("moisture", v(usage.moisture(0, people, area)))])
 }

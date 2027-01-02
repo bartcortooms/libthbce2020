@@ -90,7 +90,7 @@ fn it_starts_when_the_sum_is_reached() {
     }
 }
 
-/// Rule `COOLING_START_THRESHOLD_IN_OFFICES`, 50 hours in the reference week: 152 · 50 / 132 = 57.5758 hours more, against four weeks of 200 hours.
+/// Rule `COOLING_START_THRESHOLD_IN_OFFICES_AND_UNIVERSITIES`, 50 hours in the reference week of an office: 152 · 50 / 132 = 57.5758 hours more, against four weeks of 200 hours.
 #[test]
 fn an_office() {
     let of = |people: usize, mut s: StartOfCooling| {
@@ -104,6 +104,9 @@ fn an_office() {
     // A half is reached with 100 - 57.5758 = 42.4 hours: 42 are too few, and 43 give 40 · 100.5758 / 200.
     close(of(42, StartOfCooling::of_a_week(50.0)).sums(), (41.0, 20.0));
     close(of(43, StartOfCooling::of_a_week(50.0)).sums(), (42.0, 40.0 * (43.0 + 7600.0 / 132.0) / 200.0));
+    // A university with 60 hours in its week: 152 · 60 / 132 = 69.0909 more, against 240. With 190 hours 40 · 259.0909 / 240 = 43.1818, and 50 are too few for more than 20.
+    close(of(190, StartOfCooling::of_a_week(60.0)).sums(), (189.0, 43.0 + 2.0 / 11.0));
+    close(of(50, StartOfCooling::of_a_week(60.0)).sums(), (49.0, 20.0));
     // The week of a home gives the rule for homes, and a use without people has the half of the text.
     for people in [0, 190, 376, 648] {
         assert_eq!(of(people, StartOfCooling::of_a_week(132.0)).sums(), of(people, StartOfCooling::default()).sums());

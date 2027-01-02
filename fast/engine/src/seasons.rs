@@ -180,7 +180,7 @@ impl Past {
     }
 }
 
-/// Rules `COOLING_START_THRESHOLD` and `COOLING_START_THRESHOLD_IN_OFFICES`: when the cooling of homes, or of offices, starts in the Bbio and in the Cep. The published text is that of `season-of-the-day` (pp. 91 to 93, Eqs. 82 to 84 and 88).
+/// Rules `COOLING_START_THRESHOLD` and `COOLING_START_THRESHOLD_IN_OFFICES_AND_UNIVERSITIES`: when the cooling of homes, or of offices and universities, starts in the Bbio and in the Cep. The published text is that of `season-of-the-day` (pp. 91 to 93, Eqs. 82 to 84 and 88).
 /// The sum begins on day 7 as in the text, runs over 27 days and not 28, and an hour compares its own limit with the temperature of the hour before.
 #[derive(Clone, Debug)]
 pub struct StartOfCooling {
