@@ -197,7 +197,7 @@ console.log(change.months[0].bbio?.heatingKWh, change.notes)
 console.log(distancesToMaxima(after))
 ```
 
-A delta is the variant minus the reference. A zero reference yields a null percentage. Only measures computed on both sides have deltas. The notes flag differences in declared weather provenance, site, area, calculation method or edition. Identical source IDs alone cannot prove two local CSV files are identical.
+A delta is the variant minus the reference. A zero reference yields a null percentage. Only measures computed on both sides have deltas. Of offices and other uses without beds, `finalEnergy`, `cep` and `cepNr` are those of `report.office`. A report of their Cep does not say its edition, so the notes do not either. The notes flag differences in declared weather provenance, site, area, calculation method or edition. Identical source IDs alone cannot prove two local CSV files are identical.
 
 `distancesToMaxima` returns a signed `headroom` and an `above` flag. Bbio and DH compare the shortest decimal of the observation to the exact fraction for the ceiling. Cep and Cep,nr use raw numeric subtraction. Use `above` for the decision, since a rounded display can hide an excess. No global rating is inferred. Read the [edition guide](editions.md) before interpreting thresholds. [Study a shortlist](choices.md) with `studyDesigns` and use `checkLimits` to distinguish a complete comparison from missing values.
 
