@@ -257,14 +257,14 @@ const speedNames = { HIGH: ['highSpeedW', 'highSpeedM3PerHour'], MIDDLE: ['middl
 type Flows = 'highSpeedM3PerHour' | 'middleSpeedM3PerHour' | 'lowSpeedM3PerHour';
 /** Units without fans of their own use no electricity here. */
 interface UnitWithFans { readonly fans?: Omit<OfficeCoilFans, Flows> & Partial<Pick<OfficeCoilFans, Flows>>; readonly heating?: unknown; readonly cooling?: unknown }
-/** The fans of every emitter. All units share the need by the floor that they serve, so that of the group decides on the speed (Eqs. 811 to 816). */
+/** The fans of every emitter. The units that heat share the heat by the floor that they serve, and those that cool the cold, so the need of the group for what a unit does decides on its speed (Eqs. 810 to 816). */
 export function prepareFans(units: readonly UnitWithFans[], areaM2: number) {
   let speeds: readonly IndoorFanSpeed[] = units.map(() => 'STOPPED');
   return ({ arriving, authorized, restarting, cooling }: NeedOfRooms, heatWh: number) => {
     const cold = wattHours(cooling?.askedWh ?? 0);
     speeds = units.map(({ fans, heating, cooling: cooled }, i) => {
       if (fans === undefined) return 'STOPPED';
-      const needs = { areaM2, heat: wattHours(heatWh), cold, heatingAuthorized: authorized && heating !== undefined, coolingAuthorized: cooling?.authorized === true && cooled !== undefined, restarting };
+      const needs = { areaM2, heat: wattHours(heatWh), cold, heatingAuthorized: authorized && heating !== undefined, coolingAuthorized: cooling?.authorized === true && cooled !== undefined, restarting, serves: { heat: heating !== undefined, cold: cooled !== undefined } };
       return fans.control === 'BY_HAND' ? fanSpeedByHand(needs, arriving, speeds[i]!) : indoorFanSpeed({ ...fans, control: fans.control }, needs);
     });
     const read = (i: number, which: 0 | 1) => { const name = speedNames[speeds[i]!][which]; return name === undefined ? 0 : units[i]!.fans?.[name] ?? 0; };
