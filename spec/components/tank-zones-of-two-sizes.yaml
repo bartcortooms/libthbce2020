@@ -1,6 +1,6 @@
 id: tank-zones-of-two-sizes
 title: Temperatures of a storage tank whose upper zones have another size than the lower ones
-version: 0.1.0
+version: 0.1.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -13,19 +13,19 @@ how_often: { is: hour }
 how_to_use: >
   Use it in the place of tank-zones for a tank with a backup heater inside (Type_prod_stockage 1, p. 1155) whose part f_aux is entered and is not 0.5. Whatever takes a temperature from tank-zones takes it from the run of the same name here. For f_aux = 0.5 both give the same.
   Not for a tank of heating water that makes hot water through a coil or an exchanger: its zones are equal whatever f_aux is, so take tank-zones. See the reading tank-of-heating-water.
-  passes-of-a-tank gives the two volumes and the number of passes, once for the tank. An hour of a solar tank then goes so:
+  passes-of-a-tank gives the two volumes and the number of passes, once for the tank. An hour then goes so:
   (1) tank-losses-of-two-sizes, from the temperatures at the end of the hour before.
   (2) The passes for hot water, up to Nb_iter_vp: tank-draw gives V_p, with V_z_min of passes-of-a-tank as its V_z, and then this component, in the run of the same name, gives the temperatures after it.
   (3) If the water of the tank itself also goes to the heating, as many passes again for that, the runs rooms-1 and on (p. 1160). With an exchanger beside the tank, tank-draw-for-heating-through-an-exchanger gives V_p, also with V_z_min as V_z. If instead a coil in the tank warms the rooms, heating-from-a-solar-tank and then the run coil.
-  (4) tank-temperature-at-the-exchanger, from the temperatures after all that, and solar-loop.
-  (5) The run base: the heat of the sun and the losses.
-  (6) tank-thermostat-of-a-backup, from the results of base, and the backup heater.
+  (4) tank-temperature-at-the-exchanger, from the temperatures after all that, and solar-loop. If the main heater is a heat pump or a boiler, tank-thermostat-of-two-sizes takes those temperatures, and exchanger-of-a-tank-heater has the order from there to the heat that it gives.
+  (5) The run base: the heat of the sun or of the main heater, and the losses.
+  (6) tank-thermostat-of-a-backup, or night-control-of-a-backup for the element of some heat pumps, from the results of base, and the backup heater.
   (7) The run heating: the heat of the backup.
   There can be more than four passes of each kind (Eq. 1950, p. 1157). The names stop at draw-4 and rooms-4, as in tank-draw: do each later pass like the fourth, with what the pass before it left to draw. Each run starts from the results of the last one that was done. Do base and heating in every hour, also with 0 as heat.
   What a run does not use must still be given: 0 for V_p, the heats and the losses, any temperature for theta_entrant, and 3 for z_ap.
   heating-from-a-solar-tank, tank-temperature-at-the-exchanger and tank-thermostat-of-a-backup take the volume of each zone: give them V_z_bas for zones 1 and 2 and V_z_haut for zones 3 and 4.
   A part f_aux of 0 or 1 leaves zones without water and is refused. The text gives no answer for it.
-  Left out: tank-thermostat and night-control-of-a-backup have equal zones only. The second is only for a heat pump as the main heater. So this specification can calculate such a tank for a whole hour if the sun is its main heater, but not yet if that is a heat pump or a boiler (Eq. 1815, p. 1110).
+  The links of the components that follow lead to tank-zones, so these steps are written here in words only.
   Everything is for one tank. The readings of tank-zones about the draws, the water that enters, the losses in an hour without heating and the value of the maximum hold here too. Those below are the ones that change a formula, or that the sizes of the zones bring.
 
 constants:

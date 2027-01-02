@@ -53,6 +53,7 @@ tank:
     two-tanks-in-series: all
     tank-thermostat: all
     tank-thermostat-of-a-backup: all
+    tank-thermostat-of-two-sizes: all
     tank-losses: all
     tank-losses-of-two-sizes: all
     night-control-of-a-backup: all

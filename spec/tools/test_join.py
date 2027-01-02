@@ -233,6 +233,13 @@ class Buildings(unittest.TestCase):
         self.assertEqual(join.merged(first, {'a': [2], 'b': {'d': 4, 'f': [5]}, 'g': 6}), {'a': [1, 2], 'b': {'c': 1, 'd': 4, 'f': [5]}, 'e': 3, 'g': 6})
         self.assertEqual(first, {'a': [1], 'b': {'c': 1, 'd': 2}, 'e': 3})
 
+    def test_a_value_of_the_other_building_is_changed(self):
+        row = lambda **values: {'at': 'tank', 'component': 'tank-losses', 'values': values}
+        found = join.changed({'data': [row(a=1, b=2), row(c=3)], 'changed': [row(a=4, c=None)]})
+        self.assertEqual(found, {'data': [row(b=2), row(a=4)]})
+        with self.assertRaises(SystemExit):
+            join.changed({'data': [row(a=1)], 'changed': [row(z=1)]})
+
     def test_what_is_wrong_is_noticed(self):
         data = read('boiler-with-one-tank-for-both-services')
 

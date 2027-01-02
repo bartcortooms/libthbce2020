@@ -1,6 +1,6 @@
 id: unglazed-buffer-space
 title: Unheated space without glass
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -162,7 +162,9 @@ readings:
     because: >
       Page 124 prints no limit, and Eq. 126 stands in the section on glazed spaces. In winter, a space that is cooled below the outdoor temperature needs a factor above 1.
       Against it, the note under Eq. 126 gives the robustness of the calculation as the reason for −15. That reason holds here too, as the factor
-      grows without bound when it is nearly as warm outdoors as indoors. The heat flow itself stays bounded, because the factor is multiplied by that same difference.
+      grows without bound when it is nearly as warm outdoors as indoors. The temperature of the space stays right, because Eq. 114 multiplies the factor by that same difference.
+      What lies between the space and the rooms does not stay right. The walls multiply it by the difference with the rooms in this hour, where theta_i_eq is of the hour before, and the losses of a tank by another difference.
+      In a year with a water heater in an attic (home-with-a-water-heater-on-the-air-of-an-attic) one hour has a factor of 310, and the tank loses 1127 W where about 50 is usual. The option as-for-a-glazed-space lowers the Cep of that home by 0.36 kWh/m². The attic then never gets colder than outdoors.
     in_2012: Eq. 150, p. 137, prints no limit either.
     status: No official answer known. It matters only with a water heater in the space.
   range-of-the-factor:
