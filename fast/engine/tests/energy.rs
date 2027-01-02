@@ -1962,6 +1962,50 @@ fn common_pipes_warm_the_floor_that_they_serve() {
     near(less[1] / less[0], 2.0, 0.02);
 }
 
+/// The same homes with a floor that loses 20 % of its heat downwards: `1 / (1 - P_per)` is 1.25, and the electric heater of the first loses nothing. With half of the heat each (`Rat_eff_ch`, Eq. 797, p. 520) the first asks 0.625 of the floor and 0.5 of the heater, and the second 1.25 of its floor.
+/// The pipes then serve half of the first home (Eq. 890, p. 593), and not 0.625 / 1.125 of it. The second has what it asks of the machine (Eq. 996, p. 668), and two thirds in an hour without demand (Eqs. 990 and 999, pp. 666 and 669).
+#[test]
+fn a_machine_at_rest_is_shared_by_the_floor_that_it_serves() {
+    let mut s = site();
+    let home = |asks: f64| {
+        let mut v = cooled_home(&s, &[[0.95, 0.5, 0.0, 1.8, 0.0, asks], [0.95, 0.5, 0.0, -1.8, 0.0, 1.0]], [50.0, 42.0, 8.0, 0.55], 0.0, [7.0, 12.0, 5.0, 1.0], &[]);
+        // Without metres the pipes in the home lose nothing.
+        let at = v.windows(3).position(|w| w == [30.0, 40.0, 0.25]).unwrap();
+        v[at + 1] = 0.0;
+        v
+    };
+    let none = [0.0, 0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 2000.0];
+    let behind = joined(&[
+        &[2.0, 0.0, 1.0, 1.0, 2.0, 0.0, 1.0], &NO_SHARED_PIPES, &[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 6900.0, 2.0], &heat_pump(3).0,
+        &[0.0, 1.0, 0.0, 1.0, 2.0, 0.0, 1.0], &NO_SHARED_PIPES, &[0.0, 0.0], &[400.0, 2.8, 0.0, 2.0, 2.0, 90.0, 55.0, 53.0, 0.0, 4000.0, 0.0, 0.0],
+        &[1.0, 0.0, 1.0, 0.0, 0.0], &that_cools(), &[0.0; 3], &[1.0, 469.15, 1250.0, 469.15, 1250.0], &[0.0; 2],
+        &[1.0, 0.0, 2.0, 0.0, 1.0], &NO_SHARED_PIPES, &[1.0, 0.0, 0.0], &[0.0; 3], &[1.0, 0.0, 0.5, 1.0], &none, &[3.0, 9000.0], &[0.0; 4], &[1.0],
+    ]);
+    let v = joined(&[&[VERSION, 2.0], &home(1.125)[2..], &home(1.25)[2..], &behind]);
+    let mut second = |floors: &[f64], of_the_first: f64| {
+        let all = s.desk.building_cep(s.place, s.rules, &joined(&[&v, floors]), &[], true).unwrap();
+        let (a, hours) = all.split_at(all.len() - 8760 * (LOOK_BUILDING + 2 * LOOK_GROUP));
+        let need = |k: usize, i: usize| hours[8760 * (LOOK_BUILDING + k * LOOK_GROUP) + LOOK_GROUP * i + 2];
+        let mut rest = 0.0;
+        let by_hand: f64 = (0..8760).map(|i| {
+            let (one, two) = (0.625 * need(0, i), 1.25 * need(1, i));
+            let machine = hours[LOOK_BUILDING * i] - 0.5 * need(0, i);
+            rest += if one + two > 0.0 { 0.0 } else { machine };
+            machine * if one + two > 0.0 { two / (one + two) } else { 1.0 / (1.0 + of_the_first) }
+        }).sum();
+        // The use heating of the second zone, for each of its 100 m².
+        let of_the_zone = a[a.len() - 29 + 4] * 100.0;
+        println!("a machine for two homes: {of_the_zone} kWh for the second, {} by hand, {} at rest", by_hand / 1000.0, rest / 1000.0);
+        assert!(rest > 1000.0);
+        near(of_the_zone, by_hand / 1000.0, 1e-9);
+    };
+    second(&[1.0, 0.0, 0.5], 0.5);
+    second(&[], 0.625 / 1.125);
+    for (list, why) in [([1.0, 0.0, 0.0], "a part of the floor"), ([1.0, 1.0, 1.1], "a part of the floor")] {
+        s.refused(&joined(&[&v, &list]), why);
+    }
+}
+
 /// The cold coils of several emitters whose water follows the need, each with its own fan and its own part of the rooms (Eqs. 814 to 820 and 835, pp. 526 to 549). `fans`: for each its share of the heating and the cooling, and m³/h at high speed.
 /// The cold asked of the generation is that for the rooms and for the water on the coils. Emitters with the same air for each part of the rooms are one large emitter, and with unequal air the sum lies between those with the air of each.
 #[test]
