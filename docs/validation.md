@@ -803,7 +803,7 @@ These are the same studies, part by part, with the closest rules and the officia
 | `rset-g`, two files | −2 % | −4 % | +19 % | −1.2 % | −17 %, heat of the network | none | −9.9, −10.2 % |
 | `rset-am`, higher education | −1 % | −2 % | +6 % | −0.7 % | −2 % | +6 % | +1.7 % |
 
-**The electricity for heating was too high in two of these offices and too low in one,** while the rooms asked for about the right heat. There are two causes.
+**The electricity for heating was too high in two of these offices and too low in one,** while the rooms asked for about the right heat. There are two causes. The third point below is about the needs of another office.
 
 - <a id="heating-in-the-cold-months"></a>**Small heat pumps below zero, in `rset-n` and `rset-ao`.** Only the cold months were too high. With the share of a large machine at −7 °C ([AMB-720](interpretations/air-to-air.md#cooling)), which homes with a machine on water already had, they fit. In kWh/m² per month:
 
@@ -814,6 +814,11 @@ These are the same studies, part by part, with the closest rules and the officia
 
   In `rset-ao` the year goes from 7.8 to 7.5, where the file has 7.4. In `rset-am` the electricity goes from 0 to 2 % below the file, as its rooms ask for 2 % too little heat.
 - <a id="the-heating-of-rset-an"></a>**An older version of the official program, in `rset-an`.** Its file was written by the version of 2022. Here the rooms ask for too little heat, in every cold month. If the heat exchanger stops when its stale air would leave it below 5 °C, each month of the need rounds to the file, and the year is 80.1 as in the file. The electricity is then 19.04 against 19.0. A limit of 0 °C or the −5 °C of the text for this exchanger (Tableau 62) changes nothing. This is what [`rset-g` and `rset-f`](#frost-in-the-exchanger-of-rset-g) show too, in files of 2024. Studies written by later versions do not show it, and the closest rules follow those, so nothing changes.
+- <a id="the-sun-in-rset-g"></a>**Too much sun, in the Bbio of `rset-g`.** The cooling is 19 % too high, which is 0.5 kWh/m², nearly all in July. The heating is 4 % too low and the light 2 %. We had expected that 5 to 10 % less sun through the windows would bring the heating right in each month, and it does: 10 % less gives 5.25, 3.06, 0.95, 1.66 and 5.70 kWh/m² from January to March and in November and December, where the file has 5.3, 3, 1, 1.6 and 5.7. The cooling then is 2.9 against 2.7, and the light does not move. So less sun is a part of it at most.
+  - *Ruled out.* None of the closest rules of the Bbio brings heating and cooling closer together. Nor does the order of the 36 sectors of the horizon. The windows open automatically, but Annexe III treats every window as opened by hand in Th-B (p. 262).
+  - *Overhangs and fins* shade 19 windows, and with a fifth to a third more effect all three needs would fit. But many other studies have them, among them offices, and agree.
+  - *Trees* stand before every window, and no other study has any. The text lets all diffuse light pass them (p. 50). With 10 % less behind them heating is 16.4, cooling 3.1 and light 5.3, and with 20 % less 16.8, 2.9 and 5.5, where the file has 16.6, 2.7 and 5.3. No share fits all three.
+  - One building is too little for a rule against the text, so nothing changes.
 
 ### How close all of them are
 
