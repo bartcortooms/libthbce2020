@@ -13,7 +13,7 @@ This page and the folder are written by `tools/issues.py` from the `readings` of
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 239 |
 | <a id="contradictions"></a>Contradictions | Two places in the text disagree | 1043 |
 | <a id="gaps"></a>Gaps | The text does not say what to do, or leaves something undefined | 864 |
-| <a id="unclear-wording"></a>Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 959 |
+| <a id="unclear-wording"></a>Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 961 |
 
 ## Errors
 
@@ -79,7 +79,7 @@ The numbers are those of the sheets (*fiches*) of Annexe III. A component that u
 | | **9. Hot water** | | |
 | 9.5 to 9.8 | [Hot water: taps, needs and pipes](issues/9.5-needs-and-pipes.md) | [2](issues/9.5-needs-and-pipes.md#errors) | 46 |
 | 9.9 | [Storage tank](issues/9.9-storage-tank.md) | [5](issues/9.9-storage-tank.md#errors) | 41 |
-| 9.10 | [Control of a tank](issues/9.10-control-of-a-tank.md) | [2](issues/9.10-control-of-a-tank.md#errors) | 43 |
+| 9.10 | [Control of a tank](issues/9.10-control-of-a-tank.md) | [2](issues/9.10-control-of-a-tank.md#errors) | 45 |
 | 9.11 and 9.12 | [Heat exchangers of a tank, and hot water made through technical water](issues/9.11-exchangers-of-a-tank.md) | [7](issues/9.11-exchangers-of-a-tank.md#errors) | 53 |
 | 9.13 and 9.14 | [Heaters of a tank and assembly of tanks](issues/9.13-tanks-and-heaters.md) | [1](issues/9.13-tanks-and-heaters.md#errors) | 31 |
 | 9.15 to 9.20 | [Solar hot water and solar heating](issues/9.15-solar-heat.md) | [3](issues/9.15-solar-heat.md#errors) | 45 |

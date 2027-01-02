@@ -1,6 +1,6 @@
 {
  "component": "tank-thermostat",
- "version": "0.6.2",
+ "version": "0.6.3",
  "absolute": 1e-09,
  "relative": true,
  "cases": [

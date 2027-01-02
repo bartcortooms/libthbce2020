@@ -3,11 +3,11 @@
 This page says how each component was checked. **Reader, reviewer and judge mean AI agents here**, language models of one family. They worked apart from each other, but they can share a mistake. No review by a person is recorded.
 
 <!-- checked: written by tools/coverage.py -->
-- **Read blind:** 357 of 358 components, all but demand-of-a-group-on-the-generators.
-- **Reviewed:** 355 of 358 components, all but reference-area, tank-losses-of-two-sizes and tank-zones-of-two-sizes.
-- **Planted errors:** the tests notice every one in 258 components. In the others the column says how many they miss.
-- **Implemented blind:** 356 of 358 components, all but electricity-of-one-machine and reference-area.
-- **Compared with the library in `src/`:** 120 components, some of them in part. For the other 238 the library has nothing to compare, or nobody compared.
+- **Read blind:** 358 of 359 components, all but demand-of-a-group-on-the-generators.
+- **Reviewed:** 355 of 359 components, all but reference-area, tank-losses-of-two-sizes, tank-thermostat-of-two-sizes and tank-zones-of-two-sizes.
+- **Planted errors:** the tests notice every one in 259 components. In the others the column says how many they miss.
+- **Implemented blind:** 356 of 359 components, all but electricity-of-one-machine, reference-area and tank-thermostat-of-two-sizes.
+- **Compared with the library in `src/`:** 120 components, some of them in part. For the other 239 the library has nothing to compare, or nobody compared.
 <!-- end -->
 
 **Not checked at all:**
@@ -337,6 +337,7 @@ The same house was also calculated with a machine that cools, with a buffer tank
 | [tank-temperature-at-the-exchanger](components/tank-temperature-at-the-exchanger.yaml) | 1781–1785 | One reader, 35 cases | Yes, then corrected | 0 of 764 | Python, agrees | Agrees |
 | [tank-that-keeps-a-loop-warm](components/tank-that-keeps-a-loop-warm.yaml) | 1883, 1906, 1909–1913 | One reader, 32 cases | Yes, then corrected | 0 of 306 | Python, agrees | Has none |
 | [tank-thermostat](components/tank-thermostat.yaml) | 1810–1815, 1819; repeats 1817–1818 | Several readers, 396 cases | Yes, three times, then corrected | 0 of 662 | Python, agrees | Agrees where compared: heat added in an hour without a draw |
+| [tank-thermostat-of-two-sizes](components/tank-thermostat-of-two-sizes.yaml) | 1810–1815, 1819; repeats 1817–1818 | One reader, 26 cases | No | 0 | No | Not compared |
 | [tank-thermostat-of-a-backup](components/tank-thermostat-of-a-backup.yaml) | 1810–1813, 1815; repeats 1817–1818 | One reader, 62 cases | Yes, twice, then corrected | 0 of 707 | Python, agrees | Agrees, but has no night programme |
 | [night-control-of-a-backup](components/night-control-of-a-backup.yaml) | 1815–1816, 1819–1824 | One reader, 459 cases | Yes, twice, then corrected | 0 of 1,155 | Python, agrees | Has no night programme |
 | [tank-totals](components/tank-totals.yaml) | 1780, 1953–1954, 1957–1962; repeats 2060–2061, 2113–2115, 2132, 2137–2138, 2146, 2153–2154 | Several readers, 282 cases | Yes, twice, then corrected | 0 of 753 | Python, agrees | Agrees. It stops where the page asks for an error message |
