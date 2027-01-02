@@ -1,0 +1,235 @@
+id: tank-thermostat-of-two-sizes
+title: Thermostat of the main heater of a tank whose upper zones have another size than the lower ones
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.10.3.2 and 9.10.3.3, with 9.9.3.1
+  sheet: 9.10 C_STO_Gestion/régulation du ballon, and 9.14 S2_GEN_Assemblage de ballons et de générateurs
+summary: >
+  A tank can have two heaters: a main one at the bottom, for example a heat pump, and a backup inside it that warms the upper part. If that part is not half of the tank, the upper zones are larger or smaller than the lower ones.
+  This component decides for one hour whether the main heater works, as tank-thermostat does for equal zones, and says how much heat would bring the whole tank to its setpoint. A large zone counts for more than a small one.
+how_often: { is: hour }
+how_to_use: >
+  Use it in the place of tank-thermostat for a tank with a backup heater inside (Type_prod_stockage 1, p. 1155) whose part f_aux is entered and is not 0.5. For f_aux = 0.5 both give the same. Whatever takes a result from tank-thermostat takes the one of the same name here.
+  Run it once per tank and per hour, after the last draw and before the run base of tank-zones-of-two-sizes. That component has the order of the whole hour.
+  Give Q_req_sto_base to exchanger-of-a-tank-heater and to the component of the main heater. What that heater gives is Q_inj_1 of the run base. The main heater works first. The backup follows from the results of base (pp. 1160 and 1161), with tank-thermostat-of-a-backup or night-control-of-a-backup.
+  For a solar loop there is no thermostat: it works whenever it can warm the tank (p. 1109). Do not use this component for it.
+  The thermostat reads the temperature at the start of the hour, and the energy follows from the temperatures after the draws. Keep theta_reg for the next hour.
+  If the heating draws from the tank, the four temperatures after the draws are those after rooms-4, and V_p_h counts the water of both services.
+  The readings of tank-thermostat about the draws that count, the zone of the sensor, the day programme, the start of the hour and the days without hot water hold here too. Those about the details of Eq. 1814 have no effect here, because that condition is for a tank with one heater only. See the reading condition-for-one-heater.
+  What tank-thermostat says about rounding at the setpoint holds here too.
+
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '284', page: 1103, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '284', page: 1103, meaning: specific heat of water }
+  dtheta_default: { unit: K, value: '2', section: 9.10.3.2.2, page: 1110, meaning: 'hysteresis if none is entered. The name is ours. For a building without hot water, p. 1294 gives 5 K, see default-hot-water-of-a-building' }
+  dtheta_max: { unit: K, value: '20', table: '284', page: 1102, meaning: 'highest hysteresis that can be entered. The name is ours' }
+  h_night_from: { unit: h, value: '23', eq: '1811', page: 1109, meaning: the night programme starts after this hour. The names of the four hours are ours }
+  h_night_to: { unit: h, value: '5', eq: '1811', page: 1109, meaning: and works before this hour }
+  h_day_from: { unit: h, value: '10', eq: '1812', page: 1109, meaning: the day programme starts after this hour }
+  h_day_to: { unit: h, value: '17', eq: '1812', page: 1109, meaning: and works before this hour }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Eqs. 1814 and 1815 leave it out. See the reading losses-in-watts of tank-thermostat' }
+  one_day: { unit: h, value: '24', section: 3.1.3, page: 31, meaning: 'number of hours in a day. The legal time stays below it, but hleg may also be given as 24, which counts as 0' }
+
+inputs:
+  theta_c_base: { unit: degC, from: setpoint-of-a-tank, meaning: 'setpoint of the main heater, printed θc_base. 55 °C for a tank that serves hot water only (Eq. 1948, p. 1156). It is never below that of the backup (p. 1156)' }
+  type_prod_stockage: { unit: choice, one_of: [backup-inside, backup-inside-night-control], meaning: 'the arrangement of the tank, in the words of tank-thermostat. Only a tank with a backup inside has zones of two sizes (p. 1091). backup-inside-night-control if night-control-of-a-backup steers the element' }
+  type_gest_base: { unit: choice, one_of: [permanent, night, day], from: default-hot-water-of-a-building, only_with: hot-water-only, meaning: 'hours at which the heater may work (Table 284, p. 1101): 0 always, 1 at night only, 2 by day only. See the reading number-of-the-day-programme of tank-thermostat' }
+  hleg: { unit: h, from: legal-time.Hleg_deb, meaning: 'legal time at the start of the hour, a whole number from 0 to 23. 24 is always accepted too, and gives the same results as 0. It serves whoever counts the hours at their end. See the reading start-or-end-of-the-hour of tank-thermostat' }
+  Statut_dtheta: { unit: choice, one_of: [entered, default], from: [heat-pump-water-heater-data, default-hot-water-of-a-building], take: one, only_with: { default-hot-water-of-a-building: hot-water-only }, meaning: 'whether the hysteresis is entered (1) or the default (2) (Table 284, p. 1102)' }
+  dtheta_base: { unit: K, from: [heat-pump-water-heater-data, default-hot-water-of-a-building], take: one, only_with: { default-hot-water-of-a-building: hot-water-only }, meaning: 'hysteresis: how far the water may cool below the setpoint before the thermostat reacts. From 0 to 20 K (Table 284, p. 1102). No effect with default' }
+  z_reg_base: { unit: '1', meaning: 'zone with the temperature sensor, from 1 at the bottom to 4 at the top. See the reading zone-of-the-sensor of tank-thermostat' }
+  V_z_bas: { unit: L, from: passes-of-a-tank, meaning: 'volume of zone 1, and of zone 2: (1 − f_aux) / 2 of the tank (p. 1091)' }
+  V_z_haut: { unit: L, from: passes-of-a-tank, meaning: 'volume of zone 3, and of zone 4: f_aux / 2 of the tank (p. 1091)' }
+  V_p_h: { unit: L, from: [tank-draw-for-heating-through-an-exchanger.V_p, tank-draw.V_p], take: all, collect: { sum: run }, meaning: 'water drawn in this hour, printed Vp(h): the sum over all passes, for hot water and for the heating. See the reading draws-that-count of tank-thermostat' }
+  theta_b1_drawn: { unit: degC, from: tank-zones-of-two-sizes.theta_b1, run: { tank-zones-of-two-sizes: { draw-4: hot-water-only, rooms-4: heating-draws-from-the-tank } }, meaning: 'temperature of zone 1 after the last draw of this hour, printed θbz(i−1). It is the run draw-4 of a tank for hot water only, and rooms-4 if the heating draws from the tank. The same holds for the next three. The names with drawn are ours' }
+  theta_b2_drawn: { unit: degC, from: tank-zones-of-two-sizes.theta_b2, run: { tank-zones-of-two-sizes: { draw-4: hot-water-only, rooms-4: heating-draws-from-the-tank } }, meaning: 'the same for zone 2' }
+  theta_b3_drawn: { unit: degC, from: tank-zones-of-two-sizes.theta_b3, run: { tank-zones-of-two-sizes: { draw-4: hot-water-only, rooms-4: heating-draws-from-the-tank } }, meaning: 'the same for zone 3' }
+  theta_b4_drawn: { unit: degC, from: tank-zones-of-two-sizes.theta_b4, run: { tank-zones-of-two-sizes: { draw-4: hot-water-only, rooms-4: heating-draws-from-the-tank } }, meaning: 'the same for zone 4' }
+  phi_pertes_1: { unit: W, from: tank-losses-of-two-sizes, meaning: 'heat lost by zone 1 in this hour' }
+  phi_pertes_2: { unit: W, from: tank-losses-of-two-sizes, meaning: 'the same for zone 2' }
+  phi_pertes_3: { unit: W, from: tank-losses-of-two-sizes, meaning: 'the same for zone 3' }
+  phi_pertes_4: { unit: W, from: tank-losses-of-two-sizes, meaning: 'the same for zone 4' }
+
+state:
+  theta_b1_prev: { unit: degC, from: tank-zones-of-two-sizes.theta_b1, run: heating, meaning: 'temperature of zone 1 at the end of the previous hour, printed θbz(h−1)', initial: { is: 50, because: note on p. 1092 } }
+  theta_b2_prev: { unit: degC, from: tank-zones-of-two-sizes.theta_b2, run: heating, meaning: 'the same for zone 2', initial: { is: 50, because: note on p. 1092 } }
+  theta_b3_prev: { unit: degC, from: tank-zones-of-two-sizes.theta_b3, run: heating, meaning: 'the same for zone 3', initial: { is: 50, because: note on p. 1092 } }
+  theta_b4_prev: { unit: degC, from: tank-zones-of-two-sizes.theta_b4, run: heating, meaning: 'the same for zone 4', initial: { is: 50, because: note on p. 1092 } }
+  theta_reg_1: { unit: degC, from: tank-thermostat-of-two-sizes.theta_reg, meaning: 'temperature that the sensor read one hour earlier, printed θb(zreg_base)(h−2)', initial: { is: 50, because: See the reading temperature-before-the-first-hour of tank-thermostat } }
+  phi_pertes_reg_1: { unit: W, from: tank-thermostat-of-two-sizes.phi_pertes_reg, meaning: 'heat lost in the previous hour by the zone with the sensor, printed Φpertes,z_reg_base(h−1). It has an effect only with the option every-main-heater', initial: { is: 0, because: 'The text gives none. The tank starts at 50 °C. With a higher setpoint the condition holds with any heat loss, so the value has no effect. With a lower one the heater then stays off, as the tank is warm enough. With exactly 50 °C the 0 keeps the heater off in the first hour, and any loss would let it start' } }
+
+equations:
+  f_p:
+    unit: '1'
+    eq: 1810 to 1812
+    page: 1109
+    is: >
+      1 if type_gest_base == 'permanent'
+      else ((1 if hleg > h_night_from or hleg < h_night_to else 0) if type_gest_base == 'night'
+      else (1 if h_day_from < hleg and hleg < h_day_to else 0))
+    meaning: '1 if the heater may work in this hour. At night that is from 0 to 5 h, and by day from 11 to 17 h'
+  dtheta: { unit: K, basis: 'Sentence under Eq. 1813, p. 1110', is: dtheta_default if Statut_dtheta == 'default' else dtheta_base, meaning: hysteresis that is used. The name is ours }
+  theta_reg: { unit: degC, basis: 'θb(zreg_base)(h−1) of Eq. 1813, p. 1110. The name is ours', is: theta_b1_prev if z_reg_base == 1 else (theta_b2_prev if z_reg_base == 2 else (theta_b3_prev if z_reg_base == 3 else theta_b4_prev)), meaning: temperature that the sensor reads at the start of the hour }
+  phi_pertes_reg: { unit: W, basis: 'Φpertes of the zone of the sensor in Eq. 1814, p. 1110. The name is ours', is: phi_pertes_1 if z_reg_base == 1 else (phi_pertes_2 if z_reg_base == 2 else (phi_pertes_3 if z_reg_base == 3 else phi_pertes_4)), meaning: heat lost by the zone of the sensor in this hour }
+  demande:
+    unit: '1'
+    eq: '1813'
+    page: 1110
+    is: >
+      1 if V_p_h > 0 or theta_reg < theta_c_base - dtheta
+      or (theta_c_base - dtheta <= theta_reg and theta_reg < theta_c_base and theta_reg_1 < theta_reg) else 0
+    meaning: '1 if the thermostat asks for heat: water was drawn, or it is too cool, or it is still being heated and has not yet reached the setpoint. The page prints no parentheses around the third condition. In 2012 Eq. 1490 (p. 983) has them. Its lower limit has no effect, because the second line covers everything below it. The name is ours'
+  ajout: { unit: '1', basis: 'The sentence above Eq. 1814, p. 1110. The name is ours', is: '0', meaning: '1 if the condition of Eq. 1814 is added. See the reading condition-for-one-heater' }
+  V_reg: { unit: L, basis: 'V of the zone of the sensor in Eq. 1814, p. 1110. The name is ours', is: V_z_bas if z_reg_base <= 2 else V_z_haut, meaning: volume of the zone of the sensor }
+  assez_froid:
+    unit: '1'
+    eq: '1814'
+    page: 1110
+    is: 1 if theta_reg < theta_c_base + phi_pertes_reg_1 * one_hour / (rho_w * c_w * V_reg) else 0
+    meaning: '1 if the sensor reads less than the setpoint plus what the zone loses in an hour. The page adds this for a main heater alone, so it counts here only with the option every-main-heater. The name is ours'
+  premiere_heure: { unit: '1', eq: '1819', page: 1111, is: "1 if type_prod_stockage == 'backup-inside-night-control' and (hleg == 0 * one_hour or hleg == one_day) else 0", meaning: '1 in the first hour of the night if the element has a night control. The heat pump then works whatever the thermostat says, so that the control can measure it alone. The name is ours' }
+  i_active_base:
+    unit: '1'
+    eq: '1813, 1814, 1819'
+    page: '1109, 1110, 1111'
+    is: 1 if premiere_heure == 1 or f_p == 1 and demande == 1 and (ajout == 0 or assez_froid == 1) else 0
+    meaning: '1 if the heater works. On the page, a programme that forbids it sets only the energy to 0 (p. 1109), which asks the same of the heater.'
+  V_tot: { unit: L, basis: 'ΣVz of Eq. 1815, p. 1110. The main heater is in zone 1 (Eq. 1947, p. 1156), so all four zones count', is: V_z_bas + V_z_bas + V_z_haut + V_z_haut, meaning: volume of the whole tank }
+  theta_moy: { unit: degC, eq: '1815', page: 1110, is: (V_z_bas * (theta_b1_drawn + theta_b2_drawn) + V_z_haut * (theta_b3_drawn + theta_b4_drawn)) / V_tot, meaning: 'mean temperature of the tank after the draws, the fraction in Eq. 1815: each zone counts by its volume. The name is ours' }
+  Q_manque:
+    unit: Wh
+    eq: '1815'
+    page: 1110
+    is: rho_w * c_w * (V_tot * (theta_c_base - theta_moy)) + (phi_pertes_1 + phi_pertes_2 + phi_pertes_3 + phi_pertes_4) * one_hour
+    meaning: 'heat that would bring the whole tank to its setpoint, with the losses of the hour: what stands before the 0 in Eq. 1815. The name is ours'
+  Q_req_sto_base: { unit: Wh, eq: '1815', page: 1110, is: Q_manque if i_active_base == 1 and Q_manque > 0 else 0 * Q_manque, meaning: 'heat asked of the heater, the greater of Q_manque and 0. It is 0 while the heater does not work' }
+  en_service: { unit: '1', basis: 'The reading days-without-hot-water of tank-thermostat. The name is ours, as in generation-control', is: '1', meaning: '1 because the heater of a tank is in service in every hour of the year. heat-pump-in-an-hour takes it' }
+
+outputs: [f_p, i_active_base, Q_req_sto_base, theta_reg, phi_pertes_reg, en_service]
+
+readings:
+  condition-for-one-heater:
+    kind: wording
+    question: Does the condition of Eq. 1814 also hold for the main heater of a tank with a backup inside?
+    where: The sentence above Eq. 1814, p. 1110
+    options:
+      no-other-heater-in-the-tank:
+        says: No. The page adds it « dans le cas d’un générateur de base seulement », and this tank has two heaters.
+        with: { tank-thermostat: { condition-for-one-heater: no-other-heater-in-the-tank } }
+      every-main-heater:
+        says: Yes. The sentence only says that the condition is not for the backup.
+        with: { tank-thermostat: { condition-for-one-heater: every-main-heater } }
+        sets:
+          ajout: '1'
+    chosen: no-other-heater-in-the-tank
+    because: >
+      tank-thermostat has the whole question, with one option more for other arrangements. With a backup in the same tank the sentence can hardly hold as it stands.
+      With the other option the printed volume is that of the zone with the sensor, so the limit depends on the size of that zone. Against our choice, the 2012 sheet has this condition for every main heater except the sun.
+    in_2012: Eq. 1489 (p. 983) holds for every main heater except the sun. Eq. 1493 (p. 987), of the backup, does not have it.
+    status: No official answer known. A blind reader of the pages leaned towards the other option.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: every-main-heater
+      against: 'The sentence on p. 1110 can mean that the condition is for the main heater and not for the backup. A second reader of the pages leaned that way, and Eq. 1489 of 2012 (p. 983) had it for every main heater except the sun.'
+  hour-from-23-to-24:
+    kind: wording
+    question: May the heater work from 23 to 24 h at night?
+    where: Eq. 1811, p. 1109, against p. 1111
+    options:
+      no:
+        says: No. 23 is not more than 23, as the equation prints.
+        with: { tank-thermostat: { hour-from-23-to-24: 'no' } }
+      yes:
+        says: Yes. The night programme then has six hours, from 23 to 5 h.
+        with: { tank-thermostat: { hour-from-23-to-24: 'yes' } }
+        sets:
+          f_p: >
+            1 if type_gest_base == 'permanent'
+            else ((1 if hleg >= h_night_from or hleg < h_night_to else 0) if type_gest_base == 'night'
+            else (1 if h_day_from < hleg and hleg < h_day_to else 0))
+    chosen: 'no'
+    because: 'The equation prints “more than”, and p. 1111 says that the night lasts from 0 to 5 h. tank-thermostat has the same reading, with all reasons.'
+    status: No official answer known.
+
+domain:
+  - { require: "type_prod_stockage != 'backup-inside-night-control' or type_gest_base != 'day'", because: 'with a night control of the element the heat pump works always or at night (Eqs. 1817 and 1818, p. 1111)' }
+  - { require: V_z_bas > 0 and V_z_haut > 0, because: every zone holds water }
+  - { require: V_p_h >= 0, because: 'a draw is not negative. The number of passes follows from the smallest zone (Eq. 1950, p. 1157)' }
+  - { require: hleg >= 0 and hleg <= one_day and floor(hleg / one_hour) * one_hour == hleg, because: 'it is an hour of the day' }
+  - { require: dtheta_base >= 0 and dtheta_base <= dtheta_max, because: Table 284 (p. 1102) gives these limits }
+  - { require: z_reg_base == 1 or z_reg_base == 2 or z_reg_base == 3 or z_reg_base == 4, because: the tank has four zones }
+
+properties:
+  - name: with a night control of the element the heat pump starts at midnight
+    when: type_prod_stockage == 'backup-inside-night-control' and (hleg == 0 or hleg == one_day)
+    true: i_active_base == 1
+  - name: the heater of a tank is in service all year
+    true: en_service == 1
+  - name: the heat asked brings the whole tank to the setpoint after its losses
+    when: Q_req_sto_base > 0
+    zero: rho_w * c_w * (V_z_bas * (theta_b1_drawn + theta_b2_drawn - theta_c_base - theta_c_base) + V_z_haut * (theta_b3_drawn + theta_b4_drawn - theta_c_base - theta_c_base)) - (phi_pertes_1 + phi_pertes_2 + phi_pertes_3 + phi_pertes_4) * one_hour + Q_req_sto_base
+  - name: nothing is asked in a forbidden hour or while the thermostat is off
+    when: f_p == 0 or i_active_base == 0
+    true: Q_req_sto_base == 0 and i_active_base == 0
+  - name: heat is never taken out of the tank
+    true: Q_req_sto_base >= 0
+  - name: without a programme every hour is permitted
+    when: type_gest_base == 'permanent'
+    true: f_p == 1
+  - name: no hour belongs to both programmes
+    when: hleg >= 5 * one_hour and hleg <= 10 * one_hour
+    true: f_p == 0 or type_gest_base == 'permanent'
+  - name: the first hours of the night and the hours after noon are permitted
+    when: type_gest_base == 'night' and hleg <= 4 * one_hour or type_gest_base == 'day' and hleg >= 12 * one_hour and hleg <= 16 * one_hour
+    true: f_p == 1
+  - name: a tank that has cooled by more than the hysteresis is heated when that is permitted
+    when: Statut_dtheta == 'entered' and theta_reg < theta_c_base - dtheta_base and f_p == 1
+    true: i_active_base == 1
+  - name: without an entered hysteresis that is 2 K below the setpoint
+    when: Statut_dtheta == 'default' and theta_reg + dtheta_default < theta_c_base and f_p == 1
+    true: i_active_base == 1
+  - name: a warm tank without a draw is left alone
+    when: type_prod_stockage != 'backup-inside-night-control' and V_p_h == 0 and theta_reg >= theta_c_base
+    true: i_active_base == 0
+  - name: between the two limits, water that cools is left alone
+    when: type_prod_stockage != 'backup-inside-night-control' and Statut_dtheta == 'entered' and V_p_h == 0 and theta_reg >= theta_c_base - dtheta_base and theta_reg <= theta_reg_1
+    true: i_active_base == 0
+  - name: without an entered hysteresis the lower limit is 2 K below the setpoint
+    when: type_prod_stockage != 'backup-inside-night-control' and Statut_dtheta == 'default' and V_p_h == 0 and theta_reg + dtheta_default >= theta_c_base and theta_reg <= theta_reg_1
+    true: i_active_base == 0
+  - name: between the two limits, heating that has begun goes on
+    when: f_p == 1 and theta_reg > theta_reg_1 and theta_reg < theta_c_base
+    true: i_active_base == 1
+  - name: the hours after 5 h are not night
+    when: type_gest_base == 'night' and hleg >= 5 * one_hour and hleg <= 23 * one_hour
+    true: f_p == 0
+  - name: before 11 h and after 17 h the day programme stops
+    when: type_gest_base == 'day' and (hleg <= 10 * one_hour or hleg >= 17 * one_hour)
+    true: f_p == 0
+  - name: a heater that works is asked for at least what the tank lacks
+    when: i_active_base == 1
+    true: Q_req_sto_base >= (phi_pertes_1 + phi_pertes_2 + phi_pertes_3 + phi_pertes_4) * one_hour - rho_w * c_w * (V_z_bas * (theta_b1_drawn + theta_b2_drawn - theta_c_base - theta_c_base) + V_z_haut * (theta_b3_drawn + theta_b4_drawn - theta_c_base - theta_c_base))
+  - name: twice the tank with twice the losses and draws needs twice the heat
+    scale: { by: '2', of: [V_z_bas, V_z_haut, V_p_h, phi_pertes_1, phi_pertes_2, phi_pertes_3, phi_pertes_4, phi_pertes_reg_1], grows: [Q_req_sto_base, phi_pertes_reg] }
+  - name: cooler water after the draws never needs less heat
+    rises: { by: '-3', of: [theta_b1_drawn, theta_b2_drawn, theta_b3_drawn, theta_b4_drawn] }
+  - name: the sensor sees its own zone only
+    true: >
+      (z_reg_base != 1 or theta_reg == theta_b1_prev and phi_pertes_reg == phi_pertes_1) and (z_reg_base != 2 or theta_reg == theta_b2_prev and phi_pertes_reg == phi_pertes_2)
+      and (z_reg_base != 3 or theta_reg == theta_b3_prev and phi_pertes_reg == phi_pertes_3) and (z_reg_base != 4 or theta_reg == theta_b4_prev and phi_pertes_reg == phi_pertes_4)
+  - name: only differences of temperature matter
+    shift: { by: '-6', of: [theta_c_base, theta_b1_drawn, theta_b2_drawn, theta_b3_drawn, theta_b4_drawn, theta_b1_prev, theta_b2_prev, theta_b3_prev, theta_b4_prev, theta_reg_1], outputs: [theta_reg] }
+  - name: any draw switches the main heater on
+    when: f_p == 1 and V_p_h > 0
+    true: i_active_base == 1
+  - name: with a cold lower part, a larger lower part needs more heat
+    when: i_active_base == 1 and theta_b1_drawn < theta_c_base and theta_b2_drawn < theta_c_base
+    rises: { by: '10', of: [V_z_bas], outputs: [Q_req_sto_base] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only for the numbers. At exactly the setpoint two right programs may decide differently, as in tank-thermostat.

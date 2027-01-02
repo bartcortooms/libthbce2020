@@ -1,0 +1,23 @@
+# The two-storey house of `like`, with venetian blinds on the outside in place of its shutters. Everything that is not here is as there.
+# buildings/house-with-venetian-blinds.yaml has the sources of the links between the blinds and the windows.
+like: house-with-floor-heating-and-radiators
+house: house-with-venetian-blinds-house.json
+calculations:
+  Th-B:
+    order:
+      instead: &blinds
+        shutter-closing@w0: [shutter-automation@w0, venetian-blinds@w0]       # an automatic control: shutter-automation gives only its clock (how_to_use of venetian-blinds)
+        shutter-closing@w1: [shutter-automation@w1, venetian-blinds@w1]
+        shutter-closing@w2: [venetian-blinds@w2]
+        shutter-closing@w3: [venetian-blinds@w3]
+        shutter-closing@w4: [venetian-blinds@w4]
+    checks: &checks
+      - { name: 'blinds of the lower south window, as if all were down, hours', rule: sum, of: [venetian-blinds@w0.Rprot1_1_partGPM] }
+      - { name: 'the same for the west window', rule: sum, of: [venetian-blinds@w2.Rprot1_1_partGPM] }
+      - { name: 'sunlight that the blind of the lower south window lets through, sum over the hours', rule: sum, of: [window-factors@w0.Sw1_ap_dif] }
+  Th-D:
+    order: { instead: *blinds }
+    checks: *checks
+  Th-C:
+    order: { instead: *blinds }
+    checks: *checks

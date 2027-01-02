@@ -2,6 +2,14 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.27.1
+
+No result of the library changes.
+
+### Calculated results
+
+- **The DH that `fast.cep` gives beside the Cep of cooled offices, teaching and other uses without beds** was 0. It is now that of `fast.dh`. Where the fast calculation refuses that DH, the answer has none. `fast.dh` and the Cep were right. While the library calculated, the Atelier could show this 0 as its estimate for a cooled office.
+
 ## 0.27.0
 
 Offices, higher education and some study files give other results than in 0.26.0, or give a result for the first time.

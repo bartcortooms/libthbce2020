@@ -49,7 +49,7 @@ export async function loadFast(source = file()) {
     cepBuildings: buildings => orRefusal(() => engine.cepBuildings(buildings)),
     cep: study => orRefusal(() => {
       const { cep, cepNr, dh, bought, panels, coldTank, extremeWaterHours } = engine.cep(study)
-      return { cep, cepNr, dh, bought, ...(panels ? { panels } : {}), ...(coldTank ? { coldTank } : {}), ...(extremeWaterHours ? { extremeWaterHours } : {}) }
+      return { cep, cepNr, ...(dh === undefined ? {} : { dh }), bought, ...(panels ? { panels } : {}), ...(coldTank ? { coldTank } : {}), ...(extremeWaterHours ? { extremeWaterHours } : {}) }
     })
   }
 }
