@@ -141,16 +141,17 @@ function bufferIn({ bufferTank }, homes) {
   return bufferTank && bufferOf(bufferTank)
 }
 /** A heat pump on outdoor air with a tank, and an electric heater or a boiler for what it cannot give. */
-function pumpParts({ pump, hydraulic }, { thc, group, timePerMachine, ...rules }) {
+function pumpParts({ pump, hydraulic }, { thc, group, timePerMachine, withUses, ...rules }) {
   const { heatPump, storage, heatingBackup: backup, boilerBackup: boiler, tanks = 1 } = pump
-  refuse(pump.bufferTank !== undefined, 'EQUIPMENT', 'a buffer tank for heating in several homes')
   refuse(heatPump.kind !== 'SHARED_AIR_OUTDOOR_WATER', 'EQUIPMENT', 'a heat pump of several homes that does not use outdoor air')
   refuse(storage.position.lossShare !== undefined, 'EQUIPMENT', 'a tank whose loss other homes share')
   const machine = sharedHeatPump(pump, { groupId: group.id, generationId: hydraulic.generationId, emitter: besideWater(thc.emitter) ? lib.hydronicMember(thc.emitter) : thc.emitter, hydraulic }, rules, true)
   // Each of the equal tanks has machines of its own, and only those count together.
   const perTank = timePerMachine ? [9, machine.heating.identicalMachines, tanks] : []
   const heaters = [[1, 2, ...heatingPumpOf(machine)], ...(boiler ? [boilerIn(boiler, rules)] : backupOf(backup))]
-  return { b: storage.position.bufferThermalCoefficient, water: [...perTank, 2, ...warmedTank(storage, lib.prepareIndirectHpStorage(storage), machine, pump.secondary.distributionTemperature, tanks)], heaters: [1, heaters.length, ...heaters.flat()] }
+  return { b: storage.position.bufferThermalCoefficient, water: [...perTank, 2, ...warmedTank(storage, lib.prepareIndirectHpStorage(storage), machine, pump.secondary.distributionTemperature, tanks)], heaters: [1, heaters.length, ...heaters.flat()],
+    // For the water of all uses it is one tank (AMB-692). Several homes alone have none in the library.
+    buffer: bufferIn(pump, withUses ? 1 : 2) }
 }
 /**
  * The numbers of a generation, which is a list of them already or what `generationOf` gives: `networks` with the heating pipes, each with its groups, or none; how its water is controlled; the pipes to ventilation units;
