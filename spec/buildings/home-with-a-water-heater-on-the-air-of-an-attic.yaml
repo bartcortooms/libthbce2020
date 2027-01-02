@@ -1,0 +1,68 @@
+title: A home with an attic without heating and a water heater on its air
+about: 'The home with split units, electric radiators and a heat pump water heater, with one thing changed: above its ceiling lies an attic without heating and without glass. The tank with its heat pump stands there and takes its heat from the air of the attic. The machine cools that air, so the ceiling loses more heat. One wall on the outdoors stands here for all others, because these must not take anything from the attic.'
+links_only: 'It holds only the envelope, the attic and the air of the water heater. The equipment, the ventilation and their energy are those of home-with-split-units-and-a-water-heater-on-stale-air'
+
+things:
+  building:
+    is: 'the home as a whole, with the weather and the calendar'
+    words: [one-group]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all }
+  group:
+    is: 'the heated rooms, one group'
+    part_of: building
+    words: []
+    runs: { heating-and-cooling-need: all, group-heat-balance: all }
+  attic:
+    is: 'the space under the roof, without heating and without glass'
+    part_of: building
+    with: [group]
+    words: []
+    runs: { unheated-space-factor: all, buffer-space-heated-side: all, unglazed-buffer-space: all }
+  ceiling:
+    is: 'the ceiling with its insulation, between the rooms and the attic'
+    part_of: group
+    with: [attic]
+    words: []
+    runs: { opaque-walls: all }
+  outer-wall:
+    is: 'the south wall, on the outdoors'
+    part_of: group
+    words: []
+    runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all, opaque-walls: all }
+  water-generation:
+    is: 'the generation for hot water, in the attic'
+    part_of: building
+    with: [attic]
+    words: [makes-hot-water, not-in-a-cascade]
+    runs: { air-around-the-generation: all }
+  tank:
+    is: 'the tank for hot water, in the attic'
+    part_of: water-generation
+    words: [makes-hot-water, hot-water-only, four-equal-zones, not-in-a-cascade]
+    runs: { tank-losses: all }
+  water-heater:
+    is: 'the heat pump of the water heater, on the air of the attic'
+    part_of: tank
+    with: [attic]
+    words: [makes-hot-water, main-heater, not-in-a-cascade]
+    runs: { heat-pump-water-heater-data: all, heat-pump-air-source: all, heat-pump-in-an-hour: [hot-water] }
+
+expected:
+  - { input: buffer-space-heated-side@attic.H_Th_set_op, from: opaque-walls@ceiling.H_Th_set_k, page: '123, 293', because: 'Eq. 106 adds up the walls between the space and the group, by their conductance without the space. Only the ceiling lies there' }
+  - { input: buffer-space-heated-side@attic.H_Th_set_pt, from: nothing, page: '123', because: 'the bridges of this home lie at the outdoors, so the last sum of Eq. 106 is empty' }
+  - { input: buffer-space-heated-side@attic.theta_i_fin, from: group-heat-balance@group/real-power.theta_i_end, page: '119, 123', because: 'the air temperature of the group at h−1 (Eq. 108)' }
+  - { input: unglazed-buffer-space@attic.b_et_ns, from: unheated-space-factor@attic.b_et_ns, page: '120, 124', because: 'Table 19 takes it from the Th-Bat rules, calculated beforehand' }
+  - { input: unglazed-buffer-space@attic.H_et_th_int_eq, from: buffer-space-heated-side@attic.H_et_th_int_eq, page: '123, 124' }
+  - { input: unglazed-buffer-space@attic.theta_i_eq, from: buffer-space-heated-side@attic.theta_i_eq, page: '123, 124' }
+  - { input: unglazed-buffer-space@attic.theta_ext, from: outdoor-climate@building.theta_ext, page: '119, 124' }
+  - { input: unglazed-buffer-space@attic.Phi_rejet_gnr_previous, from: heat-pump-in-an-hour@water-heater/hot-water.phi_rejet, page: '119, 124, 821', because: 'Eq. 109 adds up the heat that the water heaters exchanged with the air of the space at h−1. There is one' }
+  - { input: opaque-walls@ceiling.b_therm_k, from: unglazed-buffer-space@attic.b_therm, page: '118, 293', because: 'Page 118 applies the coefficients to each wall between the heated volume and the space' }
+  - { input: opaque-walls@ceiling.b_solaire_k, from: unglazed-buffer-space@attic.b_solaire, page: '118, 124', because: 'Eq. 112: no sun passes' }
+  - { input: opaque-walls@outer-wall.b_therm_k, from: nothing, page: '118, 293', because: 'It does not lie at the space, so nothing reduces what it loses (p. 118)' }
+  - { input: opaque-walls@outer-wall.b_solaire_k, from: nothing, page: '118, 293', because: 'It does not lie at the space, so nothing reduces what it receives (p. 118)' }
+  - { input: heat-pump-air-source@water-heater.air, from: heat-pump-water-heater-data@water-heater.air, page: '1288', because: 'Eq. 2258: a machine on ambient air takes that of an unheated space' }
+  - { input: heat-pump-air-source@water-heater.theta_et, from: unglazed-buffer-space@attic.theta_et, page: '124, 919', because: 'Eq. 1406 with Eq. 114: the temperature of the space in this hour, after the heat that the machine took in the hour before' }
+  - { input: heat-pump-in-an-hour@water-heater/hot-water.theta_amont, from: heat-pump-air-source@water-heater.theta_amont, page: '671, 919' }
+  - { input: air-around-the-generation@water-generation.b_therm, from: unglazed-buffer-space@attic.b_therm, page: '656, 670', because: 'The generation stands outside the heated volume, in this space (Table 110)' }
+  - { input: air-around-the-generation@water-generation.theta_ext, from: outdoor-climate@building.theta_ext, page: '670' }
+  - { input: tank-losses@tank.theta_amb, from: air-around-the-generation@water-generation.theta_amb, page: '1087, 1156', because: 'The tank stands where its generation stands' }

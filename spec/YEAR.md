@@ -632,6 +632,16 @@ The numbers here were calculated before 28 December 2026. The building of the fi
 
 **A sunspace that reaches nothing.** The file of a house says 1 for each factor. If that number stays, the sunspace is calculated and changes nothing in the house, and the calculation runs to its end without an error: the Bbio is then 54.4, the Cep 44.7 and the DH 470. `join.py --sources` refuses it. The opposite, its factor for every wall and window, stops in hour 1: opaque-walls, thermal-bridges and window-heat-and-light take a factor other than 1 only with `other_side: buffer`.
 
+### A home with a water heater in its attic
+
+[`home-with-a-water-heater-on-the-air-of-an-attic`](year/buildings/home-with-a-water-heater-on-the-air-of-an-attic.yaml) has a space without heating and without glass. It is the home with split units, and its tank and heat pump now stand in the attic and take their heat from the air there, not from the stale air of the ventilation. Everything about the attic is invented. Only `join.py` calculated it.
+
+**The order** is that of the sunspace: opaque-walls with a factor of 1, buffer-space-heated-side, unglazed-buffer-space, then opaque-walls again. unheated-space-factor comes once, before the year. The heat that the machine took in the hour before makes the factor of this hour (Eq. 109, p. 124).
+
+The Cep is 75.5 kWh/m² and the DH 354 °C·h. The attic is colder than outdoors in 2,430 hours of the energy year, because the machine cools it. The tank loses 543 kWh, and its heat balances to 1 kWh. A separate program took the results of every hour and solved the heat balance of the attic itself. Its temperature agrees to 1e-12 K.
+
+**The factor has no limit here** (Eq. 111), where that of a sunspace stays between −15 and 1. When it is nearly as warm outdoors as in the rooms it becomes very large: it is more than 1 away from its usual 0.95 in 176 hours. The temperature of the attic stays right. What uses the factor with another difference does not: the ceiling uses the rooms of this hour, and the factor those of the hour before. In one hour the outdoors is 0.005 K colder than the rooms were. The factor is then 310, the tank loses 1,127 W and not about 50, and the ceiling is 980 W off. That is what the page prints. See the reading `limits-of-the-factor`.
+
 ### What one change does to an ordinary house
 
 The two-storey house has 108 m², a heat pump, shutters, and its large windows to the south. Each row changes one thing and nothing else, not even the size of the heat pump. Less is better in all three columns. House, weather and timetables are invented, so the numbers say nothing about a real house, nor whether it meets the limits. All come from the calculation, none is estimated. Two programs agree on the first two rows. The one in Go alone gave the next three, and `join.py` alone the last. They were calculated before 28 December 2026. The house of the first row now has a Bbio of 59.2, a Cep of 46.4 and a DH of 466.

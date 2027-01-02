@@ -277,8 +277,8 @@ class Buildings(unittest.TestCase):
             with self.subTest(building.name):
                 self.assertEqual(building.faults() or building.compare()[0], [])
 
-    def test_only_three_files_are_no_whole_building(self):
-        self.assertEqual([b.name for b in buildings() if b.data.get('links_only')], ['house-with-a-sunspace-and-automatic-shutters', 'two-groups-with-several-networks-tanks-and-sources', 'two-zones-with-shared-equipment-beside-another-building'])
+    def test_which_files_are_no_whole_building(self):
+        self.assertEqual([b.name for b in buildings() if b.data.get('links_only')], ['home-with-a-water-heater-on-the-air-of-an-attic', 'house-with-a-sunspace-and-automatic-shutters', 'two-groups-with-several-networks-tanks-and-sources', 'two-zones-with-shared-equipment-beside-another-building'])
 
     def test_a_wrong_order_of_the_sources_is_caught(self):
         """The shared pipes with their losses come before those without, and any pipes before the rooms."""

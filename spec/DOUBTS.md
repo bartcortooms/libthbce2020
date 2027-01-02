@@ -67,7 +67,7 @@ The others:
 
 Measured: three invented houses in invented weather. base is the house of YEAR.md, heavy the same with thick walls that store much heat, large-windows the same with windows of twice the size. The results with a stove are those of the home of house-stove.json: a pellet stove, electric radiators, sun for the hot water, and solar panels. And seven more invented buildings in invented weather, for the options with a doubt only: a home with cooling, one with a tank for the heating, a small block of flats (YEAR.md), and the four of year/buildings: an office with electric radiators, and homes with a boiler, a reversible heat pump and a solar tank. In the last three only the doubts that the first three houses do not reach were measured.
 
-**12 components have changed since:** air-around-the-generation 0.1.5, cooling-pipes-between-groups 0.1.0, losses-of-the-shared-cooling-pipes 0.1.0, losses-of-the-shared-heating-pipes 0.1.0, night-control-of-a-backup 0.1.4, occupancy-for-shutters 0.1.4, pipes-between-groups 0.3.2, recovered-losses 0.1.6, tank-thermostat 0.6.2, tank-thermostat-of-a-backup 0.2.0, tank-zones-of-two-sizes 0.1.0, zone-schedules 0.1.4. Measure again with `tools/option_effects.py`.
+**13 components have changed since:** air-around-the-generation 0.1.5, cooling-pipes-between-groups 0.1.0, losses-of-the-shared-cooling-pipes 0.1.0, losses-of-the-shared-heating-pipes 0.1.0, night-control-of-a-backup 0.1.4, occupancy-for-shutters 0.1.4, pipes-between-groups 0.3.2, recovered-losses 0.1.6, tank-thermostat 0.6.2, tank-thermostat-of-a-backup 0.2.0, tank-zones-of-two-sizes 0.1.0, unglazed-buffer-space 0.1.2, zone-schedules 0.1.4. Measure again with `tools/option_effects.py`.
 
 ## The full entries
 
