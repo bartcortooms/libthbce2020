@@ -485,6 +485,14 @@ fn office_with_air_units(changed: &str) {
     }
     assert_eq!([a[7], a[23], a[24], a[25], a[26]], ["hours with a window open", "hours of the unit for the sides", "hours with the bypass open, sides", "hours of stronger ventilation", "hours of the unit for the meeting rooms"].map(|k| num(checks, k)));
 
+    // Several sets of ducts in a group: two alike are one, and two that differ are not one with the mean of both.
+    let [[one, alike], [mean, apart]] = [[0.45; 2], [0.0, 0.9]].map(|shares| [false, true].map(|apart| s.run(&common::sets_of_ducts(&v, shares, apart))));
+    println!("sets of ducts: {:?} {:?} {:?} {:?}", &one[..2], &alike[..2], &mean[..2], &apart[..2]);
+    for (x, y) in alike.iter().zip(&one) {
+        near(*x, *y, 1e-8);
+    }
+    assert!((apart[0] - mean[0]).abs() > 1e-3);
+
     // Radiators on pipes without a loss give 0.4 of the heat of the meeting rooms, and their unit the rest. The pipes to the unit carry less and lose less, which the summer hardly feels.
     let by_unit = [0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 2.0];
     let mut groups = groups;

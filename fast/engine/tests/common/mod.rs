@@ -749,3 +749,29 @@ pub fn a_network_for_each(v: &[f64], heating: f64, water: f64) -> Vec<f64> {
         &v[at + 27..],
     ])
 }
+
+/// A building with `air_units` whose ducts the project gives, 5 % of the highest flow in m². The groups 0 and 1 have two sets of ducts in the first unit, each with an outlet of 900 m³/h and half of the inlet, and the meeting rooms have two inlets in the second, of 500 and 400 m³/h.
+/// `shares`: the parts of the first and the second duct of each side in the heated volume. `apart`: each set by itself, or else all as one with the mean of the shares by flow.
+pub fn sets_of_ducts(v: &[f64], shares: [f64; 2], apart: bool) -> Vec<f64> {
+    let side = |known: Option<f64>, terminals: &[[f64; 3]]| {
+        let of = |[all, fresh, extra]: &[f64; 3]| vec![*all, *fresh, 0.0, 1.0, 1.15, *extra, if known.is_some() { 0.05 * all } else { 0.0 }];
+        joined(&[&[1.0, known.is_some() as u8 as f64, known.unwrap_or(0.0)], &listed(&terminals.iter().map(of).collect::<Vec<_>>())])
+    };
+    let set = |place: f64, known: [Option<f64>; 2], out: &[[f64; 3]], into: &[[f64; 3]]| joined(&[&[place], &side(known[0], out), &side(known[1], into), &[0.6, 0.6]]);
+    let (first, mean) = ([900.0, 170.0, 900.0], (shares[0] + shares[1]) / 2.0);
+    let sets = |place: f64| {
+        if apart {
+            shares.iter().flat_map(|x| set(place, [Some(*x); 2], &[first], &[[950.0, 200.0, 950.0]])).collect()
+        } else {
+            set(place, [Some(mean); 2], &[first; 2], &[[950.0, 200.0, 950.0]; 2])
+        }
+    };
+    let (out, into) = ([[850.0, 330.0, 0.0]], [[500.0, 200.0, 0.0], [400.0, 150.0, 0.0]]);
+    let meetings = if apart { joined(&[&set(2.0, [Some(0.5), Some(shares[0])], &out, &into[..1]), &set(2.0, [Some(0.0), Some(shares[1])], &[], &into[1..])]) } else { set(2.0, [Some(0.5), Some((5.0 * shares[0] + 4.0 * shares[1]) / 9.0)], &out, &into) };
+    let old = set(2.0, [None; 2], &out, &into);
+    let at = v.windows(old.len()).position(|x| x == old).unwrap();
+    let begins = v.windows(5).position(|x| x == [12.0, 2.0, 0.0, 1.0, 0.0]).unwrap();
+    let ends = begins + v[begins..].windows(4).position(|x| x == [0.6, 0.6, 1300.0, 1500.0]).unwrap() + 2;
+    let n = if apart { 2.0 } else { 1.0 };
+    joined(&[&v[..=begins], &[2.0 * n], &sets(0.0), &sets(1.0), &v[ends..at - 1], &[n], &meetings, &v[at + old.len()..]])
+}

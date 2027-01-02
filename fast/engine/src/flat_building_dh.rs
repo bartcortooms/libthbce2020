@@ -78,6 +78,8 @@
 //! 3. Stronger ventilation against heat, `Is_rafnoc` of `extra-ventilation` (p. 462): 0 none, 1 to 4. With 1 to 4 twelve numbers, first those of the cooling season: `hleg_deb`, `hleg_fin`, `theta_sd_dec`,
 //!    `theta_sd_arr`, `Dtheta_lim` and `theta_ext`, and then those outside it. Give the first six twice for 1 and 3. It counts in the summer comfort only here, and not in `flat_dh.rs`.
 //! 4. The list of its groups. For each its place in the zone, its outlets, and with a unit its inlets, the resistance in m²·K/W around the extract ducts and that around the supply ducts, `R_rep` and `R_sou`.
+//!    A group whose outlets or inlets do not all have the same ducts stands here once for each set of ducts, one place directly behind the other: with the outlets and the inlets of that set alone, its class, its share in the heated volume and its resistances.
+//!    Each set then has its own loss and leaks (Eqs. 395, 469, 470 and 562, reading several-ducts-in-a-group). A list of outlets or of inlets may be empty, so the two sides need not be divided in the same way. The W of the fans stay those of the whole unit.
 //!    Outlets or inlets:
 //!    - airtightness of the ducts: 0 to 2 for the classes A to C, 3 for the default (Table 59, p. 339);
 //!    - flag: the project gives the ducts, and then their share in the heated volume `Ratfuitevc_projet`, 0 with the default. A house with several systems in a group needs them;
@@ -483,7 +485,7 @@ pub(crate) fn water_in_units(r: &mut Reader, mut systems: Vec<&mut AirSystem>) -
 fn handling_unit(r: &mut Reader, zone: &ZonePart, follows: Follows, extra: Option<Extra>, by_unit: &[[bool; 2]], power: bool) -> R<AirSystem> {
     let mut sides = Vec::new();
     let mut raw = Vec::new();
-    let mut groups = r.many(zone.groups.len(), |r| {
+    let mut groups = r.many(1000 * zone.groups.len(), |r| {
         let group = r.index(zone.groups.len() - 1)?;
         let (extract, _, _) = side_of_a_unit(r)?;
         let (supply, all, least) = side_of_a_unit(r)?;
@@ -512,8 +514,10 @@ fn handling_unit(r: &mut Reader, zone: &ZonePart, follows: Follows, extra: Optio
         warm = if r.flag()? { Some(r.num()?) } else { None };
         cold = if r.flag()? { Some(r.list()?) } else { None };
     }
+    let mut before = None;
     for g in &mut groups {
-        let [heats, cools] = by_unit[g.group];
+        // The need of a group counts once, in the first of its sets of ducts.
+        let [heats, cools] = if before.replace(g.group) == Some(g.group) { [false; 2] } else { by_unit[g.group] };
         (g.heats, g.cools) = (heats && warm.is_some(), cools && cold.is_some());
     }
     let handler = Handler::new(follows, sides, fans, b_et, exchanger, mixing, warm, cold, prepares)?;
@@ -580,7 +584,7 @@ fn system_by_the_text(rules: &Rules, r: &mut Reader, zone: &ZonePart, served: &m
         return if used.exchanger < 0.0 { Err("building: a ventilation system with a power below 0".into()) } else { Ok((s, used)) };
     }
     let mut most: f64 = 0.0;
-    let groups = r.many(zone.groups.len(), |r| {
+    let groups = r.many(1000 * zone.groups.len(), |r| {
         let group = r.index(zone.groups.len() - 1)?;
         let living = zone.groups[group].flat.reference;
         let (extract, a, default, _) = side(rules, r, zone.usage, living, low)?;
@@ -631,9 +635,10 @@ fn system_by_the_text(rules: &Rules, r: &mut Reader, zone: &ZonePart, served: &m
     Ok((AirSystem { groups, extra, unit, handler: None }, used))
 }
 
+/// Each group once, or once for each set of its ducts without another group between them.
 fn once(groups: &[Served]) -> R<()> {
-    if groups.is_empty() || (1..groups.len()).any(|k| groups[..k].iter().any(|g| g.group == groups[k].group)) {
-        return Err("building: a ventilation system needs groups, each of them once".into());
+    if groups.is_empty() || (1..groups.len()).any(|k| groups[k - 1].group != groups[k].group && groups[..k].iter().any(|g| g.group == groups[k].group)) {
+        return Err("building: a ventilation system needs groups, each of them once or with its sets of ducts behind each other".into());
     }
     Ok(())
 }

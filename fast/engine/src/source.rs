@@ -239,7 +239,8 @@ impl Source {
         if air.can_mix {
             let drawn = air.of.iter().flat_map(|d| {
                 let (first, s, ..) = system(d.system);
-                s.groups.iter().map(move |g| rooms[first + g.group])
+                // A group counts once, also with several sets of ducts.
+                s.groups.iter().enumerate().filter(|(k, g)| *k == 0 || s.groups[k - 1].group != g.group).map(move |(_, g)| rooms[first + g.group])
             });
             let (sum, n) = drawn.fold((0.0, 0.0), |(sum, n), (theta_i, omega)| (sum + rho_room(theta_i, omega), n + 1.0));
             let mixture = mixed_air(theta_e, (self.theta, air.mass), sum / n);

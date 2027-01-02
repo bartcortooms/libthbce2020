@@ -3328,6 +3328,24 @@ fn a_unit_for_a_part_of_the_cold() {
     assert!(y > 20.0 && (x - y).abs() < 0.01 * y);
 }
 
+/// The office whose air comes through several sets of ducts in a group, in a unit whose flow follows the need and in one with a constant flow. Two alike are one, also for the heat and the cold that their group needs. With one all outdoors and one nearly all inside less is lost than with one duct that has the mean of both.
+#[test]
+fn an_office_with_two_sets_of_ducts() {
+    let mut s = site();
+    let v = air_unit_office(&mut s, &AirOffice::default());
+    let [[one, alike], [mean, apart]] = [[0.45; 2], [0.0, 0.9]].map(|shares| [false, true].map(|apart| s.run(&common::sets_of_ducts(&v, shares, apart))));
+    println!("sets of ducts: {:?} {:?} {:?} {:?}", &one[..11], &alike[..11], &mean[..11], &apart[..11]);
+    for (x, y) in alike.iter().zip(&one) {
+        near(*x, *y, 1e-8);
+    }
+    assert!(apart[3] < mean[3] && apart[3] > 0.9 * mean[3]);
+    // The sets of a group stand behind each other.
+    let mut wrong = common::sets_of_ducts(&v, [0.45; 2], true);
+    let at = wrong.windows(4).position(|x| x == [12.0, 4.0, 0.0, 1.0]).unwrap() + 2;
+    wrong[at] = 1.0;
+    s.refused(&wrong, "behind each other");
+}
+
 fn office_with_air_units(second: bool, water: bool) {
     let mut s = site();
     let v = air_unit_office(&mut s, &AirOffice { second, water, ..Default::default() });
