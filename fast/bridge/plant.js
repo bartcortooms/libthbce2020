@@ -516,6 +516,11 @@ export const besideWater = emitter => emitter?.kind === 'HYDRONIC_RADIATORS_AND_
 /** All emitters of a home. The Cep keeps the electric heaters beside a heat pump that only heats with that machine. */
 const emitterIn = ({ emitter, heatingInstallation: own, sharedSystem, sharedHp = sharedSystem, sharedGasHeatingInstallation: boilers }) => sharedHp?.unlikeHomes ? lib.emittersOfPumps(sharedHp, emitter)
   : boilers?.unlikeHomes ? lib.emittersOfHomes(boilers, boilers.generator.groupId) : own?.electricEmitter === undefined || besideWater(emitter) ? emitter : lib.emittersOfInstallation(own, own.generator.groupId)
+/** The part of the floor of a home that its water heats, the rest being left to electric heaters (`Rat_eff_ch`, Eqs. 797 and 890), or nothing without such heaters. */
+export function floorOnWater(declared) {
+  const emitter = emitterIn(declared)
+  return besideWater(emitter) ? 1 - emitter.electric.servedAreaRatio : undefined
+}
 /** Whether the unit for the air of homes has an electric coil, against frost or behind the exchanger. Then it is calculated as a building of its own. */
 export const hasCoils = system => system?.kind === 'FIXED_RESIDENTIAL_DOUBLE_FLOW' && (system.exchanger.frostProtection !== 'NONE' || system.extras.preheating !== 'NONE')
 /** Whether a home has equipment that only the list of a building has a place for. */

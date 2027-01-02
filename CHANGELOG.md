@@ -16,7 +16,7 @@ One case changes for a declaration that 0.27.2 accepts. The rest gives a result 
 - **Fan coils, heated floors and electric heaters in offices and other uses without beds on a heat pump of several uses.** They were refused beside such a heat pump. (AMB-683)
 - **Homes whose heat pump has the record of one that can also cool, with a tank,** are read from a study file when the homes are not cooled. (AMB-683)
 - **Offices without taps on a heat pump whose tank serves the homes above them, in a study file,** have a Cep. The import gave the offices a tank mode without a tank, and the calculation refused it.
-- **The fast calculation has the fan coils, floors and electric heaters on a heat pump of several uses,** and refuses the cooling by name.
+- **The fast calculation has the fan coils, floors and electric heaters on a heat pump of several uses, and its cooling.** It refuses by name emitters for a part of the floor only, and some uses with only a ventilation unit for their heat or cold. (AMB-683)
 
 ## 0.27.2
 

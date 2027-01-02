@@ -155,19 +155,19 @@ function officeInSummer({ building, equipment }, { at, zoneArea }) {
   const ids = namesOf('dh', profileOf({ equipment })), warm = warmedInSummer(equipment, { area, usage }, { location: building.location, at }), water = waterOfOffices(equipment, warm, hasNoWater(ids, equipment.hotWater), { area, usage, zoneArea, place: at.place })
   const inertia = { ...equipment.slowInertia, area: group.area, daily: { inertiaClass: group.inertiaClass, ...(group.customInertia ? { customInertia: group.customInertia } : {}) } }
   const { rooms, solar } = groupOf(building, { opens: undefined, blinds: blindsIn('dh', ids), automatic: equipment.automaticWindows, inlets: inletsOf('NONE'), light: lightOf(building, zone, group, lampsOf), amongOthers: true })
-  return { numbers: [...rooms, ...solar(), ...slowOf(inertia), ...emitterOf({ emitter: emitterInSummer(equipment) }), ...officeFansOf(equipment.ceilingFans), ...airedBy(equipment.ventilation), ...water.own], common: water.common, beside: water.beside, machines: warm?.generations ?? [], warmParts: warm?.warmParts ?? [], warmed: warm?.warmed ?? [] }
+  return { numbers: [...rooms, ...solar(), ...slowOf(inertia), ...emitterOf({ emitter: emitterInSummer(equipment) }), ...officeFansOf(equipment.ceilingFans), ...airedBy(equipment.ventilation), ...water.own], common: water.common, beside: water.beside, machines: warm?.generations ?? [], warmParts: warm?.warmParts ?? [], floors: warm?.floors ?? [], warmed: warm?.warmed ?? [] }
 }
 /** The list of a building for the DH, from its parts: `zones` with the numbers of each, and lists of rows. */
-export const numbersInSummer = ({ zones, heating = [], water = [], wet = [], spaces = [], beside = [], generations = [], sources = [], buildings = [], shares = [] }) =>
-  complete([BUILDING_VERSION, ...list(zones), ...list(heating), ...list(water), 0, ...upToLast(wet, spaces, beside, generations.map(numbersOfGeneration), sources, buildings.length ? { numbers: buildings } : [], shares)])
-/** What stands in the list of a building before a zone: how many groups, systems for the air and zones. `all`, beside them: the groups of the whole building. */
-export const NOTHING_BEFORE = { groups: 0, systems: 0, zones: 0 }
+export const numbersInSummer = ({ zones, heating = [], water = [], wet = [], spaces = [], beside = [], generations = [], sources = [], buildings = [], shares = [], floors = [] }) =>
+  complete([BUILDING_VERSION, ...list(zones), ...list(heating), ...list(water), 0, ...upToLast(wet, spaces, beside, generations.map(numbersOfGeneration), sources, buildings.length ? { numbers: buildings } : [], shares, floors)])
+/** What stands in the list of a building before a zone: how many groups, systems for the air, zones, and parts of groups on circuits of their own. `all`, beside them: the groups of the whole building. */
+export const NOTHING_BEFORE = { groups: 0, systems: 0, zones: 0, warmParts: 0, coldParts: 0 }
 /** What one zone of offices or teaching has in `numbersInSummer`. `air` as in `zoneBefore`. */
-export function officesInSummer(members, timetables, { air = 0, before: { groups: groupsBefore, systems: systemsBefore, all = members.length } = NOTHING_BEFORE } = {}) {
+export function officesInSummer(members, timetables, { air = 0, before: { groups: groupsBefore, systems: systemsBefore, warmParts: partsBefore, all = members.length } = NOTHING_BEFORE } = {}) {
   const [{ building, equipment }] = members, zoneArea = areaOfAll(members), { units, systems, wet, onWater, electric } = systemsOfOffices(members.map(one => one.equipment.ventilation), { before: systemsBefore })
   requireLeaks(members.map(one => one.building))
   const groups = []
-  let warmParts = all
+  let warmParts = all + partsBefore
   members.forEach((one, place) => {
     const group = officeInSummer(one, { at: { place: groupsBefore + place, units: units[place], onWater: onWater[place], warmParts }, zoneArea })
     warmParts += group.warmParts.length
@@ -176,7 +176,7 @@ export function officesInSummer(members, timetables, { air = 0, before: { groups
   const every = name => groups.flatMap(({ [name]: own }) => own), byWater = every('warmed'), beside = every('beside')
   // What the coils ask for counts for the season of the heating, whatever warms their water.
   const generations = [...every('machines'), ...gather(every('common')).map(commonTank), ...[...electric, ...new Set(onWater.flat())].filter(unit => unit !== undefined && !byWater.includes(unit)).map(heaterOfCoils)]
-  return { zones: [[...zoneBefore(building, { timetables: timetables(timetablesOfUse(building.zones[0].usage)), floorAboveGround: equipment.floorAboveGround, air, groups: members.length }), ...groups.flatMap(({ numbers }) => numbers), ...list(systems)]], wet, beside, generations, systems: systems.length }
+  return { zones: [[...zoneBefore(building, { timetables: timetables(timetablesOfUse(building.zones[0].usage)), floorAboveGround: equipment.floorAboveGround, air, groups: members.length }), ...groups.flatMap(({ numbers }) => numbers), ...list(systems)]], wet, beside, generations, floors: every('floors'), warmParts: every('warmParts'), systems: systems.length }
 }
 
 /** Every number of flats, offices or teaching for the DH, or a refusal. `timetables` is that of `numbersOf`. */

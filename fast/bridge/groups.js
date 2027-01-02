@@ -11,7 +11,7 @@ import { behindPlant, cooledBy, coolerOf, generationsOf, heatOfCoils, lossShares
 import { sourcesOf, ventilationOf } from './extracted-air.js'
 import { fansOf } from './fans.js'
 import { blindsIn, hasNormalWind, inletsOf, list, namesOf, openedBays, peopleOf, raw, spacesOf } from './layout.js'
-import { besideOf, coolingOf, emitterOf, hasWoodBoiler, heatersOf, lossSharesOf, waterHeaterOf } from './plant.js'
+import { besideOf, coolingOf, emitterOf, floorOnWater, hasWoodBoiler, heatersOf, lossSharesOf, waterHeaterOf } from './plant.js'
 import { refuse, refuseField } from './refusal.js'
 import { systemsOfFlats } from './systems.js'
 import { timetablesOf } from './timetables.js'
@@ -82,6 +82,8 @@ const plantsOf = (parts, { sets, buildings }, declaredOf, list) => sets.flatMap(
 const placeAlone = members => members.length === 1 ? { place: members[0].place, homes: members[0].homes } : {}
 /** A part of a group on another generation than the rest has a number behind those of all groups of the building, also those of other uses (`groupsOfAll`). */
 const linksBehind = ({ studies, groupsOfAll = studies.length }) => () => groupsOfAll++
+/** The groups on a plant that have electric heaters beside its water, with the part of their floor that this water heats. */
+const floorsIn = (parts, declaredOf) => parts.flatMap(part => { const declared = declaredOf(part), floor = plantIn(declared) && floorOnWater(declared); return floor === undefined ? [] : [[part.at.place, floor]] })
 /** A zone up to its groups, the groups, and the systems for its air. */
 const zoneNumbers = ({ prepared: [{ building }], air }, floorAboveGround, timetables, groups, systems) => [...zoneBefore(building, { timetables, floorAboveGround, air, groups: groups.length }), ...groups.flat(), ...list(systems)]
 
@@ -118,7 +120,7 @@ export function dhPartsOfHomes(shared, timetables) {
     return plant
   }), of = name => plants.flatMap(plant => plant[name]), generations = [...of('generations'), ...heatOfCoils(every.flatMap(({ declarations }) => ventilationOf(declarations)))]
   const buildings = shared.buildings ? [...list(shared.buildings), ...generations.map(() => 0)] : []
-  return { rules, systems: systemsIn(every, ({ declarations }) => declarations), parts: { zones, heating: of('heating'), water: of('water'), spaces: spacesOf(...every.map(({ whole }) => whole)), beside, generations, sources: sources.list, buildings, shares } }
+  return { rules, warmParts: nextLink() - linksBehind(shared)(), systems: systemsIn(every, ({ declarations }) => declarations), parts: { floors: floorsIn(every, ({ declarations }) => declarations), zones, heating: of('heating'), water: of('water'), spaces: spacesOf(...every.map(({ whole }) => whole)), beside, generations, sources: sources.list, buildings, shares } }
 }
 
 /** Common electric heaters as a generation that always runs for all its groups. It has the power of all, and the library that of each group (AMB-233). */
@@ -210,7 +212,7 @@ export function cepPartsOfHomes(shared, timetables, climate, prepare = preparedC
   })
   generations.push(...shared.electric.map(places => electricGeneration(every, places)), ...heatOfCoils(every.flatMap(({ thc }) => ventilationOf(thc))))
   const { parks, panels, ownOf } = commonOfBuildings(all, every, { of: shared.buildings, rules, climate })
-  return { rules: ids, systems: systemsIn(every, ({ thc }) => thc), parts: { location: building.location, zones, generations, coolers: coolers.map(({ machine }) => machine), lifts, parks, panels, highest: every.map(() => 1250), airMachines: commonAirMachines(air.groups, shared.seasonOf), unitFans: air.fans,
+  return { rules: ids, warmParts: nextLink() - linksBehind(shared)(), systems: systemsIn(every, ({ thc }) => thc), parts: { floors: floorsIn(every, ({ thc }) => thc), location: building.location, zones, generations, coolers: coolers.map(({ machine }) => machine), lifts, parks, panels, highest: every.map(() => 1250), airMachines: commonAirMachines(air.groups, shared.seasonOf), unitFans: air.fans,
     roomsCooled: coolers.map(({ rooms }) => rooms), sources: sources.list, spaces: spacesOf(...every.map(({ whole }) => whole)), beside, ownOf: ownOf?.(generations), besideCools: air.coolersBeside, byNeed: air.coils, shares } }
 }
 const burnsWoodIn = ({ zones }) => zones.some(({ studies: [first], plans: [plan] }) => hasWoodBoiler(preparedCep(first, plan)))

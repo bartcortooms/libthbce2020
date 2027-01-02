@@ -40,12 +40,13 @@ function officesOf({ input, prepared, office }) {
 /** The library has one rule for the air around a tank in the Cep. The engine has a second one for a tank that only an electric element heats. */
 export const rulesOfCep = prepared => [...withCoolingStart(rulesOfProfile('cep', profileOf(prepared), supportedCep), prepared.building).flatMap(id => id === 'TANK_ROOM_20C' ? [id, 'ELECTRIC_TANK_ROOM_20C'] : [id]), ...readingsOf(prepared),
   ...(rulesHere(prepared).has('STANDBY_OF_COOLING_MODE') ? ['OWN_REST_WHILE_COOLING=closest'] : [])]
-/** AMB-163: with both seasons, a machine that is asked for cold and gives none rests for the heating. */
 /** AMB-300 and AMB-415: the power at rest of a machine that also heats and cools the rooms is that of the hot water only outside both seasons. */
+export const REST_OF_THREE_SERVICES = 'heat-pump-hot-water-before-heating.season-for-hot-water-only=neither-season'
+/** AMB-163: with both seasons, a machine that is asked for cold and gives none rests for the heating. */
 /** AMB-271: the air at a machine for several groups is their mean by what each asks for. */
 const readingsOf = ({ thc, equipment }) => ['heat-pump-in-an-hour.rest-of-a-reversible-machine=heating-unless-it-gives-cold',
   'temperature-of-a-generation.one-shared-network-or-several=one-each', 'demand-and-temperature-for-cooling.one-shared-network-or-several=one-each',
-  ...(onRoomMachine(thc?.thermodynamicWaterHeater) || equipment?.hotWater?.kind === 'TANK_OF_THE_MACHINE' ? ['heat-pump-hot-water-before-heating.season-for-hot-water-only=neither-season'] : [])]
+  ...(onRoomMachine(thc?.thermodynamicWaterHeater) || equipment?.hotWater?.kind === 'TANK_OF_THE_MACHINE' ? [REST_OF_THREE_SERVICES] : [])]
 export const profileOf = ({ thc, equipment }) => thc ? thc.comparisonProfile : lib.officeProfile('cep', equipment.energyProfile)
 /** Those of them that change a product before the year begins. */
 export const rulesHere = prepared => new Set(namesOf('cep', profileOf(prepared)))
