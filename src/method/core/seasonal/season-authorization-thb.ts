@@ -69,6 +69,8 @@ import {
 export const SEUIL_DEBUT_DEGREE_HOURS = 40;
 /** Our hypothesis COOLING_START_THRESHOLD (AMB-590): 152 more occupied hours. The text has no such value. It is also the hour at which the sum begins, 8 h UTC on day 7. */
 const HYPOTHESIS_COOLING_START_OCCUPIED_HOURS = 152;
+/** The hours with somebody home in a week, for which the 152 were found. Another use takes the same part of its own week (AMB-590). That scaling is ours too. */
+const OCCUPIED_HOURS_OF_A_WEEK_AT_HOME = 132;
 /** The same hypothesis: Eq. 84 as printed also takes off the day that Eq. 82 has just left out, so 27 days remain. */
 const HOURS_27D = 27 * 24;
 export type CoolingStartRule = 'OWN_HYPOTHESIS:COOLING_START';
@@ -493,7 +495,7 @@ export class SeasonAuthorizationThB {
     const windowTo = this.nineAm(j);
     const windowFrom = Math.max(this.nineAm(7), windowTo - (this.coolingStart ? HOURS_27D : HOURS_28D));
     this.mgDhFr = this.sum(this.dhFr, windowFrom, windowTo);
-    this.nbHOccSommeFr = this.sum(this.iocc, windowFrom, windowTo) + (this.coolingStart ? HYPOTHESIS_COOLING_START_OCCUPIED_HOURS : 0);
+    this.nbHOccSommeFr = this.sum(this.iocc, windowFrom, windowTo) + (this.coolingStart ? HYPOTHESIS_COOLING_START_OCCUPIED_HOURS * this.nbHOccRef / OCCUPIED_HOURS_OF_A_WEEK_AT_HOME : 0);
   }
 
   /**

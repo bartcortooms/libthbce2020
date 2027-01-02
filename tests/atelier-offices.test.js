@@ -12,7 +12,7 @@ import { cepAccount } from '../examples/studio/accounts.ts'
 import { annual, maker } from '../examples/studio/energy.ts'
 import { available } from '../examples/studio/figures.ts'
 import { partsOf } from '../examples/studio/sum.ts'
-import { change, electricOffice, floorOffice, machineOffice, networkOffice, officeFile } from './rsee-office-file.js'
+import { backedOffice, change, electricOffice, floorOffice, machineOffice, networkOffice, officeFile } from './rsee-office-file.js'
 
 const said = []
 beforeAll(async () => {
@@ -51,6 +51,7 @@ describe.each([
   ['electric heaters', electricOffice, ['Radiateurs', 'Radiateurs et ballon'], either],
   ['air-to-air machines', machineOffice(), ['Pompes à chaleur'], one],
   ['a heat network and panels', networkOffice(), ['Échangeur'], one],
+  ['electric heaters behind a heat pump, and others for the taps', backedOffice(), ['Pompe, appoint et chauffe-eau'], one],
   ['one machine that also cools', floorOffice(), ['Pompe à chaleur et ballon', 'Pompe à chaleur et ballon'], either]
 ])('Offices with %s', (_, file, called, sets) => {
   let known

@@ -10,6 +10,8 @@
 //   node fast/bridge/test/compare-cep-buildings.js network [first] [number]             on a heat network that warms radiators, and the fresh air of a ventilation unit
 //   node fast/bridge/test/compare-cep-buildings.js handling [first] [number]            with an air handling unit that blows air of the rooms in again
 //   node fast/bridge/test/compare-cep-buildings.js supplied [first] [number]            with one that heats the rooms by the temperature or the flow of its air
+//   node fast/bridge/test/compare-cep-buildings.js small [first] [number]               with electric heaters behind the machines, or without a tank for the hot water
+//   node fast/bridge/test/compare-cep-buildings.js ducts [first] [number]               the same and others with several sets of ducts on each side of their ventilation
 //   node fast/bridge/test/compare-cep-buildings.js flats [first seed] [number] [more]   random houses as flats; `more` as in compare-cep.js
 //   node fast/bridge/test/compare-cep-buildings.js <weather directory> <study file>...  imported studies of flats, as in compare-dh-buildings.js
 //
@@ -347,6 +349,29 @@ export function withCeilingFans(seed) {
   return declaration
 }
 export const fanned = (from, number) => rooms(from, number, withCeilingFans)
+/** Gives each side of every unit and extraction two or three sets of ducts, by parting its first outlet (AMB-420). One part has the ducts of all, and the others have their own share in the heated volume. */
+export function withSetsOfDucts(declaration, seed) {
+  const { ventilation: { unit, otherUnits = [], extractOnly } } = declaration.officeEquipment, { one, chance, between } = dice(seed + 27e6)
+  for (const side of [...[unit, ...otherUnits].filter(own => own !== 'NONE').flatMap(({ supply, extract }) => [supply, extract]), ...extractOnly]) {
+    const [first, ...others] = side.terminals, sets = one([2, 2, 3])
+    const part = Object.fromEntries(Object.entries(first).map(([name, value]) => [name, /flow$|^flow|^fresh/i.test(name) && typeof value === 'number' ? value / sets : value]))
+    side.terminals = [...Array.from({ length: sets }, (_, k) => ({ ...part, id: `${first.id}-${k}`, ...(k > 0 && { ownDucts: { areaM2: chance(0.3) ? 'DEFAULT' : between(2, 20), shareInHeatedVolume: one([0, 0.4, 0.95]) } }) })), ...others]
+  }
+  return declaration
+}
+/** Small offices: electric heaters behind the machines that warm a floor, or radiators and a tank; electric heaters without a tank for the hot water, in a third beside machines that heat and cool the air. */
+export function withSmallPlant(seed) {
+  const declaration = [withTankOfParts, withCircuits, withUnits][seed % 3]([3 * seed, 4 * seed + 3, seed][seed % 3]), { officeEquipment } = declaration, { one, whole } = dice(seed + 28e6)
+  if (seed % 3 < 2) {
+    Object.assign(officeEquipment.heating.machine.performance, { absorbedPowerPivotW: 600, nominalHeatingPowerAt7W: 2100 })
+    officeEquipment.heating.backup = { nominalPowerW: one([1000, 4000, 20000]) }
+  }
+  if (seed % 3) officeEquipment.hotWater = { kind: 'ELECTRIC_WITHOUT_TANK', nominalPowerW: whole(1, 4) * one([200, 2000]), pipes: { lengthM: one(['DEFAULT', 12]), internalDiameterM: 0.014, temperatureC: 50 }, taps: { mixingShares: { ordinary: 0.5, economic: 0.5, timed: 0 }, applianceClass: 'SHOWERS_ONLY' } }
+  return declaration
+}
+export const small = (from, number) => rooms(from, number, withSmallPlant)
+/** Several sets of ducts in those offices, or in others whose unit blows air of the rooms in again. */
+export const ducts = (from, number) => rooms(from, number, seed => withSetsOfDucts(seed % 2 ? withUnits(seed, seed % 4 === 1 ? withRecirculation : undefined) : withSmallPlant(seed), seed))
 export const parts = (from, number) => rooms(from, number, withParts)
 export const circuits = (from, number) => rooms(from, number, withCircuits)
 export const units = (from, number) => rooms(from, number, withUnits)
@@ -365,7 +390,7 @@ export async function* flats(from = 0, number = 5, more = '') {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const [kind, ...rest] = process.argv.slice(2), from = { rooms, canteens, halls, otherUses, units, circuits, parts, tanks: tanksOfParts, machines, network, blinds, handling, supplied, besides, twoUnits, fanned, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
+  const [kind, ...rest] = process.argv.slice(2), from = { rooms, canteens, halls, otherUses, units, circuits, parts, tanks: tanksOfParts, machines, network, blinds, handling, supplied, besides, twoUnits, fanned, small, ducts, flats }[kind] ?? ((...files) => imported(kind, homes, ...files))
   for await (const [name, studyBy] of from(...rest)) for (const profile of ['published', 'closest']) {
     let line
     try { line = await compareCepBuilding(studyBy(profile)) } catch (error) { line = { library: String(error.stack ?? error).slice(0, 300) } }

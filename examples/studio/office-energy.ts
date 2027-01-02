@@ -28,10 +28,10 @@ const postsOf = (uses: OfficeUses, times = 1) => ({
   ...(uses.lifts > 0 && { occupantMobility: times * uses.lifts })
 })
 
-/** What makes the heat of offices. The hot water comes from electric tanks of its own, or from the machine of the rooms. */
+/** What makes the heat of offices. The hot water comes from electric heaters of its own, with or without tanks, or from the machine of the rooms. */
 export interface OfficeMachines extends Machines {
-  /** How many machines warm the rooms, where they can be counted, and how many tanks there are. */
-  offices: { heaters?: number; tanks: number; beyond?: BeyondLimits }
+  /** How many machines warm the rooms, where they can be counted, how many tanks there are, and whether an electric heater helps a heat pump. */
+  offices: { heaters?: number; tanks: number; backup?: boolean; beyond?: BeyondLimits }
 }
 /** What makes the hot water, and the tanks for it. Without hot water in the project the text assumes one tank in offices of this size, and the rules close to official none. */
 function waterOf({ officeEquipment: { hotWater }, uses }: OfficeEnergyDetail) {
@@ -43,6 +43,8 @@ function waterOf({ officeEquipment: { hotWater }, uses }: OfficeEnergyDetail) {
       return { from: 'BOILER', tanks: 0 }
     case 'TANK_OF_THE_BOILER':
       return { from: 'BOILER', tanks: hotWater.count }
+    case 'ELECTRIC_WITHOUT_TANK':
+      return { from: 'ELECTRIC_WITHOUT_TANK', tanks: 0 }
     case 'ELECTRIC_TANKS':
       return { from: 'ELECTRIC_TANKS', tanks: hotWater.count }
     default:
@@ -60,8 +62,13 @@ function machinesOf(detail: OfficeEnergyDetail): OfficeMachines {
     heating: [/AIR_TO_/.test(kind) ? 'HEAT_PUMP' : kind],
     water: [from],
     heaters: false,
-    stored: detail.officeEquipment.hotWater?.kind !== 'FROM_THE_BOILER',
-    offices: { ...(several ? { heaters: several } : {}), tanks, ...(beyond && { beyond }) }
+    stored: !['FROM_THE_BOILER', 'ELECTRIC_WITHOUT_TANK'].includes(detail.officeEquipment.hotWater?.kind ?? ''),
+    offices: {
+      ...(several ? { heaters: several } : {}),
+      tanks,
+      ...('backup' in heating && heating.backup && { backup: true }),
+      ...(beyond && { beyond })
+    }
   }
 }
 /** The machines of all groups. Common tanks, and the tank that the method assumes for a building, count once. */
@@ -85,6 +92,7 @@ function machinesOfGroups(details: readonly OfficeEnergyDetail[]): OfficeMachine
     offices: {
       heaters: Math.max(1, pumps),
       tanks: all.reduce((sum, { offices }, i) => sum + (sorts.indexOf(sorts[i]) === i ? offices.tanks : 0), 0),
+      ...(all.some(({ offices }) => offices.backup) && { backup: true }),
       ...(beyond && { beyond })
     }
   }
@@ -114,13 +122,23 @@ export function beyondWords(machines: Machines | undefined) {
     .join(' ')
 }
 /** The name of the machines of offices in the picture. */
-export function makerOfOffices({ heating: [heating, other], offices: { heaters = 1, tanks } }: OfficeMachines) {
-  const [water, inEnglish] = tanks > 1 ? [' et ballons', ' and tanks'] : tanks ? [' et ballon', ' and tank'] : ['', '']
+export function makerOfOffices({
+  heating: [heating, other],
+  water: waterFrom,
+  offices: { heaters = 1, tanks, backup }
+}: OfficeMachines) {
+  const ownHeater = waterFrom.includes('ELECTRIC_WITHOUT_TANK') ? [' et chauffe-eau', ' and water heater'] : ['', ''],
+    [water, inEnglish] = tanks > 1 ? [' et ballons', ' and tanks'] : tanks ? [' et ballon', ' and tank'] : ownHeater
   // Groups can have different machines.
   if (other) return L(`Chauffage${water}`, `Heating${inEnglish}`)
   if (heating === 'BOILER') return L(`Chaudière gaz${water}`, `Gas boiler${inEnglish}`)
   if (heating === 'WOOD_BOILER') return L(`Chaudière bois${water}`, `Wood boiler${inEnglish}`)
   if (heating === 'HEAT_NETWORK') return L(`Échangeur${water}`, `Heat exchanger${inEnglish}`)
+  // The picture counts the heat of the electric heater with that of the heat pump, and with that of the hot water.
+  if (heating === 'HEAT_PUMP' && backup)
+    return water
+      ? L(`Pompe, appoint${water}`, `Heat pump, backup${inEnglish}`)
+      : L('Pompe à chaleur et appoint', 'Heat pump and backup')
   if (heating === 'HEAT_PUMP')
     return heaters > 1
       ? L(`Pompes à chaleur${water}`, `Heat pumps${inEnglish}`)

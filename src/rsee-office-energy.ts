@@ -17,8 +17,10 @@ import { officeMachineOf } from './rsee-office-machine.js'
 import { liftsOfOffices } from './rsee-lifts.js'
 import { officeCircuitsOf, roomsOfUnits } from './rsee-office-circuits.js'
 import { networkOf, type NoteOfPlant } from './rsee-office-network.js'
+import { heatersWithoutTank } from './rsee-office-water.js'
 import { panelsOf } from './rsee-panels.js'
 import type { Records } from './rsee-records.js'
+import { generationsBehindTaps } from './rsee-tanks.js'
 import type { XmlNode } from './rsee-xml.js'
 
 const restarts = ['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'OPTIMIZER'] as const
@@ -69,7 +71,9 @@ const behindRooms = (records: Records) => new Set(emittersOf(records).map(item =
 /** Nothing may stand in the file that is not calculated: generators without rooms could heat something else, such as the water of the tanks. The other groups of the zone have their own import. */
 function isAll(records: Records, generations: readonly XmlNode[]) {
   const ofOthers = records.others().flatMap(other => [...behindRooms(other)])
-  return allOf(records).every(item => generations.includes(item) || ofOthers.includes(item) || !records.any(item, 'Generateur_Collection'))
+  // Electric heaters without a tank for the taps are hot water alone, which is read by itself (AMB-681).
+  const behindTaps = [records, ...records.others()].flatMap(own => generationsBehindTaps({ records: own })), isForTaps = (item: XmlNode) => heatersWithoutTank(records, item) !== undefined && behindTaps.includes(records.number(item, 'Index'))
+  return allOf(records).every(item => generations.includes(item) || ofOthers.includes(item) || !records.any(item, 'Generateur_Collection') || isForTaps(item))
 }
 /** AMB-492: the heating of a group whose generation also heats other groups. Only electric heaters are shared, and only where each group keeps its own season (Idraccord_Reseau_Gen 0, Eq. 841). */
 function amongGroups(records: Records, found: Heating, generations: readonly XmlNode[]): Heating | undefined {

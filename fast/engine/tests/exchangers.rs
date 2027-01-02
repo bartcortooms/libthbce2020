@@ -118,3 +118,23 @@ fn stronger_ventilation_at_night() {
     near(cold.fresh, 12.0, 1e-12);
     near(cold.warmed, -20.0, 1e-12);
 }
+
+/// Two sets of ducts in one group of 20 °C, 0 °C outdoors and around them, each with 50 m³/h on both sides. The first loses 10 W/K on each side and is tight. The second loses no heat and draws in, or lets out, 10 m³/h outdoors (Eqs. 469, 470, 472 and 562). The exchanger of 0.8 and the fans add nothing else.
+/// - The first keeps exp(-10 / (1006 · 1.2 · 50 / 3600)) = 0.550779 of the difference, so its stale air is 11.0156 °C. That of the second is 50 · 20 / 60 = 16.6667 °C. By 50 and 60 m³/h they are 14.0980 °C in the unit, and the fresh air is 11.2784 °C.
+/// - It enters at 6.2119 and at 11.2784 °C. By the weight of each in air of those temperatures that is 8.7224 °C.
+///
+/// As one duct of 10 W/K and 10 m³/h they would bring air of 8.4577 °C.
+#[test]
+fn two_sets_of_ducts_in_one_group() {
+    let side = |leak: f64| Side { flows: [50.0; 2], leaks: [leak; 2], leak, ..Side::default() };
+    let set = |h: f64, leak: f64| Served { group: 0, extract: side(leak), supply: side(leak), h_extract: h, h_supply: h, rho: 1.2, most: 50.0, blown: 0.0, heats: false, cools: false };
+    let one = Served { extract: Side { flows: [100.0; 2], ..side(10.0) }, supply: Side { flows: [100.0; 2], ..side(10.0) }, ..set(10.0, 10.0) };
+    let unit = Unit { fans: [[0.0; 2]; 2], fans_extra: [0.0; 2], b_et: 1.0, exchanger: AirExchanger { efficiency: 0.8, coldest: -10.0, coil: false, bypass: None }, treatment: Treatment::default() };
+    let rooms = [Before { theta_i: 20.0, omega: 0.0, operative: 20.0, cooling_season: false, cooled: false, cools: false, restarts: false, dry: false }];
+    let air = Air { t_e: 0.0, we: 0.0, theta_cw: 10.0, t_sky: -10.0, wind: 0.0 };
+    for (groups, enters) in [(vec![set(10.0, 0.0), set(0.0, 10.0)], 8.722371265925084), (vec![one], 8.457699458388792)] {
+        let mut moved = [Moved::default()];
+        AirSystem { groups, extra: None, unit: Some(unit), handler: None }.hour(&Rules::default(), &air, 12, true, true, &rooms, &mut moved);
+        near(moved[0].t_souffle, enters, 1e-9);
+    }
+}

@@ -47,13 +47,18 @@ export function systemsOfFlats(system, group = { place: 0, homes: 1 }) {
 
 /** Table 57. */
 const REDUCTION = { NONE: 1, PRESENCE: 0.9, COUNT_OR_CO2: 0.8 }
-/** The project gives the area of all ducts of a side together, so each terminal gets its part by flow. */
+/** The project gives the area of all ducts of a set together, so each terminal gets its part by flow. */
 function sideOf({ terminals, ducts }, recirculates = false) {
   const byFlow = ducts.areaM2 === 'DEFAULT', share = ducts.shareInHeatedVolume === 'DEFAULT' ? 0.75 : ducts.shareInHeatedVolume
   const all = terminals.reduce((sum, { flowInUse }) => sum + flowInUse, 0)
   // The engine gives those with more air against heat than in use the area of Eqs. 760 and 761 by itself.
   const area = ({ flowInUse, extraFlow = 0 }) => byFlow ? 0.05 * Math.max(extraFlow, flowInUse) : all === 0 ? ducts.areaM2 / terminals.length : ducts.areaM2 * flowInUse / all
   return [DUCTS.indexOf(ducts.leakageClass), 1, share, ...list(terminals.map(terminal => [terminal.flowInUse, ...(recirculates ? [terminal.freshFlowInUse ?? terminal.flowInUse] : []), terminal.flowWhenEmpty, recirculates ? 1 : factorOf(REDUCTION, terminal.control), factorOf(EXCESS, terminal.excess), terminal.extraFlow ?? 0, area(terminal)]))]
+}
+/** A group stands in a system once for each set of ducts, and the engine wants those behind each other. The sets of the two sides have nothing to do with one another, so the first of one goes with the first of the other, and a side without more has an empty list. */
+function setsOf({ extract, supply }, place, recirculates) {
+  const [out, into] = [extract, supply].map(lib.setsOfDucts), nothing = { ...extract, terminals: [] }
+  return Array.from({ length: Math.max(out.length, into.length) }, (_, k) => [place, ...sideOf(out[k] ?? nothing, recirculates), ...sideOf(into[k] ?? nothing, recirculates), extract.ducts.resistanceM2KPerW, supply.ducts.resistanceM2KPerW])
 }
 const WHEN = ['SUMMER_NIGHTS', 'NIGHTS', 'SUMMER', 'ALWAYS']
 const settingsOf = ({ startHour, endHour, startsAboveC, stopsBelowC, smallestDifferenceK, outdoorAboveC }) => [startHour, endHour, startsAboveC, stopsBelowC, smallestDifferenceK, outdoorAboveC]
@@ -77,7 +82,7 @@ function unitOf(served, { inCep }) {
   const { fans, exchanger, extraVentilation, frostProtection: frost } = unit, bypass = exchanger.bypass ?? 'NONE', pair = name => [fans.extract[name] ?? 0, fans.supply[name] ?? 0]
   refuse(unit.sharedAs !== undefined && served.length === 1, 'VENTILATION', 'a unit for several groups, in a study of one')
   const { recirculation: again, preheating: warm, precooling: cold } = unit, recirculates = again !== undefined, atFresh = ['extract', 'supply'].map(side => fans[side].freshInUseW ?? fans[side].inUseW)
-  return [recirculates ? kindOf(again) : 1, 0, ...extraOf(extraVentilation), ...list(served.map(([place, { supply, extract }]) => [place, ...sideOf(extract, recirculates), ...sideOf(supply, recirculates), extract.ducts.resistanceM2KPerW, supply.ducts.resistanceM2KPerW])),
+  return [recirculates ? kindOf(again) : 1, 0, ...extraOf(extraVentilation), ...list(served.flatMap(([place, sides]) => setsOf(sides, place, recirculates))),
     ...(recirculates ? [...pair('inUseW'), ...atFresh, ...pair('whenEmptyW')] : [...pair('whenEmptyW'), ...pair('inUseW')]), ...pair('extraW'), unit.ductAmbientReductionFactor, ...(exchanger === 'NONE' ? [0, 2] : [exchanger.efficiency, PROVEN.indexOf(exchanger.efficiencyStatus)]),
     frost?.staleAirAboveC ?? (exchanger === 'NONE' ? 0 : exchanger.frostLimitC ?? lib.usualFrostLimitC(exchanger)), frost === undefined ? 0 : 1,
     ...(bypass === 'NONE' ? [0] : [1, bypass.heatingSeason.outdoorAboveC, bypass.heatingSeason.indoorAboveC, bypass.restOfYear.outdoorAboveC, bypass.restOfYear.indoorAboveC]),
@@ -107,7 +112,7 @@ export function systemsOfOffices(ventilations, { inCep = false, before = 0 } = {
     found.push(...ventilation.extractOnly.map(side => ({ side, place })))
     return own
   })
-  return { units: units.map(own => own.map(k => before + k)), systems: found.map(({ served, side, place }) => served ? unitOf(served, { inCep }) : [0, 0, 0, 1, place, ...sideOf(side)]), electricity: found.map(electricityOf),
+  return { units: units.map(own => own.map(k => before + k)), systems: found.map(({ served, side, place }) => served ? unitOf(served, { inCep }) : [0, 0, 0, ...list(lib.setsOfDucts(side).map(set => [place, ...sideOf(set)]))]), electricity: found.map(electricityOf),
     onWater: units.map(own => own.map(k => servedBy(false, found[k].served[0][1], before + k))), electric: found.flatMap(({ served }, k) => served ? servedBy(true, served[0][1], before + k) ?? [] : []),
     wet: found.flatMap(({ served }, k) => served ? waterIn(served[0][1], before + k) : []) }
 }

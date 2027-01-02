@@ -32,10 +32,11 @@ export function crossedAsEntered(building, indicator, profile) {
 /** The ids of the rules that a study asks for in place of the published ones. */
 export function rulesOf({ building, bbio }) {
   const ids = rulesOfProfile('bbio', bbio.comparisonProfile, supported)
-  // The library keeps this one for homes, in which it was found.
-  const keptOut = ['COOLING_START_THRESHOLD']
-  return building?.zones.some(({ usage }) => lib.hasRooms(usage)) ? [...ids.filter(id => !keptOut.includes(id)), ...rulesOfRooms(building, namesOf('bbio', bbio.comparisonProfile))] : ids
+  return building?.zones.some(({ usage }) => lib.hasRooms(usage)) ? [...withCoolingStart(ids, building), ...rulesOfRooms(building, namesOf('bbio', bbio.comparisonProfile))] : ids
 }
+/** The engine has the first day of cooling as two rules: one for homes, and one for offices and higher education. The other uses keep the text (AMB-590). Without a `building` the rules are those of homes. */
+export const withCoolingStart = (ids, { zones } = { zones: [{}] }) => ids.flatMap(id => id !== 'COOLING_START_THRESHOLD' ? [id]
+  : [...(zones.some(({ usage }) => !lib.hasRooms(usage)) ? [id] : []), ...(zones.some(({ usage }) => lib.hasRooms(usage) && lib.isCoolingStartCompared(usage)) ? [id + '_IN_OFFICES_AND_UNIVERSITIES'] : [])])
 const has500Lux = ({ usage, groups }) => {
   const old = usage === OFFICES ? groups.filter(({ roomLighting }) => roomLighting.edition !== 'FROM_MAY_2026') : []
   refuse(old.length > 0 && old.length < groups.length, 'RULE', 'offices with rooms of two editions of the text')

@@ -16,6 +16,7 @@ export type { OfficeBoiler, OfficeBoilerHeating, OfficeBoilerTank, OfficeWaterFr
 export type { OfficeAirWaterMachine, OfficeFloorCooling, OfficeMachineTank } from './method/simulation/office-one-machine.js'
 export type { OfficePanelsEnergy } from './office-energy.js'
 export type { OfficeEquipment, OfficeHeatedFloor, OfficeHeatingEmitter } from './method/simulation/office-dh.js'
+export type { OfficeElectricWithoutTank } from './method/simulation/office-electric-water.js'
 export type { AssumedOfficeHotWater, OfficeElectricTanks, OfficeHotWater, OfficeHotWaterPipes } from './method/simulation/office-hot-water.js'
 export type { OfficeCeilingFan } from './method/simulation/office-ceiling-fans.js'
 export type { WinterHumidifier } from './method/core/ventilation/winter-humidifier.js'

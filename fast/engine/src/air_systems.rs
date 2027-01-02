@@ -413,7 +413,7 @@ pub fn fans_of_homes(normal: [f64; 2], high: [f64; 2], switched: f64) -> [f64; 2
     [0, 1].map(|k| ((168.0 - switched) * normal[k] + switched * high[k]) / 168.0)
 }
 
-/// What a system does in one group.
+/// What a system does in one group, or with one set of its ducts there: a group with several has one of these for each, side by side (reading several-ducts-in-a-group of `stale-air-of-an-air-unit`).
 #[derive(Clone, Copy, Debug)]
 pub struct Served {
     /// Place of the group in its zone.
@@ -428,7 +428,7 @@ pub struct Served {
     /// Sum of the highest flows of its inlets without stronger ventilation, and the flow of this hour, m³/h: the share of the group in the pipes to the coils (Eqs. 941 to 948, pp. 615 and 616).
     pub most: f64,
     pub blown: f64,
-    /// The coils of this unit heat its rooms, and cool them.
+    /// The coils of this unit heat its rooms, and cool them. Only in the first set of ducts of a group.
     pub heats: bool,
     pub cools: bool,
 }

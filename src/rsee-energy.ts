@@ -13,7 +13,7 @@ import { Ledger } from './rsee-account.js'
 import { supplyBeforeYear, leavesOutWinter } from './rsee-balanced.js'
 import { panelsOf } from './rsee-panels.js'
 import type { BuildingPhotovoltaicInstallation } from './method/core/generation/photovoltaic-field.js'
-import { carParksOf } from './rsee-car-park.js'
+import { assumedOfCarParks, carParksOf, isVentilated } from './rsee-car-park.js'
 import { liftsOf } from './rsee-lifts.js'
 import type { CarParkInstallation } from './method/core/car-park.js'
 import { prepareLifts, type LiftInstallation, type LiftZone } from './method/core/lifts.js'
@@ -283,8 +283,7 @@ function sharedCarParks({ records, mapped, approximated, blockers }: Reading): C
   if (found === 'NONE') return undefined
   if (typeof found === 'string') return void blockers.add(found)
   mapped.add('CAR_PARK')
-  if (found.parks.some(detectedForPartOfTheDay)) approximated.add('CAR_PARK_DETECTION')
-  if (ventilated(found)) approximated.add('CAR_PARK_VENTILATION')
+  for (const code of assumedOfCarParks(found)) approximated.add(code)
   return found
 }
 /** All of them for one zone. What is in the way is named. */
@@ -293,10 +292,6 @@ function sharedParts(reading: Reading, zones: EnergyPlace['zones'], zone: Zone):
   const panels = panelsOf(reading, [...zones.values()].reduce((sum, { dwellingInfo }) => sum + (dwellingInfo?.numberOfDwellings ?? 1), 0))
   return { ...(carParks ? { carParks } : {}), ...(lifts ? { lifts } : {}), ...(panels && panels !== 'NONE' ? { panels } : {}) }
 }
-/** The whole day is the one entry which every reading of the hours gives the same meaning. */
-const detectedForPartOfTheDay = ({ lighting: { presenceDetection: hours } }: CarParkInstallation['parks'][number]) =>
-  hours !== 'NONE' && [hours.weekdays, hours.weekend].some(ranges => !ranges.some(([start, end]) => start === 0 && end === 24))
-const ventilated = ({ parks }: CarParkInstallation) => parks.some(park => park.ventilation !== 'NONE')
 
 /** The edition of the regulation, when a study file is enough for it. */
 function editionOf(written: string | undefined, given: string | undefined, blockers: Lines) {
@@ -330,7 +325,7 @@ function houseOf(study: SummerStudy, programme: { kind: string, connection: stri
     bayOpenings: dh.bayOpenings === 'NONE' ? 'NONE' : Object.fromEntries(Object.entries(dh.bayOpenings).filter(([key]) => key !== 'initialTemperatureOnlyRatios')),
     heatingProgramming: { kind: programme.kind, exteriorBaseTemperature: { kind: 'SOURCE_DEPARTMENT_ALTITUDE' } },
     heatingScenarioTail: { selectors: [0, 0, 0, 0, 0, 1], provenance: { source: 'Conventional schedule after the end of the year', id: id + '-tail' } },
-    installedUses: { parkingLighting: carParks ? 'CAR_PARK' : 'NONE', commonAreaLighting: study.building.zones[0]!.usage === 2 ? 'HALLS_AND_STAIRS' : 'NONE', parkingVentilation: carParks && ventilated(carParks) ? 'CAR_PARK' : 'NONE', ...(carParks ? { carParks } : {}), occupantMobility: lifts ? 'LIFTS' : 'NONE', ...(lifts ? { lifts } : {}), ecsCirculation: 'NONE', electricalStorage: 'NONE' },
+    installedUses: { parkingLighting: carParks ? 'CAR_PARK' : 'NONE', commonAreaLighting: study.building.zones[0]!.usage === 2 ? 'HALLS_AND_STAIRS' : 'NONE', parkingVentilation: carParks && isVentilated(carParks) ? 'CAR_PARK' : 'NONE', ...(carParks ? { carParks } : {}), occupantMobility: lifts ? 'LIFTS' : 'NONE', ...(lifts ? { lifts } : {}), ecsCirculation: 'NONE', electricalStorage: 'NONE' },
     initialCheckpoint: { kind: 'CALLER_AUTHORED_START', origin: { id: id + '-start', description: 'Importer default: 19 °C indoors, 18 °C in the mass, with the windows closed (AMB-034)' }, seasonHistory: [],
       state: { configurationId, buildingId, groupId, endHour: 0, thermal: roomsAtStart, humidity: 0.006, operativeTemperature: 292.15,
         openingStates: bayIds.map(bayId => ({ groupId, bayId, endHour: 0, interval: { lower: 0, upper: 0 } })),

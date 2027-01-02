@@ -3,9 +3,10 @@
 mod common;
 use common::near;
 use thbce::generation::*;
+use thbce::heat_pump::{LimitKind, Machine, PartLoad, Table, UseLimits};
 use thbce::flat_building_dh::SharedPipes;
 use thbce::pipes::*;
-use thbce::plant::Place;
+use thbce::plant::{Place, PumpUse};
 use thbce::rules::Rules;
 use thbce::seasons::Calc;
 
@@ -84,5 +85,55 @@ fn two_loops_on_one_tank() {
         near(y.cold, flows[0], 1e-12);
         near(y.back, flows[1], 1e-12);
         near(y.returns, returns, 1e-12);
+    }
+}
+
+/// A heat pump of 3 kW with a COP of 3 and an electric heater of 2 kW behind it, for two groups (`demand-on-one-of-several-heaters` and `heat-of-several-heaters`, pp. 676 to 681). What both cannot give is asked again. In a restart the heater rests (p. 670).
+#[test]
+fn an_electric_heater_behind_a_heat_pump() {
+    let pump = PumpUse {
+        table: Table::of(Machine::HeatingWater, &[3.0; 25], &[3.0; 25]).unwrap(), part: PartLoad { w_aux: 0.0, d_fou0: 1e12, lr: 0.3, ccp: 1.0 },
+        limits: UseLimits { kind: LimitKind::None, cools: false, amont: 0.0, aval: 0.0 }, duct_fan: 0.0,
+    };
+    let mut g = generation(vec![SharedNet { pipes: SharedPipes { inside: 0.0, ..net(&[0, 1]).pipes }, ..net(&[]) }], 2000.0);
+    g.heaters.insert(0, (Heater::Pump(pump, None), 9000.0));
+    for (rules, calc) in [(Rules::default(), Calc::ThC), (Rules::default(), Calc::ThD), (with("heat-of-several-heaters.only-heater-in-a-restart", "not-for-a-single-heater"), Calc::ThC)] {
+        let mut r = Running::new(&rules, calc, &g, &[pipes(), pipes()], &[]);
+        let mut given = 0.0;
+        // Wh that each group asks, whether the heating starts again, and by hand what the two give.
+        for (hour, (asks, restart, by_pump, by_heater)) in [
+            ([7000.0, 5000.0], false, 9000.0, 2000.0), // 1000 are missing
+            ([500.0, 0.0], false, 1500.0, 0.0),
+            ([7000.0, 3500.0], false, 9000.0, 1500.0),
+            ([7000.0, 5000.0], true, 9000.0, 0.0), // 3000 are missing
+            ([4000.0, 3000.0], false, 9000.0, 1000.0),
+            ([4000.0, 3000.0], true, 7000.0, 0.0),
+        ].into_iter().enumerate() {
+            let nets = asks.map(|q| Water { runs: true, q_eff: 0.3, departure: 45.0, ret: 35.0, mod_losses: 1.0, mod_pump: 1.0, q, ..Default::default() }).to_vec();
+            let y = r.hour(&Asking { nets, season: true, restart, ..Default::default() }, &OUTSIDE, None, &mut []).unwrap();
+            given += by_pump + by_heater;
+            near(y.electricity[0], by_pump / 3.0 + by_heater, 1e-6);
+            near(r.year.heat_given, given, 1e-6);
+            assert_eq!(r.left_over(), hour == 0 || hour == 3);
+        }
+        assert_eq!((r.year.hours_heat_missing, r.year.restarts), (2, 2));
+    }
+}
+
+/// Electric heaters of 1.5 and 1 kW without a tank, which count as one of 2.5 kW, for two groups that ask 1500 and 900 Wh with their pipes, and a loop of 10 W/K around water of 50.5 °C, which loses 305 Wh. They give 2500 Wh, and the 205 Wh that are missing in the next hour with its 305. They lose nothing where they stand.
+#[test]
+fn electric_heaters_without_a_tank() {
+    let taps = Loop { groups: vec![0, 1], kind: LoopKind::Loop, u: 1.0, inside: 10.0, outside: 0.0, b: 1.0, pump: 30.0, stops: false, own_heater: false, modules: None };
+    let g = Generation { place: Place::Inside, heat: None, water: Some((vec![taps], WaterBy::Instant(1500.0 + 1000.0))), in_turn: false, heaters: vec![], ..generation(vec![], 1.0) };
+    for calc in [Calc::ThC, Calc::ThD] {
+        let rules = Rules::default();
+        let mut r = Running::new(&rules, calc, &g, &[], &[53.0]);
+        for (asks, uses) in [(1500.0 + 900.0, 2500.0), (0.0, 205.0 + 305.0), (0.0, 305.0)] {
+            let y = r.hour(&Asking { water: vec![(asks, true)], ..Default::default() }, &OUTSIDE, None, &mut []).unwrap();
+            near(y.electricity[1], uses, 1e-9);
+            assert_eq!((y.electricity[0], y.inside, y.distribution[1]), (0.0, 0.0, 30.0));
+        }
+        assert_eq!(r.year.hours_water_missing, 1);
+        near(r.year.water_given, 2400.0 + 3.0 * 305.0, 1e-9);
     }
 }

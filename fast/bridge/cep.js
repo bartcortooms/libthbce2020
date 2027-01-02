@@ -2,7 +2,7 @@
 // kWh of primary energy. The DH of the house is a part of the Cep, as the lump sum for cooling.
 import * as lib from './library.js'
 import { fansOf } from './fans.js'
-import { blindsIn, complete, hasColdWater, hasNormalWind, inletsOf, namesOf, openedBays, raw, roomsOf, rulesOfProfile } from './layout.js'
+import { blindsIn, complete, hasColdWater, hasNormalWind, inletsOf, namesOf, openedBays, raw, roomsOf, rulesOfProfile, withCoolingStart } from './layout.js'
 import { burnsWood, coolingOf, emitterOf, equipmentOf, onRoomMachine } from './plant.js'
 import { refuse, refuseField, refuseWithUses } from './refusal.js'
 import { supportedCep } from './rules.js'
@@ -38,7 +38,7 @@ function officesOf({ input, prepared, office }) {
 
 /** The ids of the rules that a study asks for in place of the published ones, for the engine. */
 /** The library has one rule for the air around a tank in the Cep. The engine has a second one for a tank that only an electric element heats. */
-export const rulesOfCep = prepared => [...rulesOfProfile('cep', profileOf(prepared), supportedCep).flatMap(id => id === 'TANK_ROOM_20C' ? [id, 'ELECTRIC_TANK_ROOM_20C'] : [id]), ...readingsOf(prepared),
+export const rulesOfCep = prepared => [...withCoolingStart(rulesOfProfile('cep', profileOf(prepared), supportedCep), prepared.building).flatMap(id => id === 'TANK_ROOM_20C' ? [id, 'ELECTRIC_TANK_ROOM_20C'] : [id]), ...readingsOf(prepared),
   ...(rulesHere(prepared).has('STANDBY_OF_COOLING_MODE') ? ['OWN_REST_WHILE_COOLING=closest'] : [])]
 /** AMB-163: with both seasons, a machine that is asked for cold and gives none rests for the heating. */
 /** AMB-300 and AMB-415: the power at rest of a machine that also heats and cools the rooms is that of the hot water only outside both seasons. */

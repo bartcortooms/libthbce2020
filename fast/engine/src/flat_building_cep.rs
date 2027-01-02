@@ -147,7 +147,7 @@
 //!    - what makes the hot water. 0 an electric element in a tank: the tank as `flat_plant::tank` reads it, and W. 1 a tank that the first heater of the list below warms, a boiler or a heat network: the tank and its exchanger
 //!      (lowest zone from 1 to 4, height as a part of the tank, W/K; 6 W/K for each litre is the default). 2 the same with a heat pump as the first heater: the tank, the exchanger, the table for hot water as `flat_plant::table` reads it for outdoor air,
 //!      and the limits of use (0 none, 1 either, 2 both; the two temperatures). 3 a heat pump for hot water alone: the tank, the exchanger, and the machine as `flat_plant::pump_use` reads it. 4 the only heater of the list, a boiler or a heat network, or the second behind a heat pump, warms the water while it is drawn, with
-//!      water of this mean temperature. 5 an electric heater without a tank, W. 6 as 2 for a first heater of kind 4: behind the 6 the same number for what it stands on. 7 as 3 with a source: behind the 7 the three numbers of kind 4 below
+//!      water of this mean temperature. 5 electric heaters without a tank, for any use: W, the sum of all that have no order among them. They lose nothing, and what they cannot give in the hour is asked in the next. 6 as 2 for a first heater of kind 4: behind the 6 the same number for what it stands on. 7 as 3 with a source: behind the 7 the three numbers of kind 4 below
 //!      with its nominal power in W behind them. 8 a number of equal tanks (`Nb_assembl`, pp. 1153, 1159 and 1163): behind the 8 that number, from 1, then 0, 3 or 7 and the numbers of one of them, with its own heater and, with 7, the nominal power of its own machine.
 //!      10 before any of 0 to 3 and 6 to 9: the tank holds heating water, and one plate exchanger beside it makes the hot water for the pipes of the building, sheet 9.12 (pp. 1125 to 1141). Behind the 10: `P_ech_ecs`, kW; `qv_prim_nom`, m³/h; flag: it serves several homes (60 °C in its test, 55 for one);
 //!      flag: the speed of its pump follows the hot water, and then `Mod_min`, 0.3 by default, without effect for a constant speed; W of that pump; flag `Is_retour_boucle_separe`: a loop comes back in the upper half of the tank; `Pw_circ_prim_RB`, W of the pump while it warms the loop. With equal tanks (8) all of this is for one.
@@ -165,7 +165,7 @@
 //!    A generation that heats rooms cannot have the kinds 0 and 5, nor 3 and 7 without such a boiler: they are a generation of their own.
 //! 4. Flag: the heaters start one after the other (`cascade`). 0 all together, each with its part of the nominal power, or one heater alone. It must be 1 with a tank that a heater of the list warms, and with a backup.
 //! 5. The list of its heaters, the first one first. Give equal heaters one by one, or equal boilers as kind 6. Each has `P_ngen`, its nominal power in W, which only counts if they start together or stand on a source of 11, and its kind:
-//!    - 0 electric: W;
+//!    - 0 electric: W. Behind a heat pump, for any use, it is the second of the list with the flag `cascade`: it gives what the heat pump cannot in the hour, and nothing in a restart;
 //!    - 1 a gas boiler (`combustion-boiler`, pp. 695 to 708): kW at full and at part load, two efficiencies in percent of the higher heating value, W lost at rest, W at rest, at full and at part load; 0 to 2 for no fan, a fan and a damper;
 //!    - 2 a heat pump on outdoor air that warms the water of the heating, as `flat_plant::pump_use` reads it: 25 COP, 25 kW absorbed, W at rest, `D_fou0`, `LR`, `Ccp`, and its limits;
 //!    - 3 a heat network (`district-network-substation`, pp. 935 to 940): `type_reseau`, 0 water of low temperature, 1 of high temperature, 2 steam of low pressure, 3 of high pressure; `isolation_secondaire`, 1 to 4;
@@ -613,7 +613,13 @@ pub(crate) fn generation(r: &mut Reader, piped: &[bool], tapped: &[bool], heated
                 WaterBy::OwnPump(tank, x, pump_use(r, Machine::HotWater)?, None)
             }
             4 => WaterBy::Direct(r.num()?),
-            5 => WaterBy::Instant(r.num()?),
+            5 => {
+                let watts = r.num()?;
+                if watts < 0.0 {
+                    return heaters_error("the power of an electric heater for the hot water is below 0");
+                }
+                WaterBy::Instant(watts)
+            }
             6 => {
                 water_from = r.index(7)?;
                 let m = *HOT_WATER_FROM.get(water_from.wrapping_sub(1)).ok_or("CEP-HEATER: hot water from a source needs a number from 1 to 7")?;

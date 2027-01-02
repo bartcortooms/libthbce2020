@@ -233,8 +233,11 @@ export interface PhotovoltaicField {
 }
 export interface BuildingPhotovoltaicInstallation {
   readonly kind: 'BUILDING_PHOTOVOLTAIC';
-  /** J 2026: supported by the building or a structurally continuous element; project/parcel sharing (Eq2525) is not admitted. */
-  readonly attribution: 'BUILDING_SUPPORTED';
+  /**
+   * `BUILDING_SUPPORTED`: on the building or on something built onto it (Annexe II §3.7.2, p. 50). `PROJECT_OF_ONE_BUILDING`: any other panels of a project.
+   * They are shared out by what each building uses, so the only building has them all (Eq. 2525, AMB-682). Those of a project with more buildings are not calculated.
+   */
+  readonly attribution: 'BUILDING_SUPPORTED' | 'PROJECT_OF_ONE_BUILDING';
   /** J 2014: only grid-connected installations. */
   readonly gridConnection: 'GRID_CONNECTED';
   /** J 2014: only installations in the building permit. */
@@ -356,9 +359,9 @@ function structuralIssues(value: unknown): { stray: PhotovoltaicDeclarationError
   if (value.kind !== undefined && value.kind !== 'BUILDING_PHOTOVOLTAIC') {
     scope.push(refuse('.kind', 'INVALID_DECLARATION', 'Declare kind BUILDING_PHOTOVOLTAIC.'));
   }
-  if (value.attribution !== undefined && value.attribution !== 'BUILDING_SUPPORTED') {
+  if (value.attribution !== undefined && value.attribution !== 'BUILDING_SUPPORTED' && value.attribution !== 'PROJECT_OF_ONE_BUILDING') {
     scope.push(refuse('.attribution', 'UNSUPPORTED_SCOPE', 'Only a field « supportée par le bâtiment ou par un élément constructif ayant ' +
-      'une continuité physique structurelle avec le bâtiment » (J 2026) is admitted; project/parcel fields shared by Eq2525 are outside this slice.'));
+      'une continuité physique structurelle avec le bâtiment » (J 2026), or one of a project with this building alone, is admitted; fields that several buildings share by Eq2525 are outside this slice.'));
   }
   if (value.gridConnection !== undefined && value.gridConnection !== 'GRID_CONNECTED') {
     scope.push(refuse('.gridConnection', 'UNSUPPORTED_SCOPE', '« Les installations solaires photovoltaïques indépendantes ne sont pas prises ' +

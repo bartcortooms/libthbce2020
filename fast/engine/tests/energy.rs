@@ -3088,6 +3088,46 @@ fn an_office_with_several_circuits_and_a_tank_on_one_heat_pump() {
     s.rules = was;
 }
 
+/// The heat pump of 3 kW and a COP of 3 with an electric heater of 4 kW behind it, for three groups and the coils of two units, and electric heaters without a tank for their hot water. In an hour with more than 3 kW the heat pump is at full load and the rest is the heater. For the year its electricity is
+/// (3 E - Q) / 2, by E = P + H and Q = 3 P + H with the heat Q and the electricity E. All the hot water that is asked is electricity, also if the heaters are small and give it later.
+#[test]
+fn an_office_with_an_electric_heater_behind_its_heat_pump() {
+    let mut s = site();
+    let units = warm_pipes();
+    let plain = PlainPump { kw: 3.0, cop: 3.0, falls: [0.0; 2], constant: None, rooms: &[3.0], units: &units, water: &[0.0, 1.0, 2.0] };
+    let mut year = |heater: f64, taps: f64| {
+        let v = office_on_a_plain_pump(&mut s, &plain.with_a_heater_behind(heater, taps));
+        let mut a = s.desk.building_cep(s.place, s.rules, &v, &[], true).unwrap();
+        let hours = a.split_off(a.len() - 8760 * (LOOK_BUILDING + 3 * LOOK_GROUP));
+        let of = |k: usize| hours[..8760 * LOOK_BUILDING].chunks(LOOK_BUILDING).map(|h| h[k]).collect::<Vec<_>>();
+        println!("heater of {heater} W, hot water by {taps} W: {:?} {:?}", &a[..11], &a[49..69]);
+        (of(0), of(2), a[49..59].to_vec(), a[59..69].to_vec())
+    };
+    let (alone, with) = (year(0.0, 20_000.0), year(4000.0, 1000.0));
+    let kwh = |x: &[f64]| x.iter().sum::<f64>() / 1000.0;
+    near(3.0 * kwh(&alone.0), alone.2[1], 1e-6);
+    let by_the_heater: f64 = with.0.iter().map(|w| (w - 3000.0).max(0.0)).sum::<f64>() / 1000.0;
+    near(by_the_heater, (3.0 * kwh(&with.0) - with.2[1]) / 2.0, 1e-6);
+    assert!(by_the_heater > 100.0 && with.0.iter().all(|w| *w < 7000.0 + 1e-6));
+    // Fewer hours without enough heat, and hours of a restart in which the heater rests.
+    assert!(with.2[4] < alone.2[4] && with.2[6] > 10.0 && alone.2[6] == 0.0);
+    // Hot water: no hour over 1 kW, hours that owe, and the same for the year.
+    assert!(with.1.iter().all(|w| *w <= 1000.0) && with.3[5] > 0.0 && alone.3[5] == 0.0);
+    near(kwh(&alone.1), alone.3[2], 1e-9);
+    near(kwh(&with.1), with.3[3], 1e-9);
+    near(with.3[3], alone.3[3], 1.0);
+
+    // The rule for the first day of cooling in offices and universities moves it here too, and that for homes does not.
+    let v = office_on_a_plain_pump(&mut s, &plain.with_a_heater_behind(4000.0, 1000.0));
+    let [text, homes, offices] = ["", ",COOLING_START_THRESHOLD", ",COOLING_START_THRESHOLD_IN_OFFICES_AND_UNIVERSITIES"].map(|more| {
+        let rules = s.desk.rules(&format!("specification{more}")).unwrap();
+        s.desk.building_cep(s.place, rules, &v, &[], false).unwrap()
+    });
+    println!("first day of cooling in the energy use of an office: {:?} {:?}", &text[..11], &offices[..11]);
+    assert!(homes == text);
+    assert!(offices[4] != text[4]);
+}
+
 /// Water of a constant 47 °C behind the same machine, whatever the circuits ask for (Eq. 1010, p. 671): its COP falls by 2 % for each kelvin above 42.5 °C, so that it is 3 · 0.91 = 2.73 in every hour. The hot water stays as it was.
 #[test]
 fn an_office_with_water_of_one_temperature() {
@@ -3286,6 +3326,24 @@ fn a_unit_for_a_part_of_the_cold() {
     let [x, y] = [&beside, &alone].map(|h| h.iter().sum::<f64>() / 1000.0);
     println!("kWh to dry the air, beside a unit and alone: {x} {y}, in an hour up to {most} W apart");
     assert!(y > 20.0 && (x - y).abs() < 0.01 * y);
+}
+
+/// The office whose air comes through several sets of ducts in a group, in a unit whose flow follows the need and in one with a constant flow. Two alike are one, also for the heat and the cold that their group needs. With one all outdoors and one nearly all inside less is lost than with one duct that has the mean of both.
+#[test]
+fn an_office_with_two_sets_of_ducts() {
+    let mut s = site();
+    let v = air_unit_office(&mut s, &AirOffice::default());
+    let [[one, alike], [mean, apart]] = [[0.45; 2], [0.0, 0.9]].map(|shares| [false, true].map(|apart| s.run(&common::sets_of_ducts(&v, shares, apart))));
+    println!("sets of ducts: {:?} {:?} {:?} {:?}", &one[..11], &alike[..11], &mean[..11], &apart[..11]);
+    for (x, y) in alike.iter().zip(&one) {
+        near(*x, *y, 1e-8);
+    }
+    assert!(apart[3] < mean[3] && apart[3] > 0.9 * mean[3]);
+    // The sets of a group stand behind each other.
+    let mut wrong = common::sets_of_ducts(&v, [0.45; 2], true);
+    let at = wrong.windows(4).position(|x| x == [12.0, 4.0, 0.0, 1.0]).unwrap() + 2;
+    wrong[at] = 1.0;
+    s.refused(&wrong, "behind each other");
 }
 
 fn office_with_air_units(second: bool, water: bool) {

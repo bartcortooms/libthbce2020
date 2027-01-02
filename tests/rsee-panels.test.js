@@ -72,9 +72,14 @@ describe('the solar panels of a building', () => {
     expect(codes(importRseeEnergy(twoSorts).blockers)).toEqual(['SOLAR_PANEL_VALUES'])
   })
 
-  it('are refused when several buildings share them', () => {
-    const shared = replaced(sharedGas(4), '</Entree_Projet>', '<PV_install_Collection><PV_install><Index>1</Index></PV_install></PV_install_Collection></Entree_Projet>')
-    expect(codes(importRseeEnergy(shared).blockers)).toEqual(['ELECTRICITY_PRODUCTION'])
+  it('are refused when several buildings share them, and are all of the only building of a project', () => {
+    const [own] = /<PV_install_Collection>.*?<\/PV_install_Collection>/s.exec(withPanels(sharedGas(4))), ofProject = replaced(sharedGas(4), '</Entree_Projet>', own + '</Entree_Projet>')
+    // AMB-682: the only building of the project has them all (Eq. 2525).
+    const alone = importRseeEnergy(ofProject), onRoof = imported()
+    expect(codes(alone.blockers)).toEqual([])
+    expect(component(alone.declaration, 'panels').installation).toEqual({ ...component(onRoof.declaration, 'panels').installation, attribution: 'PROJECT_OF_ONE_BUILDING' })
+    expect(codes(importRseeEnergy(replaced(ofProject, '</Batiment_Collection>', '<Batiment><Index>9</Index></Batiment></Batiment_Collection>'), { building: 0 }).blockers)).toEqual(['ELECTRICITY_PRODUCTION'])
+    expect(codes(importRseeEnergy(replaced(withPanels(sharedGas(4)), '</Entree_Projet>', own + '</Entree_Projet>')).blockers)).toEqual(['ELECTRICITY_PRODUCTION'])
   })
 })
 

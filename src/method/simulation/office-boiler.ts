@@ -114,9 +114,9 @@ export function tankOfBoiler({ count, volumeL, loss, maximumTemperatureC, contro
     ...(loss.status === 'DEFAULT' ? { standingLossStatus: 'SOURCE_DEFAULT_OTHER_TANK' } : { standingLossStatus: loss.status, standingLossCoefficient: wattsPerKelvin(loss.wattsPerKelvin) }) } as TankDeclaration;
 }
 
-/** What the taps of the group draw from boilers, or from a tank that other uses also have, in an hour, with the losses of the pipes. `lengthM` is the length of those pipes. */
+/** What the taps of the group draw from boilers, from heaters without a tank or from a tank that other uses also have, in an hour, with the losses of the pipes. `lengthM` is the length of those pipes. */
 export function prepareDrawsFromBoiler({ pipes, taps, needAreaM2 }: Pick<OfficeWaterOfBoiler, 'pipes' | 'taps' | 'needAreaM2'>, { id: groupId, area }: Pick<ThermalGroup, 'id' | 'area'>, generationId: string, lengthM: number, ofUse: WaterOfUse) {
-  if (pipes.outside !== undefined) throw new Error('Pipes outside the heated volume are not calculated for the hot water of a boiler in offices yet.');
+  if (pipes.outside !== undefined) throw new Error('Pipes outside the heated volume are not calculated yet for this hot water of offices, only for electric tanks.');
   const demandOf = prepareOfficeEcsDemand({ kind: 'OFFICE_ECS_EMITTER', emitterId: names.emitterId, groupId, generationId, secondaryNetworkId: names.networkId, servedArea: squareMeters(needAreaM2 ?? area), ...taps, ...ofUse.emitter });
   // §9.7.3 has one calculation for the pipes to the taps, from a tank or from the boiler.
   const network: DhStorageSecondaryDistributionInput = { kind: 'SINGLE_DWELLING_DIRECT_STORAGE_SECONDARY_ECS', groupId, networkId: names.networkId, storageAssemblyId: names.assemblyId, heatedPipeLength: meters(lengthM),

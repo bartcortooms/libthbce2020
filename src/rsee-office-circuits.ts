@@ -6,7 +6,7 @@ import { coolingProgrammeOf, modeOf, modes } from './rsee-air-units.js'
 import { coldWaterOf, commonPipesOf } from './rsee-cooled-floor.js'
 import { constantWaterOf } from './rsee-constant-water.js'
 import { circuitOf, neededC } from './rsee-energy.js'
-import { auxiliariesOf, auxiliariesOfCooling, compressorIn, generationOf, limitsOf, positive, spatialClasses, tanksOf, temporalControlOf, type Reading } from './rsee-equipment.js'
+import { auxiliariesOf, auxiliariesOfCooling, compressorIn, generationOf, heaterName, limitsOf, positive, spatialClasses, tanksOf, temporalControlOf, type Reading } from './rsee-equipment.js'
 import { heatingPerformance } from './rsee-heat-pump.js'
 import { kindOf, powerOf } from './rsee-heaters.js'
 import { named } from './rsee-heating-pump.js'
@@ -22,7 +22,11 @@ type Side = 'Chaud' | 'Froid'
 /** What the readers of the parts add: common pipes by their id, and b of every pipe outside the rooms. */
 interface Plant { readonly reading: Reading, readonly generation: XmlNode, readonly warm: Map<string, OfficeCommonPipes>, readonly cold: Map<string, OfficeCommonPipes>, readonly factors: Set<number | undefined> }
 
-const machineName = 'Generateur_Thermodynamique_Elec_Autre'
+const machineName = 'Generateur_Thermodynamique_Elec_Autre', oneWayName = 'Generateur_Thermodynamique_Elec_NonReversible'
+/** The fields that the record of a machine with one use writes without the end of its mode (AMB-680). */
+const ofOneUse = new Set(['Id_Source_Amont', 'Statut_Donnee', 'Performance', 'Pabs', 'COR', 'Statut_Val_Pivot', 'Val_Cop', 'Val_Pabs', 'Lim_Theta', 'Theta_Max_Av', 'Theta_Min_Am', 'Valeur_Declaree_Defaut', 'Fonctionnement_Compresseur',
+  'Statut_Fonctionnement_Continu', 'LRcontmin', 'CCP_LRcontmin', 'Statut_Taux', 'Taux', 'Typo_Emetteur'])
+const ofHeating = (machine: XmlNode): XmlNode => ({ ...machine, children: machine.children.map(item => ofOneUse.has(item.name) ? { ...item, name: item.name + '_Ch' } : item) })
 const fields = (pipes: { readonly heatedLengthM: number, readonly heatedLinearUWattsPerMK: number, readonly unheatedLengthM: number, readonly unheatedLinearUWattsPerMK: number }) =>
   ({ heatedLengthM: pipes.heatedLengthM, heatedLinearUWattsPerMK: pipes.heatedLinearUWattsPerMK, unheatedLengthM: pipes.unheatedLengthM, unheatedLinearUWattsPerMK: pipes.unheatedLinearUWattsPerMK })
 
@@ -189,23 +193,36 @@ function coolingOf({ reading, generation }: Plant, machine: XmlNode, kind: typeo
   return { restart: programming.kind, machine: { nominalCoolingPowerW: mode.power, performance: { ...performance, ...(meanWaterTemperaturesC ? { meanWaterTemperaturesC } : {}) }, ...auxiliariesOfCooling(reading, machine), ...mode.block } } as unknown as OfficeAirWaterCircuits['cooling']
 }
 
-/** The one record of machines in the generation. The reversible ones have number 1 of Tableau 146. */
-function machineIn(plant: Plant, cooled: boolean): XmlNode | undefined {
-  const { reading: { records }, generation } = plant, [machine, ...others] = records.child(generation, 'Generateur_Collection')?.children ?? []
-  const known = machine?.name === machineName && !others.length && !tanksOf(records, generation).length && records.number(machine, 'Sys_Thermo') === 1
-  return known && isOnOutdoorAir(plant, machine, cooled ? ['_Ch', '_Fr'] : ['_Ch']) ? machine : undefined
+/** W of the electric heaters that the cascade calls after the machines, or undefined when the other record is anything else (AMB-680). */
+function backupOf({ reading: { records }, generation }: Plant, machine: XmlNode, heater: XmlNode): number | undefined {
+  const count = records.number(heater, 'Rdim'), power = records.number(heater, 'Pmax'), first = records.number(machine, 'Idpriorite_Ch'), own = records.number(heater, 'Idpriorite_Ch')
+  const isBehind = records.number(generation, 'Type_Priorite') === 2 && positive(first) && positive(own) && own > first
+  return heater.name === heaterName && records.number(heater, 'Id_Fou_Gen') === 1 && isBehind && positive(count) && Number.isInteger(count) && positive(power) ? 1000 * count * power : undefined
+}
+/** A machine on outdoor air that warms water: number 1 of Tableau 146 for the reversible ones, and of Tableau 145 for a machine with one use, which is then heating. Its fields get the names of the others. */
+function onOutdoorAirAndWater(records: Reading['records'], machine: XmlNode | undefined, cooled: boolean): XmlNode | undefined {
+  if (machine?.name === machineName) return records.number(machine, 'Sys_Thermo') === 1 ? machine : undefined
+  const heats = machine?.name === oneWayName && !cooled && records.number(machine, 'Id_FouGen_Mod') === 1 && records.number(machine, 'Sys_Thermo_Ch') === 1
+  return heats ? ofHeating(machine) : undefined
+}
+/** The one record of machines in the generation, with the electric heaters behind it. */
+function machineIn(plant: Plant, cooled: boolean): { readonly machine: XmlNode, readonly backup?: { readonly nominalPowerW: number } } | undefined {
+  const { reading: { records }, generation } = plant, [first, second, ...others] = records.child(generation, 'Generateur_Collection')?.children ?? [], machine = onOutdoorAirAndWater(records, first, cooled)
+  if (!machine || others.length || tanksOf(records, generation).length || !isOnOutdoorAir(plant, machine, cooled ? ['_Ch', '_Fr'] : ['_Ch'])) return undefined
+  const nominalPowerW = second && !cooled ? backupOf(plant, machine, second) : undefined
+  return second ? nominalPowerW === undefined ? undefined : { machine, backup: { nominalPowerW } } : { machine }
 }
 /** The machines, which are all alike. */
-function machinesOf(plant: Plant, cooled: boolean): Pick<OfficeAirWaterCircuits, 'machine' | 'cooling'> | undefined {
-  const { reading } = plant, { records } = reading, machine = machineIn(plant, cooled), count = records.number(machine, 'Rdim')
+function machinesOf(plant: Plant, cooled: boolean): Pick<OfficeAirWaterCircuits, 'machine' | 'cooling' | 'backup'> | undefined {
+  const { reading } = plant, { records } = reading, { machine, backup } = machineIn(plant, cooled) ?? {}, count = records.number(machine, 'Rdim')
   if (!machine || !positive(count) || !Number.isInteger(count)) return undefined
   const written = named(machine), heating = heatingPerformance(records, written), idleRatio = auxiliariesOf(reading, machine, '_Ch'), compressor = compressorIn(records, machine, '_Ch', 'Valeur_Declaree_Defaut_Ch'), limits = limitsOf(records, written, '_Ch')
   const cooling = cooled ? coolingOf(plant, machine) : undefined
   if (!heating || !idleRatio || !compressor || !limits || (cooled && !cooling)) return undefined
-  return { machine: { identicalMachines: count, idleRatio, compressor, limits, ...heating } as unknown as OfficeAirWaterCircuits['machine'], ...(cooling && { cooling }) }
+  return { machine: { identicalMachines: count, idleRatio, compressor, limits, ...heating } as unknown as OfficeAirWaterCircuits['machine'], ...(backup && { backup }), ...(cooling && { cooling }) }
 }
 
-type Made = Pick<OfficeAirWaterCircuits, 'machine' | 'cooling'> & { readonly hotWater?: OfficeMachineTank }
+type Made = Pick<OfficeAirWaterCircuits, 'machine' | 'cooling' | 'backup'> & { readonly hotWater?: OfficeMachineTank }
 /** The same for machines that warm a tank, with that tank. The taps of no other group are behind it. */
 function machinesWithTank(plant: Plant, cooled: boolean, note: NoteOfPlant): Made | undefined {
   const { reading, generation } = plant, { records } = reading, found = plantWithTank(records, generation, cooled)

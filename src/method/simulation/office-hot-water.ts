@@ -1,6 +1,6 @@
 /**
- * Hot water of one group of offices or teaching from electric tanks in the rooms: the energy that they use, and the heat that they and their pipes give to the rooms.
- * The tank of a machine that also heats the rooms is in office-one-machine.ts.
+ * Hot water of one group of offices or teaching from electric tanks in the rooms, or from what the other files calculate: the energy that they use, and the heat that they and their pipes give to the rooms.
+ * The tank of a machine that also heats the rooms is in office-one-machine.ts, and electric heaters without a tank are in office-electric-water.ts.
  * @source ✅ Annexe III §9.5 to §9.10 (pp. 1045 to 1156) and §11.1, with the sheet for buildings without hot water, §9.24 (p. 1294).
  * The tank is that of homes. What differs is the need per m², the timetable, the part for showers and the number of cold plugs.
  * Several tanks that are the same share the area and the pipes, so one is calculated for its part and counted as many times (Eq. 1952). See AMB-396 and AMB-397.
@@ -18,6 +18,7 @@ import { askTogether, nameOf, partOf, type AmongGroups, type AskOfGroup, type Pl
 import type { OfficeHeating } from './office-heating.js';
 import type { RoomSeasons } from '../core/thermal-model/tank-place.js';
 import { isOfBoiler, prepareOfficeBoilers, prepareWaterOfBoiler, type OfficeWaterOfBoiler, type PreparedOfficeBoilers } from './office-boiler.js';
+import { prepareElectricWithoutTank, type OfficeElectricWithoutTank } from './office-electric-water.js';
 import { prepareMachineTank, type MachineWithTank, type OfficeMachineTank } from './office-one-machine.js';
 import { prepareElectricTankHour, type DhDirectJouleTankCheckpoint, type ElectricTankSystem } from './dh-direct-joule-tank-hour.js';
 
@@ -73,7 +74,7 @@ export interface OfficeElectricTanks {
   /** The m² that the project counts for its need of hot water (`Nu` of Tableau 277). Omit for the useful area. */
   readonly needAreaM2?: number;
 }
-export type OfficeHotWater = AssumedOfficeHotWater | OfficeElectricTanks | OfficeMachineTank | OfficeWaterOfBoiler;
+export type OfficeHotWater = AssumedOfficeHotWater | OfficeElectricTanks | OfficeElectricWithoutTank | OfficeMachineTank | OfficeWaterOfBoiler;
 /** The project has no hot water, so the text assumes some (AMB-397). Our hypothesis NO_ASSUMED_HOT_WATER leaves it out. */
 export const isAssumed = ({ kind }: OfficeHotWater): boolean => kind === 'NONE_IN_THE_PROJECT';
 
@@ -99,7 +100,7 @@ export function assumedOfficeTanks(areaM2: number, storeyAreasM2?: readonly numb
 }
 
 export interface OfficeHotWaterState { readonly tank: DhDirectJouleTankCheckpoint | IndirectHpStorageCheckpoint | undefined; readonly recovered: DhRecoveredWaterHeat;
-  /** Behind a boiler: whether water left the taps in the hour, and what it could not give, without a tank. */
+  /** Behind a boiler, or heaters without a tank: whether water left the taps in the hour, and what it could not give, without a tank. */
   readonly drew?: boolean; readonly owedWh?: number }
 export interface OfficeHotWaterHour {
   /** Heat in the water at the taps, Wh (Eq. 1693). */
@@ -174,7 +175,7 @@ export function makersOfHotWater(heating: OfficeHeating | undefined): MachineWit
 }
 
 function requireKind(declared: OfficeHotWater, usage: UsageType): asserts declared is AssumedOfficeHotWater | OfficeElectricTanks {
-  if (declared?.kind !== 'NONE_IN_THE_PROJECT' && declared?.kind !== 'ELECTRIC_TANKS') throw new Error("Hot water of offices is 'NONE_IN_THE_PROJECT', 'ELECTRIC_TANKS', 'TANK_OF_THE_MACHINE', 'FROM_THE_BOILER' or 'TANK_OF_THE_BOILER'.");
+  if (declared?.kind !== 'NONE_IN_THE_PROJECT' && declared?.kind !== 'ELECTRIC_TANKS') throw new Error("Hot water of offices is 'NONE_IN_THE_PROJECT', 'ELECTRIC_TANKS', 'ELECTRIC_WITHOUT_TANK', 'TANK_OF_THE_MACHINE', 'FROM_THE_BOILER' or 'TANK_OF_THE_BOILER'.");
   if (declared.kind === 'NONE_IN_THE_PROJECT' && !assumesHeaters(usage)) throw new Error('Annexe III assumes no hot water for a restaurant, a school canteen, a sports hall, a crèche, changing rooms, a hotel or a health establishment without any (§9.24.2, p. 1294). Declare what makes its hot water.');
 }
 
@@ -190,7 +191,13 @@ export function prepareOfficeHotWater(declared: OfficeHotWater, group: Pick<Ther
     if (machines === undefined) throw new Error("A 'TANK_OF_THE_MACHINE' needs that machine: give officeEquipment.heating of the kind 'AIR_TO_WATER', or of the kind 'AIR_TO_WATER_CIRCUITS' with machine.hotWater.");
     return prepareMachineTank(declared, machines, group, lengthOf(declared.pipes, group.area, usage), ofUse);
   }
+  if (declared?.kind === 'ELECTRIC_WITHOUT_TANK') return prepareElectricWithoutTank(declared, group, lengthOf(declared.pipes, group.area, usage), ofUse);
   requireKind(declared, usage);
+  return prepareElectricTanks(declared, group, mode, usage, among, room20C, ofUse);
+}
+
+/** Electric tanks: those of the project, or those that the text assumes. */
+function prepareElectricTanks(declared: AssumedOfficeHotWater | OfficeElectricTanks, group: Pick<ThermalGroup, 'id' | 'area'>, mode: 'TH_C' | 'TH_D', usage: UsageType, among: AmongGroups | undefined, room20C: boolean, ofUse: WaterOfUse): PreparedOfficeHotWater {
   const tanks = tanksOf(declared, group.area, among), name = nameOf(tanks.sharedAs, 'officeEquipment.hotWater');
   const { count, pipes, taps, outsideBufferFactor: b, needAreaM2 = group.area } = tanks;
   if (!Number.isSafeInteger(count) || count < 1) throw new Error('Declare how many electric tanks there are.');

@@ -6,6 +6,7 @@ import { orientationToRepositoryAzimuth } from '../../dist/method/core/solar/ori
 import { hasLargeRoom } from '../../dist/method/core/lighting/room-lighting.js'
 import { isSportsUse, Orientation, peopleSleepIn, UsageType } from '../../dist/method/core/building/types.js'
 import { resolveDhGroupInertia } from '../../dist/method/core/thermal-model/dh-inertia.js'
+import { isCoolingStartCompared } from '../../dist/method/simulation/bbio-comparison.js'
 import { hasSummer } from '../../dist/method/core/internal-gains/use-scenarios.js'
 import { isAlwaysCrossed } from '../../dist/method/core/ventilation/surventilation-traversance.js'
 import { unitsOf } from '../../dist/method/core/ventilation/office-ventilation.js'
@@ -367,13 +368,6 @@ const towardsUnheated = ({ building: { zones } }: Ruled) =>
     )
   )
 type Surface = Pick<Building['envelope']['walls'][number], 'declaredEffectiveBoundary' | 'opaqueSolar'>
-/** Plants on a wall or roof, which then keeps the solar factors of the text. */
-const planted = ({ building: { envelope } }: Ruled) =>
-  [...envelope.walls, ...envelope.roofs].some(
-    ({ declaredEffectiveBoundary, opaqueSolar }: Surface) =>
-      declaredEffectiveBoundary?.factorSource === 'VEGETATED' ||
-      (opaqueSolar?.exposure === 'EXTERIOR' && opaqueSolar.factorSource === 'VEGETATED')
-  )
 /** Trees do not count: the rule leaves them before the walls (AMB-365). */
 const hasHorizon = (surface: Surface) =>
   [surface.declaredEffectiveBoundary, surface.opaqueSolar].some(
@@ -462,17 +456,15 @@ const windowsInBothSeasons = (study: Ruled, counts: boolean) =>
     )
   )
 
-/** Homes only: other buildings keep the start of the text (annual-simulation.ts). In Cep only a home with cooling or ceiling fans has that season. */
-const startOfCooling =
-  (has: (zone: Zones[number]) => boolean) =>
-  ({ building }: Ruled) =>
-    rule(
-      building.zones.some(has),
-      L(
-        'Il faut environ 50 °C·h de chaleur en trop en 27 jours pour que la saison de refroidissement commence. Dans le texte, 40 °C·h en quatre semaines suffisent.',
-        'It takes about 50 °C·h of excess heat in 27 days for the cooling season to start. In the text 40 °C·h in four weeks are enough.'
-      )
+/** Homes, offices and higher education: other buildings keep the start of the text (bbio-comparison.ts). In Cep only a group with cooling or ceiling fans has that season. */
+const startOfCooling = ({ building }: Ruled) =>
+  rule(
+    building.zones.some(({ usage }) => isCoolingStartCompared(usage)),
+    L(
+      'Il faut environ 50 °C·h de chaleur en trop en 27 jours pour que la saison de refroidissement commence. Dans le texte, 40 °C·h en quatre semaines suffisent.',
+      'It takes about 50 °C·h of excess heat in 27 days for the cooling season to start. In the text 40 °C·h in four weeks are enough.'
     )
+  )
 
 /** Homes and the uses with rooms: those that take these two rules. */
 const takesBoth = (zone: Zones[number]) => isOfHomes(zone) || hasSummer(zone.usage)
@@ -639,7 +631,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     ROOF_LEAK_AT_ZONE_HEIGHT: roofLeak,
     BRIDGE_HORIZONTAL_SUN: sunOnBridges,
     NO_HORIZON_ON_WALLS: noHorizonOnWalls,
-    COOLING_START_THRESHOLD: startOfCooling(isOfHomes),
+    COOLING_START_THRESHOLD: startOfCooling,
     HEATING_START_SUM: startOfHeating,
     ASSUMED_SHUTTER_LIMITS: shutterLimits,
     ROOM_DAYLIGHT_DIVIDED_TWICE: lightOfRooms,
@@ -671,20 +663,12 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     CROSSING_AS_ENTERED: crossedInFile,
     AIR_BETWEEN_STOREYS: betweenStoreys,
     ROOF_LEAK_AT_ZONE_HEIGHT: roofLeak,
-    OPAQUE_WINTER_FACTOR: study =>
-      planted(study)
-        ? [
-            L(
-              'Les murs et les toits sans plantes gardent en été leur facteur solaire d’hiver. Le texte leur donne celui d’été.',
-              'Walls and roofs without plants keep their winter solar factor in summer. The text gives them that of summer.'
-            )
-          ]
-        : [
-            L(
-              'Les murs et le toit gardent en été leur facteur solaire d’hiver. Le texte leur donne celui d’été.',
-              'Walls and roof keep their winter solar factor in summer. The text gives them that of summer.'
-            )
-          ],
+    OPAQUE_WINTER_FACTOR: () => [
+      L(
+        'Les murs et le toit gardent en été leur facteur solaire d’hiver. Le texte leur donne celui d’été.',
+        'Walls and roof keep their winter solar factor in summer. The text gives them that of summer.'
+      )
+    ],
     WINDOW_FACTORS_BY_SEASON: study =>
       rule(
         study.building.envelope.windows.some(({ assembledSolarFactors: factors }) =>
@@ -773,7 +757,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
         )
       ),
     BRIDGE_HORIZONTAL_SUN: sunOnBridges,
-    COOLING_START_THRESHOLD: startOfCooling(isOfHomes),
+    COOLING_START_THRESHOLD: startOfCooling,
     HEATING_START_SUM: startOfHeating,
     SUMMER_SEASON_WITHOUT_COOLING: study =>
       rule(

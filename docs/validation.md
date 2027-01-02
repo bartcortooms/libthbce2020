@@ -19,10 +19,10 @@ These checks establish internal consistency and protect known examples against u
 
 ## Public tenders
 
-The [case list](../tests/tenders.json) identifies 35 public procurement studies by anonymous ID. Unit tests and teaching examples use constructed inputs only. The tender documents contain project identities and must stay private. Keep working files, extracted values and derived reports under the ignored `.local/` directory.
+The [case list](../tests/tenders.json) identifies 36 public procurement studies by anonymous ID. Unit tests and teaching examples use constructed inputs only. The tender documents contain project identities and must stay private. Keep working files, extracted values and derived reports under the ignored `.local/` directory.
 
 - Three studies have PDF reports only. Review their displayed results manually and record missing declarations before attempting a simulation.
-- The other 32 have 47 distinct RE2020 XML files with 132 detailed group records. Some dossiers contain several editions or repeated exports of a project. File and group counts do not measure independent buildings. Each list item records the engine version followed by the number of detailed groups.
+- The other 33 have 48 distinct RE2020 XML files with 133 detailed group records. Some dossiers contain several editions or repeated exports of a project. File and group counts do not measure independent buildings. Each list item records the engine version followed by the number of detailed groups.
 - Studies under the older rules (RT2012) are not in the list. They use another method, and the import refuses them.
 - The optional check reads only the installed files. It checks input and output edition, group count, finite nonnegative DH, ordered hour counts and agreement with any repeated project summary. A summary can list only some groups. A PDF check verifies its header only.
 
@@ -394,7 +394,7 @@ A housing file of `rset-aa` has 12 homes in two zones, with one zone in six grou
 | Light, with the car parks | +25 % | +64 % | within 2 %, 70 % | **Missed** |
 | Ventilation | −2 % | −2 % | within 3 %, 75 % | Met |
 
-- **Light: a closed car park.** The light of the homes agrees within 6 %, and the file rounds it to 5 %. One of the four car parks is for offices, and its light stays on while it is closed. It then burns at full power (Eq. 2353), which is about a fifth of our light. The light in the file fits car parks that go dark then. The text, the specification and the library agree, so nothing was changed.
+- **Light: a closed car park.** The light of the homes agrees within 6 %, and the file rounds it to 5 %. One of the four car parks is for offices, and its light stays on while it is closed. It then burns at full power (Eq. 2353), which is about a fifth of our light. The light in the file fits car parks that go dark then. Since version 0.27.0 it does here too: the cause was how we read a code of the file ([AMB-091](interpretations/flats.md)). The light of the car parks is now that of the file, and the Cep is 5 % too high instead of 7. The table above is as it was then.
 - **Heating: after the need.** What the rooms need agrees within 0.5 % for the building, with groups from 11 % below to 5 % above the file. For the same need the machines use 6 to 14 % more electricity here. The hot water of the same machines agrees within 2 % in six of the seven groups and is 4 % low in the other, so it is not in what both services share. A likely cause is a doubt that was recorded before: we lower the COP at part load by a tenth, also when it is certified ([AMB-376](interpretations/heat-pumps.md#a-heat-pump-on-extracted-air)). Without that, heating is within 0.5 % of the file. This was tried after the result was read, so it proves nothing by itself, and the calculation was not changed. It is the first comparison of this chapter of the method, with one study.
 - **Automatic shutters without settings** are in this file too, with 20,000 lux, 26 and 25 °C assumed.
 
@@ -704,6 +704,22 @@ The Cep of `rset-n`, with air-to-air machines, and of the two files of `rset-g`,
 - **Light is the largest part**, 3.8 of the 8.2 points of the prediction. It is too high in the Bbio as well, [where daylight hardly reaches](#a-fifth-office-and-light-where-daylight-hardly-reaches).
 - No rule was added.
 
+### A small office with electric heaters behind its heat pump, predicted first
+
+`rset-ap` is a small office in one group. A heat pump on outdoor air warms fan coils, with electric heaters behind it. Other electric heaters without a tank make the hot water, and there are solar panels and a car park of six places outdoors. Version 0.26.0 could not calculate its Cep. That was added on 2 January 2027, and the three figures were written down before any result of the study was read. The file has no settings for its automatic shutters, so they have those of other studies. The table has ours against the file, with the closest rules unless it says otherwise.
+
+| Figure | As published, predicted | Predicted | In 0.27.0 |
+| --- | ---: | ---: | ---: |
+| Bbio | +6 % | +0.6 % | 0.0 % |
+| DH | +41 % | −0.3 % | −0.3 % |
+| Cep | −0.8 % | +0.2 % | +0.3 % |
+
+- **That the Cep fitted was partly luck.** Two errors nearly cancelled. The heating was 3 % too high, and the light of the car park, 2 % of the Cep, was almost missing. We found both by comparing the parts, after the results were read. So the last column is no test.
+- **The car park.** We had read a code of the file the wrong way round ([AMB-091](interpretations/flats.md)). With that alone the Cep was 2.2 % too high.
+- **The heating.** The heat pump, the heaters behind it and the pipes agreed with the file in power, efficiency and hours, and the rooms asked for 2.5 % too much heat. One outlet of each side has its ducts outside the heated volume, and the others have nearly all of theirs inside. We had taken the ducts of a side as one, with a mean share. The text gives each outlet its own loss ([AMB-420](interpretations/offices.md#cep-of-offices)). With that the heat is within 0.2 % of the file, and each month within 0.05 kWh/m². `rset-ao` has such ducts too, but they change its heating by less than 0.1 %, so it does not test this.
+- **The Bbio** was too high by the cooling of June, for which offices then got [the rule of homes](#the-first-day-of-cooling-in-offices).
+- **Light, fans and pumps** are within the rounding of the file.
+
 ### Offices and higher education, DH and Cep with the closest rules
 
 On 31 December 2026 the DH and the Cep of these buildings got more of the [rules closest to official results](official-results.md). [AMB-531](interpretations/offices.md#dh-of-offices) says which, and why. We knew the results of all studies, and some of them helped to find or to choose the rules. So this shows how well the rules describe them, and is no test. Each rule was calculated by itself first. The calculation by the text and the Bbio do not change. The figures are ours of today against the files, with the official weather.
@@ -749,27 +765,61 @@ The table of uses was made before version 0.23.0. Since then the motor of the he
 - **`rset-an` had windows towards an unheated space.** With the rule for them its DH falls by a tenth. This is the second study that supports it.
 - **Slow heat storage did not seem to fit offices, and does.** In `rset-aa`, the only office here with such storage, the rule by itself would have brought the DH from 1 to 30 % above the file. With the rules of version 0.25.0 together it is within 1 %.
 - **Some rules are taken without support from these studies.** The sun on thermal bridges raises the DH of three of them by 0.3 to 3 %, a little away from the file in `rset-am`. Equipment that follows the season at once raises Cep by at most 0.5 %. Both are certain in homes and work in the same way here.
-- **Cooling was 15 % too high in two offices, for two reasons.** In `rset-ao` the rooms ask for nearly the same cold as in the file, in the same season and in about as many hours. The machines give it with the same power, but used too much at rest. With the [rule for homes](interpretations/air-to-air.md) they take the power at rest of their cooling mode, and the electricity is 2 % too high instead of 15. In `rset-an` only June differs: our season of cooling starts three weeks earlier. The other months agree, in cold and in electricity. Its file has one entered share of power at rest for all modes, and the machine keeps it (AMB-560), so the rule changes nothing there. It changes nothing in `rset-am` either, where both ways give the same power. We knew all these results, so this is no test.
-- <a id="the-planted-roofs-of-rset-am"></a>**`rset-am` is the only study with plants on a roof, and it cannot test them.** It gives them a season from hour 0 to hour 0, which is none, so they count as bare and our results are what they were before plants could be read ([AMB-657](interpretations/walls.md)). With leaves, from April to September or all year, the DH of the large group by the text would go from 16 to 15 % above the file, and with the closest rules from 5 to 6 %, where we had expected it to come closer. Bbio and Cep move by less than 0.1 %. The other differences in this study are larger, so it does not say which is right.
-- **What stays unexplained:** the start of cooling in `rset-an` and the DH of one group of higher education.
+- **Cooling was 15 % too high in two offices, for two reasons.** In `rset-ao` the rooms ask for nearly the same cold as in the file, in the same season and in about as many hours. The machines give it with the same power, but used too much at rest. With the [rule for homes](interpretations/air-to-air.md) they take the power at rest of their cooling mode, and the electricity is 2 % too high instead of 15. In `rset-an` only June differed: our season of cooling started three weeks earlier, until [the rule of homes](#the-first-day-of-cooling-in-offices) came to offices. The other months agree, in cold and in electricity. Its file has one entered share of power at rest for all modes, and the machine keeps it (AMB-560), so the rule changes nothing there. It changes nothing in `rset-am` either, where both ways give the same power. We knew all these results, so this is no test.
+- <a id="the-planted-roofs-of-rset-am"></a>**`rset-am` is the only study with plants on a roof, and it cannot test them.** It gives them a season from hour 0 to hour 0, which is none, so they count as bare and our results are what they were before plants could be read ([AMB-657](interpretations/walls.md)). With leaves, from April to September or all year, the DH of the large group by the text would go from 16 to 15 % above the file, and with the closest rules from 5 to 6 %, where we had expected it to come closer. That was before the closest rules kept the winter factor of plants too, for which [another study](https://github.com/bartcortooms/libthbce2020/issues/648) speaks. Bbio and Cep move by less than 0.1 %. The other differences in this study are larger, so it does not say which is right.
+- **What stays unexplained:** the DH of one group of higher education.
+
+### The first day of cooling in offices
+
+On 2 January 2027 the [rule for the first day of cooling in homes](interpretations/seasons.md#heating-and-cooling-seasons) came to offices and higher education, closest to official results. A home adds 152 occupied hours to its sum, and another use the same share of its own week. We knew the results of these studies, so this shows how well the rule describes them, and is no test. The table has the cooling of the month in which it starts and the Bbio, ours against the file, with the other closest rules.
+
+| Study | Cooling of that month, before → with the rule | Bbio |
+| --- | ---: | ---: |
+| `rset-an` | May, too much → none, as in the file | +0.6 → −0.1 % |
+| `rset-ap` | June, too much → none, as in the file | +0.6 → 0.0 % |
+| `rset-ao` | June, a quarter too much → as in the file | −0.1 → −0.6 % |
+| `rset-n` | June, a third too much → as in the file | +0.5 → −0.1 % |
+| `rset-am`, small group | May, too much → none, as in the file | |
+| `rset-am`, large group | May, two thirds too much → as in the file | −0.2 → −0.7 %, both groups |
+| `rset-aa`, `rset-g` | no difference | no change |
+
+- **The files round each month to 0.1 kWh/m².** “As in the file” means that ours rounds to the same figure, or to none.
+- **In one office we compared the start itself,** and the rule gives the day. With 152 hours as such it is a day late.
+- **The Cep has three buildings with cooling.** In `rset-an` its cooling goes from 15 to 3 % too high, and in `rset-ao` from 4 to 2 %. The whole Cep of `rset-ao` and `rset-am` comes closer, from 1.9 to 1.6 and from 2.2 to 1.9 % too high. That of `rset-an` moves away, from 1.3 to 2.4 % too low: the excess of cooling hid a part of the heating that is missing there.
+- **`rset-ao` and `rset-am` move away in the Bbio,** by half a percent, and stay within 1 %. Their heating is a little too low, and the excess of cooling hid that.
+
+### Offices and higher education with version 0.27.0
+
+These are the same studies, part by part, with the closest rules and the official weather on 2 January 2027. Each figure is ours against the file. The Atelier says these differences beside an office that it opens.
+
+| Study | Light, Bbio | Heating, Bbio | Cooling, Bbio | Bbio | Heating, Cep | Cooling, Cep | Cep |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `rset-n` | 0 % | 0 % | +2 % | −0.1 % | +3 % | −1 %, a small lump sum | +1.2 % |
+| `rset-aa` | 0 % | 0 % | +1 % | +0.1 % | 0 % | none | −0.8 % |
+| `rset-an` | 0 % | 0 % | 0 % | −0.1 % | −5 % | +3 % | −2.4 % |
+| `rset-ao` | 0 % | −1 % | +3 % | −0.6 % | +6 % | +2 % | +1.6 % |
+| `rset-ap` | 0 % | 0 % | −1 % | 0.0 % | 0 % | none | +0.3 % |
+| `rset-g`, two files | −2 % | −4 % | +19 % | −1.2 % | −17 %, heat of the network | none | −9.9, −10.2 % |
+| `rset-am`, higher education | −1 % | −2 % | +6 % | −0.7 % | 0 % | +6 % | +1.9 % |
 
 ### How close all of them are
 
-On 1 January 2027 every study that opens was calculated with version 0.26.0 and the official weather, and set beside the result in its own file. The four studies that stay aside and two that wait for a prediction are left out. The difference in the middle is the median of the differences without their sign.
+On 2 January 2027 every study that opens was calculated with version 0.27.0 and the official weather, and set beside the result in its own file. The four studies that stay aside and two that wait for a prediction are left out. The difference in the middle is the median of the differences without their sign.
 
 | Figure | Compared | Rules | In the middle | Within 1 % | Within 5 % | Within 10 % |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| Bbio | 81 buildings, 31 studies | Closest | 0.06 % | 78 | 81 | 81 |
-| | | As published | 1.8 % | 32 | 57 | 72 |
-| DH | 113 groups or zones, 30 studies | Closest | 0.65 % | 75 | 111 | 112 |
+| Bbio | 83 buildings, 33 studies | Closest | 0.06 % | 80 | 83 | 83 |
+| | | As published | 1.8 % | 32 | 58 | 74 |
+| DH | 114 groups or zones, 31 studies | Closest | 0.64 % | 76 | 112 | 113 |
 | | | As published | 9.6 % | 6 | 32 | 60 |
-| Cep | 79 buildings, 31 studies | Closest | 0.34 % | 65 | 76 | 78 |
-| | | As published | 1.9 % | 26 | 66 | 73 |
+| Cep | 82 buildings, 32 studies | Closest | 0.30 % | 68 | 80 | 81 |
+| | | As published | 1.9 % | 27 | 69 | 77 |
 
 - **This is not a blind test.** Most of these studies helped to find the closest rules, so a new study can be further away. The [studies kept aside](#studies-kept-aside) and the predictions above say more about that.
 - **Farthest with the closest rules:** the Cep of the two offices of `rset-g`, 10 % too low, and the DH of `rset-j`, 18 % too high. That DH is small, 74.9 °C·h, and [says little](#the-trips-of-lifts).
 - **Not counted:** the Cep of `rset-e`, whose file leaves out hot water, and a DH below 50 °C·h, where a small difference is a large percentage. The automatic shutters have the settings that were found for a study where its file gives none.
-- **Mostly homes.** Six studies have offices or a building for higher education.
+- **Mostly homes.** Seven studies have offices or a building for higher education.
+- **What version 0.27.0 changed.** In the same count version 0.26.0 has 83, 114 and 81 results. The new one is the Cep of `rset-ap`. One other result moves over a line: the Cep of the building of `rset-aa` whose car park was read the wrong way round comes within 5 % with the closest rules, and within 10 % as published.
 
 ## The legal limits, against the national database
 

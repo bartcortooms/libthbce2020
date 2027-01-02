@@ -146,6 +146,24 @@ fn the_office_of_three_groups() {
     compare(&a, &year(name), "bbio-of-a-zone-or-building@building", &["east", "west", "meeting-rooms"]);
 }
 
+/// The rule for the first day of cooling in offices and universities: no other use has it, and that for homes touches none of them. Another sum starts the cooling on another day.
+#[test]
+fn the_start_of_cooling_in_an_office_and_a_university() {
+    let mut s = site();
+    let j = read(&format!("{BUILDINGS}/office-heated-and-cooled-by-its-air-units-house.json"));
+    let groups: Vec<_> = list(&j, "groups").iter().map(|g| group(&s, j.get("house").unwrap(), g.get("house").unwrap(), g, 1.0, &[("office", 1.0, 0.8)])).collect();
+    for (usage, has_it) in [(3, true), (7, true), (6, false)] {
+        let v = building(&[zone(usage, s.offices, &groups)]);
+        let [text, homes, by_week] = ["", ",COOLING_START_THRESHOLD", ",COOLING_START_THRESHOLD_IN_OFFICES_AND_UNIVERSITIES"].map(|more| {
+            let rules = s.desk.rules(&format!("specification{more}")).unwrap();
+            s.desk.building(s.place, rules, &v, &[], false).unwrap()
+        });
+        println!("first day of cooling in use {usage}: {:?} {:?}", &text[..5], &by_week[..5]);
+        assert!(homes == text);
+        assert_eq!(by_week[2] != text[2], has_it);
+    }
+}
+
 /// A building of `other-uses.json`. `noise`: 0 to 2 for BR1 to BR3.
 fn other(name: &str, noise: f64) {
     other_by(name, noise, "");

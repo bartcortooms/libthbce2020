@@ -1,6 +1,6 @@
 import { UsageType } from '../core/building/types.js';
 import { hasSummer } from '../core/internal-gains/use-scenarios.js';
-import type { HeatingStartRule } from '../core/seasonal/season-authorization-thb.js';
+import type { CoolingStartRule, HeatingStartRule } from '../core/seasonal/season-authorization-thb.js';
 import type { AirDensityRule } from '../core/ventilation/air-state.js';
 import { describeRules, rulesOfProfile, unknownProfile, type ComparisonProfile, type DifferenceOf, type Hypothesis } from './official-differences.js';
 
@@ -18,6 +18,12 @@ export const bbioAirDensity = (profile: BbioComparisonProfile | undefined, usage
 /** The sum that starts the heating in this profile (AMB-625). */
 export const bbioHeatingStart = (profile: BbioComparisonProfile | undefined, usage: UsageType): HeatingStartRule | undefined =>
   usesBbioRule(profile, 'HEATING_START_SUM') && takesBoth(usage) ? 'OWN_HYPOTHESIS:HEATING_START' : undefined;
+/** The uses whose first day of cooling was compared, or the cooling by month: homes, offices and higher education (AMB-590). The others keep the text. */
+export const isCoolingStartCompared = (usage: UsageType): boolean =>
+  usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING || usage === UsageType.OFFICE || usage === UsageType.HIGHER_EDUCATION;
+/** The sum that starts the cooling in this profile (AMB-590). */
+export const bbioCoolingStart = (profile: BbioComparisonProfile | undefined, usage: UsageType): CoolingStartRule | undefined =>
+  usesBbioRule(profile, 'COOLING_START_THRESHOLD') && isCoolingStartCompared(usage) ? 'OWN_HYPOTHESIS:COOLING_START' : undefined;
 
 /** What a comparison reports beside its result. A published run has none. */
 export interface BbioComparisonBasis {

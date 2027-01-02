@@ -60,14 +60,12 @@ fn with_density(e: &Equipment, rho: f64) -> Equipment {
 }
 
 /// phi_sh of every hour in W. In the adaptive comfort period the surfaces have other solar factors.
-/// `summer`: m² of each facet that take the sunlight then. The rule `OPAQUE_WINTER_FACTOR` is for plain walls and roofs: thermal bridges and what has plants keep the factors of the text.
+/// `summer`: m² of each facet that take the sunlight then. The rule `OPAQUE_WINTER_FACTOR` is for walls and roofs, also those with plants: thermal bridges keep the factors of the text.
 pub(crate) fn summer_heat(rules: &Rules, p: &mut Place, facets: &[Facet], summer: &[f64]) -> Vec<f64> {
     let mut facets = facets.to_vec();
     let mut phi = heat_on_facets(rules, &mut p.suns, &p.climate, &facets, GROUND);
     for (f, sun) in facets.iter_mut().zip(summer) {
-        if f.bridge || f.planted.is_some() || rules.opaque_winter == OpaqueWinter::Published {
-            *f = f.in_summer(*sun);
-        }
+        *f = f.in_adaptive_comfort(rules, *sun);
     }
     let hot = heat_on_facets(rules, &mut p.suns, &p.climate, &facets, GROUND);
     for (d, day) in phi.chunks_mut(24).enumerate() {

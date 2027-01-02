@@ -154,7 +154,7 @@ For the DH of offices, teaching, canteens, sports halls and the other uses that 
 - **Lamps** with their controls by presence and daylight, and lamps on the desks.
 - **Windows** that people open, or a control with the settings of the text or with its own for each season.
 - **Ventilation:** one or several balanced units, with or without an exchanger and a bypass, with a coil against frost, and with stronger ventilation against heat. Water may evaporate in their stale air. In the DH they may also have a coil that warms the fresh air. A unit can blow air of the rooms in again (type 2), and also follow the need of the rooms (types 3 and 4). Systems that only extract. Rooms that are aired by hand.
-- **Hot water:** electric tanks, the tank of a machine that also heats the rooms, or the heaters that the text assumes in a project without any, in the uses for which it does.
+- **Hot water:** electric tanks, the tank of a machine that also heats the rooms, electric heaters without a tank, or the heaters that the text assumes in a project without any, in the uses for which it does.
 - **Heating** through one kind of electric heater, indoor unit, radiator or heated floor, or through the emitters that air-to-air machines and machines on water describe themselves. With a heat network or a machine that warms water the pipes count, and nothing else of what makes the heat does.
 
 The Cep knows the same ventilation, lamps and hot water, and besides:
@@ -169,6 +169,8 @@ The Cep knows the same ventilation, lamps and hot water, and besides:
 - **Ceiling fans** ([AMB-659](interpretations/fans.md)), in the DH too. In a cooled group they count for the DH only.
 - **Condensing gas boilers or wood boilers** for the same radiators and coils, and for the hot water with a tank or without, by the text and closest to official results. In one of 45 invented buildings, by the text, the Cep is 0.000002 kWh/m² higher than that of the library, and single hours are up to 0.15 % apart: a wood boiler in the heated volume with declared efficiencies, which also warms the air of a ventilation unit. That is rounding, which its open windows make larger: the library moves as much by itself when one U-value changes by one part in 10¹⁰, and with a tenth of the opening the two agree to 1e-11.
 - **Lifts and car parks** of the project, and solar panels.
+- **Electric heaters behind machines that warm water** (AMB-680), also where these warm a tank, and **electric heaters without a tank** for the hot water (AMB-681), both in the DH too. In 24 invented offices, schools and care homes, with each of the two sets of rules, the Cep is within 1e-9 kWh/m² and the DH within 1e-8 °C·h.
+- **Ventilation units and extractions with several sets of ducts** in one group (AMB-420), in the DH too. In 40 invented offices, schools and care homes, and in 15 zones of several groups, with each of the two sets of rules, the Cep is within 1e-9 kWh/m² and the DH within 1e-8 °C·h. One case can differ, and did not in these: an hour without any air in a unit for several groups. The mean temperature there, of which the text says nothing (AMB-386), counts each group once in the library and each of its sets of ducts once here.
 
 Machines that only cool are refused.
 

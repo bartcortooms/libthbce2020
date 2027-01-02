@@ -47,13 +47,14 @@ function fieldOf(records: Records, node: XmlNode, number: number, curves: boolea
 
 /** The panels of the building for its `homes` homes, 'NONE', or undefined after naming what is in the way. */
 export function panelsOf({ records, mapped, approximated, blockers, flats, homes: together }: Reading, homes: number, curves = false): BuildingPhotovoltaicInstallation | 'NONE' | undefined {
-  // The panels of a project are shared out by what each building uses (Eq. 2525). A row of houses is calculated as its mean house.
-  if (records.any(records.input, 'PV_install_Collection')) return void blockers.add('ELECTRICITY_PRODUCTION')
-  if (!records.any(records.building, 'PV_install_Collection')) return 'NONE'
+  // The panels of a project are shared out by what each building uses (Eq. 2525), so the only one has them all (AMB-682). A row of houses is calculated as its mean house.
+  const ofProject = records.any(records.input, 'PV_install_Collection'), onBuilding = records.any(records.building, 'PV_install_Collection')
+  if (ofProject && (onBuilding || records.list(records.input, 'Batiment_Collection', 'Batiment').length !== 1)) return void blockers.add('ELECTRICITY_PRODUCTION')
+  if (!ofProject && !onBuilding) return 'NONE'
   if (!flats && together > 1) return void blockers.add('ELECTRICITY_PRODUCTION')
-  const installs = records.list(records.building, 'PV_install_Collection', 'PV_install')
+  const installs = records.list(ofProject ? records.input : records.building, 'PV_install_Collection', 'PV_install')
   const inverters = installs.flatMap(item => records.list(item, 'Onduleur_PV_Collection', 'Onduleur_PV')), fields = inverters.map((node, i) => fieldOf(records, node, i + 1, curves))
-  const installation = { kind: 'BUILDING_PHOTOVOLTAIC', attribution: 'BUILDING_SUPPORTED', gridConnection: 'GRID_CONNECTED', buildingPermit: 'IN_BUILDING_PERMIT', ...(homes > 1 ? { homes } : {}), fields }
+  const installation = { kind: 'BUILDING_PHOTOVOLTAIC', attribution: ofProject ? 'PROJECT_OF_ONE_BUILDING' : 'BUILDING_SUPPORTED', gridConnection: 'GRID_CONNECTED', buildingPermit: 'IN_BUILDING_PERMIT', ...(homes > 1 ? { homes } : {}), fields }
   if (fields.includes(undefined) || assessBuildingPhotovoltaicInstallation(installation).length) return void blockers.add('SOLAR_PANEL_VALUES')
   mapped.add('SOLAR_PANELS', fields.length)
   if (inverters.some(node => records.list(node, 'Capteur_PV_Collection', 'Capteur_PV').some(panel => (records.number(panel, 'Mu') ?? 0) < 0))) approximated.add('SOLAR_PANEL_LOSS_SIGN')

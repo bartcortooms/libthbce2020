@@ -130,6 +130,18 @@ describe('the tanks', () => {
     const tanks = assumedOfficeTanks(480)
     expect(sum(run({ ...tanks, needAreaM2: 48 }, 168), 'atTapsWh')).toBeCloseTo(1809.7443, 3)
   })
+  it('are not needed: electric heaters warm the water at the moment of use, with all that the pipes lose (AMB-681)', () => {
+    const { pipes, taps } = assumedOfficeTanks(480), at = nominalPowerW => run({ kind: 'ELECTRIC_WITHOUT_TANK', nominalPowerW, pipes, taps }, 168), hours = at(5000)
+    // The sums of a week with tanks, above: 18097.443 Wh at the taps, and 24 m of pipe that lose 11 plugs a day.
+    const asked = 18097.443 + 5 * 11 * 1.163 * 24 * Math.PI * 0.006 ** 2 * 1000 * 33
+    expect(sum(hours, 'electricityWh')).toBeCloseTo(asked, 3)
+    expect(hours[10].next.recovered.convective).toBeCloseTo(0.3 * hours[10].pipeLossWh, 9)
+    // Too little power only moves the heat to later hours.
+    const weak = at(300)
+    expect(Math.max(...weak.map(({ electricityWh }) => electricityWh))).toBe(300)
+    expect(sum(weak, 'electricityWh') + weak.at(-1).notServedWh).toBeCloseTo(asked, 3)
+    expect(() => at(0)).toThrow(/nominalPower/)
+  })
   it('outside the rooms lose more, and warm no room', () => {
     const tanks = assumedOfficeTanks(480), hours = run({ ...tanks, outsideBufferFactor: 0.5 }, 11), { next, pipeLossWh } = hours[10]
     // The layers of the tank have 45 to 60 °C. The space around it has 0.5 × 5 + 0.5 × 23 = 14 °C.

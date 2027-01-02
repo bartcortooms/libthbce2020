@@ -158,35 +158,36 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
     rooms: L('bureaux, salles de réunion, circulations, sanitaires', 'offices, meeting rooms, circulation, toilets'),
     // The studies and their differences stand in docs/validation.md, "Offices, Bbio predicted first", "Offices, DH
     // predicted first", "An office, Cep predicted first", "More offices, Cep predicted first" and "An office with one machine, Cep predicted first".
+    // Those of today stand in "Offices and higher education with version 0.27.0".
     compared: {
       bbio: {
         few: L(
-          'Nous n’avons comparé notre calcul qu’avec cinq études de bureaux. Dans l’une d’entre elles, un écart de froid de 18 % reste inexpliqué.',
-          'We have compared our calculation with only five studies of offices. In one of them, a difference of 18% in cooling remains unexplained.'
+          'Nous n’avons comparé notre calcul qu’avec six études de bureaux. Dans l’une d’entre elles, un écart de froid de 19 % reste inexpliqué.',
+          'We have compared our calculation with only six studies of offices. In one of them, a difference of 19% in cooling remains unexplained.'
         ),
         far: L(
-          'Avec la météo officielle et les règles proches de l’officiel, notre Bbio est à moins de 2 % de celui des cinq études, et notre éclairage à moins de 3 %. Notre chauffage est jusqu’à 5 % plus bas, et notre froid jusqu’à 18 % plus haut. La règle sur la lumière du jour a été retenue après la lecture de leurs résultats. Selon le texte, l’éclairage de trois études est environ 20 % trop haut.',
-          'With the official weather and the rules close to official, our Bbio is within 2% of that of the five studies, and our light within 3%. Our heating is up to 5% lower, and our cooling up to 18% higher. The rule for daylight was taken after their results were read. By the text, the light of three studies is about 20% too high.'
+          'Avec la météo officielle et les règles proches de l’officiel, notre Bbio est à moins de 2 % de celui des six études, et notre éclairage à moins de 3 %. Notre chauffage est jusqu’à 4 % plus bas. Notre froid est à moins de 3 % du leur dans cinq études, et 19 % plus haut dans la sixième. Les règles sur la lumière du jour et sur le début du froid ont été retenues après la lecture de leurs résultats. Selon le texte, l’éclairage de trois études est environ 20 % trop haut.',
+          'With the official weather and the rules close to official, our Bbio is within 2% of that of the six studies, and our light within 3%. Our heating is up to 4% lower. Our cooling is within 3% of theirs in five studies, and 19% higher in the sixth. The rules for daylight and for the start of cooling were taken after their results were read. By the text, the light of three studies is about 20% too high.'
         )
       },
       dh: {
         few: L(
-          'Nous n’avons comparé notre DH qu’avec cinq études de bureaux. Avec la météo officielle et les règles proches de l’officiel, il est à moins de 1 % du leur, mais ces règles ont été retenues après la lecture de leurs résultats.',
-          'We have compared our DH with only five studies of offices. With the official weather and the rules close to official, ours is within 1% of theirs, but these rules were taken after their results were read.'
+          'Nous n’avons comparé notre DH qu’avec six études de bureaux. Avec la météo officielle et les règles proches de l’officiel, il est à moins de 1 % du leur, mais ces règles ont été retenues après la lecture des résultats de cinq d’entre elles.',
+          'We have compared our DH with only six studies of offices. With the official weather and the rules close to official, ours is within 1% of theirs, but these rules were taken after the results of five of them were read.'
         ),
         far: L(
-          'Notre DH est à moins de 1 % de celui de quatre des cinq études. Dans la cinquième, il n’y a presque pas de DH, chez nous comme dans ses fichiers. Selon le texte, l’écart le plus grand est de 46 %.',
-          'Our DH is within 1% of that of four of the five studies. The fifth has almost no DH, in our calculation as in its files. By the text the largest difference is 46%.'
+          'Notre DH est à moins de 1 % de celui de cinq des six études. Dans la sixième, il n’y a presque pas de DH, chez nous comme dans ses fichiers. Selon le texte, l’écart le plus grand est de 46 %.',
+          'Our DH is within 1% of that of five of the six studies. The sixth has almost no DH, in our calculation as in its files. By the text the largest difference is 46%.'
         )
       },
       cep: {
         few: L(
-          'Nous n’avons comparé notre Cep qu’avec cinq études de bureaux. Même avec la météo officielle, il reste 9 % trop bas dans l’une d’entre elles, qui est sur un réseau de chaleur.',
-          'We have compared our Cep with only five studies of offices. Even with the official weather, it is still 9% too low in one of them, which is on a heat network.'
+          'Nous n’avons comparé notre Cep qu’avec six études de bureaux. Même avec la météo officielle, il reste 10 % trop bas dans l’une d’entre elles, qui est sur un réseau de chaleur.',
+          'We have compared our Cep with only six studies of offices. Even with the official weather, it is still 10% too low in one of them, which is on a heat network.'
         ),
         far: L(
-          'Avec la météo officielle et les règles proches de l’officiel, notre Cep est à environ 2 % au plus de celui de quatre des cinq études, et notre éclairage à moins de 1 % dans quatre d’entre elles. Dans la cinquième, nous comptons 17 % de chaleur du réseau en moins. Son fichier vient d’une version plus ancienne du logiciel officiel, qui semble arrêter la récupération de chaleur quand elle gèle : cela expliquerait la plus grande partie de l’écart. Selon le texte, l’écart de son Cep n’est que de 8 %, parce qu’un éclairage trop haut cache une partie de cette chaleur manquante. Là où il y a du froid, nous en comptons jusqu’à 15 % de plus. La règle sur la lumière du jour a été retenue après la lecture de ces résultats.',
-          'With the official weather and the rules close to official, our Cep is within about 2% of that of four of the five studies, and our light within 1% in four of them. In the fifth we count 17% less heat from the network. Its file comes from an older version of the official program, which seems to stop the heat recovery when it freezes: this would explain most of the difference. By the text its Cep is only 8% too low, because too much light hides a part of that missing heat. Where there is cooling, we count up to 15% more of it. The rule for daylight was taken after these results were read.'
+          'Avec la météo officielle et les règles proches de l’officiel, notre Cep est à moins de 3 % de celui de cinq des six études. Dans la sixième, nous comptons 17 % de chaleur du réseau en moins. Son fichier vient d’une version plus ancienne du logiciel officiel, qui semble arrêter la récupération de chaleur quand elle gèle : cela expliquerait la plus grande partie de l’écart. Selon le texte, l’écart de son Cep n’est que de 8 %, parce qu’un éclairage trop haut cache une partie de cette chaleur manquante. Là où il y a du froid, nous en comptons jusqu’à 3 % de plus. Les règles sur la lumière du jour et sur le début du froid ont été retenues après la lecture de ces résultats.',
+          'With the official weather and the rules close to official, our Cep is within 3% of that of five of the six studies. In the sixth we count 17% less heat from the network. Its file comes from an older version of the official program, which seems to stop the heat recovery when it freezes: this would explain most of the difference. By the text its Cep is only 8% too low, because too much light hides a part of that missing heat. Where there is cooling, we count up to 3% more of it. The rules for daylight and for the start of cooling were taken after these results were read.'
         )
       }
     }
@@ -251,8 +252,8 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
           'We have compared our calculation with only one study of higher education. The Bbio is almost equal there, partly by chance: the heating is too low and the cooling too high.'
         ),
         far: L(
-          'Avec la météo officielle et les règles proches de l’officiel, notre Bbio et notre éclairage sont à environ 1 % de ceux de la seule étude d’enseignement supérieur que nous avons comparée. Notre chauffage y est 3 % plus bas et notre froid 12 % plus haut.',
-          'With the official weather and the rules close to official, our Bbio and our light are within about 1% of those of the only study of higher education that we have compared. Our heating is 3% lower there and our cooling 12% higher.'
+          'Avec la météo officielle et les règles proches de l’officiel, notre Bbio et notre éclairage sont à environ 1 % de ceux de la seule étude d’enseignement supérieur que nous avons comparée. Notre chauffage y est 2 % plus bas et notre froid 6 % plus haut.',
+          'With the official weather and the rules close to official, our Bbio and our light are within about 1% of those of the only study of higher education that we have compared. Our heating is 2% lower there and our cooling 6% higher.'
         )
       },
       dh: {
@@ -271,8 +272,8 @@ const words: Record<UseWithoutHomes, () => UseWords> = {
           'We have compared our Cep with only one study of higher education. With the official weather and the rules close to official, ours is 2% higher.'
         ),
         far: L(
-          'Avec la météo officielle et les règles proches de l’officiel, notre chauffage, notre eau chaude et notre éclairage sont à environ 2 % de ceux de la seule étude d’enseignement supérieur que nous avons comparée, et notre froid est 8 % plus haut. Elle n’a qu’un bâtiment et une seule machine : elle ne dit rien des autres équipements.',
-          'With the official weather and the rules close to official, our heating, hot water and light are within about 2% of those of the only study of higher education that we have compared, and our cooling is 8% higher. It has only one building and one machine: it says nothing about other equipment.'
+          'Avec la météo officielle et les règles proches de l’officiel, notre chauffage, notre eau chaude et notre éclairage sont à environ 2 % de ceux de la seule étude d’enseignement supérieur que nous avons comparée, et notre froid est 6 % plus haut. Elle n’a qu’un bâtiment et une seule machine : elle ne dit rien des autres équipements.',
+          'With the official weather and the rules close to official, our heating, hot water and light are within about 2% of those of the only study of higher education that we have compared, and our cooling is 6% higher. It has only one building and one machine: it says nothing about other equipment.'
         )
       }
     }

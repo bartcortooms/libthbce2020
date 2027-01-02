@@ -1,6 +1,6 @@
-// The hot water of offices in a study file, as far as the library can calculate it: electric tanks, or none at all.
+// The hot water of offices in a study file, as far as the library can calculate it: electric tanks, electric heaters without a tank, or none at all.
 import { pipeMPerM2, type OfficeElectricTanks, type OfficeHotWater } from './method/simulation/office-hot-water.js'
-import { hysteresisOf, positive, programmes, tanksOf, zone } from './rsee-equipment.js'
+import { heaterName, hysteresisOf, positive, programmes, tanksOf, zone } from './rsee-equipment.js'
 import type { Records } from './rsee-records.js'
 import { wholeFloor } from './rsee-row.js'
 import { factorOf, type Surroundings } from './rsee-shared-plant.js'
@@ -70,6 +70,20 @@ function tanksIn(reading: Surroundings, generation: XmlNode | undefined): Omit<O
     controller: { sensorZone: sensorZone as 1 | 2 | 3 | 4, programming, hysteresis: hysteresis.kelvin === undefined ? { status: 'SOURCE_DEFAULT_2K' } : { status: 'DECLARED', kelvin: hysteresis.kelvin } } }
 }
 
+/**
+ * W of all electric heaters for hot water in a generation that holds nothing else, or undefined (AMB-681). Without priority each gives a part by its power, and in a cascade the next gives what the last one
+ * cannot (§8.17.3.7.2). Both come to one heater with all of their power, because they lose nothing. In turns only some of them work, which is not read.
+ */
+export function heatersWithoutTank(records: Records, generation: XmlNode): number | undefined {
+  const heaters = records.child(generation, 'Generateur_Collection')?.children ?? [], order = records.number(generation, 'Type_Priorite')
+  const watts = heaters.map(heater => {
+    const count = records.number(heater, 'Rdim'), power = records.number(heater, 'Pmax')
+    return heater.name === heaterName && records.number(heater, 'Id_Fou_Gen') === 3 && positive(count) && Number.isInteger(count) && positive(power) ? 1000 * count * power : undefined
+  })
+  const known = watts.filter(item => item !== undefined)
+  return known.length && known.length === watts.length && !tanksOf(records, generation).length && (known.length === 1 || order === 1 || order === 2) ? known.reduce((sum, item) => sum + item, 0) : undefined
+}
+
 const emittersOf = (records: Records) => records.list(records.group, 'Emetteur_ECS_Collection', 'Emetteur_ECS')
 /** The number of the one generation behind all taps of a group. */
 function behindTaps(records: Records): number | undefined {
@@ -87,6 +101,8 @@ export function officeHotWaterOf(reading: Surroundings, areaM2: number, zoneArea
   if (!emitters.length) return zoneAreaM2 !== 'NOT_ASSUMED' && zoneAreaM2 <= 750 && others.every(other => !emittersOf(other).length) ? { kind: 'NONE_IN_THE_PROJECT' } : 'UNKNOWN'
   const behind = behindTaps(records), generation = records.list(records.input, 'Generation_Collection', 'Generation').find(item => behind !== undefined && records.number(item, 'Index') === behind)
   const taps = tapsOfAll(reading, emitters, areaM2, note), tanks = tanksIn(reading, generation), shared = others.filter(other => generationsBehindTaps({ records: other }).includes(behind))
+  const nominalPowerW = generation && heatersWithoutTank(records, generation)
+  if (taps && nominalPowerW !== undefined) return shared.length || taps.pipes.outside ? 'UNKNOWN' : { kind: 'ELECTRIC_WITHOUT_TANK', nominalPowerW, ...taps }
   if (!taps || !tanks || shared.some(other => behindTaps(other) !== behind)) return 'UNKNOWN'
   return { ...tanks, ...(shared.length ? { sharedAs: 'tank-' + behind } : {}), ...taps }
 }

@@ -22,6 +22,7 @@ import { officeFansOf } from './rsee-fans.js'
 import { isHumidity } from './method/core/ventilation/winter-humidifier.js'
 import { NoteLines, Records } from './rsee-records.js'
 import { roomsOf, saidOf } from './rsee-office.js'
+import { assumedOfCarParks, carParkNotes } from './rsee-car-park.js'
 import { roomsOfUnits } from './rsee-office-circuits.js'
 import { humidifiesInWinter, isElectricCoil, readPlant, type WarmService } from './rsee-coils.js'
 import { servesOthers } from './rsee-office-network.js'
@@ -43,12 +44,13 @@ const wording = {
   OFFICE_AIR_MACHINES: 'Air-to-air machines that only heat, with the fans of their indoor units (Annexe III §8.23.3 and §8.1.3.8, AMB-411). The status of the auxiliary power is read as in homes (AMB-090).',
   OFFICE_AIR_UNITS: 'A reversible machine on outdoor air with the fans and coils of its indoor units, and electric heaters in the rooms without a unit (Annexe III §8.1.3, §8.3.3 and §8.23.3, AMB-494).',
   OFFICE_HEAT_NETWORK: 'A heat network: the substation, the pipes and pumps of the radiators, and the coil that warms the supplied air (Annexe III §8.7 to §8.12 and §8.28, AMB-251 and AMB-412).',
-  OFFICE_CIRCUITS: 'Machines on outdoor air that warm the water of radiators, fan coils, floors and the ventilation unit, and cool that of fan coils and the unit, each with its pipes and pumps. They may also warm the tank for the taps, and electric heaters may stand beside them (Annexe III §8.1.3, §8.7 to §8.12, §8.23 and §9.14, AMB-422 to AMB-425 and AMB-676).',
+  OFFICE_WATER_HEATERS: 'Hot water from electric heaters without a tank, which warm it at the moment of use. Its pipes warm the rooms (Annexe III §8.18 and §9.7, AMB-681).',
+  OFFICE_CIRCUITS: 'Machines on outdoor air that warm the water of radiators, fan coils, floors and the ventilation unit, and cool that of fan coils and the unit, each with its pipes and pumps. They may also warm the tank for the taps, and electric heaters may stand beside them, or behind them for the same water (Annexe III §8.1.3, §8.7 to §8.12, §8.23 and §9.14, AMB-422 to AMB-425, AMB-676 and AMB-680).',
   OFFICE_LIFTS_COUNTED: 'The lifts of the building, with the trips of the people who work there (Annexe III §10.1, AMB-421).',
   FROST_COIL: 'The coil that warms the fresh air before the heat exchanger, so that this does not freeze (Annexe III §6.3.3.4.6.4, AMB-425).',
   OFFICE_BOILER: 'Gas or wood boilers: the pipes and pumps of the radiators, the coil that warms the supplied air, and the hot water with its tank if they make it. No study of such a building with a boiler was compared (Annexe III §8.7 to §8.12, §8.19 and §9.14, AMB-650).',
   OFFICE_MACHINE: 'One machine on outdoor air that warms the water of a floor and that of the taps, and cools the floor in summer if the offices are cooled (Annexe III §8.7 to §8.10, §8.23.3 and §9.14, AMB-415 to AMB-419).',
-  OFFICE_PANELS: 'Solar panels on the building. They cover a part of every use of electricity in the hour in which they make it (Annexe III §13.4.3, AMB-413).',
+  OFFICE_PANELS: 'Solar panels on the building, or those of a project with this building alone. They cover a part of every use of electricity in the hour in which they make it (Annexe III §13.4.3, AMB-413 and AMB-682).',
   OFFICE_ELECTRIC_COIL: 'Electricity warms the fresh air in a coil of the ventilation unit. It counts as heating. No study with such a coil was compared (Annexe III §8.11 and §8.18, AMB-660).',
   OFFICE_HUMIDIFIER: 'A humidifier that moistens the supplied air in the heating season. The heat of its steam counts as heating. Water that evaporates cools the air, and its pump counts with the fans. No study with such a humidifier was compared (Annexe III §6.3.3.4.9.2, AMB-661).',
   PREHEATING_COIL: 'The coil that warms the supplied air in the heating season (Annexe III §6.3.3.4.9.1).',
@@ -61,6 +63,7 @@ const wording = {
   OFFICE_UNIT_CODE_UNUSED: 'A balanced unit with fresh air alone (type 1) and the code Type_CTA_DAC 1. Annexe III speaks of a CTA DAC for a unit that blows air from the rooms in again, and has nothing more to calculate for a unit of type 1. So the code is left out (AMB-601).',
   OFFICE_AIR_INLETS: 'Air inlets with their total module and what they let out again (Annexe III Eqs. 141 to 149, AMB-585). No study without homes that has them has been compared.',
   // Carried with a stated simplification.
+  ...carParkNotes,
   CONTROL_CONTRADICTED: 'Outlets have the code of a control by presence or by the number of people, and beside it the factor 1 of outlets without control. The code counts, so their airflow is 0.9 or 0.8 of the design. With the factor 1 there would be more fresh air in every hour with people (Annexe III Tableau 57, AMB-488).',
   RUN_OPTION: 'The file asks its program for an option (Simu/Option_Sensibilite) that neither the published format nor Annexe III explains. It is not used (AMB-488).',
   TEACHING_DH_ONE_STUDY: 'The DH of only one building for higher education has been compared with this calculation (AMB-485).',
@@ -95,12 +98,12 @@ const wording = {
   // No Cep.
   OFFICE_HEATING: 'Heating by something else than one sort of electric heaters, of air-to-air machines, of radiators on a heat network or behind gas or wood boilers, of one machine that warms a floor and the taps, or of machines on outdoor air behind radiators, fan coils and floors, or with values that are missing.',
   OFFICE_PREHEATING: 'A coil that warms the supplied air, without electricity, or the circuit of a heat network, of boilers or of machines on outdoor air, behind it, or without its temperatures. A coil in a ventilation unit for several groups has this code too (AMB-573).',
-  OFFICE_WATER: 'Hot water from something else than electric tanks in the heated rooms or the machine of the heating, or with values that are missing. Or offices of more than 750 m² without hot water, for which the text needs the area of each storey. Or a use for which the text assumes no heaters, such as a school canteen, a crèche or a sports hall, in a project without hot water (§9.24.2, p. 1294).',
+  OFFICE_WATER: 'Hot water from something else than electric tanks, electric heaters without a tank or the machine of the heating, or with values that are missing. Or offices of more than 750 m² without hot water, for which the text needs the area of each storey. Or a use for which the text assumes no heaters, such as a school canteen, a crèche or a sports hall, in a project without hot water (§9.24.2, p. 1294).',
   OFFICE_COOLING: 'Cooling of the supplied air, or of the rooms, by something else than machines on outdoor air that also heat them.',
   OFFICE_AIR_TREATMENT: 'A ventilation unit that moistens the air in winter without saying how much, or that does so with steam, or protects its exchanger from frost, without a circuit of warm water that can be calculated.',
   OFFICE_UNIT_COILS: 'An air handling unit that heats or cools the rooms by their need, with coils that are not calculated: without water from machines on outdoor air, without the rooms that they serve or a temperature, in a second such unit, or in a unit for several groups (Annexe III §6.3.3.5, AMB-658).',
   OFFICE_LIFTS: 'Escalators, or a lift whose values are missing.',
-  OFFICE_SOLAR_VALUES: 'Solar panels with values that are missing or not recognised.',
+  OFFICE_SOLAR_VALUES: 'Solar panels with values that are missing or not recognised, or that several buildings of a project share (Annexe III Eq. 2525, AMB-682).',
   OFFICE_CAR_PARK_VALUES: 'Car parks with values that are missing or not recognised.',
   OFFICE_OTHER_PLANT: 'A plant of another kind (PCAD in the file).',
   // No DH.
@@ -177,11 +180,10 @@ function controlOf({ records, approximated }: Reading, mouth: XmlNode) {
   return code === 0 && written <= 1 ? written : undefined
 }
 
-/** Ratfuitevc of the ducts as one. Leaks and losses of a duct go with its area (Eqs. 428, 429 and 651), so the mean by area gives the same sums (AMB-420). */
-function shareInside(records: Records, mouths: readonly XmlNode[], areas: readonly number[]) {
-  const shares = mouths.map(mouth => records.amount(mouth, 'Ratfuitevc') ?? NaN), total = areas.reduce((sum, area) => sum + area, 0)
-  if (shares.every(share => share === shares[0])) return shares[0]! <= 1 ? shares[0] : undefined
-  return total > 0 && shares.every(share => share <= 1) ? shares.reduce((sum, share, i) => sum + share * areas[i]!, 0) / total : undefined
+/** Ratfuitevc of each outlet. Those with another share than the first have ducts of their own, as each loses heat by itself (Eqs. 469 and 562, AMB-420). Undefined where one is missing, or where they differ and a file without areas does not say how much duct each has. */
+function sharesInside(records: Records, mouths: readonly XmlNode[], areas: readonly number[]): { readonly first: number; readonly of: readonly number[] } | undefined {
+  const of = mouths.map(mouth => records.amount(mouth, 'Ratfuitevc') ?? NaN), [first] = of;
+  return of.every(share => share <= 1) && (of.every(share => share === first) || areas.some(area => area > 0)) ? { first: first!, of } : undefined;
 }
 
 /** The fresh air of an outlet of a unit that blows air from the rooms in again: at least that of empty hours, and no more than all. Undefined when the flows are missing or contradict each other. */
@@ -192,7 +194,7 @@ function freshFlowOf(records: Records, mouth: XmlNode, direction: Direction, all
   return freshFlowInUse === undefined || Math.max(freshFlowInUse, records.amount(mouth, `Qv_${direction}_ZN_inocc`) ?? 0) > all ? undefined : { freshFlowInUse }
 }
 
-/** The outlets of one direction of a system, with their ducts as one. Undefined when a value is missing. */
+/** The outlets of one direction of a system, with the ducts of equal shares in the heated volume as one. Undefined when a value is missing. */
 function sideOf(reading: Reading, mouths: readonly XmlNode[], direction: Direction, recirculation?: OfficeBalancedUnit['recirculation']): OfficeAirSide | undefined {
   const [first] = mouths, { records, approximated } = reading
   if (!first) return undefined
@@ -205,8 +207,8 @@ function sideOf(reading: Reading, mouths: readonly XmlNode[], direction: Directi
     return DEFAULT_DUCT_M2_PER_M3H * (records.amount(mouth, `Qv_${direction}_${recirculation === undefined ? 'occ' : 'CH'}`) ?? 0);
   };
   const areas = mouths.map(areaOf), withArea = areas.filter(area => area > 0).length
-  const share = shareInside(records, mouths, areas)
-  if (!leakageClass || share === undefined || resistance === undefined || (withArea > 0 && withArea < areas.length)) return undefined
+  const shares = sharesInside(records, mouths, areas)
+  if (!leakageClass || shares === undefined || resistance === undefined || (withArea > 0 && withArea < areas.length)) return undefined
   const terminals = mouths.map((mouth, i) => {
     const recirculates = recirculation !== undefined, [use, empty] = recirculates ? ['CH', 'ZN_inocc'] : ['occ', 'inocc'], flowInUse = records.amount(mouth, `Qv_${direction}_${use}`), flowWhenEmpty = records.amount(mouth, `Qv_${direction}_${empty}`)
     // p. 337: people do not control the flow of a unit that blows air from the rooms in again.
@@ -214,12 +216,12 @@ function sideOf(reading: Reading, mouths: readonly XmlNode[], direction: Directi
     const plain = records.off(mouth, `Qv_${direction}_pointe`, `Qv_${direction}_base`, 'Id_Et')
     if (!plain || flowInUse === undefined || flowWhenEmpty === undefined || !excess || control === undefined || !fresh) return undefined
     const extraFlow = records.amount(mouth, `Qspec_${direction}_rafnoc`) ?? 0
-    return { id: direction + '-' + (i + 1), flowInUse, flowWhenEmpty, control, excess: excess.factor, extraFlow, ...fresh }
+    return { id: direction + '-' + (i + 1), flowInUse, flowWhenEmpty, control, excess: excess.factor, extraFlow, ...(shares.of[i] === shares.first ? {} : { ownDucts: { areaM2: areas[i]!, shareInHeatedVolume: shares.of[i]! } }), ...fresh }
   })
   if (terminals.includes(undefined)) return undefined
   if (withArea === 0) approximated.add('DUCT_AREA_DEFAULT')
   return { terminals: terminals.map(terminal => terminal!),
-    ducts: { leakageClass, areaM2: withArea ? areas.reduce((sum, area) => sum + area, 0) : 'DEFAULT', shareInHeatedVolume: share, resistanceM2KPerW: resistance } }
+    ducts: { leakageClass, areaM2: withArea ? areas.reduce((sum, area, i) => shares.of[i] === shares.first ? sum + area : sum, 0) : 'DEFAULT', shareInHeatedVolume: shares.first, resistanceM2KPerW: resistance } }
 }
 
 const withoutExtra = (side: OfficeAirSide): OfficeAirSide => ({ ...side, terminals: side.terminals.map(terminal => ({ ...terminal, extraFlow: 0 })) })
@@ -445,7 +447,7 @@ function ventilationOf(reading: Reading, common: Lines): OfficeVentilation | und
 function hotWaterOf(reading: Reading, usage: number, areaM2: number, zoneAreaM2: number): Pick<OfficeEquipment, 'hotWater'> {
   const { approximated, inGroups } = reading, hotWater = officeHotWaterOf(reading, areaM2, assumesHeaters(usage) ? zoneAreaM2 : 'NOT_ASSUMED', code => approximated.add(code))
   if (hotWater === 'UNKNOWN') return {}
-  const own = hotWater.kind === 'ELECTRIC_TANKS' && hotWater.sharedAs === undefined
+  const own = hotWater.kind === 'ELECTRIC_WITHOUT_TANK' || (hotWater.kind === 'ELECTRIC_TANKS' && hotWater.sharedAs === undefined)
   return own || inGroups?.tanks !== false ? { hotWater } : {}
 }
 function noteHotWater({ mapped, approximated }: Reading, hotWater: OfficeEquipment['hotWater']) {
@@ -455,7 +457,8 @@ function noteHotWater({ mapped, approximated }: Reading, hotWater: OfficeEquipme
   else if (hotWater.kind === 'ELECTRIC_TANKS') {
     mapped.add('OFFICE_HOT_WATER', hotWater.count)
     if (hotWater.sharedAs) mapped.add('SHARED_PLANT')
-  } else approximated.add('HOT_WATER_ASSUMED')
+  } else if (hotWater.kind === 'ELECTRIC_WITHOUT_TANK') mapped.add('OFFICE_WATER_HEATERS')
+  else approximated.add('HOT_WATER_ASSUMED')
 }
 
 const notes = { ELECTRIC: 'OFFICE_HEATERS', AIR_TO_AIR: 'OFFICE_AIR_MACHINES', HEAT_NETWORK: 'OFFICE_HEAT_NETWORK', BOILER: 'OFFICE_BOILER', AIR_TO_WATER: 'OFFICE_MACHINE', AIR_TO_WATER_CIRCUITS: 'OFFICE_CIRCUITS', REVERSIBLE_AIR_TO_AIR: 'OFFICE_AIR_UNITS' } as const
@@ -479,7 +482,10 @@ function heatingOf({ records, mapped, approximated, withoutCep, inGroups }: Read
   if ([...records.list(records.group, 'Emetteur_Collection', 'Emetteur'), ...roomsOfUnits(records)].reduce((sum, item) => sum + (records.number(item, 'Rat_s_ch') ?? 0), 0) < 0.999) approximated.add('ROOMS_WITHOUT_EMITTER')
   if (Array.isArray(found.lifts)) mapped.add('OFFICE_LIFTS_COUNTED', found.lifts.length)
   if (found.photovoltaic) mapped.add('OFFICE_PANELS')
-  if (found.carParks) mapped.add('OFFICE_CAR_PARKS', found.carParks.parks.length)
+  if (found.carParks) {
+    mapped.add('OFFICE_CAR_PARKS', found.carParks.parks.length)
+    for (const code of assumedOfCarParks(found.carParks)) approximated.add(code)
+  }
   return found
 }
 

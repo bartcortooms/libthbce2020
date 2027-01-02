@@ -40,13 +40,14 @@ it('reads the ventilation', () => {
   expect(new Set(codes(approximated))).toEqual(new Set(['OFFICE_CODES', 'DUCT_AREA_DEFAULT', 'WINTER_AIR_TREATMENT', 'HEATING_REPRESENTED', 'OFFICE_ENERGY_NOT_COUNTED', 'HOT_WATER_ASSUMED', 'SHUTTER_SOLAR_FACTORS']))
 })
 
-it('takes ducts of one unit with other shares in the heated volume as one, by their area (AMB-420)', () => {
+it('gives an outlet with another share of its ducts in the heated volume ducts of its own (AMB-420)', () => {
   const [mouth] = file.match(/<Bouche_Conduit>(?:(?!<\/Bouche_Conduit>).)*<Type_Bouche_Conduit>1<.*?<\/Bouche_Conduit>/)
   const other = mouth.replace('<Ratfuitevc>0.75<', '<Ratfuitevc>0<').replace(/<A_cond_souf>[^<]*</, '<A_cond_souf>5<')
   const { declaration, blockers } = read([mouth, mouth + other])
   expect(codes(blockers)).toEqual([])
-  // 20 m² with 0.75 inside and 5 m² with nothing inside: 15 of 25 m².
-  expect(declaration.officeEquipment.ventilation.unit.supply.ducts).toMatchObject({ areaM2: 25, shareInHeatedVolume: 0.6 })
+  const { terminals, ducts } = declaration.officeEquipment.ventilation.unit.supply
+  expect(ducts).toMatchObject({ areaM2: 20, shareInHeatedVolume: 0.75 })
+  expect(terminals.map(({ ownDucts }) => ownDucts)).toEqual([undefined, { areaM2: 5, shareInHeatedVolume: 0 }])
   // Without areas the ducts cannot be weighed.
   const bare = text => text.replace(/<A_cond_souf>[^<]*</, '<A_cond_souf>0<')
   expect(codes(read([mouth, bare(mouth) + bare(other)]).blockers)).toContain('OFFICE_VENTILATION_VALUES')
@@ -315,7 +316,7 @@ describe('the energy', () => {
     const { heating, heatingEmitter, carParks } = declaration.officeEquipment
     expect(heating).toEqual({ kind: 'ELECTRIC', restart: 'CLOCK_WITH_ROOM_CONTROL', nominalPowerW: 6000 })
     expect(heatingEmitter).toEqual({ convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: { status: 'SOURCE_DEFAULT', shutoff: 'TOTAL_SHUTOFF' } })
-    expect(carParks.parks[0]).toMatchObject({ places: 6, lighting: { installedPowerW: 50, whenClosed: 'ON', presenceDetection: { weekdays: [[0, 24]] } }, ventilation: 'NONE' })
+    expect(carParks.parks[0]).toMatchObject({ places: 6, lighting: { installedPowerW: 50, whenClosed: 'OFF', presenceDetection: { weekdays: [[0, 24]] } }, ventilation: 'NONE' })
     const { dh, office } = await simulate(compileBioclimatic(declaration, teachingClimate(siteOf(declaration))), { indicators: ['dh', 'cep'] })
     expect(dh.status).toBe('computed')
     expect(office.cep.status).toBe('computed')

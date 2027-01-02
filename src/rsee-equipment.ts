@@ -1,4 +1,5 @@
 // What the readers of the heating and hot water of a study file share: the codes of the report, and the parts that every installation has.
+import { carParkNotes } from './rsee-car-park.js'
 import { laterPermit } from './rsee.js'
 import { NoteLines, Records } from './rsee-records.js'
 import type { XmlNode } from './rsee-xml.js'
@@ -33,7 +34,7 @@ export const wording = {
   HEATING_BACKUP: 'Electric backup of the heating, after the heat pump (Annexe III §8.18).',
   TANK: 'Hot-water storage with its thermostat, its hours of operation and its electric element when it has one (Annexe III §9.14).',
   CAR_PARK: 'The car parks of the project: their light, and their fans when they have any. The house carries its part by floor area (Annexe III §§10.3 and 10.4, AMB-091 and AMB-092).',
-  SOLAR_PANELS: 'The solar panels on the building with their inverters: number, power, temperature values, tilt and direction. Their electricity goes to all homes of the building (Annexe III chapter 12, AMB-224 and AMB-225).',
+  SOLAR_PANELS: 'The solar panels on the building, or of a project with this building alone, with their inverters: number, power, temperature values, tilt and direction. Their electricity goes to all homes of the building (Annexe III chapter 12, AMB-224, AMB-225 and AMB-682).',
   SHARED_HEAT_PUMP: 'Heat pumps on outdoor air for the radiators of a whole building and a tank for its hot water: their number, performance, operating limits, compressor and auxiliaries (Annexe III §§8.23 and 9.14, AMB-226 and AMB-228).',
   BOILER_BEHIND_PUMP: 'Gas condensing boilers behind the heat pumps, for the tank or a second one and for the radiators: their number, power, efficiencies, loss at rest and auxiliaries (Annexe III §§8.19 and 9.14, AMB-227, AMB-228 and AMB-283).',
   LIFTS: 'The lifts of the building: kind, load, speed, height, floors, balance and standby. The building carries their electricity (Annexe III §10.1, AMB-202 to AMB-204).',
@@ -87,8 +88,7 @@ export const wording = {
   SOLAR_PANEL_READING: 'The file gives the kind of cells, the status of the values and the space behind solar panels as codes. The kind of cells is read in the order of the text. The other two have the codes that the text gives for the panels of a water heater (AMB-225).',
   HEAT_NETWORK_READING: 'The file writes the kind of heat network and the insulation class of the substation as numbers that the published format does not explain. 0 to 3 are read as the rows of Annexe III Tableau 247, from low-temperature water, and 1 to 4 as its columns, from class 4 to class 1. They only change the losses of the substation (AMB-252).',
   OUTDOOR_PLANT: 'The shared boilers, a tank, or pipes outside the heated volume, for which the file names no unheated space. They are taken to stand outdoors (AMB-223, AMB-330).',
-  CAR_PARK_DETECTION: 'Hours of presence detection in a car park. They are assumed to be pairs of a first and a last hour, as the text writes such hours (Annexe III p. 1331, AMB-091). The file does not say so, and results printed in such files look like those of detection at every hour. The light of the car park, and so Cep, can be higher here.',
-  CAR_PARK_VENTILATION: 'A ventilated car park. Its fans follow Annexe III §10.3 as printed, but no real study with one has been set beside the result.',
+  ...carParkNotes,
   LATER_PERMIT: laterPermit,
   LIGHTING_POWER: 'The file writes a lighting power which is not the 1 W/m² that this library uses for a dwelling in every mode (Annexe III §7.1.3). The lighting is that of the method.',
   HEAT_PUMPS_OF_HOMES: 'Homes of one group with heat pumps of several sorts, each with its own tank. The group has one temperature. The radiators of each sort give their part of the heat by the floor area that they serve (Annexe III Eqs. 797 and 810), and each heat pump works for its own radiators and taps (AMB-431).',

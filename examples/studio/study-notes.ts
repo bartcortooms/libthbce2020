@@ -278,6 +278,8 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier donne aux radiateurs une classe de variation spatiale que le texte réserve à l’air soufflé. C’est un choix de l’étude : nous la prenons telle quelle. Sous un plafond de moins de 4 m, elle compte 0 K, contre 0,2 K pour la classe des émetteurs rayonnants. Le Cep peut donc être un peu trop favorable (annexe III, tableau 82, p. 514, AMB-331).',
   CAR_PARK_VENTILATION:
     'Un parking ventilé. Ses ventilateurs suivent le § 10.3 de l’annexe III tel qu’il est imprimé, sans comparaison avec une vraie étude.',
+  CAR_PARK_CLOSED:
+    'L’éclairage d’un parking de bureaux ou de commerces quand il est fermé. Le fichier a un code pour cela : nous lisons 1 comme un éclairage éteint. Le tableau 322 de l’annexe III donne les codes dans l’autre sens, mais les résultats écrits dans deux études ne s’accordent qu’avec cette lecture (AMB-091).',
   CAR_PARK_DETECTION:
     'Les heures de détection de présence du parking sont lues comme une première et une dernière heure, comme dans le texte (annexe III, p. 1331). Le fichier ne le dit pas.',
   LIGHTING_POWER:
@@ -313,6 +315,8 @@ const read: Partial<Record<Code, string>> = {
     'Le fichier demande les réglages par défaut des fenêtres qui s’ouvrent automatiquement, avec d’autres nombres à côté de ce code. Les réglages par défaut de l’annexe III comptent (AMB-584).',
   EXTRACTION_KEEPS_ITS_FLOW:
     'Un système qui ne fait qu’extraire l’air a des réglages de surventilation. Il garde son débit habituel (AMB-395).',
+  OFFICE_WATER_HEATERS:
+    'L’eau chaude de chauffe-eau électriques instantanés, sans ballon. Ses tuyaux chauffent les locaux (annexe III, § 8.18 et 9.7, AMB-681).',
   OFFICE_HOT_WATER:
     'L’eau chaude de ballons électriques dans le volume chauffé. Les ballons et leurs tuyaux chauffent les locaux (annexe III, § 9.5 à 9.10, AMB-396).',
   OFFICE_HEATERS:
@@ -1093,6 +1097,10 @@ const lines: Record<string, ((study: OpenedStudy) => Line) | undefined> = {
     L('Ventilateurs du parking', 'Fans of the car park'),
     L('calcul jamais comparé à une étude', 'calculation never compared with a study')
   ],
+  CAR_PARK_CLOSED: () => [
+    L('Éclairage du parking fermé', 'Light of the closed car park'),
+    L('code 1 lu comme éteint', 'code 1 read as off')
+  ],
   CAR_PARK_DETECTION: () => [
     L('Détection de présence du parking', 'Presence detection in the car park'),
     L('heures lues comme première et dernière', 'hours read as a first and a last')
@@ -1315,6 +1323,7 @@ const onlyCep = new Set<string>([
   'RADIATORS_WITH_COMPUTERS',
   'RADIATOR_CLASS',
   'CAR_PARK_VENTILATION',
+  'CAR_PARK_CLOSED',
   'CAR_PARK_DETECTION',
   'LIGHTING_POWER'
 ] satisfies Code[])

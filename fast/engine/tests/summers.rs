@@ -485,6 +485,14 @@ fn office_with_air_units(changed: &str) {
     }
     assert_eq!([a[7], a[23], a[24], a[25], a[26]], ["hours with a window open", "hours of the unit for the sides", "hours with the bypass open, sides", "hours of stronger ventilation", "hours of the unit for the meeting rooms"].map(|k| num(checks, k)));
 
+    // Several sets of ducts in a group: two alike are one, and two that differ are not one with the mean of both.
+    let [[one, alike], [mean, apart]] = [[0.45; 2], [0.0, 0.9]].map(|shares| [false, true].map(|apart| s.run(&common::sets_of_ducts(&v, shares, apart))));
+    println!("sets of ducts: {:?} {:?} {:?} {:?}", &one[..2], &alike[..2], &mean[..2], &apart[..2]);
+    for (x, y) in alike.iter().zip(&one) {
+        near(*x, *y, 1e-8);
+    }
+    assert!((apart[0] - mean[0]).abs() > 1e-3);
+
     // Radiators on pipes without a loss give 0.4 of the heat of the meeting rooms, and their unit the rest. The pipes to the unit carry less and lose less, which the summer hardly feels.
     let by_unit = [0.0, 0.0, 53.0, 0.0, 0.0, 1.0, 2.0];
     let mut groups = groups;
@@ -900,14 +908,17 @@ fn a_house_with_a_planted_roof() {
     let [both, hot, other] = [[0.0, 0.0], [0.8, 0.0], [0.0, 0.8]].map(|[c, e]| s.run(&common::planted_roof(&v, [c, e, 2161.0, 6553.0]))[0]);
     println!("planted roof: {} {both} {hot} {other}", bare[0]);
     assert!(both < hot && hot < bare[0] && both < other && other <= bare[0]);
-    // Walls that take no sunlight in the adaptive comfort period. The rule gives them their other factor then, and the roof with plants keeps its own.
+    // Walls that take no sunlight in the adaptive comfort period. The rule gives them their other factor then, and the roof too: with leaves it takes the 0.8 that it takes without them, and so the house is the bare one.
     let mut white = common::planted_roof(&v, [0.8, 0.0, 2161.0, 6553.0]);
     let walls = [17.0, 21.0, 23.0, 21.0].map(|a| a * 0.012);
     let at = white.windows(4).position(|x| x.iter().zip(&walls).all(|(a, b)| (a - b).abs() < 1e-9)).unwrap();
     white[at..at + 4].fill(0.0);
     assert!(s.run(&white)[0] < hot);
     s.rules = s.desk.rules("specification,OPAQUE_WINTER_FACTOR=closest").unwrap();
-    assert_eq!(s.run(&white)[0], hot);
+    assert_eq!(s.run(&white), s.run(&v));
+    // Its factor with leaves still counts, in and out of the period, and the one of the text for the period does not.
+    let [shade, same] = [0.0, 0.8].map(|e| s.run(&common::planted_roof(&v, [0.0, e, 2161.0, 6553.0]))[0]);
+    assert!(shade == same && shade < s.run(&v)[0]);
 }
 
 /// The summer of `year/house-buffer.json`: a buffer tank inside, kept warm all year, makes the rooms warmer. Once with its heat pump, as equipment of the home and as a generation, and once with a heater that is not described.
@@ -1351,6 +1362,22 @@ fn an_office_with_several_circuits_and_a_tank_on_one_heat_pump() {
     let [weak, constant, by_hand] = [year(1.0, 0.0, None, false), year(1.0, 0.02, Some(47.0), false), year(0.91, 0.0, None, false)];
     assert!(same(&constant.0, &by_hand.0) && same(&constant.1, &by_hand.1) && same(&constant.2, &by_hand.2));
     assert!(!same(&constant.1, &weak.1));
+
+    // A heat pump of 1 kW for the rooms alone, without and with an electric heater of 1 MW behind it, and electric heaters without a tank for the hot water, which ask for no more than what is drawn with its pipes.
+    let mut behind = |heater: f64| {
+        let plant = PlainPump { kw: 1.0, cop: 3.0, falls: [0.0; 2], constant: None, rooms: &[0.0, 1.0], units: &[0.0], water: &[0.0] }.with_a_heater_behind(heater, 500.0);
+        s.desk.building_dh(s.place, s.rules, &joined(&[&[VERSION, 1.0], &zone, &[0.0; 6], &plant]), &[], false).unwrap()
+    };
+    let [alone, with] = [0.0, 1e6].map(&mut behind);
+    println!("DH with a heater behind a heat pump: {:?} {:?}", &alone[..32], &with[..32]);
+    // Heat asked and given, and the hours in which it is missing. The heater is never at rest, since this calculation has no restart of the heating.
+    let (alone, with) = (&alone[12..32], &with[12..32]);
+    assert!(alone[1] < alone[0] && alone[4] > 1000.0);
+    near(with[1], with[0], 1e-9);
+    assert_eq!((with[4], with[6], with[5]), (0.0, 0.0, 0.0));
+    near(with[13], with[12], 1e-6);
+    near(with[12], alone[12], 1e-6);
+    near(with[12], one.1[2], 1e-6);
 }
 
 #[test]

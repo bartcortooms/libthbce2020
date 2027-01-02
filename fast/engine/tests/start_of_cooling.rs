@@ -89,3 +89,27 @@ fn it_starts_when_the_sum_is_reached() {
         assert!(day(&year(40), calc, 8) && !day(&year(40), calc, 7));
     }
 }
+
+/// Rule `COOLING_START_THRESHOLD_IN_OFFICES_AND_UNIVERSITIES`, 50 hours in the reference week of an office: 152 · 50 / 132 = 57.5758 hours more, against four weeks of 200 hours.
+#[test]
+fn an_office() {
+    let of = |people: usize, mut s: StartOfCooling| {
+        (0..152).for_each(|_| s.hour(20.0, 26.0, false));
+        (0..648).for_each(|i| s.hour(27.0, 26.0, i < people));
+        s
+    };
+    // 40 · (190 + 57.5758) / 200. The first of the 190 hours follows one of 20 °C.
+    close(of(190, StartOfCooling::of_a_week(50.0)).sums(), (189.0, 40.0 * (190.0 + 7600.0 / 132.0) / 200.0));
+    assert!((of(190, StartOfCooling::of_a_week(50.0)).sums().1 - 49.515).abs() < 5e-4);
+    // A half is reached with 100 - 57.5758 = 42.4 hours: 42 are too few, and 43 give 40 · 100.5758 / 200.
+    close(of(42, StartOfCooling::of_a_week(50.0)).sums(), (41.0, 20.0));
+    close(of(43, StartOfCooling::of_a_week(50.0)).sums(), (42.0, 40.0 * (43.0 + 7600.0 / 132.0) / 200.0));
+    // A university with 60 hours in its week: 152 · 60 / 132 = 69.0909 more, against 240. With 190 hours 40 · 259.0909 / 240 = 43.1818, and 50 are too few for more than 20.
+    close(of(190, StartOfCooling::of_a_week(60.0)).sums(), (189.0, 43.0 + 2.0 / 11.0));
+    close(of(50, StartOfCooling::of_a_week(60.0)).sums(), (49.0, 20.0));
+    // The week of a home gives the rule for homes, and a use without people has the half of the text.
+    for people in [0, 190, 376, 648] {
+        assert_eq!(of(people, StartOfCooling::of_a_week(132.0)).sums(), of(people, StartOfCooling::default()).sums());
+    }
+    close(of(0, StartOfCooling::of_a_week(0.0)).sums(), (0.0, 20.0));
+}
