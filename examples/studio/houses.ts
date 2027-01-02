@@ -468,7 +468,7 @@ export const buildingSwitch = () =>
               'button',
               {
                 type: 'button',
-                'data-key': i ? 'use-offices' : 'use-house',
+                'data-key': i ? 'building-offices' : 'building-house',
                 'aria-pressed': String(isOffices(state.inputs) === Boolean(i)),
                 onclick: () => toUse(Boolean(i))
               },

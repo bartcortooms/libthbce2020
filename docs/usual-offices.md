@@ -47,4 +47,4 @@ These are the page's figures with the usual values, beside the middle 90 % of th
 | H3, page | 113 | 2,050 | 77 |
 | H3, OPEE | 67–140 | 928–2,313 | 40–95 |
 
-The choices are not in order from bad to good for each figure. A ventilation that runs at night cools the building in summer and costs heat and electricity in winter. So the page never calls a choice better: it shows the three figures.
+The choices are not in order from bad to good for each figure. A ventilation that runs at night cools the building in summer and costs heat and electricity in winter. So the page says better or less good only of one figure at a time, and shows all three beside each choice.
