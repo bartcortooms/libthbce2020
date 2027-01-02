@@ -122,12 +122,13 @@ function prepareOnCommonPumps({ heating, hotWater, usage }: DeclaredOnPlant<Offi
       warmWater = selectHydraulicHeatingTemperature({ generationId: owner.generationId, endHour, ...temperatureOperandsOfPlant<HydraulicHeatingGenerationControl>({ control, relaunch: restarting, freshRequest: freshWh, priorCarry: left, networkMeanC }, beside), previous: warmWater }).next;
       const cold = machines.cooling && own.hasYearOfEnergy ? coldAskedOfPlant(chilled, beside, leftCold, coldOfPlant, machines.cooling.constantWaterC) : undefined;
       const end = hourOf({ endHour, outdoorAirC: outdoorC, coldC: celsius(climate.coldWaterTemperature ?? 10), freshWh, left, drawnWh, waterC: warmWater.operatingWaterC, heats, restarting: restarting || beside.other.relaunch, beside, cold });
-      const askedWh = freshWh + left, askedColdWh = (chilled?.askedWh ?? 0) + leftCold;
+      const askedWh = freshWh + left + beside.other.heatingWh + beside.carry.heatingWh;
       left = end.left;
       if (cold) ({ ownWh: leftCold, state: coldOfPlant } = coldLeftOver(cold, end.cooling!.remainingEnergy));
       othersCarry = end.othersCarry;
       const { suppliedWh, consumedWh } = end, cooling = coldOfUse({ cooling: end.cooling, cold, chilled });
-      const ofHour = own.end({ suppliedWh, consumedWh, cooling, owed: { heat: isStillMissing(askedWh, askedWh - left), cold: isStillMissing(askedColdWh, askedColdWh - leftCold) } });
+      // ✅ isreport of Tableau 61 (p. 343) is that of the generation, so what the machines owe to others counts too.
+      const ofHour = own.end({ suppliedWh, consumedWh, cooling, owed: { heat: isStillMissing(askedWh, askedWh - left - end.othersCarry.heatingWh), cold: cold !== undefined && isStillMissing(cold.requestedWh, cold.requestedWh - end.cooling!.remainingEnergy) } });
       const fromTanks = end.water?.recovered, heat = { ...ofHour, recovered: { convective: ofHour.recovered.convective + (fromTanks?.convective ?? 0), radiative: ofHour.recovered.radiative + (fromTanks?.radiative ?? 0) } };
       if (draws === undefined || end.water === undefined) return { heat };
       const { recovered: _tanks, ...served } = end.water, { atTapsWh, pipeLossWh, drew, recovered: ofPipes } = draws;
