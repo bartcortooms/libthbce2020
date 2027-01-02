@@ -29,7 +29,7 @@ describe('an hour of the machine beside the specification', () => {
   })
   it('takes the power at rest of the cooling mode with the rule for official results (AMB-318, AMB-560)', () => {
     // 1 % of 1500 W in heating at 7 and 32.5 °C. In cooling it absorbs 1900 W at 35 and 9.5 °C.
-    const at = (idleRatio, standby) => prepareOfficeHeating({ ...heating, cooling: { ...heating.cooling, machine: { ...heating.cooling.machine, idleRatio } } }, heatedFloor, group, site, undefined, standby)
+    const at = (idleRatio, standby) => prepareOfficeHeating({ ...heating, cooling: { ...heating.cooling, machine: { ...heating.cooling.machine, idleRatio } } }, heatedFloor, group, site, undefined, { standby })
       .advance({ endHour: 1, askedWh: 0, airUnitWh: 0, authorized: false, restarting: false, outdoorC: 20, indoorC: 26, hotWaterTime: 0, cooling: { askedWh: 0, authorized: true } }).cooling.consumedWh
     const rule = 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE'
     expect([at(), at(undefined, rule), at({ status: 'CERTIFIED', ratio: 0.03 }, rule), at({ status: 'THAT_OF_THE_MACHINE' }, rule)]).toEqual([15, 19, 57, 15].map(watts => expect.closeTo(watts, 9)))

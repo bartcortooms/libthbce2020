@@ -49,7 +49,7 @@ function coldOf({ emitters, commonPipes = {}, bufferFactor = 1, cooling }, pump,
 }
 
 /** What a group on such machines adds to the building, with its tank if they warm one. `size`: as in `oneMachineOf`. `toUnits`: as in `networkOfOffices`. `fanOf`: the fans of an emitter as numbers. `at`: the place of the group, and the places of its ventilation units, also as the pipes with warm water name them (`onWater`), and how many generations, cooling machines and parts of groups stand before its own. */
-export function circuitsOf({ heating, hotWater }, size, { location, machineRules, fanOf, toUnits, at }) {
+export function circuitsOf({ heating, hotWater }, size, { location, machineRules = {}, fanOf, toUnits, at }) {
   const warming = heating.emitters.filter(warms), byUnit = warming.some(ofUnit)
   const { emitters, commonPipes = {}, bufferFactor = 1, machine, cooling, sharedAs, connection, backup } = heating, emission = lib.emittersOfCircuits(heating), { ofRequest } = lib.resolveEmittersOfParts(emission), emitter = emitterOf({ emitter: emission }), asked = emitter.at(-1)
   const circuitOf = ({ pipes = lib.NO_PIPES, ...water }, name) => networkOf(lib.waterCircuitOf(water, 'g', name, pipes, undefined, location), bufferFactor)
@@ -72,7 +72,7 @@ export function circuitsOf({ heating, hotWater }, size, { location, machineRules
 }
 
 /** The same for one machine that warms and may cool a floor, and warms a tank. `size`: the use and the m² of the group, for its hot water. */
-export function oneMachineOf({ heating, heatingEmitter, hotWater }, size, { location, machineRules, at }) {
+export function oneMachineOf({ heating, heatingEmitter, hotWater }, size, { location, machineRules = {}, at }) {
   const { floor: { pipes = lib.NO_PIPES, ...water }, bufferFactor = 1, cooling } = heating, { taps, water: tank, pump } = tankOfMachine(hotWater, heating, size, machineRules.frost), oneGroup = list([[at.place]]), emission = lib.emitterOfOffices(heatingEmitter)
   const base = { emitter: emitterOf({ emitter: emission }), pipes: networkOf(lib.waterCircuitOf(water, 'g', 'floor', pipes, undefined, location), bufferFactor), taps: tapsBehind(taps, 1), generations: [machineOf(heating, at.place, tank, pump)] }
   if (cooling === undefined) return base
