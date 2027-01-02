@@ -1599,13 +1599,14 @@ fn year<'a>(x: &Ground<'a>, b: &'a CepBuilding, zones: &[ZoneYear], warm: &[Opti
                 let y = shared.hour(&nets, air.t_e);
                 parts_now.clear();
                 let all: f64 = nets.iter().map(|n| n.1.q).sum();
+                let served_area = floors.iter().map(|f| cooled_area(f.0)).sum();
                 for ((k, floor), (_, w)) in floors.iter().zip(&nets) {
                     m.asks.restart |= plants[host[*k]].restarts();
                     let g = &mut given[*k];
                     let part = if all > 0.0 { w.q / all } else { *floor };
                     g.q_req_gen_fr += y.water.q * part;
-                    parts_now.add(at[*k], y.water.q, cooled_area(*k), part);
-                    parts_of_it.add(at[*k], y.water.q, floors.iter().map(|f| cooled_area(f.0)).sum(), part);
+                    parts_now.add(at[*k], y.water.q, served_area, part);
+                    parts_of_it.add(at[*k], y.water.q, served_area, part);
                     if y.lost_inside != 0.0 {
                         warm_up(g, recovered(-0.6 * floor * y.lost_inside));
                     }

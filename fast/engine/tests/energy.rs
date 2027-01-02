@@ -3600,6 +3600,86 @@ fn zones_with_rules_of_their_own() {
     assert!(s.desk.building_cep(s.place, call, &v, &[], false).is_err());
 }
 
+/// Two groups of flats and an office on one plain heat pump outdoors that makes their hot water, cools and heats, in that order (pp. 674 to 681), worked out hour by hour from what the rooms need, for pipes without losses. Only one group of the flats is cooled, and the office or not.
+/// - The cold asked is that of the cooled groups with what was left over (Eq. 1015, p. 673), and the machine gives at most its power in what the hot water leaves of the hour, less a quarter of an hour to change over (Eq. 1294, p. 814).
+/// - In an hour with cold no group gets heat (pp. 667 and 677). `networks.rs` has an hour in which one waits.
+/// - Each zone pays for the cold by what it asks in the hour, and by its cooled floor area when none asks (Eqs. 991, 997 and 1000, pp. 666 to 669). One that is not cooled pays nothing.
+/// - With `id_raccord_reseau` the cooled groups have one season, and the others none (Eqs. 839 to 841, pp. 554 and 555).
+#[test]
+fn flats_and_an_office_on_a_machine_that_also_cools() {
+    let mut s = site();
+    let (mut homes, desks) = homes_and_desks(&mut s);
+    for metres in [100.0, 70.0] {
+        let at = homes.windows(6).position(|w| w == [0.0, metres, 0.25, 0.0, 0.0, 1.0]).unwrap();
+        homes[at + 1] = 0.0;
+    }
+    let mut desks = desks;
+    let at = desks.windows(6).position(|w| w == [0.0, 100.0, 0.25, 0.0, 0.0, 1.0]).unwrap();
+    desks[at + 1] = 0.0;
+    // Item 9 of a group, behind its hot water, its fans and, in the office, its rooms with open windows.
+    let mut pipes = cold_circuit([7.0, 12.0, 5.0, 1.0], 1.0);
+    (pipes[8], pipes[9]) = (0.0, 0.0);
+    let cold = joined(&[&[3.0, 0.95, 0.5, 0.0, -1.8, 0.0, 1.0, 2.0, 0.0], &pipes]);
+    let fitted = |zone: &[f64], group: usize, lists: usize| {
+        let taps: Vec<usize> = (0..zone.len() - 4).filter(|k| zone[k + 1] == 53.0 && zone[k + 3..k + 5] == [0.0, 1.0]).collect();
+        let at = taps[group] + 5 + lists;
+        assert!(zone[taps[group] + 5..=at].iter().all(|x| *x == 0.0));
+        joined(&[&zone[..at], &cold, &zone[at + 1..]])
+    };
+    let (flats, cooled_desks) = (fitted(&homes, 1, 1), fitted(&desks, 0, 2));
+    const KW: f64 = 2.0;
+    const EER: f64 = 4.0;
+    // m² of the cooled flats. The office has 480.
+    const FLAT: f64 = 180.0;
+    let machine = lines(&[4.0, 9.5, 15.0, 20.5, 26.0], &[5.0, 15.0, 25.0, 35.0, 45.0], (35.0, 9.5), [EER, 0.0, 0.0], [KW, 0.0, 0.0]);
+    let plant = PlainPump { kw: 20.0, cop: 3.0, falls: [0.0; 2], constant: None, rooms: &[0.0, 1.0, 2.0], units: &[0.0], water: &[0.0, 1.0, 2.0] }.plant(false, &[]);
+    let mut run = |office: bool, connected: bool| {
+        let groups: &[f64] = if office { &[2.0, 1.0, 2.0] } else { &[1.0, 1.0] };
+        let v = joined(&[
+            &[VERSION, 2.0], &flats, if office { &cooled_desks } else { &desks }, &plant,
+            &[1.0, 0.0, 1.0, 0.0, 0.0], &machine, &[0.0, 1e12, 0.3, 1.0], &[0.0; 3],
+            &[0.0; 3], &[1.0], &[500.0, 1250.0].repeat(3), &[0.0, 0.0],
+            &[1.0, 0.0], groups, &[0.0; 7], &[connected as u8 as f64, 1.0, 0.0], &[0.0; 8], &[1.0],
+        ]);
+        let all = s.desk.building_cep(s.place, s.rules, &v, &[], true).unwrap();
+        let (a, hours) = all.split_at(all.len() - 8760 * (LOOK_BUILDING + 3 * LOOK_GROUP));
+        let of = |k: usize, i: usize| &hours[8760 * (LOOK_BUILDING + k * LOOK_GROUP) + LOOK_GROUP * i..][..LOOK_GROUP];
+        let (mut left, mut by_hand, mut full, mut rest) = (0.0, [0.0; 2], 0, 0);
+        for i in 0..8760 {
+            let now = &hours[LOOK_BUILDING * i..][..3];
+            let asks = [of(1, i)[3], if office { of(2, i)[3] } else { 0.0 }];
+            let season = of(1, i)[5] + of(2, i)[5] > 0.0;
+            let new = asks[0] + asks[1];
+            let (all, water) = (new + left, now[2] / 4000.0);
+            let time = if water > 0.0 { (0.75 - water).max(0.0) } else { 1.0 };
+            let given = if season { f64::min(all, EER * KW * 1000.0 * time) } else { 0.0 };
+            near(now[1], given / EER, 1e-6);
+            if season && all > 0.0 {
+                assert_eq!(now[0], 0.0);
+                full += (given < all && water > 0.0) as u32;
+            }
+            rest += (given > 0.0 && new == 0.0) as u32;
+            let part = if new > 0.0 { asks[0] / new } else if office { FLAT / (FLAT + 480.0) } else { 1.0 };
+            by_hand[0] += given / EER * part;
+            by_hand[1] += given / EER * (1.0 - part);
+            left = all - given;
+        }
+        let zones = a[a.len() - 2 * 29..].chunks(29).map(|z| z[4 + 1] * z[2] / 1000.0).collect::<Vec<_>>();
+        println!("a machine for flats and an office, {office} {connected}: {zones:?} MWh, {full} hours without enough cold beside hot water, {rest} with leftovers alone; seasons {:?}", [a[30], a[37], a[44]]);
+        for (z, hand) in zones.iter().zip(by_hand) {
+            near(*z, hand / 1e6, 1e-9);
+        }
+        assert!(full > 0 && rest > 0);
+        [a[30], a[37], a[44]]
+    };
+    let own = run(true, false);
+    let common = run(true, true);
+    let alone = run(false, true);
+    assert!(own[0] == 0.0 && own[1] != own[2]);
+    assert!(common[0] == 0.0 && common[1] == common[2] && common[1] >= own[1].max(own[2]));
+    assert!(alone[0] == 0.0 && alone[1] > 0.0 && alone[2] == 0.0);
+}
+
 /// The block of flats and the office on one boiler outside with one tank, each a zone with timetables of its own, and no pipes that they share.
 /// - Each asks what it asks with such a boiler for itself, so the two sums are those of the two alone, and the order of the zones does not matter. The rules for boilers hold for it.
 /// - If the groups cannot be shut off alone, each has the season of the boiler (Eqs. 839 to 841, pp. 554 and 555).
