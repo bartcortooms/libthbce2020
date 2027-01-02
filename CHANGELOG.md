@@ -2,6 +2,15 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.27.2
+
+No result of the library changes.
+
+### Declarations and the interface
+
+- **Another climate for opened offices in the Atelier** put an error in the place of each picture, and their results could not be saved. The same held for schools, the other uses without beds and buildings in groups.
+- **`compare` of two reports of offices or other uses without beds** said that their energy and Cep were not computed. It now gives the differences of `office.finalEnergy`, `office.cep` and `office.cepNr`. It takes a `ComparedReport`, whose type says what a Cep can lack, such as its edition. Every `Report` is one.
+
 ## 0.27.1
 
 No result of the library changes.
