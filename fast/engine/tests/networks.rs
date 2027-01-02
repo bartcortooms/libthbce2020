@@ -188,8 +188,8 @@ fn a_second_heater_while_the_first_one_cools() {
     let plain = PartLoad { w_aux: 0.0, d_fou0: 1e12, lr: 0.3, ccp: 1.0 };
     let pump = |table| PumpUse { table, part: plain, limits: UseLimits { kind: LimitKind::None, cools: false, amont: 0.0, aval: 0.0 }, duct_fan: 0.0 };
     let rules = Rules::default();
-    let shared = SharedCold { pipes: SharedPipes { inside: 0.0, ..net(&[0, 1]).pipes }, pump: Pump::None, pump_power: 0.0, always_connected: false };
-    let cooler = Cooler { rooms: vec![shared], with: Some(0), coils: vec![], constant: Some(9.5), by: ColdBy::Machine(pump(Table::of(Machine::CoolingWater, &[4.0; 25], &[2.5; 25]).unwrap()), None, 0.0) };
+    let shared = SharedCold { pipes: SharedPipes { inside: 0.0, ..net(&[0, 1]).pipes }, pump: Pump::None, pump_power: 0.0 };
+    let cooler = Cooler { rooms: vec![shared], with: Some(0), always_connected: false, coils: vec![], constant: Some(9.5), by: ColdBy::Machine(pump(Table::of(Machine::CoolingWater, &[4.0; 25], &[2.5; 25]).unwrap()), None, 0.0) };
     let circuit = CoolingPipes { departure: 7.0, ret: 12.0, rise: 5.0, flow: FlowMode::Continuous, by_return: false, pump: Pump::None, pump_power: 0.0, q_nom: 0.5, q_resid: 0.0, inside: 0.0, u_inside: 0.0, outside: 0.0, u_outside: 0.0, b: 1.0 };
     for in_turn in [true, false] {
         let mut g = generation(vec![SharedNet { pipes: SharedPipes { inside: 0.0, ..net(&[0, 1]).pipes }, ..net(&[]) }], 3000.0);
