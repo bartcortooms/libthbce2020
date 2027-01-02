@@ -18,7 +18,7 @@ import { bare } from './panes.ts'
 import type { PaneSetting } from './pane-words.ts'
 import { junctionName } from './junction-names.ts'
 import { climateNames } from './climates.ts'
-import { compare, type Report } from '../../dist/index.js'
+import { compare } from '../../dist/index.js'
 import { isDescribed } from './house-kind.ts'
 import type { Future, Inputs, Patch, Run, Setting } from './types.ts'
 import type { EquipmentKey } from './equipment.ts'
@@ -427,7 +427,7 @@ export function changesBetween(before: Inputs, after: Inputs): Change[] {
 /** What else differs between the two runs and is not one of the settings above, so a difference is not misread. */
 export function caveats(reference: Run, run: Run) {
   const out: string[] = []
-  const notes = compare(reference.report as Report, run.report as Report).notes
+  const notes = compare(reference.report, run.report).notes
   const bundled = reference.inputs.climate === 'open' && run.inputs.climate === 'open'
   if (!bundled && notes.some(note => /^(Weather|Th-|Sites)/.test(note)))
     out.push(

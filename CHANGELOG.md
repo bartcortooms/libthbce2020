@@ -4,7 +4,7 @@ Each version says what it changes in **calculated results** and in **declaration
 
 ## 0.28.0
 
-Two things change for declarations that 0.27.0 accepts. The rest gives a result for the first time.
+Three things change for declarations and study files that 0.27.2 accepts. The rest gives a result for the first time.
 
 ### Calculated results
 
@@ -20,6 +20,15 @@ Two things change for declarations that 0.27.0 accepts. The rest gives a result 
 - **Homes whose heat pump has the record of one that can also cool, with a tank,** are read from a study file when the homes are not cooled. (AMB-683)
 - **Offices without taps on a heat pump whose tank serves the homes above them, in a study file,** have a Cep. The import gave the offices a tank mode without a tank, and the calculation refused it.
 - **The fast calculation has the fan coils, floors and electric heaters on a heat pump of several uses,** and refuses the cooling by name.
+
+## 0.27.2
+
+No result of the library changes.
+
+### Declarations and the interface
+
+- **Another climate for opened offices in the Atelier** put an error in the place of each picture, and their results could not be saved. The same held for schools, the other uses without beds and buildings in groups.
+- **`compare` of two reports of offices or other uses without beds** said that their energy and Cep were not computed. It now gives the differences of `office.finalEnergy`, `office.cep` and `office.cepNr`. It takes a `ComparedReport`, whose type says what a Cep can lack, such as its edition. Every `Report` is one.
 
 ## 0.27.1
 

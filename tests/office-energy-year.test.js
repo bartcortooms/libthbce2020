@@ -1,7 +1,7 @@
 // The energy use of the invented office of the specification, in a whole year of Th-C with its own timetables, equipment and weather.
 // spec/tools/join.py calculates that year from the text alone.
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { compileBioclimatic, loadClimate, simulate, siteOf } from '../dist/index.js'
+import { compare, compileBioclimatic, loadClimate, simulate, siteOf } from '../dist/index.js'
 import { weatherFor } from '../dist/climate.js'
 import { planOf } from '../dist/study.js'
 import { calculateOfficeEnergyYear } from '../dist/method/simulation/office-thc.js'
@@ -153,6 +153,13 @@ describe('the report', () => {
     expect(cepAlone.dh.value).toBe(report.dh.value)
     expect(closest.dh.value).not.toBe(report.dh.value)
     expect(cepAlone.office.cep.value).not.toBe(report.office.cep.value)
+    // A comparison takes the energy and the Cep of the offices, and not those of a home, which they do not have.
+    const { changes, months, notes } = compare(report, cepAlone)
+    for (const key of ['finalEnergy', 'cep']) expect(changes[key].delta, key).toBe(cepAlone.office[key].value - report.office[key].value)
+    expect(changes.dh.delta).toBe(0)
+    expect(months).toHaveLength(12)
+    expect(notes.filter(note => note.includes('not computed'))).toEqual(['cepNr was not computed in both runs.'])
+    expect(notes).toContain('Energy profiles differ (published and closest).')
   }, 90000)
 
   it('refuses heaters that it does not know', () => {

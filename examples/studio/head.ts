@@ -385,8 +385,8 @@ export function margins(run: Run | undefined) {
 }
 
 function differences(before: NeedRun, after: NeedRun) {
-  const a = before.report.bbio.detail?.components,
-    b = after.report.bbio.detail?.components
+  // One part of a building has its DH here and no Bbio.
+  const [a, b] = [before, after].map(({ report }) => (report as Partial<NeedRun['report']>).bbio?.detail?.components)
   if (!a || !b || !before.report.heatBudget || !after.report.heatBudget) return
   const months = periods().find(([key]) => key === 'year')![2]
   const old = balance(before, months),
