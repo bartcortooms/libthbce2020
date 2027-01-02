@@ -1391,8 +1391,8 @@ fn what_is_refused() {
         assert!(e.contains(why), "{e}");
     };
     refused(&good[..good.len() - 1], "too short");
-    // The seven lists that may be left out, empty, and one number more.
-    refused(&[good.clone(), vec![0.0; 8]].concat(), "in place of");
+    // The eight lists that may be left out, empty, and one number more.
+    refused(&[good.clone(), vec![0.0; 9]].concat(), "in place of");
     let at = good.len() - 3 - units.len();
     let with = |unit: &[f64], pipes: &[f64]| joined(&[&good[..at], unit, pipes]);
     refused(&with(&work_unit([0.0; 2], [0.0; 2], &[1.0, 25.0, 6.0, 24.0, 21.0, 2.0, 10.0, 22.0, 6.0, 24.0, 21.0, 2.0, 10.0]), &[0.0; 3]), "Table 75");
