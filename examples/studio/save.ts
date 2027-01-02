@@ -135,8 +135,8 @@ export function saveSheet() {
       linkTitle,
       linkable
         ? L(
-            'Ouvre cette maison dans l’Atelier en ligne, avec vos changements et cette image. Les résultats sont recalculés à l’ouverture.',
-            'Opens this house in the online Atelier, with your changes and this picture. Results are calculated again when it opens.'
+            `Ouvre ${home} dans l’Atelier en ligne, avec vos changements et cette image. Les résultats sont recalculés à l’ouverture.`,
+            `Opens ${home} in the online Atelier, with your changes and this picture. Results are calculated again when it opens.`
           )
         : ownWeather
           ? L(

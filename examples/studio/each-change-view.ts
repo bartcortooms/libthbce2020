@@ -398,6 +398,14 @@ export function footOfTable() {
 // ---- The whole
 function notes(rows: Row[]) {
   const auto = [state.inputs, ...rows.map(({ inputs }) => inputs)].some(({ shutters }) => shutters === 'auto')
+  if (isOffices(state.inputs))
+    return h(
+      'p.note',
+      L(
+        'Pour chaque réglage, le choix qui aide le plus l’un des trois chiffres, sauf s’il nuit bien plus à un autre. Les prix n’y sont pas.',
+        'For each setting, the choice that helps one of the three figures most, unless it harms another far more. Prices are not in it.'
+      )
+    )
   return h(
     'p.note',
     L(
