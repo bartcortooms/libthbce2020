@@ -24,7 +24,7 @@ import { plantsOfUses } from './uses-on-one-plant.js'
 
 const wording = {
   // Why a use has no DH.
-  SHARED_GENERATION: 'What heats this use also serves another. That is calculated for boilers, heat networks and heat pumps on outdoor air, when the file says all that they need in each of these uses. Here it does not, or the equipment is of another kind, so none of these uses has a DH (Annexe III §8.17.3, AMB-462, AMB-677 and AMB-683).',
+  SHARED_GENERATION: 'What heats this use also serves another. That is calculated for boilers, heat networks and heat pumps on outdoor air, when the file says all that they need in each of these uses. Here it does not, or the equipment is of another kind, so none of these uses has a DH (Annexe III §8.17.3, AMB-462, AMB-677, AMB-683, AMB-690 and AMB-691).',
   SHARED_PIPES: 'The same pipes lead from the common generation to this use and to another. How they divide their losses is not calculated, so neither has a DH (AMB-462).',
   PERMIT_DATE: 'Homes share what heats them with this use or are this use, and the file gives no date of the building permit, or one before 2022. The consumption of homes needs it, and the uses on one plant are calculated together. Pass permitDepositDate when the file holds none (AMB-462).',
   PLANT_WITHOUT_CEP: 'What heats this use also serves another. They are calculated together with the whole building, and that lacks something (see `withoutCep`), so this use has no DH either (AMB-462).',

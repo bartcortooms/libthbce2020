@@ -158,7 +158,8 @@ function prepareServices({ heating, heatingEmitter: emitter, hotWater, energyPro
   // All uses follow the same plant, so it takes the rules of homes.
   const ofPlant = (id: DifferenceOf<'cep'>) => usesEnergyRule(energyProfile as EnergyComparisonProfile | undefined, id);
   const common = plant && prepareOnCommonPlant({ heating: heating as CommonHeating, emitter, hotWater, usage }, group, site, plant, { generator: generatorRulesOf(ofPlant), timePerMachine: ofPlant('HOT_WATER_TIME_PER_MACHINE'),
-    refilledCold: ofPlant('TANK_REFILLED_COLD') ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined, ...heatPumpRulesOf(ofPlant) });
+    refilledCold: ofPlant('TANK_REFILLED_COLD') ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined, ...heatPumpRulesOf(ofPlant),
+    secondTankDraw: ofPlant('DRAW_BY_THE_SECOND_TANK') ? 'OWN_HYPOTHESIS:DRAW_BY_THE_SECOND_TANK' : undefined });
   const boilers = common ? undefined : boilersOf(heating, group.id, generatorRulesOf(takes));
   const heaters: PreparedOfficeHeating = common?.heaters ?? prepareOfficeHeating(heating!, emitter, group, site, among, heatPumpRulesOf(takes), boilers);
   const water = common?.makesHotWater ? undefined : prepareOfficeHotWater(hotWater!, group, 'TH_C', heating, usage, among, takes('TANK_ROOM_20C'), boilers);

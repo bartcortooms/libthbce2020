@@ -60,6 +60,16 @@ export interface ZoneOnPlantHour {
   readonly air?: readonly AirGenerationAsked[];
   readonly cold?: readonly ZoneOnCoolingPipes[];
   readonly chilled?: ColdOnPlant;
+  /** AMB-692: the water of its networks together, where pipes of their own hide it from the others in `circuit`. */
+  readonly atTank?: WaterAtTank;
+}
+/** The water that several circuits take from a buffer tank and give back (AMB-692). */
+export type WaterAtTank = Pick<ZoneCircuitHour, 'flowM3PerHour' | 'departureC' | 'returnC'>;
+/** The circuits that run mix: the water leaves as warm as the warmest needs, and comes back mixed by the flows (Eq. 906). Nothing flows when all stand still. */
+export function waterTogether(all: readonly WaterAtTank[]): WaterAtTank {
+  const running = all.filter(({ flowM3PerHour }) => flowM3PerHour > 0), flowM3PerHour = running.reduce((sum, one) => sum + one.flowM3PerHour, 0);
+  if (running.length === 0) return AT_REST.circuit;
+  return { flowM3PerHour, departureC: Math.max(...running.map(({ departureC }) => departureC)), returnC: running.reduce((sum, one) => sum + one.flowM3PerHour * one.returnC, 0) / flowM3PerHour };
 }
 /** m² that the networks of a zone or group serve: those for the rooms and the fresh air, those for hot water, and those for cold. */
 export interface FloorOfNetworks { readonly heatingM2: number; readonly hotWaterM2: number; /** Omit for none. */ readonly coolingM2?: number }
@@ -131,7 +141,8 @@ export function hourTogether(all: readonly ZoneOnPlantHour[]): ZoneOnPlantHour {
       returnC: flowM3PerHour === 0 ? most(({ circuit }) => circuit.returnC) : sum(({ circuit }) => circuit.flowM3PerHour * circuit.returnC) / flowM3PerHour },
     heatingWh: sum(({ heatingWh }) => heatingWh), networkMeanC: most(({ networkMeanC }) => networkMeanC), designMeanC: most(({ designMeanC }) => designMeanC),
     relaunch: all.some(({ relaunch }) => relaunch), heatingAuthorized: all.some(({ heatingAuthorized }) => heatingAuthorized),
-    drawnWh: sum(({ drawnWh }) => drawnWh), hotWaterWh: sum(({ hotWaterWh }) => hotWaterWh), ...(air.length ? { air } : {}), ...(cold.length ? { cold } : {}), ...(chilled.length ? { chilled: coldTogether(chilled) } : {})
+    drawnWh: sum(({ drawnWh }) => drawnWh), hotWaterWh: sum(({ hotWaterWh }) => hotWaterWh), ...(air.length ? { air } : {}), ...(cold.length ? { cold } : {}), ...(chilled.length ? { chilled: coldTogether(chilled) } : {}),
+    ...(all.some(({ atTank }) => atTank) ? { atTank: waterTogether(all.map(({ atTank, circuit }) => atTank ?? circuit)) } : {})
   };
 }
 

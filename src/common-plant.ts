@@ -149,7 +149,7 @@ export function homesOnPlant({ installation }: StudyDeclaration): number | undef
 export function checkPlant(declarations: readonly StudyDeclaration[], homes: number, { pathOf, all, together, buildings }: Sharers): void {
   const at = declarations.map(plantOf), plants = declarations.map(({ installation }, i) => installation.components[at[i]!] as Plant), name = NAMES[plants[0]!.kind]
   const [first, ...others] = plants.map(sharedPartsOf) as [ReturnType<typeof sharedPartsOf>], where = (i: number) => `${pathOf(i)}.installation.components[${at[i]}]`
-  plants.forEach((plant, i) => check(!isPump(plant) || plant.system.bufferTank === undefined, `${where(i)}.system.bufferTank`, 'A buffer tank for heating is calculated for the heat pump of one house, not for a common one.'))
+  plants.forEach((plant, i) => check(!isPump(plant) || plant.system.bufferTank === undefined || plants.length === 1, `${where(i)}.system.bufferTank`, 'A buffer tank for heating is calculated for the heat pump of one house, not for a common one.'))
   check(first.homes[1] === homes, `${where(0)}.${first.homes[0]}`, `${together} have ${homes} flats. Give this number for their common ${name}.`)
   others.forEach((other: ReturnType<typeof sharedPartsOf>, k) => {
     const words: Record<string, unknown> = other.words

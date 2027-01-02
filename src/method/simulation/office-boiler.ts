@@ -17,7 +17,7 @@ import type { RoomSeasons } from '../core/thermal-model/tank-place.js';
 import type { ThermalGroup } from '../core/types.js';
 import { celsius, celsiusToKelvin, meters, squareMeters, wattHours, watts, wattsPerKelvin, type Kelvin } from '../utils/units.js';
 import { recoverGasGeneration } from './gas-radiator-heating.js';
-import type { OfficeHeatedFloor, OfficeHeatingEmitter } from './office-dh.js';
+import type { OfficeEquipment, OfficeHeatedFloor, OfficeHeatingEmitter } from './office-dh.js';
 import { prepareWarmCircuits, type OfficeWarmCircuits, type SharedWithUses } from './office-heat-network.js';
 import { emitterOf, NO_COLD, type PreparedOfficeHeating } from './office-heating.js';
 import type { OfficeHotWaterHour, OfficeHotWaterPipes, OfficeHotWaterState, PreparedOfficeHotWater, WaterOfUse } from './office-hot-water.js';
@@ -29,6 +29,9 @@ type OfOwner = 'service' | 'generatorId' | 'generationId' | 'groupId' | 'product
 type WithoutOwner<Boiler> = Boiler extends unknown ? Omit<Boiler, OfOwner> : never;
 /** One of `count` equal boilers, in the words of those of homes. Efficiencies are on the higher heating value. */
 export type OfficeBoiler = WithoutOwner<SharedNaturalGasCondensingBoilerDeclaration | WoodBoilerDeclaration>;
+
+/** The gas ones, which can also stand behind heat pumps (AMB-691). */
+export type OfficeGasBoiler = WithoutOwner<SharedNaturalGasCondensingBoilerDeclaration>;
 
 export interface OfficeBoilerHeating extends OfficeWarmCircuits, SharedWithUses {
   readonly kind: 'BOILER';
@@ -64,7 +67,7 @@ interface Asked { readonly requestedWh: number; readonly waterC: number; readonl
 export const fuelOf = ({ gasEnergy, woodEnergy }: Pick<SharedBoilerHour['ecs'], 'gasEnergy' | 'woodEnergy'>) => woodEnergy ?? gasEnergy;
 
 /** The boilers in the words of those of homes. */
-export const boilersIn = ({ boiler }: OfficeBoilerHeating, groupId: string) => ({ ...boiler, ...owner(groupId), service: 'HEATING_AND_ECS', productId: 'boiler', source: 'officeEquipment.heating.boiler', basis: 'ACTUAL_DECLARATION' }) as Parameters<typeof prepareSharedHeatGenerator>[0];
+export const boilersIn = ({ boiler }: Pick<OfficeBoilerHeating, 'boiler'>, groupId: string) => ({ ...boiler, ...owner(groupId), service: 'HEATING_AND_ECS', productId: 'boiler', source: 'officeEquipment.heating.boiler', basis: 'ACTUAL_DECLARATION' }) as Parameters<typeof prepareSharedHeatGenerator>[0];
 
 /** The boilers through the year. In an hour `forWater` comes first, where they make hot water, and then `forRooms`, which ends the hour. */
 export function prepareOfficeBoilers(declared: OfficeBoilerHeating, groupId: string, rules?: GeneratorRules) {
@@ -169,4 +172,6 @@ export function prepareWaterOfBoiler(declared: OfficeWaterOfBoiler, { boiler, bu
 }
 
 /** What the boilers burn. */
-export const carrierOf = ({ boiler }: OfficeBoilerHeating): 'NATURAL_GAS' | 'WOOD' => burnsWood(boiler) ? 'WOOD' : 'NATURAL_GAS';
+export const carrierOf = ({ boiler }: Pick<OfficeBoilerHeating, 'boiler'>): 'NATURAL_GAS' | 'WOOD' => burnsWood(boiler) ? 'WOOD' : 'NATURAL_GAS';
+/** The same for boilers alone or behind heat pumps (AMB-691), or undefined where nothing burns. */
+export const carrierBehind = (heating: OfficeEquipment['heating']) => heating?.kind === 'BOILER' ? carrierOf(heating) : heating?.kind === 'AIR_TO_WATER_CIRCUITS' && heating.backup && 'boiler' in heating.backup ? carrierOf(heating.backup) : undefined;
