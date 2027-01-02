@@ -537,3 +537,5 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-690 | Electric heaters behind a heat pump of several uses | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-691 | Gas boilers behind a heat pump of several uses | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-692 | A buffer tank behind a heat pump of several uses | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
+| AMB-720 | A small heat pump at −7 °C, closest to official results | [Air-to-air heat pumps and cooling](air-to-air.md#cooling) |
+| AMB-721 | Overhangs and side fins on a wall of a study file | [Windows, daylight and what shades them](windows.md#obstacles-and-overhangs) |

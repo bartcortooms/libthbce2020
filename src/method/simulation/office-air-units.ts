@@ -3,7 +3,7 @@
  * @source ✅ Annexe III §8.1.3 (Eqs. 795 to 799 and 810, equivalent emitter; Eqs. 811 to 823, fans and coils), §8.3.3 (Eqs. 829 to 838, the water of the air) and
  * §8.23.3 (machine, Tableau 146). The refrigerant pipes are the fictitious network, which loses nothing. Interpretation: AMB-494.
  */
-import { type AirToAirReversibleGenerator, calculateAirToAirReversibleHour, prepareAirToAirReversible, type StandbyOfCoolingMode } from '../core/generation/air-to-air-cooling.js';
+import { type AirToAirReversibleGenerator, calculateAirToAirReversibleHour, prepareAirToAirReversible, type HeatPumpRules } from '../core/generation/air-to-air-cooling.js';
 import type { DirectJouleGenerator } from '../core/generation/direct-joule.js';
 import { evaporatorCoil, modulatedCoil, type CoilOfRooms } from '../core/thermal-model/air-drying.js';
 import { resolveEmittersOfParts, type DhEmitterCeilingBand, type DhHeatingTemporalControl, type EmittersOfPartsInput } from '../core/thermal-model/dh-heating-emission.js';
@@ -73,12 +73,12 @@ function requireUnits({ units, heaters = [] }: OfficeReversibleAirMachine) {
 
 const ids = { generatorId: 'machine', generationId: 'rooms' };
 
-export function prepareReversibleAirMachine(declared: OfficeReversibleAirMachine, { id: groupId, area }: { readonly id: string; readonly area: number }, among?: AmongGroups, standby?: StandbyOfCoolingMode): PreparedOfficeHeating {
+export function prepareReversibleAirMachine(declared: OfficeReversibleAirMachine, { id: groupId, area }: { readonly id: string; readonly area: number }, among?: AmongGroups, rules?: HeatPumpRules): PreparedOfficeHeating {
   requireUnits(declared);
   const { units, heaters = [], machine: { identicalMachines, idleRatio, heating, cooling } } = declared, emission = emittersOfUnits(declared), { ofRequest, shares } = resolveEmittersOfParts(emission);
   // The fans stand in the units, so the machine has no place for them (AMB-262).
   const prepared = prepareAirToAirReversible({ kind: 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE', ...ids, groupId, service: 'HEATING_AND_COOLING', category: 'REVERSIBLE', technology: 'OUTDOOR_AIR_TO_RECYCLED_AIR',
-    indoorUnits: 'NON_DUCTED', outdoorUnit: 'NON_DUCTED', identicalMachines, idleRatio, heating, cooling }, standby, 'AIR_OR_FAN_COILS');
+    indoorUnits: 'NON_DUCTED', outdoorUnit: 'NON_DUCTED', identicalMachines, idleRatio, heating, cooling }, rules, 'AIR_OR_FAN_COILS');
   const ofUnits = units.reduce((sum, _unit, i) => sum + ofRequest[i]!, 0), coldArea = units.reduce((sum, { cooling: { servedAreaRatio } }) => sum + servedAreaRatio, 0), coldShares = units.map(({ cooling: { servedAreaRatio } }) => servedAreaRatio / coldArea);
   const fansOf = prepareFans(units, area), dries = units.some(({ fans }) => fans !== undefined);
   const beside = heaters.map(({ nominalPowerW, sharedAs }, i) => {

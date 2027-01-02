@@ -63,8 +63,8 @@ export function tapsOfOffices({ count = 1, pipes, taps, needAreaM2 }, { usage, a
   return [demand.correctedWeeklyMixed40Litres, demand.nominalWeeklyMixed40Litres, pipes.temperatureC, loss(length), loss(pipes.outside?.lengthM ?? 0), pipes.outside?.bufferFactor ?? 0]
 }
 /** The tank that a machine for the rooms of offices also warms, as a generation has it, and the taps behind it. */
-export function tankOfMachine(tank, heating, { usage, area }) {
-  const { count = 1 } = tank, { tank: declared, machine } = lib.machineWithTank(tank, heating, 'g')
+export function tankOfMachine(tank, heating, { usage, area }, frost) {
+  const { count = 1 } = tank, { tank: declared, machine } = lib.machineWithTank(tank, heating, 'g', frost)
   // Equal tanks are one large one here, so the taps are those of all.
   return { taps: tapsOfOffices({ ...tank, count: 1 }, { usage, area }), water: [2, ...warmedTank(declared, lib.prepareIndirectHpStorage(declared), machine, tank.pipes.temperatureC, count)], pump: machine }
 }
@@ -374,20 +374,20 @@ export const hasWoodBoiler = ({ thc, equipment }) => burnsWood(thc?.sharedGasHea
 
 const REVERSIBLE = 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE'
 /** An air conditioner that also heats, as one machine for the whole house. */
-function reversible(machine, standby) {
+function reversible(machine, rules) {
   // `air-machines.js` has those with more, for the Cep.
   for (const name of ['indoorFans', 'others', 'otherGenerations', 'share', 'homes']) refuse(machine[name] !== undefined, 'EQUIPMENT', 'an air conditioner with ' + name)
-  return lib.prepareAirToAirReversible(machine, standby)
+  return lib.prepareAirToAirReversible(machine, rules)
 }
 export const CLOCKS = ['FIXED_CLOCK', 'CLOCK_WITH_ROOM_CONTROL', 'NO_CLOCK']
 /** What cools the rooms: nothing, a machine of its own, or the heat pump that also heats them, which may be `prepared` already. */
-export function coolingOf({ cooling, coolingGenerator, generators }, standby, prepared = undefined) {
+export function coolingOf({ cooling, coolingGenerator, generators }, rules, prepared = undefined) {
   if (cooling === undefined) return [0]
   const generator = coolingGenerator ?? generators?.cooling, both = generator?.kind === REVERSIBLE
   refuse(!both && generator?.kind !== 'AIR_OUTDOOR_RECYCLED_AIR_COOLING', 'COOLING', generator?.kind)
   refuse(both && generators.heating.generatorId !== generator.generatorId, 'COOLING', 'an air conditioner that heats beside another heater')
   refuse(cooling.distribution !== 'FICTITIOUS_LOSSLESS_ID_TYPE_0', 'COOLING', 'pipes with cold water')
-  const machine = prepared ? prepared : both ? reversible(generator, standby) : lib.prepareAirToAirCooling(generator)
+  const machine = prepared ? prepared : both ? reversible(generator, rules) : lib.prepareAirToAirCooling(generator)
   return [1, ...coldEmitterNumbers(cooling.emitter), CLOCKS.indexOf(cooling.programming.kind), both ? 1 : 0, ...coldMachineOf(machine)]
 }
 /** The machine that cools the air of the rooms. */
@@ -409,13 +409,13 @@ export function waterCoolingOf({ table, control, compressor, identicalMachines: 
 }
 
 /** What heats the rooms without water. For the DH its energy does not count, so nothing of the heater is asked there. */
-export function dryHeaterOf(heater) {
+export function dryHeaterOf(heater, frost) {
   if (heater === undefined) return [0]
   if (heater.computers !== undefined) return radiatorsWithComputers(heater)
   if (heater.kind === 'DIRECT_JOULE') return [3, raw(heater.nominalPower)]
-  if (heater.kind === REVERSIBLE) return warmAirOf(reversible(heater))
+  if (heater.kind === REVERSIBLE) return warmAirOf(reversible(heater, { frost }))
   refuse(heater.kind !== 'AIR_OUTDOOR_RECYCLED_AIR_HEATING', 'EQUIPMENT', heater.kind)
-  return [4, ...heatingPumpOf({ heating: lib.prepareAirToAirHeatPump(heater) })]
+  return [4, ...heatingPumpOf({ heating: lib.prepareAirToAirHeatPump(heater, frost) })]
 }
 
 /** A machine that warms and cools the air, as what heats the rooms. */
@@ -451,8 +451,8 @@ function requireOwnMachine(own) {
 }
 
 /** A heat pump that blows warm air into some rooms, and electric heaters that do the rest or a part of it (§8.2.3, AMB-115). */
-function unitAndHeaters(emitter, unit) {
-  const { shares } = lib.resolveAirUnitWithHeaters(emitter), heaters = lib.airUnitHeaters(emitter), [, ...pump] = dryHeaterOf(unit)
+function unitAndHeaters(emitter, unit, frost) {
+  const { shares } = lib.resolveAirUnitWithHeaters(emitter), heaters = lib.airUnitHeaters(emitter), [, ...pump] = dryHeaterOf(unit, frost)
   return [5, 1 + heaters.length, shares.unit, 2, ...pump, ...heaters.flatMap(([part, { generator }]) => [shares[part], 0, raw(generator.nominalPower)])]
 }
 
@@ -503,7 +503,7 @@ export function heatersOf(declarations, given) {
   }
   const boiler = gas ?? both
   return [0, ...waterOfOneHome(declarations, both, context), ...(own ? pumpOnWater({ machine: { heating: ownHeatPump(own, context) }, hydraulic: own.hydraulic, emitter: own.emitter ?? emitter, backup: backupOf(heatingBackup) }, parts => pipesOf(own.hydraulic, own.generationControl, own.unheatedBufferFactor, context, parts))
-    : boiler ? boilerForRooms(boiler, both !== undefined, context) : stove ? stoveOf(stove, context.forTheCep) : context.roomHeater ?? (context.heater && lib.isAirUnitWithHeaters(emitter) ? unitAndHeaters(emitter, context.heater) : dryHeaterOf(context.heater)))]
+    : boiler ? boilerForRooms(boiler, both !== undefined, context) : stove ? stoveOf(stove, context.forTheCep) : context.roomHeater ?? (context.heater && lib.isAirUnitWithHeaters(emitter) ? unitAndHeaters(emitter, context.heater, context.frost) : dryHeaterOf(context.heater, context.frost)))]
 }
 
 /** A heat pump that only heats and cools rooms, for several homes, or for one whose floor it also cools: the engine cools rooms through pipes from a generation of the building alone. */
