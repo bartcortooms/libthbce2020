@@ -1,6 +1,6 @@
 // Homes with a school on one heat pump (AMB-677), for the tests. All values are invented.
 import { compile, compileBioclimatic, compileDeclaration, declaration, exampleFloorCet, exampleHouse, siteOf, teachingClimate } from '../dist/index.js'
-import { flatsOf, heatingPumpIn, pumpIn } from './flats-fixture.js'
+import { addBoilerBehind, flatsOf, heatingPumpIn, pumpIn } from './flats-fixture.js'
 import { part } from './part-of-offices.js'
 import { tank, use } from './uses-on-plant-fixture.js'
 
@@ -24,12 +24,61 @@ export function homesWithTank({ count = 1, edit = () => {}, ...how } = {}) {
   return connect(study, how)
 }
 /** Flats with water heaters of their own, and heated floors on a machine for the rooms. */
-export function homesWithFloors({ count = 3, edit = () => {}, ...how } = {}) {
-  const study = flatsOf(declaration(compile(exampleFloorCet(), climate)), count), { installation } = heatingPumpIn(study)
+export const homesWithFloors = how => onMachinesForRooms(exampleFloorCet(), how)
+/** The same with radiators, and an electric tank in each flat. */
+export const homesWithRadiators = how => onMachinesForRooms(radiatorsBesideTank(), how)
+function radiatorsBesideTank() {
+  const house = exampleHouse('air-water'), { domesticHotWater } = exampleHouse('electric').installation, { operatingWaterC, ...start } = house.initial, recoveredHydraulicHeatWh = { convective: 0, radiative: 0 }, source = 'test'
+  const { hp, radiatorEmitter, hydraulic, generationControl, heatingProgramming, unheatedBufferFactor, ecsEmitter } = house.installation
+  Object.assign(house.scenario.actualEquipment, { heating: 'AIR_WATER_HEATING', domesticHotWater: 'DIRECT_JOULE_STORAGE' })
+  return { ...house, initial: { ...start, heating: { thC: { remainingEnergyWh: 0, undersizedHours: 0, operatingWaterC, recoveredHydraulicHeatWh, source }, thD: { recoveredHydraulicHeatWh, source } } },
+    installation: { kind: 'HEATING_ONLY_AIR_WATER_HP_RADIATORS_SEPARATE_ELECTRIC_STORAGE', basis: 'REFERENCE_EQUIPMENT', source, heatingGenerator: { ...hp.heating, source: hp.source, basis: 'REFERENCE_EQUIPMENT' }, radiatorEmitter, hydraulic, generationControl,
+      heatingProgramming, unheatedBufferFactor, ecsEmitter, domesticHotWater } }
+}
+function onMachinesForRooms(house, { count = 3, edit = () => {}, ...how } = {}) {
+  const study = flatsOf(declaration(compile(house, climate)), count), { installation } = heatingPumpIn(study)
   Object.assign(installation, { homes: count, servesOtherUses: true })
   installation.generator.identicalMachines = 3
   edit(study)
   return connect(study, how)
+}
+
+/** Electric heaters behind the machine of homes for everybody on it (AMB-690). Where a school says the same, it has `heating.backup`. */
+export function addHeaters(study, nominalPowerW) {
+  const pump = pumpIn(study) ?? heatingPumpIn(study), { heating: { generationId, groupId } } = pump.system?.heatPump ?? { heating: pump.installation.generator }
+  Object.assign(pump.system ?? pump, { heatingBackup: { kind: 'DIRECT_JOULE_HEATING_BACKUP', generatorId: 'heaters', generationId, groupId, service: 'HEATING', nominalPowerW, identicalGenerators: 1, generationManagement: 'CASCADE', heatingPriority: { heatPump: 1, backup: 2 }, source: 'test', basis: 'REFERENCE_EQUIPMENT' } })
+}
+const around = { kind: 'OUTSIDE_HEATED_VOLUME', bufferThermalCoefficient: 0.8 }, ownTank = { volumeL: 300, maximumTemperatureC: 90, loss: { status: 'CERTIFIED', wattsPerKelvin: 1.8 } }
+/** Two gas boilers behind the machines of homes for everybody on them (AMB-691), which warm the same tanks or, with `apart`, tanks of their own. `outside`: all of it stands in an unheated room. */
+export function addBoilers(study, { apart = false, outside = false } = {}) {
+  const pump = pumpIn(study)
+  if (outside) pump.system.storage.position = around
+  addBoilerBehind(pump, 2)
+  const { storage } = pump.system, { loss: { status: standingLossStatus, wattsPerKelvin: standingLossCoefficient } } = ownTank
+  if (apart) Object.assign(storage, { kind: 'INDIRECT_SHARED_HP_ECS_TANK_WITH_SECOND_TANK', productionType: 2,
+    backup: { ...without(storage.backup, 'heatedFraction'), kind: 'SECOND_TANK_WITH_BOILER', volume: ownTank.volumeL, maximumTemperature: ownTank.maximumTemperatureC + 273.15, standingLossStatus, standingLossCoefficient } })
+}
+/** The same in the words of a school on those machines. */
+export function sayBoilers(of, { apart = false, outside = false } = {}) {
+  return ({ officeEquipment: { heating, hotWater } }) => {
+    heating.backup = { boiler: without(pumpIn(of).system.boilerBackup.generator, 'service', 'generatorId', 'generationId', 'groupId', 'productId', 'source', 'basis') }
+    if (outside) Object.assign(heating, { location: 'UNHEATED', bufferFactor: around.bufferThermalCoefficient })
+    hotWater.boiler = { zone: 3, sensorZone: 4, exchangerHeight: 0, programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' }, ...(apart ? { ownTank } : { heatedFraction: 0.5 }) }
+  }
+}
+const thermostat = { programming: 'PERMANENT', hysteresis: { status: 'SOURCE_DEFAULT_2K' } }
+/** A buffer tank between the machines and the circuits of everybody on them (AMB-692), and the same in the words of a school. */
+export function addBufferTank(study, { volumeL = 800, setpointC = 60 } = {}) {
+  const { system } = pumpIn(study)
+  system.bufferTank = { kind: 'HEATING_BUFFER_TANK_ON_PIPES', volume: volumeL, setpointC, maximumTemperature: 363.15, controller: { baseSensorZone: 2, ...thermostat }, standingLossStatus: 'CERTIFIED', standingLossCoefficient: 3, position: system.storage.position, source: 'test' }
+}
+export const sayBufferTank = ({ volumeL = 800, setpointC = 60 } = {}) => ({ officeEquipment: { heating } }) => {
+  heating.bufferTank = { volumeL, setpointC, maximumTemperatureC: 90, loss: { status: 'CERTIFIED', wattsPerKelvin: 3 }, controller: { sensorZone: 2, ...thermostat } }
+}
+/** A machine that is too small for the coldest hours. */
+export function weaken(study, factor = 0.3) {
+  const pump = pumpIn(study) ?? heatingPumpIn(study), { heating } = pump.system?.heatPump ?? { heating: pump.installation.generator }, { absorbedPowerPivotW, nominalHeatingPowerAt7W } = heating.performance
+  heating.performance = { ...heating.performance, absorbedPowerPivotW: factor * absorbedPowerPivotW, nominalHeatingPowerAt7W: factor * nominalHeatingPowerAt7W }
 }
 
 export const circuit = { flowControl: 'VARIABLE', temperatureControl: { kind: 'CONSTANT_DEPARTURE', designDepartureC: 45 }, pumpControl: 'VARIABLE_CONSTANT_PRESSURE', designDropK: 5, nominalFlowM3PerHour: 2, residualFlowM3PerHour: 0, pumpPowerW: 40 }

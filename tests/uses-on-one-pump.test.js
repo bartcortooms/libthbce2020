@@ -99,7 +99,7 @@ describe('a heat pump that is not described alike, or does more', () => {
     const of = homesWithTank({ count: 3 }), change = edit => rooms(of, { edit: ({ officeEquipment: own }) => edit(own) })
     await refused(of, change(({ heating }) => { heating.machine.identicalMachines = 1 })).toThrow(/common heat pumps in the same words/)
     await refused(of, change(({ hotWater }) => { hotWater.count = 1 })).toThrow(/describe the same tank/)
-    await refused(of, change(({ heating }) => { heating.backup = { nominalPowerW: 2000 } })).toThrow(/electric heaters behind machines that several uses share/)
+    await refused(of, change(({ heating }) => { heating.backup = { nominalPowerW: 2000 } })).toThrow(/the electric heaters.* behind them/)
     const marked = edit => homesWithTank({ count: 3, edit })
     await refused(marked(study => { delete machineIn(study).servesOtherUses }), rooms(of)).toThrow(/Give servesOtherUses: true/)
     const floors = homesWithFloors()

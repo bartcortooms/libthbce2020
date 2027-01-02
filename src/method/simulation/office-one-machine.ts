@@ -59,6 +59,15 @@ export interface OfficeAirWaterMachine {
 type Hysteresis = IntegratedTankJouleBackup['hysteresis'];
 /** A machine that also warms a tank, or several equal ones, and where they stand. */
 export interface MachineWithTank { readonly machine: Pick<HeatingMode, 'idleRatio' | 'compressor' | 'limits' | 'performance'> & { readonly identicalMachines?: number; readonly hotWater: HotWaterOfMachine }; readonly location?: 'HEATED_VOLUME' | 'UNHEATED'; readonly bufferFactor?: number; /** Set when other uses share the machines, which are then calculated in office-common-pumps.ts. */ readonly sharedAs?: string }
+/** Where gas boilers warm the water behind the machines, and their thermostat. */
+export interface BoilerAtTank extends Pick<IntegratedTankJouleBackup, 'zone' | 'sensorZone' | 'programming' | 'hysteresis'> {
+  /** Height of their exchanger from the bottom of `zone`, as a part of that of the tank. */
+  readonly exchangerHeight: number;
+  /** Part of the one tank that they warm, printed f_aux. Not with `ownTank`. */
+  readonly heatedFraction?: number;
+  /** One tank of their own behind each tank of the machines. Omit when they warm the same tank. */
+  readonly ownTank?: Pick<OfficeMachineTank, 'volumeL' | 'loss' | 'maximumTemperatureC'>;
+}
 /** A tank that the machine of the heating keeps at 55 °C through an exchanger, with or without an electric element for what is missing. */
 export interface OfficeMachineTank {
   readonly kind: 'TANK_OF_THE_MACHINE';
@@ -74,6 +83,8 @@ export interface OfficeMachineTank {
     /** Part of the tank above the element, printed f_aux. */
     readonly heatedFraction: number;
   };
+  /** Gas boilers behind the machines warm the upper part, or a tank of their own from which the water leaves (AMB-691). The heating describes them in `backup`, with `sharedAs`. Not with `element`. */
+  readonly boiler?: BoilerAtTank;
   readonly pipes: OfficeHotWaterPipes;
   readonly taps: EcsOutlets;
   /** The m² that the project counts for its need of hot water. Omit for the useful area. */
@@ -81,6 +92,15 @@ export interface OfficeMachineTank {
 }
 
 const generatorId = 'machine', generationId = 'heating';
+/** AMB-691: the same, in the words of the tanks of homes. */
+function secondOf({ exchangerHeight, heatedFraction, ownTank, ...control }: BoilerAtTank) {
+  const common = { generatorId: 'boiler', chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: exchangerHeight }, ...control, source: 'officeEquipment.hotWater', basis: 'ACTUAL_DECLARATION' } as const;
+  if ((heatedFraction === undefined) === (ownTank === undefined)) throw new Error('boiler: give the part of the tank that the boilers warm (heatedFraction), or a tank of their own (ownTank).');
+  if (ownTank === undefined) return { kind: 'INDIRECT_SHARED_HP_ECS_TANK_WITH_BOILER_BACKUP', productionType: 1, backup: { kind: 'TANK_BACKUP_BY_BOILER', ...common, heatedFraction: { status: 'ENTERED', fraction: heatedFraction! } } } as const;
+  const { volumeL, loss, maximumTemperatureC } = ownTank;
+  return { kind: 'INDIRECT_SHARED_HP_ECS_TANK_WITH_SECOND_TANK', productionType: 2, backup: { kind: 'SECOND_TANK_WITH_BOILER', ...common, volume: hotWaterLitres(volumeL), maximumTemperature: celsiusToKelvin(celsius(maximumTemperatureC)),
+    standingLossStatus: loss.status, standingLossCoefficient: wattsPerKelvin(loss.wattsPerKelvin) } } as const;
+}
 export function aroundMachineC({ location, bufferFactor = 1 }: Pick<MachineWithTank, 'location' | 'bufferFactor'>, seasons: RoomSeasons, outdoorC: number): number {
   const inside = airAroundGenerationC(seasons);
   return location === 'HEATED_VOLUME' ? inside : bufferFactor * outdoorC + (1 - bufferFactor) * inside;
@@ -138,11 +158,15 @@ export function prepareMachineForRooms(declared: OfficeAirWaterMachine, floor: O
 
 const names = { assemblyId: 'tank', tankId: 'tank', networkId: 'taps', emitterId: 'taps' };
 /** That tank in the words of homes. */
-export function tankOfMachine({ volumeL, loss, maximumTemperatureC, controller, exchangerHeight, element }: OfficeMachineTank, { location, bufferFactor = 1 }: Pick<MachineWithTank, 'location' | 'bufferFactor'>, groupId: string): IndirectHpStorageSystem {
+export function tankOfMachine({ volumeL, loss, maximumTemperatureC, controller, exchangerHeight, element, boiler }: OfficeMachineTank, { location, bufferFactor = 1 }: Pick<MachineWithTank, 'location' | 'bufferFactor'>, groupId: string): IndirectHpStorageSystem {
   const { sensorZone, programming, hysteresis } = controller, common = { assemblyId: names.assemblyId, tankId: names.tankId, groupId, generationId, generatorId, storageService: 'ECS_ONLY', connection: 'LOWER_INDIRECT_CHARGE_EXCHANGER',
     volume: hotWaterLitres(volumeL), maximumTemperature: celsiusToKelvin(celsius(maximumTemperatureC)), chargeExchanger: { kind: 'SOURCE_CONVENTIONAL_6V', relativeHeight: exchangerHeight },
     controller: { baseSensorZone: sensorZone, programming, hysteresis }, standingLossStatus: loss.status, standingLossCoefficient: wattsPerKelvin(loss.wattsPerKelvin),
     position: location === 'HEATED_VOLUME' ? { kind: 'HEATED_VOLUME' as const } : { kind: 'OUTSIDE_HEATED_VOLUME' as const, bufferThermalCoefficient: bufferFactor } } as const;
+  if (boiler !== undefined) {
+    if (element !== undefined) throw new Error('boiler: a tank has an electric element or boilers as its second heater, not both.');
+    return { ...common, ...secondOf(boiler) };
+  }
   if (element === undefined) return { ...common, kind: 'BASE_ONLY_INDIRECT_SHARED_HP_ECS_TANK', productionType: 0, backup: 'NONE' };
   const { heatedFraction, ...own } = element;
   return { ...common, kind: 'INDIRECT_SHARED_HP_ECS_TANK_WITH_INTEGRATED_JOULE', productionType: 1, backup: { kind: 'INTEGRATED_TANK_JOULE_BACKUP', generatorId: 'element', identicalGenerators: 1, ...own,
@@ -156,12 +180,15 @@ export function machineWithTank(tank: OfficeMachineTank, declared: MachineWithTa
     ecs: { kind: 'AIR_OUTDOOR_WATER_ECS', service: 'ECS', limits: hotWater.limits, performance: hotWater.performance } as SharedAirWaterHeatPumpInput['ecs'] }) };
 }
 
+/** What is calculated of boilers behind machines (AMB-691). */
+export const BOILER_FOR_ONE_USE = 'A boiler behind machines is calculated for machines that several uses share (sharedAs), and not yet for offices or teaching alone.';
 /** The tank that the machine warms, with the pipes to the taps. `lengthM` is the length of these pipes. */
 export function prepareMachineTank(tank: OfficeMachineTank, declared: MachineWithTank, { id: groupId, area }: Pick<ThermalGroup, 'id' | 'area'>, lengthM: number, ofUse: WaterOfUse): PreparedOfficeHotWater {
   requirePlace(declared);
   const { count = 1 } = tank;
   if (!(Number.isInteger(count) && count >= 1)) throw new Error('count: give the number of equal tanks, from 1 up.');
   if (count > 1 && declared.sharedAs === undefined) throw new Error('Several tanks behind the machines of one use are not calculated yet.');
+  if (tank.boiler !== undefined && declared.sharedAs === undefined) throw new Error(BOILER_FOR_ONE_USE);
   const { pipes, taps, needAreaM2 = area } = tank, { machine, tank: declaredTank } = machineWithTank(tank, declared, groupId), storage = prepareIndirectHpStorage(declaredTank);
   const demandOf = prepareOfficeEcsDemand({ kind: 'OFFICE_ECS_EMITTER', emitterId: names.emitterId, groupId, generationId, secondaryNetworkId: names.networkId, servedArea: squareMeters(needAreaM2), ...taps, ...ofUse.emitter });
   // ✅ Eq. 1948: the tank is at 55 °C, so its water cannot leave warmer.

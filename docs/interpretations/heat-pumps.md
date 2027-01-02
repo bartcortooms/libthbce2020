@@ -61,7 +61,7 @@ The [guide](../buffer-tank.md) shows how to declare one and what it changes.
   - *Summer.* The thermostat keeps the tank warm all year. No sentence switches it off outside the heating season. The heat pump then heats it as a use of the heating. *Doubt: medium.* Its power at rest counts once and by the season (p. 819): outside the heating season with the hot water, also in an hour in which it warms this tank.
   - *Place.* The tank stands where its generation stands (p. 1156), so where the hot water tank of the same heat pump stands. Of its losses, 60 % warm the rooms an hour later, if it stands in the heated volume (Eq. 2362).
   - *Water that stands still.* If heat is owed and the circuit rests, the temperatures of the last hour with flow count.
-  - *Not calculated.* The electricity of a pump between the heat pump and the tank, a second heater behind the tank, and a tank for several homes. The library refuses the last two.
+  - *Not calculated.* The electricity of a pump between the heat pump and the tank, a second heater behind the tank, and a tank for several homes. The library refuses the last two. Homes whose heat pump also serves other uses may have one (AMB-692).
 - **AMB-633 · The cold from the ground goes past the buffer tank** (§8.31, pp. 971–988, and Table 290, p. 1153). A tank of §9.14 serves heating, hot water or both, and never cooling. The exchanger of §8.31 is a cooler of its own that gives its cold straight to the floor. So the tank stays warm while the floor is cooled. In a real house valves must lead the cold water past the tank.
 
 ## A heat pump on extracted air
