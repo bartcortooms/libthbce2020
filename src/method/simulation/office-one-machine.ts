@@ -7,7 +7,7 @@
 import type { ExteriorBaseTemperatureSite } from '../core/climate/site-base-temperature.js';
 import type { WeatherData } from '../core/climate/types.js';
 import type { AirWaterHeatPumpConventionalProduct, AirWaterHeatPumpSparseMeasuredProduct } from '../core/generation/air-water-heat-pump.js';
-import type { StandbyOfCoolingMode } from '../core/generation/air-to-air-cooling.js';
+import type { HeatPumpRules } from '../core/generation/air-to-air-cooling.js';
 import { prepareAirWaterHeatPump } from '../core/generation/air-water-heat-pump.js';
 import { selectHydraulicHeatingTemperature } from '../core/generation/hydraulic-heating-temperature.js';
 import { prepareReversibleWaterMachine, reversibleWaterHour, type WaterCoolingMode } from '../core/generation/reversible-water-machine.js';
@@ -95,10 +95,10 @@ function requirePlace({ location = 'UNHEATED', bufferFactor = 1 }: Pick<MachineW
 }
 
 /** What the emitters of the rooms get from the machine. Its hot water comes from `prepareMachineTank`, which has to be calculated first in each hour. */
-export function prepareMachineForRooms(declared: OfficeAirWaterMachine, floor: OfficeHeatedFloor | OfficeHeatingEmitter, groupId: string, site: ExteriorBaseTemperatureSite, standby?: StandbyOfCoolingMode): PreparedOfficeHeating {
+export function prepareMachineForRooms(declared: OfficeAirWaterMachine, floor: OfficeHeatedFloor | OfficeHeatingEmitter, groupId: string, site: ExteriorBaseTemperatureSite, { standby, frost }: HeatPumpRules = {}): PreparedOfficeHeating {
   requirePlace(declared);
   if (!('kind' in floor)) throw new Error("A machine that warms water heats a floor: its heatingEmitter has the kind 'HEATED_FLOOR'.");
-  const { bufferFactor = 1, cooling, floor: { pipes = NO_PIPES, ...water } } = declared, heating = prepareAirWaterHeatPump(modeOf(declared.machine, groupId));
+  const { bufferFactor = 1, cooling, floor: { pipes = NO_PIPES, ...water } } = declared, heating = prepareAirWaterHeatPump(modeOf(declared.machine, groupId), frost);
   const circuit = waterCircuitOf(water, groupId, 'floor', pipes, undefined, site), highestC = deriveUnderfloorIntergroupMaximum(circuit);
   const control = { kind: 'NETWORK_FOLLOWING', distributionMaximumC: highestC, generatorMaximumC: highestC } as const;
   const waterOf = (askedWh: number, meanIndoorAirC: Celsius, outdoorAirC: Celsius, relaunch: boolean) =>
@@ -150,10 +150,10 @@ export function tankOfMachine({ volumeL, loss, maximumTemperatureC, controller, 
 }
 
 /** The machine as it heats the rooms and warms the tank, and that tank. */
-export function machineWithTank(tank: OfficeMachineTank, declared: MachineWithTank, groupId: string) {
+export function machineWithTank(tank: OfficeMachineTank, declared: MachineWithTank, groupId: string, frost?: HeatPumpRules['frost']) {
   const { machine: { hotWater, ...rooms } } = declared;
   return { tank: tankOfMachine(tank, declared, groupId), machine: prepareSharedAirWaterHeatPump({ kind: 'SHARED_AIR_OUTDOOR_WATER', generatorId, generationId, groupId, heating: modeOf({ hotWater, ...rooms }, groupId),
-    ecs: { kind: 'AIR_OUTDOOR_WATER_ECS', service: 'ECS', limits: hotWater.limits, performance: hotWater.performance } as SharedAirWaterHeatPumpInput['ecs'] }) };
+    ecs: { kind: 'AIR_OUTDOOR_WATER_ECS', service: 'ECS', limits: hotWater.limits, performance: hotWater.performance } as SharedAirWaterHeatPumpInput['ecs'] }, frost) };
 }
 
 /** The tank that the machine warms, with the pipes to the taps. `lengthM` is the length of these pipes. */

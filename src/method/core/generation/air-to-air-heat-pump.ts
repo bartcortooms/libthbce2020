@@ -12,7 +12,7 @@ import { inTimeLeft, timeLeftForRooms } from './one-machine-for-rooms-and-water.
 import { type Celsius, type Watts, type WattHours, hours, wattHours, watts } from '../../utils/units.js';
 import {
   type HeatingMatrixSpec, type IdleRatioInput, type CompressorControl, type MeasuredPerformanceStatus,
-  type PerformanceCellProvenance, type ConventionalHeatingPerformance, type MeasuredHeatingCells, prepareHeatingMatrix,
+  type PerformanceCellProvenance, type ConventionalHeatingPerformance, type MeasuredHeatingCells, type SmallHeatPumpInFrost, matrixInFrost, prepareHeatingMatrix,
   prepareHeatingControl, validateOperatingLimits, calculateHeatingHourCore, pivotCell,
 } from './heating-thermodynamic-matrix.js';
 
@@ -58,6 +58,10 @@ export const AIR_AIR_HEATING_MATRIX: HeatingMatrixSpec = Object.freeze({
     powerUpstream: Object.freeze([.86 * .92, .86, .95, 1, 1.13]),
   }),
 });
+
+const FROST_MATRIX = matrixInFrost(AIR_AIR_HEATING_MATRIX);
+/** The table of Figure 118, as printed or with our rule for small machines in frost. */
+export const airAirHeatingMatrix = (frost?: SmallHeatPumpInFrost): HeatingMatrixSpec => frost === undefined ? AIR_AIR_HEATING_MATRIX : FROST_MATRIX;
 
 /**
  * ✅ Tableau 216 « 4 : Systèmes à air | 2 » (A 29534, J 33666): Dfou0 is keyed on the
@@ -310,11 +314,11 @@ function finite(name: string, value: number | undefined, minimum: number, maximu
 }
 
 /** Value-level preparation of a structurally admitted product; throws plain errors. */
-function prepareAdmitted(product: AirToAirHeatPumpGenerator): PreparedAirToAirHeatPump {
+function prepareAdmitted(product: AirToAirHeatPumpGenerator, frost?: SmallHeatPumpInFrost): PreparedAirToAirHeatPump {
   for (const key of ['generatorId', 'generationId', 'groupId'] as const) {
     if (typeof product[key] !== 'string' || !product[key].trim()) throw new Error(`${LABEL} requires nonempty ${key}.`);
   }
-  const matrix = prepareHeatingMatrix(AIR_AIR_HEATING_MATRIX, product);
+  const matrix = prepareHeatingMatrix(airAirHeatingMatrix(frost), product);
   const control = prepareHeatingControl(LABEL, product.idleRatio, product.compressor,
     pivotCell(AIR_AIR_HEATING_MATRIX, matrix.absorbedPowerW));
   const limits = product.limits;
@@ -337,10 +341,10 @@ function prepareAdmitted(product: AirToAirHeatPumpGenerator): PreparedAirToAirHe
  * structural refusal is thrown typed; value failures stay plain errors here (defence in
  * depth; `assessAirToAirHeatPumpDeclaration` already surfaces them at the product path).
  */
-export function prepareAirToAirHeatPump(product: AirToAirHeatPumpGenerator): PreparedAirToAirHeatPump {
+export function prepareAirToAirHeatPump(product: AirToAirHeatPumpGenerator, frost?: SmallHeatPumpInFrost): PreparedAirToAirHeatPump {
   const refused = structuralIssues(product);
   if (refused.length > 0) throw refused[0];
-  return prepareAdmitted(product);
+  return prepareAdmitted(product, frost);
 }
 
 /**

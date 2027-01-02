@@ -21,7 +21,7 @@ import { hasCoil, isWarmed, prepareOfficeVentilation, roomCoilsOf, unitsOf, type
 import { CalculationMode } from '../utils/constants.js';
 import { celsius, celsiusToKelvin, kelvinToCelsius, kilogramsPerKilogram, metersPerSecond, squareMeters, watts, wattsPerKelvin, type Celsius, type Kelvin } from '../utils/units.js';
 import { isCoolingStartCompared } from './bbio-comparison.js';
-import { generatorRulesOf, usesEnergyRule, type EnergyComparisonProfile } from './energy-comparison.js';
+import { generatorRulesOf, heatPumpRulesOf, usesEnergyRule, type EnergyComparisonProfile } from './energy-comparison.js';
 import { officeProfile, type DifferenceOf } from './official-differences.js';
 import { openingHypotheses, windowHypotheses } from '../core/ventilation/opening-hypotheses.js';
 import { ModuleIntegrator } from './module-integrator.js';
@@ -160,9 +160,9 @@ function prepareServices({ heating, heatingEmitter: emitter, hotWater, energyPro
   // All uses follow the same plant, so it takes the rules of homes.
   const ofPlant = (id: DifferenceOf<'cep'>) => usesEnergyRule(energyProfile as EnergyComparisonProfile | undefined, id);
   const common = plant && prepareOnCommonPlant({ heating: heating as CommonHeating, emitter, hotWater, usage }, group, site, plant, { generator: generatorRulesOf(ofPlant), timePerMachine: ofPlant('HOT_WATER_TIME_PER_MACHINE'),
-    refilledCold: ofPlant('TANK_REFILLED_COLD') ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined, frost: ofPlant('SMALL_HEAT_PUMP_IN_FROST') ? 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' : undefined });
+    refilledCold: ofPlant('TANK_REFILLED_COLD') ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined, frost: heatPumpRulesOf(ofPlant).frost });
   const boilers = common ? undefined : boilersOf(heating, group.id, generatorRulesOf(takes));
-  const heaters: PreparedOfficeHeating = common?.heaters ?? prepareOfficeHeating(heating!, emitter, group, site, among, takes('STANDBY_OF_COOLING_MODE') ? 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE' : undefined, boilers);
+  const heaters: PreparedOfficeHeating = common?.heaters ?? prepareOfficeHeating(heating!, emitter, group, site, among, heatPumpRulesOf(takes), boilers);
   const water = common?.makesHotWater ? undefined : prepareOfficeHotWater(hotWater!, group, 'TH_C', heating, usage, among, takes('TANK_ROOM_20C'), boilers);
   const timesCounted = takes('HOT_WATER_TIME_PER_MACHINE') ? makersOfHotWater(heating)?.machine.identicalMachines ?? 1 : 1;
   return { heaters, sharedSeason: among?.plant?.season,

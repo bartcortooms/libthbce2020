@@ -785,7 +785,7 @@ On 2 January 2027 the [rule for the first day of cooling in homes](interpretatio
 
 - **The files round each month to 0.1 kWh/m².** “As in the file” means that ours rounds to the same figure, or to none.
 - **In one office we compared the start itself,** and the rule gives the day. With 152 hours as such it is a day late.
-- **The Cep has three buildings with cooling.** In `rset-an` its cooling goes from 15 to 3 % too high, and in `rset-ao` from 4 to 2 %. The whole Cep of `rset-ao` and `rset-am` comes closer, from 1.9 to 1.6 and from 2.2 to 1.9 % too high. That of `rset-an` moves away, from 1.3 to 2.4 % too low: the excess of cooling hid a part of the heating that is missing there.
+- **The Cep has three buildings with cooling.** In `rset-an` its cooling goes from 15 to 3 % too high, and in `rset-ao` from 4 to 2 %. The whole Cep of `rset-ao` and `rset-am` comes closer, from 1.9 to 1.6 and from 2.2 to 1.9 % too high. That of `rset-an` moves away, from 1.3 to 2.4 % too low: the excess of cooling hid a part of the [heating that is missing](#the-heating-of-rset-an) there. These figures are from before the [rule for small heat pumps in frost](#heating-in-the-cold-months).
 - **`rset-ao` and `rset-am` move away in the Bbio,** by half a percent, and stay within 1 %. Their heating is a little too low, and the excess of cooling hid that.
 
 ### Offices and higher education with version 0.27.0
@@ -794,13 +794,25 @@ These are the same studies, part by part, with the closest rules and the officia
 
 | Study | Light, Bbio | Heating, Bbio | Cooling, Bbio | Bbio | Heating, Cep | Cooling, Cep | Cep |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `rset-n` | 0 % | 0 % | +2 % | −0.1 % | +3 % | −1 %, a small lump sum | +1.2 % |
+| `rset-n` | 0 % | 0 % | +2 % | −0.1 % | 0 % | −1 %, a small lump sum | −0.1 % |
 | `rset-aa` | 0 % | 0 % | +1 % | +0.1 % | 0 % | none | −0.8 % |
-| `rset-an` | 0 % | 0 % | 0 % | −0.1 % | −5 % | +3 % | −2.4 % |
-| `rset-ao` | 0 % | −1 % | +3 % | −0.6 % | +6 % | +2 % | +1.6 % |
+| `rset-an` | 0 % | 0 % | 0 % | −0.1 % | −5 % | +3 % | −2.6 % |
+| `rset-ao` | 0 % | −1 % | +3 % | −0.6 % | +2 % | +2 % | +0.6 % |
 | `rset-ap` | 0 % | 0 % | −1 % | 0.0 % | 0 % | none | +0.3 % |
 | `rset-g`, two files | −2 % | −4 % | +19 % | −1.2 % | −17 %, heat of the network | none | −9.9, −10.2 % |
-| `rset-am`, higher education | −1 % | −2 % | +6 % | −0.7 % | 0 % | +6 % | +1.9 % |
+| `rset-am`, higher education | −1 % | −2 % | +6 % | −0.7 % | −2 % | +6 % | +1.7 % |
+
+**The electricity for heating was too high in two of these offices and too low in one,** while the rooms asked for about the right heat. There are two causes.
+
+- <a id="heating-in-the-cold-months"></a>**Small heat pumps below zero, in `rset-n` and `rset-ao`.** Only the cold months were too high. With the share of a large machine at −7 °C ([AMB-720](interpretations/air-to-air.md#cooling)), which homes with a machine on water already had, they fit. In kWh/m² per month:
+
+  | `rset-n` | Jan | Feb | Mar | Apr | May | Oct | Nov | Dec | Year |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | Ours | 4.21 | 3.20 | 1.87 | 1.19 | 0.22 | 0.19 | 1.55 | 2.88 | 15.3 |
+  | File | 4.2 | 3.2 | 1.9 | 1.2 | 0.2 | 0.2 | 1.6 | 2.9 | 15.3 |
+
+  In `rset-ao` the year goes from 7.8 to 7.5, where the file has 7.4. In `rset-am` the electricity goes from 0 to 2 % below the file, as its rooms ask for 2 % too little heat.
+- <a id="the-heating-of-rset-an"></a>**An older version of the official program, in `rset-an`.** Its file was written by the version of 2022. Here the rooms ask for too little heat, in every cold month. If the heat exchanger stops when its stale air would leave it below 5 °C, each month of the need rounds to the file, and the year is 80.1 as in the file. The electricity is then 19.04 against 19.0. A limit of 0 °C or the −5 °C of the text for this exchanger (Tableau 62) changes nothing. This is what [`rset-g` and `rset-f`](#frost-in-the-exchanger-of-rset-g) show too, in files of 2024. Studies written by later versions do not show it, and the closest rules follow those, so nothing changes.
 
 ### How close all of them are
 
@@ -890,7 +902,7 @@ Each row is a place where this library is known or suspected to compute differen
 | Room around the tank of a heat-pump water heater, §8.17.3.5.8, Eq. 1770 | Takes 23 °C, as printed | Cep: slightly lower here | Isolated, [#75](https://github.com/bartcortooms/libthbce2020/issues/75) |
 | Photovoltaic production, Eqs. 2366–2374 | As printed | Production: slightly higher here | Isolated for one tilt, from [two rules](official-results.md#solar-panels), [#76](https://github.com/bartcortooms/libthbce2020/issues/76) |
 | Several equal heat pumps on one tank, §8.23.3, Eq. 1293 | The heating gets the rest of the hour after the hot water, as printed | Cep: the heat pumps heat more here and what stands behind them less. Lower here by 1 to 4 % with gas boilers behind them | Likely, from [official results](official-results.md): they multiply the time of the hot water by the number of machines. Predicted for a building that had no part in finding it, and mostly met |
-| Heat pump on outdoor air with unknown performance, §8.23.3.3.1.3, Table 151 (p. 763) | As printed: at −7 °C a machine below 100 kW has 0.50 of its COP at 7 °C | Cep: slightly higher here when it is cold | Likely, from [official results](official-results.md): they fit 0.60, which the table gives for machines above 100 kW. The effect can be seen with [`withEnergyProfile`](comfort-comparison.md#the-words), [#77](https://github.com/bartcortooms/libthbce2020/issues/77) |
+| Heat pump on outdoor air without a measured value at −7 °C, §8.23.3.3.1.3, Table 151 (p. 763), and §8.23.3.3.2.3, Table 154 | As printed: at −7 °C a machine below 100 kW has 0.50 of its COP at 7 °C | Cep: slightly higher here when it is cold | Likely, from [official results](official-results.md): they fit 0.60, which the tables give for machines above 100 kW ([AMB-720](interpretations/air-to-air.md#cooling)). The effect can be seen with [`withEnergyProfile`](comfort-comparison.md#the-words), [#77](https://github.com/bartcortooms/libthbce2020/issues/77) |
 | First day of the heating season, §8.4.3 | As printed: the equipment follows at the start of the next day ([AMB-207](interpretations/seasons.md)) | October heating: slightly lower here | Isolated: they let it follow in the same hour. The effect can be seen with [`withEnergyProfile`](comfort-comparison.md#the-words), [#78](https://github.com/bartcortooms/libthbce2020/issues/78) |
 | Heating that restarts before people come back, in DH, §8.5, p. 556, Eqs. 844–846 | No restart in DH. The page applies it only to a calculation of energy use, and DH is none. Cep has it | DH, in either direction: at most 0.02 % in nine cases of offices and teaching. At most 0.3 % in the homes of eleven studies, but 2 % in `rset-j`, whose DH any tiny change moves | Certain in the hours: in four offices and in two groups of flats the heating of DH also starts 2 or 4 hours before people return, as in Cep. We do not follow it, not even closest to official results, because it changes so little and the text is clear |
 

@@ -345,6 +345,11 @@ describe('what the equipment gets without data of the maker', () => {
     // Eq. 1238: 0.8 × 3.5 at 7 °C and 32.5 °C. Table 151 has −15, −7, 2, 7 and 20 °C, and −15 follows from −7 by 0.8.
     const row = [[0.5 * 0.8, 0.5, 0.8, 1, 1.25], [0.6 * 0.8, 0.6, 0.8, 1, 1.25]].map(shares => shares.map(share => 2.8 * share))
     ;[at(), at('OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST')].forEach((found, i) => found.forEach((cop, j) => near(cop, row[i][j], `column ${j}`)))
+    // AMB-720. Measured at 7 °C and 32.5 °C alone, a COP of 4: −7 °C takes its share of it.
+    const certified = { meanWaterTemperaturesC: [32.5], airTemperaturesC: [7], cop: [[4]], absorbedPowerW: [[1000]], performanceStatus: [['CERTIFIED']], nominalHeatingPowerAt7W: 4000 }
+    const measured = { kind: 'SOURCE_COMPLETE_MEASURED_HEATING', downstreamSelectionCount: 1, upstreamSelectionCount: 1, ...certified, measurementProvenance: { source: 'invented', basis: 'invented' } }
+    const atMeasured = hypothesis => prepareAirWaterHeatPump({ ...own, performance: measured }, hypothesis).usefulCop[1].slice(0, 2)
+    ;[[atMeasured(), [1.6, 2]], [atMeasured('OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST'), [1.92, 2.4]]].forEach(([found, cops]) => found.forEach((cop, j) => near(cop, cops[j], `measured, column ${j}`)))
   }, 60000)
 
   it('reads an unknown inverter at the listed loads, and takes the degrees of a tilt as radians', () => {
