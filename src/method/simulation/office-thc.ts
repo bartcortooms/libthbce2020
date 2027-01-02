@@ -26,12 +26,12 @@ import { officeProfile, type DifferenceOf } from './official-differences.js';
 import { openingHypotheses, windowHypotheses } from '../core/ventilation/opening-hypotheses.js';
 import { ModuleIntegrator } from './module-integrator.js';
 import { startOfRooms, type OfficeEquipment } from './office-dh.js';
-import { boilersOf, NO_HEAT, prepareOfficeHeating, type OfficeHeating, type OfficeHeatingHour, type OfficeHeatingNeed, type PreparedOfficeHeating } from './office-heating.js';
+import { boilersOf, NO_HEAT, prepareOfficeHeating, type OfficeHeating, type OfficeHeatingHour, type PreparedOfficeHeating } from './office-heating.js';
 import { canBeCommon, type CommonHeating, type HourOnPlant } from './office-common-plant.js';
 import { prepareOnCommonPlant } from './office-common-pumps.js';
 import { hotWaterHour, leaveOutAssumed, makersOfHotWater, prepareOfficeHotWater, type OfficeHotWaterHour, type OfficeHotWaterState } from './office-hot-water.js';
 import { liftsOfGroup } from './office-lifts.js';
-import type { CircuitsOfUnit, OfficeSuppliedAir } from './office-circuits.js';
+import type { CircuitsOfUnit, NeedOfRooms, OfficeSuppliedAir } from './office-circuits.js';
 import { askOfHeaters, type AmongGroups, type PlantOfOfficesRequest } from './shared-plant-of-offices.js';
 import { airOfHour, groupsOfUnits, yearAlone, type GroupYear } from './shared-zone-dh.js';
 import { officeFans } from './office-ceiling-fans.js';
@@ -152,15 +152,13 @@ const seasonOf = (area: number, { data }: AnnualWeatherData, cooled: boolean, pr
     usesEnergyRule(profile, 'EQUIPMENT_FOLLOWS_AT_ONCE') ? 'OWN_HYPOTHESIS:EQUIPMENT_FOLLOWS_AT_ONCE' : undefined, timetable,
     usesEnergyRule(profile, 'SEASON_AT_8_UTC') ? 'OWN_HYPOTHESIS:SEASON_AT_8_UTC' : undefined, usesEnergyRule(profile, 'COOLING_START_THRESHOLD') && isCoolingStartCompared(usage) ? 'OWN_HYPOTHESIS:COOLING_START' : undefined, undefined, usesEnergyRule(profile, 'HEATING_START_SUM') ? 'OWN_HYPOTHESIS:HEATING_START' : undefined);
 
-/** The hour of the rooms for what serves them, before it is known how long a machine makes hot water. */
-type NeedOfRooms = Omit<OfficeHeatingNeed, 'hotWaterTime' | 'all'>;
 /** What heats the rooms and makes the hot water of a group: its own equipment, or a plant that also serves other uses (AMB-462). */
 function prepareServices({ heating, heatingEmitter: emitter, hotWater, energyProfile }: OfficeEquipment, group: ReturnType<typeof requireOfficeEnergy>['group'], site: Building['location'], usage: UseWithSummer, profile: ReturnType<typeof officeProfile>, among: AmongGroups | undefined) {
   const takes = (id: DifferenceOf<'cep'>) => usesEnergyRule(profile, id), plant = canBeCommon(heating) ? among?.plant : undefined, leftOut = leaveOutAssumed(takes('NO_ASSUMED_HOT_WATER'), hotWater!);
   // All uses follow the same plant, so it takes the rules of homes.
   const ofPlant = (id: DifferenceOf<'cep'>) => usesEnergyRule(energyProfile as EnergyComparisonProfile | undefined, id);
   const common = plant && prepareOnCommonPlant({ heating: heating as CommonHeating, emitter, hotWater, usage }, group, site, plant, { generator: generatorRulesOf(ofPlant), timePerMachine: ofPlant('HOT_WATER_TIME_PER_MACHINE'),
-    refilledCold: ofPlant('TANK_REFILLED_COLD') ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined, frost: ofPlant('SMALL_HEAT_PUMP_IN_FROST') ? 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' : undefined });
+    refilledCold: ofPlant('TANK_REFILLED_COLD') ? 'OWN_HYPOTHESIS:TANK_REFILLED_COLD' : undefined, standby: ofPlant('STANDBY_OF_COOLING_MODE') ? 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE' : undefined, frost: ofPlant('SMALL_HEAT_PUMP_IN_FROST') ? 'OWN_HYPOTHESIS:SMALL_HEAT_PUMP_IN_FROST' : undefined });
   const boilers = common ? undefined : boilersOf(heating, group.id, generatorRulesOf(takes));
   const heaters: PreparedOfficeHeating = common?.heaters ?? prepareOfficeHeating(heating!, emitter, group, site, among, takes('STANDBY_OF_COOLING_MODE') ? 'OWN_HYPOTHESIS:STANDBY_OF_COOLING_MODE' : undefined, boilers);
   const water = common?.makesHotWater ? undefined : prepareOfficeHotWater(hotWater!, group, 'TH_C', heating, usage, among, takes('TANK_ROOM_20C'), boilers);

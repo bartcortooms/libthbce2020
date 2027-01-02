@@ -2,6 +2,22 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.28.0
+
+One case changes for a declaration that 0.27.0 accepts. The rest gives a result for the first time.
+
+### Calculated results
+
+- **Offices and other uses without beds whose ventilation unit heats the rooms by their need, on a heat pump that also serves another use.** In an hour after one in which the heat pump could not give all heat, the unit now works for the whole hour, as it does with a heat pump of its own (Tableau 61). It changes the Cep only where the flow of the unit follows the need. (AMB-683)
+
+### Declarations and interface
+
+- **A heat pump for several uses may also cool,** such as one that heats flats and heats and cools the offices below them, in DH and Cep. In each hour it makes hot water first, then cold, and heats only when nobody asks for cold. Each use pays by what it asks. In a declaration the cooled uses have `cooling` beside `sharedAs`, and homes with floors a `REVERSIBLE_AIR_WATER_HEAT_PUMP` with `servesOtherUses`. A study file with such a machine is read. No study with one has been compared. (AMB-683)
+- **Fan coils, heated floors and electric heaters in offices and other uses without beds on a heat pump of several uses.** They were refused beside such a heat pump. (AMB-683)
+- **Homes whose heat pump has the record of one that can also cool, with a tank,** are read from a study file when the homes are not cooled. (AMB-683)
+- **Offices without taps on a heat pump whose tank serves the homes above them, in a study file,** have a Cep. The import gave the offices a tank mode without a tank, and the calculation refused it.
+- **The fast calculation has the fan coils, floors and electric heaters on a heat pump of several uses,** and refuses the cooling by name.
+
 ## 0.27.0
 
 Offices, higher education and some study files give other results than in 0.26.0, or give a result for the first time.

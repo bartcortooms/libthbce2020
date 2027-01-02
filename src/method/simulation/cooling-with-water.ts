@@ -5,8 +5,9 @@
 import type { PreparedReversibleWaterMachine, WaterCoolingMode } from '../core/generation/reversible-water-machine.js';
 import { coolingWaterTemperature } from '../core/generation/reversible-water-machine.js';
 import { commonCoolingPipesHour, coolingCircuitHour, coolingCircuitLosses, designCoolingWaterC, type CommonCoolingPipes, type CoolingCircuit } from '../core/thermal-model/cooling-pipes.js';
-import { demandShare, type PlantBeside, type ZoneOnCoolingPipes } from '../core/thermal-model/zones-on-one-plant.js';
+import { demandShare, type ColdOnPlant, type PlantBeside, type ZoneOnCoolingPipes } from '../core/thermal-model/zones-on-one-plant.js';
 import { assessCooledFloorEmitter, type ThCCooledFloorEmitterInput } from '../core/thermal-model/thc-cooling-emission.js';
+import { coldAskedOfPlant } from './common-pump-that-cools.js';
 import type { ThCCoolingProgramming } from './thc-hourly-controls.js';
 import { wattHours, type Celsius, type WattHours } from '../utils/units.js';
 export type { PreparedReversibleWaterMachine };
@@ -90,18 +91,30 @@ export function coolingOfHome({ circuit }: Pick<CoolingWithWater, 'circuit'>, ho
 
 /** Table 324: the part of what common pipes lose inside that reaches the rooms, and that of the heat of a pump. */
 const OF_COMMON_PIPES = 0.6, OF_PUMPS = 0.6;
+/** The circuits of these homes and of the other zone of their building in the common pipes, and the part of one home. Other uses have pipes of their own. */
+function throughPipes({ commonPipes }: Pick<CoolingWithWater, 'commonPipes'>, own: ReturnType<typeof coolingOfHome>, beside: PlantBeside | undefined, outdoorAirC: Celsius) {
+  const { group } = own.asks, others = (beside?.zone.withUses ? beside.inBuilding : beside?.other)?.cold ?? [], both = [own.asks, ...others], homes = group.count;
+  const ownWh = 0 - group.askedWh * homes, otherWh = others.reduce((sum, { group: one }) => sum - one.askedWh * one.count, 0), areaShare = (beside?.zone.withUses ? beside.zone.inBuilding : beside?.zone)?.areaShare ?? 1;
+  return { both, pipes: commonCoolingPipesHour(commonPipes, both.map(one => one.group), outdoorAirC), part: demandShare(ownWh, otherWh, areaShare) / homes, areaShare };
+}
+/** AMB-683: what the homes of a zone ask of a plant that cools other uses too, with their part of the common pipes. */
+export function coldOfHomes(cooling: Pick<CoolingWithWater, 'commonPipes'>, own: ReturnType<typeof coolingOfHome>, beside: PlantBeside | undefined, outdoorAirC: Celsius): ColdOnPlant {
+  const { pipes, part } = throughPipes(cooling, own, beside, outdoorAirC), { group, designC, restarting, authorized } = own.asks;
+  return { askedWh: (0 - pipes.askedWh) * part * group.count, on: pipes.on, waterC: pipes.waterC, designC, restarting, authorized };
+}
+function ofHomesBesideUses(own: ColdOnPlant, beside: PlantBeside, leftWh: number, previous: CoolingWaterState, constantWaterC: number | undefined, homes: number) {
+  const asked = coldAskedOfPlant(own, beside, leftWh, previous, constantWaterC);
+  return { ...asked, part: asked.part / homes };
+}
 interface PlantCoolingHour { readonly own: ReturnType<typeof coolingOfHome>; readonly beside?: PlantBeside | undefined;
   readonly outdoorAirC: Celsius; readonly carryWh: number; readonly previous: CoolingWaterState }
 /** The plant with the circuits of all homes: what it is asked, at which temperature, and the part of a home. */
 export function coolingAskedOfPlant({ commonPipes, constantWaterC }: Pick<CoolingWithWater, 'commonPipes' | 'constantWaterC'>, { own, beside, outdoorAirC, carryWh, previous }: PlantCoolingHour) {
-  if (beside?.zone.inBuilding !== undefined) throw new Error('A plant that cools with water is calculated for one building only.');
-  const { group } = own.asks, others = beside?.other.cold ?? [], both = [own.asks, ...others], homes = group.count;
-  const pipes = commonCoolingPipesHour(commonPipes, both.map(one => one.group), outdoorAirC);
-  const ownWh = 0 - group.askedWh * homes, otherWh = others.reduce((sum, { group: one }) => sum - one.askedWh * one.count, 0), areaShare = beside?.zone.areaShare ?? 1;
-  const part = demandShare(ownWh, otherWh, areaShare) / homes, freshWh = 0 - pipes.askedWh, leftWh = carryWh * homes + previous.othersCarryWh;
-  const waterC = coolingWaterTemperature({ freshWh, carryWh: leftWh, restarting: both.some(one => one.restarting), on: pipes.on, networkC: pipes.waterC,
-    designC: Math.min(...both.map(one => one.designC)), constantC: constantWaterC, previousC: previous.waterC });
-  return { waterC, freshWh: wattHours(freshWh), requestedWh: wattHours(freshWh + leftWh), part, authorized: both.some(one => one.authorized),
+  if (beside?.zone.inBuilding !== undefined && !beside.zone.withUses) throw new Error('A plant that cools with water is calculated for one building only.');
+  const homes = own.asks.group.count, { both, pipes, part, areaShare } = throughPipes({ commonPipes }, own, beside, outdoorAirC), freshWh = 0 - pipes.askedWh, leftWh = carryWh * homes + previous.othersCarryWh;
+  const plant = beside?.zone.withUses ? ofHomesBesideUses(coldOfHomes({ commonPipes }, own, beside, outdoorAirC), beside, carryWh * homes, previous, constantWaterC, homes) : { freshWh: wattHours(freshWh), requestedWh: wattHours(freshWh + leftWh), part, authorized: both.some(one => one.authorized),
+    waterC: coolingWaterTemperature({ freshWh, carryWh: leftWh, restarting: both.some(one => one.restarting), on: pipes.on, networkC: pipes.waterC, designC: Math.min(...both.map(one => one.designC)), constantC: constantWaterC, previousC: previous.waterC }) };
+  return { ...plant,
     /** Of one home: what it asks with its part of the common pipes, its pumps, and what the pipes and the pump give its rooms in the next hour. */
     ofHome: { freshWh: wattHours(freshWh * part), pumpWh: wattHours(own.losses.pumpWh + pipes.pumpWh * part),
       recoveredWh: own.losses.heatedLossWh + OF_PUMPS * own.losses.pumpHeatWh + OF_COMMON_PIPES * pipes.heatedLossWh * areaShare / homes },

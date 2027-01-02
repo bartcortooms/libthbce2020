@@ -5,7 +5,7 @@ import { coolingProgrammeOf, modeOf, modes } from './rsee-air-units.js'
 import { circuitOf as coolingCircuitOf, commonPipesOf } from './rsee-cooled-floor.js'
 import { circuitOf } from './rsee-energy.js'
 import { auxiliariesOf, auxiliariesOfCooling, compressorIn, limitsOf, positive, tables, tankControlOf, tanksOf, temporalControlOf, type Reading } from './rsee-equipment.js'
-import { heatingPerformance, sharedPump, waterPerformance } from './rsee-heat-pump.js'
+import { coolingPump, heatingPerformance, sharedPump, waterPerformance } from './rsee-heat-pump.js'
 import { names, readingOfPlant, waterOf, type NoteOfPlant } from './rsee-office-network.js'
 import { tapsOf } from './rsee-office-water.js'
 import type { Records } from './rsee-records.js'
@@ -17,11 +17,10 @@ export interface OfficeMachine { readonly heating: OfficeAirWaterMachine, readon
 /** A generation with its one tank and the machine that warms it. */
 export interface PlantWithTank { readonly generation: XmlNode, readonly machine: XmlNode, readonly tank: XmlNode }
 interface Plant extends PlantWithTank { readonly floor: XmlNode, readonly cooled: boolean }
-const reversible = 'Source_Ballon_Base_Thermodynamique_Elec_TripleService'
 
 /** Whether it heats rooms and a tank, and can cool if it has to. `Rdim` counts the same machines. */
 function isTheMachine(records: Records, machine: XmlNode, cooled: boolean) {
-  const cools = machine.name === reversible && records.number(machine, 'Sys_Thermo_ts') === 1, heats = machine.name === sharedPump && records.number(machine, 'Sys_Thermo_ds') === 1
+  const cools = machine.name === coolingPump && records.number(machine, 'Sys_Thermo_ts') === 1, heats = machine.name === sharedPump && records.number(machine, 'Sys_Thermo_ds') === 1
   return (cools || (heats && !cooled)) && positive(records.number(machine, 'Rdim')) && Number.isInteger(records.number(machine, 'Rdim'))
 }
 /** How many equal tanks. Machines of one use alone are calculated with one tank (AMB-677). */

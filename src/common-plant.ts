@@ -72,10 +72,10 @@ function besideWater(plant: Plant): number {
   if (isHeatingPump(plant)) return plant.installation.electricEmitter?.servedAreaRatio ?? 0
   return isPump(plant) && 'electric' in plant.emitter ? plant.emitter.electric.servedAreaRatio : 0
 }
-/** What the networks of homes serve: the rooms that are not left to electric heaters (Annexe III Eq. 890, p. 593), and the taps. */
+/** What the networks of homes serve: the rooms that are not left to electric heaters (Annexe III Eq. 890, p. 593), the taps, and the rooms that the plant cools. */
 export function networksOfHomes(study: StudyDeclaration, areaM2: number): FloorOfNetworks {
   const plant = study.installation.components.find(isPlant)
-  return { heatingM2: areaM2 * (1 - (plant ? besideWater(plant) : 0)), hotWaterM2: areaM2 }
+  return { heatingM2: areaM2 * (1 - (plant ? besideWater(plant) : 0)), hotWaterM2: areaM2, ...(plant?.kind === COOLING_PUMP && coolingGenerationsOf(study).length > 0 && { coolingM2: areaM2 }) }
 }
 const generationOf = (plant: Plant) => isPump(plant) ? plant.system.heatPump.generationId : plant.installation.generator.generationId
 
