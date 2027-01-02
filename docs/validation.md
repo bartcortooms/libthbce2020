@@ -830,6 +830,7 @@ On 2 January 2027 every study that opens was calculated with version 0.27.0 and 
 - **This is not a blind test.** Most of these studies helped to find the closest rules, so a new study can be further away. The [studies kept aside](#studies-kept-aside) and the predictions above say more about that.
 - **Farthest with the closest rules:** the Cep of the two offices of `rset-g`, 10 % too low, and the DH of `rset-j`, 18 % too high. That DH is small, 74.9 °C·h, and [says little](#the-trips-of-lifts).
 - **Not counted:** the Cep of `rset-e`, whose file leaves out hot water, and a DH below 50 °C·h, where a small difference is a large percentage. The automatic shutters have the settings that were found for a study where its file gives none.
+- **The row of the Cep is from before the [rule for small heat pumps in frost](#heating-in-the-cold-months).** With it 72 of these buildings were calculated again. `rset-n` and `rset-ao` come within 1 % of their files, and no building leaves that range. The difference in the middle of these 72 goes from 0.39 to 0.28 %.
 - **Mostly homes.** Seven studies have offices or a building for higher education.
 - **What version 0.27.0 changed.** In the same count version 0.26.0 has 83, 114 and 81 results. The new one is the Cep of `rset-ap`. One other result moves over a line: the Cep of the building of `rset-aa` whose car park was read the wrong way round comes within 5 % with the closest rules, and within 10 % as published.
 
