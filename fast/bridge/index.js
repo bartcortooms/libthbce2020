@@ -148,6 +148,12 @@ export async function fastBbio(wasm, most = 64) {
     if (several) return calculateDhBuilding(study.climate, [...rules, ...rulesOfDhBuilding(prepared)], numbers, options)
     return calculateDh(study.climate, rules, numbers, options)
   }
+  const unlessRefused = calculate => {
+    try { return calculate() } catch (error) {
+      if (error instanceof Refused) return {}
+      throw error
+    }
+  }
   /** The DH of each group, from the answer of the engine. Before them it has the highest, and which that is. */
   const groupsInAnswer = count => {
     const v = new Float64Array(memory.buffer, out(), 2 + 7 * count)
@@ -279,9 +285,9 @@ export async function fastBbio(wasm, most = 64) {
       const numbers = several ? numbersOfCepBuilding(prepared, study.climate, timetables, options) : numbersOfCep(prepared, study.climate)
       requireLibrary(study, 'cep')
       if (several) {
-        // Rooms that are cooled get no lump sum, and their DH may need what only the DH has not.
-        const { dh } = prepared.building.zones[0].isCooled && !prepared.thc ? { dh: 0 } : dhOf(study, {}, true)
-        return cepOfBuilding(prepared, dh, calculateCepBuilding(study.climate, [...rules, ...rulesOfCepBuilding(prepared)], withDh(numbers, dh), options), options?.hours)
+        // Rooms that are cooled get no lump sum. Their Cep stands without the DH, which may be refused for something that only the DH needs.
+        const cooled = prepared.building.zones[0].isCooled && !prepared.thc, { dh } = cooled ? unlessRefused(() => dhOf(study, {}, true)) : dhOf(study, {}, true)
+        return { ...cepOfBuilding(prepared, dh ?? 0, calculateCepBuilding(study.climate, [...rules, ...rulesOfCepBuilding(prepared)], withDh(numbers, dh ?? 0), options), options?.hours), dh }
       }
       const { dh } = dhOf(study, {}, true), year = calculateCep(study.climate, rules, numbers, options)
       return { ...cepOf(prepared, dh, year), ...noticesOf(year.coldTank, year.extremeWaterHours), ...(year.hours ? { hours: year.hours } : {}) }

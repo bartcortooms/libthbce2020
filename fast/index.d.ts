@@ -61,8 +61,8 @@ export interface FastCep {
   readonly refused?: undefined
   readonly cep: number
   readonly cepNr: number
-  /** The DH of the same study, which decides the lump sum for cooling of a house without air conditioning. */
-  readonly dh: number
+  /** The DH of the same study, which decides the lump sum for cooling of a house without air conditioning. Absent for cooled rooms whose DH is refused: `dh(study)` says why. */
+  readonly dh?: number
   /** Final energy that the house buys, kWh/m² a year, after what it uses of its own panels. Electricity, but for the last three. */
   readonly bought: {
     readonly heating: number
