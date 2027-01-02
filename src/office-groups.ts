@@ -106,8 +106,8 @@ function checkConsumption(declared: readonly BioclimaticDeclaration[]) {
 
 /** The place of a group on a plant that other uses have too, as if it were one home in a building of its own. */
 function onPlantOf({ machines, areaM2, networks, season }: PlaceOnPlant, study: BioclimaticDeclaration, area: number): OnCommonPlant {
-  const own = season()
-  return { machines, zone: { homes: 1, homesTogether: 1, areaShare: area / areaM2, idle: idleSharesOf(networksIn(study, area), networks), withUses: true }, ...(own && { season: own }) }
+  const ofStudy = networksIn(study, area), own = season(ofStudy.coolingM2 !== undefined)
+  return { machines, zone: { homes: 1, homesTogether: 1, areaShare: area / areaM2, idle: idleSharesOf(ofStudy, networks), withUses: true }, ...(own && { season: own }) }
 }
 
 /** What each group shares with the others (AMB-492 and AMB-493). A group alone shares nothing. */

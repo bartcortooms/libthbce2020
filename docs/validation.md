@@ -788,7 +788,7 @@ On 2 January 2027 the [rule for the first day of cooling in homes](interpretatio
 - **The Cep has three buildings with cooling.** In `rset-an` its cooling goes from 15 to 3 % too high, and in `rset-ao` from 4 to 2 %. The whole Cep of `rset-ao` and `rset-am` comes closer, from 1.9 to 1.6 and from 2.2 to 1.9 % too high. That of `rset-an` moves away, from 1.3 to 2.4 % too low: the excess of cooling hid a part of the [heating that is missing](#the-heating-of-rset-an) there. These figures are from before the [rule for small heat pumps in frost](#heating-in-the-cold-months).
 - **`rset-ao` and `rset-am` move away in the Bbio,** by half a percent, and stay within 1 %. Their heating is a little too low, and the excess of cooling hid that.
 
-### Offices and higher education with version 0.27.0
+### Offices and higher education with version 0.28.0
 
 These are the same studies, part by part, with the closest rules and the official weather on 2 January 2027. Each figure is ours against the file. The Atelier says these differences beside an office that it opens.
 
@@ -830,7 +830,7 @@ On 2 January 2027 every study that opens was calculated with version 0.27.0 and 
 - **This is not a blind test.** Most of these studies helped to find the closest rules, so a new study can be further away. The [studies kept aside](#studies-kept-aside) and the predictions above say more about that.
 - **Farthest with the closest rules:** the Cep of the two offices of `rset-g`, 10 % too low, and the DH of `rset-j`, 18 % too high. That DH is small, 74.9 °C·h, and [says little](#the-trips-of-lifts).
 - **Not counted:** the Cep of `rset-e`, whose file leaves out hot water, and a DH below 50 °C·h, where a small difference is a large percentage. The automatic shutters have the settings that were found for a study where its file gives none.
-- **The row of the Cep is from before the [rule for small heat pumps in frost](#heating-in-the-cold-months).** With it 72 of these buildings were calculated again. `rset-n` and `rset-ao` come within 1 % of their files, and no building leaves that range. The difference in the middle of these 72 goes from 0.39 to 0.28 %.
+- **The row of the Cep is from before the [rule for small heat pumps in frost](#heating-in-the-cold-months)** of version 0.28.0. With it 72 of these buildings were calculated again. `rset-n` and `rset-ao` come within 1 % of their files, and no building leaves that range. The difference in the middle of these 72 goes from 0.39 to 0.28 %.
 - **Mostly homes.** Seven studies have offices or a building for higher education.
 - **What version 0.27.0 changed.** In the same count version 0.26.0 has 83, 114 and 81 results. The new one is the Cep of `rset-ap`. One other result moves over a line: the Cep of the building of `rset-aa` whose car park was read the wrong way round comes within 5 % with the closest rules, and within 10 % as published.
 

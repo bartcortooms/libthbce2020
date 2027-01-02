@@ -20,11 +20,11 @@ import { resolveThCCoolingEmitter, type ThCCoolingTemporalControl, type ThCSingl
 import { calculateHydronicRadiatorHydraulicHour, deriveUnderfloorIntergroupMaximum } from '../core/thermal-model/underfloor-hydraulic-hour.js';
 import { AT_REST, hourTogether, NO_CARRY, pipesOfTwoZonesHour } from '../core/thermal-model/zones-on-one-plant.js';
 import { isStillMissing } from '../core/ventilation/unit-by-need.js';
-import { celsius, wattHours, watts, type Celsius } from '../utils/units.js';
+import { celsius, wattHours, watts, type Celsius, type WattHours } from '../utils/units.js';
 import { advanceElectricGeneration, electricGenerationStart } from './electric-emitter-hour.js';
 import type { OfficeHeatedFloor, OfficeHeatingEmitter } from './office-dh.js';
 import { NO_PIPES, waterCircuitOf, waterControlOf, type OfficePipes, type OfficeWaterCircuit, type SharedWithUses } from './office-heat-network.js';
-import { emitterOf, NO_COLD, type OfficeHeatingNeed, type PreparedOfficeHeating, type WarmWaterNeed } from './office-heating.js';
+import { emitterOf, NO_COLD, type OfficeHeatingHour, type OfficeHeatingNeed, type PreparedOfficeHeating, type WarmWaterNeed } from './office-heating.js';
 import type { HotWaterOfMachine } from './office-one-machine.js';
 import { thcEffectiveSeasonType } from './residential-thc-hour.js';
 import { fanSpeedByHand, indoorFanSpeed, type IndoorFanSpeed } from './thc-indoor-fans.js';
@@ -66,7 +66,7 @@ export interface OfficeSuppliedAir {
 export type OfficeRoomEmitter = OfficeFanCoil | OfficeFloorOfPart | OfficeRadiatorsOfPart | OfficeElectricOfPart | OfficeSuppliedAir;
 
 /** Machines for the water of one or several circuits. With `machine.hotWater` they also warm a tank for the taps, and `hotWater` describes it. `heatingEmitter` is not used beside it.
- * With `sharedAs` the same machines also serve other uses of the building (AMB-677). They then only heat, and the emitters are radiators or the supplied air. */
+ * With `sharedAs` the same machines also serve other uses of the building (AMB-677). They can cool too, and all emitters are possible (AMB-683). */
 export interface OfficeAirWaterCircuits extends SharedWithUses {
   readonly kind: 'AIR_TO_WATER_CIRCUITS';
   /** What starts the heating again before people come back (Tableau 92). */
@@ -93,6 +93,8 @@ export interface OfficeAirWaterCircuits extends SharedWithUses {
 
 export interface CircuitsOfUnit { readonly warm?: OfficeWarmCircuit; readonly cold?: CoolingCircuit }
 
+/** The hour of the rooms, before it is known how long the machines make hot water. */
+export type NeedOfRooms = Omit<OfficeHeatingNeed, 'hotWaterTime' | 'all'>;
 const generatorId = 'machine', generationId = 'heating';
 /** Table 105 and the note on p. 622: the air around the pipes to the unit. */
 const AROUND_WARM_C = celsius(20), AROUND_COLD_C = celsius(26);
@@ -258,7 +260,7 @@ interface UnitWithFans { readonly fans?: Omit<OfficeCoilFans, Flows> & Partial<P
 /** The fans of every emitter. All units share the need by the floor that they serve, so that of the group decides on the speed (Eqs. 811 to 816). */
 export function prepareFans(units: readonly UnitWithFans[], areaM2: number) {
   let speeds: readonly IndoorFanSpeed[] = units.map(() => 'STOPPED');
-  return ({ arriving, authorized, restarting, cooling }: OfficeHeatingNeed, heatWh: number) => {
+  return ({ arriving, authorized, restarting, cooling }: NeedOfRooms, heatWh: number) => {
     const cold = wattHours(cooling?.askedWh ?? 0);
     speeds = units.map(({ fans, heating, cooling: cooled }, i) => {
       if (fans === undefined) return 'STOPPED';
@@ -272,39 +274,57 @@ export function prepareFans(units: readonly UnitWithFans[], areaM2: number) {
 
 const total = (all: readonly OnMachines[], of: (one: OnMachines) => number) => all.reduce((sum, one) => sum + of(one), 0);
 
-/** Refuses what is not calculated for machines that also serve other uses. Each of these may come later without another way to write the rest. */
-export function requireSharedCircuits({ sharedAs, cooling, emitters, backup }: OfficeAirWaterCircuits) {
-  if (sharedAs === undefined) return;
-  if (cooling !== undefined) refuse('cooling', 'machines that several uses share are calculated for heating and hot water. Cooling with them is not calculated yet.');
-  if (backup !== undefined) refuse('backup', 'electric heaters behind machines that several uses share are not calculated yet.');
-  const names = { FAN_COIL: 'fan coils', HEATED_FLOOR: 'a heated floor', ELECTRIC: 'electric heaters' } as const;
-  for (const { kind } of emitters) if (kind in names) refuse('emitters', `${names[kind as keyof typeof names]} beside machines that several uses share are not calculated yet. Radiators and supplied air are.`);
+/** Refuses what is not calculated for machines that also serve other uses. */
+export function requireSharedCircuits({ sharedAs, backup }: OfficeAirWaterCircuits) {
+  if (sharedAs !== undefined && backup !== undefined) refuse('backup', 'electric heaters behind machines that several uses share are not calculated yet.');
 }
-/** The warm circuits alone, for machines that somebody else calculates (AMB-677). `ask` remembers nothing. */
-export function prepareWarmCircuitsOf(declared: OfficeAirWaterCircuits, groupId: string, site: ExteriorBaseTemperatureSite) {
-  const { highestC, hour } = prepareWarmSide(declared, resolveEmittersOfParts(emittersOfCircuits(declared)).ofRequest, groupId, site);
-  return { highestC, ask({ askedWh, airUnitWh, airUnits, indoorC, outdoorC, restarting }: WarmWaterNeed) {
-    const all = hour(askedWh, airUnits?.map(({ warmWh }) => warmWh) ?? [airUnitWh], { indoorC, outdoorC, restarting }), half = 0.5 * total(all, one => one.recoveredWh);
-    return { freshWh: wattHours(total(all, one => one.askedWh)), networkMeanC: celsius(Math.max(...all.map(one => one.waterC))), pumpsWh: total(all, one => one.pumpsWh), recovered: { convective: half, radiative: half } };
-  } };
-}
-
 export function prepareCircuitsForRooms(declared: OfficeAirWaterCircuits, { id: groupId, area }: { readonly id: string; readonly area: number }, site: ExteriorBaseTemperatureSite, { standby, frost }: HeatPumpRules = {}): PreparedOfficeHeating {
+  const rooms = prepareRoomsOnWater(declared, { id: groupId, area }, site), { coldSide, warmSide } = rooms, { cooling } = declared;
+  const heating = prepareAirWaterHeatPump({ kind: 'AIR_OUTDOOR_WATER_HEATING', generatorId, generationId, groupId, service: 'HEATING', ...roomsOf(declared.machine) } as HeatingMode, frost), reversible = cooling && prepareReversibleWaterMachine(heating, cooling.machine, standby), backup = declared.backup && backupOf(declared.backup, groupId);
+  let left = { heat: wattHours(0), cold: wattHours(0) }, warmWater = { generationId, endHour: 0, operatingWaterC: AROUND_WARM_C }, coldWaterC = AROUND_COLD_C;
+  const control = waterControlOf(declared.constantWaterC, warmSide.highestC);
+
+  /** The machines do one thing in an hour, cold before heat. */
+  function machinesFor(need: OfficeHeatingNeed, { warm, cold }: { readonly warm: AskedOfMachines; readonly cold: AskedOfMachines }): ByMachines {
+    const { endHour, outdoorC, authorized, restarting, cooling: asked } = need, freshHeat = warm.freshWh, freshCold = cold.freshWh;
+    warmWater = selectHydraulicHeatingTemperature({ generationId, endHour, control, relaunch: restarting, freshRequest: freshHeat, priorCarry: left.heat, networkMeanC: warm.meanC, previous: warmWater }).next;
+    const heatingWh = wattHours(freshHeat + left.heat), heatingWaterC = warmWater.operatingWaterC;
+    if (!reversible) {
+      const heat = calculateAllocatedAirWaterHeating(heating, { generatorId, generationId, groupId, service: 'HEATING', endHour, requestedEnergyIncludingCarry: heatingWh, outdoorAirC: outdoorC, operatingWaterC: heatingWaterC, availableFraction: 1 - need.hotWaterTime, authorized });
+      // §8.17.3.7.2.2: what the machines leave goes to the next heater, and only what the last one leaves is asked again (Eq. 1034).
+      const more = backup && calculateSharedHpJouleHeatingBackupHour(backup, { endHour, heatPumpRemainder: heat.remainingEnergy, heatingAuthorized: authorized, restarting });
+      left = { ...left, heat: more?.remainingEnergy ?? heat.remainingEnergy };
+      return { suppliedWh: heat.suppliedEnergy + (more?.suppliedEnergy ?? 0), consumedWh: heat.consumedEnergy + (more?.consumedEnergy ?? 0), cooling: NO_COLD, owed: { heat: isStillMissing(heatingWh, heatingWh - left.heat), cold: false } };
+    }
+    // ✅ Eq. 1011 (p. 672) prints the warmest of the networks that run, as for heating (AMB-423).
+    coldWaterC = coolingWaterTemperature({ freshWh: freshCold, carryWh: left.cold, restarting, on: cold.on, networkC: cold.meanC, designC: coldSide.designC, previousC: coldWaterC });
+    const both = reversibleWaterHour(reversible, { endHour, seasonType: thcEffectiveSeasonType(authorized, asked?.authorized === true), outdoorAirC: outdoorC, heatingWh, heatingWaterC, coolingWh: wattHours(freshCold + left.cold), coolingWaterC: coldWaterC, hotWaterTime: need.hotWaterTime });
+    const coolingWh = freshCold + left.cold;
+    left = { heat: both.heating.remainingEnergy, cold: both.cooling.remainingEnergy };
+    return { suppliedWh: both.heating.suppliedEnergy, consumedWh: both.heating.consumedEnergy, owed: { heat: isStillMissing(heatingWh, heatingWh - left.heat), cold: isStillMissing(coolingWh, coolingWh - left.cold) }, cooling: { suppliedWh: both.cooling.suppliedEnergy, consumedWh: both.cooling.consumedEnergy, freshWh: freshCold } };
+  }
+
+  return { ...rooms.heaters, advance(need) { const hour = rooms.hour(need); return hour.end(machinesFor(need, hour)); } };
+}
+/** What all warm or all cold circuits of the rooms ask of the machines in an hour, without what was left over. */
+interface AskedOfMachines { readonly freshWh: WattHours; readonly meanC: Celsius; readonly on: boolean }
+/** What the machines did for the rooms in an hour, and what they still owe them. */
+export type ByMachines = Pick<OfficeHeatingHour, 'cooling' | 'owed'> & { readonly suppliedWh: number; readonly consumedWh: number };
+/** The emitters of the rooms with their circuits, fans and electric heaters. The machines can be their own, or serve other uses too (AMB-677 and AMB-683). */
+export function prepareRoomsOnWater(declared: OfficeAirWaterCircuits, { id: groupId, area }: { readonly id: string; readonly area: number }, site: ExteriorBaseTemperatureSite) {
   requireCircuits(declared);
   requireSharedCircuits(declared);
   const { emitters, cooling } = declared, emission = emittersOfCircuits(declared), { ofRequest, equivalent } = resolveEmittersOfParts(emission), units = emitters.filter(isFanCoil), coldUnits = emitters.filter(cools);
-  const heating = prepareAirWaterHeatPump({ kind: 'AIR_OUTDOOR_WATER_HEATING', generatorId, generationId, groupId, service: 'HEATING', ...roomsOf(declared.machine) } as HeatingMode, frost), reversible = cooling && prepareReversibleWaterMachine(heating, cooling.machine, standby), backup = declared.backup && backupOf(declared.backup, groupId);
   const warmSide = prepareWarmSide(declared, ofRequest, groupId, site), coldSide = prepareColdSide(declared), fansOf = prepareFans(units, area);
   const coldArea = coldUnits.reduce((sum, { cooling: { servedAreaRatio } }) => sum + servedAreaRatio, 0), coldShares = coldUnits.map(({ cooling: { servedAreaRatio } }) => servedAreaRatio / coldArea);
   const electric = emitters.filter(warms).flatMap((emitter, i) => emitter.kind === 'ELECTRIC' ? [{ part: ofRequest[i]!, generator: { kind: 'DIRECT_JOULE', generatorId: 'heaters-' + (i + 1), generationId: 'electric', groupId, service: 'HEATING', nominalPower: watts(emitter.nominalPowerW) } as DirectJouleGenerator }] : []);
-  let left = { heat: wattHours(0), cold: wattHours(0) }, warmWater = { generationId, endHour: 0, operatingWaterC: AROUND_WARM_C }, coldWaterC = AROUND_COLD_C, heaters = electric.map(({ generator }) => electricGenerationStart(generator));
+  let heaters = electric.map(({ generator }) => electricGenerationStart(generator));
   const ofHeaters = electric.reduce((sum, { part }) => sum + part, 0);
   /** The parts of the rooms that the ventilation unit heats and cools. */
   const bySuppliedAir = { heat: emitters.filter(warms).reduce((sum, { kind }, i) => sum + (kind === 'SUPPLIED_AIR' ? ofRequest[i]! : 0), 0), cold: coldUnits.reduce((sum, { kind }, i) => sum + (kind === 'SUPPLIED_AIR' ? coldShares[i]! : 0), 0) };
-  const control = waterControlOf(declared.constantWaterC, warmSide.highestC);
 
   /** Eqs. 817 to 823 and 829 to 838: each coil dries the air of its own rooms, and that takes cold too. */
-  function coldOfUnits({ cooling: asked, indoorC, dry }: OfficeHeatingNeed, airM3PerHour: readonly number[], airDensity: number): readonly number[] {
+  function coldOfUnits({ cooling: asked, indoorC, dry }: NeedOfRooms, airM3PerHour: readonly number[], airDensity: number): readonly number[] {
     const lowering = coldShares.map(share => share * (asked?.askedWh ?? 0));
     if (!asked?.authorized || !dry) return lowering;
     // The coil of a ventilation unit dries the air before it comes in (Eq. 609), and no air of the rooms goes over it.
@@ -314,41 +334,36 @@ export function prepareCircuitsForRooms(declared: OfficeAirWaterCircuits, { id: 
     return lowering.map((Wh, i) => Wh + drying[i]!);
   }
 
-  /** The machines do one thing in an hour, cold before heat. */
-  function machinesFor(need: OfficeHeatingNeed, warm: readonly OnMachines[], cold: ReturnType<typeof coldSide.hour>) {
-    const { endHour, outdoorC, authorized, restarting, cooling: asked } = need, freshHeat = wattHours(total(warm, one => one.askedWh)), freshCold = total(cold, one => one.askedWh);
-    warmWater = selectHydraulicHeatingTemperature({ generationId, endHour, control, relaunch: restarting, freshRequest: freshHeat, priorCarry: left.heat, networkMeanC: celsius(Math.max(...warm.map(one => one.waterC))), previous: warmWater }).next;
-    const heatingWh = wattHours(freshHeat + left.heat), heatingWaterC = warmWater.operatingWaterC;
-    if (!reversible) {
-      const heat = calculateAllocatedAirWaterHeating(heating, { generatorId, generationId, groupId, service: 'HEATING', endHour, requestedEnergyIncludingCarry: heatingWh, outdoorAirC: outdoorC, operatingWaterC: heatingWaterC, availableFraction: 1 - need.hotWaterTime, authorized });
-      // §8.17.3.7.2.2: what the machines leave goes to the next heater, and only what the last one leaves is asked again (Eq. 1034).
-      const more = backup && calculateSharedHpJouleHeatingBackupHour(backup, { endHour, heatPumpRemainder: heat.remainingEnergy, heatingAuthorized: authorized, restarting });
-      left = { ...left, heat: more?.remainingEnergy ?? heat.remainingEnergy };
-      return { heat: more ? { suppliedEnergy: heat.suppliedEnergy + more.suppliedEnergy, consumedEnergy: heat.consumedEnergy + more.consumedEnergy } : heat, freshHeat, cold: NO_COLD, owed: { heat: isStillMissing(heatingWh, heatingWh - left.heat), cold: false } };
-    }
-    // ✅ Eq. 1011 (p. 672) prints the warmest of the networks that run, as for heating (AMB-423).
-    const running = cold.filter(one => one.on), networkC = running.length ? Math.max(...running.map(one => one.waterC)) : AROUND_COLD_C;
-    coldWaterC = coolingWaterTemperature({ freshWh: freshCold, carryWh: left.cold, restarting, on: running.length > 0, networkC, designC: coldSide.designC, previousC: coldWaterC });
-    const both = reversibleWaterHour(reversible, { endHour, seasonType: thcEffectiveSeasonType(authorized, asked?.authorized === true), outdoorAirC: outdoorC, heatingWh, heatingWaterC, coolingWh: wattHours(freshCold + left.cold), coolingWaterC: coldWaterC, hotWaterTime: need.hotWaterTime });
-    const coolingWh = freshCold + left.cold;
-    left = { heat: both.heating.remainingEnergy, cold: both.cooling.remainingEnergy };
-    return { heat: both.heating, freshHeat, owed: { heat: isStillMissing(heatingWh, heatingWh - left.heat), cold: isStillMissing(coolingWh, coolingWh - left.cold) }, cold: { suppliedWh: both.cooling.suppliedEnergy, consumedWh: both.cooling.consumedEnergy, freshWh: freshCold } };
-  }
-
-  return { emitter: emission, ...(bySuppliedAir.heat + bySuppliedAir.cold > 0 && { bySuppliedAir }), ...(cooling && { cooling: { emitter: coldEmitterOf(coldUnits), programming: { kind: cooling.restart } } }),
+  const askedBy = (all: readonly (OnMachines & { readonly on?: boolean })[], atRestC: Celsius): AskedOfMachines => {
+    const running = all.filter(one => one.on !== false);
+    return { freshWh: wattHours(total(all, one => one.askedWh)), on: running.length > 0, meanC: running.length ? celsius(Math.max(...running.map(one => one.waterC))) : atRestC };
+  };
+  const withoutMachines: Omit<PreparedOfficeHeating, 'advance'> = { emitter: emission, ...(bySuppliedAir.heat + bySuppliedAir.cold > 0 && { bySuppliedAir }), ...(cooling && { cooling: { emitter: coldEmitterOf(coldUnits), programming: { kind: cooling.restart } } }),
     pipes({ askedWh, airUnitWh, airUnits, coilForRoomsWh = bySuppliedAir.heat * askedWh, indoorC, outdoorC, restarting }) {
       const warm = warmSide.hour(askedWh, airUnits?.map(({ warmWh }) => warmWh) ?? [airUnitWh + coilForRoomsWh], { indoorC, outdoorC, restarting }), half = 0.5 * total(warm, one => one.recoveredWh);
       return { freshHeatWh: total(warm, one => one.askedWh) + ofHeaters * askedWh + ([declared.airUnit, ...declared.otherAirUnits ?? []].some(unit => unit?.warm) ? 0 : airUnitWh), recovered: { convective: half, radiative: half } };
+    }
+  };
+  return { heaters: withoutMachines, warmSide, coldSide,
+    /** The warm circuits alone, for DH, where nothing cools (AMB-061). It remembers nothing. */
+    warm({ askedWh, airUnitWh, airUnits, indoorC, outdoorC, restarting }: WarmWaterNeed) {
+      const all = warmSide.hour(askedWh, airUnits?.map(({ warmWh }) => warmWh) ?? [airUnitWh], { indoorC, outdoorC, restarting }), half = 0.5 * total(all, one => one.recoveredWh);
+      return { warm: askedBy(all, AROUND_WARM_C), pumpsWh: total(all, one => one.pumpsWh), recovered: { convective: half, radiative: half } };
     },
-    advance(need) {
+    /** What the rooms ask of the machines, and `end`: the hour once these have worked. */
+    hour(need: NeedOfRooms) {
       const { askedWh, airUnitWh, airUnitColdWh, airUnits = [{ isWarmed: true, warmWh: airUnitWh, coldWh: airUnitColdWh }], indoorC, outdoorC, restarting, endHour, authorized, airDensity } = need, around = { indoorC, outdoorC, restarting };
-      const fans = fansOf(need, askedWh * (1 - equivalent.backLossFraction)), warm = warmSide.hour(askedWh, airUnits.map(({ warmWh }) => warmWh), around), cold = coldSide.hour(coldOfUnits(need, fans.airM3PerHour, airDensity), airUnits.map(({ coldWh }) => coldWh), around);
-      const machines = machinesFor(need, warm, cold), ofElectric = electric.map(({ generator, part }, i) => advanceElectricGeneration(generator, { endHour, freshRequest: wattHours(part * askedWh), authorized, previous: heaters[i]! }));
-      heaters = ofElectric.map(({ next }) => next);
-      const byHeaters = (of: (hour: typeof ofElectric[number]) => number) => ofElectric.reduce((sum, hour) => sum + of(hour), 0), recovered = 0.5 * total([...warm, ...cold], one => one.recoveredWh);
-      return { suppliedWh: machines.heat.suppliedEnergy + byHeaters(hour => hour.supplied), consumedWh: machines.heat.consumedEnergy + byHeaters(hour => hour.consumed), fansWh: fans.electricityWh, networkWh: 0,
-        pumpsWh: total([...warm, ...cold], one => one.pumpsWh), recovered: { convective: recovered, radiative: recovered },
-        // Everything that the generations of the group are asked, with the coils of the unit and the losses of all pipes (AMB-423).
-        freshHeatWh: machines.freshHeat + ofHeaters * askedWh, cooling: machines.cold, owed: machines.owed };
+      const fans = fansOf(need, askedWh * (1 - equivalent.backLossFraction)), allWarm = warmSide.hour(askedWh, airUnits.map(({ warmWh }) => warmWh), around), allCold = coldSide.hour(coldOfUnits(need, fans.airM3PerHour, airDensity), airUnits.map(({ coldWh }) => coldWh), around);
+      // ✅ Eq. 1011 (p. 672) prints the warmest of the networks that run, as for heating (AMB-423).
+      const warm = askedBy(allWarm, AROUND_WARM_C), cold = askedBy(allCold, AROUND_COLD_C);
+      return { warm, cold, end(machines: ByMachines): OfficeHeatingHour {
+        const ofElectric = electric.map(({ generator, part }, i) => advanceElectricGeneration(generator, { endHour, freshRequest: wattHours(part * askedWh), authorized, previous: heaters[i]! }));
+        heaters = ofElectric.map(({ next }) => next);
+        const byHeaters = (of: (hour: typeof ofElectric[number]) => number) => ofElectric.reduce((sum, hour) => sum + of(hour), 0), recovered = 0.5 * total([...allWarm, ...allCold], one => one.recoveredWh);
+        return { suppliedWh: machines.suppliedWh + byHeaters(hour => hour.supplied), consumedWh: machines.consumedWh + byHeaters(hour => hour.consumed), fansWh: fans.electricityWh, networkWh: 0,
+          pumpsWh: total([...allWarm, ...allCold], one => one.pumpsWh), recovered: { convective: recovered, radiative: recovered },
+          // Everything that the generations of the group are asked, with the coils of the unit and the losses of all pipes (AMB-423).
+          freshHeatWh: warm.freshWh + ofHeaters * askedWh, cooling: machines.cooling, ...(machines.owed && { owed: machines.owed }) };
+      } };
     } };
 }

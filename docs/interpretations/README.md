@@ -533,4 +533,5 @@ This page is written by `npm run interpretations`. Change the entry, not this pa
 | AMB-680 | Electric heaters behind the machines of offices | [Offices](offices.md#cep-of-offices) |
 | AMB-681 | Electric heaters without a tank for the hot water of offices | [Offices](offices.md#cep-of-offices) |
 | AMB-682 | Panels of a project with one building | [Solar panels](solar-panels.md#panels-of-a-building-and-of-a-study-file) |
+| AMB-683 | A heat pump that heats and cools several uses | [Zones and groups that share their air](zones.md#homes-and-offices-in-one-building) |
 | AMB-720 | A small heat pump at −7 °C, closest to official results | [Air-to-air heat pumps and cooling](air-to-air.md#cooling) |

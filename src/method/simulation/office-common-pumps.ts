@@ -1,6 +1,6 @@
 /**
  * Offices, teaching or another use without homes on heat pumps that also serve other uses of the building, such as homes above a shop (AMB-677). The heat pumps are on
- * outdoor air. They warm the water of radiators and of coils in ventilation units, and may keep the tanks for the taps warm. In each hour the tanks come first (Annexe III
+ * outdoor air. They warm the water of emitters and of coils in ventilation units, may cool it too (AMB-683), and may keep the tanks for the taps warm. In each hour the tanks come first (Annexe III
  * §8.23.3.7, pp. 813 to 819). Every use follows the same machines and tanks, with what all of them ask in the hour, and takes its part: of the heat and the electricity by what
  * it asks (Eqs. 990 to 998, pp. 666 to 669), and of the losses of tanks in the heated rooms by floor area (Eqs. 988 and 2362). The homes do the same in
  * residential-shared-hp-storage-hour.ts and homes-on-heating-pump.ts (AMB-226 and AMB-348).
@@ -8,21 +8,25 @@
 import type { ExteriorBaseTemperatureSite } from '../core/climate/site-base-temperature.js';
 import type { WeatherData } from '../core/climate/types.js';
 import { prepareAirWaterHeatPump, type AirWaterHeatPumpInput, type SmallHeatPumpInFrost } from '../core/generation/air-water-heat-pump.js';
+import type { StandbyOfCoolingMode } from '../core/generation/air-to-air-cooling.js';
+import { prepareReversibleWaterMachine, type reversibleWaterHour } from '../core/generation/reversible-water-machine.js';
+import { isStillMissing } from '../core/ventilation/unit-by-need.js';
 import { selectHydraulicHeatingTemperature, type HydraulicHeatingGenerationControl } from '../core/generation/hydraulic-heating-temperature.js';
 import { calculateSharedAirWaterHeatPumpHour, prepareSharedAirWaterHeatPump, sampleSharedEcsFullLoadPoint, type SharedAirWaterHeatPumpInput } from '../core/generation/shared-air-water-heat-pump.js';
 import type { GeneratorRules } from '../core/generation/shared-heat-generator.js';
 import { prepareIndirectHpStorage, type IndirectHpStorageCheckpoint, type IndirectHpStorageSystem } from '../core/thermal-model/dh-indirect-hp-storage.js';
 import type { TankRefilledCold } from '../core/thermal-model/hot-water-loop.js';
-import { askTogether, AT_REST, temperatureOperandsOfPlant, type OthersCarry, type PlantBeside, type PlantRequest } from '../core/thermal-model/zones-on-one-plant.js';
+import { askTogether, AT_REST, temperatureOperandsOfPlant, type ColdOnPlant, type CoolingOfPlant, type OthersCarry, type PlantBeside, type PlantRequest } from '../core/thermal-model/zones-on-one-plant.js';
 import type { ThermalGroup } from '../core/types.js';
 import { celsius, celsiusToKelvin, wattHours, watts, type Celsius, type WattHours } from '../utils/units.js';
+import { coldAskedOfPlant, coldLeftOver, NO_COLD_YET, tanksThenRooms, type ColdAskedOfPlant } from './common-pump-that-cools.js';
 import { askedOfHeatPump, enteringWithBoth, partOfPlant, type PartsOfHome } from './homes-on-heat-pump.js';
 import { heatingPumpOfHomesHour } from './homes-on-heating-pump.js';
 import { prepareDrawsFromBoiler } from './office-boiler.js';
-import { prepareCircuitsForRooms, prepareWarmCircuitsOf, type OfficeAirWaterCircuits } from './office-circuits.js';
+import { prepareRoomsOnWater, type ByMachines, type OfficeAirWaterCircuits } from './office-circuits.js';
 import { prepareOnCommonBoilers, type CommonBoilers, type DeclaredOnPlant, type HourOnPlant, type OnCommonPlant, type PreparedOnCommonPlant, type ServedByPlant } from './office-common-plant.js';
 import { waterControlOf } from './office-heat-network.js';
-import { NO_COLD } from './office-heating.js';
+import { NO_COLD, type OfficeHeatingHour } from './office-heating.js';
 import { lengthOf, waterOfUse } from './office-hot-water.js';
 import type { HotWaterOfMachine } from './office-one-machine.js';
 
@@ -32,73 +36,100 @@ export interface CommonPumps {
   readonly pumps: OfficeAirWaterCircuits['machine'];
   /** Absent when no use has its hot water from them. */
   readonly hotWater?: { readonly mode: HotWaterOfMachine; /** One of the equal tanks. */ readonly tank: IndirectHpStorageSystem; readonly tanks: number; /** °C of the water that leaves for the taps, the same for all uses. */ readonly departureC: number };
+  /** Absent when they cool no use (AMB-683). */
+  readonly cooling?: CoolingOfPlant;
 }
 /** Our own rules that homes also take for such machines. */
-export interface PumpRules { readonly timePerMachine?: boolean; readonly frost?: SmallHeatPumpInFrost | undefined; readonly refilledCold?: TankRefilledCold | undefined }
+export interface PumpRules { readonly timePerMachine?: boolean; readonly frost?: SmallHeatPumpInFrost | undefined; readonly refilledCold?: TankRefilledCold | undefined; readonly standby?: StandbyOfCoolingMode | undefined }
 
 const owner = { generatorId: 'machine', generationId: 'heating' }, tankOwner = { assemblyId: 'tank', tankId: 'tank' };
-type HourOfMachines = (input: { readonly endHour: number; readonly outdoorAirC: Celsius; readonly coldC: Celsius; readonly freshWh: WattHours; readonly left: WattHours; readonly drawnWh: number; readonly waterC: Celsius; readonly heats: boolean; readonly restarting: boolean; readonly beside: PlantBeside }) =>
-  { readonly suppliedWh: number; readonly consumedWh: number; readonly left: WattHours; readonly othersCarry: OthersCarry; readonly water?: Omit<NonNullable<ServedByPlant['drawn']>, 'atTapsWh' | 'pipeLossWh' | 'next'> & { readonly recovered: { readonly convective: number; readonly radiative: number } } };
+type HourOfMachines = (input: { readonly endHour: number; readonly outdoorAirC: Celsius; readonly coldC: Celsius; readonly freshWh: WattHours; readonly left: WattHours; readonly drawnWh: number; readonly waterC: Celsius; readonly heats: boolean; readonly restarting: boolean; readonly beside: PlantBeside;
+  /** In the year of the energy, when the machines cool a use. */ readonly cold: ColdAskedOfPlant | undefined }) =>
+  { /** Of all uses. */ readonly cooling?: ReturnType<typeof reversibleWaterHour>['cooling'] | undefined; readonly suppliedWh: number; readonly consumedWh: number; readonly left: WattHours; readonly othersCarry: OthersCarry; readonly water?: Omit<NonNullable<ServedByPlant['drawn']>, 'atTapsWh' | 'pipeLossWh' | 'next'> & { readonly recovered: { readonly convective: number; readonly radiative: number } } };
 
 /** Machines that heat the rooms alone. */
-function roomsAlone(heating: AirWaterHeatPumpInput, { frost }: PumpRules): HourOfMachines {
-  const pump = prepareAirWaterHeatPump(heating, frost), { groupId } = heating;
-  return ({ endHour, outdoorAirC, freshWh, left, waterC, heats, restarting, beside }) => {
-    const { generation, othersCarry } = heatingPumpOfHomesHour({ pump, backup: undefined, homes: 1 }, { ...owner, groupId, service: 'HEATING', endHour, freshWh, requestedEnergyIncludingCarry: wattHours(freshWh + left), outdoorAirC,
-      operatingWaterC: waterC, availableFraction: 1, authorized: heats, restarting }, beside);
-    return { suppliedWh: generation.suppliedEnergy, consumedWh: generation.consumedEnergy, left: generation.remainingEnergy, othersCarry: othersCarry! };
+function roomsAlone(heating: AirWaterHeatPumpInput, cools: CoolingOfPlant | undefined, { frost, standby }: PumpRules): HourOfMachines {
+  const pump = prepareAirWaterHeatPump(heating, frost), machine = cools && prepareReversibleWaterMachine(pump, cools.machine, standby), { groupId } = heating;
+  return ({ endHour, outdoorAirC, freshWh, left, waterC, heats, restarting, beside, cold }) => {
+    const { generation, othersCarry, cooling } = heatingPumpOfHomesHour({ pump, backup: undefined, homes: 1 }, { ...owner, groupId, service: 'HEATING', endHour, freshWh, requestedEnergyIncludingCarry: wattHours(freshWh + left), outdoorAirC,
+      operatingWaterC: waterC, availableFraction: 1, authorized: heats, restarting }, beside, machine && cold && { machine, asked: cold });
+    return { cooling, suppliedWh: generation.suppliedEnergy, consumedWh: generation.consumedEnergy, left: generation.remainingEnergy, othersCarry: othersCarry! };
   };
 }
 
 /** Machines that warm the tanks first, and then the rooms in the time that is left. */
-function withTanks(heating: AirWaterHeatPumpInput, { mode, tank, tanks, departureC }: NonNullable<CommonPumps['hotWater']>, { frost, timePerMachine = false, refilledCold }: PumpRules) {
+function withTanks(heating: AirWaterHeatPumpInput, { mode, tank, tanks, departureC }: NonNullable<CommonPumps['hotWater']>, cools: CoolingOfPlant | undefined, { frost, timePerMachine = false, refilledCold, standby }: PumpRules) {
   const own = { ...owner, groupId: heating.groupId }, machine = prepareSharedAirWaterHeatPump({ kind: 'SHARED_AIR_OUTDOOR_WATER', ...own, heating, ecs: { kind: 'AIR_OUTDOOR_WATER_ECS', service: 'ECS', limits: mode.limits, performance: mode.performance } as SharedAirWaterHeatPumpInput['ecs'] }, frost);
   const storage = prepareIndirectHpStorage({ ...tank, ...tankOwner, ...own }), leavesAt = celsius(departureC);
   // ✅ Eq. 1948: the tank is at 55 °C, so its water cannot leave warmer.
   if (!(departureC <= 55)) throw new Error('The water leaves the tank of the machine at 55 °C at the most (Annexe III Eq. 1948).');
-  const ambientOf = (heatingAuthorized: boolean, outdoorAirC: Celsius) => storage.ambientFor({ heatingAuthorized, coolingAuthorized: false, outdoorAirC });
+  const cooler = cools && prepareReversibleWaterMachine(machine.heating as Parameters<typeof prepareReversibleWaterMachine>[0], cools.machine, standby);
+  const ambientOf = (heatingAuthorized: boolean, coolingAuthorized: boolean, outdoorAirC: Celsius) => storage.ambientFor({ heatingAuthorized, coolingAuthorized, outdoorAirC });
   let previous: IndirectHpStorageCheckpoint | undefined;
-  const begin = (outdoorC: Celsius) => storage.initialCheckpoint(ambientOf(true, outdoorC)); // The heating is in season when the year starts (p. 85).
-  const hour: HourOfMachines = ({ endHour, outdoorAirC, coldC, freshWh, left, drawnWh, waterC, heats, beside }) => {
+  const begin = (outdoorC: Celsius) => storage.initialCheckpoint(ambientOf(true, false, outdoorC)); // The heating is in season when the year starts (p. 85).
+  const hour: HourOfMachines = ({ endHour, outdoorAirC, coldC, freshWh, left, drawnWh, waterC, heats, beside, cold }) => {
     const asked = askedOfHeatPump({ heatingFreshWh: freshWh, heatingWh: freshWh + left, hotWaterWh: drawnWh }, 1, undefined, beside), parts = asked.parts as PartsOfHome, part = partOfPlant(tanks, parts);
-    const plan = storage.planHour({ ...tankOwner, ...own, endHour, previous: previous!, ambient: ambientOf(heats, outdoorAirC), enteringWater: celsiusToKelvin(enteringWithBoth(drawnWh, 0, beside, { departureC, coldC }, refilledCold)),
+    const plan = storage.planHour({ ...tankOwner, ...own, endHour, previous: previous!, ambient: ambientOf(heats, cold?.authorized === true, outdoorAirC), enteringWater: celsiusToKelvin(enteringWithBoth(drawnWh, 0, beside, { departureC, coldC }, refilledCold)),
       downstreamTarget: celsiusToKelvin(leavesAt), drawOccurred: drawnWh > 0, freshDrawRequest: wattHours(asked.hotWaterWh / tanks) });
     const { availableFullLoadPowerPerMachine, identicalMachines } = sampleSharedEcsFullLoadPoint(machine, outdoorAirC, plan.exchangerViewC), { downstreamWaterC } = storage.chargeTemperature(plan, watts(availableFullLoadPowerPerMachine / tanks), identicalMachines);
-    const whole = calculateSharedAirWaterHeatPumpHour(machine, { ...own, endHour, outdoorAirC, ecsOnly: !heats, ...(timePerMachine ? { hotWaterTimeCounted: identicalMachines / tanks } : {}),
+    const hourOfAll: Parameters<typeof calculateSharedAirWaterHeatPumpHour>[1] = { ...own, endHour, outdoorAirC, ecsOnly: !heats, ...(timePerMachine ? { hotWaterTimeCounted: identicalMachines / tanks } : {}),
       ecs: { ...own, service: 'ECS', storageAssemblyId: tankOwner.assemblyId, requestedEnergyIncludingCarry: wattHours(plan.currentControllerChargeRequest * tanks), downstreamWaterC, authorized: true },
-      heating: { ...own, service: 'HEATING', requestedEnergyIncludingCarry: asked.heatingWh, operatingWaterC: waterC, authorized: heats } });
+      heating: { ...own, service: 'HEATING', requestedEnergyIncludingCarry: asked.heatingWh, operatingWaterC: waterC, authorized: heats } };
+    const both = cooler && cold && tanksThenRooms(machine, cooler, hourOfAll, cold), whole = both?.whole ?? calculateSharedAirWaterHeatPumpHour(machine, hourOfAll);
     const request = plan.currentControllerChargeRequest, charge = whole.ecs.remainingEnergy > 0 ? wattHours(Math.min(whole.ecs.suppliedEnergy / tanks, request)) : request;
     const end = storage.finishHour(plan, charge, wattHours(request - charge)), element = end.integratedBackup, { ecs, heating: rooms } = part.machine(whole);
     previous = end.checkpoint;
-    return { suppliedWh: rooms.suppliedEnergy, consumedWh: rooms.consumedEnergy, left: rooms.remainingEnergy, othersCarry: { heatingWh: whole.heating.remainingEnergy * (1 - parts.heating), hotWaterWh: 0 }, // What is left of the hot water stays with the tanks (Eq. 1953).
+    return { cooling: both?.cooling, suppliedWh: rooms.suppliedEnergy, consumedWh: rooms.consumedEnergy, left: rooms.remainingEnergy, othersCarry: { heatingWh: whole.heating.remainingEnergy * (1 - parts.heating), hotWaterWh: 0 }, // What is left of the hot water stays with the tanks (Eq. 1953).
       water: { drawnFromTanksWh: part.ofTank(plan.deliveredDrawEnergy), notServedWh: part.ofTank(plan.unservedDrawEnergy), tankLossWh: part.ofTank(plan.standingLoss), electricityWh: ecs.consumedEnergy + part.ofTank(element?.consumedEnergy ?? 0),
         givenWh: ecs.suppliedEnergy + part.ofTank(element?.suppliedEnergy ?? 0), hotWaterTime: whole.ecsRuntimeFraction, recovered: part.checkpoint(end.checkpoint).recoveredForNextHour } };
   };
   return { hour, /** What a part of the floor gets of the losses of the tanks at the start. */ start: (outdoorC: Celsius, area: number) => { previous = begin(outdoorC); return partOfPlant(tanks, { heating: 0, ecs: 0, area }).checkpoint(previous).recoveredForNextHour; } };
 }
 
+/** What the rooms of a group ask of the plant in an hour, and `end`: their hour once the machines have worked. In the year of DH nothing cools and no fan counts. */
+function hourOfRooms(rooms: ReturnType<typeof prepareRoomsOnWater>, need: HourOnPlant['need'], isCooled: boolean) {
+  if (need.arriving === undefined) {
+    const { warm, pumpsWh, recovered } = rooms.warm(need);
+    return { warm, chilled: undefined, hasYearOfEnergy: false, end: ({ suppliedWh, consumedWh, cooling }: ByMachines): OfficeHeatingHour => ({ suppliedWh, consumedWh, fansWh: 0, networkWh: 0, pumpsWh, freshHeatWh: warm.freshWh, cooling, recovered }) };
+  }
+  const { warm, cold, end } = rooms.hour(need);
+  const chilled: ColdOnPlant | undefined = isCooled ? { askedWh: cold.freshWh, on: cold.on, waterC: cold.meanC, designC: rooms.coldSide.designC, restarting: need.restarting, authorized: need.cooling?.authorized === true } : undefined;
+  return { warm, chilled, hasYearOfEnergy: true, end };
+}
+
+/** The part of a use in the cold of the hour. */
+function coldOfUse({ cooling, cold, chilled }: { readonly cooling: ReturnType<HourOfMachines>['cooling']; readonly cold: ColdAskedOfPlant | undefined; readonly chilled: ColdOnPlant | undefined }): OfficeHeatingHour['cooling'] {
+  if (!cooling || !cold || !chilled) return NO_COLD;
+  return { suppliedWh: cooling.suppliedEnergy * cold.part, consumedWh: cooling.consumedEnergy * cold.part, freshWh: chilled.askedWh };
+}
+
 /** The group on common heat pumps, through the year. */
 function prepareOnCommonPumps({ heating, hotWater, usage }: DeclaredOnPlant<OfficeAirWaterCircuits>, group: Pick<ThermalGroup, 'id' | 'area'>, site: ExteriorBaseTemperatureSite, { machines, zone }: OnCommonPlant<CommonPumps>, rules: PumpRules): PreparedOnCommonPlant {
   const { hotWater: _unused, identicalMachines = 1, ...mode } = machines.pumps, heatingMode = { kind: 'AIR_OUTDOOR_WATER_HEATING', ...owner, groupId: group.id, service: 'HEATING', identicalMachines, ...mode } as AirWaterHeatPumpInput;
-  const tanks = machines.hotWater && withTanks(heatingMode, machines.hotWater, rules), hourOf = tanks?.hour ?? roomsAlone(heatingMode, rules);
-  const circuits = prepareWarmCircuitsOf(heating, group.id, site), control = waterControlOf(heating.constantWaterC, circuits.highestC);
+  const tanks = machines.hotWater && withTanks(heatingMode, machines.hotWater, machines.cooling, rules), hourOf = tanks?.hour ?? roomsAlone(heatingMode, machines.cooling, rules);
+  const ofRooms = prepareRoomsOnWater(heating, group, site), { highestC } = ofRooms.warmSide, control = waterControlOf(heating.constantWaterC, highestC);
   const ofTank = hotWater?.kind === 'TANK_OF_THE_MACHINE' ? hotWater : undefined, drawsOf = ofTank && prepareDrawsFromBoiler(ofTank, group, owner.generationId, lengthOf(ofTank.pipes, group.area, usage), waterOfUse(usage));
-  let left = wattHours(0), othersCarry: OthersCarry | undefined, warmWater = { generationId: owner.generationId, endHour: 0, operatingWaterC: celsius(20) }, started = false;
+  let left = wattHours(0), leftCold = wattHours(0), coldOfPlant = NO_COLD_YET, othersCarry: OthersCarry | undefined, warmWater = { generationId: owner.generationId, endHour: 0, operatingWaterC: celsius(20) }, started = false;
   const start = (outdoorC: Celsius) => { started = true; return tanks?.start(outdoorC, zone.areaShare) ?? { convective: watts(0), radiative: watts(0) }; };
-  return { heaters: { ...prepareCircuitsForRooms(heating, group, site), advance() { throw new Error('A plant of several uses is asked by all of them together.'); } }, makesHotWater: drawsOf !== undefined,
+  return { heaters: { ...ofRooms.heaters, advance() { throw new Error('A plant of several uses is asked by all of them together.'); } }, makesHotWater: drawsOf !== undefined,
     start: ({ temperature }: WeatherData) => ({ tank: undefined, recovered: start(temperature) }),
     *hour({ endHour, climate, air, need, water }: HourOnPlant): Generator<PlantRequest, ServedByPlant, unknown> {
       if (!started) start(climate.temperature); // The hot water of these rooms comes from elsewhere, and others have a tank here.
-      const { authorized, restarting, outdoorC } = need, { freshWh, networkMeanC, pumpsWh, recovered } = circuits.ask(need), draws = drawsOf?.(endHour, climate.coldWaterTemperature, air.mean, water!), drawnWh = draws?.askedWh ?? 0;
+      const { authorized, restarting, outdoorC } = need, own = hourOfRooms(ofRooms, need, heating.cooling !== undefined), { freshWh, meanC: networkMeanC } = own.warm, { chilled } = own, draws = drawsOf?.(endHour, climate.coldWaterTemperature, air.mean, water!), drawnWh = draws?.askedWh ?? 0;
       // Its circuits have pipes of their own, so the other uses need to know of its heat alone.
-      const asked = { ...AT_REST, heatingWh: freshWh, networkMeanC, designMeanC: circuits.highestC, relaunch: restarting, heatingAuthorized: authorized, drawnWh, hotWaterWh: drawnWh };
-      const { beside } = yield* askTogether(zone, othersCarry, () => undefined, () => ({ asked, airK: air.end })), heats = authorized || beside.other.heatingAuthorized;
+      const asked = { ...AT_REST, heatingWh: freshWh, networkMeanC, designMeanC: highestC, relaunch: restarting, heatingAuthorized: authorized, drawnWh, hotWaterWh: drawnWh };
+      const { beside } = yield* askTogether(zone, othersCarry, () => undefined, () => ({ asked: { ...asked, ...(chilled && { chilled }) }, airK: air.end })), heats = authorized || beside.other.heatingAuthorized;
       warmWater = selectHydraulicHeatingTemperature({ generationId: owner.generationId, endHour, ...temperatureOperandsOfPlant<HydraulicHeatingGenerationControl>({ control, relaunch: restarting, freshRequest: freshWh, priorCarry: left, networkMeanC }, beside), previous: warmWater }).next;
-      const end = hourOf({ endHour, outdoorAirC: outdoorC, coldC: celsius(climate.coldWaterTemperature ?? 10), freshWh, left, drawnWh, waterC: warmWater.operatingWaterC, heats, restarting: restarting || beside.other.relaunch, beside });
+      const cold = machines.cooling && own.hasYearOfEnergy ? coldAskedOfPlant(chilled, beside, leftCold, coldOfPlant, machines.cooling.constantWaterC) : undefined;
+      const end = hourOf({ endHour, outdoorAirC: outdoorC, coldC: celsius(climate.coldWaterTemperature ?? 10), freshWh, left, drawnWh, waterC: warmWater.operatingWaterC, heats, restarting: restarting || beside.other.relaunch, beside, cold });
+      const askedWh = freshWh + left + beside.other.heatingWh + beside.carry.heatingWh;
       left = end.left;
+      if (cold) ({ ownWh: leftCold, state: coldOfPlant } = coldLeftOver(cold, end.cooling!.remainingEnergy));
       othersCarry = end.othersCarry;
-      const fromTanks = end.water?.recovered, heat = { suppliedWh: end.suppliedWh, consumedWh: end.consumedWh, fansWh: 0, networkWh: 0, pumpsWh, freshHeatWh: freshWh, cooling: NO_COLD,
-        recovered: { convective: recovered.convective + (fromTanks?.convective ?? 0), radiative: recovered.radiative + (fromTanks?.radiative ?? 0) } };
+      const { suppliedWh, consumedWh } = end, cooling = coldOfUse({ cooling: end.cooling, cold, chilled });
+      // ✅ isreport of Tableau 61 (p. 343) is that of the generation, so what the machines owe to others counts too.
+      const ofHour = own.end({ suppliedWh, consumedWh, cooling, owed: { heat: isStillMissing(askedWh, askedWh - left - end.othersCarry.heatingWh), cold: cold !== undefined && isStillMissing(cold.requestedWh, cold.requestedWh - end.cooling!.remainingEnergy) } });
+      const fromTanks = end.water?.recovered, heat = { ...ofHour, recovered: { convective: ofHour.recovered.convective + (fromTanks?.convective ?? 0), radiative: ofHour.recovered.radiative + (fromTanks?.radiative ?? 0) } };
       if (draws === undefined || end.water === undefined) return { heat };
       const { recovered: _tanks, ...served } = end.water, { atTapsWh, pipeLossWh, drew, recovered: ofPipes } = draws;
       return { heat, drawn: { ...served, atTapsWh, pipeLossWh, next: { tank: undefined, drew, recovered: ofPipes } } };

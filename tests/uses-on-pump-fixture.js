@@ -53,4 +53,27 @@ export function rooms(of, { edit = () => {}, sharedAs = true, hotWater = true } 
   edit(declared)
   return declared
 }
+const control = { status: 'CERTIFIED', variationK: 0.4 }
+/** A unit of a school whose flow follows the need of the rooms, its coil on the machines, and the rooms that it heats (AMB-658). */
+export function heatsWithAir(declared, servedAreaRatio) {
+  const own = declared.officeEquipment, side = id => ({ terminals: [{ id, flowInUse: 400, flowWhenEmpty: 40, freshFlowInUse: 160, control: 'NONE', excess: 1.15, extraFlow: 0 }], ducts: { leakageClass: 'B', areaM2: 20, shareInHeatedVolume: 0.75, resistanceM2KPerW: 0.6 } })
+  const fan = { inUseW: 100, whenEmptyW: 10, extraW: 0, freshInUseW: 30 }
+  own.ventilation = { ...own.ventilation, unit: { supply: side('supply'), extract: side('extract'), fans: { supply: fan, extract: fan }, ductAmbientReductionFactor: 1, exchanger: { efficiency: 0.8, efficiencyStatus: 'JUSTIFIED', electricalPowerW: 10, bypass: { heatingSeason: { outdoorAboveC: 14, indoorAboveC: 24 }, restOfYear: { outdoorAboveC: 12, indoorAboveC: 22 } } }, evaporativeCooling: 'NONE', extraVentilation: 'NONE', recirculation: { control: 'STANDARD', leastFreshAirUpToC: 12, allFreshAirAtC: 18, follows: 'FLOW', coils: { heating: { supplyC: 35 } } } } }
+  own.heating.emitters.push({ kind: 'SUPPLIED_AIR', ceilingBand: 'BELOW_4', heating: { servedAreaRatio, spatialClass: 'B2', temporalControl: control } })
+  own.heating.airUnit = { warm: { ...circuit, nominalFlowM3PerHour: 0.3, pumpPowerW: 25, pipes: { heatedLengthM: 4, heatedLinearUWattsPerMK: 0.25, unheatedLengthM: 6, unheatedLinearUWattsPerMK: 0.3 } } }
+}
+export const coldWater = { flowControl: 'VARIABLE', temperatureControl: { kind: 'CONSTANT_DEPARTURE', departureC: 9 }, nominalDifferenceK: -5, nominalFlowM3PerHour: 1.5, residualFlowM3PerHour: 0.1, pumpControl: 'CONSTANT_SPEED', pumpPowerW: 50, heatedLengthM: 20, heatedLinearUWattsPerMK: 0.25, unheatedLengthM: 5, unheatedLinearUWattsPerMK: 0.3 }
+export const fanCoil = { kind: 'FAN_COIL', ceilingBand: 'BELOW_4', fans: { control: 'STOPS_WITHOUT_NEED', highSpeedW: 120, middleSpeedW: 60, lowSpeedW: 25, highSpeedM3PerHour: 1800, middleSpeedM3PerHour: 1200, lowSpeedM3PerHour: 700 },
+  heating: { servedAreaRatio: 0.5, spatialClass: 'B2', temporalControl: control, circuit }, cooling: { servedAreaRatio: 1, temporalControl: { status: 'CERTIFIED', variationK: -0.4 }, circuit: coldWater } }
+export const warmCoil = without(fanCoil, 'cooling')
+export const floorOfPart = { kind: 'HEATED_FLOOR', servedAreaRatio: 0.3, ceilingBand: 'BELOW_4', temporalControl: control, backLossFraction: 0.1, circuit }
+export const electricOfPart = { kind: 'ELECTRIC', servedAreaRatio: 0.2, nominalPowerW: 2500, convectionCategory: 'WALL_RADIANT', spatialClass: 'B3', ceilingBand: 'BELOW_4', temporalControl: control }
+/** How a machine cools. */
+export const coolingMode = { nominalCoolingPowerW: 7000, performance: { kind: 'DECLARED_EER', declaredEerPivot: 3, absorbedPowerPivotW: 2300 }, compressor: { kind: 'ON_OFF', emitterTypology: 1 }, limits: { selector: 'NONE' } }
+/** Gives a school on a machine fan coils that also cool, and other emitters beside them. */
+export function coolsSchool(declared, { emitters = [fanCoil, floorOfPart, electricOfPart], machine = coolingMode } = {}) {
+  Object.assign(declared.officeEquipment.heating, { emitters, cooling: { restart: 'FIXED_CLOCK', machine } })
+  declared.building.zones[0].isCooled = true
+  return declared
+}
 export const together = (of, ...others) => [use('homes', compileDeclaration(of, climate)), ...others.map((own, i) => use('rooms-' + i, compileBioclimatic(own, climate)))]

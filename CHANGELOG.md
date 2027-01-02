@@ -2,6 +2,23 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.28.0
+
+Two things change for declarations that 0.27.0 accepts. The rest gives a result for the first time.
+
+### Calculated results
+
+- **Small heat pumps on outdoor air at −7 °C, closest to official results,** in the Cep. A machine below 100 kW without a measured value there has 0.60 of its COP at 7 °C, where the text has 0.50. Homes with a machine on water and no measured value at all had this already. Now it also holds for machines on air, for machines measured at other temperatures only, and in offices and other uses. The Cep of the offices and the building of higher education that we have with such a machine falls by up to 1.2 %. In two of them the electricity for heating was 3 and 6 % too high, and comes within 2 % of the file. The homes that we have with such a machine fall by up to 0.5 %. (`SMALL_HEAT_PUMP_IN_FROST`, AMB-720)
+- **Offices and other uses without beds whose ventilation unit heats the rooms by their need, on a heat pump that also serves another use.** In an hour after one in which the heat pump could not give all heat, to these rooms or to another use, the unit now works for the whole hour, as it does with a heat pump of its own (Tableau 61, Figure 72 and Eq. 588). In six invented buildings the Cep of a school with such a unit rises by 0.3 to 4.0 %, nearly all of it for the fans. DH does not change, and none of our studies has such a unit. (AMB-683)
+
+### Declarations and interface
+
+- **A heat pump for several uses may also cool,** such as one that heats flats and heats and cools the offices below them, in DH and Cep. In each hour it makes hot water first, then cold, and heats only when nobody asks for cold. Each use pays by what it asks. In a declaration the cooled uses have `cooling` beside `sharedAs`, and homes with floors a `REVERSIBLE_AIR_WATER_HEAT_PUMP` with `servesOtherUses`. A study file with such a machine is read. No study with one has been compared. (AMB-683)
+- **Fan coils, heated floors and electric heaters in offices and other uses without beds on a heat pump of several uses.** They were refused beside such a heat pump. (AMB-683)
+- **Homes whose heat pump has the record of one that can also cool, with a tank,** are read from a study file when the homes are not cooled. (AMB-683)
+- **Offices without taps on a heat pump whose tank serves the homes above them, in a study file,** have a Cep. The import gave the offices a tank mode without a tank, and the calculation refused it.
+- **The fast calculation has the fan coils, floors and electric heaters on a heat pump of several uses,** and refuses the cooling by name.
+
 ## 0.27.1
 
 No result of the library changes.
@@ -17,7 +34,6 @@ Offices, higher education and some study files give other results than in 0.26.0
 ### Calculated results
 
 - **The first day of cooling of offices and higher education, closest to official results,** in Bbio and Cep. Cooling starts at about 50 °C·h of excess heat in 27 days, as in homes, where the text has 40 in four weeks. With that the cooling of the month in which it starts is that of the file in the four offices and the building of higher education that have a difference. The Bbio of these five falls by 0.4 to 0.7 %. The Cep of the three with cooling falls by 0.2 to 1.1 %. Schools, shops and other uses keep the text, and so does DH. (`COOLING_START_THRESHOLD`, AMB-590)
-- **Small heat pumps on outdoor air at −7 °C, closest to official results,** in the Cep. A machine below 100 kW without a measured value there has 0.60 of its COP at 7 °C, where the text has 0.50. Homes with a machine on water and no measured value at all had this already. Now it also holds for machines on air, for machines measured at other temperatures only, and in offices and other uses. The Cep of the offices and the building of higher education that we have with such a machine falls by up to 1.2 %. In two of them the electricity for heating was 3 and 6 % too high, and comes within 2 % of the file. The homes that we have with such a machine fall by up to 0.5 %. (`SMALL_HEAT_PUMP_IN_FROST`, AMB-720)
 - **Ducts of a ventilation unit in offices, where the outlets of one side have other shares of them in the heated volume.** Each share now loses its own heat, as the text asks (Eqs. 469 and 562). They were taken as one duct with a mean share, which lost too much. Of our studies with such a unit, the electricity for heating of a small office falls by 3 % and its Cep by 2 %, and another moves by less than 0.1 %. In a declaration such an outlet has `ownDucts`. (AMB-420)
 - **Walls and roofs with plants in the DH, closest to official results,** keep their winter solar factors in summer, as other walls and roofs do. In four groups of homes under planted roofs, compared by somebody else, the DH was up to 11.5 % too high and is now within 1.0 % of the file. ([#648](https://github.com/bartcortooms/libthbce2020/issues/648), `OPAQUE_WINTER_FACTOR`, AMB-657)
 - **The light of the car park of offices or shops while it is closed, in a study file.** The code `Ex` is read the other way round: 1 is light that goes off. It changes two of our studies. The Cep of a small office with six places outdoors rises by 2 %, and that of a building of homes with one car park for offices falls by 2 % with the closest rules, towards its file. The results in both files fit only this. A declaration and the car park of homes do not change. (AMB-091)

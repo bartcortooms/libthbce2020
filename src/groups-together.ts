@@ -10,6 +10,7 @@ import { UsageType } from './method/core/building/types.js'
 import { OccupancyCalculator } from './method/core/internal-gains/occupancy-calculator.js'
 import { seasonsTogether, yearsTogether, type BesideOthers } from './years-together.js'
 import type { SharedByUses } from './uses-on-one-plant.js'
+import { coolsOf } from './uses-on-one-plant.js'
 import { floorTogether, idleSharesOf } from './method/core/thermal-model/zones-on-one-plant.js'
 import { runZonesOfGroups } from './method/simulation/shared-zone-dh.js'
 
@@ -123,7 +124,7 @@ async function yearOfAll(zones: readonly ZoneOfGroups[], members: Members, asked
   })
   const plantOf = (i: number): Pick<BesideOthers, 'plant'> => {
     const own = plants.find(set => set.includes(i)), networks = (k: number) => networksOfHomes(declared[k]!, areas[k]!)
-    if (beyond?.plant) return { plant: { homes: homes[i]!, homesTogether: total(homes), areaShare: areas[i]! / beyond.plant.areaM2, idle: idleSharesOf(networks(i), beyond.plant.networks), inBuilding: { homes: total(homes), areaShare: areas[i]! / total(areas), idle: idleSharesOf(networks(i), floorTogether(homes.map((_, k) => networks(k)))) }, withUses: true } }
+    if (beyond?.plant) return { plant: { homes: homes[i]!, homesTogether: total(homes), areaShare: areas[i]! / beyond.plant.areaM2, idle: idleSharesOf(networks(i), beyond.plant.networks), inBuilding: { homes: total(homes), areaShare: areas[i]! / total(areas), idle: idleSharesOf(networks(i), floorTogether(homes.map((_, k) => networks(k)))) }, withUses: true, ...coolsOf(beyond.plant.machines) } }
     return own ? { plant: { homes: homes[i]!, homesTogether: total(own.map(k => homes[k]!)), areaShare: areas[i]! / total(own.map(k => areas[k]!)), idle: idleSharesOf(networks(i), floorTogether(own.map(networks))) } } : {}
   }
   const inZones = zones.map(({ hallGroupId }, z) => ({ places: places[z]!, ...(hallGroupId === undefined ? {} : { hallGroupId }) }))
@@ -132,7 +133,7 @@ async function yearOfAll(zones: readonly ZoneOfGroups[], members: Members, asked
     // What all others use in an hour, for their part of the panels (AMB-224).
     const usedByOthers = (i: number) => (used[i] ?? []).map((_, hour) => total(used.map((of, k) => k === i ? 0 : of[hour]!)) + (others?.others[hour] ?? 0))
     // With a plant of several uses every group shares its season with all of them, and a cooled one still with those that one machine cools.
-    const seasonOf = (i: number) => { const own = season.of(i), ofAll = beyond?.plant?.season(); return ofAll ? { season: { ...own.season, ...ofAll } } : own }
+    const seasonOf = (i: number) => { const own = season.of(i), ofAll = beyond?.plant?.season(networksOfHomes(declared[i]!, areas[i]!).coolingM2 !== undefined); return ofAll ? { season: { ...own.season, ...ofAll } } : own }
     const reports = await yearsTogether(studies, rest, { word: zones.length === 1 ? 'group' : 'member', ids: zones.flatMap(({ ids }) => ids), homes,
       run: (years, name) => beyond?.plant ? beyond.plant.run(name, years, inZones) : runZonesOfGroups(years, inZones, circles), groupOf: i => groups[i]!,
       // All are in the same hour, so the first tells how far they are.
