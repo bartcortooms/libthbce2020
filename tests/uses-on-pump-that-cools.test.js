@@ -13,7 +13,7 @@ import { runZonesOfGroups } from '../dist/method/simulation/shared-zone-dh.js'
 import { usesTogether } from '../dist/uses-on-one-plant.js'
 import { loadFast } from '../fast/index.js'
 import { coolsToo } from './flats-fixture.js'
-import { climate, coolingMode, coolsSchool, electricOfPart, floorOfPart, homesWithFloors, homesWithTank, machineIn, rooms, together, warmCoil } from './uses-on-pump-fixture.js'
+import { climate, coolingMode, coolsSchool, electricOfPart, floorOfPart, heatsWithAir, homesWithFloors, homesWithTank, machineIn, rooms, together, warmCoil } from './uses-on-pump-fixture.js'
 
 const near = (found, wanted, name, precision = 1e-8) => expect(Math.abs(found - wanted), name).toBeLessThanOrEqual(precision * Math.max(1, Math.abs(wanted)))
 const groupsOf = ({ uses }) => uses.map(({ zones: [{ groups: [group] }] }) => group)
@@ -63,9 +63,10 @@ describe('a machine that cools, when no other use asks for anything', () => {
   }, 120000)
 })
 
-describe('a school with fan coils, a floor and electric heaters on a machine that only heats', () => {
+describe('a school with fan coils, a floor, electric heaters and a unit that follows the need of its rooms on a machine that only heats', () => {
   it('is the same in the fast calculation, which refuses a floor that loses heat beside electric heaters', async () => {
-    const of = homesWithTank(), usesWith = floor => together(of, rooms(of, { edit: ({ officeEquipment: { heating } }) => { heating.emitters = [warmCoil, floor, electricOfPart] } })), uses = usesWith({ ...floorOfPart, backLossFraction: 0 })
+    const of = homesWithTank({ count: 3 }), coil = { ...warmCoil, heating: { ...warmCoil.heating, servedAreaRatio: 0.2 } }, usesWith = floor => together(of, rooms(of, { edit: declared => { declared.officeEquipment.heating.emitters = [coil, floor, electricOfPart]; heatsWithAir(declared, 0.3) } })), uses = usesWith({ ...floorOfPart, backLossFraction: 0 })
+    // Where the machines still owe heat, to the homes or to the school, the unit works the whole next hour (Tableau 61, Eq. 588).
     const report = await simulateUses(uses), fast = await loadFast(), found = fast.cepUses(uses)
     expect(fast.cepUses(usesWith(floorOfPart))).toMatchObject({ refused: 'EQUIPMENT', reason: expect.stringContaining('loses heat') })
     expect(found.reason).toBeUndefined()

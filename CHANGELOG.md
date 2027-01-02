@@ -8,7 +8,7 @@ One case changes for a declaration that 0.27.0 accepts. The rest gives a result 
 
 ### Calculated results
 
-- **Offices and other uses without beds whose ventilation unit heats the rooms by their need, on a heat pump that also serves another use.** In an hour after one in which the heat pump could not give all heat, the unit now works for the whole hour, as it does with a heat pump of its own (Tableau 61). It changes the Cep only where the flow of the unit follows the need. (AMB-683)
+- **Offices and other uses without beds whose ventilation unit heats the rooms by their need, on a heat pump that also serves another use.** In an hour after one in which the heat pump could not give all heat, to these rooms or to another use, the unit now works for the whole hour, as it does with a heat pump of its own (Tableau 61, Figure 72 and Eq. 588). In six invented buildings the Cep of a school with such a unit rises by 0.3 to 4.0 %, nearly all of it for the fans. DH does not change, and none of our studies has such a unit. (AMB-683)
 
 ### Declarations and interface
 
