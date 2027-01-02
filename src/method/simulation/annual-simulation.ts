@@ -227,7 +227,8 @@ class BbioRun {
     this.sharedZones = sharedZonesOf(sharedZoneBbio).map(shared =>
       new SharedZoneBbioRuntime(building, shared, usesBbioRule(config.comparisonProfile, 'AIR_BETWEEN_STOREYS'), usesBbioRule(config.comparisonProfile, 'ROOF_BY_SLOPE'),
         openingHypotheses(id => usesBbioRule(config.comparisonProfile, id)), density,
-        usesBbioRule(config.comparisonProfile, 'CROSSING_AS_ENTERED') ? 'OWN_HYPOTHESIS:CROSSING_AS_ENTERED' : undefined));
+        usesBbioRule(config.comparisonProfile, 'CROSSING_AS_ENTERED') ? 'OWN_HYPOTHESIS:CROSSING_AS_ENTERED' : undefined,
+        usesBbioRule(config.comparisonProfile, 'ROOF_LEAK_AT_ZONE_HEIGHT') ? 'OWN_HYPOTHESIS:ROOF_LEAK_AT_ZONE_HEIGHT' : undefined));
     const sharedIds = new Set(this.sharedZones.map(({ zone }) => zone.id));
     if (sharedIds.size !== this.sharedZones.length) throw new SharedZoneBbioInputError('Shared-zone Bbio: declare each zone once.');
     const ordinary = this.ordinaryZones = building.zones.filter(zone => !sharedIds.has(zone.id));

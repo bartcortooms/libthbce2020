@@ -44,7 +44,7 @@ describe('the register of differences with official results', () => {
     expect(rulesOfProfile('dh', 'hypotheses:fans+opaque-sun')).toEqual(['OPAQUE_WINTER_FACTOR', 'FANS_AT_SETPOINT'])
     for (const name of ['published', 'hypotheses:', 'hypotheses:fans+fans', 'hypotheses:fans+', 'fans', 'hypotheses:no-hall-light', 'constructor', undefined, 3])
       expect(rulesOfProfile('dh', name), String(name)).toBeUndefined()
-    expect(profileWords('bbio')).toEqual(['windows-all-year', 'windows-on-return', 'no-horizon-on-walls', 'bridge-sun', 'air-density', 'air-between-storeys', 'crossing', 'roof-by-slope', 'room-daylight', 'meeting-room-light', 'blind-u-value', 'shutter-limits', 'cooling-start', 'heating-start', 'opening-height', 'buffer-windows', 'wind-sector-limit', 'roof-windows-in-wind', 'lamps-next-hour', 'windows-both-seasons', 'season-hour'])
+    expect(profileWords('bbio')).toEqual(['windows-all-year', 'windows-on-return', 'no-horizon-on-walls', 'bridge-sun', 'air-density', 'air-between-storeys', 'roof-leak', 'crossing', 'roof-by-slope', 'room-daylight', 'meeting-room-light', 'blind-u-value', 'shutter-limits', 'cooling-start', 'heating-start', 'opening-height', 'buffer-windows', 'wind-sector-limit', 'roof-windows-in-wind', 'lamps-next-hour', 'windows-both-seasons', 'season-hour'])
   })
 
   it('gives the same result by the short name and by the words', async () => {

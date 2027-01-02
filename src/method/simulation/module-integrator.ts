@@ -128,7 +128,7 @@ import {
 import { resolveSurventilationTraversant } from '../core/ventilation/surventilation-traversance.js';
 import {
   prepareInfiltrationGeometry,
-  type AirBetweenStoreys, type CrossingAsEntered, type RoofBySlope,
+  type AirBetweenStoreys, type CrossingAsEntered, type RoofBySlope, type RoofLeakAtZoneHeight,
   solveGroupInfiltration,
   type GroupInfiltrationGeometry,
   type InfiltrationMechanicalTerms,
@@ -429,6 +429,10 @@ function airHypothesis(bbio: BbioComparisonProfile | undefined, comfort: DhCompa
   return usesBbioRule(bbio, 'AIR_BETWEEN_STOREYS') || usesDhRule(comfort, 'AIR_BETWEEN_STOREYS') ? 'OWN_HYPOTHESIS:AIR_BETWEEN_STOREYS' : undefined;
 }
 
+/** Our hypothesis ROOF_LEAK_AT_ZONE_HEIGHT (AMB-679). The DH and the Cep take the leaks from `prepareOfficeRooms`. */
+const roofLeakOf = (bbio: BbioComparisonProfile | undefined): RoofLeakAtZoneHeight | undefined =>
+  usesBbioRule(bbio, 'ROOF_LEAK_AT_ZONE_HEIGHT') ? 'OWN_HYPOTHESIS:ROOF_LEAK_AT_ZONE_HEIGHT' : undefined;
+
 /** What a bay keeps all year. Behind a buffer that is not solarized it receives no sun and has no optical input. */
 interface FixedBay {
   readonly context: string;
@@ -664,7 +668,7 @@ export class ModuleIntegrator {
     if (lampsWarmNextHour(bbioProfile, comfortProfile, energyProfile)) this.lampsOfHours = new Map();
     this.assumedShutterLimits = takesAssumedShutterLimits(bbioProfile, comfortProfile, energyProfile);
     this.infiltrationGeometryByGroup = prepareInfiltrationGeometry(building, 'average', airHypothesis(bbioProfile, comfortProfile), roofHypothesis(bbioProfile, comfortProfile),
-      crossingHypothesis(bbioProfile, comfortProfile));
+      crossingHypothesis(bbioProfile, comfortProfile), roofLeakOf(bbioProfile));
     const permeabilityOwners = new Set(building.zones.flatMap(zone => zone.groups.map(group => group.id)));
     const unknownPermeabilityOwner = [...building.envelope.walls, ...building.envelope.windows, ...building.envelope.roofs]
       .some(component => !permeabilityOwners.has(component.groupId));

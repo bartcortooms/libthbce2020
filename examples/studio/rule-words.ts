@@ -4,7 +4,7 @@ import { L } from './i18n.ts'
 import { assumedShutterLimits } from '../../dist/method/core/solar/assumed-shutter-limits.js'
 import { orientationToRepositoryAzimuth } from '../../dist/method/core/solar/orientation-conventions.js'
 import { hasLargeRoom } from '../../dist/method/core/lighting/room-lighting.js'
-import { isSportsUse, Orientation, UsageType } from '../../dist/method/core/building/types.js'
+import { isSportsUse, Orientation, peopleSleepIn, UsageType } from '../../dist/method/core/building/types.js'
 import { resolveDhGroupInertia } from '../../dist/method/core/thermal-model/dh-inertia.js'
 import { hasSummer } from '../../dist/method/core/internal-gains/use-scenarios.js'
 import { isAlwaysCrossed } from '../../dist/method/core/ventilation/surventilation-traversance.js'
@@ -199,6 +199,15 @@ const rule = (there: boolean, words: string) => (there ? [words] : [])
 type Zones = Building['zones']
 const isOfHomes = ({ usage }: Zones[number]) =>
   usage === UsageType.SINGLE_FAMILY_HOUSE || usage === UsageType.COLLECTIVE_HOUSING
+/** Homes have `betweenStoreys`, and in hotels, care homes and hospitals the heights stay within the lowest 3 m. */
+const roofLeak = ({ building: { zones } }: Ruled) =>
+  rule(
+    zones.some(({ usage, infiltrationGeometry }) => !peopleSleepIn(usage) && (infiltrationGeometry?.hZone ?? 0) > 15),
+    L(
+      'La fuite d’air du toit est placée tout en haut de la zone. Le texte donne aussi une limite de 15 m, que suit le calcul selon le texte.',
+      'The air leak of the roof stands at the very top of the zone. The text also gives a limit of 15 m, which the calculation by the text follows.'
+    )
+  )
 const betweenStoreys = ({ building: { zones } }: Ruled) =>
   rule(
     // Hotels, care homes and hospitals follow the text, and where nobody sleeps the text lets it pass as well.
@@ -627,6 +636,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
       ),
     WINDOWS_WITH_BOTH_SEASONS: study => windowsInBothSeasons(study, true),
     AIR_BETWEEN_STOREYS: betweenStoreys,
+    ROOF_LEAK_AT_ZONE_HEIGHT: roofLeak,
     BRIDGE_HORIZONTAL_SUN: sunOnBridges,
     NO_HORIZON_ON_WALLS: noHorizonOnWalls,
     COOLING_START_THRESHOLD: startOfCooling(isOfHomes),
@@ -660,6 +670,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
     NO_ASSUMED_HOT_WATER: noAssumedWater,
     CROSSING_AS_ENTERED: crossedInFile,
     AIR_BETWEEN_STOREYS: betweenStoreys,
+    ROOF_LEAK_AT_ZONE_HEIGHT: roofLeak,
     OPAQUE_WINTER_FACTOR: study =>
       planted(study)
         ? [
@@ -746,6 +757,7 @@ export const saidOf: Readonly<Record<Figure, Readonly<Partial<Record<Id, Said>>>
   cep: {
     NO_ASSUMED_HOT_WATER: noAssumedWater,
     AIR_BETWEEN_STOREYS: betweenStoreys,
+    ROOF_LEAK_AT_ZONE_HEIGHT: roofLeak,
     AIR_DENSITY_WITHOUT_HUMIDITY: densityOfAir,
     DOUBLE_FLOW_AIR_MASS: blownAir,
     EVAPORATION_AS_PRINTED: evaporation,
