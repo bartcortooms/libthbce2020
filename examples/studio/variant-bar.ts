@@ -1,5 +1,6 @@
 // Over the picture: the house and its variants, each with the figure on screen. The picture is that of the one chosen. Those
 // for which there is no room stand behind one word at the end.
+import { isOffices } from './house-kind.ts'
 import { el, h } from './dom.ts'
 import type { Attrs, Child } from './dom.ts'
 import { L } from './i18n.ts'
@@ -51,6 +52,7 @@ function choice(spec: string, column: Column, more: Attrs = {}) {
 /** Until there is a variant nothing is added to the page. */
 export const hasTabs = () => canVary() && !state.describing && variantsNow().length > 0
 export function houseTabs(): HTMLElement | null {
+  const offices = isOffices(state.inputs)
   if (!hasTabs()) return null
   const columns = columnsNow(),
     inside: Child[] = [
@@ -72,7 +74,9 @@ export function houseTabs(): HTMLElement | null {
               type: 'button',
               'data-key': 'new-variant',
               'aria-label': L('Une autre variante', 'Another variant'),
-              title: L('Une autre variante, à partir de la maison', 'Another variant, starting from the house'),
+              title: offices
+                ? L('Une autre variante, à partir des bureaux', 'Another variant, starting from the offices')
+                : L('Une autre variante, à partir de la maison', 'Another variant, starting from the house'),
               onclick: () => {
                 newVariant()
                 go({ comparing: false, ...(phone() ? { sheet: 'house' as const } : {}) })
@@ -83,7 +87,12 @@ export function houseTabs(): HTMLElement | null {
     ]
   return h(
     'div.variants',
-    { role: 'group', 'aria-label': L('La maison et ses variantes', 'The house and its variants') },
+    {
+      role: 'group',
+      'aria-label': offices
+        ? L('Les bureaux et leurs variantes', 'The offices and their variants')
+        : L('La maison et ses variantes', 'The house and its variants')
+    },
     inside
   )
 }

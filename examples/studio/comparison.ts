@@ -1,5 +1,6 @@
 // The house and its variants side by side: what is known of each, and what can be concluded from it. The table that shows
 // it is in comparison-view.ts.
+import { isOffices } from './house-kind.ts'
 import { changesBetween } from './changes.ts'
 import type { Change } from './changes.ts'
 import { bothEnds, endsFor } from './ends.ts'
@@ -27,7 +28,12 @@ export interface Column extends Base {
   changes: Change[]
 }
 /** The house as it is, in the words of its place. */
-export const houseName = () => (isOfExample() ? L('L’exemple', 'The example') : L('La maison', 'The house'))
+export const houseName = () =>
+  isOffices(houseItself().inputs)
+    ? L('Les bureaux', 'The offices')
+    : isOfExample()
+      ? L('L’exemple', 'The example')
+      : L('La maison', 'The house')
 /** Two variants can change the same things: a number tells them apart. */
 function apart(columns: Column[]) {
   const met = new Map<string, number>()

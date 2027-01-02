@@ -1,5 +1,6 @@
 // What is on screen when it is not the house itself: a variant with its changes, what can be done with it, and the same
 // for a study, which has no variants but can be looked at under another climate.
+import { isOffices } from './house-kind.ts'
 import { buildingWords } from './offices.ts'
 import { h } from './live.ts'
 import { L } from './i18n.ts'
@@ -69,6 +70,7 @@ const VariantBox = ({ name }: { name: string }) => {
     variant = variantHere()!,
     { id } = variant,
     house = houseItself(),
+    offices = isOffices(house.inputs),
     gone = state.broken !== undefined,
     list = changesBetween(house.inputs, gone ? brokenInputs() : state.inputs),
     remove = () => removeVariant(id, L('Variante retirée : ', 'Variant removed: ') + name + '.')
@@ -146,13 +148,27 @@ const VariantBox = ({ name }: { name: string }) => {
                 {
                   type: 'button',
                   'data-key': 'update-house',
-                  title: L(
-                    'La maison devient ainsi. Ses autres variantes suivent.',
-                    'The house becomes like this. Its other variants follow.'
-                  ),
-                  onclick: () => makeItTheHouse(L('La maison a maintenant : ', 'The house now has: ') + name + '.')
+                  title: offices
+                    ? L(
+                        'Les bureaux deviennent ainsi. Leurs autres variantes suivent.',
+                        'The offices become like this. Their other variants follow.'
+                      )
+                    : L(
+                        'La maison devient ainsi. Ses autres variantes suivent.',
+                        'The house becomes like this. Its other variants follow.'
+                      ),
+                  onclick: () =>
+                    makeItTheHouse(
+                      (offices
+                        ? L('Les bureaux ont maintenant : ', 'The offices now have: ')
+                        : L('La maison a maintenant : ', 'The house now has: ')) +
+                        name +
+                        '.'
+                    )
                 },
-                L('Appliquer à la maison', 'Apply to the house')
+                offices
+                  ? L('Appliquer aux bureaux', 'Apply to the offices')
+                  : L('Appliquer à la maison', 'Apply to the house')
               )
         )
       : null

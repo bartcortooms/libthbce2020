@@ -13,7 +13,9 @@ import { zones, climates, cityOf, stationOf, figuresOf } from './weather.ts'
 import { controlRange, facts, placeName, siteOf } from './own.ts'
 import { closedBehind } from './glazing.ts'
 import { panesOf } from './pane-words.ts'
-import { isDeclaration, isDescribed } from './house-kind.ts'
+import { isOfficeKey, officeKeys, officeTitles, officeValues, officeWords } from './office-house.ts'
+import type { OfficeKey } from './office-house.ts'
+import { isDeclaration, isDescribed, isOffices } from './house-kind.ts'
 import { mark, rules } from './rules.ts'
 import type { Example, Inputs, NumberSetting, Patch, Rules, Setting, WeatherFiles } from './types.ts'
 import type { SteppedSetting } from './changes.ts'
@@ -55,7 +57,8 @@ export const titles = (inputs?: Inputs): Record<Offered, string> => ({
     inputs && isDrawn(inputs.example)
       ? L('Rotation du plan', 'Rotation of the plan')
       : L('Côté de la grande baie', 'Side of the large window'),
-  filing: L('Date du permis', 'Permit date')
+  filing: L('Date du permis', 'Permit date'),
+  ...officeTitles()
 })
 
 export const groups = (inputs: Inputs) =>
@@ -67,7 +70,8 @@ export const groups = (inputs: Inputs) =>
         ['wall', 'wallSide', 'roof', 'slab', 'glass', 'q4', 'joint', 'inertia', 'wallColour', 'roofColour']
       ],
       [L('Forme et fenêtres', 'Shape and windows'), ['example', 'size', 'width', 'turn', 'bay', 'open', 'shutters']],
-      [L('Équipements', 'Equipment'), equipmentKeys]
+      [L('Équipements', 'Equipment'), equipmentKeys],
+      [L('Les bureaux', 'The offices'), officeKeys]
     ] as [title: string, keys: Offered[]][]
   )
     .map(([title, keys]): [title: string, keys: Offered[]] => [
@@ -77,7 +81,7 @@ export const groups = (inputs: Inputs) =>
         key =>
           // Every described house has junctions, also without the floor that has a choice of its own.
           (relevant(key, inputs) || (key === 'joint' && isDescribed(inputs))) &&
-          !(isDescribed(inputs) && key === 'example') &&
+          !((isDescribed(inputs) || isOffices(inputs)) && key === 'example') &&
           !(inputs.climate === 'csv' && key === 'future')
       )
     ])
@@ -209,7 +213,7 @@ const openWords = (inputs: Inputs): Words => {
         L(`surface libre : ${inFull(open, 0)} % de la fenêtre`, `free area: ${inFull(open, 0)}% of the window`)
       ]
 }
-const inWords: Record<Exclude<Offered, EquipmentKey>, (inputs: Inputs) => Words> = {
+const inWords: Record<Exclude<Offered, EquipmentKey | OfficeKey>, (inputs: Inputs) => Words> = {
   wall: ({ wall }) => [stepWord('wall', wall), bothOf('wall', wall)],
   roof: ({ roof }) => [stepWord('roof', roof), bothOf('roof', roof)],
   glass: ({ glass }) => [stepWord('glass', glass), 'Uw = ' + inFull(glass, 2) + U],
@@ -282,7 +286,11 @@ const inWords: Record<Exclude<Offered, EquipmentKey>, (inputs: Inputs) => Words>
 const isMachine = (key: Setting): key is EquipmentKey => equipmentKeys.includes(key as EquipmentKey)
 /** One setting of a house in words, and the value behind them. */
 export const wordsFor = (key: Offered, inputs: Inputs): Words =>
-  isMachine(key) ? equipmentWords(key, inputs) : inWords[key](inputs)
+  isOfficeKey(key)
+    ? [officeWords(key, inputs)[0], officeWords(key, inputs)[1]]
+    : isMachine(key)
+      ? equipmentWords(key, inputs)
+      : inWords[key](inputs)
 
 /** The inputs that turn a house into another type of house. All else stays, unless it comes from a declaration. */
 const toExample = (id: Example, inputs: Inputs): Patch =>
@@ -325,9 +333,10 @@ const patches: Partial<Record<Offered, (inputs: Inputs) => Patch[]>> = {
       : [20, 40, 80].map(open => ({ open })),
   turn: () => [0, 90, 180, 270].map(turn => ({ turn }))
 }
+const officePatches = (key: OfficeKey): Patch[] => officeValues[key].map(value => ({ [key]: value }))
 const toExamples = (inputs: Inputs): Offer[] =>
   houses()
-    .filter(([id]) => id !== 'custom' && id !== 'mine')
+    .filter(([id]) => id !== 'custom' && id !== 'mine' && id !== 'offices')
     .map(([id]) => {
       const patch = toExample(id, inputs)
       return { patch, blocked: refusal({ ...inputs, ...patch }) }
@@ -351,7 +360,7 @@ export function choices(key: Offered, inputs: Inputs): Choice[] {
       ? sizes.map(size => sizeOffer(size, inputs))
       : key === 'example'
         ? toExamples(inputs)
-        : (patches[key]?.(inputs) ?? []).map(patch => ({ patch }))
+        : (isOfficeKey(key) ? officePatches(key) : (patches[key]?.(inputs) ?? [])).map(patch => ({ patch }))
   if (!all.length) return []
   const list: Choice[] = all.map(({ patch, blocked, follows }) => {
     const after = { ...inputs, ...patch },

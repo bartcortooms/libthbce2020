@@ -21,6 +21,7 @@ import { amountsOfOffices, energyOfOffices } from './studio/office-energy.ts'
 import type { Amounts } from './studio/building-energy.ts'
 import { curvesOf } from './studio/curves.ts'
 import { computed, figuresOf, figuresOfRun, indicators, mains } from './studio/figures.ts'
+import { ceilingsOfDescribed } from './studio/office-ceilings.ts'
 import { makeUpOf } from './studio/make-up.ts'
 import {
   areaOfPart,
@@ -142,8 +143,10 @@ async function yearOfOffices(
             })
           })
         : undefined
-  if (!figs.includes('cep')) return { report: first!, hours: first!.hours, curves: {} }
-  if (first) tell?.early?.(figuresOf(first))
+  const ceilings = ceilingsOfDescribed(house),
+    known = ceilings && { ceilings }
+  if (!figs.includes('cep')) return { report: { ...first!, ...known }, hours: first!.hours, curves: {} }
+  if (first) tell?.early?.(figuresOf({ ...first, ...known }))
   const second = await simulate(study, {
     indicators: ['finalEnergy', 'cep', 'cepNr'],
     ...(tell?.early && { hours: 'all' }),
@@ -156,7 +159,7 @@ async function yearOfOffices(
   })
   const energy = energyOfOffices(second.hours)
   return {
-    report: { ...(first ?? second), ...amountsOfOffices(second) } as AnnualReport,
+    report: { ...(first ?? second), ...amountsOfOffices(second), ...known } as AnnualReport,
     hours: first?.hours ?? second.hours,
     curves: energy ? { energy } : {}
   }
@@ -318,7 +321,8 @@ function lastOf(house: Declared, rules: Rules): Progress['mode'] {
 let engine: Uint8Array<ArrayBuffer> | undefined, fast: FastCalculator | undefined
 /** The ceilings need no year. A climate without that of Bbio has the library stop after them. */
 const bare = new Map<string, Promise<Climate>>(),
-  ceilings = new Map<string, AnnualReport['limits']>()
+  ceilings = new Map<string, Ceilings>()
+type Ceilings = Pick<AnnualReport, 'limits' | 'ceilings'>
 async function ceilingsOf(house: Declared, thD: ClimateCsv) {
   const key = ceilingsKey(house),
     location = siteOf(house),
@@ -326,13 +330,14 @@ async function ceilingsOf(house: Declared, thD: ClimateCsv) {
   if (!ceilings.has(key)) {
     if (!bare.has(place)) bare.set(place, loadClimate({ location, thD }))
     const { limits } = await simulate(prepare(house, await bare.get(place)!), { indicators: ['bbio'] })
-    ceilings.set(key, limits)
+    const own = ceilingsOfDescribed(house)
+    ceilings.set(key, { limits, ...(own && { ceilings: own }) })
   }
   return ceilings.get(key)!
 }
-const quickFigures = (limits: AnnualReport['limits'], values: Partial<Record<AnyFigure, number>>) =>
+const quickFigures = (found: Ceilings, values: Partial<Record<AnyFigure, number>>) =>
   figuresOf({
-    limits,
+    ...found,
     ...Object.fromEntries(Object.entries(values).map(([key, value]) => [key, { status: 'computed', value }]))
   } as unknown as AnnualReport)
 /** What the fast calculation knows of a building with several uses. */
@@ -340,9 +345,9 @@ async function quickOfAll(house: Declared, climate: Climate, thD: ClimateCsv, ru
   const { values, ofPart, dhOf } = quickOfUses(fast!, house, climate, rules, study => assume(study, rules)),
     { bbio, dh, cep, cepNr } = values,
     // The ceilings of a part are not those of the building.
-    limits = (await ceilingsOf(house, thD))?.dh,
+    limits = (await ceilingsOf(house, thD)).limits?.dh,
     of = (values: Partial<Record<AnyFigure, number>>) =>
-      quickFigures((limits ? { dh: limits } : {}) as AnnualReport['limits'], values)
+      quickFigures({ limits: (limits ? { dh: limits } : {}) as AnnualReport['limits'] }, values)
   return {
     ...(bbio === undefined ? {} : { bbio: { ...of({ bbio }), ofPart } }),
     ...(dh === undefined ? {} : { dh: { ...of({ dh }), dhOf } }),

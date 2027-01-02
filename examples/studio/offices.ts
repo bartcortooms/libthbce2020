@@ -2,7 +2,8 @@
 // are in use-words.ts. The DH and the Cep of offices are calculated where the library knows their equipment.
 import { hasOfficeCep } from './compile.ts'
 import { saidOf } from './home-words.ts'
-import { isDeclaration } from './house-kind.ts'
+import { isDeclaration, isOffices } from './house-kind.ts'
+import { declareOffices, officeKeys } from './office-house.ts'
 import { L } from './i18n.ts'
 import { rules } from './rules.ts'
 import { useWords, withoutHomes } from './use-words.ts'
@@ -16,9 +17,16 @@ interface Held {
   /** Its declaration has the equipment that Cep needs. */
   cep: boolean
 }
-type Holding = Pick<Inputs, 'example' | 'json'> | undefined
-let last: (Held & { json: string }) | undefined
+type Holding = Inputs | undefined
+let last: (Held & { json: string }) | undefined, lastOffices: (Held & { mark: string }) | undefined
+/** Of described offices: the same object for the same settings, for who compares by it. */
+function heldOffices(inputs: Inputs): Held {
+  const mark = [inputs.zone, ...officeKeys.map(key => inputs[key])].join()
+  if (lastOffices?.mark !== mark) lastOffices = { mark, house: declareOffices(inputs), cep: true }
+  return lastOffices
+}
 function held(inputs: Holding): Held {
+  if (isOffices(inputs)) return heldOffices(inputs!)
   if (!inputs || !isDeclaration(inputs)) return { house: undefined, cep: false }
   const { json } = inputs
   if (last?.json !== json) {

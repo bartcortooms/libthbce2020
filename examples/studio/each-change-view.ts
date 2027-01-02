@@ -1,5 +1,6 @@
 // The table that takes the place of the picture: each change by itself, with what it does to the three figures, and those
 // that are ticked together. This file comes when the table is first asked for: each-change-door.ts.
+import { isOffices } from './house-kind.ts'
 import { asOne, digits, incomparable, mains, names, tightest, tooLowWords } from './figures.ts'
 import {
   everyOption,
@@ -30,7 +31,7 @@ import { chosenFigures } from './results.ts'
 import { phone } from './screen.ts'
 import { sideProbes, sideReason } from './side-reason.ts'
 import { draw, go, state } from './store.ts'
-import { varyTo } from './variant-acts.ts'
+import { houseItself, varyTo } from './variant-acts.ts'
 import { toView } from './view.ts'
 import type { Child } from './dom.ts'
 import type { Joined, Move, Row, Total } from './each-change.ts'
@@ -88,6 +89,23 @@ function nameOf({ key, inputs: after, pane }: Row, home: Inputs): string {
       isDrawn(home.example)
         ? L('Tourner la maison', 'Turn the house')
         : L('Tourner la grande baie', 'Turn the large window'),
+    officeSize: () => L('Changer la surface', 'Change the area'),
+    storeys: () => L('Changer le nombre de niveaux', 'Change the number of storeys'),
+    bays: () =>
+      by > 0
+        ? L('Agrandir les fenêtres', 'Enlarge the windows')
+        : L('Réduire les fenêtres', 'Make the windows smaller'),
+    officeGlass: () => L('Changer le vitrage', 'Change the glazing'),
+    blinds: () =>
+      home.blinds === 'none'
+        ? L('Ajouter des stores extérieurs', 'Add outside blinds')
+        : after.blinds === 'none'
+          ? L('Retirer les stores', 'Remove the blinds')
+          : L('Changer la commande des stores', 'Change how the blinds are worked'),
+    fabric: () => L('Changer l’isolation', 'Change the insulation'),
+    air: () => L('Changer la ventilation', 'Change the ventilation'),
+    plant: () => L('Changer le chauffage et le froid', 'Change the heating and cooling'),
+    lamps: () => L('Changer l’éclairage', 'Change the lighting'),
     width: () => L('Changer la largeur de la maison', 'Change the width of the house'),
     heat: () => L('Changer de chauffage', 'Change the heating'),
     water: () => L('Changer l’eau chaude', 'Change the hot water'),
@@ -443,8 +461,8 @@ export function renderTable(root: Element) {
       head,
       plainly(
         L(
-          'Le calcul rapide ne prend pas cette maison ici, et ce tableau en a besoin. Dans la liste des réglages, chaque changement s’essaie à part.',
-          'The fast calculation does not take this house here, and this table needs it. In the list of settings each change can be tried by itself.'
+          'Le calcul rapide ne prend pas ce bâtiment ici, et ce tableau en a besoin. Dans la liste des réglages, chaque changement s’essaie à part.',
+          'The fast calculation does not take this building here, and this table needs it. In the list of settings each change can be tried by itself.'
         )
       )
     )
@@ -466,10 +484,15 @@ export function renderTable(root: Element) {
     head,
     h(
       'p.eachLead',
-      L(
-        'Sur les trois chiffres de cette maison, chacun à part. Cochez-en plusieurs pour les voir ensemble.',
-        'On the three figures of this house, each by itself. Tick several to see them together.'
-      )
+      isOffices(houseItself().inputs)
+        ? L(
+            'Sur les trois chiffres de ces bureaux, chacun à part. Cochez-en plusieurs pour les voir ensemble.',
+            'On the three figures of these offices, each by itself. Tick several to see them together.'
+          )
+        : L(
+            'Sur les trois chiffres de cette maison, chacun à part. Cochez-en plusieurs pour les voir ensemble.',
+            'On the three figures of this house, each by itself. Tick several to see them together.'
+          )
     ),
     h(
       'table',
