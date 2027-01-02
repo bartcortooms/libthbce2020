@@ -9,6 +9,7 @@ Offices, higher education and some study files give other results than in 0.26.0
 ### Calculated results
 
 - **The first day of cooling of offices and higher education, closest to official results,** in Bbio and Cep. Cooling starts at about 50 °C·h of excess heat in 27 days, as in homes, where the text has 40 in four weeks. With that the cooling of the month in which it starts is that of the file in the four offices and the building of higher education that have a difference. The Bbio of these five falls by 0.4 to 0.7 %. The Cep of the three with cooling falls by 0.2 to 1.1 %. Schools, shops and other uses keep the text, and so does DH. (`COOLING_START_THRESHOLD`, AMB-590)
+- **Walls and roofs with plants in the DH, closest to official results,** keep their winter solar factors in summer, as other walls and roofs do. In four groups of homes under planted roofs, compared by somebody else, the DH was up to 11.5 % too high and is now within 1.0 % of the file. ([#648](https://github.com/bartcortooms/libthbce2020/issues/648), `OPAQUE_WINTER_FACTOR`, AMB-657)
 - **The light of the car park of offices or shops while it is closed, in a study file.** The code `Ex` is read the other way round: 1 is light that goes off. It changes two of our studies. The Cep of a small office with six places outdoors rises by 2 %, and that of a building of homes with one car park for offices falls by 2 % with the closest rules, towards its file. The results in both files fit only this. A declaration and the car park of homes do not change. (AMB-091)
 
 ### Declarations and interface

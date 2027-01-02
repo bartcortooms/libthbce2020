@@ -58,12 +58,12 @@ export const officialDifferences = {
   OPAQUE_WINTER_FACTOR: {
     subject: 'Sun on walls and roof, DH',
     status: 'OWN_HYPOTHESIS',
-    changes: 'Ordinary opaque surfaces keep the winter solar factor Sf-c all year.',
+    changes: 'Opaque surfaces keep the winter solar factor Sf-c all year. Those with plants keep that of the plants, Sf-v,c, in the season of the plants.',
     published: 'The summer factor Sf-e applies during the adaptive comfort period.',
-    source: 'Annexe III §5.17.3.3, equations 289–292',
+    source: 'Annexe III §5.17.3.3, equations 289–293',
     appliesTo: 'Opaque surfaces in the sun',
     words: { dh: 'opaque-sun' }, closest: ['dh'], offices: ['dh'], confidence: 'HIGH',
-    evidence: 'It fits every hour that we compared, in four buildings. A wall or roof with plants has seasons of its own. It keeps its factors by the text, because nothing was compared there. With the rule for the sun on bridges it brings most DH values of the studies close to their files, also in studies that had no part in finding it. Somebody else compared it with hourly results for six groups in three blocks of flats ([issue 449](https://github.com/bartcortooms/libthbce2020/issues/449)). Walls and roofs receive the same sun as in the Bbio in all 9,432 hours read within the adaptive comfort period, where the text gives up to 1.74 times as much. Thermal bridges do take the summer factor there, as in the text and here. Hours with other weather in DH than in the Bbio were left out, the heat wave among them. In offices and higher education it rests on few files: of the six studies four come much closer with it, one moves from 1 % above its file to 6 % below, and one has almost no DH.',
+    evidence: 'It fits every hour that we compared, in four buildings. With plants on a wall and a roof it fits every hour with sun that we compared, in two invented houses. Somebody else compared the DH of four groups of homes under planted roofs, in one study. With the summer factor it was up to 11.5 % too high, and with the rule it is within 1.0 %, three of the four within 0.3 % ([issue 648](https://github.com/bartcortooms/libthbce2020/issues/648)). With the rule for the sun on bridges it brings most DH values of the studies close to their files, also in studies that had no part in finding it. Walls and roofs without plants were compared by somebody else with hourly results too, for six groups in three blocks of flats ([issue 449](https://github.com/bartcortooms/libthbce2020/issues/449)). Walls and roofs receive the same sun as in the Bbio in all 9,432 hours read within the adaptive comfort period, where the text gives up to 1.74 times as much. Thermal bridges do take the summer factor there, as in the text and here. Hours with other weather in DH than in the Bbio were left out, the heat wave among them. In offices and higher education it rests on few files: of the six studies four come much closer with it, one moves from 1 % above its file to 6 % below, and one has almost no DH.',
     effect: 'DH 7 % lower'
   },
   WINDOW_FACTORS_BY_SEASON: {

@@ -19,6 +19,17 @@ it('separates equations 289–292 from the comparison, including the adaptive pe
   expect(() => calculateDhOpaqueSolarGainForBasis(surface, true, diagnostic)).toThrow()
 })
 
+it('keeps the winter factor of plants in their season too, and the ordinary one outside it', () => {
+  const surface = { area: 12, irradiance: 500, uKBeta: 0.25, context: 'one planted roof',
+    solar: { exposure: 'EXTERIOR', azimuthalMasks: [], nearMasks: [], bSolar: 0.8, factorSource: 'VEGETATED', sfC: 0.03, sfE: 0.05, vegetatedSfC: 0.01, vegetatedSfE: 0.02, vegetationStart: 2161, vegetationEnd: 6553 } }
+  const at = (simulationTime, summer, profile) => calculateDhOpaqueSolarGainForBasis({ ...surface, simulationTime }, summer, profile ? { kind: 'OWN_HYPOTHESES', profile, rules: [] } : { kind: 'PUBLISHED_METHOD' })
+  // 4,800 W again. Hour 2161 is before the season of the plants and 2162 in it (Eq. 293).
+  for (const [hour, winter, summer] of [[2161, 144, 240], [2162, 48, 96]]) {
+    expect([false, true].map(period => at(hour, period))).toEqual([expect.closeTo(winter), expect.closeTo(summer)])
+    expect([false, true].map(period => at(hour, period, 'hypotheses:opaque-sun'))).toEqual([expect.closeTo(winter), expect.closeTo(winter)])
+  }
+})
+
 it('preserves the diagnostic DH basis in both primary measures without requiring a separate DH report', async () => {
   const input = exampleHouse('electric')
   const climate = teachingClimate(siteOf(input))

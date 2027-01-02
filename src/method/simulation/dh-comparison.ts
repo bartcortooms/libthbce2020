@@ -57,9 +57,7 @@ export function calculateDhOpaqueSolarGainForBasis(
 ) {
   const published = calculateDhOpaqueSurfaceSolarGain(input, adaptiveComfortPeriod);
   if (basis.kind === 'PUBLISHED_METHOD' || !usesDhRule(basis.profile, 'OPAQUE_WINTER_FACTOR')) return published;
-  // A surface with plants has seasons of its own, and nothing was compared there: it keeps Eqs. 292 and 293.
-  if (input.solar.factorSource === 'VEGETATED') return published;
-  // Our hypothesis uses the c-factor, including COLOR_CLASS Formula259.
+  // Our hypothesis uses the c-factor, including COLOR_CLASS Formula259. A surface with plants takes that of its plants in their season (Eq. 293).
   // The opaque term changes independently of the bridge rule. Keep sky and U unchanged.
   return calculateOpaqueSurfaceSolarGain(input);
 }
