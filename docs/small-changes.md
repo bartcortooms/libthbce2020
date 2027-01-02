@@ -68,7 +68,7 @@ The spread is what these few changes showed. Others could show more. The figures
 
 ## One study with two answers
 
-`rset-j` is a block of 19 flats with a low DH. It seemed our largest difference of all homes: 18 % above its file with version 0.27.0. With 0.25.0 it was 4 %. On 2 January 2027 we calculated it 120 times with the closest rules, once as it is and 119 times with each U-value of the walls changed by at most one part in 100 million. We had written down first what we expected. The results fall in two heaps, with nothing between them. The hours are those of 60 of the 120:
+`rset-j` is a block of 19 flats with a low DH. It seemed our largest difference of all homes: 18 % above its file with version 0.27.0. With 0.25.0 it was 4 %. On 2 January 2027 we calculated it 120 times with the closest rules, once as it is and 119 times with each U-value of the walls changed by at most one part in 100 million. We had written down first what we expected. The results fall in two heaps, with nothing between them. The library can also read this file as a study for [DH alone](rsee/dh-cep.md), which describes the same flats. Today one reading gives 4 % and the other 18 %, and copies of both fall in the same heaps. The hours in the table are those of 60 of the 120:
 
 | | The low heap | The high heap | The file |
 | --- | --- | --- | --- |
