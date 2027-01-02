@@ -57,6 +57,7 @@ Coverage depends on the envelope, installed products, control declarations and e
 | [Where does the heated volume end?](pitched.md) | What changes if the heated space ends at the ceiling under a pitched roof? |
 | [From dimensions to a thermal network](envelope.md) | How do materials and windows become conductances? |
 | [Read and write a building as gbXML](gbxml.md) | Can I start from a model drawn in Revit or Rhino, also on another website? Can another program open my house? |
+| [The values of the example offices](usual-offices.md) | Where do the usual values of the offices in the Atelier come from? |
 | [Open a study exported by an RE2020 tool](rsee.md) | Can I open a study (RSEE file) exported by an RE2020 tool, or write one? |
 | [Which flat needs the most heat?](collective.md) | Can three flats share a pressure zone? How are flats calculated? |
 | [How do the home and office contribute to Bbio?](parts.md) | How are different building uses combined? |

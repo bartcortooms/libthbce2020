@@ -39,7 +39,7 @@ export type Entry<Shape> = { [Key in keyof Shape]-?: [Key, Shape[Key]] }[keyof S
 export type Zone = 'H1a' | 'H1b' | 'H1c' | 'H2a' | 'H2b' | 'H2c' | 'H2d' | 'H3'
 /** The climate of 2000–2018, or a warming level of France. */
 export type Future = 'now' | '2c' | '27c' | '4c'
-export type Example = 'rectangle' | 'shell' | 'drawing' | 'pitched' | 'attic' | 'mine' | 'custom'
+export type Example = 'rectangle' | 'shell' | 'drawing' | 'pitched' | 'attic' | 'mine' | 'custom' | 'offices'
 /**
  * What heats the rooms. The last three are not offered: they are the products of the packages of earlier versions, with
  * the default values of the method in place of a certificate, or water that follows the outdoor temperature.
@@ -88,8 +88,22 @@ export interface Equipment {
  * no choice offers. See ends.ts.
  */
 export type Shutters = boolean | 'motor' | 'auto' | 'auto-seldom'
+/** What only described offices have: see office-house.ts. */
+export interface Offices {
+  /** Useful floor area in m². */
+  officeSize: number
+  storeys: number
+  /** The windows, in % of the long sides. The short ones have half. */
+  bays: number
+  officeGlass: 'clear' | 'double' | 'solar' | 'triple'
+  blinds: 'none' | 'hand' | 'auto'
+  fabric: 'low' | 'usual' | 'high'
+  air: 'recovery' | 'always' | 'extract'
+  plant: 'radiators' | 'pump' | 'modest' | 'reversible' | 'efficient'
+  lamps: 'strong' | 'switch' | 'auto'
+}
 /** Every setting of the house, in the units of the calculation. `json` holds a declaration of the visitor's own. */
-export interface Inputs extends Equipment {
+export interface Inputs extends Equipment, Offices {
   example: Example
   /** Useful area in m², of the rectangular house. The drawn houses have one of their own. */
   size: number
@@ -199,6 +213,8 @@ export type AnnualReport = Omit<Report, 'hours'> & {
   ofBuilding?: BuildingBbio
   /** The same for the Cep. `cep` and `cepNr` are then what this part adds for each m² of its own. */
   cepOfBuilding?: BuildingCep
+  /** Of offices that the page declared: see office-ceilings.ts. */
+  ceilings?: Partial<Record<Judged, number>>
 }
 export type BuildingCep = Record<'cep' | 'cepNr' | 'areaM2', number>
 /** `points` and `kWhM2` are per m² of the whole building. */
@@ -544,7 +560,7 @@ export interface Variant {
   files?: WeatherFiles | undefined
 }
 /** Where a house comes from. The visitor's own one is always there. */
-export type Origin = 'own' | 'described' | 'study' | 'saved' | 'declaration' | 'link'
+export type Origin = 'own' | 'offices' | 'described' | 'study' | 'saved' | 'declaration' | 'link'
 /** One of the open houses, as it was when another one took the screen. */
 export interface House extends Version {
   id: number

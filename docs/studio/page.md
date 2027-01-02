@@ -82,6 +82,12 @@ A mark in its description says that it is the example. Files, links and a reload
 
 Until version 0.8.0 the page opened with a plain box of 76 m² with a flat roof, or one of four other shapes. Files and links that hold one of these open it with the same figures. The page does not offer them otherwise.
 
+## The offices
+
+**Building: House | Offices**, over the name, shows small offices instead. Nine settings describe them: the floor area, the storeys, the windows, the glazing, the blinds, the insulation, the ventilation, the heating and cooling, and the light. They stand on usual values, and **What is assumed** under the list says the rest. [The values of the example offices](../usual-offices.md) has the source of each. The house and the offices each keep their own changes and variants, and the choice returns to the one that was last on screen.
+
+A file that is opened says itself what it is: the choice is not shown then. The offices are a simple box on the page, because nothing says what shape they have.
+
 ## Two forms of the page
 
 The same build writes the page twice. The page itself is the same in both.

@@ -14,14 +14,19 @@ import { stepWords } from './lowered-weather.ts'
 import type { EquipmentKey } from './equipment.ts'
 import type { FullRun, Look } from './lessons.ts'
 import type { Path } from './budget.ts'
-import { isDescribed } from './house-kind.ts'
+import { isDescribed, isOffices } from './house-kind.ts'
 import type { Carrier, EnergyRun, Figure, HeatRun, NeedRun, Run, Series, Setting } from './types.ts'
 
 const instead = (b: number, a: number, unit: string, d = 0) =>
   L(`**${n(b, d)} ${unit}** au lieu de ${n(a, d)}`, `**${n(b, d)} ${unit}** instead of ${n(a, d)}`)
 /** Worth a sentence: more than four thousandths of the quantity. */
 const moved = (a: number, b: number) => Math.abs(b - a) > 0.004 * Math.max(Math.abs(a), Math.abs(b), 1)
-const sunny: Setting[] = ['bay', 'width', 'turn', 'shutters', 'size', 'example']
+const sunny: Setting[] = [
+  ...(['bay', 'width', 'turn', 'shutters', 'size', 'example'] as const),
+  ...(['bays', 'blinds', 'officeGlass', 'officeSize', 'storeys'] as const)
+]
+/** What the insulation of described offices changes. */
+export const skinOfOffices: Path[] = ['walls', 'roof', 'floor']
 const elsewhere = (key: Setting, home = saidOf('homes')) =>
   key === 'zone' || key === 'future'
     ? [
@@ -96,7 +101,9 @@ function sideCauses(a: NeedRun, b: NeedRun) {
 }
 function ofNeed(key: Setting, a: NeedRun, b: NeedRun) {
   const out = elsewhere(key, buildingWords(b.inputs)),
-    skins: Partial<Record<Setting, [Path, string]>> = {
+    skins: Partial<Record<Setting, [Path | Path[], string]>> = {
+      fabric: [skinOfOffices, L('les murs, le toit et le sol laissent partir', 'walls, roof and floor let out')],
+      officeGlass: ['windows', L('les fenêtres laissent partir', 'the windows let out')],
       wall: ['walls', L('les murs laissent partir', 'the walls let out')],
       roof: ['roof', L('le toit laisse partir', 'the roof lets out')],
       glass: ['windows', L('les fenêtres laissent partir', 'the windows let out')],
@@ -106,14 +113,16 @@ function ofNeed(key: Setting, a: NeedRun, b: NeedRun) {
       joint: ['bridges', L('les jonctions laissent partir', 'the junctions let out')],
       psi: ['bridges', L('les jonctions laissent partir', 'the junctions let out')]
     }
-  const [path, words] = skins[key] ?? []
-  if (path && moved(through(a, path), through(b, path)))
-    out.push(L('En hiver, ', 'In winter ') + words + ' ' + instead(through(b, path), through(a, path), 'kWh') + '.')
-  if (['size', 'example', 'width'].includes(key)) {
+  const [path, words] = skins[key] ?? [],
+    [x, y] = [a, b].map(run => (path ? through(run, ...[path].flat()) : 0))
+  if (moved(x, y)) out.push(L('En hiver, ', 'In winter ') + words + ' ' + instead(y, x, 'kWh') + '.')
+  if (['size', 'example', 'width', 'officeSize', 'storeys'].includes(key)) {
     const skin = (run: NeedRun) => through(run, 'walls', 'roof', 'floor', 'windows', 'bridges') / areaOf(run)
     if (moved(skin(a), skin(b)))
       out.push(
-        L('Chaque m² habitable perd ', 'Each m² of living area loses ') +
+        (isOffices(b.inputs)
+          ? L('Chaque m² perd ', 'Each m² loses ')
+          : L('Chaque m² habitable perd ', 'Each m² of living area loses ')) +
           // Two amounts that read the same would explain nothing: they get a decimal more.
           instead(skin(b), skin(a), 'kWh', n(skin(a), 0) === n(skin(b), 0) ? 1 : 0) +
           L(
@@ -146,9 +155,11 @@ function ofNeed(key: Setting, a: NeedRun, b: NeedRun) {
 const areaOf = ({ inputs }: Run) =>
   isDescribed(inputs)
     ? describedBy(inputs).answers.area
-    : ['rectangle', 'shell'].includes(inputs.example)
-      ? inputs.size
-      : 76
+    : isOffices(inputs)
+      ? inputs.officeSize
+      : ['rectangle', 'shell'].includes(inputs.example)
+        ? inputs.size
+        : 76
 
 export const inSummer = (hour: number) => {
   const month = monthOfDay(legal(hour)[0])
@@ -278,7 +289,7 @@ function fromOutside(A: Flows, B: Flows, collected: boolean) {
 }
 /** What another heating or water heater takes from the sun, the air and the ground, which nobody buys. */
 function unbought(key: Setting, A: Flows, B: Flows) {
-  if (key !== 'heat' && key !== 'water') return []
+  if (key !== 'heat' && key !== 'water' && key !== 'plant') return []
   const out: string[] = [],
     collected = B.sunHeat >= 500
   if (collected && Math.abs(A.sunHeat - B.sunHeat) > 100_000)
@@ -375,6 +386,16 @@ function ofEnergy(key: Setting, a: EnergyRun, b: EnergyRun) {
 
 /** Why a figure stays although something changed: what it does not look at. */
 function unmoved(key: Setting, fig: Figure) {
+  if (fig === 'bbio' && ['air', 'plant', 'lamps'].includes(key))
+    return L(
+      'Le Bbio juge le bâtiment avec une ventilation et un éclairage conventionnels, pas avec ses appareils.',
+      'Bbio judges the building with a conventional ventilation and lighting, not with its equipment.'
+    )
+  if (fig === 'dh' && key === 'plant')
+    return L(
+      'Le DH se calcule climatisation éteinte, pour juger le bâtiment lui-même.',
+      'DH is calculated with the cooling off, to judge the building itself.'
+    )
   if (!equipmentKeys.includes(key as EquipmentKey)) return ''
   if (fig === 'bbio')
     return L(

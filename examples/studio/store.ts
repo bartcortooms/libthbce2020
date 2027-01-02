@@ -18,7 +18,7 @@ import { firstOfStudy, highest, yearOfPart } from './parts.ts'
 import { firstOf, isChanged, mostVariants, newId } from './variants.ts'
 import { awaited, compute, fetchDay, halt, listen, recall, recordAt, request } from './worker.ts'
 import type { Part } from './worker.ts'
-import { isDescribed } from './house-kind.ts'
+import { isDescribed, isOffices } from './house-kind.ts'
 import { buildingWords, holdsNoHomes } from './offices.ts'
 import type {
   Base,
@@ -296,8 +296,9 @@ export function setRules(value: Rules) {
 export const finish = () => (complete() ? settle() : begin())
 // ---- A change: the house stays as it is, and what is changed is a variant of it
 /** A study is what its author declared: it is looked at under another climate, and has no variants.
- * A building without homes has none either: only their climate can be set here. */
-export const canVary = () => !state.houses.find(({ id }) => id === state.house)?.study && !holdsNoHomes(state.inputs)
+ * A declaration without homes has none either: only its climate can be set here. Described offices have them, like a house. */
+export const canVary = () =>
+  !state.houses.find(({ id }) => id === state.house)?.study && (isOffices(state.inputs) || !holdsNoHomes(state.inputs))
 /** What is said now is about the house itself: it is being described, or a question about it was asked. */
 export const isFact = () =>
   state.variant === undefined && canVary() && !isExample(state.inputs) && (state.describing || state.asking)

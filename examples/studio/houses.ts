@@ -9,7 +9,17 @@ import { h, part, show as put } from './live.ts'
 import { cross, fold } from './controls.ts'
 import type { Child } from './dom.ts'
 import { L, n } from './i18n.ts'
-import { forgetRemoved, freshExample, show, putBack, onScreen, openHouses, removeHouse, rename } from './house-list.ts'
+import {
+  adopt,
+  forgetRemoved,
+  freshExample,
+  show,
+  putBack,
+  onScreen,
+  openHouses,
+  removeHouse,
+  rename
+} from './house-list.ts'
 import { redo, undo, wordsOf } from './history.ts'
 import { state, go, draw, hush, lookAgain } from './store.ts'
 import { changesBetween } from './changes.ts'
@@ -21,7 +31,8 @@ import { placeOf as placeOfHouse } from './options.ts'
 import { studySize } from './rsee.ts'
 import { plot, portrait } from './portrait.ts'
 import { phone, toHeadline } from './screen.ts'
-import { isDeclaration, isDescribed } from './house-kind.ts'
+import { firstOffices } from './model.ts'
+import { isDeclaration, isDescribed, isOffices } from './house-kind.ts'
 import { itself } from './variants.ts'
 import type { House, Inputs, Site } from './types.ts'
 
@@ -37,6 +48,12 @@ function called(house: House): Record<'name' | 'short' | 'back', string> {
     const name = L('Votre maison', 'Your house')
     return nth > 1 ? as(name + ' ' + nth) : as(name, name, L('Revenir à votre maison', 'Back to your house'))
   }
+  if (origin === 'offices')
+    return as(
+      L('Bureaux d’exemple', 'Example offices'),
+      L('Les bureaux', 'The offices'),
+      L('Revenir aux bureaux', 'Back to the offices')
+    )
   if (origin === 'link')
     return as(
       house.name,
@@ -68,6 +85,8 @@ export const placeOf = (inputs: Inputs) => {
 /** Where a described house stands, and how large it is. */
 export const measureOf = (inputs: Inputs) =>
   placeOfHouse(inputs) + ', ' + n(describedBy(inputs).answers.area, 0) + ' m²'
+/** Where described offices stand, and how large they are. */
+const officesIn = (inputs: Inputs) => cityOf(inputs.zone) + ', ' + n(inputs.officeSize, 0) + ' m²'
 const countOf = ({ length }: readonly unknown[]) => length + L(' variante', ' variant') + (length > 1 ? 's' : '')
 /** What a house is, in a few words. */
 export function natureOf(house: House) {
@@ -81,7 +100,9 @@ export function natureOf(house: House) {
         ? L('Déclaration, ', 'Declaration, ') + placeOf(inputs)
         : isDescribed(inputs)
           ? measureOf(inputs) + (isEstimate(inputs) ? ' · ' + assumedWords(inputs) : '')
-          : houses().find(([id]) => id === inputs.example)![1] + L(' à ', ' in ') + cityOf(inputs.zone)
+          : isOffices(inputs)
+            ? L('Bureaux, ', 'Offices, ') + officesIn(inputs)
+            : houses().find(([id]) => id === inputs.example)![1] + L(' à ', ' in ') + cityOf(inputs.zone)
   return (
     what +
     (count ? ' · ' + count + L(' changement', ' change') + (count > 1 ? 's' : '') : '') +
@@ -124,7 +145,7 @@ const reach = (id: number) => {
   toHeadline()
 }
 /** The visitor has no house here yet. */
-export const alone = () => openHouses().length < 2
+export const alone = () => openHouses().filter(({ inputs }) => !isOffices(inputs)).length < 2
 /** The two ways to a house of the visitor, for a phone, whose bar has room for one button. */
 export const entrySheet = (): Child => [
   way(
@@ -154,6 +175,7 @@ function shortNature(house: House) {
   if (study?.json === inputs.json) return L('étude RE2020', 'RE2020 study')
   if (variants?.length) return countOf(variants)
   if (isDeclaration(inputs)) return L('déclaration', 'declaration')
+  if (isOffices(inputs)) return officesIn(inputs)
   if (isDescribed(inputs) && !isExample(inputs)) return n(describedBy(inputs).answers.area, 0) + ' m²'
   return L('à ', 'in ') + cityOf(inputs.zone)
 }
@@ -422,6 +444,39 @@ const HouseMenu = () => {
       : null
   )
 }
+/** The last house of a use, or the first one of it: each use has its own, and keeps what was changed in it. */
+function toUse(offices: boolean) {
+  if (isOffices(state.inputs) === offices) return
+  const [last] = openHouses()
+    .filter(({ inputs }) => isOffices(inputs) === offices)
+    .toSorted((a, b) => (b.used ?? 0) - (a.used ?? 0))
+  if (last) show(last.id)
+  else adopt({ origin: 'offices', name: '', content: '', inputs: firstOffices, files: {} })
+}
+/** What is being judged, over which one it is. A file says itself what it is. */
+export const buildingSwitch = () =>
+  isDeclaration(state.inputs) || state.describing
+    ? null
+    : h(
+        'div.ofUse',
+        h('span', { id: 'of-use' }, L('Bâtiment', 'Building')),
+        h(
+          'div.seg',
+          { role: 'group', 'aria-labelledby': 'of-use' },
+          [L('Maison', 'House'), L('Bureaux', 'Offices')].map((name, i) =>
+            h(
+              'button',
+              {
+                type: 'button',
+                'data-key': i ? 'use-offices' : 'use-house',
+                'aria-pressed': String(isOffices(state.inputs) === Boolean(i)),
+                onclick: () => toUse(Boolean(i))
+              },
+              name
+            )
+          )
+        )
+      )
 /**
  * Which house the page is about, over all that is said of it. It opens the list. Until the visitor has a house of their own,
  * the place for it is beside it.
@@ -431,7 +486,7 @@ export const houseSwitch = () =>
     'div.houses',
     { role: 'group', 'aria-label': L('Ce qui est affiché', 'What is on screen') },
     part(HouseMenu, { key: 'houses' }),
-    alone()
+    alone() && !isOffices(state.inputs)
       ? h(
           'button',
           {

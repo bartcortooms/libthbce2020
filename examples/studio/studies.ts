@@ -1,7 +1,7 @@
 // A study records settings and what was on screen, never results or weather files.
 import { colourKeys, colours } from './colours.ts'
 import { L, language, type Language } from './i18n.ts'
-import { declare, houses } from './model.ts'
+import { declare, defaults, houses } from './model.ts'
 import { packages } from './packages.ts'
 import { equipmentKeys, equipmentValues, refusal, sizes } from './equipment.ts'
 import { labels } from './changes.ts'
@@ -17,7 +17,8 @@ import { partHere, state } from './store.ts'
 import { isInParts } from './parts.ts'
 import { isDrawn } from './time.ts'
 import { isRange, lengthOf } from './tools.ts'
-import { isDeclaration, isDescribed } from './house-kind.ts'
+import { isOfficeKey, officeKeys, officeValues } from './office-house.ts'
+import { isDeclaration, isDescribed, isOffices } from './house-kind.ts'
 import { applied, differenceOf, firstOf, fitted, settled } from './variants.ts'
 import { isKind, psiRange, readPsi, writePsi } from './psi.ts'
 import type { Junction } from './psi.ts'
@@ -73,8 +74,10 @@ const controls: Setting[] = [
   'future',
   'filing',
   'psi',
-  ...numberSettings
+  ...numberSettings.filter(key => !isOfficeKey(key))
 ]
+/** Of offices a file has these and no others. That of a house says nothing of offices, so that an older page opens it. */
+const ofOffices: Setting[] = ['example', 'climate', 'zone', 'future', ...officeKeys]
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- from a file or a link: nothing is known of it yet
 function separate({ system, ...input }: any) {
   const name = system === 'shutters' && !Object.hasOwn(input, 'shutters') ? 'electric' : system
@@ -132,7 +135,9 @@ export const shareable = (input: Inputs) => !isDeclaration(input) && input.clima
 function checkValues(input: Record<string, unknown>, mine: boolean) {
   const names = labels(),
     words: Partial<Record<Setting, readonly unknown[]>> = {
-      example: houses().map(([key]) => key),
+      example: houses()
+        .map(([key]) => key)
+        .filter(key => key !== 'offices'),
       ...equipmentValues(),
       climate: ['open', 'csv'],
       zone: zones,
@@ -142,7 +147,7 @@ function checkValues(input: Record<string, unknown>, mine: boolean) {
       wallSide: mine ? wallSides : ['inside']
     }
   for (const [key, values] of Object.entries(words)) checkWord(names[key as Setting], key, input[key], values)
-  for (const key of numberSettings)
+  for (const key of numberSettings.filter(key => !isOfficeKey(key)))
     checkNumber(names[key], key, input[key], rangeOf(key, input.example as Inputs['example']))
   checkDate(names.filing, 'filing', input.filing)
 }
@@ -161,7 +166,18 @@ function checkTogether(input: Inputs) {
   const why = ['shell', 'custom'].includes(input.example) ? undefined : refusal(input)
   if (why) throw new WrongSetting(why)
 }
+/** Offices that were saved or sent. What only a house has is as on every page. */
+function readOffices(saved: Record<string, unknown>, fromLink: boolean): Inputs {
+  const names = labels(),
+    words = { climate: ['open', 'csv'], zone: zones, future: climates, ...officeValues }
+  checkKeys(saved, ofOffices, key => names[key as Setting] ?? key)
+  for (const [key, values] of Object.entries(words)) checkWord(names[key as Setting], key, saved[key], values)
+  const inputs = { ...defaults, ...saved } as Inputs
+  check(!fromLink || shareable(inputs))
+  return inputs
+}
 function readControls(saved: unknown, fromLink: boolean): Inputs {
+  if (isOffices(saved as Inputs)) return readOffices(saved as Record<string, unknown>, fromLink)
   const input = modern(saved)
   const custom = isDeclaration(input)
   const mine = isDescribed(input)
@@ -208,6 +224,7 @@ const inYear = (hour: unknown) => Number.isInteger(hour) && (hour as number) >= 
 const isName = (name: unknown) => typeof name === 'string' && name.length > 0 && name.length <= 60
 /** The settings of a house as a file has them: without the text of what it is not. */
 function plainly(input: Inputs) {
+  if (isOffices(input)) return Object.fromEntries(ofOffices.map(key => [key, input[key]])) as unknown as Inputs
   // A house with the usual junctions, or insulated inside, is written as before there was a choice, and an older page opens it.
   const written = controls.filter(
       key => (key !== 'psi' || input.psi) && (key !== 'wallSide' || input.wallSide !== 'inside')

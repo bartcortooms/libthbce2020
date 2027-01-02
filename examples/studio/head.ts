@@ -26,11 +26,12 @@ import {
   verdict,
   allowanceFrom,
   handMargin,
-  staysLow
+  staysLow,
+  distancesOf
 } from './figures.ts'
 import { chosenFigures } from './results.ts'
 import { between, bothEnds, drawnEnd, endsFor } from './ends.ts'
-import { distancesToMaxima, type Report } from '../../dist/index.js'
+import type { distancesToMaxima } from '../../dist/index.js'
 import { balance } from './losses.ts'
 import { periods } from './budget.ts'
 import { climateShort } from './climates.ts'
@@ -38,7 +39,7 @@ import { isStudy, ofStudy } from './rsee.ts'
 import { nearestPart } from './study-parts.ts'
 import { studyTitle } from './study.ts'
 import { hasFigures, printed } from './study-figures.ts'
-import { houseSwitch } from './houses.ts'
+import { houseSwitch, buildingSwitch } from './houses.ts'
 import { underHand } from './hand.ts'
 import { marginsOfEstimate, standInHand, standOf, standsOf, type Stand } from './estimate.ts'
 import { compared } from './own.ts'
@@ -337,7 +338,7 @@ export function margins(run: Run | undefined) {
   if (!run) return
   const meta = names(),
     figures = figuresOf(run.report),
-    entries = (Object.entries(distancesToMaxima(run.report as Report)) as [Judged, Distance][])
+    entries = (Object.entries(distancesOf(run.report)) as [Judged, Distance][])
       .filter(([key, item]) => item?.maximum > 0 && !staysLow(figures, key))
       .sort(([, a], [, b]) => a.headroom / a.maximum - b.headroom / b.maximum)
   if (!entries.length) return
@@ -533,6 +534,7 @@ export function renderVerdict() {
       'div.verdictLine',
       { class: isEstimate(subject()) ? 'ofMine' : '' },
       // Which house, then what is said of it.
+      buildingSwitch(),
       houseSwitch(),
       headline(),
       words ? h('p', words) : null,

@@ -6,7 +6,7 @@ import { colourOf, type Colour } from './colours.ts'
 import { L, n } from './i18n.ts'
 import { annual } from './energy.ts'
 import { digits, figuresOf, names, visible } from './figures.ts'
-import { needsOf, atNight, inSummer } from './causes.ts'
+import { needsOf, atNight, inSummer, skinOfOffices } from './causes.ts'
 import { cepParts, hoursTooHot, lessonFor, needs, peak, putAside, through } from './lessons.ts'
 import { cityOf } from './weather.ts'
 import { climateNames } from './climates.ts'
@@ -74,7 +74,13 @@ const byNumber = (): Partial<Record<Setting, Pair>> => ({
   size: [
     L('Avec une maison plus petite', 'With a smaller house'),
     L('Avec une maison plus grande', 'With a larger house')
-  ]
+  ],
+  officeSize: [
+    L('Avec des bureaux plus petits', 'With smaller offices'),
+    L('Avec des bureaux plus grands', 'With larger offices')
+  ],
+  storeys: [L('Avec moins de niveaux', 'With fewer storeys'), L('Avec plus de niveaux', 'With more storeys')],
+  bays: [L('Avec moins de fenêtres', 'With fewer windows'), L('Avec plus de fenêtres', 'With more windows')]
 })
 const wallTones: Record<Colour, [string, string]> = {
   CLAIR: ['clairs', 'light'],
@@ -145,6 +151,17 @@ const bySetting: Partial<Record<Setting, Said>> = {
       : L('Avec ', 'With ') + buildingWords(b).this
   },
   glass: glazingChanged,
+  officeGlass: () => L('Avec ce vitrage', 'With this glazing'),
+  blinds: (_, { blinds }) =>
+    blinds === 'none'
+      ? L('Sans stores', 'Without blinds')
+      : blinds === 'auto'
+        ? L('Avec des stores automatiques', 'With automatic blinds')
+        : L('Avec des stores à la main', 'With blinds worked by hand'),
+  fabric: () => L('Avec cette isolation', 'With this insulation'),
+  air: () => L('Avec cette ventilation', 'With this ventilation'),
+  plant: () => L('Avec ces machines', 'With these machines'),
+  lamps: () => L('Avec cet éclairage', 'With this lighting'),
   heat: () => L('Avec ce chauffage', 'With this heating'),
   water: () => L('Avec cette production d’eau chaude', 'With this hot-water system')
 }
@@ -180,6 +197,7 @@ function inWinter(key: Setting, a: NeedRun, b: NeedRun): Between | undefined {
     wall: ['walls', L('pertes des murs', 'losses of the walls'), escapes()],
     roof: ['roof', L('pertes du toit', 'losses of the roof'), escapes()],
     glass: ['windows', L('pertes des fenêtres', 'losses of the windows'), escapes()],
+    officeGlass: ['windows', L('pertes des fenêtres', 'losses of the windows'), escapes()],
     slab: ['floor', L('pertes du sol', 'losses of the ground floor'), escapes()],
     joint: ['bridges', L('pertes des jonctions', 'losses of the junctions'), escapes()],
     psi: ['bridges', L('pertes des jonctions', 'losses of the junctions'), escapes()],
@@ -195,8 +213,21 @@ function inWinter(key: Setting, a: NeedRun, b: NeedRun): Between | undefined {
   const sun = (): [Path, string, Pair] => [
     'sun',
     L('soleil d’hiver', 'winter sun'),
-    [L('il entre moins de soleil', 'less sun comes in'), L('il entre plus de soleil', 'more sun comes in')]
+    key === 'blinds'
+      ? [
+          L('il entre moins de soleil l’hiver', 'less sun comes in during winter'),
+          L('il entre plus de soleil l’hiver', 'more sun comes in during winter')
+        ]
+      : [L('il entre moins de soleil', 'less sun comes in'), L('il entre plus de soleil', 'more sun comes in')]
   ]
+  if (key === 'fabric')
+    return between(
+      escapes(),
+      L('pertes, murs, toit et sol', 'losses, walls, roof and floor'),
+      through(a, ...skinOfOffices),
+      through(b, ...skinOfOffices),
+      'kWh'
+    )
   if (key === 'wallSide')
     return between(
       escapes(),
@@ -205,7 +236,7 @@ function inWinter(key: Setting, a: NeedRun, b: NeedRun): Between | undefined {
       through(b, 'walls', 'bridges'),
       'kWh'
     )
-  const found = skins[key] ?? (['bay', 'turn', 'shutters'].includes(key) ? sun() : undefined)
+  const found = skins[key] ?? (['bay', 'turn', 'shutters', 'bays', 'blinds'].includes(key) ? sun() : undefined)
   if (found) return between(found[2], found[1], through(a, found[0]), through(b, found[0]), 'kWh')
   if (key === 'inertia')
     return between(
@@ -242,20 +273,39 @@ function weighed(a: NeedRun, b: NeedRun) {
 function causesOf(key: Setting, a: NeedRun, b: NeedRun): Between[] {
   const all = [
     inWinter(key, a, b),
+    // A blind keeps out the sun of both seasons, and an automatic one can do so in summer only.
+    key === 'blinds' ? summerSun(a.curves.need.sun, b.curves.need.sun) : undefined,
     key === 'wallSide' && a.inputs.inertia !== b.inputs.inertia ? inWinter('inertia', a, b) : undefined
   ]
   return all.filter(item => item !== undefined).filter(item => moves(item.step) && clear(item))
 }
+const summerSun = (A: Series, B: Series): Between =>
+  between(
+    [
+      L('il entre moins de soleil l’été', 'less sun comes in during summer'),
+      L('il entre plus de soleil l’été', 'more sun comes in during summer')
+    ],
+    L('soleil d’été', 'summer sun'),
+    ...([A, B].map(sun => sun.reduce((sum, x, hour) => (inSummer(hour) ? sum + x : sum), 0) / 1000) as [
+      number,
+      number
+    ]),
+    'kWh'
+  )
 /** Both causes in one clause. More heat escaping and more heat put aside pull the need apart. */
-const joined = (known: Between[]) =>
+const joined = (known: Between[], apart = true) =>
   known
     .map(({ words, delta }) => words[Number(delta > 0)])
-    .join(known.length > 1 && known[0].delta > 0 === known[1].delta > 0 ? L(', mais ', ', but ') : L(', et ', ', and '))
+    .join(
+      apart && known.length > 1 && known[0].delta > 0 === known[1].delta > 0
+        ? L(', mais ', ', but ')
+        : L(', et ', ', and ')
+    )
 function toBbio(key: Setting, a: NeedRun, b: NeedRun): Omit<Way, 'change'> {
   const known = causesOf(key, a, b),
     need = needsOf(a, b)
   return {
-    then: joined(known) + (known.length ? (need ? L(' : ', ': ') : '.') : '') + need + weighed(a, b),
+    then: joined(known, key !== 'blinds') + (known.length ? (need ? L(' : ', ': ') : '.') : '') + need + weighed(a, b),
     steps: [
       ...known.map(item => item.step),
       step(L('besoin de chauffage', 'heating needed'), needs(a).heatingNeeds, needs(b).heatingNeeds, 'kWh/m²', 1),
@@ -270,19 +320,10 @@ function beforeHot(key: Setting, a: HeatRun, b: HeatRun): Between | undefined {
     total = (series: Series, keep: (hour: number) => boolean) =>
       series.reduce((sum, x, hour) => (keep(hour) ? sum + x : sum), 0)
   if (
-    ['bay', 'turn', 'shutters', 'glass'].includes(key) ||
+    ['bay', 'turn', 'shutters', 'glass', 'bays', 'blinds', 'officeGlass'].includes(key) ||
     (key === 'wallSide' && a.inputs.inertia === b.inputs.inertia)
   )
-    return between(
-      [
-        L('il entre moins de soleil l’été', 'less sun comes in during summer'),
-        L('il entre plus de soleil l’été', 'more sun comes in during summer')
-      ],
-      L('soleil d’été', 'summer sun'),
-      total(A.sun, inSummer) / 1000,
-      total(B.sun, inSummer) / 1000,
-      'kWh'
-    )
+    return summerSun(A.sun, B.sun)
   if (key === 'open') {
     const night = (hour: number) => inSummer(hour) && atNight(hour),
       hours = total(new Float32Array(A.flow.length).fill(1), night)
@@ -324,12 +365,12 @@ function beforeHot(key: Setting, a: HeatRun, b: HeatRun): Between | undefined {
     }
 }
 /** Hours too hot, and how much too hot: DH holds both, and they can go opposite ways. */
-function hoursWords(way: number, p: number, q: number) {
+function hoursWords(way: number, p: number, q: number, { the, e }: ReturnType<typeof buildingWords>) {
   const more = Math.abs(q - p) > 0.02 * Math.max(p, q) ? Math.sign(q - p) : 0
   if (more === way)
     return way > 0
-      ? L('la maison est trop chaude plus longtemps.', 'the house is too hot for longer.')
-      : L('la maison est trop chaude moins longtemps.', 'the house is too hot for less long.')
+      ? L(`${the} est trop chaud${e} plus longtemps.`, `${the} is too hot for longer.`)
+      : L(`${the} est trop chaud${e} moins longtemps.`, `${the} is too hot for less long.`)
   if (more)
     return way > 0
       ? L(
@@ -350,7 +391,9 @@ function toDh(key: Setting, a: HeatRun, b: HeatRun): Omit<Way, 'change'> {
     known = first && moves(first.step) && clear(first) && first.delta * way > 0 ? first : undefined,
     [p, q] = [hoursTooHot(a), hoursTooHot(b)]
   return {
-    then: (known ? known.words[Number(known.delta > 0)] + L(' : ', ': ') : '') + hoursWords(way, p, q),
+    then:
+      (known ? known.words[Number(known.delta > 0)] + L(' : ', ': ') : '') +
+      hoursWords(way, p, q, buildingWords(b.inputs)),
     steps: [...(known ? [known.step] : []), step(L('heures trop chaudes', 'hours too hot'), p, q, '')]
   }
 }
@@ -440,8 +483,8 @@ function toCep(key: Setting, a: EnergyRun, b: EnergyRun): Omit<Way, 'change'> {
     bought = visible('cep', cepParts(b).bought - cepParts(a).bought),
     allowance = visible('cep', cepParts(b).allowance - cepParts(a).allowance),
     summer = allowance ? [summerRow(a, b)] : [],
-    larger = b.inputs.size > a.inputs.size
-  if (key === 'size')
+    larger = b.inputs.size > a.inputs.size || b.inputs.officeSize > a.inputs.officeSize
+  if (key === 'size' || key === 'officeSize')
     return {
       then: L(
         `ce qui est acheté se partage entre ${larger ? 'plus' : 'moins'} de m².`,
