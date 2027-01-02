@@ -377,7 +377,7 @@ async function quickOf({ house, thBC, thD, rules }: { house: Declared } & Worker
     limits = await ceilingsOf(house, thD)
   return {
     ...(need.refused ? {} : { bbio: quickFigures(limits, { bbio: need.bbio }) }),
-    ...(summer.refused ? {} : { dh: quickFigures(limits, { dh: summer.dh }) }),
+    ...(summer.refused || summer.dh === undefined ? {} : { dh: quickFigures(limits, { dh: summer.dh }) }),
     ...(!year || year.refused ? {} : { cep: quickFigures(limits, { cep: year.cep, cepNr: year.cepNr }) })
   }
 }

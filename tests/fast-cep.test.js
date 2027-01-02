@@ -202,6 +202,8 @@ it.each([[1, '_IN_OFFICES_AND_UNIVERSITIES'], [2, undefined], [4, '_IN_OFFICES_A
   expect(found.result).toBeLessThan(1e-6)
   expect(found.first).toBeUndefined()
   // A later start, so less cold.
+  // Cooled rooms have a DH too, and not 0.
+  expect(fast.cep(study).dh).toBe(fast.dh(study).dh)
   if (name) expect(fast.cep(study).bought.cooling).toBeLessThan(fast.cep(text).bought.cooling - 0.5)
   else expect(found.fast).toBe(fast.cep(text).cep)
   expect((await compareBuilding(withBbioProfile(study, rule))).points).toBeLessThan(1e-9)
